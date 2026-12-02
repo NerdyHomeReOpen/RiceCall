@@ -1,7 +1,9 @@
-import { isMain } from '@/utils/platform';
+import { modules } from '@/main/modules';
+
+import { isMain, isRenderer } from '@/utils/platform';
 import Logger from '@/utils/logger';
 
-type EnvType = {
+export type EnvType = {
   MAIN_SERVICE_URL: string;
   MAIN_SERVICE_WS_URL: string;
   DOCS_BASE_URL: string;
@@ -58,6 +60,9 @@ export default class Env {
   }
 
   static get(): EnvType {
+    // Renderer windows use the main process env so the prod/dev switch reaches them without a reload.
+    if (isRenderer()) return modules.default.getEnv();
+
     if (!env) {
       new Logger('ENV').error('Env is not loaded');
 
