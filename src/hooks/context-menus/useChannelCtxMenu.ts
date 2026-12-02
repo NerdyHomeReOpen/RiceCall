@@ -37,10 +37,10 @@ export const useChannelCtxMenu = ({
   const isPrivateChannel = channel.visibility === 'private';
   const isReadonlyChannel = channel.visibility === 'readonly';
   const isSubChannel = !!channel.categoryId;
-  const canCreateChannel = !isSubChannel && permissionLevel >= Permission.ServerAdmin;
+  const canCreateChannel = permissionLevel >= Permission.ServerAdmin;
   const canCreateSubChannel = !isLobby && permissionLevel >= Permission.ChannelAdmin;
   const canDeleteChannel = !isLobby && (isSubChannel ? permissionLevel >= Permission.ChannelAdmin : permissionLevel >= Permission.ServerAdmin);
-  const canBroadcast = permissionLevel >= Permission.ChannelAdmin;
+  const canBroadcast = permissionLevel >= Permission.ChannelMod;
   const canMoveAllUsersToChannel = !isInChannel && currentPermissionLevel >= Permission.ChannelMod && permissionLevel >= Permission.ChannelMod && movableChannelUserIds.length > 0;
   const canEditChannelOrder = permissionLevel >= Permission.ServerAdmin;
   const canKickChannelUsersFromServer = movableChannelUserIds.length > 0 && permissionLevel >= Permission.Staff;
