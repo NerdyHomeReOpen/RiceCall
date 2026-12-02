@@ -581,11 +581,10 @@ export default class ContextMenu {
     return this;
   }
 
-  addViewServerInfoOption(params: { disabled: boolean }, onClick: () => void): this {
+  addViewServerInfoOption(onClick: () => void): this {
     this.options.push({
       id: 'view-server-info',
       label: 'view-server-info',
-      disabled: params.disabled,
       onClick: onClick,
     });
 

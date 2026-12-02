@@ -22,7 +22,7 @@ export const useServerCardCtxMenu = ({ user, server, onJoinServer }: UseServerCa
     () =>
       new ContextMenu()
         .addJoinServerOption(onJoinServer)
-        .addViewServerInfoOption({ disabled: false }, () => openServerSetting(user.userId, server.serverId))
+        .addViewServerInfoOption(() => openServerSetting(user.userId, server.serverId))
         .addFavoriteServerOption({ isFavorite: server.isFavorite }, () => favoriteServer(server.serverId))
         .addTerminateSelfMembershipOption({ show: canTerminateSelfMembership }, () => terminateMember(user.userId, server.serverId, t('self')))
         .build(),
