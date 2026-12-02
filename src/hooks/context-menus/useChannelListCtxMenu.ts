@@ -18,7 +18,7 @@ export const useChannelListCtxMenu = ({ user, currentServer, currentChannel, mov
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel);
   const canCreateChannel = permissionLevel >= Permission.ServerAdmin;
   const canKickAllUsersFromServer = movableServerUserIds.length > 0 && permissionLevel >= Permission.Staff;
-  const canBroadcast = permissionLevel >= Permission.ChannelAdmin;
+  const canBroadcast = permissionLevel >= Permission.ServerAdmin;
   const canEditChannelOrder = permissionLevel >= Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(

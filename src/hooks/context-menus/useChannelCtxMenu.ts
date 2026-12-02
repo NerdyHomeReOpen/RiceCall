@@ -32,13 +32,14 @@ export const useChannelCtxMenu = ({
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, channel.permissionLevel);
   const currentPermissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
   const isInChannel = currentChannel.channelId === channel.channelId;
+  const isLobby = currentServer.lobbyId === channel.channelId;
   const isReceptionLobby = currentServer.receptionLobbyId === channel.channelId;
   const isPrivateChannel = channel.visibility === 'private';
   const isReadonlyChannel = channel.visibility === 'readonly';
   const isSubChannel = !!channel.categoryId;
-  const canCreateChannel = permissionLevel >= Permission.ServerAdmin;
-  const canCreateSubChannel = permissionLevel >= Permission.ChannelAdmin;
-  const canDeleteChannel = isSubChannel ? permissionLevel >= Permission.ChannelAdmin : permissionLevel >= Permission.ServerAdmin;
+  const canCreateChannel = !isSubChannel && permissionLevel >= Permission.ServerAdmin;
+  const canCreateSubChannel = !isLobby && permissionLevel >= Permission.ChannelAdmin;
+  const canDeleteChannel = !isLobby && (isSubChannel ? permissionLevel >= Permission.ChannelAdmin : permissionLevel >= Permission.ServerAdmin);
   const canBroadcast = permissionLevel >= Permission.ChannelAdmin;
   const canMoveAllUsersToChannel = !isInChannel && currentPermissionLevel >= Permission.ChannelMod && permissionLevel >= Permission.ChannelMod && movableChannelUserIds.length > 0;
   const canEditChannelOrder = permissionLevel >= Permission.ServerAdmin;
@@ -49,7 +50,7 @@ export const useChannelCtxMenu = ({
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addJoinChannelOption({ show: canJoin, disabled: isInChannel }, () => connectChannel(currentServer.serverId, channel.channelId, canJoin, isPasswordNeeded))
+        .addJoinChannelOption({ show: !isInChannel, disabled: !canJoin }, () => connectChannel(currentServer.serverId, channel.channelId, canJoin, isPasswordNeeded))
         .addViewOrEditOption(() => openChannelSetting(user.userId, currentServer.serverId, channel.channelId))
         .addSeparator()
         .addCreateChannelOption({ show: canCreateChannel }, () => openCreateChannel(user.userId, currentServer.serverId))
