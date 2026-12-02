@@ -12,19 +12,20 @@ jobs:
   build:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - os: windows-latest
+          - os: windows-2022
             build_name: win-x64
             args: '--win --x64 --publish never -c electron-builder-dev.json'
-          - os: windows-latest
+          - os: windows-2022
             build_name: win-ia32
             args: '--win --ia32 --publish never -c electron-builder-dev.json'
 
-          - os: macos-14
+          - os: macos-15
             build_name: mac-x64
             args: '--mac --x64 --publish never -c electron-builder-dev.json'
-          - os: macos-14
+          - os: macos-15
             build_name: mac-arm64
             args: '--mac --arm64 --publish never -c electron-builder-dev.json'
 
@@ -49,12 +50,13 @@ jobs:
         with: { node-version: 26.13.1, cache: yarn }
 
       - name: Enable corepack
-        run: npm install -g corepack && corepack enable
+        run: npm install -g --force corepack && corepack enable
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
       - name: Create environment files
+        shell: bash
         env:
           MAIN_SERVICE_URL: ${{ secrets.MAIN_SERVICE_URL }}
           MAIN_SERVICE_DEV_URL: ${{ secrets.MAIN_SERVICE_DEV_URL }}
