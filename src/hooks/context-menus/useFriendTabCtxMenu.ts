@@ -39,7 +39,7 @@ export const useFriendTabCtxMenu = ({ user, friend, friendGroups, defaultFriendG
 
     return new ContextMenu()
       .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(friend.targetId))
-      .addViewProfileOption({ show: !isSelf }, () => openUserInfo(friend.targetId))
+      .addViewProfileOption({ show: true }, () => openUserInfo(friend.targetId))
       .addAddFriendOption({ show: canAddFriend }, () => openApplyFriend(user.userId, friend.targetId))
       .addEditNoteOption({ show: canEditNote }, () => openEditFriendNote(user.userId, friend.targetId))
       .addSeparator()

@@ -522,7 +522,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                 </thead>
                 <tbody className="table">
                   {sortedBlockMembers.map((member) => (
-                    <ChannelSettingBlockedMemberRow key={member.userId} user={user} server={server} channel={channel} member={member} columnWidths={blockMemberColumnWidths} />
+                    <ChannelSettingBlockedMemberRow key={member.userId} server={server} channel={channel} member={member} columnWidths={blockMemberColumnWidths} />
                   ))}
                 </tbody>
               </table>
@@ -596,21 +596,20 @@ const ChannelSettingModeratorRow: React.FC<ChannelSettingModeratorRowProps> = Re
 ChannelSettingModeratorRow.displayName = 'ChannelSettingModeratorRow';
 
 interface ChannelSettingBlockedMemberRowProps {
-  user: { userId: string };
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId'>;
   member: Types.Member;
   columnWidths: number[];
 }
 
-const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowProps> = React.memo(({ user, server, channel, member, columnWidths }) => {
+const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowProps> = React.memo(({ server, channel, member, columnWidths }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
   const isBlockedPermanently = member.blockedUntil === -1;
-  const { buildContextMenu } = useChannelSettingBlockedMemberCtxMenu({ user, server, channel, member });
+  const { buildContextMenu } = useChannelSettingBlockedMemberCtxMenu({ server, channel, member });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));
