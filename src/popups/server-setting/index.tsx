@@ -577,7 +577,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 </thead>
                 <tbody className="table">
                   {sortedBlockMembers.map((member) => (
-                    <ServerSettingBlockedMemberRow key={member.userId} user={user} server={server} member={member} permissionLevel={permissionLevel} columnWidths={blockMemberColumnWidths} />
+                    <ServerSettingBlockedMemberRow key={member.userId} user={user} server={server} member={member} columnWidths={blockMemberColumnWidths} />
                   ))}
                 </tbody>
               </table>
@@ -653,17 +653,16 @@ interface ServerSettingBlockedMemberRowProps {
   user: { userId: string };
   server: Pick<Types.Server, 'serverId'>;
   member: Types.Member;
-  permissionLevel: Types.Permission;
   columnWidths: number[];
 }
 
-const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps> = React.memo(({ user, server, member, permissionLevel, columnWidths }) => {
+const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps> = React.memo(({ user, server, member, columnWidths }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
-  const { buildContextMenu } = useServerSettingBlockedMemberCtxMenu({ user, server, member, permissionLevel });
+  const { buildContextMenu } = useServerSettingBlockedMemberCtxMenu({ user, server, member });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));
