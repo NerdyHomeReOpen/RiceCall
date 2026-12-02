@@ -32,13 +32,24 @@ interface UseQueueUserCtxMenuProps {
   currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'lobbyId'>;
   currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel' | 'categoryId'>;
   queueMember: Pick<Types.QueueMember, 'userId' | 'permissionLevel' | 'name' | 'currentServerId' | 'currentChannelId' | 'isVoiceMuted' | 'isTextMuted' | 'position'>;
+  queueLength: number;
   isMuted: boolean;
   isFriend: boolean;
   onMuteUser: (userId: string) => void;
   onUnmuteUser: (userId: string) => void;
 }
 
-export const useQueueUserCtxMenu = ({ user, currentServer, currentChannel, queueMember, isMuted, isFriend, onMuteUser, onUnmuteUser }: UseQueueUserCtxMenuProps): Types.ContextMenuBuilder => {
+export const useQueueUserCtxMenu = ({
+  user,
+  currentServer,
+  currentChannel,
+  queueMember,
+  queueLength,
+  isMuted,
+  isFriend,
+  onMuteUser,
+  onUnmuteUser,
+}: UseQueueUserCtxMenuProps): Types.ContextMenuBuilder => {
   const { t } = useTranslation();
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
   const isSelf = queueMember.userId === user.userId;
@@ -48,7 +59,7 @@ export const useQueueUserCtxMenu = ({ user, currentServer, currentChannel, queue
   const isChannelMod = permissionLevel >= Permission.ChannelMod;
   const canIncreaseQueueTime = queueMember.position === 0 && isChannelMod;
   const canMoveUpQueue = queueMember.position > 1 && isChannelMod;
-  const canMoveDownQueue = queueMember.position > 0 && isChannelMod;
+  const canMoveDownQueue = queueMember.position > 0 && queueMember.position < queueLength - 1 && isChannelMod;
   const canAddFriend = !isSelf && !isFriend;
   const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && queueMember.permissionLevel >= Permission.Member;
   const canMuteInChannel = !isSelf && isLowerLevel && isChannelMod;
