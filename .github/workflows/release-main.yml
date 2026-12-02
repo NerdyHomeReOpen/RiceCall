@@ -15,10 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: windows-latest
+          - os: windows-2022
             build_name: win-x64
             args: '--win --x64 --publish never -c electron-builder.json'
-          - os: windows-latest
+          - os: windows-2022
             build_name: win-ia32
             args: '--win --ia32 --publish never -c electron-builder.json'
 
