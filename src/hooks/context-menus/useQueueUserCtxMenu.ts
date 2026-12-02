@@ -49,7 +49,7 @@ export const useQueueUserCtxMenu = ({ user, currentServer, currentChannel, queue
   const canMoveUpQueue = queueMember.position > 1 && isChannelMod;
   const canMoveDownQueue = queueMember.position > 0 && isChannelMod;
   const canAddFriend = !isSelf && !isFriend;
-  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && permissionLevel >= Permission.Member;
+  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && queueMember.permissionLevel >= Permission.Member;
   const canMuteInChannel = !isSelf && isLowerLevel && isChannelMod;
   const canKickFromChannel = !isSelf && isLowerLevel && !isInLobby && isChannelMod;
   const canKickFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;

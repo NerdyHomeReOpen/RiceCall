@@ -67,7 +67,7 @@ export const useMemberCtxMenu = ({
   const canJoinUserChannel = !isSelf && !isInSameChannel;
   const canAddToQueue = !isSelf && isEqualOrLowerLevel && isChannelQueueMode && permissionLevel >= Permission.ChannelMod;
   const canAddFriend = !isSelf && !isFriend;
-  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && permissionLevel >= Permission.Member;
+  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && member.permissionLevel >= Permission.Member;
   const canMoveToChannel = !isSelf && !isInSameChannel && isEqualOrLowerLevel && currentPermissionLevel >= Permission.ChannelMod && permissionLevel >= Permission.ChannelMod;
   const canMuteInChannel = !isSelf && isLowerLevel && permissionLevel >= Permission.ChannelMod;
   const canKickFromChannel = !isSelf && isLowerLevel && !isInLobby && permissionLevel >= Permission.ChannelMod;

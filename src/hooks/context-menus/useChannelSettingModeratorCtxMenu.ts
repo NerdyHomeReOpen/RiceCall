@@ -21,7 +21,7 @@ export const useChannelSettingModeratorCtxMenu = ({ user, server, channel, moder
   const isModeratorChannelMod = moderator.permissionLevel >= Permission.ChannelMod;
   const isModeratorChannelAdmin = moderator.permissionLevel >= Permission.ChannelAdmin;
   const isModeratorServerAdmin = moderator.permissionLevel >= Permission.ServerAdmin;
-  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && permissionLevel >= Permission.Member;
+  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && moderator.permissionLevel >= Permission.Member;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
   const canManageMember = !isSelf && isLowerLevel && moderator.permissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;
 
