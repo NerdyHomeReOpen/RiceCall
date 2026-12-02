@@ -11,13 +11,15 @@ interface UseChannelEventCtxMenuProps {
   user: Pick<Types.User, 'userId'>;
   currentServer: Pick<Types.Server, 'serverId'>;
   event: Pick<Types.ChannelEvent, 'userId' | 'permissionLevel'>;
+  section: 'current' | 'all';
   permissionLevel: Types.Permission;
 }
 
-export const useChannelEventCtxMenu = ({ user, currentServer, event, permissionLevel }: UseChannelEventCtxMenuProps): Types.ContextMenuBuilder => {
+export const useChannelEventCtxMenu = ({ user, currentServer, event, section, permissionLevel }: UseChannelEventCtxMenuProps): Types.ContextMenuBuilder => {
   const isSelf = event.userId === user.userId;
   const isLowerLevel = event.permissionLevel < permissionLevel;
-  const canKickFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
+  const isCurrentChannelSection = section === 'current';
+  const canKickFromServer = isCurrentChannelSection && !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(
