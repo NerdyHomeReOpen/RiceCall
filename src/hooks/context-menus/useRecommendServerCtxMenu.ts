@@ -17,7 +17,7 @@ export const useRecommendServerCtxMenu = ({ user, recommendServer, onJoinServer 
     () =>
       new ContextMenu()
         .addJoinServerOption(onJoinServer)
-        .addViewServerInfoOption(() => openServerSetting(user.userId, recommendServer.serverId))
+        .addViewServerInfoOption({ disabled: true }, () => openServerSetting(user.userId, recommendServer.serverId))
         .build(),
     [user, recommendServer, onJoinServer],
   );
