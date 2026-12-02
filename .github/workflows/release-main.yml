@@ -56,6 +56,7 @@ jobs:
         run: yarn install --frozen-lockfile
 
       - name: Create environment files
+        shell: bash
         env:
           MAIN_SERVICE_URL: ${{ secrets.MAIN_SERVICE_URL }}
           MAIN_SERVICE_DEV_URL: ${{ secrets.MAIN_SERVICE_DEV_URL }}
