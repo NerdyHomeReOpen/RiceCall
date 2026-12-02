@@ -12,7 +12,7 @@ interface UseFriendGroupCtxMenuProps {
 }
 
 export const useFriendGroupCtxMenu = ({ user, friendGroup }: UseFriendGroupCtxMenuProps): Types.ContextMenuBuilder => {
-  const isCustomFriendGroup = !['', 'blacklist', 'stranger'].includes(friendGroup.friendGroupId);
+  const isCustomFriendGroup = !['', 'default', 'blacklist', 'stranger'].includes(friendGroup.friendGroupId);
 
   const buildContextMenu = useCallback(
     () =>

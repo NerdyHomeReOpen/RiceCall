@@ -39,11 +39,11 @@ export const useFriendTabCtxMenu = ({ user, friend, friendGroups, defaultFriendG
 
     return new ContextMenu()
       .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(friend.targetId))
-      .addViewProfileOption({ show: true }, () => openUserInfo(friend.targetId))
+      .addViewProfileOption({ show: !isSelf }, () => openUserInfo(friend.targetId))
       .addAddFriendOption({ show: canAddFriend }, () => openApplyFriend(user.userId, friend.targetId))
       .addEditNoteOption({ show: canEditNote }, () => openEditFriendNote(user.userId, friend.targetId))
       .addSeparator()
-      .addPermissionSettingOption({ show: canSetPermission, onHideOrShowOnlineClick: () => {}, onNotifyFriendOnlineClick: () => {} })
+      .addPermissionSettingOption({ show: canSetPermission, disabled: true, onHideOrShowOnlineClick: () => {}, onNotifyFriendOnlineClick: () => {} })
       .addEditFriendFriendGroupOption({ show: canEditFriendGroup && hasFriendGroupItem }, friendGroupItems)
       .addBlockUserOption({ show: !isSelf, isBlocked: friend.isBlocked }, () => (friend.isBlocked ? unblockUser(friend.targetId, friend.name) : blockUser(friend.targetId, friend.name)))
       .addDeleteFriendOption({ show: canDeleteFriend }, () => deleteFriend(friend.targetId, friend.name))
