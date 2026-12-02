@@ -72,11 +72,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const movableCategoryUserIds = categoryMembers.filter((cm) => cm.userId !== user.userId && cm.permissionLevel <= permissionLevel).map((cm) => cm.userId);
   const sortedCategoryChannels = [...categoryChannels].sort((a, b) => a.order - b.order);
 
-  const sortedCategoryMembers = [...categoryMembers].sort((a, b) => {
-    if (a.userId === user.userId && b.userId !== user.userId) return -1;
-    if (b.userId === user.userId && a.userId !== user.userId) return 1;
-    return b.permissionLevel - a.permissionLevel || b.lastJoinChannelAt - a.lastJoinChannelAt;
-  });
+  const sortedCategoryMembers = [...categoryMembers].sort((a, b) => b.lastJoinChannelAt - a.lastJoinChannelAt);
 
   const isInChannel = currentChannel.channelId === category.channelId;
   const isInCategory = categoryMembers.some((m) => m.currentChannelId === currentChannel.channelId);
