@@ -24,45 +24,28 @@ import {
   table_announcements,
   table_notifications,
 } from './database';
+import type { PopupOpenRequest } from './popup';
+import type { Locale } from './locales';
 
 export type Announcement = table_announcements;
-
 export type Notification = table_notifications;
-
 export type User = table_users & table_global_permissions & table_user_settings & { badges: string };
-
 export type UserSetting = table_user_settings;
-
 export type Badge = table_badges & table_user_badges;
-
 export type Friend = table_friends & table_users & table_user_settings & { badges: string };
-
 export type FriendActivity = table_users & table_user_activities;
-
 export type FriendGroup = table_friend_groups;
-
 export type FriendApplication = table_friend_applications & table_users;
-
 export type Server = table_servers & table_user_servers & table_server_permissions & { contribution: number };
-
 export type RecommendServer = table_servers & table_recommend_servers & { online: number };
-
 export type Category = table_channels & table_channel_muted_users & table_channel_permissions & { type: 'category' };
-
 export type Channel = table_channels & table_channel_muted_users & table_channel_permissions & { type: 'channel' };
-
 export type ChannelEvent = OnlineMember & { type: 'join' | 'move' | 'leave'; prevChannelId: string | null; nextChannelId: string | null; timestamp: number };
-
 export type OnlineMember = table_members & table_users & table_channel_muted_users & table_server_permissions & { badges: string };
-
 export type QueueUser = { userId: string; position: number; leftTime: number; isQueueControlled: boolean };
-
 export type QueueMember = QueueUser & OnlineMember;
-
 export type Member = table_members & table_users & table_server_blocked_users & table_server_permissions;
-
 export type MemberApplication = table_member_applications & table_users;
-
 export type MemberInvitation = table_member_invitations & table_servers;
 
 export type Message = {
@@ -74,59 +57,56 @@ export type Message = {
 };
 
 export type ChannelMessage = Message & Member & { type: 'general' };
-
-export type ChatHistory = Message & User & { type: 'chatHistory'; user1Id: string; user2Id: string };
-
 export type DirectMessage = Message & User & { type: 'dm'; user1Id: string; user2Id: string };
+
+// A stored message from GET /direct-messages or /channel-messages; nickname is the sender's nickname in the channel's server.
+export type HistoryMessage = { messageId: number; content: string; createdAt: number; sender: { userId: string; name: string; nickname: string | null; avatarUrl: string | null } };
+
+// Page 1 holds the newest messages; total counts every message that matches the filter.
+export type HistoryPage = { messages: HistoryMessage[]; total: number; page: number; pageSize: number };
 
 export type PromptMessage = Message & { type: 'alert' | 'info' | 'warn' | 'event'; displaySeconds?: number };
 
 export type SystemSettings = {
-  autoLogin: boolean;
-  autoLaunch: boolean;
-  alwaysOnTop: boolean;
-  statusAutoIdle: boolean;
+  isAutoLoginEnabled: boolean;
+  isAutoLaunchEnabled: boolean;
+  isAlwaysOnTop: boolean;
+  isStatusAutoIdleEnabled: boolean;
   statusAutoIdleMinutes: number;
-  statusAutoDnd: boolean;
+  isStatusAutoDndEnabled: boolean;
   channelUIMode: ChannelUIMode;
   closeToTray: boolean;
   fontSize: number;
   font: string;
-
   inputAudioDevice: string;
   outputAudioDevice: string;
   recordFormat: RecordFormat;
   recordSavePath: string;
-  mixEffect: boolean;
+  isMixEffectEnabled: boolean;
   mixEffectType: string;
-  autoMixSetting: boolean;
-  echoCancellation: boolean;
-  noiseCancellation: boolean;
-  microphoneAmplification: boolean;
-  manualMixMode: boolean;
+  isAutoMixSettingEnabled: boolean;
+  isEchoCancellationEnabled: boolean;
+  isNoiseCancellationEnabled: boolean;
+  isMicrophoneAmplificationEnabled: boolean;
+  isManualMixMode: boolean;
   mixMode: MixMode;
-
   speakingMode: SpeakingMode;
   defaultSpeakingKey: string;
-
-  notSaveMessageHistory: boolean;
-
+  disableMessageHistory: boolean;
   hotKeyOpenMainWindow: string;
   hotKeyScreenshot: string;
   hotKeyIncreaseVolume: string;
   hotKeyDecreaseVolume: string;
   hotKeyToggleSpeaker: string;
   hotKeyToggleMicrophone: string;
-
   disableAllSoundEffect: boolean;
-  enterVoiceChannelSound: boolean;
-  leaveVoiceChannelSound: boolean;
-  startSpeakingSound: boolean;
-  stopSpeakingSound: boolean;
-  receiveDirectMessageSound: boolean;
-  receiveChannelMessageSound: boolean;
-
-  autoCheckForUpdates: boolean;
+  isEnterVoiceChannelSoundEnabled: boolean;
+  isLeaveVoiceChannelSoundEnabled: boolean;
+  isStartSpeakingSoundEnabled: boolean;
+  isStopSpeakingSoundEnabled: boolean;
+  isReceiveDirectMessageSoundEnabled: boolean;
+  isReceiveChannelMessageSoundEnabled: boolean;
+  isAutoCheckForUpdatesEnabled: boolean;
   updateCheckInterval: number;
   updateChannel: string;
 };
@@ -143,6 +123,8 @@ export type ContextMenuItem = {
   style?: React.CSSProperties;
   onClick?: () => void;
 };
+
+export type ContextMenuBuilder = { buildContextMenu: () => ContextMenuItem[] };
 
 export type NotificationMenuItem = {
   id: string;
@@ -186,16 +168,12 @@ export type DiscordPresence = {
 };
 
 export type SpeakingMode = 'key' | 'auto';
-
 export type MixMode = 'all' | 'app';
-
 export type RTCStatus = 'disconnected' | 'connecting' | 'connected' | 'failed';
-
 export type ChannelUIMode = 'classic' | 'three-line' | 'auto';
-
 export type RecordFormat = 'wav' | 'mp3';
 
-export type LanguageKey = 'zh-TW' | 'zh-CN' | 'en-US' | 'fa-IR' | 'pt-BR' | 'ru-RU' | 'es-ES' | 'tr-TR';
+export type { Locale } from './locales';
 
 export type RegionKey = 'zh-TW' | 'zh-CN' | 'en-US';
 
@@ -280,10 +258,8 @@ export type ClientToServerEvents = {
   unblockUserFromServer: (...args: { userId: string; serverId: string }[]) => void;
   createServer: (...args: { preset: Partial<table_servers> }[]) => void;
   editServer: (...args: { serverId: string; update: Partial<table_servers> }[]) => void;
-  deleteServer: (...args: { serverId: string }[]) => void;
   connectChannel: (...args: { serverId: string; channelId: string; password?: string }[]) => void;
   moveUserToChannel: (...args: { userId: string; serverId: string; channelId: string }[]) => void;
-  disconnectChannel: (...args: { serverId: string; channelId: string }[]) => void;
   blockUserFromChannel: (...args: { userId: string; serverId: string; channelId: string; blockUntil?: number }[]) => void;
   unblockUserFromChannel: (...args: { userId: string; serverId: string; channelId: string }[]) => void;
   createChannel: (...args: { serverId: string; preset: Partial<table_channels> }[]) => void;
@@ -316,7 +292,6 @@ export type ClientToServerEvents = {
   actionMessage: (...args: { serverId: string; channelId?: string; preset: Partial<PromptMessage> }[]) => void;
   directMessage: (...args: { targetId: string; preset: Partial<DirectMessage> }[]) => void;
   shakeWindow: (...args: { targetId: string }[]) => void;
-  chatHistory: (...args: { userId: string; targetId: string }[]) => void;
 };
 
 export type ServerToClientEvents = {
@@ -329,23 +304,18 @@ export type ServerToClientEvents = {
   reconnect_failed: () => void;
   disconnect: () => void;
   heartbeat: (...args: { seq: number; latency: number }[]) => void;
-  notification: (...args: { message: string }[]) => void; // TODO: Not used yet
   userUpdate: (...args: { update: Partial<User> }[]) => void;
   friendGroupAdd: (...args: { data: FriendGroup }[]) => void;
   friendGroupUpdate: (...args: { friendGroupId: string; update: Partial<FriendGroup> }[]) => void;
   friendGroupRemove: (...args: { friendGroupId: string }[]) => void;
   friendAdd: (...args: { data: Friend }[]) => void;
   friendUpdate: (...args: { targetId: string; update: Partial<Friend> }[]) => void;
-  friendRemove: (...args: { targetId: string }[]) => void;
   friendApplicationAdd: (...args: { data: FriendApplication }[]) => void;
   friendApplicationUpdate: (...args: { senderId: string; update: Partial<FriendApplication> }[]) => void;
   friendApplicationRemove: (...args: { senderId: string }[]) => void;
   serverAdd: (...args: { data: Server }[]) => void;
   serverUpdate: (...args: { serverId: string; update: Partial<Server> }[]) => void;
-  serverRemove: (...args: { serverId: string }[]) => void;
-  serverMemberAdd: (...args: { data: Member }[]) => void;
   serverMemberUpdate: (...args: { userId: string; serverId: string; update: Partial<Member> }[]) => void;
-  serverMemberRemove: (...args: { userId: string; serverId: string }[]) => void;
   serverOnlineMemberAdd: (...args: { data: OnlineMember }[]) => void;
   serverOnlineMemberUpdate: (...args: { userId: string; serverId: string; update: Partial<OnlineMember> }[]) => void;
   serverOnlineMemberRemove: (...args: { userId: string; serverId: string }[]) => void;
@@ -364,38 +334,42 @@ export type ServerToClientEvents = {
   actionMessage: (...args: PromptMessage[]) => void;
   directMessage: (...args: (DirectMessage & { event?: 'directMessage'; message?: DirectMessage; initialData?: unknown })[]) => void;
   shakeWindow: (...args: (DirectMessage & { event?: 'shakeWindow'; message?: DirectMessage; initialData?: unknown })[]) => void;
-  chatHistory: (...args: ChatHistory[]) => void;
-  SFUJoined: (...args: { channelId: string }[]) => void;
-  SFULeft: () => void;
-  SFUNewProducer: (...args: { userId: string; producerId: string; channelId: string }[]) => void;
-  SFUProducerClosed: (...args: { userId: string; producerId: string }[]) => void;
+  sfuJoined: (...args: { channelId: string }[]) => void;
+  sfuLeft: () => void;
+  sfuProducerAdd: (...args: { userId: string; producerId: string; channelId: string }[]) => void;
+  sfuProducerRemove: (...args: { userId: string; producerId: string }[]) => void;
   webrtcDisconnectCountUpdate: (count: number) => void;
   playSound: (...args: ('enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage' | 'startSpeaking' | 'stopSpeaking')[]) => void;
-  openPopup: (...args: { type: PopupType; id: string; initialData?: unknown; force?: boolean }[]) => void;
+  openPopup: (...args: PopupOpenRequest[]) => void;
   error: (error: { code: number; message: string }) => void;
 };
 
 export type ClientToServerEventsWithAck = {
-  SFUCreateTransport: (payload: SFUCreateTransportParams) => SFUCreateTransportReturnType;
-  SFUConnectTransport: (payload: SFUConnectTransportParams) => void;
-  SFUCreateProducer: (payload: SFUCreateProducerParams) => SFUCreateProducerReturnType;
-  SFUCreateConsumer: (payload: SFUCreateConsumerParams) => SFUCreateConsumerReturnType;
-  SFUJoin: (payload: { channelId: string }) => void;
-  SFULeave: (payload: { channelId: string }) => void;
+  showViewer: (payload: { channelId: string }) => {
+    viewer: { userId: string; isHeartUsed: boolean; availableFlowers: number; nextRestoreAt: number | null; totalSentFlowers: number; maxFlowers: number };
+  };
+  showGift: (payload: { channelId: string; action: 'heart' | 'flower'; requestId: string }) => {
+    isDuplicate: boolean;
+    viewer: { userId: string; isHeartUsed: boolean; availableFlowers: number; nextRestoreAt: number | null; totalSentFlowers: number; maxFlowers: number };
+  };
+  sfuCreateTransport: (payload: SfuCreateTransportParams) => SfuCreateTransportReturnType;
+  sfuConnectTransport: (payload: SfuConnectTransportParams) => void;
+  sfuCreateProducer: (payload: SfuCreateProducerParams) => SfuCreateProducerReturnType;
+  sfuCreateConsumer: (payload: SfuCreateConsumerParams) => SfuCreateConsumerReturnType;
 };
 
 export type StoreType = {
-  accounts: Record<string, { autoLogin: boolean; rememberAccount: boolean; password: string }>;
-  language: LanguageKey;
+  accounts: Record<string, { isAutoLoginEnabled: boolean; rememberAccount: boolean; password: string }>;
+  locale: Locale;
   customThemes: Theme[];
   currentTheme: Theme | null;
-  autoLogin: boolean;
-  autoLaunch: boolean;
-  alwaysOnTop: boolean;
+  isAutoLoginEnabled: boolean;
+  isAutoLaunchEnabled: boolean;
+  isAlwaysOnTop: boolean;
   closeToTray: boolean;
-  statusAutoIdle: boolean;
+  isStatusAutoIdleEnabled: boolean;
   statusAutoIdleMinutes: number;
-  statusAutoDnd: boolean;
+  isStatusAutoDndEnabled: boolean;
   channelUIMode: ChannelUIMode;
   font: string;
   fontSize: number;
@@ -403,17 +377,17 @@ export type StoreType = {
   outputAudioDevice: string;
   recordFormat: RecordFormat;
   recordSavePath: string;
-  mixEffect: boolean;
+  isMixEffectEnabled: boolean;
   mixEffectType: string;
-  autoMixSetting: boolean;
-  echoCancellation: boolean;
-  noiseCancellation: boolean;
-  microphoneAmplification: boolean;
-  manualMixMode: boolean;
+  isAutoMixSettingEnabled: boolean;
+  isEchoCancellationEnabled: boolean;
+  isNoiseCancellationEnabled: boolean;
+  isMicrophoneAmplificationEnabled: boolean;
+  isManualMixMode: boolean;
   mixMode: MixMode;
   speakingMode: SpeakingMode;
   defaultSpeakingKey: string;
-  notSaveMessageHistory: boolean;
+  disableMessageHistory: boolean;
   hotKeyOpenMainWindow: string;
   hotKeyScreenshot: string;
   hotKeyIncreaseVolume: string;
@@ -421,65 +395,65 @@ export type StoreType = {
   hotKeyToggleSpeaker: string;
   hotKeyToggleMicrophone: string;
   disableAllSoundEffect: boolean;
-  enterVoiceChannelSound: boolean;
-  leaveVoiceChannelSound: boolean;
-  startSpeakingSound: boolean;
-  stopSpeakingSound: boolean;
-  receiveDirectMessageSound: boolean;
-  receiveChannelMessageSound: boolean;
-  dontShowDisclaimer: boolean;
-  autoCheckForUpdates: boolean;
+  isEnterVoiceChannelSoundEnabled: boolean;
+  isLeaveVoiceChannelSoundEnabled: boolean;
+  isStartSpeakingSoundEnabled: boolean;
+  isStopSpeakingSoundEnabled: boolean;
+  isReceiveDirectMessageSoundEnabled: boolean;
+  isReceiveChannelMessageSoundEnabled: boolean;
+  isDisclaimerHidden: boolean;
+  isAutoCheckForUpdatesEnabled: boolean;
   updateCheckInterval: number;
   updateChannel: string;
   env: 'prod' | 'dev';
   token: string;
 };
 
-export type SFUCreateTransportParams = {
+export type SfuCreateTransportParams = {
   direction: 'send' | 'recv';
   channelId: string;
 };
 
-export type SFUCreateTransportReturnType = {
+export type SfuCreateTransportReturnType = {
   id: string;
-  iceParameters: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-  iceCandidates: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-  dtlsParameters: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-  routerRtpCapabilities: any; // eslint-disable-line @typescript-eslint/no-explicit-any
-  producers?: SFUCreateProducerReturnType[];
+  iceParameters: mediasoupClient.types.IceParameters;
+  iceCandidates: mediasoupClient.types.IceCandidate[];
+  dtlsParameters: mediasoupClient.types.DtlsParameters;
+  routerRtpCapabilities: mediasoupClient.types.RtpCapabilities;
+  producers?: SfuCreateProducerReturnType[];
 };
 
-export type SFUConnectTransportParams = {
+export type SfuConnectTransportParams = {
   transportId: string;
-  dtlsParameters: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  dtlsParameters: mediasoupClient.types.DtlsParameters;
 };
 
-export type SFUCreateProducerParams = {
+export type SfuCreateProducerParams = {
   kind: mediasoupClient.types.MediaKind;
   transportId: string;
-  rtpParameters: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  rtpParameters: mediasoupClient.types.RtpParameters;
   channelId: string;
 };
 
-export type SFUCreateProducerReturnType = {
+export type SfuCreateProducerReturnType = {
   id: string;
   userId: string;
   kind: mediasoupClient.types.MediaKind;
 };
 
-export type SFUCreateConsumerParams = {
+export type SfuCreateConsumerParams = {
   transportId: string;
   producerId: string;
-  rtpCapabilities: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  rtpCapabilities: mediasoupClient.types.RtpCapabilities;
   channelId: string;
 };
 
-export type SFUCreateConsumerReturnType = {
+export type SfuCreateConsumerReturnType = {
   id: string;
   userId: string;
   producerId: string;
   kind: mediasoupClient.types.MediaKind;
-  rtpParameters: any; // eslint-disable-line @typescript-eslint/no-explicit-any
+  rtpParameters: mediasoupClient.types.RtpParameters;
 };
 
 export type Staff = {
@@ -535,7 +509,7 @@ export type Stage = {
   status: StepStatus;
 };
 
-export type SFUDiagnosisInfo = {
+export type SfuDiagnosisInfo = {
   ip?: string;
   port?: number;
 };
@@ -560,3 +534,4 @@ export type StoreStateSnapshot = {
 };
 
 export * from './database';
+export * from './popup';

@@ -1,6 +1,6 @@
 import React, { useContext, createContext, ReactNode, useState, useMemo, useCallback } from 'react';
 
-import LoadingOverlay from '@/components/LoadingOverlay';
+import LoadingOverlay from '@/components/loading-overlay';
 
 interface LoadingContextType {
   getIsLoading: () => boolean;
@@ -10,11 +10,13 @@ interface LoadingContextType {
 
 const LoadingContext = createContext<LoadingContextType | null>(null);
 
-export const useLoading = () => {
+export const useLoading = (): LoadingContextType => {
   const context = useContext(LoadingContext);
+
   if (!context) {
     throw new Error('useLoading must be used within a LoadingProvider');
   }
+
   return context;
 };
 
@@ -22,7 +24,7 @@ interface LoadingProviderProps {
   children: ReactNode;
 }
 
-const LoadingProvider = ({ children }: LoadingProviderProps) => {
+const LoadingProvider = ({ children }: LoadingProviderProps): React.JSX.Element => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadingServerId, setLoadingServerId] = useState<string>('');
 

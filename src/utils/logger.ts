@@ -21,17 +21,6 @@ async function loadLogger() {
 
 loadLogger();
 
-/**
- * Logger class
- * @param origin - The origin of the log
- * @example
- * const logger = new Logger('MyLogger')
- * logger.info('Hello, world!')
- * logger.warn('Warning!')
- * logger.error('Error!')
- * logger.command('Command!')
- * logger.success('Success!')
- */
 export default class Logger {
   private origin: string;
 
@@ -39,31 +28,31 @@ export default class Logger {
     this.origin = origin;
   }
 
-  static async load() {
+  static async load(): Promise<void> {
     loadLogger();
   }
 
-  info(...messages: string[]) {
+  info(...messages: string[]): void {
     if (!logger) return;
     logger.info(`[${this.origin}] ${messages.join(' ')}`);
   }
 
-  command(...messages: string[]) {
+  command(...messages: string[]): void {
     if (!logger) return;
     logger.info(`[${this.origin}] ${messages.join(' ')}`);
   }
 
-  success(...messages: string[]) {
+  success(...messages: string[]): void {
     if (!logger) return;
     logger.info(`[${this.origin}] ${messages.join(' ')}`);
   }
 
-  warn(...messages: string[]) {
+  warn(...messages: string[]): void {
     if (!logger) return;
     logger.warn(`[${this.origin}] ${messages.join(' ')}`);
   }
 
-  error(...messages: string[]) {
+  error(...messages: string[]): void {
     if (!logger) return;
     logger.error(`[${this.origin}] ${messages.join(' ')}`);
   }

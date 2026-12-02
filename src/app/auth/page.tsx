@@ -6,17 +6,15 @@ import { useTranslation } from 'react-i18next';
 
 import * as ipc from '@/main/ipc';
 
-import AuthHeader from '@/components/AuthHeader';
+import AuthHeader from '@/components/auth-header';
 
-import LoginPage from '@/page-components/Login';
-import RegisterPage from '@/page-components/Register';
-import ChangeServerPage from '@/page-components/ChangeServer';
+import LoginPage from '@/page-components/login';
+import RegisterPage from '@/page-components/register';
+import ChangeServerPage from '@/page-components/change-server';
 
 const AuthPageComponent: React.FC = React.memo(() => {
   const { t } = useTranslation();
-
   const [section, setSection] = useState<'register' | 'login' | 'change-server'>('login');
-
   const isDisplayLoginPage = section === 'login';
   const isDisplayRegisterPage = section === 'register';
   const isDisplayChangeServerPage = section === 'change-server';

@@ -23,10 +23,12 @@ class LocalStorageAdapter implements I18nStorageType {
 
   keys(): string[] {
     const result: string[] = [];
+
     for (let i = 0; i < localStorage.length; i++) {
       const k = localStorage.key(i);
       if (k) result.push(k);
     }
+
     return result;
   }
 }
@@ -34,19 +36,17 @@ class LocalStorageAdapter implements I18nStorageType {
 class FsAdapter implements I18nStorageType {
   constructor(
     private dir: string,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    private fs: any,
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    private path: any,
+    private fs: typeof import('fs'),
+    private path: typeof import('path'),
   ) {}
 
   private filePath(key: string): string {
-    return this.path.join(this.dir, encodeURIComponent(key) + '.dat') as string;
+    return this.path.join(this.dir, encodeURIComponent(key) + '.dat');
   }
 
   getItem(key: string): string | null {
     try {
-      return this.fs.readFileSync(this.filePath(key), 'utf-8') as string;
+      return this.fs.readFileSync(this.filePath(key), 'utf-8');
     } catch {
       return null;
     }
@@ -56,16 +56,14 @@ class FsAdapter implements I18nStorageType {
     try {
       this.fs.writeFileSync(this.filePath(key), value, 'utf-8');
     } catch (e) {
-      console.warn('[i18n] fs write failed:', e);
+      new Logger('I18N_STORAGE').warn(`fs write failed: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
   removeItem(key: string): void {
     try {
       this.fs.unlinkSync(this.filePath(key));
-    } catch {
-      // ignore if file does not exist
-    }
+    } catch {}
   }
 
   keys(): string[] {
@@ -82,8 +80,10 @@ class NoopStorage implements I18nStorageType {
   getItem(_key: string): string | null {
     return null;
   }
+
   setItem(_key: string, _value: string): void {}
   removeItem(_key: string): void {}
+
   keys(): string[] {
     return [];
   }
@@ -108,26 +108,17 @@ export async function loadStorage(): Promise<void> {
   }
 }
 
-/**
- * I18nStorage class
- * @example
- * I18nStorage.load()
- * const storage = I18nStorage.getStorage()
- * storage.getItem('key')
- * storage.setItem('key', 'value')
- * storage.removeItem('key')
- * storage.keys()
- */
 export default class I18nStorage {
-  static async load() {
+  static async load(): Promise<void> {
     loadStorage();
   }
 
   static get(): I18nStorageType {
     if (!storage) {
-      new Logger('I18nStorage').error('storage not initialized');
+      new Logger('I18N_STORAGE').error('storage not initialized');
       return new NoopStorage();
     }
+
     return storage;
   }
 }

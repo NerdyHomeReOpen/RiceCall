@@ -1,21 +1,7 @@
 type SortDirection = 1 | -1;
 type SortField<T> = keyof T;
 
-/**
- * Create a sorter function for sorting an array of objects
- *
- * Example usage:
- * ```ts
- * const users = [{ name: 'Alice', age: 25 }, { name: 'Bob', age: 30 }];
- * users.sort(sorter('age', -1)); // Sort by age in descending order
- * users.sort(sorter('name')); // Sort by name in ascending order
- * ```
- *
- * @param field - The field to sort by
- * @param direction - The direction to sort by (1 for ascending, -1 for descending)
- * @returns A function that sorts an array of objects by the specified field in the specified direction
- */
-export function sorter<T extends object>(field: SortField<T>, direction: SortDirection = 1) {
+export function sorter<T extends object>(field: SortField<T>, direction: SortDirection = 1): (a: T, b: T) => number {
   return (a: T, b: T) => {
     const valueA = a[field];
     const valueB = b[field];
@@ -34,4 +20,14 @@ export function sorter<T extends object>(field: SortField<T>, direction: SortDir
 
     return 0;
   };
+}
+
+export function getNextSortDirection(isSameField: boolean, direction: SortDirection): SortDirection {
+  if (isSameField && direction === -1) return 1;
+  return -1;
+}
+
+export function getSortIndicator(isSorted: boolean, direction: SortDirection): string {
+  if (!isSorted) return '';
+  return direction === 1 ? '⏶' : '⏷';
 }

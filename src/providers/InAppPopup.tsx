@@ -4,138 +4,24 @@ import type * as Types from '@/types';
 
 import Logger from '@/utils/logger';
 
-import { POPUP_CONFIGS } from '@/configs/popup';
+import { buildPopup } from '@/popups/PopupRegistry';
 
 import { eventEmitter } from '@/main/event';
 
-import PopupHeader from '@/components/PopupHeader';
-import MaximizedPopup from '@/components/MaximizedPopup';
-
-import About from '@/popups/About';
-import ApplyFriend from '@/popups/ApplyFriend';
-import ApproveFriend from '@/popups/ApproveFriend';
-import ApplyMember from '@/popups/ApplyMember';
-import BlockMember from '@/popups/BlockMember';
-import ChangeTheme from '@/popups/ChangeTheme';
-import ChannelEvent from '@/popups/ChannelEvent';
-import ChannelPassword from '@/popups/ChannelPassword';
-import ChannelSetting from '@/popups/ChannelSetting';
-import ChatHistory from '@/popups/ChatHistory';
-import CreateChannel from '@/popups/CreateChannel';
-import CreateFriendGroup from '@/popups/CreateFriendGroup';
-import CreateServer from '@/popups/CreateServer';
-import Dialog from '@/popups/Dialog';
-import DirectMessage from '@/popups/DirectMessage';
-import EditChannelName from '@/popups/EditChannelName';
-import EditChannelOrder from '@/popups/EditChannelOrder';
-import EditNickname from '@/popups/EditNickname';
-import EditFriendNote from '@/popups/EditFriendNote';
-import EditFriendGroupName from '@/popups/EditFriendGroupName';
-import FriendVerification from '@/popups/FriendVerification';
-import KickMemberFromChannel from '@/popups/KickMemberFromChannel';
-import KickMemberFromServer from '@/popups/KickMemberFromServer';
-import MemberApplicationSetting from '@/popups/MemberApplicationSetting';
-import MemberInvitation from '@/popups/MemberInvitation';
-import NetworkDiagnosis from '@/popups/NetworkDiagnosis';
-import RTCDisconnect from '@/popups/RTCDisconnect';
-import ImageCropper from '@/popups/ImageCropper';
-import InviteFriend from '@/popups/InviteFriend';
-import InviteMember from '@/popups/InviteMember';
-import SearchUser from '@/popups/SearchUser';
-import ServerAnnouncement from '@/popups/ServerAnnouncement';
-import ServerApplication from '@/popups/ServerApplication';
-import ServerSetting from '@/popups/ServerSetting';
-import ServerBroadcast from '@/popups/ServerBroadcast';
-import SystemSetting from '@/popups/SystemSetting';
-import UserInfo from '@/popups/UserInfo';
+import PopupHeader from '@/components/popup-header';
+import MaximizedPopup from '@/components/maximized-popup';
 
 interface PopupProviderProps {
   children: ReactNode;
 }
 
-const PopupProvider = ({ children }: PopupProviderProps) => {
+const PopupProvider = ({ children }: PopupProviderProps): React.JSX.Element => {
   const [popups, setPopups] = useState<Types.Popup[]>([]);
   const [minimizedIds, setMinimizedIds] = useState<Set<string>>(new Set());
-
   const holdingPopupIdRef = useRef<string | null>(null);
   const topZIndexRef = useRef(201);
   const popupsRef = useRef<Types.Popup[]>([]);
-
   const minimizedPopups = popups.filter((p) => minimizedIds.has(p.id));
-
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const getPopup = useCallback((type: Types.PopupType, id: string, initialData: any): Types.Popup => {
-    const node: Record<Types.PopupType, () => React.ReactNode> = {
-      aboutus: () => <About id={id} {...initialData} />,
-      applyFriend: () => <ApplyFriend id={id} {...initialData} />,
-      applyMember: () => <ApplyMember id={id} {...initialData} />,
-      approveFriend: () => <ApproveFriend id={id} {...initialData} />,
-      blockMember: () => <BlockMember id={id} {...initialData} />,
-      changeTheme: () => <ChangeTheme id={id} {...initialData} />,
-      channelEvent: () => <ChannelEvent id={id} {...initialData} />,
-      channelPassword: () => <ChannelPassword id={id} {...initialData} />,
-      channelSetting: () => <ChannelSetting id={id} {...initialData} />,
-      chatHistory: () => <ChatHistory id={id} {...initialData} />,
-      createChannel: () => <CreateChannel id={id} {...initialData} />,
-      createFriendGroup: () => <CreateFriendGroup id={id} {...initialData} />,
-      createServer: () => <CreateServer id={id} {...initialData} />,
-      dialogAlert: () => <Dialog id={id} iconType="ALERT" {...initialData} />,
-      dialogAlert2: () => <Dialog id={id} iconType="ALERT" {...initialData} />,
-      dialogError: () => <Dialog id={id} iconType="ERROR" {...initialData} />,
-      dialogInfo: () => <Dialog id={id} iconType="INFO" {...initialData} />,
-      dialogSuccess: () => <Dialog id={id} iconType="SUCCESS" {...initialData} />,
-      dialogWarning: () => <Dialog id={id} iconType="WARNING" {...initialData} />,
-      directMessage: () => <DirectMessage id={id} {...initialData} />,
-      editChannelOrder: () => <EditChannelOrder id={id} {...initialData} />,
-      editChannelName: () => <EditChannelName id={id} {...initialData} />,
-      editFriendNote: () => <EditFriendNote id={id} {...initialData} />,
-      editFriendGroupName: () => <EditFriendGroupName id={id} {...initialData} />,
-      editNickname: () => <EditNickname id={id} {...initialData} />,
-      friendVerification: () => <FriendVerification id={id} {...initialData} />,
-      imageCropper: () => <ImageCropper id={id} {...initialData} />,
-      inviteFriend: () => <InviteFriend id={id} {...initialData} />,
-      inviteMember: () => <InviteMember id={id} {...initialData} />,
-      kickMemberFromChannel: () => <KickMemberFromChannel id={id} {...initialData} />,
-      kickMemberFromServer: () => <KickMemberFromServer id={id} {...initialData} />,
-      memberApplicationSetting: () => <MemberApplicationSetting id={id} {...initialData} />,
-      memberInvitation: () => <MemberInvitation id={id} {...initialData} />,
-      networkDiagnosis: () => <NetworkDiagnosis id={id} {...initialData} />,
-      rtcDisconnect: () => <RTCDisconnect id={id} {...initialData} />,
-      searchUser: () => <SearchUser id={id} {...initialData} />,
-      serverAnnouncement: () => <ServerAnnouncement id={id} {...initialData} />,
-      serverApplication: () => <ServerApplication id={id} {...initialData} />,
-      serverBroadcast: () => <ServerBroadcast id={id} {...initialData} />,
-      serverSetting: () => <ServerSetting id={id} {...initialData} />,
-      systemSetting: () => <SystemSetting id={id} {...initialData} />,
-      userInfo: () => <UserInfo id={id} {...initialData} />,
-      userSetting: () => <UserInfo id={id} {...initialData} />,
-    };
-
-    const config = POPUP_CONFIGS[type];
-
-    switch (type) {
-      case 'channelSetting':
-        config.title = initialData?.channel?.name ?? config.title;
-        break;
-      case 'directMessage':
-        config.title = initialData?.target?.name ?? config.title;
-        break;
-      case 'userInfo':
-        config.title = initialData?.target?.name ?? config.title;
-        break;
-      case 'serverSetting':
-        config.title = initialData?.server?.name ?? config.title;
-        break;
-    }
-
-    return {
-      id,
-      type,
-      position: { top: 0, left: 0 },
-      ...config,
-      node: node[type as keyof typeof node],
-    };
-  }, []);
 
   const close = useCallback((id: string) => {
     setMinimizedIds((prev) => {
@@ -143,6 +29,7 @@ const PopupProvider = ({ children }: PopupProviderProps) => {
       next.delete(id);
       return next;
     });
+
     setPopups((prev) => prev.filter((p) => p.id !== id));
   }, []);
 
@@ -164,41 +51,38 @@ const PopupProvider = ({ children }: PopupProviderProps) => {
 
   const open = useCallback(
     async (type: Types.PopupType, id: string, initialData: unknown = {}, force = true) => {
-      new Logger('Popup').info(`Opening ${type} (${id})...`);
+      new Logger('POPUP').info(`Opening ${type} (${id})...`);
 
       if (force) {
         close(id);
       } else {
         if (popupsRef.current.findIndex((p) => p.id === id) !== -1) {
           restore(id);
-
           const popupEl = document.querySelector(`[data-popup-id="${id}"]`) as HTMLElement;
           if (!popupEl) return;
-
           topZIndexRef.current++;
           popupEl.style.zIndex = `${topZIndexRef.current}`;
-
           return;
         }
       }
 
-      const popup = getPopup(type, id, initialData);
+      // initialData was loaded for this popup type by main/popup before it was emitted.
+      const popup = buildPopup(id, { type, data: initialData } as Types.PopupData);
 
       const screenWidth = window.innerWidth;
       const screenHeight = window.innerHeight;
       const popupWidth = popup.size.width;
       const popupHeight = popup.size.height;
-
       const centerX = Math.max(0, (screenWidth - popupWidth) / 2);
       const centerY = Math.max(0, (screenHeight - popupHeight) / 2);
-
       setPopups((prev) => [...prev, { ...popup, position: { top: centerY, left: centerX } }]);
     },
-    [getPopup, close, restore],
+    [close, restore],
   );
 
   useEffect(() => {
     eventEmitter.on('open-popup', open);
+
     return () => {
       eventEmitter.off('open-popup', open);
     };
@@ -206,6 +90,7 @@ const PopupProvider = ({ children }: PopupProviderProps) => {
 
   useEffect(() => {
     eventEmitter.on('close-popup', close);
+
     return () => {
       eventEmitter.off('close-popup', close);
     };
@@ -213,6 +98,7 @@ const PopupProvider = ({ children }: PopupProviderProps) => {
 
   useEffect(() => {
     eventEmitter.on('minimize-popup', minimize);
+
     return () => {
       eventEmitter.off('minimize-popup', minimize);
     };
@@ -220,6 +106,7 @@ const PopupProvider = ({ children }: PopupProviderProps) => {
 
   useEffect(() => {
     eventEmitter.on('restore-popup', restore);
+
     return () => {
       eventEmitter.off('restore-popup', restore);
     };
@@ -233,20 +120,14 @@ const PopupProvider = ({ children }: PopupProviderProps) => {
 
     const handleMouseDown = (e: MouseEvent) => {
       const el = e.target as HTMLElement;
-
       const popupEl = el.closest('[data-popup-id]') as HTMLElement | null;
       if (!popupEl) return;
-
       topZIndexRef.current++;
       popupEl.style.zIndex = `${topZIndexRef.current}`;
-
       if (!el.closest('[data-draggable]')) return;
-
       const id = popupEl.getAttribute('data-popup-id');
       if (!id) return;
-
       holdingPopupIdRef.current = id;
-
       startX = e.clientX;
       startY = e.clientY;
       popupStartX = popupEl.offsetLeft;
@@ -256,22 +137,16 @@ const PopupProvider = ({ children }: PopupProviderProps) => {
     const handleMouseMove = (e: MouseEvent) => {
       const id = holdingPopupIdRef.current;
       if (!id) return;
-
       const popupEl = document.querySelector(`[data-popup-id="${id}"]`) as HTMLElement;
       if (!popupEl) return;
-
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-
       let newLeft = popupStartX + dx;
       let newTop = popupStartY + dy;
-
       const popupWidth = popupEl.offsetWidth;
       const popupHeight = popupEl.offsetHeight;
-
       newLeft = Math.max(0, Math.min(newLeft, window.innerWidth - popupWidth));
       newTop = Math.max(0, Math.min(newTop, window.innerHeight - popupHeight));
-
       popupEl.style.left = `${newLeft}px`;
       popupEl.style.top = `${newTop}px`;
     };

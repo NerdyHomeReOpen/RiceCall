@@ -1,20 +1,26 @@
 /* eslint-disable @typescript-eslint/no-require-imports */
+import type { IpcRendererHandlers } from '@/types/preload';
+
 import { isRenderer, isWebsite } from '@/utils/platform';
 
 let _ipcRenderer: typeof window.ipcRenderer | null = null;
-let _webMain: typeof import('@/main/web') | null = null;
+let _webMain: IpcRendererHandlers | null = null;
 
 export const modules = {
-  get default() {
+  // The web build implements the same handlers as the Electron preload bridge.
+  get default(): IpcRendererHandlers {
     if (isRenderer()) {
       if (!_ipcRenderer) {
         _ipcRenderer = window.ipcRenderer;
       }
+
       return _ipcRenderer!;
     } else if (isWebsite()) {
       if (!_webMain) {
-        _webMain = require('@/main/web');
+        const webMain: typeof import('@/main/web') = require('@/main/web');
+        _webMain = webMain;
       }
+
       return _webMain!;
     } else {
       throw new Error('Unsupported platform');

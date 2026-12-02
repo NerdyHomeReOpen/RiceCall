@@ -1,0 +1,150 @@
+import React, { useMemo, useRef } from 'react';
+import { shallowEqual } from 'react-redux';
+
+import { Permission, RelationStatus } from '@/types';
+
+import * as Store from '@/store';
+
+import { openDirectMessage } from '@/services';
+
+import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
+import { useQueueUserCtxMenu } from '@/hooks/context-menus/useQueueUserCtxMenu';
+
+import BadgeList from '@/components/badge-list';
+
+import { useContextMenu } from '@/providers/ContextMenu';
+import { useWebRTC } from '@/providers/WebRTC';
+
+import { getDefaultQueueMember } from '@/utils/default';
+
+interface QueueUserTabProps {
+  queueUserId: string;
+}
+
+const QueueUserTab: React.FC<QueueUserTabProps> = React.memo(({ queueUserId }) => {
+  const { showContextMenu, showUserInfoBlock } = useContextMenu();
+  const { unmuteUser, muteUser } = useWebRTC();
+  const dispatch = useAppDispatch();
+  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const user = useAppSelector(
+    (state) => ({
+      userId: state.user.data.userId,
+      permissionLevel: state.user.data.permissionLevel,
+    }),
+    shallowEqual,
+  );
+
+  const currentServer = useAppSelector(
+    (state) => ({
+      serverId: state.currentServer.data.serverId,
+      permissionLevel: state.currentServer.data.permissionLevel,
+      lobbyId: state.currentServer.data.lobbyId,
+    }),
+    shallowEqual,
+  );
+
+  const currentChannel = useAppSelector(
+    (state) => ({
+      channelId: state.currentChannel.data.channelId,
+      permissionLevel: state.currentChannel.data.permissionLevel,
+      categoryId: state.currentChannel.data.categoryId,
+    }),
+    shallowEqual,
+  );
+
+  const friends = useAppSelector((state) => state.friends.data, shallowEqual);
+  const onlineMembers = useAppSelector((state) => state.onlineMembers.data, shallowEqual);
+  const queueUser = useAppSelector((state) => state.queueUsers.data.find((qu) => qu.userId === queueUserId), shallowEqual);
+  const isSelected = useAppSelector((state) => state.ui.selectedItemId === `queue-${queueUserId}`, shallowEqual);
+  const isSpeaking = useAppSelector((state) => (queueUserId === user.userId ? !!state.webrtc.speakingById['user'] : !!state.webrtc.speakingById[queueUserId]), shallowEqual);
+  const isMuted = useAppSelector((state) => !!state.webrtc.mutedById[queueUserId], shallowEqual);
+  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
+
+  const queueMember = useMemo(() => {
+    const onlineMember = onlineMembers.find((om) => om.userId === queueUserId);
+    if (!onlineMember || !queueUser) return getDefaultQueueMember();
+    return { ...queueUser, ...onlineMember };
+  }, [onlineMembers, queueUser, queueUserId]);
+
+  const isFriend = useMemo(() => friends.some((f) => f.targetId === queueMember.userId && f.relationStatus === RelationStatus.Friend), [friends, queueMember.userId]);
+  const isSelf = queueMember.userId === user.userId;
+  const hasVip = queueMember.vip > 0;
+  const isOnMic = queueMember.position === 0;
+  const isControlled = isOnMic && queueMember.isQueueControlled && permissionLevel < Permission.ChannelMod;
+
+  const getStatusIconPosition = () => {
+    if (isMuted || queueMember.isVoiceMuted || (permissionLevel < Permission.ChannelMod && isControlled)) return 'bg-[position:-12px_0]';
+    if (isSpeaking) return 'bg-[position:-24px_0]';
+    return 'bg-[position:-36px_0]';
+  };
+
+  const { buildContextMenu: buildTabContextMenu } = useQueueUserCtxMenu({
+    user,
+    currentServer,
+    currentChannel,
+    queueMember,
+    isMuted,
+    isFriend,
+    onMuteUser: muteUser,
+    onUnmuteUser: unmuteUser,
+  });
+
+  const handleTabClick = () => {
+    if (isSelected) dispatch(Store.setSelectedItemId(null));
+    else dispatch(Store.setSelectedItemId(`queue-${queueMember.userId}`));
+  };
+
+  const handleTabDoubleClick = () => {
+    if (isSelf) return;
+    openDirectMessage(queueMember.userId);
+  };
+
+  const handleTabContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const { clientX: x, clientY: y } = e;
+    showContextMenu(x, y, 'right-bottom', buildTabContextMenu());
+  };
+
+  const handleTabMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
+    const { right: x, top: y } = e.currentTarget.getBoundingClientRect();
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+
+    hoverTimerRef.current = setTimeout(() => {
+      showUserInfoBlock(x, y, 'right-bottom', queueMember);
+    }, 200);
+  };
+
+  const handleTabMouseLeave = () => {
+    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    hoverTimerRef.current = null;
+  };
+
+  return (
+    <div
+      className={`user-info-card-container relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] mr-[5px] text-shadow-[0_1px_#fff] pl-[10px] ${isSelected ? 'bg-selected' : 'hover:bg-hover'}`}
+      onClick={handleTabClick}
+      onDoubleClick={handleTabDoubleClick}
+      onMouseEnter={handleTabMouseEnter}
+      onMouseLeave={handleTabMouseLeave}
+      onContextMenu={handleTabContextMenu}
+    >
+      <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
+      <div className={`permission-${queueMember.gender} permission-lv-${queueMember.permissionLevel}`} />
+      <div className="text-text-color-quaternary">{queueMember.position + 1}.</div>
+      {hasVip && <div className={`vip-icon vip-${queueMember.vip}`} />}
+      <div className={`truncate ${hasVip ? 'text-text-vip-name' : queueMember.nickname ? 'text-text-nickname' : 'text-text-color-quaternary'}`}>{queueMember.nickname || queueMember.name}</div>
+      <BadgeList badges={JSON.parse(queueMember.badges)} position="left-bottom" direction="right-bottom" maxDisplay={5} />
+      {isOnMic && (
+        <div className="flex items-center px-[3px] ml-auto text-text-color-quaternary bg-notification-toaster-background border border-notification-toaster-border rounded-[3px]">
+          {queueMember.leftTime}s
+        </div>
+      )}
+    </div>
+  );
+});
+
+QueueUserTab.displayName = 'QueueUserTab';
+
+export default QueueUserTab;

@@ -31,7 +31,7 @@ import {
   searchUser,
 } from '@/services';
 
-export function registerApiHandlers() {
+export function registerApiHandlers(): void {
   ipcMain.handle('fetch-user', async (_, params: { userId: string }) => {
     return await fetchUser(params);
   });
@@ -129,7 +129,7 @@ export function registerApiHandlers() {
     return await fetchRecommendServers(params);
   });
 
-  ipcMain.handle('upload-image', async (_, params: { folder: string; imageName: string; imageUnit8Array: Uint8Array }) => {
+  ipcMain.handle('upload-image', async (_, params: { folder: string; imageName: string; imageUnit8Array: Uint8Array; targetServerId?: string; targetChannelId?: string }) => {
     return await uploadImage(params);
   });
 

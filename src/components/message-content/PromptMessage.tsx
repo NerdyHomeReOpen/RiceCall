@@ -1,0 +1,61 @@
+import React, { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import type * as Types from '@/types';
+
+import { useContextMenu } from '@/providers/ContextMenu';
+
+import { usePromptMessageCtxMenu } from '@/hooks/context-menus/usePromptMessageCtxMenu';
+
+import MarkdownContent from '@/components/markdown-content';
+
+import { escapeHtml } from '@/utils/tag-converter';
+import { getPermissionText } from '@/utils/language';
+
+interface PromptMessageProps {
+  messageGroup: Types.PromptMessage & { contents: string[] };
+  messageType?: Types.PromptMessage['type'];
+}
+
+const PromptMessage: React.FC<PromptMessageProps> = React.memo(({ messageGroup, messageType = 'info' }) => {
+  const { t } = useTranslation();
+  const { showContextMenu } = useContextMenu();
+  const escapedMessageParameter = Object.fromEntries(Object.entries(messageGroup.parameter).map(([key, value]) => [key, escapeHtml(value)]));
+
+  const formattedMessagesContents = useMemo(
+    () =>
+      messageGroup.contents.map((content) =>
+        content
+          .split(' ')
+          .map((c) =>
+            c.startsWith('message:') ? t(c, { ns: 'message', ...{ ...escapedMessageParameter, permissionText: getPermissionText(parseInt(messageGroup.parameter.userPermissionLevel)) } }) : c,
+          )
+          .join(' '),
+      ),
+    [messageGroup.contents, escapedMessageParameter, messageGroup.parameter, t],
+  );
+
+  const { buildContextMenu: buildMessageContextMenu } = usePromptMessageCtxMenu({ contentMetadata: messageGroup.contentMetadata });
+
+  const handleMessageContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const { clientX: x, clientY: y } = e;
+    showContextMenu(x, y, 'right-bottom', buildMessageContextMenu());
+  };
+
+  return (
+    <div className="flex flex-row gap-[3px] items-start justify-start min-w-0" onContextMenu={handleMessageContextMenu}>
+      <div
+        className={`flex w-[12px] min-w-[12px] h-[12px] min-h-[12px] bg-no-repeat bg-center ${{ info: "bg-[url('/channel/NT_NOTIFY.svg')]", event: "bg-[url('/channel/NT_NOTIFY.svg')]", warn: "bg-[url('/channel/NT_WARNING.svg')]", alert: "bg-[url('/channel/NT_ANNOUNCEMENT.svg')]" }[messageType]}`}
+      />
+      {formattedMessagesContents.map((content, index) => (
+        <MarkdownContent key={index} markdownText={content} />
+      ))}
+    </div>
+  );
+});
+
+PromptMessage.displayName = 'PromptMessage';
+
+export default PromptMessage;

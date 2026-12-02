@@ -6,41 +6,50 @@ import Logger from '@/utils/logger';
 
 import { broadcast } from '@/main/electron';
 
-let DiagnosisTool: any = null; // eslint-disable-line @typescript-eslint/no-explicit-any
-let activeTool: any = null; // eslint-disable-line @typescript-eslint/no-explicit-any
+// networkdiagnosistool ships without types; these are the parts this module uses.
+type DiagnosisToolInstance = { run: (onProgress: (progress: Types.ProgressData) => void) => Promise<Types.FullReport>; cancel?: () => void };
+
+type DiagnosisToolConstructor = new (domains: string[], duration: number) => DiagnosisToolInstance;
+
+let DiagnosisTool: DiagnosisToolConstructor | null = null;
+let activeTool: DiagnosisToolInstance | null = null;
 
 async function loadTool() {
   if (DiagnosisTool) return DiagnosisTool;
+
   try {
     const createdRequire = await import(/* webpackIgnore: true */ 'module').then((module) => module.createRequire).then((createRequire) => createRequire(import.meta.url));
-    DiagnosisTool = createdRequire('networkdiagnosistool');
-    if (DiagnosisTool.default) DiagnosisTool = DiagnosisTool.default;
+    const loaded = createdRequire('networkdiagnosistool') as DiagnosisToolConstructor | { default: DiagnosisToolConstructor };
+    DiagnosisTool = 'default' in loaded ? loaded.default : loaded;
     return DiagnosisTool;
   } catch (e1) {
     const error = e1 instanceof Error ? e1 : new Error('Unknown error');
-    new Logger('NetworkDiagnosisTool').warn(`createRequire failed, trying dynamic import: ${error.message}`);
+    new Logger('NETWORK_DIAGNOSIS_TOOL').warn(`createRequire failed, trying dynamic import: ${error.message}`);
 
     try {
       // @ts-expect-error - No types for networkdiagnosistool
       const { default: module } = await import('networkdiagnosistool');
-      DiagnosisTool = module.default || module;
+
+      DiagnosisTool = (module.default || module) as DiagnosisToolConstructor;
       return DiagnosisTool;
     } catch (e2) {
       const error = e2 instanceof Error ? e2 : new Error('Unknown error');
-      new Logger('NetworkDiagnosisTool').error(`Failed to load networkdiagnosistool via all methods: ${error.message}`);
+      new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Failed to load networkdiagnosistool via all methods: ${error.message}`);
       throw new Error(`Tool loading failed: ${error.message}`);
     }
   }
 }
 
-export function registerNetworkHandlers() {
+export function registerNetworkHandlers(): void {
   ipcMain.handle('run-network-diagnosis', async (event, params: { domains: string[]; duration?: number }): Promise<Types.FullReport | { error: string }> => {
     const sender = event.sender;
-    new Logger('NetworkDiagnosisTool').info(`Received run-network-diagnosis request: ${JSON.stringify(params)}`);
+    new Logger('NETWORK_DIAGNOSIS_TOOL').info(`Received run-network-diagnosis request: ${JSON.stringify(params)}`);
+
     try {
       const Tool = await loadTool();
+
       if (!Tool) {
-        new Logger('NetworkDiagnosisTool').error('Network diagnosis tool could not be loaded. Please check node_modules.');
+        new Logger('NETWORK_DIAGNOSIS_TOOL').error('Network diagnosis tool could not be loaded. Please check node_modules.');
         return { error: 'Network diagnosis tool could not be loaded. Please check node_modules.' };
       }
 
@@ -54,10 +63,10 @@ export function registerNetworkHandlers() {
         try {
           const { domains, duration = 3 } = params;
           const uniqueDomains = Array.from(new Set(domains)).filter(Boolean);
+          const tool = new Tool(uniqueDomains, duration);
+          activeTool = tool;
 
-          activeTool = new Tool(uniqueDomains, duration);
-
-          activeTool
+          tool
             .run((progress: Types.ProgressData) => {
               if (!sender.isDestroyed()) {
                 sender.send('network-diagnosis-progress', progress);
@@ -70,13 +79,13 @@ export function registerNetworkHandlers() {
             .catch((e: unknown) => {
               activeTool = null;
               const error = e instanceof Error ? e : new Error('Unknown error');
-              new Logger('NetworkDiagnosisTool').error(`Diagnosis execution error: ${error.message}`);
+              new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Diagnosis execution error: ${error.message}`);
               resolve({ error: error.message });
             });
         } catch (e) {
           activeTool = null;
           const error = e instanceof Error ? e : new Error('Unknown error');
-          new Logger('NetworkDiagnosisTool').error(`Tool instantiation error: ${error.message}`);
+          new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Tool instantiation error: ${error.message}`);
           resolve({ error: error.message });
         }
       });

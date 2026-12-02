@@ -8,7 +8,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { changeLanguage, i18nReady } from '@/i18n';
+import { changeLocale, i18nReady } from '@/i18n';
 
 import Logger from '@/utils/logger';
 
@@ -33,11 +33,12 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
 
   useEffect(() => {
     const changeFont = (font: string | null) => {
-      new Logger('Font').info(`Font updated: ${font}`);
+      new Logger('FONT').info(`Font updated: ${font}`);
       if (!font) return;
       document.body.style.setProperty('font-family', font, 'important');
       document.body.style.setProperty('--font-family', font, 'important');
     };
+
     changeFont(ipc.systemSettings.font.get());
     const unsub = ipc.systemSettings.font.onUpdate(changeFont);
     return () => unsub();
@@ -45,10 +46,11 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
 
   useEffect(() => {
     const changeFontSize = (fontSize: number | null) => {
-      new Logger('Font').info(`Font size updated: ${fontSize}`);
+      new Logger('FONT').info(`Font size updated: ${fontSize}`);
       if (!fontSize) return;
       document.body.style.setProperty('font-size', `${fontSize}px`, 'important');
     };
+
     changeFontSize(ipc.systemSettings.fontSize.get());
     const unsub = ipc.systemSettings.fontSize.onUpdate(changeFontSize);
     return () => unsub();
@@ -56,27 +58,31 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
 
   useEffect(() => {
     const changeTheme = (theme: Types.Theme | null) => {
-      new Logger('Theme').info(`Theme updated: ${theme}`);
+      new Logger('THEME').info(`Theme updated: ${theme}`);
       if (!theme) return;
       document.body.style.setProperty('--header-image', theme.headerImage, 'important');
       document.body.style.setProperty('--main-color', theme.mainColor, 'important');
       document.body.style.setProperty('--secondary-color', theme.secondaryColor, 'important');
     };
+
     changeTheme(ipc.customThemes.current.get());
     const unsub = ipc.customThemes.current.onUpdate(changeTheme);
     return () => unsub();
   }, []);
 
   useEffect(() => {
-    const changeLang = (language: Types.LanguageKey) => {
-      new Logger('Language').info(`Language updated: ${language}`);
-      if (!language) return;
-      changeLanguage(language);
+    if (!i18nLoaded) return;
+
+    const applyLocale = (locale: Types.Locale) => {
+      new Logger('LOCALE').info(`Locale updated: ${locale}`);
+      if (!locale) return;
+      changeLocale(locale);
     };
-    changeLang(ipc.systemSettings.language.get());
-    const unsub = ipc.systemSettings.language.onUpdate(changeLang);
+
+    applyLocale(ipc.systemSettings.locale.get());
+    const unsub = ipc.systemSettings.locale.onUpdate(applyLocale);
     return () => unsub();
-  }, []);
+  }, [i18nLoaded]);
 
   if (!i18nLoaded) return null;
 

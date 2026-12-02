@@ -1,25 +1,69 @@
-export enum Permission {
-  Guest = 1,
-  Member = 2,
-  ChannelMod = 3,
-  ChannelAdmin = 4,
-  ServerAdmin = 5,
-  ServerOwner = 6,
-  Staff = 7,
-  SuperAdmin = 8,
-}
+// Copied from RiceCallBlueprint/shared/database.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
+import { Permission, RelationStatus } from './enums';
 
-export enum RelationStatus {
-  Stranger = 0,
-  Pending = 1,
-  Friend = 2,
-}
+export * from './enums';
 
 export type table_accounts = {
   account: string;
   password: string;
   email: string;
   userId: string;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_admin_account_permission_rules = {
+  account: string;
+  permissionId: number;
+  effect: string;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_admin_accounts = {
+  account: string;
+  password: string;
+  permissionLevel: number;
+  totpSecret: string;
+  isTotpEnabled: number;
+  updatedAt: number;
+  createdAt: number;
+  googleId: string | null;
+  googleEmail: string | null;
+  oauthProfile: string | null;
+  role: string;
+  roleId: number | null;
+};
+
+export type table_admin_permissions = {
+  permissionId: number;
+  name: string;
+  category: string;
+  action: string;
+  displayName: string;
+  description: string;
+  isSystem: number;
+  createdAt: number;
+  updatedAt: number;
+};
+
+export type table_admin_role_permissions = {
+  rolePermissionId: number;
+  roleId: number;
+  permissionId: number;
+  grantedBy: string | null;
+  grantedAt: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_admin_roles = {
+  roleId: number;
+  name: string;
+  displayName: string;
+  description: string;
+  isSystem: number;
+  level: number;
   updatedAt: number;
   createdAt: number;
 };
@@ -32,9 +76,9 @@ export type table_announcements = {
   content: string;
   region: string;
   category: string;
-  timestamp: number;
-  showFrom: number;
-  showTo: number;
+  publishedAt: number;
+  showStartsAt: number;
+  showEndsAt: number;
   updatedAt: number;
   createdAt: number;
 };
@@ -44,34 +88,6 @@ export type table_badges = {
   name: string;
   description: string;
   iconUrl: string;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_channels = {
-  channelId: string;
-  name: string;
-  announcement: string;
-  password: string;
-  order: number;
-  bitrate: number;
-  userLimit: number;
-  queueTime: number;
-  guestTextGapTime: number;
-  guestTextWaitTime: number;
-  guestTextMaxLength: number;
-  isLobby: boolean;
-  forbidText: boolean;
-  forbidQueue: boolean;
-  forbidGuestText: boolean;
-  forbidGuestVoice: boolean;
-  forbidGuestQueue: boolean;
-  forbidGuestUrl: boolean;
-  type: 'channel' | 'category';
-  visibility: 'public' | 'member' | 'private' | 'readonly';
-  voiceMode: 'free' | 'admin' | 'queue';
-  categoryId: string | null;
-  serverId: string;
   updatedAt: number;
   createdAt: number;
 };
@@ -101,13 +117,37 @@ export type table_channel_permissions = {
   createdAt: number;
 };
 
-export type table_friends = {
+export type table_channels = {
+  channelId: string;
+  name: string;
+  announcement: string;
+  password: string;
+  order: number;
+  bitrate: number;
+  userLimit: number;
+  queueSeconds: number;
+  guestTextGapSeconds: number;
+  guestTextWaitSeconds: number;
+  guestTextMaxLength: number;
+  isLobby: boolean;
+  forbidText: boolean;
+  forbidQueue: boolean;
+  forbidGuestText: boolean;
+  forbidGuestVoice: boolean;
+  forbidGuestQueue: boolean;
+  forbidGuestUrl: boolean;
+  type: 'channel' | 'category';
+  visibility: 'public' | 'member' | 'private' | 'readonly';
+  voiceMode: 'free' | 'admin' | 'queue';
+  categoryId: string | null;
+  serverId: string;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_email_verification_requests = {
   userId: string;
-  targetId: string;
-  note: string;
-  relationStatus: RelationStatus;
-  isBlocked: boolean;
-  friendGroupId: string | null;
+  code: string;
   updatedAt: number;
   createdAt: number;
 };
@@ -129,20 +169,20 @@ export type table_friend_groups = {
   createdAt: number;
 };
 
-export type table_global_permissions = {
+export type table_friends = {
   userId: string;
-  permissionLevel: Permission;
+  targetId: string;
+  note: string;
+  relationStatus: RelationStatus;
+  isBlocked: boolean;
+  friendGroupId: string | null;
   updatedAt: number;
   createdAt: number;
 };
 
-export type table_members = {
+export type table_global_permissions = {
   userId: string;
-  serverId: string;
-  nickname: string | null;
-  contribution: number;
-  lastJoinChannelAt: number;
-  joinAt: number;
+  permissionLevel: Permission;
   updatedAt: number;
   createdAt: number;
 };
@@ -163,8 +203,19 @@ export type table_member_invitations = {
   createdAt: number;
 };
 
-export type table_message_logs = {
-  logId: number;
+export type table_members = {
+  userId: string;
+  serverId: string;
+  nickname: string | null;
+  contribution: number;
+  lastJoinChannelAt: number;
+  joinedAt: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_messages = {
+  messageId: number;
   roomId: string;
   senderId: string;
   content: string;
@@ -176,8 +227,45 @@ export type table_notifications = {
   notificationId: number;
   content: string;
   region: string;
-  showFrom: number;
-  showTo: number;
+  showStartsAt: number;
+  showEndsAt: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_oauth_states = {
+  state: string;
+  purpose: string;
+  userId: string | null;
+  redirect: string | null;
+  meta: string | null;
+  createdAt: number;
+  expiresAt: number;
+  updatedAt: number;
+};
+
+export type table_password_forget_requests = {
+  userId: string;
+  code: string;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_queued_emails = {
+  queuedEmailId: string;
+  path: string;
+  payload: string;
+  attempts: number;
+  nextAttemptAt: number;
+  leaseUntil: number | null;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_recommend_server_categories = {
+  categoryId: string;
+  name: string;
+  order: number;
   updatedAt: number;
   createdAt: number;
 };
@@ -186,24 +274,22 @@ export type table_recommend_servers = {
   serverId: string;
   categoryId: string | null;
   tags: string;
-};
-
-export type table_recommend_server_categories = {
-  categoryId: string;
-  name: string;
-  order: number;
-};
-
-export type table_reset_email_requests = {
-  userId: string;
-  code: string;
   updatedAt: number;
   createdAt: number;
 };
 
-export type table_reset_password_requests = {
+export type table_server_blocked_users = {
   userId: string;
-  code: string;
+  serverId: string;
+  blockedUntil: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_server_permissions = {
+  userId: string;
+  serverId: string;
+  permissionLevel: Permission;
   updatedAt: number;
   createdAt: number;
 };
@@ -233,25 +319,97 @@ export type table_servers = {
   createdAt: number;
 };
 
-export type table_server_blocked_users = {
-  userId: string;
-  serverId: string;
-  blockedUntil: number;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_server_permissions = {
-  userId: string;
-  serverId: string;
-  permissionLevel: Permission;
-  updatedAt: number;
-  createdAt: number;
-};
-
 export type table_tokens = {
   token: string;
   userId: string;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_activities = {
+  activityId: number;
+  userId: string;
+  content: string;
+  occurredAt: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_badges = {
+  userId: string;
+  badgeId: string;
+  displayNickname: string | null;
+  order: number;
+  showEndsAt: number;
+  obtainedAt: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_liked_anchors = {
+  userId: string;
+  anchorUserId: string;
+  sentAt: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_servers = {
+  userId: string;
+  serverId: string;
+  isOwned: boolean;
+  isRecent: boolean;
+  isFavorite: boolean;
+  lastConnectedAt: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_settings = {
+  userId: string;
+  forbidFriendApplications: boolean;
+  forbidShakeMessages: boolean;
+  forbidMemberInvitations: boolean;
+  forbidStrangerMessages: boolean;
+  shareCurrentServer: boolean;
+  shareRecentServers: boolean;
+  shareJoinedServers: boolean;
+  shareFavoriteServers: boolean;
+  disableMessageHistory: boolean;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_show_flower_states = {
+  userId: string;
+  restoreQueue: string;
+  totalSent: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_show_gift_requests = {
+  userId: string;
+  requestId: string;
+  action: string;
+  receiverId: string;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_show_stats = {
+  userId: string;
+  hearts: number;
+  flowers: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_suspensions = {
+  userId: string;
+  suspendedUntil: number;
+  reason: string;
+  suspendedBy: string;
   updatedAt: number;
   createdAt: number;
 };
@@ -281,73 +439,4 @@ export type table_users = {
   lastActiveAt: number;
   updatedAt: number;
   createdAt: number;
-};
-
-export type table_user_activities = {
-  activityId: number;
-  userId: string;
-  content: string;
-  timestamp: number;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_user_badges = {
-  userId: string;
-  badgeId: string;
-  displayNickname: string | null;
-  order: number;
-  showTo: number;
-  obtainedAt: number;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_user_liked_anchors = {
-  userId: string;
-  anchorUserId: string;
-  sendTime: number;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_user_servers = {
-  userId: string;
-  serverId: string;
-  owned: boolean;
-  recent: boolean;
-  favorite: boolean;
-  timestamp: number;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_user_settings = {
-  userId: string;
-  forbidFriendApplications: boolean;
-  forbidShakeMessages: boolean;
-  forbidMemberInvitations: boolean;
-  forbidStrangerMessages: boolean;
-  shareCurrentServer: boolean;
-  shareRecentServers: boolean;
-  shareJoinedServers: boolean;
-  shareFavoriteServers: boolean;
-  notSaveMessageHistory: boolean;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_user_show_stats = {
-  userId: string;
-  hearts: number;
-  flowers: number;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_user_show_daily_record = {
-  userId: string;
-  date: string;
-  totalFlower: number;
-  dailyTotalFlower: number;
 };

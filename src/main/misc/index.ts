@@ -1,14 +1,13 @@
 import { modules } from '@/main/modules';
 
 export const webrtc = {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  signalStateChange: (formData: { signalState: string; userId: string; channelId: string; info?: any }) => {
+  signalStateChange: (formData: { signalState: string; userId: string; channelId: string; info?: unknown }): void => {
     modules.default.webRTCSignalStateChange(formData);
   },
 };
 
 export const deepLink = {
-  onDeepLink: (callback: (serverId: string) => void): (() => void) => {
+  onDeepLink: (callback: (serverDisplayId: string) => void): (() => void) => {
     return modules.default.listen('deepLink', callback);
   },
 };
@@ -23,7 +22,6 @@ export const loopbackAudio = {
   enable: async (): Promise<void> => {
     return await modules.default.enableLoopbackAudio();
   },
-
   disable: async (): Promise<void> => {
     return await modules.default.disableLoopbackAudio();
   },

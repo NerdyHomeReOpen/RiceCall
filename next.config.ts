@@ -10,8 +10,8 @@ const nextConfig: NextConfig = {
   trailingSlash: false,
   output: 'export',
   env: {
-    API_URL: process.env.API_URL || '',
-    WS_URL: process.env.WS_URL || '',
+    MAIN_SERVICE_URL: process.env.MAIN_SERVICE_URL || '',
+    MAIN_SERVICE_WS_URL: process.env.MAIN_SERVICE_WS_URL || '',
     DOCS_BASE_URL: process.env.DOCS_BASE_URL || '',
     ERROR_SUBMISSION_URL: process.env.ERROR_SUBMISSION_URL || '',
   },

@@ -1,19 +1,21 @@
 import React, { useCallback, useContext, createContext, useMemo, useEffect } from 'react';
 
 import * as ipc from '@/main/ipc';
+
 import * as Store from '@/store';
+
 import Logger from '@/utils/logger';
 
 import { useSoundPlayer } from '@/providers/SoundPlayer';
 import { useLoading } from '@/providers/Loading';
 
-import { useSharedRefs } from '@/hooks/WebRTC/useSharedRefs';
-import { useAudioContext } from '@/hooks/WebRTC/useAudioContext';
-import { useMicAudio } from '@/hooks/WebRTC/useMicAudio';
-import { useSpeakerAudio } from '@/hooks/WebRTC/useSpeakerAudio';
-import { useMixAudio } from '@/hooks/WebRTC/useMixAudio';
-import { useRecording } from '@/hooks/WebRTC/useRecording';
-import { useSFUTransport } from '@/hooks/WebRTC/useSFUTransport';
+import { useSharedRefs } from '@/hooks/web-rtc/useSharedRefs';
+import { useAudioContext } from '@/hooks/web-rtc/useAudioContext';
+import { useMicAudio } from '@/hooks/web-rtc/useMicAudio';
+import { useSpeakerAudio } from '@/hooks/web-rtc/useSpeakerAudio';
+import { useMixAudio } from '@/hooks/web-rtc/useMixAudio';
+import { useRecording } from '@/hooks/web-rtc/useRecording';
+import { useSFUTransport } from '@/hooks/web-rtc/useSFUTransport';
 
 interface WebRTCContextType {
   startSpeaking: () => void;
@@ -53,10 +55,9 @@ interface WebRTCProviderProps {
   children: React.ReactNode;
 }
 
-const WebRTCProvider = ({ children }: WebRTCProviderProps) => {
+const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element => {
   const { playSound } = useSoundPlayer();
   const { loadServer } = useLoading();
-
   const refs = useSharedRefs();
   const { initAudioContext } = useAudioContext(refs);
   const { startSpeaking, stopSpeaking, pressSpeakKey, releaseSpeakKey, changeMicVolume, toggleMicMuted } = useMicAudio(refs, { initAudioContext, playSound });
@@ -101,17 +102,17 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps) => {
 
       try {
         if (!refs.recvTransportRef.current) {
-          new Logger('WebRTC').info('Not in a channel, attempting to join one for diagnosis using standard logic...');
-
+          new Logger('WEB_RTC').info('Not in a channel, attempting to join one for diagnosis using standard logic...');
           let targetServer = null;
-
           const searchResults = await ipc.api.searchServer({ query: '10' });
           targetServer = searchResults.find((s) => s.displayId === '10' || s.serverId === '10');
 
           if (!targetServer) {
-            const userId = window.localStorage.getItem('userId');
+            const userId = window.localStorage.getItem('user-id');
+
             if (userId) {
               const servers = await ipc.api.fetchServers({ userId });
+
               if (servers && servers.length > 0) {
                 targetServer = servers[0];
               }
@@ -119,23 +120,24 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps) => {
           }
 
           if (targetServer) {
-            new Logger('WebRTC').info(`Standard joining server: ${targetServer.name} (${targetServer.displayId})`);
-
+            new Logger('WEB_RTC').info(`Standard joining server: ${targetServer.name} (${targetServer.displayId})`);
             loadServer(targetServer.specialId || targetServer.displayId);
             ipc.socket.send('connectServer', { serverId: targetServer.serverId });
 
             await new Promise<void>((resolve, reject) => {
               let unsub: () => void = () => {};
+
               const timeout = setTimeout(() => {
                 if (unsub) unsub();
-                reject(new Error('Timeout waiting for SFUJoined after standard join'));
+                reject(new Error('Timeout waiting for sfuJoined after standard join'));
               }, 10000);
-              unsub = ipc.socket.on('SFUJoined', () => {
+
+              unsub = ipc.socket.on('sfuJoined', () => {
                 clearTimeout(timeout);
                 if (unsub) unsub();
                 resolve();
               });
-            }).catch((e) => new Logger('WebRTC').error(e.message));
+            }).catch((e) => new Logger('WEB_RTC').error(e.message));
 
             for (let i = 0; i < 5; i++) {
               if (refs.recvTransportRef.current) break;
@@ -143,12 +145,13 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps) => {
             }
           }
         } else {
-          new Logger('WebRTC').info('Already in an SFU session, reusing existing transport for diagnosis.');
+          new Logger('WEB_RTC').info('Already in an SFU session, reusing existing transport for diagnosis.');
         }
 
         if (refs.recvTransportRef.current) {
           for (let retry = 0; retry < 10; retry++) {
             const stats = await refs.recvTransportRef.current.getStats();
+
             stats.forEach((report) => {
               if (report.type === 'candidate-pair' && report.state === 'succeeded') {
                 info = {
@@ -156,8 +159,10 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps) => {
                   ip: report.remoteCandidateId ? stats.get(report.remoteCandidateId)?.ip : 'unknown',
                   port: report.remoteCandidateId ? stats.get(report.remoteCandidateId)?.port : 'unknown',
                 };
+
                 if (!info.ip || info.ip === 'unknown') {
                   const remoteCandidate = stats.get(report.remoteCandidateId);
+
                   if (remoteCandidate) {
                     info.ip = remoteCandidate.ip || remoteCandidate.address;
                     info.port = remoteCandidate.port;
@@ -166,16 +171,16 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps) => {
               }
             });
 
-            // if (info && info.ip && info.ip !== 'unknown') break;
             await new Promise((r) => setTimeout(r, 1000));
           }
         }
       } catch (e) {
-        new Logger('WebRTC').error(`Error getting stats or joining channel: ${e}`);
+        new Logger('WEB_RTC').error(`Error getting stats or joining channel: ${e}`);
       }
 
       ipc.sfuDiagnosis.response(info);
     });
+
     return () => unsub();
   }, [loadServer, refs.recvTransportRef]);
 

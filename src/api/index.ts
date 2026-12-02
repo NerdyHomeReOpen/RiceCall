@@ -22,8 +22,9 @@ export function removeToken(): void {
   _token = null;
 }
 
-export async function handleResponse<T>(response: Response, method: 'GET' | 'POST' | 'PATCH'): Promise<T> {
+export async function handleResponse<T>(response: Response, method: 'GET' | 'POST'): Promise<T> {
   const result = await response.json();
+
   if (!response.ok) {
     new Logger('API').error(`HTTP ${method} ${response.url} [${response.status}]: ${result.message}`);
     throw new Error(result.message);
@@ -36,7 +37,7 @@ export async function handleResponse<T>(response: Response, method: 'GET' | 'POS
 
 export async function get<T>(endpoint: string, options?: RequestOptions, maxRetry = 3, retryCount = 0): Promise<T | null> {
   try {
-    const response = await fetch(`${Env.get().API_URL}${endpoint}`, {
+    const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
       headers: {
         ...(options?.headers || {}),
         Authorization: `Bearer ${_token}`,
@@ -48,6 +49,7 @@ export async function get<T>(endpoint: string, options?: RequestOptions, maxRetr
     if (retryCount < maxRetry) {
       return await get(endpoint, options, maxRetry, retryCount + 1);
     }
+
     throw e;
   }
 }
@@ -62,7 +64,7 @@ export async function post<T>(endpoint: string, data: ApiRequestData | FormData,
       Authorization: `Bearer ${_token}`,
     });
 
-    const response = await fetch(`${Env.get().API_URL}${endpoint}`, {
+    const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
       method: 'POST',
       headers: headers,
       credentials: options?.credentials || 'omit',
@@ -74,29 +76,7 @@ export async function post<T>(endpoint: string, data: ApiRequestData | FormData,
     if (retryCount < maxRetry) {
       return await post(endpoint, data, options, maxRetry, retryCount + 1);
     }
-    throw e;
-  }
-}
 
-export async function patch<T>(endpoint: string, data: Record<string, unknown>, options?: RequestOptions, maxRetry = 3, retryCount = 0): Promise<T | null> {
-  try {
-    const headers = new Headers({
-      ...(options?.headers || {}),
-      'Content-Type': 'application/json',
-      'Authorization': `Bearer ${_token}`,
-    });
-
-    const response = await fetch(`${Env.get().API_URL}${endpoint}`, {
-      method: 'PATCH',
-      headers: headers,
-      body: JSON.stringify(data),
-    });
-
-    return await handleResponse<T>(response, 'PATCH');
-  } catch (e) {
-    if (retryCount < maxRetry) {
-      return await patch(endpoint, data, options, maxRetry, retryCount + 1);
-    }
     throw e;
   }
 }

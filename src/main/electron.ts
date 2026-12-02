@@ -2,11 +2,14 @@ import path from 'path';
 import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, dialog, net } from 'electron';
 import { pathToFileURL } from 'url';
 import ElectronUpdater, { ProgressInfo, UpdateInfo } from 'electron-updater';
+
 const { autoUpdater } = ElectronUpdater;
+
 import serve from 'electron-serve';
 import Store from 'electron-store';
 import log from 'electron-log';
 import { initMain } from 'electron-audio-loopback-josh';
+
 initMain();
 
 import type * as Types from '@/types';
@@ -16,13 +19,13 @@ import Env from '@/utils/env';
 
 import { i18nReady, t } from '@/i18n';
 
-import { LANGUAGES } from '@/constants';
+import { pickLocale } from '@/types/locales';
 
 import { registerAccountHandlers } from '@/main/accounts/electron';
 import { registerApiHandlers } from '@/main/api/electron';
 import { registerAppHandlers } from '@/main/app/electron';
 import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
-import { registerCustomThemesHandlers } from '@/main/customThemes/electron';
+import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
 import { registerDiscordRPCHandlers, configureDiscordRPC, clearDiscordPresence } from '@/main/discord/electron';
 import { registerEnvHandlers } from '@/main/env/electron';
 import { registerErrorHandlers } from '@/main/error/electron';
@@ -30,8 +33,8 @@ import { registerNetworkHandlers } from '@/main/network/electron';
 import { registerPopupHandlers } from '@/main/popup/electron';
 import { registerRecordHandlers } from '@/main/record/electron';
 import { registerSocketHandlers, disconnectSocket } from '@/main/socket/electron';
-import { registerStoreStateHandlers } from '@/main/storeState/electron';
-import { registerSystemHandlers } from '@/main/systemSettings/electron';
+import { registerStoreStateHandlers } from '@/main/store-state/electron';
+import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
 import { registerWindowHandlers } from '@/main/window/electron';
 
@@ -69,29 +72,24 @@ export const DEV = process.argv.includes('--dev');
 export const PORT = 3000;
 export const PRELOAD_PATH = DEV ? path.join(app.getAppPath(), 'preload.ts') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
 export const BASE_URI = DEV ? `http://localhost:${PORT}` : 'app://-';
-export const APP_ICON = DEV
-  ? path.join(app.getAppPath(), '..', '..', 'resources', 'icon.ico')
-  : process.platform === 'win32'
-    ? path.join(app.getAppPath(), 'resources', 'icon.ico')
-    : path.join(app.getAppPath(), 'resources', 'icon.png');
+
+function getIconPath(name: string): string {
+  if (DEV) return path.join(app.getAppPath(), '..', '..', 'resources', `${name}.ico`);
+  const extension = process.platform === 'win32' ? 'ico' : 'png';
+  return path.join(app.getAppPath(), 'resources', `${name}.${extension}`);
+}
+
+export const APP_ICON = getIconPath('icon');
+
 export const APP_TRAY_ICON = {
-  gray: DEV
-    ? path.join(app.getAppPath(), '..', '..', 'resources', 'tray_gray.ico')
-    : process.platform === 'win32'
-      ? path.join(app.getAppPath(), 'resources', 'tray_gray.ico')
-      : path.join(app.getAppPath(), 'resources', 'tray_gray.png'),
-  normal: DEV
-    ? path.join(app.getAppPath(), '..', '..', 'resources', 'tray.ico')
-    : process.platform === 'win32'
-      ? path.join(app.getAppPath(), 'resources', 'tray.ico')
-      : path.join(app.getAppPath(), 'resources', 'tray.png'),
+  gray: getIconPath('tray_gray'),
+  normal: getIconPath('tray'),
 };
 
 export let tray: Tray | null = null;
 export let mainWindow: BrowserWindow | null = null;
 export let authWindow: BrowserWindow | null = null;
 export let popups: Record<string, BrowserWindow> = {};
-
 let _isLogin: boolean = false;
 let _isUpdateNotified: boolean = false;
 let _updateCheckInterval: NodeJS.Timeout | null = null;
@@ -100,17 +98,19 @@ const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
 
 async function openDeepLink(url: string) {
   if (!url) return;
+
   try {
     const { hostname } = new URL(url);
+
     switch (hostname) {
       case 'join':
-        const serverId = new URL(url).searchParams.get('sid');
-        broadcast('deepLink', serverId);
+        const serverDisplayId = new URL(url).searchParams.get('serverDisplayId');
+        broadcast('deepLink', serverDisplayId);
         break;
     }
   } catch (e) {
     const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('System').error(`Error parsing deep link: ${error.message}`);
+    new Logger('SYSTEM').error(`Error parsing deep link: ${error.message}`);
   }
 }
 
@@ -119,12 +119,11 @@ function openAppWindow() {
   else authWindow?.show();
 }
 
-export function setTrayDetail(isLogin?: boolean) {
+export function setTrayDetail(isLogin?: boolean): void {
   if (!tray) return;
-
   if (isLogin !== undefined) _isLogin = isLogin;
-
   const trayIconPath = _isLogin ? APP_TRAY_ICON.normal : APP_TRAY_ICON.gray;
+
   const contextMenu = Menu.buildFromTemplate([
     {
       id: 'open-main-window',
@@ -152,21 +151,17 @@ export function setTrayDetail(isLogin?: boolean) {
   tray.setContextMenu(contextMenu);
 }
 
-export function configureTray() {
+export function configureTray(): void {
   if (tray) tray.destroy();
-
   const trayIconPath = APP_TRAY_ICON.gray;
-
   tray = new Tray(nativeImage.createFromPath(trayIconPath));
-
   tray.setToolTip(VERSION_TITLE);
   tray.on('click', openAppWindow);
-
   setTrayDetail();
 }
 
-export async function checkForUpdates(force = false) {
-  if (_isUpdateNotified && !force) return;
+export async function checkForUpdates(force = false): Promise<ElectronUpdater.UpdateCheckResult | null> {
+  if (_isUpdateNotified && !force) return null;
 
   if (DEV) {
     autoUpdater.forceDevUpdateConfig = true;
@@ -174,57 +169,66 @@ export async function checkForUpdates(force = false) {
   }
 
   const channel = store.get('updateChannel');
-  new Logger('System').info(`Checking for updates, channel: ${channel}`);
+  new Logger('SYSTEM').info(`Checking for updates, channel: ${channel}`);
 
   if (channel === 'dev') {
     autoUpdater.allowPrerelease = true;
+
     autoUpdater.setFeedURL({
       provider: 'github',
       owner: 'NerdyHomeReOpen',
       repo: 'RiceCall',
       channel: 'dev',
     });
+
     autoUpdater.autoDownload = false;
     autoUpdater.autoInstallOnAppQuit = false;
     autoUpdater.allowDowngrade = true;
+
     const result = await autoUpdater.checkForUpdates().catch((e) => {
       const error = e instanceof Error ? e : new Error('Unknown error');
-      new Logger('System').error(`Cannot check for updates in dev channel: ${error.message}`);
+      new Logger('SYSTEM').error(`Cannot check for updates in dev channel: ${error.message}`);
     });
+
     if (result?.isUpdateAvailable) return result;
   }
 
   autoUpdater.allowPrerelease = false;
+
   autoUpdater.setFeedURL({
     provider: 'github',
     owner: 'NerdyHomeReOpen',
     repo: 'RiceCall',
     channel: 'latest',
   });
+
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.allowDowngrade = false;
+
   const result = await autoUpdater.checkForUpdates().catch((e) => {
     const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('System').error(`Cannot check for updates in latest channel: ${error.message}`);
+    new Logger('SYSTEM').error(`Cannot check for updates in latest channel: ${error.message}`);
   });
+
   if (result?.isUpdateAvailable) return result;
+  return null;
 }
 
-export function startCheckForUpdates() {
+export function startCheckForUpdates(): void {
   if (_updateCheckInterval) clearInterval(_updateCheckInterval);
   _updateCheckInterval = setInterval(checkForUpdates, store.get('updateCheckInterval'));
   checkForUpdates();
 }
 
-export function stopCheckForUpdates() {
+export function stopCheckForUpdates(): void {
   if (_updateCheckInterval) clearInterval(_updateCheckInterval);
   _updateCheckInterval = null;
 }
 
-export async function configureAutoUpdater() {
+export async function configureAutoUpdater(): Promise<void> {
   autoUpdater.on('update-available', (info: UpdateInfo) => {
-    new Logger('System').info(`Update available: ${info.version}`);
+    new Logger('SYSTEM').info(`Update available: ${info.version}`);
 
     dialog
       .showMessageBox({
@@ -241,24 +245,25 @@ export async function configureAutoUpdater() {
       })
       .catch((e) => {
         const error = e instanceof Error ? e : new Error('Unknown error');
-        new Logger('System').error(`Cannot show update dialog: ${error.message}`);
+        new Logger('SYSTEM').error(`Cannot show update dialog: ${error.message}`);
       });
+
     _isUpdateNotified = true;
   });
 
   autoUpdater.on('update-not-available', () => {
-    new Logger('System').info(`Is latest version`);
+    new Logger('SYSTEM').info(`Is latest version`);
   });
 
   autoUpdater.on('download-progress', (progressInfo: ProgressInfo) => {
     let message = `${progressInfo.bytesPerSecond}`;
     message = `${message} - ${progressInfo.percent}%`;
     message = `${message} (${progressInfo.transferred}/${progressInfo.total})`;
-    new Logger('System').info(`Downloading update: ${message}`);
+    new Logger('SYSTEM').info(`Downloading update: ${message}`);
   });
 
   autoUpdater.on('update-downloaded', (info: UpdateInfo) => {
-    new Logger('System').info(`Update downloaded: ${info.version}`);
+    new Logger('SYSTEM').info(`Update downloaded: ${info.version}`);
 
     dialog
       .showMessageBox({
@@ -277,20 +282,21 @@ export async function configureAutoUpdater() {
       })
       .catch((e) => {
         const error = e instanceof Error ? e : new Error('Unknown error');
-        new Logger('System').error(`Cannot show update dialog: ${error.message}`);
+        new Logger('SYSTEM').error(`Cannot show update dialog: ${error.message}`);
       });
+
     _isUpdateNotified = false;
   });
 
-  if (store.get('autoCheckForUpdates')) startCheckForUpdates();
+  if (store.get('isAutoCheckForUpdatesEnabled')) startCheckForUpdates();
 }
 
-export function configureLogger() {
+export function configureLogger(): void {
   log.initialize();
   log.transports.file.level = 'info';
   log.transports.file.resolvePathFn = () => path.join(app.getPath('userData'), 'logs', 'main.log');
   log.transports.file.maxSize = 5 * 1024 * 1024;
-  log.transports.remote.url = `${Env.get().API_URL}/logs`;
+  log.transports.remote.url = `${Env.get().MAIN_SERVICE_URL}/logs`;
   Object.assign(console, log.functions);
   log.transports.file.format = '[{level}] [{y}-{m}-{d} {h}:{i}:{s}] {text}';
 }
@@ -298,16 +304,16 @@ export function configureLogger() {
 export const store = new Store<Types.StoreType>({
   defaults: {
     accounts: {},
-    language: getLanguage(),
+    locale: getSystemLocale(),
     customThemes: [],
     currentTheme: null,
-    autoLogin: false,
-    autoLaunch: false,
-    alwaysOnTop: false,
+    isAutoLoginEnabled: false,
+    isAutoLaunchEnabled: false,
+    isAlwaysOnTop: false,
     closeToTray: false,
-    statusAutoIdle: false,
+    isStatusAutoIdleEnabled: false,
     statusAutoIdleMinutes: 10,
-    statusAutoDnd: false,
+    isStatusAutoDndEnabled: false,
     channelUIMode: 'classic',
     font: '',
     fontSize: 13,
@@ -315,17 +321,17 @@ export const store = new Store<Types.StoreType>({
     outputAudioDevice: '',
     recordFormat: 'wav',
     recordSavePath: app.getPath('documents'),
-    mixEffect: false,
+    isMixEffectEnabled: false,
     mixEffectType: '',
-    autoMixSetting: false,
-    echoCancellation: false,
-    noiseCancellation: false,
-    microphoneAmplification: false,
-    manualMixMode: false,
+    isAutoMixSettingEnabled: false,
+    isEchoCancellationEnabled: false,
+    isNoiseCancellationEnabled: false,
+    isMicrophoneAmplificationEnabled: false,
+    isManualMixMode: false,
     mixMode: 'all',
     speakingMode: 'auto',
     defaultSpeakingKey: '',
-    notSaveMessageHistory: true,
+    disableMessageHistory: true,
     hotKeyOpenMainWindow: '',
     hotKeyScreenshot: '',
     hotKeyIncreaseVolume: '',
@@ -333,14 +339,14 @@ export const store = new Store<Types.StoreType>({
     hotKeyToggleSpeaker: '',
     hotKeyToggleMicrophone: '',
     disableAllSoundEffect: false,
-    enterVoiceChannelSound: true,
-    leaveVoiceChannelSound: true,
-    startSpeakingSound: true,
-    stopSpeakingSound: true,
-    receiveDirectMessageSound: true,
-    receiveChannelMessageSound: true,
-    dontShowDisclaimer: false,
-    autoCheckForUpdates: true,
+    isEnterVoiceChannelSoundEnabled: true,
+    isLeaveVoiceChannelSoundEnabled: true,
+    isStartSpeakingSoundEnabled: true,
+    isStopSpeakingSoundEnabled: true,
+    isReceiveDirectMessageSoundEnabled: true,
+    isReceiveChannelMessageSoundEnabled: true,
+    isDisclaimerHidden: false,
+    isAutoCheckForUpdatesEnabled: true,
     updateCheckInterval: 1 * 60 * 1000,
     updateChannel: 'latest',
     env: 'prod',
@@ -348,7 +354,7 @@ export const store = new Store<Types.StoreType>({
   },
 });
 
-export function setAutoLaunch(enable: boolean) {
+export function setIsAutoLaunchEnabled(enable: boolean): void {
   try {
     app.setLoginItemSettings({
       openAtLogin: enable,
@@ -356,7 +362,7 @@ export function setAutoLaunch(enable: boolean) {
     });
   } catch (e) {
     const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('System').error(`Set auto launch error: ${error.message}`);
+    new Logger('SYSTEM').error(`Set auto launch error: ${error.message}`);
   }
 }
 
@@ -366,19 +372,19 @@ export function isAutoLaunchEnabled(): boolean {
     return settings.openAtLogin;
   } catch (e) {
     const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('System').error(`Get auto launch error: ${error.message}`);
+    new Logger('SYSTEM').error(`Get auto launch error: ${error.message}`);
     return false;
   }
 }
 
 export function getSettings(): Types.SystemSettings {
   return {
-    autoLogin: store.get('autoLogin'),
-    autoLaunch: isAutoLaunchEnabled(),
-    alwaysOnTop: store.get('alwaysOnTop'),
-    statusAutoIdle: store.get('statusAutoIdle'),
+    isAutoLoginEnabled: store.get('isAutoLoginEnabled'),
+    isAutoLaunchEnabled: isAutoLaunchEnabled(),
+    isAlwaysOnTop: store.get('isAlwaysOnTop'),
+    isStatusAutoIdleEnabled: store.get('isStatusAutoIdleEnabled'),
     statusAutoIdleMinutes: store.get('statusAutoIdleMinutes'),
-    statusAutoDnd: store.get('statusAutoDnd'),
+    isStatusAutoDndEnabled: store.get('isStatusAutoDndEnabled'),
     channelUIMode: store.get('channelUIMode'),
     closeToTray: store.get('closeToTray'),
     font: store.get('font'),
@@ -387,17 +393,17 @@ export function getSettings(): Types.SystemSettings {
     outputAudioDevice: store.get('outputAudioDevice'),
     recordFormat: store.get('recordFormat'),
     recordSavePath: store.get('recordSavePath'),
-    mixEffect: store.get('mixEffect'),
+    isMixEffectEnabled: store.get('isMixEffectEnabled'),
     mixEffectType: store.get('mixEffectType'),
-    autoMixSetting: store.get('autoMixSetting'),
-    echoCancellation: store.get('echoCancellation'),
-    noiseCancellation: store.get('noiseCancellation'),
-    microphoneAmplification: store.get('microphoneAmplification'),
-    manualMixMode: store.get('manualMixMode'),
+    isAutoMixSettingEnabled: store.get('isAutoMixSettingEnabled'),
+    isEchoCancellationEnabled: store.get('isEchoCancellationEnabled'),
+    isNoiseCancellationEnabled: store.get('isNoiseCancellationEnabled'),
+    isMicrophoneAmplificationEnabled: store.get('isMicrophoneAmplificationEnabled'),
+    isManualMixMode: store.get('isManualMixMode'),
     mixMode: store.get('mixMode'),
     speakingMode: store.get('speakingMode'),
     defaultSpeakingKey: store.get('defaultSpeakingKey'),
-    notSaveMessageHistory: store.get('notSaveMessageHistory'),
+    disableMessageHistory: store.get('disableMessageHistory'),
     hotKeyOpenMainWindow: store.get('hotKeyOpenMainWindow'),
     hotKeyScreenshot: store.get('hotKeyScreenshot'),
     hotKeyIncreaseVolume: store.get('hotKeyIncreaseVolume'),
@@ -405,25 +411,20 @@ export function getSettings(): Types.SystemSettings {
     hotKeyToggleSpeaker: store.get('hotKeyToggleSpeaker'),
     hotKeyToggleMicrophone: store.get('hotKeyToggleMicrophone'),
     disableAllSoundEffect: store.get('disableAllSoundEffect'),
-    enterVoiceChannelSound: store.get('enterVoiceChannelSound'),
-    leaveVoiceChannelSound: store.get('leaveVoiceChannelSound'),
-    startSpeakingSound: store.get('startSpeakingSound'),
-    stopSpeakingSound: store.get('stopSpeakingSound'),
-    receiveDirectMessageSound: store.get('receiveDirectMessageSound'),
-    receiveChannelMessageSound: store.get('receiveChannelMessageSound'),
-    autoCheckForUpdates: store.get('autoCheckForUpdates'),
+    isEnterVoiceChannelSoundEnabled: store.get('isEnterVoiceChannelSoundEnabled'),
+    isLeaveVoiceChannelSoundEnabled: store.get('isLeaveVoiceChannelSoundEnabled'),
+    isStartSpeakingSoundEnabled: store.get('isStartSpeakingSoundEnabled'),
+    isStopSpeakingSoundEnabled: store.get('isStopSpeakingSoundEnabled'),
+    isReceiveDirectMessageSoundEnabled: store.get('isReceiveDirectMessageSoundEnabled'),
+    isReceiveChannelMessageSoundEnabled: store.get('isReceiveChannelMessageSoundEnabled'),
+    isAutoCheckForUpdatesEnabled: store.get('isAutoCheckForUpdatesEnabled'),
     updateCheckInterval: store.get('updateCheckInterval'),
     updateChannel: store.get('updateChannel'),
   };
 }
 
-export function getLanguage(): Types.LanguageKey {
-  const language = app.getLocale();
-
-  const match = LANGUAGES.find(({ code }) => code.includes(language) || language.includes(code));
-  if (!match) return 'zh-TW';
-
-  return match.code;
+export function getSystemLocale(): Types.Locale {
+  return pickLocale(app.getPreferredSystemLanguages().length ? app.getPreferredSystemLanguages() : [app.getLocale()]);
 }
 
 export async function createMainWindow(title?: string): Promise<BrowserWindow> {
@@ -467,7 +468,6 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     });
   } else {
     mainWindow.loadURL(`${BASE_URI}`);
-    // mainWindow.webContents.openDevTools();
   }
 
   mainWindow.on('focus', () => {
@@ -537,7 +537,6 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     });
   } else {
     authWindow.loadURL(`${BASE_URI}/auth`);
-    // authWindow.webContents.openDevTools();
   }
 
   authWindow.on('focus', () => {
@@ -561,8 +560,7 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
   return authWindow;
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export async function createPopup(type: Types.PopupType, id: string, initialData: any = {}, force = true, title?: string): Promise<BrowserWindow> {
+export async function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, force = true, title?: string): Promise<BrowserWindow> {
   const fullTitle = title ? `${title} · ${MAIN_TITLE}` : VERSION_TITLE;
   const behavior = POPUP_BEHAVIORS[type] ?? { resizable: false, maximizable: false, fullscreenable: false };
   const size = POPUP_SIZES[type] ?? { width: 400, height: 300 };
@@ -611,10 +609,10 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     });
   } else {
     popups[id].loadURL(`${BASE_URI}/popup?type=${type}&id=${id}`);
-    // popups[id].webContents.openDevTools();
   }
 
   ipcMain.removeAllListeners(`get-initial-data?id=${id}`);
+
   ipcMain.on(`get-initial-data?id=${id}`, (event) => {
     event.returnValue = initialData;
   });
@@ -654,16 +652,17 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
   return popups[id];
 }
 
-export function closeAllPopups() {
+export function closeAllPopups(): void {
   Object.values(popups).forEach((popup) => {
     if (popup && !popup.isDestroyed()) {
       popup.close();
     }
   });
+
   popups = {};
 }
 
-export function broadcast(channel: string, ...args: unknown[]) {
+export function broadcast(channel: string, ...args: unknown[]): void {
   BrowserWindow.getAllWindows().forEach((window) => {
     window.webContents.send(channel, ...args);
   });
@@ -687,9 +686,9 @@ app.on('ready', async () => {
     configureAutoUpdater();
     configureDiscordRPC();
   }
+
   configureTray();
   configureLogger();
-
   registerAccountHandlers();
   registerApiHandlers();
   registerAppHandlers();
@@ -706,11 +705,9 @@ app.on('ready', async () => {
   registerSystemHandlers();
   registerTrayHandlers();
   registerWindowHandlers();
-
-  if (!store.get('dontShowDisclaimer')) createPopup('aboutus', 'aboutUs');
+  if (!store.get('isDisclaimerHidden')) createPopup('aboutus', 'aboutUs');
   createAuthWindow().then((authWindow) => authWindow.showInactive());
   createMainWindow().then((mainWindow) => mainWindow.hide());
-
   const token = store.get('token');
   if (token) autoLogin(token);
 
@@ -742,10 +739,10 @@ app.on('open-url', (event, url) => {
 
 process.on('uncaughtException', (e) => {
   const error = e instanceof Error ? e : new Error('Unknown error');
-  new Logger('System').error(`Uncaught exception: ${error.message}`);
+  new Logger('SYSTEM').error(`Uncaught exception: ${error.message}`);
 });
 
 process.on('unhandledRejection', (e) => {
   const error = e instanceof Error ? e : new Error('Unknown error');
-  new Logger('System').error(`Unhandled rejection: ${error.message}`);
+  new Logger('SYSTEM').error(`Unhandled rejection: ${error.message}`);
 });
