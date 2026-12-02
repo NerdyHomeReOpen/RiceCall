@@ -30,7 +30,7 @@ interface UseMemberCtxMenuProps {
   currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'lobbyId'>;
   currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel'>;
   channel: Pick<Types.Channel | Types.Category, 'channelId' | 'permissionLevel' | 'categoryId'>;
-  member: Pick<Types.OnlineMember, 'userId' | 'permissionLevel' | 'name' | 'currentChannelId' | 'isVoiceMuted' | 'isTextMuted'>;
+  member: Pick<Types.OnlineMember, 'userId' | 'permissionLevel' | 'name' | 'currentServerId' | 'currentChannelId' | 'isVoiceMuted' | 'isTextMuted'>;
   isMuted: boolean;
   isFriend: boolean;
   isInQueue: boolean;
@@ -63,6 +63,7 @@ export const useMemberCtxMenu = ({
   const isLowerLevel = member.permissionLevel < permissionLevel;
   const isEqualOrLowerLevel = member.permissionLevel <= permissionLevel;
   const isInSameChannel = member.currentChannelId === currentChannel.channelId;
+  const isInSameServer = member.currentServerId === currentServer.serverId;
   const isInLobby = member.currentChannelId === currentServer.lobbyId;
   const canJoinUserChannel = !isSelf && !isInSameChannel;
   const canAddToQueue = !isSelf && isEqualOrLowerLevel && isChannelQueueMode && permissionLevel >= Permission.ChannelMod;
@@ -71,7 +72,7 @@ export const useMemberCtxMenu = ({
   const canMoveToChannel = !isSelf && !isInSameChannel && isEqualOrLowerLevel && currentPermissionLevel >= Permission.ChannelMod && permissionLevel >= Permission.ChannelMod;
   const canMuteInChannel = !isSelf && isLowerLevel && permissionLevel >= Permission.ChannelMod;
   const canKickFromChannel = !isSelf && isLowerLevel && !isInLobby && permissionLevel >= Permission.ChannelMod;
-  const canKickFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
+  const canKickFromServer = !isSelf && isLowerLevel && isInSameServer && permissionLevel >= Permission.ServerAdmin;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
   const canTerminateSelfMembership = isSelf && permissionLevel >= Permission.Member && permissionLevel < Permission.ServerOwner;
   const canInviteToBeMember = !isSelf && member.permissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;

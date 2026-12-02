@@ -13,16 +13,18 @@ interface UseMessageCtxMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;
   currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'lobbyId'>;
   currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel' | 'categoryId'>;
-  member: Pick<Types.ChannelMessage, 'userId' | 'permissionLevel' | 'name' | 'currentChannelId'>;
+  member: Pick<Types.ChannelMessage, 'userId' | 'permissionLevel' | 'name' | 'currentServerId' | 'currentChannelId'>;
 }
 
 export const useMessageCtxMenu = ({ user, currentServer, currentChannel, member }: UseMessageCtxMenuProps): Types.ContextMenuBuilder => {
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
   const isSelf = member.userId === user.userId;
   const isLowerLevel = member.permissionLevel < permissionLevel;
+  const isInSameServer = member.currentServerId === currentServer.serverId;
+  const isInSameChannel = member.currentChannelId === currentChannel.channelId;
   const isInLobby = member.currentChannelId === currentServer.lobbyId;
-  const canKickFromChannel = !isSelf && isLowerLevel && !isInLobby && permissionLevel >= Permission.ChannelMod;
-  const canKickFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
+  const canKickFromChannel = !isSelf && isLowerLevel && isInSameChannel && !isInLobby && permissionLevel >= Permission.ChannelMod;
+  const canKickFromServer = !isSelf && isLowerLevel && isInSameServer && permissionLevel >= Permission.ServerAdmin;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
   const canInviteToBeMember = !isSelf && member.permissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;
   const canManageMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;

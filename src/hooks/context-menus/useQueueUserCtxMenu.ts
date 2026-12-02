@@ -31,7 +31,7 @@ interface UseQueueUserCtxMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;
   currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'lobbyId'>;
   currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel' | 'categoryId'>;
-  queueMember: Pick<Types.QueueMember, 'userId' | 'permissionLevel' | 'name' | 'currentChannelId' | 'isVoiceMuted' | 'isTextMuted' | 'position'>;
+  queueMember: Pick<Types.QueueMember, 'userId' | 'permissionLevel' | 'name' | 'currentServerId' | 'currentChannelId' | 'isVoiceMuted' | 'isTextMuted' | 'position'>;
   isMuted: boolean;
   isFriend: boolean;
   onMuteUser: (userId: string) => void;
@@ -43,6 +43,7 @@ export const useQueueUserCtxMenu = ({ user, currentServer, currentChannel, queue
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
   const isSelf = queueMember.userId === user.userId;
   const isLowerLevel = queueMember.permissionLevel < permissionLevel;
+  const isInSameServer = queueMember.currentServerId === currentServer.serverId;
   const isInLobby = queueMember.currentChannelId === currentServer.lobbyId;
   const isChannelMod = permissionLevel >= Permission.ChannelMod;
   const canIncreaseQueueTime = queueMember.position === 0 && isChannelMod;
@@ -52,7 +53,7 @@ export const useQueueUserCtxMenu = ({ user, currentServer, currentChannel, queue
   const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && queueMember.permissionLevel >= Permission.Member;
   const canMuteInChannel = !isSelf && isLowerLevel && isChannelMod;
   const canKickFromChannel = !isSelf && isLowerLevel && !isInLobby && isChannelMod;
-  const canKickFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
+  const canKickFromServer = !isSelf && isLowerLevel && isInSameServer && permissionLevel >= Permission.ServerAdmin;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
   const canTerminateSelfMembership = isSelf && permissionLevel >= Permission.Member && permissionLevel < Permission.ServerOwner;
   const canInviteToBeMember = !isSelf && queueMember.permissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;
