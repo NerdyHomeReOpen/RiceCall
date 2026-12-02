@@ -670,10 +670,11 @@ export default class ContextMenu {
     return this;
   }
 
-  addOpenAnnouncementOption(onClick: () => void): this {
+  addOpenAnnouncementOption(params: { show: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'open-announcement',
       label: 'open-announcement',
+      show: params.show,
       onClick: onClick,
     });
 

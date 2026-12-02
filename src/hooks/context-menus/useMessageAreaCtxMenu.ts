@@ -7,19 +7,20 @@ import { openChannelEvent } from '@/services';
 import ContextMenu from '@/utils/context-menu';
 
 interface UseMessageAreaCtxMenuProps {
+  isAnnouncementVisible: boolean;
   onOpenAnnouncement: () => void;
   onClearMessages: () => void;
 }
 
-export const useMessageAreaCtxMenu = ({ onOpenAnnouncement, onClearMessages }: UseMessageAreaCtxMenuProps): Types.ContextMenuBuilder => {
+export const useMessageAreaCtxMenu = ({ isAnnouncementVisible, onOpenAnnouncement, onClearMessages }: UseMessageAreaCtxMenuProps): Types.ContextMenuBuilder => {
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
         .addCleanUpMessageOption(onClearMessages)
         .addOpenChannelEventOption(() => openChannelEvent())
-        .addOpenAnnouncementOption(onOpenAnnouncement)
+        .addOpenAnnouncementOption({ show: !isAnnouncementVisible }, onOpenAnnouncement)
         .build(),
-    [onClearMessages, onOpenAnnouncement],
+    [isAnnouncementVisible, onClearMessages, onOpenAnnouncement],
   );
 
   return { buildContextMenu };
