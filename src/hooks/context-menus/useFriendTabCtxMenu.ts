@@ -19,29 +19,37 @@ export const useFriendTabCtxMenu = ({ user, friend, friendGroups, defaultFriendG
   const isFriend = friend.relationStatus === RelationStatus.Friend;
   const isStranger = friend.relationStatus === RelationStatus.Stranger;
   const isPending = friend.relationStatus === RelationStatus.Pending;
+  const canAddFriend = !isSelf && !isFriend;
+  const canEditNote = !isSelf && isFriend;
+  const canSetPermission = !isSelf && isFriend;
+  const canEditFriendGroup = !isSelf && !isStranger && !friend.isBlocked;
+  const canDeleteFriend = !isSelf && isFriend;
+  const canDeleteFriendApplication = !isSelf && isPending;
 
-  const buildContextMenu = useCallback(
-    () =>
-      new ContextMenu()
-        .addDirectMessageOption({ isSelf }, () => openDirectMessage(friend.targetId))
-        .addViewProfileOption(() => openUserInfo(friend.targetId))
-        .addAddFriendOption({ isSelf, isFriend }, () => openApplyFriend(user.userId, friend.targetId))
-        .addEditNoteOption({ isSelf, isFriend }, () => openEditFriendNote(user.userId, friend.targetId))
-        .addSeparator()
-        .addPermissionSettingOption({ isSelf, isFriend, onHideOrShowOnlineClick: () => {}, onNotifyFriendOnlineClick: () => {} }, () => {})
-        .addEditFriendFriendGroupOption(
-          { isSelf, isStranger, isBlocked: friend.isBlocked },
-          () => {},
-          new ContextMenu()
-            .addFriendGroupOption({ friendGroupId: friend.friendGroupId, friendGroups: [defaultFriendGroup, ...friendGroups] }, (friendGroupId) => editFriend(friend.targetId, { friendGroupId }))
-            .build(),
-        )
-        .addBlockUserOption({ isSelf, isBlocked: friend.isBlocked }, () => (friend.isBlocked ? unblockUser(friend.targetId, friend.name) : blockUser(friend.targetId, friend.name)))
-        .addDeleteFriendOption({ isSelf, isFriend }, () => deleteFriend(friend.targetId, friend.name))
-        .addDeleteFriendApplicationOption({ isSelf, isPending }, () => deleteFriendApplication(friend.targetId))
-        .build(),
-    [user, friend, isSelf, isFriend, isStranger, isPending, friendGroups, defaultFriendGroup],
-  );
+  const buildContextMenu = useCallback(() => {
+    const friendGroupMenu = new ContextMenu();
+
+    for (const friendGroup of [defaultFriendGroup, ...friendGroups]) {
+      const friendGroupId = friendGroup.friendGroupId || null;
+      friendGroupMenu.addFriendGroupOption({ friendGroup, show: friendGroupId !== friend.friendGroupId }, () => editFriend(friend.targetId, { friendGroupId }));
+    }
+
+    const friendGroupItems = friendGroupMenu.build();
+    const hasFriendGroupItem = friendGroupItems.some((item) => item.show);
+
+    return new ContextMenu()
+      .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(friend.targetId))
+      .addViewProfileOption({ show: true }, () => openUserInfo(friend.targetId))
+      .addAddFriendOption({ show: canAddFriend }, () => openApplyFriend(user.userId, friend.targetId))
+      .addEditNoteOption({ show: canEditNote }, () => openEditFriendNote(user.userId, friend.targetId))
+      .addSeparator()
+      .addPermissionSettingOption({ show: canSetPermission, onHideOrShowOnlineClick: () => {}, onNotifyFriendOnlineClick: () => {} })
+      .addEditFriendFriendGroupOption({ show: canEditFriendGroup && hasFriendGroupItem }, friendGroupItems)
+      .addBlockUserOption({ show: !isSelf, isBlocked: friend.isBlocked }, () => (friend.isBlocked ? unblockUser(friend.targetId, friend.name) : blockUser(friend.targetId, friend.name)))
+      .addDeleteFriendOption({ show: canDeleteFriend }, () => deleteFriend(friend.targetId, friend.name))
+      .addDeleteFriendApplicationOption({ show: canDeleteFriendApplication }, () => deleteFriendApplication(friend.targetId))
+      .build();
+  }, [user, friend, friendGroups, defaultFriendGroup, isSelf, canAddFriend, canEditNote, canSetPermission, canEditFriendGroup, canDeleteFriend, canDeleteFriendApplication]);
 
   return { buildContextMenu };
 };

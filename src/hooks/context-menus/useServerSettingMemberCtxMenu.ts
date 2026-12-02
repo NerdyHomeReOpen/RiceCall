@@ -17,26 +17,32 @@ interface UseServerSettingMemberCtxMenuProps {
 export const useServerSettingMemberCtxMenu = ({ user, server, member, permissionLevel }: UseServerSettingMemberCtxMenuProps): Types.ContextMenuBuilder => {
   const isSelf = member.userId === user.userId;
   const isLowerLevel = member.permissionLevel < permissionLevel;
+  const isMemberServerAdmin = member.permissionLevel >= Permission.ServerAdmin;
+  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && permissionLevel >= Permission.Member;
+  const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
+  const canManageMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Guest && permissionLevel >= Permission.ChannelMod;
+  const canTerminateMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Guest && member.permissionLevel < Permission.ServerOwner && permissionLevel >= Permission.ServerAdmin;
+  const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.permissionLevel < Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(() => {
-    const submenuItems = new ContextMenu()
-      .addTerminateMemberOption({ permissionLevel, targetPermissionLevel: member.permissionLevel, isSelf, isLowerLevel }, () => terminateMember(member.userId, server.serverId, member.name))
-      .addSetServerAdminOption({ permissionLevel, targetPermissionLevel: member.permissionLevel, isSelf, isLowerLevel }, () =>
-        member.permissionLevel >= Permission.ServerAdmin
-          ? editServerPermission(member.userId, server.serverId, { permissionLevel: 2 })
-          : editServerPermission(member.userId, server.serverId, { permissionLevel: 5 }),
+    const memberManagementItems = new ContextMenu()
+      .addTerminateMemberOption({ show: canTerminateMember }, () => terminateMember(member.userId, server.serverId, member.name))
+      .addSetServerAdminOption({ show: canSetServerAdmin, isServerAdmin: isMemberServerAdmin }, () =>
+        isMemberServerAdmin ? editServerPermission(member.userId, server.serverId, { permissionLevel: 2 }) : editServerPermission(member.userId, server.serverId, { permissionLevel: 5 }),
       )
       .build();
 
+    const hasMemberManagementItem = memberManagementItems.some((item) => item.show);
+
     return new ContextMenu()
-      .addDirectMessageOption({ isSelf }, () => openDirectMessage(member.userId))
-      .addViewProfileOption(() => openUserInfo(member.userId))
-      .addEditNicknameOption({ permissionLevel, isSelf, isLowerLevel }, () => openEditNickname(member.userId, server.serverId))
-      .addBlockUserFromServerOption({ permissionLevel, isSelf, isLowerLevel }, () => openBlockMember(member.userId, server.serverId))
+      .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(member.userId))
+      .addViewProfileOption({ show: true }, () => openUserInfo(member.userId))
+      .addEditNicknameOption({ show: canEditNickname }, () => openEditNickname(member.userId, server.serverId))
+      .addBlockUserFromServerOption({ show: canBlockFromServer }, () => openBlockMember(member.userId, server.serverId))
       .addSeparator()
-      .addMemberManagementOption({ permissionLevel, targetPermissionLevel: member.permissionLevel, isSelf, isLowerLevel }, () => {}, submenuItems)
+      .addMemberManagementOption({ show: canManageMember && hasMemberManagementItem }, memberManagementItems)
       .build();
-  }, [server.serverId, member, permissionLevel, isSelf, isLowerLevel]);
+  }, [server.serverId, member, isSelf, isMemberServerAdmin, canEditNickname, canBlockFromServer, canManageMember, canTerminateMember, canSetServerAdmin]);
 
   return { buildContextMenu };
 };

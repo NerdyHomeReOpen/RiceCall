@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import type * as Types from '@/types';
+import { Permission } from '@/types';
 
 import { openUserInfo, unblockUserFromChannel } from '@/services';
 
@@ -16,14 +17,15 @@ interface UseChannelSettingBlockedMemberCtxMenuProps {
 
 export const useChannelSettingBlockedMemberCtxMenu = ({ user, server, channel, member, permissionLevel }: UseChannelSettingBlockedMemberCtxMenuProps): Types.ContextMenuBuilder => {
   const isSelf = member.userId === user.userId;
+  const canUnblockFromChannel = !isSelf && permissionLevel >= Permission.ChannelAdmin;
 
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addViewProfileOption(() => openUserInfo(member.userId))
-        .addUnblockUserFromChannelOption({ permissionLevel, isSelf }, () => unblockUserFromChannel(member.userId, server.serverId, channel.channelId, member.name))
+        .addViewProfileOption({ show: true }, () => openUserInfo(member.userId))
+        .addUnblockUserFromChannelOption({ show: canUnblockFromChannel }, () => unblockUserFromChannel(member.userId, server.serverId, channel.channelId, member.name))
         .build(),
-    [server.serverId, channel.channelId, member, permissionLevel, isSelf],
+    [server.serverId, channel.channelId, member, canUnblockFromChannel],
   );
 
   return { buildContextMenu };

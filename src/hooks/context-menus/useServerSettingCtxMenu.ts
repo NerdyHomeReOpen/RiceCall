@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import type * as Types from '@/types';
+import { Permission } from '@/types';
 
 import { REPORT_BASE_URL } from '@/constants';
 
@@ -20,10 +21,10 @@ export const useServerSettingCtxMenu = ({ user, currentServer, onLocateMe }: Use
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addApplyMemberOption({ permissionLevel }, () => applyMember(user.userId, currentServer.serverId, currentServer.receiveApply))
-        .addServerSettingOption({ permissionLevel }, () => openServerSetting(user.userId, currentServer.serverId))
+        .addApplyMemberOption({ show: permissionLevel < Permission.Member }, () => applyMember(user.userId, currentServer.serverId, currentServer.receiveApply))
+        .addServerSettingOption({ show: permissionLevel >= Permission.ServerAdmin }, () => openServerSetting(user.userId, currentServer.serverId))
         .addSeparator()
-        .addEditNicknameOption({ permissionLevel, isSelf: true, isLowerLevel: false }, () => openEditNickname(user.userId, currentServer.serverId))
+        .addEditNicknameOption({ show: permissionLevel >= Permission.Member }, () => openEditNickname(user.userId, currentServer.serverId))
         .addLocateMeOption(() => onLocateMe())
         .addSeparator()
         .addReportOption(() => window.open(`${REPORT_BASE_URL}?type=server&id=${encodeURIComponent(currentServer.serverId)}`, '_blank'))

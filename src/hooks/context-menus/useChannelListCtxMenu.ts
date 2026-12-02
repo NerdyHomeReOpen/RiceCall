@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import type * as Types from '@/types';
+import { Permission } from '@/types';
 
 import { openCreateChannel, kickUsersFromServer, openServerBroadcast, openEditChannelOrder } from '@/services';
 
@@ -15,19 +16,23 @@ interface UseChannelListCtxMenuProps {
 
 export const useChannelListCtxMenu = ({ user, currentServer, currentChannel, movableServerUserIds }: UseChannelListCtxMenuProps): Types.ContextMenuBuilder => {
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel);
+  const canCreateChannel = permissionLevel >= Permission.ServerAdmin;
+  const canKickAllUsersFromServer = movableServerUserIds.length > 0 && permissionLevel >= Permission.Staff;
+  const canBroadcast = permissionLevel >= Permission.ChannelAdmin;
+  const canEditChannelOrder = permissionLevel >= Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addCreateChannelOption({ permissionLevel }, () => openCreateChannel(user.userId, currentServer.serverId))
+        .addCreateChannelOption({ show: canCreateChannel }, () => openCreateChannel(user.userId, currentServer.serverId))
         .addSeparator()
-        .addKickAllUsersFromServerOption({ permissionLevel, movableServerUserIds }, () => kickUsersFromServer(movableServerUserIds, currentServer.serverId))
+        .addKickAllUsersFromServerOption({ show: canKickAllUsersFromServer }, () => kickUsersFromServer(movableServerUserIds, currentServer.serverId))
         .addSeparator()
-        .addBroadcastOption({ permissionLevel }, () => openServerBroadcast(currentServer.serverId, currentChannel.channelId))
+        .addBroadcastOption({ show: canBroadcast }, () => openServerBroadcast(currentServer.serverId, currentChannel.channelId))
         .addSeparator()
-        .addEditChannelOrderOption({ permissionLevel }, () => openEditChannelOrder(user.userId, currentServer.serverId))
+        .addEditChannelOrderOption({ show: canEditChannelOrder }, () => openEditChannelOrder(user.userId, currentServer.serverId))
         .build(),
-    [user, currentServer, currentChannel, movableServerUserIds, permissionLevel],
+    [user, currentServer, currentChannel, movableServerUserIds, canCreateChannel, canKickAllUsersFromServer, canBroadcast, canEditChannelOrder],
   );
 
   return { buildContextMenu };
