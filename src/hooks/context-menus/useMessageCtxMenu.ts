@@ -25,7 +25,7 @@ export const useMessageCtxMenu = ({ user, currentServer, currentChannel, member 
   const canKickFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
   const canInviteToBeMember = !isSelf && member.permissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;
-  const canManageMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Guest && permissionLevel >= Permission.ChannelMod;
+  const canManageMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;
   const { buildMemberManagementCtxMenu } = useMemberManagementCtxMenu({ user, currentServer, channel: currentChannel, member });
 
   const buildContextMenu = useCallback(() => {

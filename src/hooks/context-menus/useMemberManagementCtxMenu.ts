@@ -23,10 +23,10 @@ export const useMemberManagementCtxMenu = ({ user, currentServer, channel, membe
   const isMemberChannelMod = member.permissionLevel >= Permission.ChannelMod;
   const isMemberChannelAdmin = member.permissionLevel >= Permission.ChannelAdmin;
   const isMemberServerAdmin = member.permissionLevel >= Permission.ServerAdmin;
-  const canTerminateMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Guest && member.permissionLevel < Permission.ServerOwner && permissionLevel >= Permission.ServerAdmin;
-  const canSetChannelMod = !!channel.categoryId && permissionLevel >= Permission.ChannelAdmin && member.permissionLevel < Permission.ChannelMod;
-  const canSetChannelAdmin = permissionLevel >= Permission.ServerAdmin && member.permissionLevel < Permission.ChannelAdmin;
-  const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.permissionLevel < Permission.ServerAdmin;
+  const canTerminateMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Member && member.permissionLevel < Permission.ServerOwner && permissionLevel >= Permission.ServerAdmin;
+  const canSetChannelMod = !!channel.categoryId && permissionLevel >= Permission.ChannelAdmin && member.permissionLevel < Permission.ChannelAdmin;
+  const canSetChannelAdmin = permissionLevel >= Permission.ServerAdmin && member.permissionLevel < Permission.ServerAdmin;
+  const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.permissionLevel < Permission.ServerOwner;
 
   const buildMemberManagementCtxMenu = useCallback(
     () =>

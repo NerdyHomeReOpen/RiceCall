@@ -23,14 +23,14 @@ export const useChannelSettingModeratorCtxMenu = ({ user, server, channel, moder
   const isModeratorServerAdmin = moderator.permissionLevel >= Permission.ServerAdmin;
   const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && permissionLevel >= Permission.Member;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
-  const canManageMember = !isSelf && isLowerLevel && moderator.permissionLevel >= Permission.Guest && permissionLevel >= Permission.ChannelMod;
+  const canManageMember = !isSelf && isLowerLevel && moderator.permissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;
 
   const canTerminateMember =
-    !isSelf && isLowerLevel && moderator.permissionLevel >= Permission.Guest && moderator.permissionLevel < Permission.ServerOwner && permissionLevel >= Permission.ServerAdmin;
+    !isSelf && isLowerLevel && moderator.permissionLevel >= Permission.Member && moderator.permissionLevel < Permission.ServerOwner && permissionLevel >= Permission.ServerAdmin;
 
-  const canSetChannelMod = !!channel.categoryId && permissionLevel >= Permission.ChannelAdmin && moderator.permissionLevel < Permission.ChannelMod;
-  const canSetChannelAdmin = permissionLevel >= Permission.ServerAdmin && moderator.permissionLevel < Permission.ChannelAdmin;
-  const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && moderator.permissionLevel < Permission.ServerAdmin;
+  const canSetChannelMod = !!channel.categoryId && permissionLevel >= Permission.ChannelAdmin && moderator.permissionLevel < Permission.ChannelAdmin;
+  const canSetChannelAdmin = permissionLevel >= Permission.ServerAdmin && moderator.permissionLevel < Permission.ServerAdmin;
+  const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && moderator.permissionLevel < Permission.ServerOwner;
 
   const buildContextMenu = useCallback(() => {
     const memberManagementItems = new ContextMenu()

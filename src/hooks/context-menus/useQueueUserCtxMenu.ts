@@ -56,7 +56,7 @@ export const useQueueUserCtxMenu = ({ user, currentServer, currentChannel, queue
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
   const canTerminateSelfMembership = isSelf && permissionLevel >= Permission.Member && permissionLevel < Permission.ServerOwner;
   const canInviteToBeMember = !isSelf && queueMember.permissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;
-  const canManageMember = !isSelf && isLowerLevel && queueMember.permissionLevel >= Permission.Guest && isChannelMod;
+  const canManageMember = !isSelf && isLowerLevel && queueMember.permissionLevel >= Permission.Member && isChannelMod;
   const { buildMemberManagementCtxMenu } = useMemberManagementCtxMenu({ user, currentServer, channel: currentChannel, member: queueMember });
 
   const buildContextMenu = useCallback(() => {

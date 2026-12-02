@@ -20,9 +20,9 @@ export const useServerSettingMemberCtxMenu = ({ user, server, member, permission
   const isMemberServerAdmin = member.permissionLevel >= Permission.ServerAdmin;
   const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && permissionLevel >= Permission.Member;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
-  const canManageMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Guest && permissionLevel >= Permission.ChannelMod;
-  const canTerminateMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Guest && member.permissionLevel < Permission.ServerOwner && permissionLevel >= Permission.ServerAdmin;
-  const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.permissionLevel < Permission.ServerAdmin;
+  const canManageMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;
+  const canTerminateMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Member && member.permissionLevel < Permission.ServerOwner && permissionLevel >= Permission.ServerAdmin;
+  const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.permissionLevel < Permission.ServerOwner;
 
   const buildContextMenu = useCallback(() => {
     const memberManagementItems = new ContextMenu()
