@@ -7,6 +7,8 @@ export type EnvType = {
   MAIN_SERVICE_URL: string;
   MAIN_SERVICE_WS_URL: string;
   DOCS_BASE_URL: string;
+  WEBSITE_PUBLIC_URL: string;
+  SHOW_PUBLIC_URL: string;
   ERROR_SUBMISSION_URL: string | undefined;
 };
 
@@ -18,6 +20,8 @@ async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
     MAIN_SERVICE_URL: process.env.MAIN_SERVICE_URL || '',
     MAIN_SERVICE_WS_URL: process.env.MAIN_SERVICE_WS_URL || '',
     DOCS_BASE_URL: process.env.DOCS_BASE_URL || '',
+    WEBSITE_PUBLIC_URL: process.env.WEBSITE_PUBLIC_URL || '',
+    SHOW_PUBLIC_URL: process.env.SHOW_PUBLIC_URL || '',
     ERROR_SUBMISSION_URL: process.env.ERROR_SUBMISSION_URL || '',
   };
 
@@ -70,6 +74,8 @@ export default class Env {
         MAIN_SERVICE_URL: '',
         MAIN_SERVICE_WS_URL: '',
         DOCS_BASE_URL: '',
+        WEBSITE_PUBLIC_URL: '',
+        SHOW_PUBLIC_URL: '',
         ERROR_SUBMISSION_URL: undefined,
       };
     }

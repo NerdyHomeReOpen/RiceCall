@@ -4,6 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import * as ipc from '@/main/ipc';
 
+import Env from '@/utils/env';
+
 interface LoginPageProps {
   display: boolean;
   onRegisterBtnClick: () => void;
@@ -54,7 +56,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRe
   };
 
   const handleForgotPasswordClick = () => {
-    window.open('https://ricecall.com/password/forget', '_blank');
+    window.open(`${Env.get().WEBSITE_PUBLIC_URL}/password/forget`, '_blank');
   };
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>) => {

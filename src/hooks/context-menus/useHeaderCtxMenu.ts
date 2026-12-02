@@ -6,6 +6,7 @@ import { LOCALES } from '@/types/locales';
 import { openSystemSetting, openChangeTheme, openAboutUs, openNetworkDiagnosis } from '@/services';
 
 import ContextMenu from '@/utils/context-menu';
+import Env from '@/utils/env';
 
 interface UseHeaderCtxMenuProps {
   user: Pick<Types.User, 'userId'>;
@@ -20,14 +21,14 @@ export const useHeaderCtxMenu = ({ user, onChangeLocale, onLogout, onExit }: Use
       new ContextMenu()
         .addSystemSettingOption(() => openSystemSetting(user.userId))
         .addChangeThemeOption(() => openChangeTheme())
-        .addFeedbackOption(() => window.open('https://ricecall.com/feedback', '_blank'))
+        .addFeedbackOption(() => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/feedback`, '_blank'))
         .addLocaleSelectOption({ locales: LOCALES }, (code) => (code ? onChangeLocale(code) : null))
         .addHelpCenterOption(
           {
-            onFaqClick: () => window.open('https://ricecall.com/#faq', '_blank'),
-            onAgreementClick: () => window.open('https://ricecall.com/terms', '_blank'),
-            onSpecificationClick: () => window.open('https://ricecall.com/rules', '_blank'),
-            onContactUsClick: () => window.open('https://ricecall.com/contact', '_blank'),
+            onFaqClick: () => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/#faq`, '_blank'),
+            onAgreementClick: () => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/terms`, '_blank'),
+            onSpecificationClick: () => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/rules`, '_blank'),
+            onContactUsClick: () => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/contact`, '_blank'),
             onAboutUsClick: () => openAboutUs(),
           },
           () => {},
