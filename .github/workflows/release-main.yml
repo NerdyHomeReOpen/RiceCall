@@ -21,10 +21,10 @@ jobs:
             build_name: win-ia32
             args: '--win --ia32 --publish never -c electron-builder.json'
 
-          - os: macos-14
+          - os: macos-15
             build_name: mac-x64
             args: '--mac --x64 --publish never -c electron-builder.json'
-          - os: macos-14
+          - os: macos-15
             build_name: mac-arm64
             args: '--mac --arm64 --publish never -c electron-builder.json'
 
@@ -49,7 +49,7 @@ jobs:
         with: { node-version: 26.13.1, cache: yarn }
 
       - name: Enable corepack
-        run: npm install -g corepack && corepack enable
+        run: npm install -g --force corepack && corepack enable
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
