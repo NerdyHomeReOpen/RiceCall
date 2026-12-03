@@ -32,7 +32,7 @@ export const useMessageCtxMenu = ({ user, currentServer, currentChannel, member 
 
   const buildContextMenu = useCallback(() => {
     const memberManagementItems = buildMemberManagementCtxMenu();
-    const hasMemberManagementItem = memberManagementItems.some((item) => item.show);
+    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
 
     return new ContextMenu()
       .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(member.userId))
@@ -41,7 +41,7 @@ export const useMessageCtxMenu = ({ user, currentServer, currentChannel, member 
       .addKickUserFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(member.userId, currentServer.serverId))
       .addBlockUserFromServerOption({ show: canBlockFromServer }, () => openBlockMember(member.userId, currentServer.serverId))
       .addInviteToBeMemberOption({ show: canInviteToBeMember }, () => openInviteMember(member.userId, currentServer.serverId))
-      .addMemberManagementOption({ show: canManageMember && hasMemberManagementItem }, memberManagementItems)
+      .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
       .build();
   }, [currentServer, currentChannel, member, isSelf, canKickFromChannel, canKickFromServer, canBlockFromServer, canInviteToBeMember, canManageMember, buildMemberManagementCtxMenu]);
 

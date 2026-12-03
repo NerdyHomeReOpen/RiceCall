@@ -81,7 +81,7 @@ export const useMemberCtxMenu = ({
 
   const buildContextMenu = useCallback(() => {
     const memberManagementItems = buildMemberManagementCtxMenu();
-    const hasMemberManagementItem = memberManagementItems.some((item) => item.show);
+    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
 
     return new ContextMenu()
       .addJoinUserChannelOption({ show: canJoinUserChannel }, () => connectChannel(currentServer.serverId, channel.channelId, canJoin, isPasswordNeeded))
@@ -104,7 +104,7 @@ export const useMemberCtxMenu = ({
       .addSeparator()
       .addTerminateSelfMembershipOption({ show: canTerminateSelfMembership }, () => terminateMember(user.userId, currentServer.serverId, t('self')))
       .addInviteToBeMemberOption({ show: canInviteToBeMember }, () => openInviteMember(member.userId, currentServer.serverId))
-      .addMemberManagementOption({ show: canManageMember && hasMemberManagementItem }, memberManagementItems)
+      .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
       .build();
   }, [
     member,

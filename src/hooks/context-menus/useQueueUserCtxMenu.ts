@@ -73,7 +73,7 @@ export const useQueueUserCtxMenu = ({
 
   const buildContextMenu = useCallback(() => {
     const memberManagementItems = buildMemberManagementCtxMenu();
-    const hasMemberManagementItem = memberManagementItems.some((item) => item.show);
+    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
 
     return new ContextMenu()
       .addIncreaseQueueTimeOption({ show: canIncreaseQueueTime }, () => increaseUserQueueTime(queueMember.userId, currentServer.serverId, currentChannel.channelId))
@@ -100,7 +100,7 @@ export const useQueueUserCtxMenu = ({
       .addSeparator()
       .addTerminateSelfMembershipOption({ show: canTerminateSelfMembership }, () => terminateMember(user.userId, currentServer.serverId, t('self')))
       .addInviteToBeMemberOption({ show: canInviteToBeMember }, () => openInviteMember(queueMember.userId, currentServer.serverId))
-      .addMemberManagementOption({ show: canManageMember && hasMemberManagementItem }, memberManagementItems)
+      .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
       .build();
   }, [
     user,

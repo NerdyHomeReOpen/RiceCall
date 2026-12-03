@@ -50,7 +50,7 @@ export const useChannelSettingModeratorCtxMenu = ({ user, server, channel, moder
       )
       .build();
 
-    const hasMemberManagementItem = memberManagementItems.some((item) => item.show);
+    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
 
     return new ContextMenu()
       .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(moderator.userId))
@@ -58,7 +58,7 @@ export const useChannelSettingModeratorCtxMenu = ({ user, server, channel, moder
       .addEditNicknameOption({ show: canEditNickname }, () => openEditNickname(moderator.userId, server.serverId))
       .addBlockUserFromServerOption({ show: canBlockFromServer }, () => openBlockMember(moderator.userId, server.serverId))
       .addSeparator()
-      .addMemberManagementOption({ show: canManageMember && hasMemberManagementItem }, memberManagementItems)
+      .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
       .build();
   }, [
     server.serverId,

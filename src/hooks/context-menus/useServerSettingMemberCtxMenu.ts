@@ -32,7 +32,7 @@ export const useServerSettingMemberCtxMenu = ({ user, server, member, permission
       )
       .build();
 
-    const hasMemberManagementItem = memberManagementItems.some((item) => item.show);
+    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
 
     return new ContextMenu()
       .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(member.userId))
@@ -40,7 +40,7 @@ export const useServerSettingMemberCtxMenu = ({ user, server, member, permission
       .addEditNicknameOption({ show: canEditNickname }, () => openEditNickname(member.userId, server.serverId))
       .addBlockUserFromServerOption({ show: canBlockFromServer }, () => openBlockMember(member.userId, server.serverId))
       .addSeparator()
-      .addMemberManagementOption({ show: canManageMember && hasMemberManagementItem }, memberManagementItems)
+      .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
       .build();
   }, [server.serverId, member, isSelf, isMemberServerAdmin, canEditNickname, canBlockFromServer, canManageMember, canTerminateMember, canSetServerAdmin]);
 

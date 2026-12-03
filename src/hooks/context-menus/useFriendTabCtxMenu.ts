@@ -35,7 +35,7 @@ export const useFriendTabCtxMenu = ({ user, friend, friendGroups, defaultFriendG
     }
 
     const friendGroupItems = friendGroupMenu.build();
-    const hasFriendGroupItem = friendGroupItems.some((item) => item.show);
+    const canOpenFriendGroups = canEditFriendGroup && friendGroupItems.some((item) => item.show);
 
     return new ContextMenu()
       .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(friend.targetId))
@@ -44,7 +44,7 @@ export const useFriendTabCtxMenu = ({ user, friend, friendGroups, defaultFriendG
       .addEditNoteOption({ show: canEditNote }, () => openEditFriendNote(user.userId, friend.targetId))
       .addSeparator()
       .addPermissionSettingOption({ show: canSetPermission, disabled: true, onHideOrShowOnlineClick: () => {}, onNotifyFriendOnlineClick: () => {} })
-      .addEditFriendFriendGroupOption({ show: canEditFriendGroup && hasFriendGroupItem }, friendGroupItems)
+      .addEditFriendFriendGroupOption({ show: canOpenFriendGroups }, friendGroupItems)
       .addBlockUserOption({ show: !isSelf, isBlocked: friend.isBlocked }, () => (friend.isBlocked ? unblockUser(friend.targetId, friend.name) : blockUser(friend.targetId, friend.name)))
       .addDeleteFriendOption({ show: canDeleteFriend }, () => deleteFriend(friend.targetId, friend.name))
       .addDeleteFriendApplicationOption({ show: canDeleteFriendApplication }, () => deleteFriendApplication(friend.targetId))
