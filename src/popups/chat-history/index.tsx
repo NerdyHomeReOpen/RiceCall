@@ -6,7 +6,7 @@ import Image from 'next/image';
 import type * as Types from '@/types';
 import { RelationStatus } from '@/types';
 
-import { fetchChannelMessages, fetchDirectMessages, fetchUser } from '@/services';
+import * as ipc from '@/main/ipc';
 
 import { ALLOWED_MESSAGE_KEYS, DEFAULT_USER_AVATAR_URL } from '@/constants';
 
@@ -108,7 +108,8 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
     // A conversation with someone who is not a friend still needs their name for the title.
     let isCancelled = false;
 
-    fetchUser({ userId: targetId })
+    ipc.api
+      .fetchUser({ userId: targetId })
       .then((target) => {
         if (!isCancelled) setTargetName(target?.name ?? '');
       })
@@ -121,15 +122,16 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
 
   useEffect(() => {
     const filter = { page, sinceMs: Date.now() - rangeDays * DAY_MILLISECONDS, keyword };
+    const currentServerId = user.currentServerId;
+    const currentChannelId = user.currentChannelId;
+    const isInChannel = !!currentServerId && !!currentChannelId;
+    let request: Promise<Types.HistoryPage | null> | null = null;
 
-    const request =
-      source === 'direct'
-        ? targetId
-          ? fetchDirectMessages({ targetId, ...filter })
-          : null
-        : user.currentServerId && user.currentChannelId
-          ? fetchChannelMessages({ serverId: user.currentServerId, channelId: user.currentChannelId, ...filter })
-          : null;
+    if (source === 'direct') {
+      if (targetId) request = ipc.api.fetchDirectMessages({ targetId, ...filter });
+    } else if (isInChannel) {
+      request = ipc.api.fetchChannelMessages({ serverId: currentServerId, channelId: currentChannelId, ...filter });
+    }
 
     if (!request) {
       setHistory(null);

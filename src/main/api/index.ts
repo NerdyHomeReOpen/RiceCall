@@ -75,6 +75,12 @@ export const api = {
   fetchRecommendServers: async (params: { region: Types.Locale }): Promise<Types.RecommendServer[]> => {
     return await modules.default.fetchRecommendServers(params);
   },
+  fetchDirectMessages: async (params: { targetId: string; page: number; sinceMs?: number; keyword?: string }): Promise<Types.HistoryPage | null> => {
+    return await modules.default.fetchDirectMessages(params);
+  },
+  fetchChannelMessages: async (params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }): Promise<Types.HistoryPage | null> => {
+    return await modules.default.fetchChannelMessages(params);
+  },
   uploadImage: async (params: {
     folder: string;
     imageName: string;

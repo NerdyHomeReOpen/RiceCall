@@ -116,6 +116,8 @@ export type IpcRendererHandlers = {
   fetchNotifications: (params: { region: Types.Locale }) => Promise<Types.Notification[]>;
   fetchAnnouncements: (params: { region: Types.Locale }) => Promise<Types.Announcement[]>;
   fetchRecommendServers: (params: { region: Types.Locale }) => Promise<Types.RecommendServer[]>;
+  fetchDirectMessages: (params: { targetId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<Types.HistoryPage | null>;
+  fetchChannelMessages: (params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<Types.HistoryPage | null>;
   uploadImage: (params: {
     folder: string;
     imageName: string;

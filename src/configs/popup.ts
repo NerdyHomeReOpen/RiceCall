@@ -112,7 +112,7 @@ export const POPUP_TITLE_KEYS: Record<Types.PopupType, string> = {
   changeTheme: 'change-theme',
   channelPassword: 'please-enter-the-channel-password',
   channelSetting: 'edit-channel',
-  chatHistory: 'chat-history',
+  chatHistory: 'message-history',
   createServer: 'create-server',
   createChannel: 'create-channel',
   createFriendGroup: 'create-friend-group',
