@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next';
 
 import * as ipc from '@/main/ipc';
 
-import { SHOW_FRAME_ORIGIN } from '@/constants';
-
 import { useAppSelector } from '@/hooks/useStore';
+
+import Env from '@/utils/env';
 
 type ShowMessage = { type: 'ricecall-show:gift'; channelId: string; action: 'heart' | 'flower'; requestId: string };
 
@@ -16,10 +16,15 @@ const ShowFrame: React.FC = React.memo(() => {
   const channelId = useAppSelector((state) => state.currentChannel.data.channelId, shallowEqual);
   const channelIdRef = useRef(channelId);
   channelIdRef.current = channelId;
+  const showUrl = Env.get().SHOW_PUBLIC_URL;
+  const showOrigin = new URL(showUrl).origin;
 
-  const postToShow = useCallback((message: unknown) => {
-    frameRef.current?.contentWindow?.postMessage(message, SHOW_FRAME_ORIGIN);
-  }, []);
+  const postToShow = useCallback(
+    (message: unknown) => {
+      frameRef.current?.contentWindow?.postMessage(message, showOrigin);
+    },
+    [showOrigin],
+  );
 
   const sendViewer = useCallback(async () => {
     const activeChannelId = channelIdRef.current;
@@ -51,7 +56,7 @@ const ShowFrame: React.FC = React.memo(() => {
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      if (event.origin !== SHOW_FRAME_ORIGIN || event.source !== frameRef.current?.contentWindow) return;
+      if (event.origin !== showOrigin || event.source !== frameRef.current?.contentWindow) return;
       const message = event.data as Partial<ShowMessage>;
       if (!message || typeof message !== 'object') return;
 
@@ -84,9 +89,9 @@ const ShowFrame: React.FC = React.memo(() => {
 
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [postToShow, sendViewer]);
+  }, [showOrigin, postToShow, sendViewer]);
 
-  const src = new URL(SHOW_FRAME_ORIGIN);
+  const src = new URL(showUrl);
   if (channelId) src.searchParams.set('channelId', channelId);
 
   // Show renders in the App's interface language; changing it reloads the frame.

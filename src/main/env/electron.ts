@@ -10,4 +10,8 @@ export function registerEnvHandlers(): void {
     Env.load(enviroment);
     broadcast('env', enviroment);
   });
+
+  ipcMain.on('get-env', (event) => {
+    event.returnValue = Env.get();
+  });
 }

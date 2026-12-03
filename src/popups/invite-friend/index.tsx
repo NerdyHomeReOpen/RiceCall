@@ -10,11 +10,12 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog } from '@/services';
 
-import { INVITATION_BASE_URL, DEFAULT_USER_AVATAR_URL } from '@/constants';
+import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 
 import { useAppSelector } from '@/hooks/useStore';
 
 import { getDefaultFriendGroup } from '@/utils/default';
+import Env from '@/utils/env';
 
 type InviteFriendPopupProps = Types.PopupProps<'inviteFriend'>;
 
@@ -48,7 +49,7 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
     if (selectedUserIds.length === 0) return;
 
     openAlertDialog(t('invite-friend-to-server-confirm', { 0: selectedUserIds.length, 1: server.name }), () => {
-      const invitationLink = `${INVITATION_BASE_URL}?serverDisplayId=${server.specialId || server.displayId}`;
+      const invitationLink = `${Env.get().WEBSITE_PUBLIC_URL}/join?serverDisplayId=${server.specialId || server.displayId}`;
       const formatedMessage = `<a href='${invitationLink}' type='invitation' customLink='true' >${invitationLink}</a>`;
 
       for (const userId of selectedUserIds) {

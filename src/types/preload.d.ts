@@ -1,5 +1,7 @@
 import type * as Types from '@/types';
 
+import type { EnvType } from '@/utils/env';
+
 export type eventEmitterHandlers = {
   removeAllListeners: (channel: string) => void;
 };
@@ -41,6 +43,7 @@ export type IpcRendererHandlers = {
   hideDisclaimerNextTime: () => void;
   checkForUpdates: () => void;
   changeEnv: (server: 'prod' | 'dev') => void;
+  getEnv: () => EnvType;
   setIsAutoLoginEnabled: (enable: boolean) => void;
   setIsAutoLaunchEnabled: (enable: boolean) => void;
   setIsAlwaysOnTop: (enable: boolean) => void;

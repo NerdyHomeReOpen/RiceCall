@@ -12,6 +12,8 @@ import { useStaffList } from '@/hooks/useStaffList';
 
 import MarkdownContent from '@/components/markdown-content';
 
+import Env from '@/utils/env';
+
 type AboutPopupProps = Types.PopupProps<'aboutus'>;
 
 const AboutPopup: React.FC<AboutPopupProps> = React.memo(({ id }) => {
@@ -29,7 +31,7 @@ const AboutPopup: React.FC<AboutPopupProps> = React.memo(({ id }) => {
   };
 
   const handleOfficialWebsiteLinkClick = () => {
-    window.open('http://ricecall.com', '_blank');
+    window.open(Env.get().WEBSITE_PUBLIC_URL, '_blank');
   };
 
   const handleShowDisclaimerChange = (e: React.ChangeEvent<HTMLInputElement>) => {

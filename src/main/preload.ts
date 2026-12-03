@@ -41,6 +41,7 @@ const ipcRendererHandlers = {
   hideDisclaimerNextTime: () => ipcRenderer.send('hide-disclaimer-next-time'),
   checkForUpdates: () => ipcRenderer.send('check-for-updates'),
   changeEnv: (...args) => ipcRenderer.send('change-env', ...args),
+  getEnv: () => ipcRenderer.sendSync('get-env'),
   setIsAutoLoginEnabled: (...args) => ipcRenderer.send('set-is-auto-login-enabled', ...args),
   setIsAutoLaunchEnabled: (...args) => ipcRenderer.send('set-is-auto-launch-enabled', ...args),
   setIsAlwaysOnTop: (...args) => ipcRenderer.send('set-is-always-on-top', ...args),
