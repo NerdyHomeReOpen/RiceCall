@@ -93,14 +93,10 @@ const MessageInputBox: React.FC = React.memo(() => {
   const textLength = editor?.getText().length || 0;
   const isCloseToMaxLength = textLength >= currentChannel.guestTextMaxLength - 100;
   const isWarning = textLength > currentChannel.guestTextMaxLength;
-  const leftGapTime = currentChannel.guestTextGapSeconds ? currentChannel.guestTextGapSeconds - (Date.now() - lastMessageTime) : 0;
-  const leftWaitTime = currentChannel.guestTextWaitSeconds ? currentChannel.guestTextWaitSeconds - (Date.now() - lastJoinChannelTime) : 0;
   const isForbidByMutedText = currentChannel.isTextMuted;
   const isForbidByForbidText = permissionLevel < Permission.ChannelMod && currentChannel.forbidText;
   const isForbidByForbidGuestText = permissionLevel < Permission.Member && currentChannel.forbidGuestText;
-  const isForbidByForbidGuestTextWait = permissionLevel < Permission.Member && leftWaitTime > 0;
-  const isForbidByForbidGuestTextGap = permissionLevel < Permission.Member && leftGapTime > 0;
-  const disabled = isForbidByMutedText || isForbidByForbidText || isForbidByForbidGuestText || isForbidByForbidGuestTextGap || isForbidByForbidGuestTextWait;
+  const disabled = isForbidByMutedText || isForbidByForbidText || isForbidByForbidGuestText;
   const maxLength = permissionLevel < Permission.Member ? currentChannel.guestTextMaxLength : 3000;
 
   const setStyles = useCallback(() => {
@@ -169,8 +165,15 @@ const MessageInputBox: React.FC = React.memo(() => {
     if (e.key === 'Enter') {
       e.preventDefault();
       if (messageInputRef.current.trim().length === 0) return;
+
+      // Nothing re-renders this component as time passes, so the guest wait and gap times are measured when the message is sent.
+      const now = Date.now();
+
+      const isForbidByForbidGuestTextWait = permissionLevel < Permission.Member && now - lastJoinChannelTime < currentChannel.guestTextWaitSeconds * 1000;
+      const isForbidByForbidGuestTextGap = permissionLevel < Permission.Member && now - lastMessageTime < currentChannel.guestTextGapSeconds * 1000;
+      if (isForbidByForbidGuestTextWait || isForbidByForbidGuestTextGap) return;
       sendChannelMessage(currentServer.serverId, currentChannel.channelId, { type: 'general', content: messageInputRef.current });
-      setLastMessageTime(Date.now());
+      setLastMessageTime(now);
       editor?.chain().setContent('').setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
       setStyles();
     }
