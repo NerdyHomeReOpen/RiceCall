@@ -87,7 +87,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const isFull = category.userLimit && category.userLimit <= categoryMembers.length;
   const isDraggable = permissionLevel >= Permission.ChannelMod && movableCategoryUserIds.length > 0;
   const isPasswordNeeded = permissionLevel < Permission.ChannelMod && isPrivateChannel;
-  const canJoin = !isInChannel && !isReadonlyChannel && !(isMemberChannel && permissionLevel < Permission.Member) && (!isFull || permissionLevel >= Permission.ServerAdmin);
+  const canJoin = !isInChannel && !isReadonlyChannel && !(isMemberChannel && permissionLevel < Permission.Member) && (!isFull || permissionLevel >= Permission.ChannelMod);
 
   const { buildContextMenu } = useChannelCtxMenu({
     user,
