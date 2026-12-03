@@ -69,9 +69,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
   const channelMembers = onlineMembers.filter((om) => om.currentChannelId === channel.channelId);
   const movableServerUserIds = onlineMembers.filter((om) => om.userId !== user.userId && om.permissionLevel <= permissionLevel).map((om) => om.userId);
   const movableChannelUserIds = channelMembers.filter((cm) => cm.userId !== user.userId && cm.permissionLevel <= permissionLevel).map((cm) => cm.userId);
-
   const sortedChannelMembers = [...channelMembers].sort((a, b) => b.lastJoinChannelAt - a.lastJoinChannelAt);
-
   const isInChannel = currentChannel.channelId === channel.channelId;
   const isLobby = currentServer.lobbyId === channel.channelId;
   const isReceptionLobby = currentServer.receptionLobbyId === channel.channelId;
