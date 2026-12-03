@@ -12,7 +12,7 @@ interface UsePromptMessageCtxMenuProps {
 
 export const usePromptMessageCtxMenu = ({ contentMetadata }: UsePromptMessageCtxMenuProps): Types.ContextMenuBuilder => {
   const buildContextMenu = useCallback(
-    () => (contentMetadata && contentMetadata.userId ? new ContextMenu().addViewProfileOption(() => openUserInfo(contentMetadata.userId)).build() : []),
+    () => (contentMetadata && contentMetadata.userId ? new ContextMenu().addViewProfileOption({ show: true }, () => openUserInfo(contentMetadata.userId)).build() : []),
     [contentMetadata],
   );
 

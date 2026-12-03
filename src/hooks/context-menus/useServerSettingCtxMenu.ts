@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import type * as Types from '@/types';
+import { Permission } from '@/types';
 
 import { applyMember, openServerSetting, openEditNickname, favoriteServer } from '@/services';
 
@@ -19,10 +20,10 @@ export const useServerSettingCtxMenu = ({ user, currentServer, onLocateMe }: Use
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addApplyMemberOption({ permissionLevel }, () => applyMember(user.userId, currentServer.serverId, currentServer.receiveApply))
-        .addServerSettingOption({ permissionLevel }, () => openServerSetting(user.userId, currentServer.serverId))
+        .addApplyMemberOption({ show: permissionLevel < Permission.Member }, () => applyMember(user.userId, currentServer.serverId, currentServer.receiveApply))
+        .addServerSettingOption({ show: permissionLevel >= Permission.ServerAdmin }, () => openServerSetting(user.userId, currentServer.serverId))
         .addSeparator()
-        .addEditNicknameOption({ permissionLevel, isSelf: true, isLowerLevel: false }, () => openEditNickname(user.userId, currentServer.serverId))
+        .addEditNicknameOption({ show: permissionLevel >= Permission.Member }, () => openEditNickname(user.userId, currentServer.serverId))
         .addLocateMeOption(() => onLocateMe())
         .addSeparator()
         .addReportOption(() => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/report?type=server&id=${encodeURIComponent(currentServer.serverId)}`, '_blank'))
