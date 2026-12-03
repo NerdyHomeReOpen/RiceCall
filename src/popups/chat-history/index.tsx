@@ -122,15 +122,16 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
 
   useEffect(() => {
     const filter = { page, sinceMs: Date.now() - rangeDays * DAY_MILLISECONDS, keyword };
+    const currentServerId = user.currentServerId;
+    const currentChannelId = user.currentChannelId;
+    const isInChannel = !!currentServerId && !!currentChannelId;
+    let request: Promise<Types.HistoryPage | null> | null = null;
 
-    const request =
-      source === 'direct'
-        ? targetId
-          ? ipc.api.fetchDirectMessages({ targetId, ...filter })
-          : null
-        : user.currentServerId && user.currentChannelId
-          ? ipc.api.fetchChannelMessages({ serverId: user.currentServerId, channelId: user.currentChannelId, ...filter })
-          : null;
+    if (source === 'direct') {
+      if (targetId) request = ipc.api.fetchDirectMessages({ targetId, ...filter });
+    } else if (isInChannel) {
+      request = ipc.api.fetchChannelMessages({ serverId: currentServerId, channelId: currentChannelId, ...filter });
+    }
 
     if (!request) {
       setHistory(null);
