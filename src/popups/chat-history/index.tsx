@@ -6,7 +6,7 @@ import Image from 'next/image';
 import type * as Types from '@/types';
 import { RelationStatus } from '@/types';
 
-import { fetchChannelMessages, fetchDirectMessages, fetchUser } from '@/services';
+import * as ipc from '@/main/ipc';
 
 import { ALLOWED_MESSAGE_KEYS, DEFAULT_USER_AVATAR_URL } from '@/constants';
 
@@ -108,7 +108,8 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
     // A conversation with someone who is not a friend still needs their name for the title.
     let isCancelled = false;
 
-    fetchUser({ userId: targetId })
+    ipc.api
+      .fetchUser({ userId: targetId })
       .then((target) => {
         if (!isCancelled) setTargetName(target?.name ?? '');
       })
@@ -125,10 +126,10 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
     const request =
       source === 'direct'
         ? targetId
-          ? fetchDirectMessages({ targetId, ...filter })
+          ? ipc.api.fetchDirectMessages({ targetId, ...filter })
           : null
         : user.currentServerId && user.currentChannelId
-          ? fetchChannelMessages({ serverId: user.currentServerId, channelId: user.currentChannelId, ...filter })
+          ? ipc.api.fetchChannelMessages({ serverId: user.currentServerId, channelId: user.currentChannelId, ...filter })
           : null;
 
     if (!request) {
