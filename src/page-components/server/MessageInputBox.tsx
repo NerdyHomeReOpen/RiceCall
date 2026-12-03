@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { useEditor, EditorContent } from '@tiptap/react';
+import type { Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Color from '@tiptap/extension-color';
@@ -27,6 +28,13 @@ import { ChatEnter } from '@/extensions/chat-enter';
 
 import { toTags } from '@/utils/tag-converter';
 
+const MEMBER_TEXT_MAX_LENGTH = 3000;
+
+// Main Service counts the sent HTML without its tags and emoji codes, so line breaks, emoji and embeds add nothing.
+function getTextLength(editor: Editor): number {
+  return editor.getText({ blockSeparator: '', textSerializers: { hardBreak: () => '' } }).length;
+}
+
 const MessageInputBox: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const { showEmojiPicker } = useContextMenu();
@@ -48,7 +56,10 @@ const MessageInputBox: React.FC = React.memo(() => {
       ChatEnter,
     ],
     content: '',
-    onUpdate: ({ editor }) => (messageInputRef.current = toTags(editor.getHTML())),
+    onUpdate: ({ editor }) => {
+      messageInputRef.current = toTags(editor.getHTML());
+      setTextLength(getTextLength(editor));
+    },
     immediatelyRender: true,
   });
 
@@ -89,19 +100,15 @@ const MessageInputBox: React.FC = React.memo(() => {
   const textColorRef = useRef<string>('#000000');
   const [lastJoinChannelTime, setLastJoinChannelTime] = useState<number>(0);
   const [lastMessageTime, setLastMessageTime] = useState<number>(0);
+  const [textLength, setTextLength] = useState<number>(0);
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
-  const textLength = editor?.getText().length || 0;
-  const isCloseToMaxLength = textLength >= currentChannel.guestTextMaxLength - 100;
-  const isWarning = textLength > currentChannel.guestTextMaxLength;
-  const leftGapTime = currentChannel.guestTextGapSeconds ? currentChannel.guestTextGapSeconds - (Date.now() - lastMessageTime) : 0;
-  const leftWaitTime = currentChannel.guestTextWaitSeconds ? currentChannel.guestTextWaitSeconds - (Date.now() - lastJoinChannelTime) : 0;
+  const maxLength = permissionLevel < Permission.Member ? currentChannel.guestTextMaxLength : MEMBER_TEXT_MAX_LENGTH;
+  const isCloseToMaxLength = textLength >= maxLength - 100;
+  const isWarning = textLength > maxLength;
   const isForbidByMutedText = currentChannel.isTextMuted;
   const isForbidByForbidText = permissionLevel < Permission.ChannelMod && currentChannel.forbidText;
   const isForbidByForbidGuestText = permissionLevel < Permission.Member && currentChannel.forbidGuestText;
-  const isForbidByForbidGuestTextWait = permissionLevel < Permission.Member && leftWaitTime > 0;
-  const isForbidByForbidGuestTextGap = permissionLevel < Permission.Member && leftGapTime > 0;
-  const disabled = isForbidByMutedText || isForbidByForbidText || isForbidByForbidGuestText || isForbidByForbidGuestTextGap || isForbidByForbidGuestTextWait;
-  const maxLength = permissionLevel < Permission.Member ? currentChannel.guestTextMaxLength : 3000;
+  const disabled = isForbidByMutedText || isForbidByForbidText || isForbidByForbidGuestText;
 
   const setStyles = useCallback(() => {
     editor?.chain().setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
@@ -169,8 +176,16 @@ const MessageInputBox: React.FC = React.memo(() => {
     if (e.key === 'Enter') {
       e.preventDefault();
       if (messageInputRef.current.trim().length === 0) return;
+
+      // Nothing re-renders this component as time passes, so the guest wait and gap times are measured when the message is sent.
+      const now = Date.now();
+
+      const isForbidByForbidGuestTextWait = permissionLevel < Permission.Member && now - lastJoinChannelTime < currentChannel.guestTextWaitSeconds * 1000;
+      const isForbidByForbidGuestTextGap = permissionLevel < Permission.Member && now - lastMessageTime < currentChannel.guestTextGapSeconds * 1000;
+      const isForbidByGuestTextTime = isForbidByForbidGuestTextWait || isForbidByForbidGuestTextGap;
+      if (isForbidByGuestTextTime) return;
       sendChannelMessage(currentServer.serverId, currentChannel.channelId, { type: 'general', content: messageInputRef.current });
-      setLastMessageTime(Date.now());
+      setLastMessageTime(now);
       editor?.chain().setContent('').setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
       setStyles();
     }
