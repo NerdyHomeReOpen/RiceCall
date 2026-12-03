@@ -182,7 +182,8 @@ const MessageInputBox: React.FC = React.memo(() => {
 
       const isForbidByForbidGuestTextWait = permissionLevel < Permission.Member && now - lastJoinChannelTime < currentChannel.guestTextWaitSeconds * 1000;
       const isForbidByForbidGuestTextGap = permissionLevel < Permission.Member && now - lastMessageTime < currentChannel.guestTextGapSeconds * 1000;
-      if (isForbidByForbidGuestTextWait || isForbidByForbidGuestTextGap) return;
+      const isForbidByGuestTextTime = isForbidByForbidGuestTextWait || isForbidByForbidGuestTextGap;
+      if (isForbidByGuestTextTime) return;
       sendChannelMessage(currentServer.serverId, currentChannel.channelId, { type: 'general', content: messageInputRef.current });
       setLastMessageTime(now);
       editor?.chain().setContent('').setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
