@@ -1,19 +1,40 @@
 # Agent rules
 
-This is the RiceCall desktop app (Next.js renderer and Electron main process). The RiceCall Blueprint has no module specification for this repository; only its shared rules apply. Before writing code, read:
+This repository follows the RiceCall Blueprint (`RiceCallBlueprint/`, next to this repository).
 
-- `RiceCallBlueprint/docs/code-style.md`: naming, imports, file order, functions, types, control flow, errors and comments.
-- `RiceCallBlueprint/docs/environment.md`: shared environment variable names and the `.env.example` format.
-- `docs/naming-conventions.md`: React and hook file names specific to this repository.
-- `docs/styling.md`: Tailwind CSS conventions; do not add CSS files or CSS Modules.
+## Before you start
 
-Rules:
+1. Read `RiceCallBlueprint/AGENTS.md` and the documents in its reading order.
+2. Read `RiceCallBlueprint/docs/services/app.md`: what this repository owns and the contracts it keeps with other repositories.
 
-- Follow the existing directory layout under `src/`; do not introduce the Node service or Vue web module layout here.
-- Business rules belong to Main Service. The app sends requests and renders results; it does not re-implement permission or gift rules.
-- Use `Logger` from `@/utils/logger`; do not call `console.*` directly.
-- Read environment variables only through `src/utils/env.ts` and the `env` block of `next.config.ts`. Document new ones in `.env.example` and README.
-- Do not add `any` in new code; use `unknown` and narrow it.
-- Keep `package.json` scripts in the order defined in `RiceCallBlueprint/docs/delivery.md`.
-- Before a change that departs from the shared rules or changes one of them, stop and ask the user whether every product should change, as `RiceCallBlueprint/AGENTS.md` rule 10 describes; whatever is not changed everywhere is recorded in `RiceCallBlueprint/docs/migration.md`.
-- Run `yarn verify` before finishing.
+## Before you finish
+
+1. Go through every item of the checklist in `RiceCallBlueprint/AGENTS.md`.
+2. Run `yarn verify` here and `node scripts/check-adoption.mjs` in `RiceCallBlueprint/`. Report failures as they are; do not claim the work is done.
+3. If the change alters what this repository owns or a contract with another repository, update `RiceCallBlueprint/docs/services/app.md` in the same round.
+
+Before a change that departs from the Blueprint or changes one of its rules, stop and ask the user, as rule 10 of `RiceCallBlueprint/AGENTS.md` describes.
+
+## Notes for this repository
+
+The Blueprint has no module specification for the App; its shared rules apply (code style, environment variables, script order, `yarn verify`). Follow the existing layout under `src/` and do not introduce the Node service or Vue web module layout.
+
+- Screens call Main Service through `ipc.api.*`, implemented in `src/main/api/electron.ts` (Electron main process) and `src/main/api/web.ts` (web version). Components do not `fetch` Main Service or import `src/api` directly: the Electron renderer has no login token, so such calls get 401.
+- Read environment variables only through `src/utils/env.ts` and the `env` block of `next.config.ts`; the renderer gets them from the main process. Add new keys to `.env.example`, README and both release workflows.
+- Use `Logger` from `@/utils/logger`.
+- The channel text rules in `src/page-components/server/MessageInputBox.tsx` duplicate Main Service's until they are unified (`RiceCallBlueprint/docs/migration.md`). A rule change needs both.
+
+File names (`yarn check-names`):
+
+- Directories and ordinary files in `src/`, `scripts/` and `build-deb/` use `kebab-case`; exported classes and types may still use PascalCase identifiers.
+- React components under `components/`, `page-components/`, `popups/` and `providers/` use `PascalCase.tsx`; existing `index.tsx` entry points keep their name.
+- Hooks use `usePascalCase.ts` or `usePascalCase.tsx`; other hook support files use `kebab-case`.
+- Next.js route files (`page.tsx`, `layout.tsx`, `[parameterName]`) keep their framework names. Files in `public/` and Electron resources are not renamed, since their paths can be referenced from outside.
+
+Styling (Tailwind CSS v4):
+
+- `src/globals.css` is the only stylesheet; components use Tailwind utilities in `className` and add no CSS files or CSS Modules. Conditional classes use template strings; there is no class-merging helper.
+- Classes shared by many components (`row`, `col`, `popup-*`, `button`, `input-box`, …) live in `@layer components` of `globals.css`, element defaults in `@layer base`, animations as `--animate-*` in `@theme`. Only the highlight.js overrides stay outside the layers.
+- Theme colours come from runtime CSS variables: use their tokens (`bg-background`, `text-text-color`, `border-border`, `bg-hover`, `bg-selected`, `text-text-link`, `shadow-box-shadow`, `font-app`) and never hard-code a theme colour.
+- The root font size is 13px and `--spacing` is 4px; write font sizes in px (`text-[13px]`), since `text-sm` and friends are rem-based. Keyword easings are `ease-[ease]`; `grid-cols-[repeat(n,1fr)]` keeps `1fr`.
+- `row`, `col`, `disabled` and a few markdown classes use `!important`; a utility overrides them only with the important suffix (`flex-row!`).
