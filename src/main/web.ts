@@ -91,6 +91,7 @@ export const store = new Store({
     isAutoCheckForUpdatesEnabled: true,
     updateCheckInterval: 1 * 60 * 1000,
     updateChannel: 'latest',
+    pendingUpdateVersion: null,
     env: 'prod',
     token: '',
   },
@@ -178,6 +179,7 @@ export async function disableLoopbackAudio(): Promise<void> {
 export * from '@/main/accounts/web';
 export * from '@/main/api/web';
 export * from '@/main/app/web';
+export * from '@/main/app-update/web';
 export * from '@/main/auth/web';
 export * from '@/main/custom-themes/web';
 export * from '@/main/discord/web';

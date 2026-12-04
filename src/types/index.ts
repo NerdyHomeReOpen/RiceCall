@@ -192,6 +192,7 @@ export type PopupType =
   | 'aboutus'
   | 'applyFriend'
   | 'applyMember'
+  | 'appUpdate'
   | 'approveFriend'
   | 'blockMember'
   | 'channelEvent'
@@ -358,6 +359,12 @@ export type ClientToServerEventsWithAck = {
   sfuCreateConsumer: (payload: SfuCreateConsumerParams) => SfuCreateConsumerReturnType;
 };
 
+export type AppUpdateState =
+  | { status: 'checking' }
+  | { status: 'downloading'; version: string; percent: number }
+  | { status: 'installing'; version: string }
+  | { status: 'failed'; version: string; isMajor: boolean };
+
 export type StoreType = {
   accounts: Record<string, { isAutoLoginEnabled: boolean; rememberAccount: boolean; password: string }>;
   locale: Locale;
@@ -405,6 +412,7 @@ export type StoreType = {
   isAutoCheckForUpdatesEnabled: boolean;
   updateCheckInterval: number;
   updateChannel: string;
+  pendingUpdateVersion: string | null;
   env: 'prod' | 'dev';
   token: string;
 };

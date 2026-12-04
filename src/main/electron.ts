@@ -349,6 +349,7 @@ export const store = new Store<Types.StoreType>({
     isAutoCheckForUpdatesEnabled: true,
     updateCheckInterval: 1 * 60 * 1000,
     updateChannel: 'latest',
+    pendingUpdateVersion: null,
     env: 'prod',
     token: '',
   },
