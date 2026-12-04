@@ -675,7 +675,9 @@ app.on('ready', async () => {
   registerTrayHandlers();
   registerWindowHandlers();
   registerAppUpdateHandlers();
-  const isStartupUpdateSkipped = PROFILE !== 'default' || (DEV && !process.argv.includes('--check-update'));
+
+  // --check-update forces the startup check, so it can be tried in dev and with extra profiles.
+  const isStartupUpdateSkipped = !process.argv.includes('--check-update') && (PROFILE !== 'default' || DEV);
 
   if (isStartupUpdateSkipped) openApp();
   else runStartupUpdate(openApp);
