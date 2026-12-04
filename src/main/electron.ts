@@ -1,5 +1,5 @@
 import path from 'path';
-import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, dialog, net } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net } from 'electron';
 import { pathToFileURL } from 'url';
 import ElectronUpdater, { ProgressInfo, UpdateInfo } from 'electron-updater';
 
@@ -24,6 +24,7 @@ import { pickLocale } from '@/types/locales';
 import { registerAccountHandlers } from '@/main/accounts/electron';
 import { registerApiHandlers } from '@/main/api/electron';
 import { registerAppHandlers } from '@/main/app/electron';
+import { registerAppUpdateHandlers, runStartupUpdate } from '@/main/app-update/electron';
 import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
 import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
 import { registerDiscordRPCHandlers, configureDiscordRPC, clearDiscordPresence } from '@/main/discord/electron';
@@ -181,8 +182,6 @@ export async function checkForUpdates(force = false): Promise<ElectronUpdater.Up
       channel: 'dev',
     });
 
-    autoUpdater.autoDownload = false;
-    autoUpdater.autoInstallOnAppQuit = false;
     autoUpdater.allowDowngrade = true;
 
     const result = await autoUpdater.checkForUpdates().catch((e) => {
@@ -202,8 +201,6 @@ export async function checkForUpdates(force = false): Promise<ElectronUpdater.Up
     channel: 'latest',
   });
 
-  autoUpdater.autoDownload = false;
-  autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.allowDowngrade = false;
 
   const result = await autoUpdater.checkForUpdates().catch((e) => {
@@ -226,28 +223,13 @@ export function stopCheckForUpdates(): void {
   _updateCheckInterval = null;
 }
 
+// Updates found while the App is open download in the background and install when it quits, so the next launch is already current.
 export async function configureAutoUpdater(): Promise<void> {
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+
   autoUpdater.on('update-available', (info: UpdateInfo) => {
     new Logger('SYSTEM').info(`Update available: ${info.version}`);
-
-    dialog
-      .showMessageBox({
-        type: 'info',
-        title: t('system:update-available'),
-        message: t('system:update-available-message', { version: info.version, releaseDate: new Date(info.releaseDate).toLocaleDateString() }),
-        buttons: [t('system:download-update'), t('system:cancel')],
-        cancelId: 1,
-      })
-      .then((buttonIndex) => {
-        if (buttonIndex.response === 0) {
-          autoUpdater.downloadUpdate();
-        }
-      })
-      .catch((e) => {
-        const error = e instanceof Error ? e : new Error('Unknown error');
-        new Logger('SYSTEM').error(`Cannot show update dialog: ${error.message}`);
-      });
-
     _isUpdateNotified = true;
   });
 
@@ -256,39 +238,12 @@ export async function configureAutoUpdater(): Promise<void> {
   });
 
   autoUpdater.on('download-progress', (progressInfo: ProgressInfo) => {
-    let message = `${progressInfo.bytesPerSecond}`;
-    message = `${message} - ${progressInfo.percent}%`;
-    message = `${message} (${progressInfo.transferred}/${progressInfo.total})`;
-    new Logger('SYSTEM').info(`Downloading update: ${message}`);
+    new Logger('SYSTEM').info(`Downloading update: ${progressInfo.percent}% (${progressInfo.transferred}/${progressInfo.total})`);
   });
 
   autoUpdater.on('update-downloaded', (info: UpdateInfo) => {
-    new Logger('SYSTEM').info(`Update downloaded: ${info.version}`);
-
-    dialog
-      .showMessageBox({
-        type: 'info',
-        title: t('system:update-downloaded'),
-        message: t('system:update-downloaded-message', { version: info.version }),
-        buttons: [t('system:install-update'), t('system:install-after-quit'), t('system:cancel')],
-        cancelId: 2,
-      })
-      .then((buttonIndex) => {
-        if (buttonIndex.response === 0) {
-          autoUpdater.quitAndInstall(false, true);
-        } else if (buttonIndex.response === 1) {
-          autoUpdater.autoInstallOnAppQuit = true;
-        }
-      })
-      .catch((e) => {
-        const error = e instanceof Error ? e : new Error('Unknown error');
-        new Logger('SYSTEM').error(`Cannot show update dialog: ${error.message}`);
-      });
-
-    _isUpdateNotified = false;
+    new Logger('SYSTEM').info(`Update downloaded: ${info.version}, installs on quit`);
   });
-
-  if (store.get('isAutoCheckForUpdatesEnabled')) startCheckForUpdates();
 }
 
 export function configureLogger(): void {
@@ -669,6 +624,19 @@ export function broadcast(channel: string, ...args: unknown[]): void {
   });
 }
 
+export function openApp(): void {
+  if (!store.get('isDisclaimerHidden')) createPopup('aboutus', 'aboutUs');
+  createAuthWindow().then((authWindow) => authWindow.showInactive());
+  createMainWindow().then((mainWindow) => mainWindow.hide());
+  const token = store.get('token');
+  if (token) autoLogin(token);
+
+  // The startup check turns automatic download off for itself; checks from here on download in the background.
+  autoUpdater.autoDownload = true;
+
+  if (PROFILE === 'default' && store.get('isAutoCheckForUpdatesEnabled')) startCheckForUpdates();
+}
+
 app.on('ready', async () => {
   await Env.load(store.get('env', 'prod'));
   await i18nReady;
@@ -706,11 +674,11 @@ app.on('ready', async () => {
   registerSystemHandlers();
   registerTrayHandlers();
   registerWindowHandlers();
-  if (!store.get('isDisclaimerHidden')) createPopup('aboutus', 'aboutUs');
-  createAuthWindow().then((authWindow) => authWindow.showInactive());
-  createMainWindow().then((mainWindow) => mainWindow.hide());
-  const token = store.get('token');
-  if (token) autoLogin(token);
+  registerAppUpdateHandlers();
+  const isStartupUpdateSkipped = PROFILE !== 'default' || (DEV && !process.argv.includes('--check-update'));
+
+  if (isStartupUpdateSkipped) openApp();
+  else runStartupUpdate(openApp);
 
   ipcMain.on('exit', () => {
     app.exit();

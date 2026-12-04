@@ -4,12 +4,7 @@ export type StartupDecision = { kind: 'open' } | { kind: 'failed'; version: stri
 
 const CHECK_TIMEOUT_MS = 15_000;
 
-export async function decideStartup(input: {
-  current: string;
-  pending: string | null;
-  check: () => Promise<{ version: string } | null>;
-  timeoutMs?: number;
-}): Promise<StartupDecision> {
+export async function decideStartup(input: { current: string; pending: string | null; check: () => Promise<{ version: string } | null>; timeoutMs?: number }): Promise<StartupDecision> {
   const { current, pending, check, timeoutMs = CHECK_TIMEOUT_MS } = input;
 
   // A failed install leaves the old version running; checking again would download the same update forever.
