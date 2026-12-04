@@ -6,7 +6,5 @@ export function getAppUpdateState(): Types.AppUpdateState {
 }
 
 export function appUpdateOpenWebsite(): void {}
-
 export function appUpdateContinue(): void {}
-
 export function appUpdateQuit(): void {}
