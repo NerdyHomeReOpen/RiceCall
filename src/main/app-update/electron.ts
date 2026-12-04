@@ -3,7 +3,8 @@ import ElectronUpdater from 'electron-updater';
 
 import type * as Types from '@/types';
 
-import { decideStartup } from '@/main/app-update/decide';
+import { decideStartup, shouldQuitOnWindowClosed } from '@/main/app-update/decide';
+import { watchDownload } from '@/main/app-update/download';
 import { isInstallFailed } from '@/main/app-update/version';
 import { broadcast, checkForUpdates, createPopup, popups, store } from '@/main/electron';
 
@@ -17,20 +18,28 @@ const PROGRESS_INTERVAL_MS = 250;
 let state: Types.AppUpdateState = { status: 'checking' };
 let onOpenApp: (() => void) | null = null;
 let isAppOpened = false;
+let stopWatchingDownload: (() => void) | null = null;
 
 function setState(next: Types.AppUpdateState): void {
   state = next;
   broadcast('app-update-state', state);
 }
 
+function stopWatching(): void {
+  stopWatchingDownload?.();
+  stopWatchingDownload = null;
+}
+
 function openApp(): void {
   if (isAppOpened || !onOpenApp) return;
   isAppOpened = true;
+  stopWatching();
   popups[POPUP_ID]?.destroy();
   onOpenApp();
 }
 
 function fail(version: string, isMajor: boolean, reason: string): void {
+  stopWatching();
   new Logger('SYSTEM').error(`Update to ${version} failed: ${reason}`);
   setState({ status: 'failed', version, isMajor });
 }
@@ -38,21 +47,21 @@ function fail(version: string, isMajor: boolean, reason: string): void {
 function downloadAndInstall(version: string, isMajor: boolean): void {
   let lastProgressAt = 0;
 
-  autoUpdater.on('download-progress', (progress) => {
-    const now = Date.now();
-    if (now - lastProgressAt < PROGRESS_INTERVAL_MS) return;
-    lastProgressAt = now;
-    setState({ status: 'downloading', version, percent: Math.floor(progress.percent) });
+  // The error callback also covers an installer that refuses to start, such as an unsigned macOS build.
+  stopWatchingDownload = watchDownload(autoUpdater, {
+    onProgress: (percent) => {
+      const now = Date.now();
+      if (now - lastProgressAt < PROGRESS_INTERVAL_MS) return;
+      lastProgressAt = now;
+      setState({ status: 'downloading', version, percent: Math.floor(percent) });
+    },
+    onDownloaded: () => {
+      store.set('pendingUpdateVersion', version);
+      setState({ status: 'installing', version });
+      autoUpdater.quitAndInstall(true, true);
+    },
+    onError: (message) => fail(version, isMajor, message),
   });
-
-  autoUpdater.once('update-downloaded', () => {
-    store.set('pendingUpdateVersion', version);
-    setState({ status: 'installing', version });
-    autoUpdater.quitAndInstall(true, true);
-  });
-
-  // Covers a failed download and an installer that refuses to start, such as an unsigned macOS build.
-  autoUpdater.once('error', (error: Error) => fail(version, isMajor, error.message));
 
   setState({ status: 'downloading', version, percent: 0 });
   autoUpdater.downloadUpdate().catch((error: Error) => fail(version, isMajor, error.message));
@@ -67,7 +76,7 @@ export async function runStartupUpdate(open: () => void): Promise<void> {
 
   // Closing the window from its title bar must not leave the App running with no window.
   popup.on('closed', () => {
-    if (!isAppOpened) app.exit();
+    if (shouldQuitOnWindowClosed(isAppOpened, state)) app.exit();
   });
 
   autoUpdater.autoDownload = false;

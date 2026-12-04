@@ -1,3 +1,5 @@
+import type { AppUpdateState } from '@/types';
+
 import { isInstallFailed, isMinorUpdate } from '@/main/app-update/version';
 
 export type StartupDecision = { kind: 'open' } | { kind: 'failed'; version: string; isMajor: boolean } | { kind: 'download'; version: string; isMajor: boolean };
@@ -25,4 +27,9 @@ export async function decideStartup(input: { current: string; pending: string | 
   if (!update) return { kind: 'open' };
 
   return { kind: 'download', version: update.version, isMajor: !isMinorUpdate(current, update.version) };
+}
+
+// Quitting while installing would race the installer's own relaunch; once the App is open the window just goes away.
+export function shouldQuitOnWindowClosed(isAppOpened: boolean, state: AppUpdateState): boolean {
+  return !isAppOpened && state.status !== 'installing';
 }
