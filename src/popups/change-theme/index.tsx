@@ -60,6 +60,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
   const handleColorSelect = (event: React.MouseEvent<HTMLDivElement>) => {
     if (!colorSelectorRef.current || !isSelectingColorRef.current) return;
     const rect = colorSelectorRef.current.getBoundingClientRect();
+
     getPaletteColor(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height)
       .then(setPickedColor)
       .catch(() => new Logger('COLOR_SELECTOR').error('Error loading the colour palette image'));
