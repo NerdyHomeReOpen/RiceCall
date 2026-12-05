@@ -49,7 +49,7 @@
       "Keywords": ["ricecall", "rc"],
       "Icon": "/usr/share/icons/hicolor/300x300/apps/ricecall.png"
     },
-    "description": "Ricecall is a voice chat app that allows you to chat with your friends.",
+    "description": "RiceCall is a voice chat app that allows you to chat with your friends.",
     "fpm": ["--after-install=build-deb/after-install.sh"]
   },
   "publish": [
