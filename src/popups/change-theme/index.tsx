@@ -6,7 +6,7 @@ import type * as Types from '@/types';
 import * as ipc from '@/main/ipc';
 
 import Logger from '@/utils/logger';
-import { getDominantColor, getVisibleColor, getContrastColor, toRGBString, RGB } from '@/utils/color';
+import { getDominantColor, getVisibleColor, getContrastColor, getPaletteColor, toRGBString, RGB } from '@/utils/color';
 
 import { openImageCropper } from '@/services';
 
@@ -60,32 +60,9 @@ const ChangeThemePopup: React.FC = React.memo(() => {
   const handleColorSelect = (event: React.MouseEvent<HTMLDivElement>) => {
     if (!colorSelectorRef.current || !isSelectingColorRef.current) return;
     const rect = colorSelectorRef.current.getBoundingClientRect();
-    const offsetX = event.clientX - rect.left;
-    const offsetY = event.clientY - rect.top;
-    const imgSrc = '/skin_palette.svg';
-    const img = new Image();
-    img.crossOrigin = 'Anonymous';
-    img.src = imgSrc;
-
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.naturalWidth;
-      canvas.height = img.naturalHeight;
-      const ctx = canvas.getContext('2d');
-
-      if (ctx) {
-        ctx.drawImage(img, 0, 0, img.naturalWidth, img.naturalHeight);
-        const safeOffsetX = Math.max(0, Math.min(offsetX, img.naturalWidth - 1));
-        const safeOffsetY = Math.max(0, Math.min(offsetY, img.naturalHeight - 1));
-        const pixelData = ctx.getImageData(safeOffsetX, safeOffsetY, 1, 1).data;
-        const color: RGB = { r: pixelData[0], g: pixelData[1], b: pixelData[2] };
-        setPickedColor(color);
-      }
-    };
-
-    img.onerror = () => {
-      new Logger('COLOR_SELECTOR').error(`Error loading color selector image: ${imgSrc}`);
-    };
+    getPaletteColor(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height)
+      .then(setPickedColor)
+      .catch(() => new Logger('COLOR_SELECTOR').error('Error loading the colour palette image'));
   };
 
   const handleColorSaveBtnClick = () => {
