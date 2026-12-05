@@ -98,6 +98,7 @@ export function addRecentColor(colors: string[], color: string): string[] {
 }
 
 const PALETTE_IMAGE_URL = '/skin_palette.svg';
+
 let paletteCanvas: Promise<CanvasRenderingContext2D> | null = null;
 
 function loadPaletteCanvas(): Promise<CanvasRenderingContext2D> {
@@ -118,6 +119,7 @@ function loadPaletteCanvas(): Promise<CanvasRenderingContext2D> {
 
     img.onerror = reject;
   });
+
   return paletteCanvas;
 }
 
