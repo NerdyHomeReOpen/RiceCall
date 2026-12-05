@@ -8,6 +8,7 @@ import About from '@/popups/about';
 import ApplyFriend from '@/popups/apply-friend';
 import ApproveFriend from '@/popups/approve-friend';
 import ApplyMember from '@/popups/apply-member';
+import AppUpdate from '@/popups/app-update';
 import BlockMember from '@/popups/block-member';
 import ChangeTheme from '@/popups/change-theme';
 import ChannelEvent from '@/popups/channel-event';
@@ -46,6 +47,7 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   aboutus: (id, data) => <About id={id} {...data} />,
   applyFriend: (id, data) => <ApplyFriend id={id} {...data} />,
   applyMember: (id, data) => <ApplyMember id={id} {...data} />,
+  appUpdate: (id, data) => <AppUpdate id={id} {...data} />,
   approveFriend: (id, data) => <ApproveFriend id={id} {...data} />,
   blockMember: (id, data) => <BlockMember id={id} {...data} />,
   changeTheme: () => <ChangeTheme />,

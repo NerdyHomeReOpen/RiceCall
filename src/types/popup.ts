@@ -1,4 +1,19 @@
-import type { Channel, DirectMessage, Friend, FriendApplication, FriendGroup, Member, MemberApplication, MemberInvitation, PopupType, Server, SystemSettings, User, UserSetting } from '@/types';
+import type {
+  AppUpdateState,
+  Channel,
+  DirectMessage,
+  Friend,
+  FriendApplication,
+  FriendGroup,
+  Member,
+  MemberApplication,
+  MemberInvitation,
+  PopupType,
+  Server,
+  SystemSettings,
+  User,
+  UserSetting,
+} from '@/types';
 
 type NoData = Record<never, never>;
 type DialogData = { message?: string; parameter?: Record<string, string>; error?: Error };
@@ -7,6 +22,7 @@ export type PopupInitialData = {
   aboutus: NoData;
   applyFriend: { receiver: User; friendApplication: FriendApplication | null };
   applyMember: { server: Server; memberApplication: MemberApplication | null };
+  appUpdate: { state: AppUpdateState };
   approveFriend: { senderId: User['userId'] };
   blockMember: { serverId: Server['serverId']; member: Member };
   channelEvent: NoData;
