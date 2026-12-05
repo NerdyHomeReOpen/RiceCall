@@ -165,11 +165,10 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
                 </select>
               </div>
             </div>
-            <div
-              className="relative flex items-center w-[90px] min-w-max max-w-full h-[28px] ml-[8px] overflow-visible border border-border before:absolute before:right-0 before:bottom-0 before:z-1 before:w-[25px] before:h-[2em] before:pointer-events-none before:content-[''] before:bg-[url('/channel/spliter.svg')] before:bg-no-repeat before:bg-contain after:absolute after:right-0 after:bottom-[8px] after:w-[26px] after:h-[12px] after:pointer-events-none after:content-[''] after:bg-[url('/login_combobox_triangle.svg')] after:bg-no-repeat after:bg-cover hover:after:bg-position-[-26px_0] active:after:bg-position-[-52px_0]"
-              onMouseDown={handleColorPickerClick}
-            >
-              <div className="w-[50px] h-[17px] ml-[6px] cursor-pointer border border-border" style={{ backgroundColor: selectedColor }} />
+            <div className="group select-box w-[90px]! ml-[8px] cursor-pointer" onMouseDown={handleColorPickerClick}>
+              <div className="flex items-center w-full h-[28px] pr-[25px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] group-hover:border-border-secondary">
+                <div className="w-[50px] h-[17px] ml-[6px] border border-border" style={{ backgroundColor: selectedColor }} />
+              </div>
             </div>
           </div>
         )}
