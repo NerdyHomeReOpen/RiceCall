@@ -86,6 +86,50 @@ export function toRGBString({ r, g, b }: RGB): string {
   return `rgb(${r}, ${g}, ${b})`;
 }
 
+export function toHexString({ r, g, b }: RGB): string {
+  return `#${[r, g, b].map((channel) => channel.toString(16).padStart(2, '0')).join('')}`;
+}
+
+const MAX_RECENT_COLORS = 8;
+
+export function addRecentColor(colors: string[], color: string): string[] {
+  const picked = color.toLowerCase();
+  return [picked, ...colors.filter((c) => c !== picked)].slice(0, MAX_RECENT_COLORS);
+}
+
+const PALETTE_IMAGE_URL = '/skin_palette.svg';
+let paletteCanvas: Promise<CanvasRenderingContext2D> | null = null;
+
+function loadPaletteCanvas(): Promise<CanvasRenderingContext2D> {
+  paletteCanvas ??= new Promise((resolve, reject) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.src = PALETTE_IMAGE_URL;
+
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.naturalWidth;
+      canvas.height = img.naturalHeight;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      if (!ctx) return reject(new Error('No canvas context'));
+      ctx.drawImage(img, 0, 0);
+      resolve(ctx);
+    };
+
+    img.onerror = reject;
+  });
+  return paletteCanvas;
+}
+
+// Reads the colour under a point of the palette image drawn at width × height.
+export async function getPaletteColor(x: number, y: number, width: number, height: number): Promise<RGB> {
+  const ctx = await loadPaletteCanvas();
+  const px = Math.max(0, Math.min(Math.floor((x / width) * ctx.canvas.width), ctx.canvas.width - 1));
+  const py = Math.max(0, Math.min(Math.floor((y / height) * ctx.canvas.height), ctx.canvas.height - 1));
+  const [r, g, b] = ctx.getImageData(px, py, 1, 1).data;
+  return { r, g, b };
+}
+
 export function getLerpColor(color1: string, color2: string, t: number): string {
   const c1 = parseInt(color1.slice(1), 16);
   const c2 = parseInt(color2.slice(1), 16);
