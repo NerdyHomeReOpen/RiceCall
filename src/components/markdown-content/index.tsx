@@ -12,6 +12,8 @@ import ActionLink from '@/components/action-link';
 
 import { fromTags } from '@/utils/tag-converter';
 
+import { INVITE_LINK_REGEX } from '@/constants';
+
 import 'highlight.js/styles/github.css';
 
 const ALLOWED_TAGS = [
@@ -89,7 +91,7 @@ const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownTe
     blockquote: ({ ...props }: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) => <blockquote {...props} />,
     a: ({ ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
       if (!props.href) return <a {...props} target="_blank" rel="noreferrer" />;
-      const isInvitelink = /^https?:\/\/ricecall(\.com|\.com\.tw)\/join(?:\?|$)/.test(props.href);
+      const isInvitelink = INVITE_LINK_REGEX.test(props.href);
       if (!isInvitelink) return <a {...props} target="_blank" rel="noreferrer" />;
       return <ActionLink href={props.href} />;
     },

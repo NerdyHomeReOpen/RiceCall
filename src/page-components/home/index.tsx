@@ -12,7 +12,7 @@ import HomePageContent from './HomePageContent';
 import HomePagePersonalExclusive from './HomePagePersonalExclusive';
 import HomePageNotAvailable from './HomePageNotAvailable';
 
-import MarkdownContent from '@/components/markdown-content';
+import AnnouncementContent from '@/components/announcement-content';
 
 import { getFormatDate } from '@/utils/language';
 
@@ -75,7 +75,7 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ display }) => {
               </div>
             )}
             <div className="flex-1 p-[10px]">
-              <MarkdownContent markdownText={selectedAnn.content} />
+              <AnnouncementContent content={selectedAnn.content} />
             </div>
           </div>
         )}
