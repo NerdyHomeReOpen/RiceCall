@@ -33,7 +33,7 @@ cp .env.example .env
 | `SHOW_PUBLIC_URL` | Show 網址，結尾不加 `/` | 是 |
 | `ERROR_SUBMISSION_URL` | 錯誤回報網址 | 否 |
 
-要連測試伺服器時，另建 `.env.dev`，只寫要覆蓋的 key。在登入頁選「切換伺服器」→ 測試伺服器，Main Service、Website、Show 的網址就改用 `.env.dev` 的值；選擇會保存。
+要連測試伺服器時，另建 `.env.dev`，只寫要覆蓋的 key。在登入頁選「切換伺服器」→ 測試伺服器，Main Service、StaticJson、Website、Show 的網址就改用 `.env.dev` 的值（StaticJson 的 Dev 站是 `https://docs-dev.ricecall.com`）；選擇會保存。
 
 ## 開發
 
