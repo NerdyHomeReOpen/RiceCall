@@ -81,6 +81,7 @@ export const MAX_FILE_SIZE = 5 * 1024 * 1024;
 export const SHAKE_COOLDOWN = 3 * 1000;
 export const MAX_INPUT_LENGTH = 1000;
 export const MAX_BROADCAST_LENGTH = 300;
+export const INVITE_LINK_REGEX = /^https?:\/\/ricecall(\.com|\.com\.tw)\/join(?:\?|$)/;
 export const ALLOWED_MESSAGE_KEYS = ['guest-send-an-external-link', 'message:send-shake-window', 'message:receive-shake-window'];
 export const STATUS_OPTIONS: Types.User['status'][] = ['online', 'dnd', 'idle', 'gn'];
 
