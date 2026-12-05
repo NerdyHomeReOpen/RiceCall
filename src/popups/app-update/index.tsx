@@ -5,6 +5,10 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import MarkdownContent from '@/components/markdown-content';
+
+import Env from '@/utils/env';
+
 type AppUpdatePopupProps = Types.PopupProps<'appUpdate'>;
 
 const AppUpdatePopup: React.FC<AppUpdatePopupProps> = React.memo(({ state: initialState }) => {
@@ -32,21 +36,29 @@ const AppUpdatePopup: React.FC<AppUpdatePopupProps> = React.memo(({ state: initi
   const getMessage = (): string => {
     if (state.status === 'downloading') return t('app-update-downloading', { version: state.version, percent: state.percent });
     if (state.status === 'installing') return t('app-update-installing');
-    if (state.status === 'failed') return t(state.isMajor ? 'app-update-failed-major' : 'app-update-failed-minor', { version: state.version });
     return t('app-update-checking');
   };
 
   return (
     <div className="popup-wrapper" tabIndex={0}>
       <div className="popup-body">
-        <div className="dialog-content flex-col justify-center gap-[12px]">
-          <div className="dialog-message">{getMessage()}</div>
-          {state.status === 'downloading' && (
-            <div className="w-full h-[8px] bg-hover rounded-[4px] overflow-hidden">
-              <div className="h-full bg-text-link" style={{ width: `${state.percent}%` }} />
+        {state.status === 'failed' ? (
+          <div className="dialog-content">
+            <div className="dialog-icon warning" />
+            <div className="dialog-message">
+              <MarkdownContent markdownText={t(state.isMajor ? 'app-update-failed-major' : 'app-update-failed-minor', { version: state.version, url: Env.get().WEBSITE_PUBLIC_URL })} />
             </div>
-          )}
-        </div>
+          </div>
+        ) : (
+          <div className="dialog-content flex-col justify-center gap-[12px]">
+            <div className="dialog-message">{getMessage()}</div>
+            {state.status === 'downloading' && (
+              <div className="w-full h-[8px] bg-hover rounded-[4px] overflow-hidden">
+                <div className="h-full bg-text-link" style={{ width: `${state.percent}%` }} />
+              </div>
+            )}
+          </div>
+        )}
       </div>
       {state.status === 'failed' && (
         <div className="popup-footer">
