@@ -76,14 +76,14 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
                     className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial,sans-serif] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain"
                     onClick={() => onAnnouncementSelect(ann)}
                   >
-                    <Image loading="lazy" src="/ricecall_logo.svg" alt="ricecall logo" height={80} width={-1} />
+                    <Image loading="lazy" src="/ricecall_logo.svg" alt="RiceCall logo" height={80} width={-1} />
                     <span>{ann.title}</span>
                   </div>
                 ),
               )
             ) : (
               <div className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial,sans-serif] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain">
-                <Image loading="lazy" src="/ricecall_logo.svg" alt="ricecall logo" height={80} width={-1} />
+                <Image loading="lazy" src="/ricecall_logo.svg" alt="RiceCall logo" height={80} width={-1} />
               </div>
             )}
           </div>
