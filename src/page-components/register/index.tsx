@@ -171,7 +171,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-account')}
-                    className="relative flex-1 h-[29px] p-[8px] border border-border shadow-[inset_1px_1px_3px_rgb(0_0_0/10%)] transition-shadow duration-300 ease-[ease]"
+                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
                     style={accountError ? { borderColor: 'var(--text-warning)' } : {}}
                   />
                 </div>
@@ -187,7 +187,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-password')}
-                    className="relative flex-1 h-[29px] p-[8px] border border-border shadow-[inset_1px_1px_3px_rgb(0_0_0/10%)] transition-shadow duration-300 ease-[ease]"
+                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
                     style={passwordError ? { borderColor: 'var(--text-warning)' } : {}}
                   />
                 </div>
@@ -203,7 +203,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-password-again')}
-                    className="relative flex-1 h-[29px] p-[8px] border border-border shadow-[inset_1px_1px_3px_rgb(0_0_0/10%)] transition-shadow duration-300 ease-[ease]"
+                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
                     style={confirmPasswordError ? { borderColor: 'var(--text-warning)' } : {}}
                   />
                 </div>
@@ -223,7 +223,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-email')}
-                    className="relative flex-1 h-[29px] p-[8px] border border-border shadow-[inset_1px_1px_3px_rgb(0_0_0/10%)] transition-shadow duration-300 ease-[ease]"
+                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
                     style={emailError ? { borderColor: 'var(--text-warning)' } : {}}
                   />
                 </div>
@@ -238,7 +238,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-nickname')}
-                    className="relative flex-1 h-[29px] p-[8px] border border-border shadow-[inset_1px_1px_3px_rgb(0_0_0/10%)] transition-shadow duration-300 ease-[ease]"
+                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
                     style={usernameError ? { borderColor: 'var(--text-warning)' } : {}}
                   />
                 </div>
