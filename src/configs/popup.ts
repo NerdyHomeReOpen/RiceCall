@@ -10,7 +10,7 @@ export const POPUP_SIZES: Record<Types.PopupType, PopupSizeConfig> = {
   applyFriend: { width: 490, height: 375 },
   approveFriend: { width: 400, height: 250 },
   applyMember: { width: 490, height: 300 },
-  appUpdate: { width: 400, height: 220 },
+  appUpdate: { width: 380, height: 200 },
   blockMember: { width: 400, height: 250 },
   channelEvent: { width: 500, height: 400 },
   channelSetting: { width: 600, height: 520 },
