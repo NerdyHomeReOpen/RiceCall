@@ -1,7 +1,7 @@
 import { ipcMain } from 'electron';
 import { io, Socket } from 'socket.io-client';
 
-import { setToken } from '@/api';
+import { setToken, isInvalidTokenError, renewRejectedToken } from '@/api';
 
 import type * as Types from '@/types';
 
@@ -73,7 +73,7 @@ export function connectSocket(token: string): void {
   });
 
   socket.on('tokenUpdate', ({ token: newToken }: { token: string }) => {
-    if (socket) socket.io.opts.query = { token: newToken };
+    setSocketToken(newToken);
     store.set('token', newToken);
     setToken(newToken);
     new Logger('SOCKET').info('Token refreshed');
@@ -97,6 +97,13 @@ export function connectSocket(token: string): void {
     const error = e instanceof Error ? e : new Error('Unknown error');
     new Logger('SOCKET').error(`Socket connect error: ${error.message}`);
     broadcast('connect_error', e);
+
+    // Socket.IO does not reconnect after the server refuses the handshake, so it retries only with a renewed token.
+    if (isInvalidTokenError(error)) {
+      void renewRejectedToken().then((isRenewed) => {
+        if (isRenewed) socket?.connect();
+      });
+    }
   });
 
   socket.on('reconnect', (attemptNumber) => {
@@ -111,6 +118,11 @@ export function connectSocket(token: string): void {
   });
 
   socket.connect();
+}
+
+// Reconnects use the query of the first connection, so a renewed token must replace it.
+export function setSocketToken(token: string): void {
+  if (socket) socket.io.opts.query = { token };
 }
 
 export function disconnectSocket(): void {
