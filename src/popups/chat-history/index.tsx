@@ -227,7 +227,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                 {messageDays.length === 0 && <div className="p-[1rem] text-text-color-quinary">{t('chat-history-empty')}</div>}
                 {messageDays.map((day) => (
                   <React.Fragment key={day.date}>
-                    <div className="flex gap-[10px] items-center w-[95%] h-[40px] font-bold text-main-color before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
+                    <div className="flex gap-[10px] items-center w-[95%] h-[40px] text-text-color-quinary before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
                       {day.date}
                     </div>
                     <div className="flex flex-col gap-[5px] w-[95%] py-[10px]">
