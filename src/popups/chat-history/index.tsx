@@ -28,8 +28,6 @@ const RANGES = [
   { days: 90, labelKey: 'chat-history-last-three-months' },
 ];
 
-const PAGE_LINK_COUNT = 5;
-
 const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId: initialTargetId }) => {
   const { t } = useTranslation();
   const user = useAppSelector((state) => ({ currentServerId: state.user.data.currentServerId, currentChannelId: state.user.data.currentChannelId }), shallowEqual);
@@ -51,8 +49,6 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   const sortedFriendGroups = [defaultFriendGroup, ...friendGroups].sort((a, b) => a.order - b.order);
   const targetFriend = friends.find((f) => f.targetId === targetId) ?? null;
   const totalPages = history ? Math.max(1, Math.ceil(history.total / history.pageSize)) : 1;
-  const firstPageLink = Math.max(1, Math.min(page - Math.floor(PAGE_LINK_COUNT / 2), totalPages - PAGE_LINK_COUNT + 1));
-  const pageLinks = Array.from({ length: Math.min(PAGE_LINK_COUNT, totalPages) }, (_, index) => firstPageLink + index);
 
   const title =
     source === 'direct'
@@ -230,11 +226,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                   </React.Fragment>
                 ))}
               </div>
-              <div className="flex shrink-0 gap-[5px] items-center h-[40px] py-[5px] px-[10px] bg-[rgb(244_247_252)] border-t border-[#d6d6d6]">
-                <span className="text-center">
-                  {page}/{totalPages}
-                </span>
-                <div className="flex-1" />
+              <div className="flex shrink-0 gap-[5px] items-center justify-center h-[40px] py-[5px] px-[10px] bg-[rgb(244_247_252)] border-t border-[#d6d6d6]">
                 <button
                   className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-44px_0]' : 'bg-position-[0_0]'}`}
                   onClick={() => changePage(1)}
@@ -245,15 +237,9 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                   onClick={() => changePage(page - 1)}
                   disabled={page === 1}
                 />
-                {pageLinks.map((pageLink) => (
-                  <label
-                    key={pageLink}
-                    className={`flex items-center justify-center w-[3.5rem] h-[1.9rem] mx-[0.2rem] text-center cursor-pointer [&_input[type='radio']]:hidden ${page === pageLink ? 'bg-[#006ad1]' : 'hover:bg-[#c2c2c2]'}`}
-                  >
-                    <input type="radio" name="page" checked={page === pageLink} onChange={() => changePage(pageLink)} />
-                    {pageLink}
-                  </label>
-                ))}
+                <div className="w-[60px] input-box">
+                  <input type="text" className="text-center" value={`${page}/${totalPages}`} readOnly />
+                </div>
                 <button
                   className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-66px_0]' : 'bg-position-[-22px_0]'}`}
                   onClick={() => changePage(page + 1)}
@@ -264,7 +250,6 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                   onClick={() => changePage(totalPages)}
                   disabled={page === totalPages}
                 />
-                <div className="flex-1" />
               </div>
             </div>
           </div>
