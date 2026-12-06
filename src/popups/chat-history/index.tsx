@@ -157,7 +157,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
     <div className="popup-wrapper">
       <div className="popup-body">
         <div className="popup-content col">
-          <div className="flex gap-[5px] place-items-center w-full h-[50px] p-[10px] bg-[#f7f7f7] border-b border-[#d6d6d6] row">
+          <div className="flex gap-[5px] place-items-center w-full h-[50px] py-[10px] row">
             <div className="flex flex-row gap-[1rem]">
               <div className="select-box" style={{ maxWidth: '100px', minWidth: '0' }}>
                 <select className="select" value={source} onChange={handleSourceChange}>
@@ -186,8 +186,8 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
               </div>
             </div>
           </div>
-          <div className="flex w-full h-[calc(100vh-80px)] bg-[#fcfcfc]">
-            <div className="flex-[unset] w-[250px] h-full min-h-[467.34px] overflow-auto border-r border-[#d6d6d6]">
+          <div className="flex flex-1 w-full min-h-0 bg-background border border-border">
+            <div className="flex-[unset] w-[250px] h-full overflow-auto border-r border-[#d6d6d6]">
               <div className="flex flex-col">
                 {[...sortedFriendGroups, blacklistGroup].map((friendGroup) => (
                   <ContactGroup
