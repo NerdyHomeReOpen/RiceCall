@@ -227,7 +227,9 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                 {messageDays.length === 0 && <div className="p-[1rem] text-text-color-quinary">{t('chat-history-empty')}</div>}
                 {messageDays.map((day) => (
                   <React.Fragment key={day.date}>
-                    <div className="flex items-end w-[95%] h-[40px] pb-[0.5rem] font-bold text-main-color border-b border-border">{t('chat-history-date', { 0: day.date })}</div>
+                    <div className="flex gap-[10px] items-center w-[95%] h-[40px] font-bold text-main-color before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
+                      {day.date}
+                    </div>
                     <div className="flex flex-col gap-[5px] w-[95%] py-[10px]">
                       {day.groups.map((group) => (
                         <HistoryMessageItem key={group.messageId} group={group} />
@@ -356,7 +358,7 @@ const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ grou
         <div className="overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline text-text-username" onClick={handleUsernameClick}>
           {group.sender.nickname || group.sender.name}
         </div>
-        <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{getFormatDate(group.createdAt, 't')}</div>
+        <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{getFormatDate(group.createdAt, 'all')}</div>
       </div>
       {contents.map((content, index) => (
         <MarkdownContent key={index} markdownText={content} />
