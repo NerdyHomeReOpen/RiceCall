@@ -205,9 +205,8 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
               <div className="flex items-center justify-between w-full h-[33px] bg-[#fafcff] border-b border-[#d6d6d6]">
                 <div className="ml-[0.8rem]">{title}</div>
                 {/* Deleting a shared conversation for one side is not designed yet. */}
-                <div className="flex items-center justify-between w-[80px] h-[22px] p-[2px] mr-[0.5rem] cursor-not-allowed opacity-50 border border-[#b1b1b1] hover:bg-[#eee]" title={t('soon')}>
-                  <div className="w-[16px] h-[16px] bg-[url('/Delete_ico.png')] bg-auto" />
-                  <div>{t('chat-history-delete')}</div>
+                <div className="mr-[0.5rem]" title={t('soon')}>
+                  <div className="button disabled">{t('chat-history-delete')}</div>
                 </div>
               </div>
               <div className="flex flex-1 flex-col items-center pt-[0.7rem] overflow-y-auto">
