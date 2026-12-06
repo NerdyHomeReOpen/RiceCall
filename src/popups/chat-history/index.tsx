@@ -8,6 +8,8 @@ import { RelationStatus } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { openUserInfo } from '@/services';
+
 import { ALLOWED_MESSAGE_KEYS, DEFAULT_USER_AVATAR_URL } from '@/constants';
 
 import { useAppSelector } from '@/hooks/useStore';
@@ -19,8 +21,12 @@ import { getFormatDate } from '@/utils/language';
 
 type ChatHistoryPopupProps = Types.PopupProps<'chatHistory'>;
 type HistorySource = 'direct' | 'channel';
+type HistoryMessageGroup = { messageId: number; createdAt: number; sender: Types.HistoryMessage['sender']; contents: string[] };
 
 const DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
+
+// Same grouping as the channel view in MessageContent.
+const MESSAGE_GROUP_MILLISECONDS = 5 * 60 * 1000;
 
 const RANGES = [
   { days: 7, labelKey: 'chat-history-last-week' },
@@ -42,7 +48,6 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   const [keyword, setKeyword] = useState<string>('');
   const [page, setPage] = useState<number>(1);
   const [history, setHistory] = useState<Types.HistoryPage | null>(null);
-  const [selectedMessageId, setSelectedMessageId] = useState<number | null>(null);
   const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: 0 }), [t]);
   const blacklistGroup = useMemo(() => getDefaultFriendGroup({ friendGroupId: 'blacklist', name: t('blacklist'), order: Number.MAX_SAFE_INTEGER }), [t]);
   const contacts = friends.filter((f) => f.relationStatus === RelationStatus.Friend || f.isBlocked);
@@ -59,13 +64,19 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
 
   // Messages arrive oldest first within a page; a date heading starts each day.
   const messageDays = useMemo(() => {
-    const days: { date: string; messages: Types.HistoryMessage[] }[] = [];
+    const days: { date: string; groups: HistoryMessageGroup[] }[] = [];
 
     for (const message of history?.messages ?? []) {
       const date = getFormatDate(message.createdAt, 'd');
+      if (days.at(-1)?.date !== date) days.push({ date, groups: [] });
+      const groups = days[days.length - 1].groups;
+      const lastGroup = groups.at(-1);
 
-      if (days.at(-1)?.date === date) days.at(-1)?.messages.push(message);
-      else days.push({ date, messages: [message] });
+      if (lastGroup && lastGroup.sender.userId === message.sender.userId && message.createdAt - lastGroup.createdAt <= MESSAGE_GROUP_MILLISECONDS) {
+        lastGroup.contents.push(message.content);
+      } else {
+        groups.push({ messageId: message.messageId, createdAt: message.createdAt, sender: message.sender, contents: [message.content] });
+      }
     }
 
     return days;
@@ -218,9 +229,9 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                     <div className="flex items-end w-[95%] h-[40px] pb-[0.5rem] font-bold text-[rgb(0_106_209)] bg-[linear-gradient(#fff_0%,#f4f7fc_100%)] border-b border-[#b6cedc]">
                       {t('chat-history-date', { 0: day.date })}
                     </div>
-                    <div className="flex flex-col gap-[0.5rem] items-center w-full py-[10px] px-0">
-                      {day.messages.map((message) => (
-                        <HistoryMessageItem key={message.messageId} message={message} isSelected={selectedMessageId === message.messageId} onSelect={setSelectedMessageId} />
+                    <div className="flex flex-col gap-[5px] w-[95%] py-[10px]">
+                      {day.groups.map((group) => (
+                        <HistoryMessageItem key={group.messageId} group={group} />
                       ))}
                     </div>
                   </React.Fragment>
@@ -320,32 +331,35 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
 ContactGroup.displayName = 'ContactGroup';
 
 interface HistoryMessageItemProps {
-  message: Types.HistoryMessage;
-  isSelected: boolean;
-  onSelect: (messageId: number) => void;
+  group: HistoryMessageGroup;
 }
 
-const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ message, isSelected, onSelect }) => {
+const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ group }) => {
   const { t } = useTranslation();
 
   // System messages store translation keys among their words, as the chat views show them.
-  const content = message.content
-    .split(' ')
-    .map((word) => (ALLOWED_MESSAGE_KEYS.includes(word) ? t(word) : word))
-    .join(' ');
+  const contents = group.contents.map((content) =>
+    content
+      .split(' ')
+      .map((word) => (ALLOWED_MESSAGE_KEYS.includes(word) ? t(word) : word))
+      .join(' '),
+  );
+
+  const handleUsernameClick = () => {
+    openUserInfo(group.sender.userId);
+  };
 
   return (
-    <div
-      className={`flex flex-1 flex-col w-[95%] h-auto py-[6px] px-[10px] rounded-[4px] transition-[background] duration-150 ease-[ease] hover:bg-[#eaf3ff] ${isSelected ? 'bg-[#eaf3ff]' : ''}`}
-      onClick={() => onSelect(message.messageId)}
-    >
-      <div className="justify-between text-[14px] text-[#555]">
-        <span className="mr-[0.5rem] cursor-text select-text">{message.sender.nickname || message.sender.name}</span>
-        <span className="text-[13px] cursor-text select-text">{getFormatDate(message.createdAt, 't')}</span>
+    <div className="flex flex-col gap-[3px] items-start justify-start min-w-0 [&_.markdown-content_*]:wrap-anywhere">
+      <div className="flex flex-row gap-[3px] items-center overflow-hidden">
+        <div className="overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline text-text-username" onClick={handleUsernameClick}>
+          {group.sender.nickname || group.sender.name}
+        </div>
+        <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{getFormatDate(group.createdAt, 't')}</div>
       </div>
-      <div className="mt-[10px] text-[13px] text-[#006ad1] cursor-text select-text">
-        <MarkdownContent markdownText={content} />
-      </div>
+      {contents.map((content, index) => (
+        <MarkdownContent key={index} markdownText={content} />
+      ))}
     </div>
   );
 });
