@@ -1,4 +1,5 @@
 import path from 'path';
+import { spawn } from 'child_process';
 import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net } from 'electron';
 import { pathToFileURL } from 'url';
 import ElectronUpdater, { ProgressInfo, UpdateInfo } from 'electron-updater';
@@ -25,6 +26,7 @@ import { registerAccountHandlers } from '@/main/accounts/electron';
 import { registerApiHandlers } from '@/main/api/electron';
 import { registerAppHandlers } from '@/main/app/electron';
 import { registerAppUpdateHandlers, runStartupUpdate } from '@/main/app-update/electron';
+import { AUTO_INSTANCE_FLAG, decideSecondInstance } from '@/main/instance/decide';
 import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
 import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
 import { registerDiscordRPCHandlers, configureDiscordRPC, clearDiscordPresence } from '@/main/discord/electron';
@@ -55,8 +57,11 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', (_, argv) => {
-    const url = argv.find((arg) => arg.startsWith('ricecall://'));
-    if (url) openDeepLink(url);
+    const decision = decideSecondInstance(argv, PROFILE);
+
+    if (decision.kind === 'deep-link') openDeepLink(decision.url);
+    else if (decision.kind === 'open') openInstance(decision.profile);
+    else openAppWindow();
   });
 }
 
@@ -113,6 +118,12 @@ async function openDeepLink(url: string) {
     const error = e instanceof Error ? e : new Error('Unknown error');
     new Logger('SYSTEM').error(`Error parsing deep link: ${error.message}`);
   }
+}
+
+// In a development run the executable is Electron itself, so the script and its flags have to be passed on too.
+function openInstance(profile: string): void {
+  const args = process.argv.slice(1).filter((arg) => !arg.startsWith('--profile=') && arg !== AUTO_INSTANCE_FLAG && !arg.startsWith('ricecall://'));
+  spawn(process.execPath, [...args, `--profile=${profile}`, AUTO_INSTANCE_FLAG], { detached: true, stdio: 'ignore' }).unref();
 }
 
 function openAppWindow() {
