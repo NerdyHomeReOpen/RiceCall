@@ -13,8 +13,11 @@ export type EnvType = {
 };
 
 let env: EnvType | null = null;
+let latestLoad = 0;
 
 async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
+  const load = ++latestLoad;
+
   let envLoaded: Record<string, string> = {
     ...process.env,
     MAIN_SERVICE_URL: process.env.MAIN_SERVICE_URL || '',
@@ -65,14 +68,15 @@ async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
     }
   }
 
-  env = envLoaded as EnvType;
+  // The prod load started at import can finish after a later dev load and must not replace it.
+  if (load === latestLoad) env = envLoaded as EnvType;
 }
 
 loadEnv();
 
 export default class Env {
   static async load(enviroment: 'prod' | 'dev' = 'prod'): Promise<void> {
-    loadEnv(enviroment);
+    await loadEnv(enviroment);
   }
 
   static get(): EnvType {
