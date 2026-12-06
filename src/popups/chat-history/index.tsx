@@ -201,7 +201,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
           </div>
           <div className="flex flex-1 w-full min-h-0 bg-background border border-border">
             <div className="flex-[unset] w-[250px] h-full overflow-auto border-r border-border">
-              <div className="flex flex-col">
+              <div className="flex flex-col p-[10px]">
                 {[...sortedFriendGroups, blacklistGroup].map((friendGroup) => (
                   <ContactGroup
                     key={friendGroup.friendGroupId}
@@ -296,15 +296,16 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
 
   return (
     <div className="flex flex-col">
-      <div className="flex gap-[2px] items-center h-[25px] p-[5px] cursor-pointer rounded-[3px]" onClick={handleTabClick}>
-        <div>{friendGroup.name}</div>
+      <div className="flex gap-[2px] items-center h-[25px] p-[5px] cursor-pointer rounded-[3px] hover:bg-hover" onClick={handleTabClick}>
+        <div className={`inline-block min-w-[14px] min-h-[14px] bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`} />
+        <div className="truncate">{friendGroup.name}</div>
         <div>{`(${groupContacts.length})`}</div>
       </div>
-      {isExpanded &&
-        groupContacts.map((friend) => (
+      <div className="ml-[20px]" style={isExpanded ? {} : { display: 'none' }}>
+        {groupContacts.map((friend) => (
           <div
             key={friend.targetId}
-            className={`relative flex gap-[5px] items-center justify-start py-[5px] pr-[10px] pl-[50px] rounded-[3px] hover:bg-hover ${selectedUserId === friend.targetId ? 'bg-selected' : ''}`}
+            className={`relative flex gap-[5px] items-center justify-start p-[5px] rounded-[3px] ${selectedUserId === friend.targetId ? 'bg-selected' : 'hover:bg-hover'}`}
             onClick={() => onSelect(friend.targetId)}
           >
             <div className="flex">
@@ -322,6 +323,7 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
             <div className="overflow-hidden text-ellipsis whitespace-nowrap">{friend.note || friend.name}</div>
           </div>
         ))}
+      </div>
     </div>
   );
 });
