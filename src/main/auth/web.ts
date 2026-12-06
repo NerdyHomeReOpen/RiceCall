@@ -1,4 +1,4 @@
-import { setToken, removeToken } from '@/api';
+import { setToken, removeToken, isInvalidTokenError } from '@/api';
 
 import { login as _login, register as _register, autoLogin as _autoLogin } from '@/services';
 
@@ -58,7 +58,10 @@ export async function autoLogin(token: string): Promise<{ success: true; token: 
       removeToken();
       window.location.href = '/auth';
       const error = e instanceof Error ? e : new Error('Unknown error');
-      createPopup('dialogError', 'dialogError', { error }, true);
+
+      // The login screen is already showing, so a stale token needs no error on top of it.
+      if (!isInvalidTokenError(error)) createPopup('dialogError', 'dialogError', { error }, true);
+
       return { success: false };
     });
 }

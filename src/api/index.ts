@@ -22,6 +22,11 @@ export function removeToken(): void {
   _token = null;
 }
 
+// Main Service answers a token that expired or was replaced by a newer login with this message.
+export function isInvalidTokenError(error: Error): boolean {
+  return error.message === 'message:invalid-token';
+}
+
 export async function handleResponse<T>(response: Response, method: 'GET' | 'POST'): Promise<T> {
   const result = await response.json();
 
