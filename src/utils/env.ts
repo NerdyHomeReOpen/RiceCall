@@ -25,6 +25,18 @@ async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
     ERROR_SUBMISSION_URL: process.env.ERROR_SUBMISSION_URL || '',
   };
 
+  // The web build has no .env.dev to read, so its test server endpoints are built in under the *_DEV_URL names.
+  if (!isMain() && enviroment === 'dev') {
+    envLoaded = {
+      ...envLoaded,
+      MAIN_SERVICE_URL: process.env.MAIN_SERVICE_DEV_URL || '',
+      MAIN_SERVICE_WS_URL: process.env.MAIN_SERVICE_WS_DEV_URL || '',
+      DOCS_BASE_URL: process.env.DOCS_BASE_DEV_URL || '',
+      WEBSITE_PUBLIC_URL: process.env.WEBSITE_PUBLIC_DEV_URL || '',
+      SHOW_PUBLIC_URL: process.env.SHOW_PUBLIC_DEV_URL || '',
+    };
+  }
+
   if (isMain()) {
     try {
       const createRequire = await import(/* webpackIgnore: true */ 'module').then((module) => module.createRequire).then((createRequire) => createRequire(import.meta.url));

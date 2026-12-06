@@ -33,7 +33,7 @@ cp .env.example .env
 | `SHOW_PUBLIC_URL` | Show 網址，結尾不加 `/` | 是 |
 | `ERROR_SUBMISSION_URL` | 錯誤回報網址 | 否 |
 
-要連測試伺服器時，另建 `.env.dev`，只寫要覆蓋的 key。在登入頁選「切換伺服器」→ 測試伺服器，Main Service、StaticJson、Website、Show 的網址就改用 `.env.dev` 的值（StaticJson 的 Dev 站是 `https://docs-dev.ricecall.com`）；選擇會保存。
+要連測試伺服器時，另建 `.env.dev`，只寫要覆蓋的 key。在登入頁選「切換伺服器」→ 測試伺服器，Main Service、StaticJson、Website、Show 的網址就改用 `.env.dev` 的值（StaticJson 的 Dev 站是 `https://docs-dev.ricecall.com`）；選擇會保存。web 版讀不到 `.env.dev`，測試伺服器的網址在建置時從 `MAIN_SERVICE_DEV_URL`、`MAIN_SERVICE_WS_DEV_URL`、`DOCS_BASE_DEV_URL`、`WEBSITE_PUBLIC_DEV_URL`、`SHOW_PUBLIC_DEV_URL` 寫入。
 
 ## 開發
 
@@ -54,5 +54,5 @@ yarn verify         # lint、check-names、typecheck、build:ci、test；CI 跑�
 - 正式版：在 `main` 的 commit 打 `X.Y.Z` tag 並推送，`release-main.yml` 建出五個平台並建立 draft release，驗收後以 `gh release edit X.Y.Z --draft=false` 公開。測試版：推 `X.Y.Z-dev.*` tag，`release-dev.yml` 直接建出公開的 prerelease。完整步驟與發版前檢查見 RiceCallBlueprint 的 [`docs/operations/app-and-staticjson.md`](https://github.com/NerdyHomeReOpen/RiceCallBlueprint/blob/main/docs/operations/app-and-staticjson.md)。
 - 打包用的網址來自 GitHub Environment `dev` 與 `prod` 的 secrets，兩邊都要設；workflow 用的是 tag 那個 commit 上的版本與設定。
 - 某個平台建置失敗時用 `gh run rerun <run-id> --failed` 重跑，不用移動或重推 tag。
-- web 版由 Cloudflare Pages 從 `main` 建置。`.node-version` 是給 Cloudflare Pages 用的，刪掉或降版會讓建置失敗。
+- web 版由 Cloudflare Pages 從 `main` 建置；正式網址與上面五個 `*_DEV_URL` 都設在 Cloudflare Pages 專案的環境變數，少了 `*_DEV_URL` 時 web 版切到測試伺服器會連不上。`.node-version` 是給 Cloudflare Pages 用的，刪掉或降版會讓建置失敗。
 - 兩個 release workflow 的建置設定（寫環境檔用 `shell: bash`、`windows-2022`、`macos-15`、`npm install -g --force corepack`、不打 rpm、`fail-fast: false`）都是修過的問題，原因見上面的 Blueprint 文件，不要改回去。
