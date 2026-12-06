@@ -39,7 +39,6 @@
     "category": "Network",
     "target": [
       { "target": "AppImage", "arch": ["x64"] },
-      { "target": "rpm", "arch": ["x64"] },
       { "target": "zip", "arch": ["x64"] }
     ]
   },
