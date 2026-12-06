@@ -113,6 +113,9 @@ jobs:
           tag: ${{ github.ref_name }}
           name: Dev Release ${{ github.ref_name }}
           body: |
+            <details>
+            <summary><b>English</b></summary>
+
             ## ⚙️ This Version is a Development Build
 
             ⚠️ Versions ending with `-dev.xxxxxxxx` are **development builds**.
@@ -124,6 +127,25 @@ jobs:
 
             Development builds are intended for testing and early access.
             Use them only if you understand that **stability is not guaranteed**.
+
+            </details>
+
+            <details open>
+            <summary><b>繁體中文</b></summary>
+
+            ## ⚙️ 這是開發版
+
+            ⚠️ 版本號結尾為 `-dev.xxxxxxxx` 的都是**開發版**。
+            開發版可能包含**不穩定或實驗中的功能**，使用時可能出現非預期的狀況。
+
+            如需下載最新的**正式版**，請前往：
+
+            > [https://github.com/NerdyHomeReOpen/RiceCall/releases/latest](https://github.com/NerdyHomeReOpen/RiceCall/releases/latest)
+
+            開發版僅供測試與搶先體驗。
+            請在了解**無法保證穩定性**的前提下使用。
+
+            </details>
           commit: ${{ github.sha }}
           prerelease: true
           allowUpdates: true
