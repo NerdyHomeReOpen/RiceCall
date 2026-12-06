@@ -200,7 +200,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
             </div>
           </div>
           <div className="flex flex-1 w-full min-h-0 bg-background border border-border">
-            <div className="flex-[unset] w-[250px] h-full overflow-auto border-r border-[#d6d6d6]">
+            <div className="flex-[unset] w-[250px] h-full overflow-auto border-r border-border">
               <div className="flex flex-col">
                 {[...sortedFriendGroups, blacklistGroup].map((friendGroup) => (
                   <ContactGroup
@@ -215,7 +215,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
               </div>
             </div>
             <div className="flex flex-col w-full h-full">
-              <div className="flex items-center justify-between w-full h-[33px] bg-[#fafcff] border-b border-[#d6d6d6]">
+              <div className="flex items-center justify-between w-full h-[33px] bg-background-secondary border-b border-border">
                 <div className="ml-[0.8rem]">{title}</div>
                 {/* Deleting a shared conversation for one side is not designed yet. */}
                 <div className="mr-[0.5rem]" title={t('soon')}>
@@ -223,12 +223,10 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                 </div>
               </div>
               <div className="flex flex-1 flex-col items-center pt-[0.7rem] overflow-y-auto">
-                {messageDays.length === 0 && <div className="p-[1rem] text-[#888]">{t('chat-history-empty')}</div>}
+                {messageDays.length === 0 && <div className="p-[1rem] text-text-color-quinary">{t('chat-history-empty')}</div>}
                 {messageDays.map((day) => (
                   <React.Fragment key={day.date}>
-                    <div className="flex items-end w-[95%] h-[40px] pb-[0.5rem] font-bold text-[rgb(0_106_209)] bg-[linear-gradient(#fff_0%,#f4f7fc_100%)] border-b border-[#b6cedc]">
-                      {t('chat-history-date', { 0: day.date })}
-                    </div>
+                    <div className="flex items-end w-[95%] h-[40px] pb-[0.5rem] font-bold text-main-color border-b border-border">{t('chat-history-date', { 0: day.date })}</div>
                     <div className="flex flex-col gap-[5px] w-[95%] py-[10px]">
                       {day.groups.map((group) => (
                         <HistoryMessageItem key={group.messageId} group={group} />
@@ -237,7 +235,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                   </React.Fragment>
                 ))}
               </div>
-              <div className="flex shrink-0 gap-[5px] items-center justify-center h-[40px] py-[5px] px-[10px] bg-[rgb(244_247_252)] border-t border-[#d6d6d6]">
+              <div className="flex shrink-0 gap-[5px] items-center justify-center h-[40px] py-[5px] px-[10px] bg-background-secondary border-t border-border">
                 <button
                   className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-44px_0]' : 'bg-position-[0_0]'}`}
                   onClick={() => changePage(1)}
