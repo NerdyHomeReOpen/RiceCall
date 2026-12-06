@@ -113,21 +113,27 @@ jobs:
           tag: ${{ github.ref_name }}
           name: Release ${{ github.ref_name }}
           body: |
+            <details>
+            <summary><b>English</b></summary>
+
+            ## Changelog
+            - xxx
+
             ## How to install
 
-            :information_source: Since this project has not applied for application signing yet, if you encounter an "unsafe" warning during download, please proceed at your own risk and discretion.  
+            :information_source: Since this project has not applied for application signing yet, if you encounter an "unsafe" warning during download, please proceed at your own risk and discretion.
 
             ### Windows
 
-            1. Locate `RiceCall-x.x.x-win-x64-Setup.exe`  
-            2. Download and run it  
-            3. Follow the installation wizard to complete the setup  
+            1. Locate `RiceCall-${{ github.ref_name }}-win-x64-Setup.exe`
+            2. Download and run it
+            3. Follow the installation wizard to complete the setup
 
             ### macOS
 
-            1. Locate `RiceCall-x.x.x-mac-arm64.dmg`  
-            2. Download and open it, then drag **RiceCall** to the **Applications** folder  
-            3. Open **Terminal** and run the following commands to remove restrictions and apply codesign :  
+            1. Locate `RiceCall-${{ github.ref_name }}-mac-arm64.dmg`
+            2. Download and open it, then drag **RiceCall** to the **Applications** folder
+            3. Open **Terminal** and run the following commands to remove restrictions and apply codesign:
             ```bash
             xattr -cr '/Applications/RiceCall.app'
             codesign -fs - --deep '/Applications/RiceCall.app'
@@ -135,14 +141,55 @@ jobs:
 
             ### Linux
 
-            1. Locate `RiceCall-x.x.x-linux-x86_64.AppImage`  
-            2. Download and place it in your preferred folder  
-            3. Open Terminal and run the following commands (assuming the file is in Downloads) :
+            1. Locate `RiceCall-${{ github.ref_name }}-linux-x86_64.AppImage`
+            2. Download and place it in your preferred folder
+            3. Open Terminal and run the following commands (assuming the file is in Downloads):
             ```bash
             cd ~/Downloads
-            chmod +x RiceCall-x.x.x-linux-x86_64.AppImage
-            ./RiceCall-x.x.x-linux-x86_64.AppImage
+            chmod +x RiceCall-${{ github.ref_name }}-linux-x86_64.AppImage
+            ./RiceCall-${{ github.ref_name }}-linux-x86_64.AppImage
             ```
+
+            </details>
+
+            <details open>
+            <summary><b>繁體中文</b></summary>
+
+            ## 更新日誌
+            - xxx
+
+            ## 如何安裝
+
+            :information_source: 本專案尚未申請應用程式簽章，下載時若出現「不安全」的警告，請自行評估風險後再繼續。
+
+            ### Windows
+
+            1. 找到 `RiceCall-${{ github.ref_name }}-win-x64-Setup.exe`
+            2. 下載並執行
+            3. 依照安裝精靈的步驟完成安裝
+
+            ### macOS
+
+            1. 找到 `RiceCall-${{ github.ref_name }}-mac-arm64.dmg`
+            2. 下載並開啟，將 **RiceCall** 拖曳到「**應用程式**」資料夾
+            3. 開啟「**終端機**」，執行以下指令解除限制並重新簽署：
+            ```bash
+            xattr -cr '/Applications/RiceCall.app'
+            codesign -fs - --deep '/Applications/RiceCall.app'
+            ```
+
+            ### Linux
+
+            1. 找到 `RiceCall-${{ github.ref_name }}-linux-x86_64.AppImage`
+            2. 下載並放到你想要的資料夾
+            3. 開啟終端機，執行以下指令（假設檔案在「下載」資料夾）：
+            ```bash
+            cd ~/Downloads
+            chmod +x RiceCall-${{ github.ref_name }}-linux-x86_64.AppImage
+            ./RiceCall-${{ github.ref_name }}-linux-x86_64.AppImage
+            ```
+
+            </details>
           commit: ${{ github.sha }}
           prerelease: false
           draft: true
