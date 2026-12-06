@@ -27,6 +27,35 @@ export function isInvalidTokenError(error: Error): boolean {
   return error.message === 'message:invalid-token';
 }
 
+function isRejectedToken(error: unknown): boolean {
+  return error instanceof Error && isInvalidTokenError(error);
+}
+
+let renewToken: (() => Promise<boolean>) | null = null;
+let pendingRenewal: Promise<boolean> | null = null;
+
+// Set by the auth module: renews a token Main Service rejected, or ends the session when it cannot.
+export function setTokenRenewer(renewer: () => Promise<boolean>): void {
+  renewToken = renewer;
+}
+
+// Requests rejected at the same time wait for one renewal.
+export async function renewRejectedToken(): Promise<boolean> {
+  if (!renewToken) return false;
+  pendingRenewal ??= renewToken().finally(() => (pendingRenewal = null));
+  return await pendingRenewal;
+}
+
+// The token check is how a token gets renewed, so its own rejection is final.
+async function withTokenRenewal<T>(endpoint: string, send: () => Promise<T>): Promise<T> {
+  try {
+    return await send();
+  } catch (e) {
+    if (endpoint === '/token/verify' || !isRejectedToken(e) || !(await renewRejectedToken())) throw e;
+    return await send();
+  }
+}
+
 export async function handleResponse<T>(response: Response, method: 'GET' | 'POST'): Promise<T> {
   const result = await response.json();
 
@@ -42,16 +71,18 @@ export async function handleResponse<T>(response: Response, method: 'GET' | 'POS
 
 export async function get<T>(endpoint: string, options?: RequestOptions, maxRetry = 3, retryCount = 0): Promise<T | null> {
   try {
-    const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
-      headers: {
-        ...(options?.headers || {}),
-        Authorization: `Bearer ${_token}`,
-      },
-    });
+    return await withTokenRenewal(endpoint, async () => {
+      const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
+        headers: {
+          ...(options?.headers || {}),
+          Authorization: `Bearer ${_token}`,
+        },
+      });
 
-    return await handleResponse<T>(response, 'GET');
+      return await handleResponse<T>(response, 'GET');
+    });
   } catch (e) {
-    if (retryCount < maxRetry) {
+    if (retryCount < maxRetry && !isRejectedToken(e)) {
       return await get(endpoint, options, maxRetry, retryCount + 1);
     }
 
@@ -61,24 +92,26 @@ export async function get<T>(endpoint: string, options?: RequestOptions, maxRetr
 
 export async function post<T>(endpoint: string, data: ApiRequestData | FormData, options?: RequestOptions, maxRetry = 3, retryCount = 0): Promise<T | null> {
   try {
-    const isFormData = data instanceof FormData;
+    return await withTokenRenewal(endpoint, async () => {
+      const isFormData = data instanceof FormData;
 
-    const headers = new Headers({
-      ...(options?.headers || {}),
-      ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-      Authorization: `Bearer ${_token}`,
+      const headers = new Headers({
+        ...(options?.headers || {}),
+        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
+        Authorization: `Bearer ${_token}`,
+      });
+
+      const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
+        method: 'POST',
+        headers: headers,
+        credentials: options?.credentials || 'omit',
+        body: isFormData ? data : JSON.stringify(data),
+      });
+
+      return await handleResponse<T>(response, 'POST');
     });
-
-    const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
-      method: 'POST',
-      headers: headers,
-      credentials: options?.credentials || 'omit',
-      body: isFormData ? data : JSON.stringify(data),
-    });
-
-    return await handleResponse<T>(response, 'POST');
   } catch (e) {
-    if (retryCount < maxRetry) {
+    if (retryCount < maxRetry && !isRejectedToken(e)) {
       return await post(endpoint, data, options, maxRetry, retryCount + 1);
     }
 
