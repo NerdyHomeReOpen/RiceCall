@@ -170,7 +170,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
     <div className="popup-wrapper">
       <div className="popup-body">
         <div className="popup-content col">
-          <div className="flex gap-[5px] place-items-center w-full h-[50px] py-[10px] row">
+          <div className="flex gap-[1rem] place-items-center w-full h-[50px] py-[10px] row">
             <div className="flex flex-row gap-[1rem]">
               <div className="select-box" style={{ maxWidth: '100px', minWidth: '0' }}>
                 <select className="select" value={source} onChange={handleSourceChange}>
@@ -188,8 +188,8 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                 </select>
               </div>
             </div>
-            <div className="flex flex-row place-items-center">
-              <span className="flex items-center w-[80px] h-[25px]">{t('chat-history-keyword')}</span>
+            <div className="flex flex-row gap-[5px] place-items-center">
+              <span className="flex items-center h-[25px] whitespace-nowrap">{t('chat-history-keyword')}</span>
               <div className="group relative input-box col">
                 <input type="text" className="pr-[26px]" value={keywordInput} onChange={handleKeywordInputChange} onKeyDown={handleKeywordKeyDown} />
                 <div
