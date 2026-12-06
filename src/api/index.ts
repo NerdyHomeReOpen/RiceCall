@@ -22,7 +22,6 @@ export function removeToken(): void {
   _token = null;
 }
 
-// Main Service answers a token that expired or was replaced by a newer login with this message.
 export function isInvalidTokenError(error: Error): boolean {
   return error.message === 'message:invalid-token';
 }
@@ -34,12 +33,11 @@ function isRejectedToken(error: unknown): boolean {
 let renewToken: (() => Promise<boolean>) | null = null;
 let pendingRenewal: Promise<boolean> | null = null;
 
-// Set by the auth module: renews a token Main Service rejected, or ends the session when it cannot.
 export function setTokenRenewer(renewer: () => Promise<boolean>): void {
   renewToken = renewer;
 }
 
-// Requests rejected at the same time wait for one renewal.
+// Concurrent renewals would each issue a new token and invalidate the others, so they share one.
 export async function renewRejectedToken(): Promise<boolean> {
   if (!renewToken) return false;
   pendingRenewal ??= renewToken().finally(() => (pendingRenewal = null));

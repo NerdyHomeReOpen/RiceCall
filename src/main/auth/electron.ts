@@ -47,8 +47,7 @@ async function register(formData: { account: string; password: string; email: st
   });
 }
 
-// Renews a rejected token through /token/verify, as auto-login does. A token that cannot be renewed ends the session
-// and opens the login screen; other failures, such as a network error, leave the session alone.
+// Only a rejected token ends the session; a network error must not log the user out.
 export async function renewToken(): Promise<boolean> {
   const token = getToken();
 

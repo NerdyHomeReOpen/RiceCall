@@ -98,7 +98,7 @@ export function connectSocket(token: string): void {
     new Logger('SOCKET').error(`Socket connect error: ${error.message}`);
     broadcast('connect_error', e);
 
-    // Main Service refuses the connection outright, so it is retried only with a renewed token.
+    // Socket.IO does not reconnect after the server refuses the handshake, so it retries only with a renewed token.
     if (isInvalidTokenError(error)) {
       void renewRejectedToken().then((isRenewed) => {
         if (isRenewed) socket?.connect();

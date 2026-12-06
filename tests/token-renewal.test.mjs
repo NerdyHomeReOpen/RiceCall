@@ -7,7 +7,6 @@ const api = await import('@/api');
 const ok = (data) => new Response(JSON.stringify({ success: true, code: 200, message: 'success', data }), { status: 200 });
 const rejected = () => new Response(JSON.stringify({ success: false, code: 401, message: 'message:invalid-token' }), { status: 401 });
 
-// Answers like Main Service: only the current token is accepted.
 function stubMainService(t, acceptedToken) {
   const calls = [];
 
