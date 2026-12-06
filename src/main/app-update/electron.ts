@@ -34,8 +34,11 @@ function openApp(): void {
   if (isAppOpened || !onOpenApp) return;
   isAppOpened = true;
   stopWatching();
-  popups[POPUP_ID]?.destroy();
+
+  // On Windows and Linux the App quits when its last window closes, so the App's windows must exist before this one goes.
   onOpenApp();
+
+  popups[POPUP_ID]?.destroy();
 }
 
 function fail(version: string, isMajor: boolean, reason: string): void {
