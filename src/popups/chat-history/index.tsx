@@ -33,7 +33,7 @@ const PAGE_LINK_COUNT = 5;
 const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId: initialTargetId }) => {
   const { t } = useTranslation();
   const user = useAppSelector((state) => ({ currentServerId: state.user.data.currentServerId, currentChannelId: state.user.data.currentChannelId }), shallowEqual);
-  const currentChannelName = useAppSelector((state) => state.currentChannel.data.name);
+  const currentChannel = useAppSelector((state) => ({ name: state.currentChannel.data.name, isLobby: state.currentChannel.data.isLobby }), shallowEqual);
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
   const [source, setSource] = useState<HistorySource>('direct');
@@ -53,7 +53,13 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   const totalPages = history ? Math.max(1, Math.ceil(history.total / history.pageSize)) : 1;
   const firstPageLink = Math.max(1, Math.min(page - Math.floor(PAGE_LINK_COUNT / 2), totalPages - PAGE_LINK_COUNT + 1));
   const pageLinks = Array.from({ length: Math.min(PAGE_LINK_COUNT, totalPages) }, (_, index) => firstPageLink + index);
-  const title = source === 'direct' ? (targetId ? t('chat-history-with', { 0: targetFriend?.note || targetFriend?.name || targetName }) : '') : t('chat-history-channel', { 0: currentChannelName });
+
+  const title =
+    source === 'direct'
+      ? targetId
+        ? t('chat-history-with', { 0: targetFriend?.note || targetFriend?.name || targetName })
+        : ''
+      : t('chat-history-channel', { 0: currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name });
 
   // Messages arrive oldest first within a page; a date heading starts each day.
   const messageDays = useMemo(() => {
