@@ -177,16 +177,10 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
             </div>
             <div className="flex flex-row place-items-center">
               <span className="flex items-center w-[80px] h-[25px]">{t('chat-history-keyword')}</span>
-              <div className="group flex items-center bg-background border border-border shadow-box-shadow input-box col">
-                <input
-                  type="text"
-                  className="[background-color:unset]! [border:unset]! [box-shadow:unset]!"
-                  value={keywordInput}
-                  onChange={handleKeywordInputChange}
-                  onKeyDown={handleKeywordKeyDown}
-                />
+              <div className="group relative input-box col">
+                <input type="text" className="pr-[26px]" value={keywordInput} onChange={handleKeywordInputChange} onKeyDown={handleKeywordKeyDown} />
                 <div
-                  className="w-[16px] h-[16px] mr-[0.5rem] cursor-pointer bg-[url('/icon_search.png')] bg-no-repeat bg-position-[0_0] bg-auto group-hover:bg-position-[-16px_0] group-hover:active:bg-position-[-33px_0]"
+                  className="absolute right-[5px] top-1/2 -translate-y-1/2 w-[17px] h-[17px] cursor-pointer bg-[url('/channel/channel_search.svg')] bg-cover bg-position-[0_0] group-hover:bg-position-[-17px_0]"
                   onClick={handleSearch}
                 />
               </div>
