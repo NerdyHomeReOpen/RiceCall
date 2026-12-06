@@ -12,19 +12,20 @@ jobs:
   build:
     runs-on: ${{ matrix.os }}
     strategy:
+      fail-fast: false
       matrix:
         include:
-          - os: windows-latest
+          - os: windows-2022
             build_name: win-x64
             args: '--win --x64 --publish never -c electron-builder-dev.json'
-          - os: windows-latest
+          - os: windows-2022
             build_name: win-ia32
             args: '--win --ia32 --publish never -c electron-builder-dev.json'
 
-          - os: macos-14
+          - os: macos-15
             build_name: mac-x64
             args: '--mac --x64 --publish never -c electron-builder-dev.json'
-          - os: macos-14
+          - os: macos-15
             build_name: mac-arm64
             args: '--mac --arm64 --publish never -c electron-builder-dev.json'
 
@@ -49,22 +50,28 @@ jobs:
         with: { node-version: 26.13.1, cache: yarn }
 
       - name: Enable corepack
-        run: npm install -g corepack && corepack enable
+        run: npm install -g --force corepack && corepack enable
 
       - name: Install dependencies
         run: yarn install --frozen-lockfile
 
       - name: Create environment files
+        shell: bash
         env:
           MAIN_SERVICE_URL: ${{ secrets.MAIN_SERVICE_URL }}
           MAIN_SERVICE_DEV_URL: ${{ secrets.MAIN_SERVICE_DEV_URL }}
           MAIN_SERVICE_WS_URL: ${{ secrets.MAIN_SERVICE_WS_URL }}
           MAIN_SERVICE_WS_DEV_URL: ${{ secrets.MAIN_SERVICE_WS_DEV_URL }}
           DOCS_BASE_URL: ${{ secrets.DOCS_BASE_URL }}
+          DOCS_BASE_DEV_URL: ${{ secrets.DOCS_BASE_DEV_URL }}
+          WEBSITE_PUBLIC_URL: ${{ secrets.WEBSITE_PUBLIC_URL }}
+          WEBSITE_PUBLIC_DEV_URL: ${{ secrets.WEBSITE_PUBLIC_DEV_URL }}
+          SHOW_PUBLIC_URL: ${{ secrets.SHOW_PUBLIC_URL }}
+          SHOW_PUBLIC_DEV_URL: ${{ secrets.SHOW_PUBLIC_DEV_URL }}
           ERROR_SUBMISSION_URL: ${{ secrets.ERROR_SUBMISSION_URL }}
         run: |
-          printf 'MAIN_SERVICE_URL=%s\nMAIN_SERVICE_WS_URL=%s\nDOCS_BASE_URL=%s\nERROR_SUBMISSION_URL=%s\n' "$MAIN_SERVICE_URL" "$MAIN_SERVICE_WS_URL" "$DOCS_BASE_URL" "$ERROR_SUBMISSION_URL" > .env
-          printf 'MAIN_SERVICE_URL=%s\nMAIN_SERVICE_WS_URL=%s\n' "$MAIN_SERVICE_DEV_URL" "$MAIN_SERVICE_WS_DEV_URL" > .env.dev
+          printf 'MAIN_SERVICE_URL=%s\nMAIN_SERVICE_WS_URL=%s\nDOCS_BASE_URL=%s\nWEBSITE_PUBLIC_URL=%s\nSHOW_PUBLIC_URL=%s\nERROR_SUBMISSION_URL=%s\n' "$MAIN_SERVICE_URL" "$MAIN_SERVICE_WS_URL" "$DOCS_BASE_URL" "$WEBSITE_PUBLIC_URL" "$SHOW_PUBLIC_URL" "$ERROR_SUBMISSION_URL" > .env
+          printf 'MAIN_SERVICE_URL=%s\nMAIN_SERVICE_WS_URL=%s\nDOCS_BASE_URL=%s\nWEBSITE_PUBLIC_URL=%s\nSHOW_PUBLIC_URL=%s\n' "$MAIN_SERVICE_DEV_URL" "$MAIN_SERVICE_WS_DEV_URL" "$DOCS_BASE_DEV_URL" "$WEBSITE_PUBLIC_DEV_URL" "$SHOW_PUBLIC_DEV_URL" > .env.dev
 
       - name: Build electron
         uses: samuelmeuli/action-electron-builder@v1

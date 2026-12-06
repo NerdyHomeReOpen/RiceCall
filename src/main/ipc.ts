@@ -1,6 +1,7 @@
 export * from '@/main/accounts';
 export * from '@/main/api';
 export * from '@/main/app';
+export * from '@/main/app-update';
 export * from '@/main/store-state';
 export * from '@/main/auth';
 export * from '@/main/discord';

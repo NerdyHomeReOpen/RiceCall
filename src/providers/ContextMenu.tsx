@@ -155,9 +155,12 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
     setColorPicker(null);
   }, []);
 
-  const showColorPicker = useCallback((x: number, y: number, direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', onColorSelect: (color: string) => void) => {
-    setColorPicker(<ColorPicker x={x} y={y} direction={direction} onColorSelect={onColorSelect} />);
-  }, []);
+  const showColorPicker = useCallback(
+    (x: number, y: number, direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', onColorSelect: (color: string) => void) => {
+      setColorPicker(<ColorPicker x={x} y={y} direction={direction} onColorSelect={onColorSelect} onClose={closeColorPicker} />);
+    },
+    [closeColorPicker],
+  );
 
   const closeStatusDropdown = useCallback(() => {
     setStatusDropdown(null);

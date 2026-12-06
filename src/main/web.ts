@@ -5,10 +5,12 @@ import { pickLocale } from '@/types/locales';
 
 import Env from '@/utils/env';
 
+import { setTokenRenewer } from '@/api';
+
 import { i18nReady } from '@/i18n';
 
 import { eventEmitter } from '@/main/event';
-import { autoLogin } from '@/main/auth/web';
+import { autoLogin, renewToken } from '@/main/auth/web';
 
 export const START_TIMESTAMP = Date.now();
 export const MAIN_TITLE = 'RiceCall';
@@ -91,6 +93,7 @@ export const store = new Store({
     isAutoCheckForUpdatesEnabled: true,
     updateCheckInterval: 1 * 60 * 1000,
     updateChannel: 'latest',
+    pendingUpdateVersion: null,
     env: 'prod',
     token: '',
   },
@@ -178,6 +181,7 @@ export async function disableLoopbackAudio(): Promise<void> {
 export * from '@/main/accounts/web';
 export * from '@/main/api/web';
 export * from '@/main/app/web';
+export * from '@/main/app-update/web';
 export * from '@/main/auth/web';
 export * from '@/main/custom-themes/web';
 export * from '@/main/discord/web';
@@ -193,6 +197,7 @@ export * from '@/main/tray/web';
 export * from '@/main/window/web';
 
 async function onReady() {
+  setTokenRenewer(renewToken);
   await Env.load(store.get('env'));
   await i18nReady;
   const token = store.get('token');

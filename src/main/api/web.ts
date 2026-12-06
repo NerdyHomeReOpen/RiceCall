@@ -26,6 +26,8 @@ import {
   fetchNotifications as _fetchNotifications,
   fetchAnnouncements as _fetchAnnouncements,
   fetchRecommendServers as _fetchRecommendServers,
+  fetchDirectMessages as _fetchDirectMessages,
+  fetchChannelMessages as _fetchChannelMessages,
   uploadImage as _uploadImage,
   searchServer as _searchServer,
   searchUser as _searchUser,
@@ -126,6 +128,14 @@ export async function fetchAnnouncements(params: { region: string }): Promise<Ty
 
 export async function fetchRecommendServers(params: { region: string }): Promise<Types.RecommendServer[]> {
   return await _fetchRecommendServers(params);
+}
+
+export async function fetchDirectMessages(params: { targetId: string; page: number; sinceMs?: number; keyword?: string }): Promise<Types.HistoryPage | null> {
+  return await _fetchDirectMessages(params);
+}
+
+export async function fetchChannelMessages(params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }): Promise<Types.HistoryPage | null> {
+  return await _fetchChannelMessages(params);
 }
 
 export async function uploadImage(params: {

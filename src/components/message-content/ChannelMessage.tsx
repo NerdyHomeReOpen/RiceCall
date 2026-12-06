@@ -85,7 +85,7 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
   };
 
   return (
-    <div className="flex flex-col gap-[3px] items-start justify-start min-w-0">
+    <div className="flex flex-col gap-[3px] items-start justify-start min-w-0 [&_.markdown-content_*]:wrap-anywhere">
       <div className="flex flex-row gap-[3px] items-center overflow-hidden" onContextMenu={handleMessageContextMenu}>
         {messageGroup.permissionLevel >= Permission.ChannelMod && <div className={`permission-${messageGroup.gender} permission-lv-${messageGroup.permissionLevel}`} />}
         {hasVip && <div className={`vip-icon vip-${messageGroup.vip}`} />}

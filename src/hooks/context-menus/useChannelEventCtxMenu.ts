@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import type * as Types from '@/types';
+import { Permission } from '@/types';
 
 import { openUserInfo, openKickMemberFromServer, openBlockMember } from '@/services';
 
@@ -16,15 +17,17 @@ interface UseChannelEventCtxMenuProps {
 export const useChannelEventCtxMenu = ({ user, currentServer, event, permissionLevel }: UseChannelEventCtxMenuProps): Types.ContextMenuBuilder => {
   const isSelf = event.userId === user.userId;
   const isLowerLevel = event.permissionLevel < permissionLevel;
+  const canKickFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
+  const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addViewProfileOption(() => openUserInfo(event.userId))
-        .addKickUserFromServerOption({ permissionLevel, isSelf, isLowerLevel }, () => openKickMemberFromServer(event.userId, currentServer.serverId))
-        .addBlockUserFromServerOption({ permissionLevel, isSelf, isLowerLevel }, () => openBlockMember(event.userId, currentServer.serverId))
+        .addViewProfileOption({ show: true }, () => openUserInfo(event.userId))
+        .addKickUserFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(event.userId, currentServer.serverId))
+        .addBlockUserFromServerOption({ show: canBlockFromServer }, () => openBlockMember(event.userId, currentServer.serverId))
         .build(),
-    [currentServer.serverId, event, permissionLevel, isSelf, isLowerLevel],
+    [currentServer.serverId, event, canKickFromServer, canBlockFromServer],
   );
 
   return { buildContextMenu };

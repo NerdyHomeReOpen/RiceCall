@@ -1,23 +1,44 @@
-import { isMain } from '@/utils/platform';
+import { modules } from '@/main/modules';
+
+import { isMain, isRenderer } from '@/utils/platform';
 import Logger from '@/utils/logger';
 
-type EnvType = {
+export type EnvType = {
   MAIN_SERVICE_URL: string;
   MAIN_SERVICE_WS_URL: string;
   DOCS_BASE_URL: string;
+  WEBSITE_PUBLIC_URL: string;
+  SHOW_PUBLIC_URL: string;
   ERROR_SUBMISSION_URL: string | undefined;
 };
 
 let env: EnvType | null = null;
+let latestLoad = 0;
 
 async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
+  const load = ++latestLoad;
+
   let envLoaded: Record<string, string> = {
     ...process.env,
     MAIN_SERVICE_URL: process.env.MAIN_SERVICE_URL || '',
     MAIN_SERVICE_WS_URL: process.env.MAIN_SERVICE_WS_URL || '',
     DOCS_BASE_URL: process.env.DOCS_BASE_URL || '',
+    WEBSITE_PUBLIC_URL: process.env.WEBSITE_PUBLIC_URL || '',
+    SHOW_PUBLIC_URL: process.env.SHOW_PUBLIC_URL || '',
     ERROR_SUBMISSION_URL: process.env.ERROR_SUBMISSION_URL || '',
   };
+
+  // The web build has no .env.dev to read, so its test server endpoints are built in under the *_DEV_URL names.
+  if (!isMain() && enviroment === 'dev') {
+    envLoaded = {
+      ...envLoaded,
+      MAIN_SERVICE_URL: process.env.MAIN_SERVICE_DEV_URL || '',
+      MAIN_SERVICE_WS_URL: process.env.MAIN_SERVICE_WS_DEV_URL || '',
+      DOCS_BASE_URL: process.env.DOCS_BASE_DEV_URL || '',
+      WEBSITE_PUBLIC_URL: process.env.WEBSITE_PUBLIC_DEV_URL || '',
+      SHOW_PUBLIC_URL: process.env.SHOW_PUBLIC_DEV_URL || '',
+    };
+  }
 
   if (isMain()) {
     try {
@@ -47,17 +68,21 @@ async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
     }
   }
 
-  env = envLoaded as EnvType;
+  // The prod load started at import can finish after a later dev load and must not replace it.
+  if (load === latestLoad) env = envLoaded as EnvType;
 }
 
 loadEnv();
 
 export default class Env {
   static async load(enviroment: 'prod' | 'dev' = 'prod'): Promise<void> {
-    loadEnv(enviroment);
+    await loadEnv(enviroment);
   }
 
   static get(): EnvType {
+    // Renderer windows use the main process env so the prod/dev switch reaches them without a reload.
+    if (isRenderer()) return modules.default.getEnv();
+
     if (!env) {
       new Logger('ENV').error('Env is not loaded');
 
@@ -65,6 +90,8 @@ export default class Env {
         MAIN_SERVICE_URL: '',
         MAIN_SERVICE_WS_URL: '',
         DOCS_BASE_URL: '',
+        WEBSITE_PUBLIC_URL: '',
+        SHOW_PUBLIC_URL: '',
         ERROR_SUBMISSION_URL: undefined,
       };
     }

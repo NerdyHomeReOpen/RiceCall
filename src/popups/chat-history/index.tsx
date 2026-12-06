@@ -6,7 +6,9 @@ import Image from 'next/image';
 import type * as Types from '@/types';
 import { RelationStatus } from '@/types';
 
-import { fetchChannelMessages, fetchDirectMessages, fetchUser } from '@/services';
+import * as ipc from '@/main/ipc';
+
+import { openUserInfo } from '@/services';
 
 import { ALLOWED_MESSAGE_KEYS, DEFAULT_USER_AVATAR_URL } from '@/constants';
 
@@ -19,8 +21,12 @@ import { getFormatDate } from '@/utils/language';
 
 type ChatHistoryPopupProps = Types.PopupProps<'chatHistory'>;
 type HistorySource = 'direct' | 'channel';
+type HistoryMessageGroup = { messageId: number; createdAt: number; sender: Types.HistoryMessage['sender']; contents: string[] };
 
 const DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
+
+// Same grouping as the channel view in MessageContent.
+const MESSAGE_GROUP_MILLISECONDS = 5 * 60 * 1000;
 
 const RANGES = [
   { days: 7, labelKey: 'chat-history-last-week' },
@@ -28,12 +34,10 @@ const RANGES = [
   { days: 90, labelKey: 'chat-history-last-three-months' },
 ];
 
-const PAGE_LINK_COUNT = 5;
-
 const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId: initialTargetId }) => {
   const { t } = useTranslation();
   const user = useAppSelector((state) => ({ currentServerId: state.user.data.currentServerId, currentChannelId: state.user.data.currentChannelId }), shallowEqual);
-  const currentChannelName = useAppSelector((state) => state.currentChannel.data.name);
+  const currentChannel = useAppSelector((state) => ({ name: state.currentChannel.data.name, isLobby: state.currentChannel.data.isLobby }), shallowEqual);
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
   const [source, setSource] = useState<HistorySource>('direct');
@@ -44,26 +48,35 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   const [keyword, setKeyword] = useState<string>('');
   const [page, setPage] = useState<number>(1);
   const [history, setHistory] = useState<Types.HistoryPage | null>(null);
-  const [selectedMessageId, setSelectedMessageId] = useState<number | null>(null);
   const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: 0 }), [t]);
   const blacklistGroup = useMemo(() => getDefaultFriendGroup({ friendGroupId: 'blacklist', name: t('blacklist'), order: Number.MAX_SAFE_INTEGER }), [t]);
   const contacts = friends.filter((f) => f.relationStatus === RelationStatus.Friend || f.isBlocked);
   const sortedFriendGroups = [defaultFriendGroup, ...friendGroups].sort((a, b) => a.order - b.order);
   const targetFriend = friends.find((f) => f.targetId === targetId) ?? null;
   const totalPages = history ? Math.max(1, Math.ceil(history.total / history.pageSize)) : 1;
-  const firstPageLink = Math.max(1, Math.min(page - Math.floor(PAGE_LINK_COUNT / 2), totalPages - PAGE_LINK_COUNT + 1));
-  const pageLinks = Array.from({ length: Math.min(PAGE_LINK_COUNT, totalPages) }, (_, index) => firstPageLink + index);
-  const title = source === 'direct' ? (targetId ? t('chat-history-with', { 0: targetFriend?.note || targetFriend?.name || targetName }) : '') : t('chat-history-channel', { 0: currentChannelName });
+
+  const title =
+    source === 'direct'
+      ? targetId
+        ? t('chat-history-with', { 0: targetFriend?.note || targetFriend?.name || targetName })
+        : ''
+      : t('chat-history-channel', { 0: currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name });
 
   // Messages arrive oldest first within a page; a date heading starts each day.
   const messageDays = useMemo(() => {
-    const days: { date: string; messages: Types.HistoryMessage[] }[] = [];
+    const days: { date: string; groups: HistoryMessageGroup[] }[] = [];
 
     for (const message of history?.messages ?? []) {
       const date = getFormatDate(message.createdAt, 'd');
+      if (days.at(-1)?.date !== date) days.push({ date, groups: [] });
+      const groups = days[days.length - 1].groups;
+      const lastGroup = groups.at(-1);
 
-      if (days.at(-1)?.date === date) days.at(-1)?.messages.push(message);
-      else days.push({ date, messages: [message] });
+      if (lastGroup && lastGroup.sender.userId === message.sender.userId && message.createdAt - lastGroup.createdAt <= MESSAGE_GROUP_MILLISECONDS) {
+        lastGroup.contents.push(message.content);
+      } else {
+        groups.push({ messageId: message.messageId, createdAt: message.createdAt, sender: message.sender, contents: [message.content] });
+      }
     }
 
     return days;
@@ -108,7 +121,8 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
     // A conversation with someone who is not a friend still needs their name for the title.
     let isCancelled = false;
 
-    fetchUser({ userId: targetId })
+    ipc.api
+      .fetchUser({ userId: targetId })
       .then((target) => {
         if (!isCancelled) setTargetName(target?.name ?? '');
       })
@@ -121,15 +135,16 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
 
   useEffect(() => {
     const filter = { page, sinceMs: Date.now() - rangeDays * DAY_MILLISECONDS, keyword };
+    const currentServerId = user.currentServerId;
+    const currentChannelId = user.currentChannelId;
+    const isInChannel = !!currentServerId && !!currentChannelId;
+    let request: Promise<Types.HistoryPage | null> | null = null;
 
-    const request =
-      source === 'direct'
-        ? targetId
-          ? fetchDirectMessages({ targetId, ...filter })
-          : null
-        : user.currentServerId && user.currentChannelId
-          ? fetchChannelMessages({ serverId: user.currentServerId, channelId: user.currentChannelId, ...filter })
-          : null;
+    if (source === 'direct') {
+      if (targetId) request = ipc.api.fetchDirectMessages({ targetId, ...filter });
+    } else if (isInChannel) {
+      request = ipc.api.fetchChannelMessages({ serverId: currentServerId, channelId: currentChannelId, ...filter });
+    }
 
     if (!request) {
       setHistory(null);
@@ -155,7 +170,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
     <div className="popup-wrapper">
       <div className="popup-body">
         <div className="popup-content col">
-          <div className="flex gap-[5px] place-items-center w-full h-[50px] p-[10px] bg-[#f7f7f7] border-b border-[#d6d6d6] row">
+          <div className="flex gap-[1rem] place-items-center w-full h-[50px] py-[10px] row">
             <div className="flex flex-row gap-[1rem]">
               <div className="select-box" style={{ maxWidth: '100px', minWidth: '0' }}>
                 <select className="select" value={source} onChange={handleSourceChange}>
@@ -173,26 +188,20 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                 </select>
               </div>
             </div>
-            <div className="flex flex-row place-items-center">
-              <span className="flex items-center w-[80px] h-[25px]">{t('chat-history-keyword')}</span>
-              <div className="group flex items-center bg-background border border-border shadow-box-shadow input-box col">
-                <input
-                  type="text"
-                  className="[background-color:unset]! [border:unset]! [box-shadow:unset]!"
-                  value={keywordInput}
-                  onChange={handleKeywordInputChange}
-                  onKeyDown={handleKeywordKeyDown}
-                />
+            <div className="flex flex-row gap-[5px] place-items-center">
+              <span className="flex items-center h-[25px] whitespace-nowrap">{t('chat-history-keyword')}</span>
+              <div className="group relative input-box col">
+                <input type="text" className="pr-[26px]" value={keywordInput} onChange={handleKeywordInputChange} onKeyDown={handleKeywordKeyDown} />
                 <div
-                  className="w-[16px] h-[16px] mr-[0.5rem] cursor-pointer bg-[url('/icon_search.png')] bg-no-repeat bg-position-[0_0] bg-auto group-hover:bg-position-[-16px_0] group-hover:active:bg-position-[-33px_0]"
+                  className="absolute right-[5px] top-1/2 -translate-y-1/2 w-[17px] h-[17px] cursor-pointer bg-[url('/channel/channel_search.svg')] bg-cover bg-position-[0_0] group-hover:bg-position-[-17px_0]"
                   onClick={handleSearch}
                 />
               </div>
             </div>
           </div>
-          <div className="flex w-full h-[calc(100vh-80px)] bg-[#fcfcfc]">
-            <div className="flex-[unset] w-[250px] h-full min-h-[467.34px] overflow-auto border-r border-[#d6d6d6]">
-              <div className="flex flex-col">
+          <div className="flex flex-1 w-full min-h-0 bg-background border border-border">
+            <div className="flex-[unset] w-[250px] h-full overflow-auto border-r border-border">
+              <div className="flex flex-col p-[10px]">
                 {[...sortedFriendGroups, blacklistGroup].map((friendGroup) => (
                   <ContactGroup
                     key={friendGroup.friendGroupId}
@@ -206,64 +215,53 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
               </div>
             </div>
             <div className="flex flex-col w-full h-full">
-              <div className="flex items-center justify-between w-full h-[33px] bg-[#fafcff] border-b border-[#d6d6d6]">
+              <div className="flex items-center justify-between w-full h-[33px] bg-background-secondary border-b border-border">
                 <div className="ml-[0.8rem]">{title}</div>
                 {/* Deleting a shared conversation for one side is not designed yet. */}
-                <div className="flex items-center justify-between w-[80px] h-[22px] p-[2px] mr-[0.5rem] cursor-not-allowed opacity-50 border border-[#b1b1b1] hover:bg-[#eee]" title={t('soon')}>
-                  <div className="w-[16px] h-[16px] bg-[url('/Delete_ico.png')] bg-auto" />
+                <div className="flex items-center justify-between w-[80px] h-[22px] p-[2px] mr-[0.5rem] cursor-not-allowed opacity-50 border border-border-secondary hover:bg-hover" title={t('soon')}>
+                  <div className="w-[16px] h-[16px] bg-[url('/Delete_ico.svg')] bg-auto" />
                   <div>{t('chat-history-delete')}</div>
                 </div>
               </div>
               <div className="flex flex-1 flex-col items-center pt-[0.7rem] overflow-y-auto">
-                {messageDays.length === 0 && <div className="p-[1rem] text-[#888]">{t('chat-history-empty')}</div>}
+                {messageDays.length === 0 && <div className="p-[1rem] text-text-color-quinary">{t('chat-history-empty')}</div>}
                 {messageDays.map((day) => (
                   <React.Fragment key={day.date}>
-                    <div className="flex items-end w-[95%] h-[40px] pb-[0.5rem] font-bold text-[rgb(0_106_209)] bg-[linear-gradient(#fff_0%,#f4f7fc_100%)] border-b border-[#b6cedc]">
-                      {t('chat-history-date', { 0: day.date })}
+                    <div className="flex gap-[10px] items-center w-[95%] h-[40px] text-text-color-quinary before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
+                      {day.date}
                     </div>
-                    <div className="flex flex-col gap-[0.5rem] items-center w-full py-[10px] px-0">
-                      {day.messages.map((message) => (
-                        <HistoryMessageItem key={message.messageId} message={message} isSelected={selectedMessageId === message.messageId} onSelect={setSelectedMessageId} />
+                    <div className="flex flex-col gap-[5px] w-[95%] py-[10px]">
+                      {day.groups.map((group) => (
+                        <HistoryMessageItem key={group.messageId} group={group} />
                       ))}
                     </div>
                   </React.Fragment>
                 ))}
               </div>
-              <div className="flex shrink-0 gap-[5px] items-center h-[40px] py-[5px] px-[10px] bg-[rgb(244_247_252)] border-t border-[#d6d6d6]">
-                <span className="text-center">
-                  {page}/{totalPages}
-                </span>
-                <div className="flex-1" />
+              <div className="flex shrink-0 gap-[5px] items-center justify-center h-[40px] py-[5px] px-[10px] bg-background-secondary border-t border-border">
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.png')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-44px_0]' : 'bg-position-[0_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-44px_0]' : 'bg-position-[0_0]'}`}
                   onClick={() => changePage(1)}
                   disabled={page === 1}
                 />
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.png')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-55px_0]' : 'bg-position-[-11px_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-55px_0]' : 'bg-position-[-11px_0]'}`}
                   onClick={() => changePage(page - 1)}
                   disabled={page === 1}
                 />
-                {pageLinks.map((pageLink) => (
-                  <label
-                    key={pageLink}
-                    className={`flex items-center justify-center w-[3.5rem] h-[1.9rem] mx-[0.2rem] text-center cursor-pointer [&_input[type='radio']]:hidden ${page === pageLink ? 'bg-[#006ad1]' : 'hover:bg-[#c2c2c2]'}`}
-                  >
-                    <input type="radio" name="page" checked={page === pageLink} onChange={() => changePage(pageLink)} />
-                    {pageLink}
-                  </label>
-                ))}
+                <div className="w-[60px] input-box">
+                  <input type="text" className="text-center" value={`${page}/${totalPages}`} readOnly />
+                </div>
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.png')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-66px_0]' : 'bg-position-[-22px_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-66px_0]' : 'bg-position-[-22px_0]'}`}
                   onClick={() => changePage(page + 1)}
                   disabled={page === totalPages}
                 />
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.png')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-77px_0]' : 'bg-position-[-33px_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-77px_0]' : 'bg-position-[-33px_0]'}`}
                   onClick={() => changePage(totalPages)}
                   disabled={page === totalPages}
                 />
-                <div className="flex-1" />
               </div>
             </div>
           </div>
@@ -301,21 +299,22 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
 
   return (
     <div className="flex flex-col">
-      <div className="flex gap-[2px] items-center h-[25px] p-[5px] cursor-pointer rounded-[3px]" onClick={handleTabClick}>
-        <div>{friendGroup.name}</div>
+      <div className="flex gap-[2px] items-center h-[25px] p-[5px] cursor-pointer rounded-[3px] hover:bg-hover" onClick={handleTabClick}>
+        <div className={`inline-block min-w-[14px] min-h-[14px] bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`} />
+        <div className="truncate">{friendGroup.name}</div>
         <div>{`(${groupContacts.length})`}</div>
       </div>
-      {isExpanded &&
-        groupContacts.map((friend) => (
+      <div className="ml-[20px]" style={isExpanded ? {} : { display: 'none' }}>
+        {groupContacts.map((friend) => (
           <div
             key={friend.targetId}
-            className={`relative flex gap-[5px] items-center justify-start py-[5px] pr-[10px] pl-[50px] rounded-[3px] hover:bg-hover ${selectedUserId === friend.targetId ? 'bg-selected' : ''}`}
+            className={`relative flex gap-[5px] items-center justify-start p-[5px] rounded-[3px] ${selectedUserId === friend.targetId ? 'bg-selected' : 'hover:bg-hover'}`}
             onClick={() => onSelect(friend.targetId)}
           >
             <div className="flex">
-              <div className="absolute z-1 w-[30px] h-[30px] bg-[url('/win_border.png')] bg-no-repeat bg-center bg-cover" />
+              <div className="absolute z-1 w-[30px] h-[30px] bg-[url('/win_border.svg')] bg-no-repeat bg-center bg-cover" />
               <Image
-                className="relative min-w-[30px] min-h-[30px] object-cover bg-[url('/im/SecretaryLogo.png')] bg-no-repeat bg-center bg-cover"
+                className="relative min-w-[30px] min-h-[30px] object-cover bg-[url('/im/SecretaryLogo.svg')] bg-no-repeat bg-center bg-cover"
                 src={friend.avatarUrl || DEFAULT_USER_AVATAR_URL}
                 alt={friend.name}
                 width={30}
@@ -327,6 +326,7 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
             <div className="overflow-hidden text-ellipsis whitespace-nowrap">{friend.note || friend.name}</div>
           </div>
         ))}
+      </div>
     </div>
   );
 });
@@ -334,32 +334,35 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
 ContactGroup.displayName = 'ContactGroup';
 
 interface HistoryMessageItemProps {
-  message: Types.HistoryMessage;
-  isSelected: boolean;
-  onSelect: (messageId: number) => void;
+  group: HistoryMessageGroup;
 }
 
-const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ message, isSelected, onSelect }) => {
+const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ group }) => {
   const { t } = useTranslation();
 
   // System messages store translation keys among their words, as the chat views show them.
-  const content = message.content
-    .split(' ')
-    .map((word) => (ALLOWED_MESSAGE_KEYS.includes(word) ? t(word) : word))
-    .join(' ');
+  const contents = group.contents.map((content) =>
+    content
+      .split(' ')
+      .map((word) => (ALLOWED_MESSAGE_KEYS.includes(word) ? t(word) : word))
+      .join(' '),
+  );
+
+  const handleUsernameClick = () => {
+    openUserInfo(group.sender.userId);
+  };
 
   return (
-    <div
-      className={`flex flex-1 flex-col w-[95%] h-auto py-[6px] px-[10px] rounded-[4px] transition-[background] duration-150 ease-[ease] hover:bg-[#eaf3ff] ${isSelected ? 'bg-[#eaf3ff]' : ''}`}
-      onClick={() => onSelect(message.messageId)}
-    >
-      <div className="justify-between text-[14px] text-[#555]">
-        <span className="mr-[0.5rem] cursor-text select-text">{message.sender.nickname || message.sender.name}</span>
-        <span className="text-[13px] cursor-text select-text">{getFormatDate(message.createdAt, 't')}</span>
+    <div className="flex flex-col gap-[3px] items-start justify-start min-w-0 [&_.markdown-content_*]:wrap-anywhere">
+      <div className="flex flex-row gap-[3px] items-center overflow-hidden">
+        <div className="overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline text-text-username" onClick={handleUsernameClick}>
+          {group.sender.nickname || group.sender.name}
+        </div>
+        <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{getFormatDate(group.createdAt, 'all')}</div>
       </div>
-      <div className="mt-[10px] text-[13px] text-[#006ad1] cursor-text select-text">
-        <MarkdownContent markdownText={content} />
-      </div>
+      {contents.map((content, index) => (
+        <MarkdownContent key={index} markdownText={content} />
+      ))}
     </div>
   );
 });

@@ -12,13 +12,15 @@ interface UseFriendGroupCtxMenuProps {
 }
 
 export const useFriendGroupCtxMenu = ({ user, friendGroup }: UseFriendGroupCtxMenuProps): Types.ContextMenuBuilder => {
+  const isCustomFriendGroup = !['', 'default', 'blacklist', 'stranger'].includes(friendGroup.friendGroupId);
+
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addEditFriendGroupNameOption({ friendGroupId: friendGroup.friendGroupId }, () => openEditFriendGroupName(user.userId, friendGroup.friendGroupId))
-        .addDeleteFriendGroupOption({ friendGroupId: friendGroup.friendGroupId }, () => deleteFriendGroup(friendGroup.friendGroupId, friendGroup.name))
+        .addEditFriendGroupNameOption({ show: isCustomFriendGroup }, () => openEditFriendGroupName(user.userId, friendGroup.friendGroupId))
+        .addDeleteFriendGroupOption({ show: isCustomFriendGroup }, () => deleteFriendGroup(friendGroup.friendGroupId, friendGroup.name))
         .build(),
-    [user, friendGroup],
+    [user, friendGroup, isCustomFriendGroup],
   );
 
   return { buildContextMenu };

@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import type * as Types from '@/types';
+import { Permission } from '@/types';
 
 import { editChannel, controlQueue } from '@/services';
 
@@ -17,24 +18,25 @@ export const useVoiceModeCtxMenu = ({ currentServer, currentChannel, permissionL
   const isCurrentChannelFreeMode = currentChannel.voiceMode === 'free';
   const isCurrentChannelAdminMode = currentChannel.voiceMode === 'admin';
   const isCurrentChannelQueueMode = currentChannel.voiceMode === 'queue';
+  const isChannelMod = permissionLevel >= Permission.ChannelMod;
 
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addFreeSpeechOption({ permissionLevel, isFreeMode: isCurrentChannelFreeMode }, () => editChannel(currentServer.serverId, currentChannel.channelId, { voiceMode: 'free' }))
-        .addAdminSpeechOption({ permissionLevel, isAdminMode: isCurrentChannelAdminMode }, () => editChannel(currentServer.serverId, currentChannel.channelId, { voiceMode: 'admin' }))
+        .addFreeSpeechOption({ show: isChannelMod, isFreeMode: isCurrentChannelFreeMode }, () => editChannel(currentServer.serverId, currentChannel.channelId, { voiceMode: 'free' }))
+        .addAdminSpeechOption({ show: isChannelMod, isAdminMode: isCurrentChannelAdminMode }, () => editChannel(currentServer.serverId, currentChannel.channelId, { voiceMode: 'admin' }))
         .addQueueSpeechOption(
-          { permissionLevel, isQueueMode: isCurrentChannelQueueMode },
+          { show: isChannelMod, isQueueMode: isCurrentChannelQueueMode },
           () => editChannel(currentServer.serverId, currentChannel.channelId, { voiceMode: 'queue' }),
           new ContextMenu()
-            .addForbidQueueOption({ permissionLevel, isForbidQueue: currentChannel.forbidQueue }, () =>
+            .addForbidQueueOption({ show: isChannelMod, isForbidQueue: currentChannel.forbidQueue }, () =>
               editChannel(currentServer.serverId, currentChannel.channelId, { forbidQueue: !currentChannel.forbidQueue }),
             )
-            .addControlQueueOption({ permissionLevel, isQueueControlled }, () => controlQueue(currentServer.serverId, currentChannel.channelId))
+            .addControlQueueOption({ show: isChannelMod, isQueueControlled }, () => controlQueue(currentServer.serverId, currentChannel.channelId))
             .build(),
         )
         .build(),
-    [permissionLevel, isCurrentChannelFreeMode, isCurrentChannelAdminMode, isCurrentChannelQueueMode, currentServer.serverId, currentChannel.channelId, currentChannel.forbidQueue, isQueueControlled],
+    [isChannelMod, isCurrentChannelFreeMode, isCurrentChannelAdminMode, isCurrentChannelQueueMode, currentServer.serverId, currentChannel.channelId, currentChannel.forbidQueue, isQueueControlled],
   );
 
   return { buildContextMenu };

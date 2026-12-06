@@ -15,7 +15,7 @@ import * as ipc from '@/main/ipc';
 
 import { sendMessage, openApplyFriend, blockUser, unblockUser, openUserInfo, openChatHistory, openAlertDialog } from '@/services';
 
-import { MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN, DEFAULT_USER_AVATAR_URL, REPORT_BASE_URL } from '@/constants';
+import { MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN, DEFAULT_USER_AVATAR_URL } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -32,6 +32,7 @@ import LevelIcon from '@/components/level-icon';
 import UnreadMessageAlert from '@/components/unread-message-alert';
 
 import { toTags } from '@/utils/tag-converter';
+import Env from '@/utils/env';
 
 type DirectMessagePopupProps = Types.PopupInitialData['directMessage'];
 
@@ -206,7 +207,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   };
 
   const handleReportBtnClick = () => {
-    window.open(`${REPORT_BASE_URL}?type=user&id=${encodeURIComponent(target.userId)}`, '_blank');
+    window.open(`${Env.get().WEBSITE_PUBLIC_URL}/report?type=user&id=${encodeURIComponent(target.userId)}`, '_blank');
   };
 
   const handleTargetAvatarClick = () => {
@@ -455,7 +456,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
               </div>
               <div className="flex items-center ml-[5px]">
                 <div
-                  className="flex items-center w-auto h-full mr-[15px] cursor-pointer before:min-w-[18px] before:min-h-[18px] before:mr-[3px] before:content-[''] before:bg-[url('/im/history.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain disabled"
+                  className="flex items-center w-auto h-full mr-[15px] cursor-pointer before:min-w-[18px] before:min-h-[18px] before:mr-[3px] before:content-[''] before:bg-[url('/im/history.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain"
                   onClick={handleMessageHistoryBtnClick}
                 >
                   {t('message-history')}

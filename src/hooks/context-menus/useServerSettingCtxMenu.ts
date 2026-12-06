@@ -1,12 +1,12 @@
 import { useCallback } from 'react';
 
 import type * as Types from '@/types';
-
-import { REPORT_BASE_URL } from '@/constants';
+import { Permission } from '@/types';
 
 import { applyMember, openServerSetting, openEditNickname, favoriteServer } from '@/services';
 
 import ContextMenu from '@/utils/context-menu';
+import Env from '@/utils/env';
 
 interface UseServerSettingCtxMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;
@@ -20,13 +20,13 @@ export const useServerSettingCtxMenu = ({ user, currentServer, onLocateMe }: Use
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addApplyMemberOption({ permissionLevel }, () => applyMember(user.userId, currentServer.serverId, currentServer.receiveApply))
-        .addServerSettingOption({ permissionLevel }, () => openServerSetting(user.userId, currentServer.serverId))
+        .addApplyMemberOption({ show: permissionLevel < Permission.Member }, () => applyMember(user.userId, currentServer.serverId, currentServer.receiveApply))
+        .addServerSettingOption({ show: permissionLevel >= Permission.ServerAdmin }, () => openServerSetting(user.userId, currentServer.serverId))
         .addSeparator()
-        .addEditNicknameOption({ permissionLevel, isSelf: true, isLowerLevel: false }, () => openEditNickname(user.userId, currentServer.serverId))
+        .addEditNicknameOption({ show: permissionLevel >= Permission.Member }, () => openEditNickname(user.userId, currentServer.serverId))
         .addLocateMeOption(() => onLocateMe())
         .addSeparator()
-        .addReportOption(() => window.open(`${REPORT_BASE_URL}?type=server&id=${encodeURIComponent(currentServer.serverId)}`, '_blank'))
+        .addReportOption(() => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/report?type=server&id=${encodeURIComponent(currentServer.serverId)}`, '_blank'))
         .addFavoriteServerOption({ isFavorite: currentServer.isFavorite }, () => favoriteServer(currentServer.serverId))
         .build(),
     [user, currentServer, permissionLevel, onLocateMe],

@@ -493,7 +493,11 @@
     @apply relative inline-block w-full h-[2rem] p-[2px] bg-background border border-border;
 
     &:not([datatype='read-only'], [readOnly]) {
-      box-shadow: 1px 1px 3px rgb(0 0 0 / 10%) inset;
+      box-shadow: 1px 1px 3px #0000001f inset;
+
+      &:hover {
+        @apply border-border-secondary;
+      }
     }
   }
 
@@ -501,7 +505,11 @@
     @apply relative inline-block w-full h-[4rem] p-[2px] resize-none bg-background border border-border;
 
     &:not([datatype='read-only'], [readOnly]) {
-      box-shadow: 1px 1px 3px rgb(0 0 0 / 10%) inset;
+      box-shadow: 1px 1px 3px #0000001f inset;
+
+      &:hover {
+        @apply border-border-secondary;
+      }
     }
   }
 
@@ -932,30 +940,52 @@
     appearance: none;
 
     &:not([datatype='read-only'], [readOnly]) {
-      box-shadow: 1px 1px 3px rgb(0 0 0 / 10%) inset;
+      box-shadow: 1px 1px 3px #0000001f inset;
+
+      &:hover {
+        @apply border-border-secondary;
+      }
     }
   }
 
+  /* The arrow area matches the login account combo box: a split line, then the triangle; a gradient while hovered or pressed. */
   .select-box::before {
-    @apply absolute right-0 bottom-0 z-1 w-[25px] h-[2rem] pointer-events-none bg-no-repeat bg-contain;
+    @apply absolute top-[1px] right-[1px] bottom-[1px] z-1 w-[25px] pointer-events-none bg-no-repeat;
 
     content: '';
-    background-image: url('/channel/spliter.svg');
+    background-image: url('/channel/icon_v_split.svg');
+    background-position: 0 center;
+    background-size: 2px 20px;
+  }
+
+  .select-box:hover::before {
+    background-image: url('/channel/icon_v_split.svg'), linear-gradient(to bottom, #fff 0%, #f3f3f3 50%, #e0e0e0 100%);
+    background-position:
+      0 center,
+      0 0;
+    background-size:
+      2px 20px,
+      auto;
+  }
+
+  .select-box:active::before {
+    background-image: url('/channel/icon_v_split.svg'), linear-gradient(to bottom, #e0e0e0 0%, #f3f3f3 50%, #fff 100%);
   }
 
   .select-box::after {
-    @apply absolute right-0 bottom-[8px] w-[26px] h-[12px] pointer-events-none bg-no-repeat bg-cover;
+    @apply absolute top-1/2 right-[1px] z-1 w-[20px] h-[12px] -translate-y-1/2 pointer-events-none bg-no-repeat;
 
     content: '';
     background-image: url('/login_combobox_triangle.svg');
+    background-position: -7px 0;
   }
 
   .select-box:hover::after {
-    background-position: -26px 0;
+    background-position: -33px 0;
   }
 
   .select-box:active::after {
-    background-position: -52px 0;
+    background-position: -59px 0;
   }
 
   .search-box {

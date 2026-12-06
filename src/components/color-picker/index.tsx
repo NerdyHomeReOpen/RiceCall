@@ -1,23 +1,85 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { ColorResult, SketchPicker } from 'react-color';
+
+import Logger from '@/utils/logger';
+import { addRecentColor, getPaletteColor, toHexString } from '@/utils/color';
+
+const RECENT_COLORS_KEY = 'recent-text-colors';
+const RECENT_COLOR_SLOTS = 8;
+
+function loadRecentColors(): string[] {
+  try {
+    const saved = JSON.parse(localStorage.getItem(RECENT_COLORS_KEY) ?? '[]');
+    return Array.isArray(saved) ? saved.filter((color) => typeof color === 'string') : [];
+  } catch {
+    return [];
+  }
+}
 
 interface ColorPickerProps {
   x: number;
   y: number;
   direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
   onColorSelect: (color: string) => void;
+  onClose: () => void;
 }
 
-const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, onColorSelect }) => {
+const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, onColorSelect, onClose }) => {
   const colorPickerRef = useRef<HTMLDivElement>(null);
   const [isVisible, setIsVisible] = useState(false);
   const [pickerX, setPickerX] = useState<number>(x);
   const [pickerY, setPickerY] = useState<number>(y);
-  const [color, setColor] = useState<string>('#FFFFFF');
+  const [recentColors] = useState<string[]>(loadRecentColors);
+  const [marker, setMarker] = useState<{ x: number; y: number; color: string } | null>(null);
+  const isDraggingRef = useRef(false);
+  const markerRequestRef = useRef(0);
 
-  const handleColorChange = (color: ColorResult) => {
-    setColor(color.hex);
-    onColorSelect(color.hex);
+  const selectColor = (color: string) => {
+    localStorage.setItem(RECENT_COLORS_KEY, JSON.stringify(addRecentColor(recentColors, color)));
+    onColorSelect(color);
+    onClose();
+  };
+
+  // The pointer is clamped to the palette, so dragging past an edge keeps the colour at that edge.
+  const readPaletteColor = (e: React.PointerEvent<HTMLDivElement>, onColor: (x: number, y: number, color: string) => void) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const px = Math.max(0, Math.min(e.clientX - rect.left, rect.width - 1));
+    const py = Math.max(0, Math.min(e.clientY - rect.top, rect.height - 1));
+
+    getPaletteColor(px, py, rect.width, rect.height)
+      .then((rgb) => onColor(px, py, toHexString(rgb)))
+      .catch(() => new Logger('COLOR_PICKER').error('Error loading the colour palette image'));
+  };
+
+  // Only the newest lookup moves the marker, so a slow earlier one cannot jump it back.
+  const moveMarker = (e: React.PointerEvent<HTMLDivElement>) => {
+    const request = ++markerRequestRef.current;
+
+    readPaletteColor(e, (px, py, color) => {
+      if (request === markerRequestRef.current) setMarker({ x: px, y: py, color });
+    });
+  };
+
+  const handlePalettePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.currentTarget.setPointerCapture(e.pointerId);
+    isDraggingRef.current = true;
+    moveMarker(e);
+  };
+
+  const handlePalettePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (isDraggingRef.current) moveMarker(e);
+  };
+
+  const handlePalettePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!isDraggingRef.current) return;
+    isDraggingRef.current = false;
+    markerRequestRef.current++;
+    readPaletteColor(e, (_px, _py, color) => selectColor(color));
+  };
+
+  const handlePalettePointerCancel = () => {
+    isDraggingRef.current = false;
+    markerRequestRef.current++;
+    setMarker(null);
   };
 
   useLayoutEffect(() => {
@@ -60,11 +122,33 @@ const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, o
   return (
     <div
       ref={colorPickerRef}
-      className={`color-picker-container context-menu-container absolute z-10000`}
+      className="color-picker-container context-menu-container absolute z-10000 p-[5px] bg-background border border-border shadow-box-shadow"
       style={isVisible ? { left: pickerX, top: pickerY } : { opacity: 0 }}
       onMouseDown={(e) => e.stopPropagation()}
     >
-      <SketchPicker disableAlpha={true} color={color} onChange={handleColorChange} />
+      <div
+        className="relative w-[270px] h-[105px] cursor-crosshair touch-none bg-[url('/skin_palette.svg')] bg-no-repeat bg-position-[0_0] bg-cover"
+        onPointerDown={handlePalettePointerDown}
+        onPointerMove={handlePalettePointerMove}
+        onPointerUp={handlePalettePointerUp}
+        onPointerCancel={handlePalettePointerCancel}
+      >
+        {marker && (
+          <div
+            className="absolute w-[12px] h-[12px] -translate-x-1/2 -translate-y-1/2 pointer-events-none border-2 border-white rounded-full shadow-[0_0_0_1px_#00000099]"
+            style={{ left: marker.x, top: marker.y, backgroundColor: marker.color }}
+          />
+        )}
+      </div>
+      <div className="grid grid-cols-[repeat(8,1fr)] gap-[4px] mt-[5px]">
+        {Array.from({ length: RECENT_COLOR_SLOTS }, (_, i) => recentColors[i]).map((color, i) =>
+          color ? (
+            <div key={i} className="h-[20px] cursor-pointer border border-border hover:border-[#20a5d8]" style={{ backgroundColor: color }} title={color} onClick={() => selectColor(color)} />
+          ) : (
+            <div key={i} className="h-[20px] border border-border" />
+          ),
+        )}
+      </div>
     </div>
   );
 });

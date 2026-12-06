@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 
 import type * as Types from '@/types';
+import { Permission } from '@/types';
 
 import { connectChannel, openChannelSetting, openCreateChannel, openEditChannelOrder, deleteChannel, openServerBroadcast, moveAllUsersToChannel, kickUsersFromServer, editServer } from '@/services';
 
@@ -31,32 +32,40 @@ export const useChannelCtxMenu = ({
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, channel.permissionLevel);
   const currentPermissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
   const isInChannel = currentChannel.channelId === channel.channelId;
+  const isLobby = currentServer.lobbyId === channel.channelId;
   const isReceptionLobby = currentServer.receptionLobbyId === channel.channelId;
   const isPrivateChannel = channel.visibility === 'private';
   const isReadonlyChannel = channel.visibility === 'readonly';
   const isSubChannel = !!channel.categoryId;
+  const canCreateChannel = permissionLevel >= Permission.ServerAdmin;
+  const canCreateSubChannel = !isLobby && permissionLevel >= Permission.ChannelAdmin;
+  const canDeleteChannel = !isLobby && (isSubChannel ? permissionLevel >= Permission.ChannelAdmin : permissionLevel >= Permission.ServerAdmin);
+  const canBroadcast = permissionLevel >= Permission.ChannelMod;
+  const canMoveAllUsersToChannel = !isInChannel && currentPermissionLevel >= Permission.ChannelMod && permissionLevel >= Permission.ChannelMod && movableChannelUserIds.length > 0;
+  const canEditChannelOrder = permissionLevel >= Permission.ServerAdmin;
+  const canKickChannelUsersFromServer = movableChannelUserIds.length > 0 && permissionLevel >= Permission.Staff;
+  const canKickAllUsersFromServer = movableServerUserIds.length > 0 && permissionLevel >= Permission.Staff;
+  const canSetReceptionLobby = !isReceptionLobby && permissionLevel >= Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addJoinChannelOption({ canJoin, isInChannel }, () => connectChannel(currentServer.serverId, channel.channelId, canJoin, isPasswordNeeded))
+        .addJoinChannelOption({ show: !isInChannel, disabled: !canJoin }, () => connectChannel(currentServer.serverId, channel.channelId, canJoin, isPasswordNeeded))
         .addViewOrEditOption(() => openChannelSetting(user.userId, currentServer.serverId, channel.channelId))
         .addSeparator()
-        .addCreateChannelOption({ permissionLevel }, () => openCreateChannel(user.userId, currentServer.serverId))
-        .addCreateSubChannelOption({ permissionLevel }, () => openCreateChannel(user.userId, currentServer.serverId, channel.categoryId ?? channel.channelId))
-        .addDeleteChannelOption({ permissionLevel, isSubChannel }, () => deleteChannel(currentServer.serverId, channel.channelId, channel.name))
+        .addCreateChannelOption({ show: canCreateChannel }, () => openCreateChannel(user.userId, currentServer.serverId))
+        .addCreateSubChannelOption({ show: canCreateSubChannel }, () => openCreateChannel(user.userId, currentServer.serverId, channel.categoryId ?? channel.channelId))
+        .addDeleteChannelOption({ show: canDeleteChannel }, () => deleteChannel(currentServer.serverId, channel.channelId, channel.name))
         .addSeparator()
-        .addBroadcastOption({ permissionLevel }, () => openServerBroadcast(currentServer.serverId, channel.channelId))
+        .addBroadcastOption({ show: canBroadcast }, () => openServerBroadcast(currentServer.serverId, channel.channelId))
         .addSeparator()
-        .addMoveAllUserToChannelOption({ isInChannel, currentPermissionLevel, permissionLevel, movableChannelUserIds }, () =>
-          moveAllUsersToChannel(movableChannelUserIds, currentServer.serverId, currentChannel.channelId),
-        )
-        .addEditChannelOrderOption({ permissionLevel }, () => openEditChannelOrder(user.userId, currentServer.serverId))
+        .addMoveAllUserToChannelOption({ show: canMoveAllUsersToChannel }, () => moveAllUsersToChannel(movableChannelUserIds, currentServer.serverId, currentChannel.channelId))
+        .addEditChannelOrderOption({ show: canEditChannelOrder }, () => openEditChannelOrder(user.userId, currentServer.serverId))
         .addSeparator()
-        .addKickChannelUsersFromServerOption({ permissionLevel, movableChannelUserIds }, () => kickUsersFromServer(movableChannelUserIds, currentServer.serverId))
-        .addKickAllUsersFromServerOption({ permissionLevel, movableServerUserIds }, () => kickUsersFromServer(movableServerUserIds, currentServer.serverId))
+        .addKickChannelUsersFromServerOption({ show: canKickChannelUsersFromServer }, () => kickUsersFromServer(movableChannelUserIds, currentServer.serverId))
+        .addKickAllUsersFromServerOption({ show: canKickAllUsersFromServer }, () => kickUsersFromServer(movableServerUserIds, currentServer.serverId))
         .addSeparator()
-        .addSetReceptionLobbyOption({ permissionLevel, isPrivateChannel, isReadonlyChannel, isReceptionLobby }, () => editServer(currentServer.serverId, { receptionLobbyId: channel.channelId }))
+        .addSetReceptionLobbyOption({ show: canSetReceptionLobby, disabled: isPrivateChannel || isReadonlyChannel }, () => editServer(currentServer.serverId, { receptionLobbyId: channel.channelId }))
         .build(),
     [
       user,
@@ -67,13 +76,18 @@ export const useChannelCtxMenu = ({
       movableServerUserIds,
       canJoin,
       isPasswordNeeded,
-      permissionLevel,
-      currentPermissionLevel,
       isInChannel,
-      isReceptionLobby,
       isPrivateChannel,
       isReadonlyChannel,
-      isSubChannel,
+      canCreateChannel,
+      canCreateSubChannel,
+      canDeleteChannel,
+      canBroadcast,
+      canMoveAllUsersToChannel,
+      canEditChannelOrder,
+      canKickChannelUsersFromServer,
+      canKickAllUsersFromServer,
+      canSetReceptionLobby,
     ],
   );
 

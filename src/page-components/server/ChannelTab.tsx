@@ -69,13 +69,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
   const channelMembers = onlineMembers.filter((om) => om.currentChannelId === channel.channelId);
   const movableServerUserIds = onlineMembers.filter((om) => om.userId !== user.userId && om.permissionLevel <= permissionLevel).map((om) => om.userId);
   const movableChannelUserIds = channelMembers.filter((cm) => cm.userId !== user.userId && cm.permissionLevel <= permissionLevel).map((cm) => cm.userId);
-
-  const sortedChannelMembers = [...channelMembers].sort((a, b) => {
-    if (a.userId === user.userId && b.userId !== user.userId) return -1;
-    if (b.userId === user.userId && a.userId !== user.userId) return 1;
-    return b.permissionLevel - a.permissionLevel || b.lastJoinChannelAt - a.lastJoinChannelAt;
-  });
-
+  const sortedChannelMembers = [...channelMembers].sort((a, b) => b.lastJoinChannelAt - a.lastJoinChannelAt);
   const isInChannel = currentChannel.channelId === channel.channelId;
   const isLobby = currentServer.lobbyId === channel.channelId;
   const isReceptionLobby = currentServer.receptionLobbyId === channel.channelId;
@@ -85,7 +79,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
   const isFull = channel.userLimit && channel.userLimit <= channelMembers.length;
   const isDraggable = permissionLevel >= Permission.ChannelMod && movableChannelUserIds.length > 0;
   const isPasswordNeeded = permissionLevel < Permission.ChannelMod && isPrivateChannel;
-  const canJoin = !isInChannel && !isReadonlyChannel && !(isMemberChannel && permissionLevel < Permission.Member) && (!isFull || permissionLevel >= Permission.ServerAdmin);
+  const canJoin = !isInChannel && !isReadonlyChannel && !(isMemberChannel && permissionLevel < Permission.Member) && (!isFull || permissionLevel >= Permission.ChannelMod);
 
   const { buildContextMenu } = useChannelCtxMenu({
     user,

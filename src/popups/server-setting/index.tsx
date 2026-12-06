@@ -12,7 +12,7 @@ import * as Store from '@/store';
 
 import { openImageCropper, openAlertDialog, editServer, openMemberApplicationSetting, openUserInfo, approveMemberApplication, rejectMemberApplication } from '@/services';
 
-import { MAX_FILE_SIZE, MEMBER_MANAGEMENT_TABLE_FIELDS, MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS, BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS, INVITATION_BASE_URL } from '@/constants';
+import { MAX_FILE_SIZE, MEMBER_MANAGEMENT_TABLE_FIELDS, MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS, BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS } from '@/constants';
 import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
@@ -26,6 +26,7 @@ import AnnouncementEditor from '@/components/announcement-editor';
 import { getPermissionText } from '@/utils/language';
 import { sorter, getNextSortDirection, getSortIndicator } from '@/utils/sorter';
 import { objDiff } from '@/utils';
+import Env from '@/utils/env';
 
 type ServerSettingPopupProps = Types.PopupProps<'serverSetting'>;
 
@@ -392,7 +393,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
               </div>
               <div className="input-box col">
                 <div className="label">{t('server-link')}</div>
-                <input name="link" type="text" value={`${INVITATION_BASE_URL}?serverDisplayId=${server.specialId || server.displayId}`} readOnly />
+                <input name="link" type="text" value={`${Env.get().WEBSITE_PUBLIC_URL}/join?serverDisplayId=${server.specialId || server.displayId}`} readOnly />
               </div>
               <div className="input-box col">
                 <div className="label">{t('description')}</div>
@@ -577,7 +578,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 </thead>
                 <tbody className="table">
                   {sortedBlockMembers.map((member) => (
-                    <ServerSettingBlockedMemberRow key={member.userId} user={user} server={server} member={member} permissionLevel={permissionLevel} columnWidths={blockMemberColumnWidths} />
+                    <ServerSettingBlockedMemberRow key={member.userId} server={server} member={member} columnWidths={blockMemberColumnWidths} />
                   ))}
                 </tbody>
               </table>
@@ -650,20 +651,18 @@ const ServerSettingMemberRow: React.FC<ServerSettingMemberRowProps> = React.memo
 ServerSettingMemberRow.displayName = 'ServerSettingMemberRow';
 
 interface ServerSettingBlockedMemberRowProps {
-  user: { userId: string };
   server: Pick<Types.Server, 'serverId'>;
   member: Types.Member;
-  permissionLevel: Types.Permission;
   columnWidths: number[];
 }
 
-const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps> = React.memo(({ user, server, member, permissionLevel, columnWidths }) => {
+const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps> = React.memo(({ server, member, columnWidths }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
-  const { buildContextMenu } = useServerSettingBlockedMemberCtxMenu({ user, server, member, permissionLevel });
+  const { buildContextMenu } = useServerSettingBlockedMemberCtxMenu({ server, member });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));

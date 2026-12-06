@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
+import { Permission } from '@/types';
 
 import { openServerSetting, favoriteServer, terminateMember } from '@/services';
 
@@ -15,6 +16,7 @@ interface UseServerCardCtxMenuProps {
 
 export const useServerCardCtxMenu = ({ user, server, onJoinServer }: UseServerCardCtxMenuProps): Types.ContextMenuBuilder => {
   const { t } = useTranslation();
+  const canTerminateSelfMembership = server.permissionLevel >= Permission.Member && server.permissionLevel < Permission.ServerOwner;
 
   const buildContextMenu = useCallback(
     () =>
@@ -22,9 +24,9 @@ export const useServerCardCtxMenu = ({ user, server, onJoinServer }: UseServerCa
         .addJoinServerOption(onJoinServer)
         .addViewServerInfoOption(() => openServerSetting(user.userId, server.serverId))
         .addFavoriteServerOption({ isFavorite: server.isFavorite }, () => favoriteServer(server.serverId))
-        .addTerminateSelfMembershipOption({ permissionLevel: server.permissionLevel, isSelf: true }, () => terminateMember(user.userId, server.serverId, t('self')))
+        .addTerminateSelfMembershipOption({ show: canTerminateSelfMembership }, () => terminateMember(user.userId, server.serverId, t('self')))
         .build(),
-    [user, server, onJoinServer, t],
+    [user, server, onJoinServer, canTerminateSelfMembership, t],
   );
 
   return { buildContextMenu };
