@@ -71,7 +71,7 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ display }) => {
             </div>
             {selectedAnn.attachmentUrl && (
               <div className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial,sans-serif] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain">
-                <Image src={selectedAnn.attachmentUrl} alt="announcement" width={-1} height={-1} loading="lazy" draggable="false" />
+                <Image src={selectedAnn.attachmentUrl} alt="announcement" width={1800} height={600} loading="lazy" draggable="false" className="h-full w-full object-contain" />
               </div>
             )}
             <div className="flex-1 p-[10px]">
