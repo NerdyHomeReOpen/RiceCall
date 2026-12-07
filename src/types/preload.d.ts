@@ -19,7 +19,7 @@ export type IpcRendererHandlers = {
   socketEmit: <T extends keyof Types.ClientToServerEventsWithAck>(
     event: T,
     payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
-  ) => Promise<ACK<ReturnType<Types.ClientToServerEventsWithAck[T]>>>;
+  ) => Promise<Types.ACK<ReturnType<Types.ClientToServerEventsWithAck[T]>>>;
   getInitialData: (id: string) => unknown | null;
   errorSubmit: (errorId: string, error: Error) => void;
   exit: () => void;
@@ -183,8 +183,6 @@ export type IpcRendererHandlers = {
   getUpdateChannel: () => string;
   serverSelect: (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; timestamp: number }) => void;
   webRTCSignalStateChange: (formData: { signalState: string; userId: string; channelId: string; info?: unknown }) => void;
-  enableLoopbackAudio: () => Promise<void>;
-  disableLoopbackAudio: () => Promise<void>;
   syncStoreState: (state: Types.StoreStateSnapshot) => void;
   getStoreState: () => Types.StoreStateSnapshot | null;
 };

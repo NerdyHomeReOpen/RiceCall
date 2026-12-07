@@ -27,11 +27,11 @@
     "start:web": "npx serve@latest out",
     "start:electron": "electron -r tsx src/main/electron.ts",
     "verify": "yarn lint && yarn check-names && yarn typecheck && yarn build:ci && yarn test",
-    "lint": "eslint \"src/**/*.{ts,tsx,js,jsx}\" && stylelint \"src/**/*.css\" && prettier --check \"src/**/*.{ts,tsx,js,jsx,css}\"",
+    "lint": "eslint --max-warnings 0 \"src/**/*.{ts,tsx,js,jsx}\" && stylelint \"src/**/*.css\" && prettier --check \"src/**/*.{ts,tsx,js,jsx,css}\" \"tests/*.mjs\" \"scripts/*.cjs\" \"next.config.ts\" \"eslint.config.mjs\" \"postcss.config.mjs\"",
     "check-names": "node scripts/check-file-names.cjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "test": "node --import tsx --test tests/*.test.mjs",
-    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,css}\""
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,css}\" \"tests/*.mjs\" \"scripts/*.cjs\" \"next.config.ts\" \"eslint.config.mjs\" \"postcss.config.mjs\""
   },
   "dependencies": {
     "@reduxjs/toolkit": "^2.11.2",

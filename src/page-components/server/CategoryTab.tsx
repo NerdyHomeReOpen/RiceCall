@@ -119,9 +119,20 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const handleTabDrop = (e: React.DragEvent) => {
     if (isReadonlyChannel) return;
     e.stopPropagation();
-    const userIds = JSON.parse(e.dataTransfer.getData('moveUserEvent/userIds')) as string[];
+    const rawUserIds = e.dataTransfer.getData('moveUserEvent/userIds');
     const currentChannelId = e.dataTransfer.getData('moveUserEvent/currentChannelId');
-    if (!currentChannelId || !userIds || userIds.length === 0) return;
+    if (!rawUserIds || !currentChannelId) return;
+    let userIds: string[];
+
+    try {
+      const parsed: unknown = JSON.parse(rawUserIds);
+      if (!Array.isArray(parsed)) return;
+      userIds = parsed.filter((id): id is string => typeof id === 'string');
+    } catch {
+      return;
+    }
+
+    if (userIds.length === 0) return;
     if (currentChannelId === category.channelId || isReadonlyChannel) return;
     moveAllUsersToChannel(userIds, currentServer.serverId, category.channelId);
     e.dataTransfer.clearData();

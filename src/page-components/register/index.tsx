@@ -135,6 +135,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display
       setEmailError(t('please-input-email'));
     }
 
+    if (!canSubmit) return;
     setIsLoading(true);
 
     await ipc.auth.register({ account, password, email, username, locale: ipc.systemSettings.locale.get() }).then((res) => {

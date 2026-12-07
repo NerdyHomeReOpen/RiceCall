@@ -33,7 +33,11 @@ test('a rejected token is renewed once and the request is sent again with the ne
 
   assert.deepEqual(await api.get('/user'), { userId: 'u1', message: 'success' });
   assert.equal(renewals, 1);
-  assert.deepEqual(calls.map((c) => c.token), ['old-token', 'new-token']);
+
+  assert.deepEqual(
+    calls.map((c) => c.token),
+    ['old-token', 'new-token'],
+  );
 });
 
 test('when the token cannot be renewed the request fails without retrying', async (t) => {

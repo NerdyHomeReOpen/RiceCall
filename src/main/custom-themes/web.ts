@@ -47,19 +47,19 @@ export async function saveImage(buffer: ArrayBuffer): Promise<string | null> {
       const reader = new FileReader();
 
       reader.onloadend = () => {
-        new Logger('SYSTEM').info(`Save image success: ${reader.result as string}`);
+        new Logger('SYSTEM').info(`Saved image (${buffer.byteLength} bytes)`);
         resolve(reader.result as string);
       };
 
       reader.onerror = () => {
-        new Logger('SYSTEM').error(`Save image error: unknown error`);
+        new Logger('SYSTEM').error('Save image failed: FileReader error');
         resolve(null);
       };
 
       reader.readAsDataURL(blob);
     } catch (e) {
-      const error = e instanceof Error ? e : new Error('Unknown error');
-      new Logger('SYSTEM').error(`Save image error: ${error.message}`);
+      const message = e instanceof Error ? e.message : String(e);
+      new Logger('SYSTEM').error(`Save image failed: ${message}`);
       resolve(null);
     }
   });

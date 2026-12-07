@@ -56,7 +56,7 @@ class FsAdapter implements I18nStorageType {
     try {
       this.fs.writeFileSync(this.filePath(key), value, 'utf-8');
     } catch (e) {
-      new Logger('I18N_STORAGE').warn(`fs write failed: ${e instanceof Error ? e.message : String(e)}`);
+      new Logger('I18N_STORAGE').warn(`FS write failed: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
@@ -75,7 +75,7 @@ class FsAdapter implements I18nStorageType {
   }
 }
 
-/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unused-vars -- NoopStorage implements I18nStorageType methods without using parameters */
 class NoopStorage implements I18nStorageType {
   getItem(_key: string): string | null {
     return null;
@@ -89,6 +89,7 @@ class NoopStorage implements I18nStorageType {
   }
 }
 
+/* eslint-enable @typescript-eslint/no-unused-vars */
 let storage: I18nStorageType | null = null;
 
 export async function loadStorage(): Promise<void> {
@@ -110,12 +111,12 @@ export async function loadStorage(): Promise<void> {
 
 export default class I18nStorage {
   static async load(): Promise<void> {
-    loadStorage();
+    return await loadStorage();
   }
 
   static get(): I18nStorageType {
     if (!storage) {
-      new Logger('I18N_STORAGE').error('storage not initialized');
+      new Logger('I18N_STORAGE').error('Storage not initialized');
       return new NoopStorage();
     }
 

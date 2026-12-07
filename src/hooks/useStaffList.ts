@@ -10,14 +10,22 @@ export const useStaffList = (): UseStaffListResult => {
   const [staffList, setStaffList] = useState<Types.Staff[]>([]);
 
   useEffect(() => {
-    fetch(`${Env.get().DOCS_BASE_URL}/staff.json`)
-      .then((res) => {
-        if (!res.ok) return;
-        return res.json();
-      })
-      .then((json) => {
-        setStaffList(json);
-      });
+    let isCancelled = false;
+
+    const load = async () => {
+      try {
+        const response = await fetch(`${Env.get().DOCS_BASE_URL}/staff.json`);
+        if (!response.ok) return;
+        const json: unknown = await response.json();
+        if (!isCancelled && Array.isArray(json)) setStaffList(json as Types.Staff[]);
+      } catch {}
+    };
+
+    void load();
+
+    return () => {
+      isCancelled = true;
+    };
   }, []);
 
   return { staffList };
