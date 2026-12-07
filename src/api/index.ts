@@ -22,6 +22,38 @@ export function removeToken(): void {
   _token = null;
 }
 
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+const MAX_RETRIES = 3;
+const RETRY_BASE_DELAY_MS = 500;
+const GET_TIMEOUT_MS = 15_000;
+const GET_RETRY_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524]);
+
+// A POST may already have been applied when the gateway or connection failed; 503 means the service never took it.
+function shouldRetry(error: unknown, method: 'GET' | 'POST'): boolean {
+  if (error instanceof ApiError) return method === 'GET' ? GET_RETRY_STATUSES.has(error.status) : error.status === 503;
+  const isNetworkFailure = error instanceof TypeError || (error instanceof DOMException && error.name === 'TimeoutError');
+  return method === 'GET' && isNetworkFailure;
+}
+
+async function withRetry<T>(method: 'GET' | 'POST', send: () => Promise<T>): Promise<T> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await send();
+    } catch (e) {
+      if (attempt >= MAX_RETRIES || !shouldRetry(e, method)) throw e;
+      await new Promise((resolve) => setTimeout(resolve, RETRY_BASE_DELAY_MS * 2 ** attempt + Math.random() * RETRY_BASE_DELAY_MS));
+    }
+  }
+}
+
 export function isInvalidTokenError(error: Error): boolean {
   return error.message === 'message:invalid-token';
 }
@@ -55,11 +87,13 @@ async function withTokenRenewal<T>(endpoint: string, send: () => Promise<T>): Pr
 }
 
 export async function handleResponse<T>(response: Response, method: 'GET' | 'POST'): Promise<T> {
-  const result = await response.json();
+  // Gateway errors from Cloudflare arrive as HTML pages; the status is what tells them apart.
+  const result = await response.json().catch(() => null);
 
-  if (!response.ok) {
-    new Logger('API').error(`HTTP ${method} ${response.url} [${response.status}]: ${result.message}`);
-    throw new Error(result.message);
+  if (!response.ok || !result) {
+    const message = result?.message ?? `HTTP ${response.status}`;
+    new Logger('API').error(`HTTP ${method} ${response.url} [${response.status}]: ${message}`);
+    throw new ApiError(message, response.status);
   } else {
     new Logger('API').info(`HTTP ${method} ${response.url} [${response.status}]: ${result.message}`);
     if (result.data) result.data.message = result.message || '';
@@ -67,30 +101,25 @@ export async function handleResponse<T>(response: Response, method: 'GET' | 'POS
   }
 }
 
-export async function get<T>(endpoint: string, options?: RequestOptions, maxRetry = 3, retryCount = 0): Promise<T | null> {
-  try {
-    return await withTokenRenewal(endpoint, async () => {
+export async function get<T>(endpoint: string, options?: RequestOptions): Promise<T | null> {
+  return await withRetry('GET', () =>
+    withTokenRenewal(endpoint, async () => {
       const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
         headers: {
           ...(options?.headers || {}),
           Authorization: `Bearer ${_token}`,
         },
+        signal: AbortSignal.timeout(GET_TIMEOUT_MS),
       });
 
       return await handleResponse<T>(response, 'GET');
-    });
-  } catch (e) {
-    if (retryCount < maxRetry && !isRejectedToken(e)) {
-      return await get(endpoint, options, maxRetry, retryCount + 1);
-    }
-
-    throw e;
-  }
+    }),
+  );
 }
 
-export async function post<T>(endpoint: string, data: ApiRequestData | FormData, options?: RequestOptions, maxRetry = 3, retryCount = 0): Promise<T | null> {
-  try {
-    return await withTokenRenewal(endpoint, async () => {
+export async function post<T>(endpoint: string, data: ApiRequestData | FormData, options?: RequestOptions): Promise<T | null> {
+  return await withRetry('POST', () =>
+    withTokenRenewal(endpoint, async () => {
       const isFormData = data instanceof FormData;
 
       const headers = new Headers({
@@ -107,12 +136,6 @@ export async function post<T>(endpoint: string, data: ApiRequestData | FormData,
       });
 
       return await handleResponse<T>(response, 'POST');
-    });
-  } catch (e) {
-    if (retryCount < maxRetry && !isRejectedToken(e)) {
-      return await post(endpoint, data, options, maxRetry, retryCount + 1);
-    }
-
-    throw e;
-  }
+    }),
+  );
 }
