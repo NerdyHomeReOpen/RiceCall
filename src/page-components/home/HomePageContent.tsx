@@ -68,7 +68,7 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
                     className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial,sans-serif] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain"
                     onClick={() => onAnnouncementSelect(ann)}
                   >
-                    <Image src={ann.attachmentUrl} alt="announcement_attachment" width={100} height={100} loading="lazy" draggable="false" />
+                    <Image src={ann.attachmentUrl} alt="announcement_attachment" width={1800} height={600} loading="lazy" draggable="false" className="h-full w-full object-contain" />
                   </div>
                 ) : (
                   <div
