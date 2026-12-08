@@ -29,8 +29,8 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
   const [stages, setStages] = useState<Types.Stage[]>([
     { id: 'init', label: t('diagnosis-initialize'), icon: <FaNetworkWired />, status: 'pending' },
     { id: 'domain', label: t('diagnosis-api-ws-test'), icon: <FaCloud />, status: 'pending' },
-    { id: 'sfu_info', label: t('diagnosis-sfu-check'), icon: <FaServer />, status: 'pending' },
-    { id: 'sfu_test', label: t('diagnosis-sfu-test'), icon: <FaCheckCircle />, status: 'pending' },
+    { id: 'sfuInfo', label: t('diagnosis-sfu-check'), icon: <FaServer />, status: 'pending' },
+    { id: 'sfuTest', label: t('diagnosis-sfu-test'), icon: <FaCheckCircle />, status: 'pending' },
   ]);
 
   const addLog = useCallback((message: string) => {
@@ -110,7 +110,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
     }
 
     addLog('Checking SFU Connection...');
-    updateStage('sfu_info', 'active');
+    updateStage('sfuInfo', 'active');
 
     try {
       const unsubscribe = ipc.sfuDiagnosis.onResponse((info: { ip?: string; port?: number } | null) => {
@@ -119,8 +119,8 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
         if (info?.ip) {
           const sfuIp = info.ip;
           addLog(`SFU Connected: ${sfuIp}:${info.port ?? ''}`);
-          updateStage('sfu_info', 'completed');
-          updateStage('sfu_test', 'active');
+          updateStage('sfuInfo', 'completed');
+          updateStage('sfuTest', 'active');
           addLog(`Starting diagnosis for SFU: ${sfuIp}`);
 
           setReports((prev) => ({
@@ -137,10 +137,10 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
           runDiagnosis([sfuIp], 5).then((report2) => {
             if (report2) {
               setReports((prev) => ({ ...prev, sfu: report2.diagnosis }));
-              updateStage('sfu_test', 'completed');
+              updateStage('sfuTest', 'completed');
               setActiveTab('reports');
             } else {
-              updateStage('sfu_test', 'failed');
+              updateStage('sfuTest', 'failed');
             }
 
             addLog(t('diagnosis-finished'));
@@ -148,10 +148,10 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
           });
         } else {
           addLog('No active SFU connection found.');
-          updateStage('sfu_info', 'completed');
-          updateStage('sfu_test', 'active');
+          updateStage('sfuInfo', 'completed');
+          updateStage('sfuTest', 'active');
           addLog('Skipping SFU test (no active connection).');
-          updateStage('sfu_test', 'completed');
+          updateStage('sfuTest', 'completed');
           setActiveTab('reports');
           addLog(t('diagnosis-finished'));
           setIsTesting(false);
@@ -162,7 +162,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
     } catch (e) {
       const error = e instanceof Error ? e : new Error('Unknown error');
       addLog(`Error requesting SFU info: ${error.message}`);
-      updateStage('sfu_info', 'failed');
+      updateStage('sfuInfo', 'failed');
       setIsTesting(false);
     }
   }, [isTesting, addLog, t, updateStage, runDiagnosis]);
@@ -282,7 +282,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
             >
               {stage.label}
             </div>
-            {stage.status === 'active' && (stage.id === 'domain' || stage.id === 'sfu_test') && (
+            {stage.status === 'active' && (stage.id === 'domain' || stage.id === 'sfuTest') && (
               <span className="absolute bottom-[1rem] shrink-0 text-[0.65rem] text-text-link whitespace-nowrap">
                 {progress.cycle}/{progress.totalCycles}
               </span>
@@ -407,7 +407,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
                 {!reports.domain && !reports.sfu && (
                   <div className="flex flex-col gap-[10px] items-center justify-center h-full min-h-[120px] text-text-color-quaternary">
                     <FaSpinner className="text-[1.5rem] animate-spin" />
-                    <span>{t('Diagnosis in progress...')}</span>
+                    <span>{t('diagnosis-in-progress')}</span>
                   </div>
                 )}
                 {reports.domain && (
