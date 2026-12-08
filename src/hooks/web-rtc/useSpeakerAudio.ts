@@ -111,8 +111,8 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
 
   const toggleSpeakerMuted = useCallback(() => {
     if (Store.store.getState().webrtc.isSpeakerMuted) {
-      const prevVolume = parseInt(localStorage.getItem('previous-speaker-volume') || '50');
-      changeSpeakerVolume(prevVolume);
+      const previousVolume = parseInt(localStorage.getItem('previous-speaker-volume') || '50');
+      changeSpeakerVolume(previousVolume);
     } else {
       localStorage.setItem('previous-speaker-volume', Store.store.getState().webrtc.speakerVolume.toString() || '50');
       changeSpeakerVolume(0);
@@ -133,8 +133,8 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
     };
 
     changeOutputAudioDevice(ipc.systemSettings.outputAudioDevice.get());
-    const unsub = ipc.systemSettings.outputAudioDevice.onUpdate(changeOutputAudioDevice);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.outputAudioDevice.onUpdate(changeOutputAudioDevice);
+    return () => unsubscribe();
   }, [speakerRef]);
 
   return {

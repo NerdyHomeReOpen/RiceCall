@@ -17,8 +17,8 @@ const AppUpdatePopup: React.FC<AppUpdatePopupProps> = React.memo(({ state: initi
 
   useEffect(() => {
     setState(ipc.appUpdate.getState());
-    const unsub = ipc.appUpdate.onState(setState);
-    return () => unsub();
+    const unsubscribe = ipc.appUpdate.onState(setState);
+    return () => unsubscribe();
   }, []);
 
   const handleOpenWebsiteButtonClick = () => {

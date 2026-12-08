@@ -30,7 +30,7 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
     setSelectedAnnouncementIndex((prev) => (prev + 1) % sortedAnnouncements.length);
   };
 
-  const handlePrevAnnouncementButtonClick = () => {
+  const handlePreviousAnnouncementButtonClick = () => {
     setSelectedAnnouncementIndex((prev) => (prev === 0 ? sortedAnnouncements.length - 1 : prev - 1));
   };
 
@@ -100,7 +100,7 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
               </div>
               <nav
                 className="absolute top-1/2 z-10 flex items-center justify-center w-[30px] h-[30px] p-[10px] text-[10px] text-white cursor-pointer bg-[#0006] border-none rounded-[10px] transition-all duration-200 ease-[ease-in-out] hover:bg-[#000000b3] group-hover/banner:transform-[translateX(0)] left-[10px] transform-[translateX(-100px)]"
-                onClick={handlePrevAnnouncementButtonClick}
+                onClick={handlePreviousAnnouncementButtonClick}
               >
                 {'◀'}
               </nav>

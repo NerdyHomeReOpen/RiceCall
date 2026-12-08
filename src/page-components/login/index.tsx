@@ -96,8 +96,8 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRe
     };
 
     changeAccounts(ipc.accounts.get());
-    const unsub = ipc.accounts.onUpdate(changeAccounts);
-    return () => unsub();
+    const unsubscribe = ipc.accounts.onUpdate(changeAccounts);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {

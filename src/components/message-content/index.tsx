@@ -16,8 +16,8 @@ const MessageContent: React.FC<MessageContentProps> = React.memo(({ messages }) 
   const messageGroups = useMemo(() => {
     const sortedMessages = [...messages].sort((a, b) => a.timestamp - b.timestamp);
 
-    return sortedMessages.reduce<MessageGroup[]>((acc, message) => {
-      const lastGroup = acc[acc.length - 1];
+    return sortedMessages.reduce<MessageGroup[]>((groups, message) => {
+      const lastGroup = groups[groups.length - 1];
       const isNearTime = lastGroup && message.timestamp - lastGroup.timestamp <= 5 * 60 * 1000;
       const isSameType = lastGroup && message.type === lastGroup.type;
       const isPromptMessage = message.type === 'info' || message.type === 'warn' || message.type === 'event' || message.type === 'alert';
@@ -26,10 +26,10 @@ const MessageContent: React.FC<MessageContentProps> = React.memo(({ messages }) 
       if (isSameSender && isNearTime && isSameType && !isPromptMessage) {
         lastGroup.contents.push(message.content);
       } else {
-        acc.push({ ...message, contents: [message.content] });
+        groups.push({ ...message, contents: [message.content] });
       }
 
-      return acc;
+      return groups;
     }, []);
   }, [messages]);
 

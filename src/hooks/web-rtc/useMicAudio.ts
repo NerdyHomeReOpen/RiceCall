@@ -166,8 +166,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     const { isMicMuted } = Store.store.getState().webrtc;
 
     if (isMicMuted) {
-      const prevVolume = parseInt(localStorage.getItem('previous-mic-volume') || '50');
-      changeMicVolume(prevVolume);
+      const previousVolume = parseInt(localStorage.getItem('previous-mic-volume') || '50');
+      changeMicVolume(previousVolume);
     } else {
       localStorage.setItem('previous-mic-volume', Store.store.getState().webrtc.micVolume.toString() || '50');
       changeMicVolume(0);
@@ -182,8 +182,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     };
 
     changeInputAudioDevice(ipc.systemSettings.inputAudioDevice.get());
-    const unsub = ipc.systemSettings.inputAudioDevice.onUpdate(changeInputAudioDevice);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.inputAudioDevice.onUpdate(changeInputAudioDevice);
+    return () => unsubscribe();
   }, [startSpeaking, inputAudioDeviceRef]);
 
   useEffect(() => {
@@ -194,8 +194,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     };
 
     changeIsEchoCancellationEnabled(ipc.systemSettings.isEchoCancellationEnabled.get());
-    const unsub = ipc.systemSettings.isEchoCancellationEnabled.onUpdate(changeIsEchoCancellationEnabled);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.isEchoCancellationEnabled.onUpdate(changeIsEchoCancellationEnabled);
+    return () => unsubscribe();
   }, [startSpeaking, isEchoCancellationEnabledRef]);
 
   useEffect(() => {
@@ -206,8 +206,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     };
 
     changeIsNoiseCancellationEnabled(ipc.systemSettings.isNoiseCancellationEnabled.get());
-    const unsub = ipc.systemSettings.isNoiseCancellationEnabled.onUpdate(changeIsNoiseCancellationEnabled);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.isNoiseCancellationEnabled.onUpdate(changeIsNoiseCancellationEnabled);
+    return () => unsubscribe();
   }, [startSpeaking, isNoiseCancellationEnabledRef]);
 
   useEffect(() => {
@@ -218,8 +218,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     };
 
     changeIsMicrophoneAmplificationEnabled(ipc.systemSettings.isMicrophoneAmplificationEnabled.get());
-    const unsub = ipc.systemSettings.isMicrophoneAmplificationEnabled.onUpdate(changeIsMicrophoneAmplificationEnabled);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.isMicrophoneAmplificationEnabled.onUpdate(changeIsMicrophoneAmplificationEnabled);
+    return () => unsubscribe();
   }, [changeMicVolume, isMicrophoneAmplificationEnabledRef]);
 
   useEffect(() => {
@@ -234,8 +234,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     };
 
     changeSpeakingMode(ipc.systemSettings.speakingMode.get());
-    const unsub = ipc.systemSettings.speakingMode.onUpdate(changeSpeakingMode);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.speakingMode.onUpdate(changeSpeakingMode);
+    return () => unsubscribe();
   }, [micNodesRef]);
 
   return {

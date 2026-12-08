@@ -5,7 +5,7 @@ export const ChatEnter = Extension.create({
   name: 'chatEnter',
   addOptions() {
     return {
-      onSend: null as null | ((msg: string) => void),
+      onSend: null as null | ((message: string) => void),
     };
   },
   addKeyboardShortcuts() {

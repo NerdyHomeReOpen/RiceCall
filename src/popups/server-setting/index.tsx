@@ -284,38 +284,41 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   }, []);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('serverMemberUpdate', (...args: { userId: string; serverId: string; update: Partial<Types.Member> }[]) => {
-      const update = new Map(args.map((i) => [`${i.userId}#${i.serverId}`, i.update] as const));
-      setServerMembers((prev) => prev.map((m) => (update.has(`${m.userId}#${m.serverId}`) ? { ...m, ...update.get(`${m.userId}#${m.serverId}`) } : m)));
+    const unsubscribe = ipc.socket.on('serverMemberUpdate', (...args: { userId: string; serverId: string; update: Partial<Types.Member> }[]) => {
+      const update = new Map(args.map((item) => [`${item.userId}#${item.serverId}`, item.update] as const));
+      setServerMembers((prev) => prev.map((member) => (update.has(`${member.userId}#${member.serverId}`) ? { ...member, ...update.get(`${member.userId}#${member.serverId}`) } : member)));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('serverMemberApplicationAdd', (...args: { data: Types.MemberApplication }[]) => {
-      setMemberApplications((prev) => prev.concat(args.map((i) => i.data)));
+    const unsubscribe = ipc.socket.on('serverMemberApplicationAdd', (...args: { data: Types.MemberApplication }[]) => {
+      setMemberApplications((prev) => prev.concat(args.map((item) => item.data)));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('serverMemberApplicationUpdate', (...args: { userId: string; serverId: string; update: Partial<Types.MemberApplication> }[]) => {
-      const update = new Map(args.map((i) => [`${i.userId}#${i.serverId}`, i.update] as const));
-      setMemberApplications((prev) => prev.map((ma) => (update.has(`${ma.userId}#${ma.serverId}`) ? { ...ma, ...update.get(`${ma.userId}#${ma.serverId}`) } : ma)));
+    const unsubscribe = ipc.socket.on('serverMemberApplicationUpdate', (...args: { userId: string; serverId: string; update: Partial<Types.MemberApplication> }[]) => {
+      const update = new Map(args.map((item) => [`${item.userId}#${item.serverId}`, item.update] as const));
+
+      setMemberApplications((prev) =>
+        prev.map((application) => (update.has(`${application.userId}#${application.serverId}`) ? { ...application, ...update.get(`${application.userId}#${application.serverId}`) } : application)),
+      );
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('serverMemberApplicationRemove', (...args: { userId: string; serverId: string }[]) => {
-      const remove = new Set(args.map((i) => `${i.userId}#${i.serverId}`));
-      setMemberApplications((prev) => prev.filter((ma) => !remove.has(`${ma.userId}#${ma.serverId}`)));
+    const unsubscribe = ipc.socket.on('serverMemberApplicationRemove', (...args: { userId: string; serverId: string }[]) => {
+      const remove = new Set(args.map((item) => `${item.userId}#${item.serverId}`));
+      setMemberApplications((prev) => prev.filter((application) => !remove.has(`${application.userId}#${application.serverId}`)));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, []);
 
   return (

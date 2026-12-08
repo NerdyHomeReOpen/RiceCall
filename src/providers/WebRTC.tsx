@@ -97,7 +97,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
   }, [initLocalStorage, initAudioContext]);
 
   useEffect(() => {
-    const unsub = ipc.sfuDiagnosis.onRequest(async () => {
+    const unsubscribe = ipc.sfuDiagnosis.onRequest(async () => {
       let info: { transportId?: string; ip?: string; port?: string } | null = null;
 
       try {
@@ -125,16 +125,16 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
             ipc.socket.send('connectServer', { serverId: targetServer.serverId });
 
             await new Promise<void>((resolve, reject) => {
-              let unsub: () => void = () => {};
+              let unsubscribeSfuJoined: () => void = () => {};
 
               const timeout = setTimeout(() => {
-                if (unsub) unsub();
+                if (unsubscribeSfuJoined) unsubscribeSfuJoined();
                 reject(new Error('Timeout waiting for sfuJoined after standard join'));
               }, 10000);
 
-              unsub = ipc.socket.on('sfuJoined', () => {
+              unsubscribeSfuJoined = ipc.socket.on('sfuJoined', () => {
                 clearTimeout(timeout);
-                if (unsub) unsub();
+                if (unsubscribeSfuJoined) unsubscribeSfuJoined();
                 resolve();
               });
             }).catch((e) => new Logger('WEB_RTC').error(e.message));
@@ -181,7 +181,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
       ipc.sfuDiagnosis.response(info);
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [loadServer, refs.receiveTransportRef]);
 
   const contextValue = useMemo(

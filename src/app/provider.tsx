@@ -40,8 +40,8 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
     };
 
     changeFont(ipc.systemSettings.font.get());
-    const unsub = ipc.systemSettings.font.onUpdate(changeFont);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.font.onUpdate(changeFont);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -52,8 +52,8 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
     };
 
     changeFontSize(ipc.systemSettings.fontSize.get());
-    const unsub = ipc.systemSettings.fontSize.onUpdate(changeFontSize);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.fontSize.onUpdate(changeFontSize);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -66,8 +66,8 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
     };
 
     changeTheme(ipc.customThemes.current.get());
-    const unsub = ipc.customThemes.current.onUpdate(changeTheme);
-    return () => unsub();
+    const unsubscribe = ipc.customThemes.current.onUpdate(changeTheme);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -80,8 +80,8 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
     };
 
     applyLocale(ipc.systemSettings.locale.get());
-    const unsub = ipc.systemSettings.locale.onUpdate(applyLocale);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.locale.onUpdate(applyLocale);
+    return () => unsubscribe();
   }, [i18nLoaded]);
 
   if (!i18nLoaded) return null;

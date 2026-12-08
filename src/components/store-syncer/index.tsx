@@ -96,8 +96,8 @@ const StoreSyncerSlave: React.FC = React.memo(() => {
 
     const snapshot = ipc.storeState.get();
     if (snapshot) syncStoreState(snapshot);
-    const unsub = ipc.storeState.onUpdate(syncStoreState);
-    return () => unsub();
+    const unsubscribe = ipc.storeState.onUpdate(syncStoreState);
+    return () => unsubscribe();
   }, [dispatch]);
 
   return null;

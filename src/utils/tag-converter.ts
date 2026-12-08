@@ -15,10 +15,10 @@ const twitchBackRegex = /<iframe[^>]+data-tw=['"]([^'"]+)['"][^>]*><\/iframe>/g;
 const kickBackRegex = /<iframe[^>]+data-kick=['"]([^'"]+)['"][^>]*><\/iframe>/g;
 const pTagRegex = /<p><\/p>/g;
 
-export function escapeHtml(str: unknown): string {
-  if (typeof str !== 'string') return str as string;
+export function escapeHtml(value: unknown): string {
+  if (typeof value !== 'string') return value as string;
 
-  return str
+  return value
     .replace(/&/g, '&amp;')
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')

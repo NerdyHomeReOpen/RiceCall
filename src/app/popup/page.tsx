@@ -37,8 +37,8 @@ const PopupPageComponent: React.FC = React.memo(() => {
   };
 
   useEffect(() => {
-    const unsubs = [ipc.window.onUnmaximize(() => setIsFullscreen(false)), ipc.window.onMaximize(() => setIsFullscreen(true))];
-    return () => unsubs.forEach((unsub) => unsub());
+    const unsubscribes = [ipc.window.onUnmaximize(() => setIsFullscreen(false)), ipc.window.onMaximize(() => setIsFullscreen(true))];
+    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, []);
 
   useEffect(() => {

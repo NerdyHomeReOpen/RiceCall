@@ -18,11 +18,11 @@ const RTCDisconnectPopup: React.FC<RTCDisconnectPopupProps> = React.memo(({ id, 
   };
 
   useEffect(() => {
-    const unsub = ipc.socket.on('webrtcDisconnectCountUpdate', (newCount) => {
+    const unsubscribe = ipc.socket.on('webrtcDisconnectCountUpdate', (newCount) => {
       setCurrentCount(newCount);
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, []);
 
   return (

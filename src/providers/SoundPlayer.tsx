@@ -139,7 +139,7 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
     changeIsReceiveDirectMessageSoundEnabled(ipc.systemSettings.isReceiveDirectMessageSoundEnabled.get());
     changeIsReceiveChannelMessageSoundEnabled(ipc.systemSettings.isReceiveChannelMessageSoundEnabled.get());
 
-    const unsubs = [
+    const unsubscribes = [
       ipc.systemSettings.outputAudioDevice.onUpdate(changeOutputAudioDevice),
       ipc.systemSettings.disableAllSoundEffect.onUpdate(changeDisableAllSoundEffect),
       ipc.systemSettings.isEnterVoiceChannelSoundEnabled.onUpdate(changeIsEnterVoiceChannelSoundEnabled),
@@ -150,7 +150,7 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
       ipc.systemSettings.isReceiveChannelMessageSoundEnabled.onUpdate(changeIsReceiveChannelMessageSoundEnabled),
     ];
 
-    return () => unsubs.forEach((unsub) => unsub());
+    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, []);
 
   const contextValue = useMemo(() => ({ playSound }), [playSound]);

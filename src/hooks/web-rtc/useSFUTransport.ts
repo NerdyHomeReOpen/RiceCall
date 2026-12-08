@@ -461,7 +461,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
   );
 
   useEffect(() => {
-    const unsub = ipc.socket.on('sfuJoined', async ({ channelId }: { channelId: string }) => {
+    const unsubscribe = ipc.socket.on('sfuJoined', async ({ channelId }: { channelId: string }) => {
       const receiveTransport = receiveTransportRef.current;
       const send = sendTransportRef.current;
       const receiveHealthy = receiveTransport && !receiveTransport.closed && receiveTransport.connectionState === 'connected';
@@ -493,20 +493,20 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       }
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [setupReceive, setupSend, receiveTransportRef, sendTransportRef]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('sfuLeft', () => {
+    const unsubscribe = ipc.socket.on('sfuLeft', () => {
       closeSend();
       closeReceive();
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [closeSend, closeReceive]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('sfuProducerAdd', ({ userId, producerId, channelId }: { userId: string; producerId: string; channelId: string }) => {
+    const unsubscribe = ipc.socket.on('sfuProducerAdd', ({ userId, producerId, channelId }: { userId: string; producerId: string; channelId: string }) => {
       new Logger('WEB_RTC').info(`New producer: ${userId}`);
 
       consumeOne(producerId, channelId).catch((e) => {
@@ -514,11 +514,11 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       });
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [consumeOne]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('sfuProducerRemove', ({ userId, producerId }: { userId: string; producerId: string }) => {
+    const unsubscribe = ipc.socket.on('sfuProducerRemove', ({ userId, producerId }: { userId: string; producerId: string }) => {
       new Logger('WEB_RTC').info(`Producer closed: ${userId}`);
 
       unconsumeOne(producerId).catch((e) => {
@@ -526,7 +526,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       });
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [unconsumeOne]);
 
   useEffect(() => {
