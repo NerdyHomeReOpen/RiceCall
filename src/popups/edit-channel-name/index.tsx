@@ -12,7 +12,7 @@ type EditChannelNamePopupProps = Types.PopupProps<'editChannelName'>;
 const EditChannelNamePopup: React.FC<EditChannelNamePopupProps> = React.memo(({ id, serverId, channel }) => {
   const { t } = useTranslation();
   const [channelName, setChannelName] = useState<string>(channel.name);
-  const canSubmit = channelName.trim();
+  const canSubmit = channelName.trim().length > 0;
 
   const handleChannelNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setChannelName(e.target.value);

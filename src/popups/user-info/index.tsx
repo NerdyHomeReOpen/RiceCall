@@ -63,7 +63,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const isEditTab = selectedTabId === 'edit';
   const isJoinedServersView = serversView === 'joined';
   const isFavoriteServersView = serversView === 'favorite';
-  const canSubmit = target.name.trim() && target.gender.trim() && target.country.trim() && target.birthYear && target.birthMonth && target.birthDay;
+  const canSubmit = target.name.trim().length > 0 && target.gender.trim().length > 0 && target.country.trim().length > 0 && target.birthYear > 0 && target.birthMonth > 0 && target.birthDay > 0;
   const badges = typeof target.badges === 'string' ? JSON.parse(target.badges) : target.badges;
 
   const joinedServers = useMemo(() => {

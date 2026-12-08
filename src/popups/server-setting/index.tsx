@@ -69,7 +69,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   const [blockMemberColumnWidths, setBlockMemberColumnWidths] = useState<number[]>(BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS.map((field) => field.minWidth ?? 0));
   const permissionLevel = Math.max(user.permissionLevel, server.permissionLevel);
   const isReadOnly = permissionLevel < Permission.ServerAdmin;
-  const canSubmit = server.name.trim();
+  const canSubmit = server.name.trim().length > 0;
 
   const { totalMembersCount, sortedMembers } = useMemo(() => {
     const total = serverMembers.filter((m) => m.permissionLevel >= Permission.Member && m.permissionLevel <= Permission.ServerOwner);

@@ -25,7 +25,7 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
 
   const [query, setQuery] = useState<string>('');
   const [error, setError] = useState<string | null>(null);
-  const canSubmit = query.trim();
+  const canSubmit = query.trim().length > 0;
 
   const searchUser = (query: string) => {
     ipc.api

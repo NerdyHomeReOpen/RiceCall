@@ -58,7 +58,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   const isReadOnly = permissionLevel < Permission.ChannelMod;
   const isLobby = server.lobbyId === channel.channelId;
   const isReceptionLobby = server.receptionLobbyId === channel.channelId;
-  const canSubmit = channel.name.trim();
+  const canSubmit = channel.name.trim().length > 0;
 
   const { totalModeratorsCount, sortedModerators } = useMemo(() => {
     const total = channelMembers.filter((m) => m.permissionLevel >= Permission.ChannelMod && m.permissionLevel < Permission.ServerAdmin);
