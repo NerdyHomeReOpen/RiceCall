@@ -31,15 +31,15 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ display }) => {
     openCreateServer();
   };
 
-  const handlePersonalExclusiveSectionBtnClick = () => {
+  const handlePersonalExclusiveSectionButtonClick = () => {
     setSection('personal-exclusive');
   };
 
-  const handleHomeSectionBtnClick = () => {
+  const handleHomeSectionButtonClick = () => {
     setSection('home');
   };
 
-  const handleBackBtnClick = () => {
+  const handleBackButtonClick = () => {
     setSection('home');
   };
 
@@ -84,10 +84,10 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ display }) => {
         <HomePageHeader
           isHomeSection={isHomeSection}
           isPersonalExclusiveSection={isPersonalExclusiveSection}
-          onHomeSectionBtnClick={handleHomeSectionBtnClick}
-          onCreateServerBtnClick={handleCreateServerClick}
-          onPersonalExclusiveSectionBtnClick={handlePersonalExclusiveSectionBtnClick}
-          onBackBtnClick={handleBackBtnClick}
+          onHomeSectionButtonClick={handleHomeSectionButtonClick}
+          onCreateServerButtonClick={handleCreateServerClick}
+          onPersonalExclusiveSectionButtonClick={handlePersonalExclusiveSectionButtonClick}
+          onBackButtonClick={handleBackButtonClick}
         />
       </header>
       <main className="flex flex-1 min-h-0">

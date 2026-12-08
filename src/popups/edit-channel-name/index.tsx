@@ -18,13 +18,13 @@ const EditChannelNamePopup: React.FC<EditChannelNamePopupProps> = React.memo(({ 
     setChannelName(e.target.value);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
     editChannel(serverId, channel.channelId, { name: channelName });
-    handleCloseBtnClick();
+    handleCloseButtonClick();
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -39,10 +39,10 @@ const EditChannelNamePopup: React.FC<EditChannelNamePopupProps> = React.memo(({ 
         </div>
       </div>
       <div className="popup-footer">
-        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmBtnClick}>
+        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
           {t('save')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

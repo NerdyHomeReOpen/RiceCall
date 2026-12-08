@@ -89,7 +89,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
     setSystemSettings((prev) => ({ ...prev, recordFormat: e.target.value as Types.RecordFormat }));
   };
 
-  const handleRecordSavePathSelectBtnClick = () => {
+  const handleRecordSavePathSelectButtonClick = () => {
     ipc.record.savePath.select().then((path) => {
       if (path) setSystemSettings((prev) => ({ ...prev, recordSavePath: path }));
     });
@@ -187,7 +187,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
     setSystemSettings((prev) => ({ ...prev, updateChannel: e.target.value }));
   };
 
-  const handleCheckForUpdatesBtnClick = () => {
+  const handleCheckForUpdatesButtonClick = () => {
     ipc.checkForUpdates();
   };
 
@@ -255,13 +255,13 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
     playSound('receiveChannelMessage', true);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     ipc.systemSettings.set(objectDiff(systemSettings, systemSettingsData));
     ipc.socket.send('editUserSetting', { update: objectDiff(userSettings, userSettingsData) });
     ipc.popup.close(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -508,7 +508,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                 <div className="label">{t('record-save-path')}</div>
                 <div className="row">
                   <input name="record-save-path" type="text" value={systemSettings.recordSavePath} style={{ maxWidth: '300px' }} readOnly />
-                  <button className="button" onClick={handleRecordSavePathSelectBtnClick}>
+                  <button className="button" onClick={handleRecordSavePathSelectButtonClick}>
                     {t('select-record-save-path')}
                   </button>
                 </div>
@@ -798,7 +798,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                 <input name="auto-check-for-updates" type="checkbox" checked={systemSettings.isAutoCheckForUpdatesEnabled} onChange={handleIsAutoCheckForUpdatesEnabledChange} />
                 <div className="label">{t('auto-check-for-updates-label')}</div>
               </div>
-              <div className="button" onClick={handleCheckForUpdatesBtnClick}>
+              <div className="button" onClick={handleCheckForUpdatesButtonClick}>
                 {t('check-for-updates')}
               </div>
             </div>
@@ -824,10 +824,10 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
         </div>
       </div>
       <div className="popup-footer">
-        <div className="button" onClick={handleConfirmBtnClick}>
+        <div className="button" onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

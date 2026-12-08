@@ -8,10 +8,10 @@ import { openAlertDialog } from '@/actions';
 
 interface RegisterPageProps {
   display: boolean;
-  onBackToLoginBtnClick: () => void;
+  onBackToLoginButtonClick: () => void;
 }
 
-const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display, onBackToLoginBtnClick }) => {
+const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display, onBackToLoginButtonClick }) => {
   const { t } = useTranslation();
   const [account, setAccount] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -140,15 +140,15 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display
 
     await ipc.auth.register({ account, password, email, username, locale: ipc.systemSettings.locale.get() }).then((response) => {
       if (response.success) {
-        openAlertDialog(t(response.message, { '0': email }), onBackToLoginBtnClick);
+        openAlertDialog(t(response.message, { '0': email }), onBackToLoginButtonClick);
       }
     });
 
     setIsLoading(false);
   };
 
-  const handleBackToLoginBtnClick = () => {
-    onBackToLoginBtnClick();
+  const handleBackToLoginButtonClick = () => {
+    onBackToLoginButtonClick();
   };
 
   return (
@@ -259,7 +259,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display
       <div className="flex items-center justify-start w-full px-[15px] py-[10px] mt-auto text-[0.9rem] text-text-color-quaternary bg-footer-background border-t border-t-border">
         <div
           className="flex items-end no-underline cursor-pointer hover:text-[#0073c6] before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-no-repeat before:bg-[position:0_0]"
-          onClick={handleBackToLoginBtnClick}
+          onClick={handleBackToLoginButtonClick}
         >
           {t('back-to-login')}
         </div>

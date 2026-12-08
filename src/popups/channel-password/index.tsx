@@ -15,12 +15,12 @@ const ChannelPasswordPopup: React.FC<ChannelPasswordPopupProps> = React.memo(({ 
     setPassword(e.target.value);
   };
 
-  const handleSubmitBtnClick = () => {
+  const handleSubmitButtonClick = () => {
     ipc.popup.submit(id, password);
     ipc.popup.close(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -35,10 +35,10 @@ const ChannelPasswordPopup: React.FC<ChannelPasswordPopupProps> = React.memo(({ 
         </div>
       </div>
       <div className="popup-footer">
-        <div className="button" onClick={handleSubmitBtnClick}>
+        <div className="button" onClick={handleSubmitButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

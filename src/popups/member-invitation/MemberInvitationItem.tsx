@@ -17,11 +17,11 @@ interface MemberInvitationItemProps {
 const MemberInvitationItem: React.FC<MemberInvitationItemProps> = React.memo(({ invitation }) => {
   const { t } = useTranslation();
 
-  const handleAcceptBtnClick = () => {
+  const handleAcceptButtonClick = () => {
     acceptMemberInvitation(invitation.serverId);
   };
 
-  const handleRejectBtnClick = () => {
+  const handleRejectButtonClick = () => {
     rejectMemberInvitation(invitation.serverId);
   };
 
@@ -46,10 +46,10 @@ const MemberInvitationItem: React.FC<MemberInvitationItemProps> = React.memo(({ 
           </div>
           <div className="row" style={{ alignSelf: 'flex-end' }}>
             <div className="flex items-center justify-end min-w-max h-[28px] cursor-pointer">
-              <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleAcceptBtnClick}>
+              <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleAcceptButtonClick}>
                 {t('accept')}
               </div>
-              <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleRejectBtnClick}>
+              <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleRejectButtonClick}>
                 {t('reject')}
               </div>
             </div>

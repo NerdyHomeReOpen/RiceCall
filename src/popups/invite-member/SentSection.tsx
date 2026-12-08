@@ -8,11 +8,11 @@ import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 
 interface SentSectionProps {
   receiverMember: Types.Member;
-  onModifyBtnClick: () => void;
-  onConfirmBtnClick: () => void;
+  onModifyButtonClick: () => void;
+  onConfirmButtonClick: () => void;
 }
 
-const SentSection: React.FC<SentSectionProps> = React.memo(({ receiverMember, onModifyBtnClick, onConfirmBtnClick }) => {
+const SentSection: React.FC<SentSectionProps> = React.memo(({ receiverMember, onModifyButtonClick, onConfirmButtonClick }) => {
   const { t } = useTranslation();
 
   return (
@@ -38,10 +38,10 @@ const SentSection: React.FC<SentSectionProps> = React.memo(({ receiverMember, on
         </div>
       </div>
       <div className="popup-footer">
-        <div className="button" onClick={onModifyBtnClick}>
+        <div className="button" onClick={onModifyButtonClick}>
           {t('modify')}
         </div>
-        <div className="button" onClick={onConfirmBtnClick}>
+        <div className="button" onClick={onConfirmButtonClick}>
           {t('confirm')}
         </div>
       </div>

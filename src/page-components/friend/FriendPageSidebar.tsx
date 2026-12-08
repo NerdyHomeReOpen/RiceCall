@@ -36,11 +36,11 @@ const FriendPageSidebar: React.FC = React.memo(() => {
     setQuery(e.target.value);
   };
 
-  const handleCreateFriendGroupBtnClick = () => {
+  const handleCreateFriendGroupButtonClick = () => {
     openCreateFriendGroup();
   };
 
-  const handleAddFriendBtnClick = () => {
+  const handleAddFriendButtonClick = () => {
     openSearchUser();
   };
 
@@ -80,14 +80,14 @@ const FriendPageSidebar: React.FC = React.memo(() => {
         <div
           className="flex items-center justify-center px-[20px] py-[4px] text-text-color-quaternary text-left cursor-pointer bg-background border border-border rounded-[5px] hover:bg-hover before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-no-repeat before:bg-[url('/im/add_group.svg')]"
           datatype="addGroup"
-          onClick={handleCreateFriendGroupBtnClick}
+          onClick={handleCreateFriendGroupButtonClick}
         >
           {t('create-friend-group')}
         </div>
         <div
           className="flex items-center justify-center px-[20px] py-[4px] text-text-color-quaternary text-left cursor-pointer bg-background border border-border rounded-[5px] hover:bg-hover before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-no-repeat before:bg-[url('/im/add_friend.svg')]"
           datatype="addFriend"
-          onClick={handleAddFriendBtnClick}
+          onClick={handleAddFriendButtonClick}
         >
           {t('add-friend')}
         </div>

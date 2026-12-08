@@ -38,7 +38,7 @@ const AboutPopup: React.FC<AboutPopupProps> = React.memo(({ id }) => {
     setShouldHideNextTime(e.target.checked);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     if (shouldHideNextTime) ipc.hideDisclaimerNextTime();
     ipc.popup.close(id);
   };
@@ -77,7 +77,7 @@ const AboutPopup: React.FC<AboutPopupProps> = React.memo(({ id }) => {
           <input type="checkbox" name="showDisclaimer" onChange={handleShowDisclaimerChange} />
           <div className="label">{t('dont-show-next-time')}</div>
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('close')}
         </div>
       </div>

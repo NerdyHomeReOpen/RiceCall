@@ -9,7 +9,7 @@ import MicModeMenu from './MicModeMenu';
 const MicVolumeSlider = React.memo(() => {
   const { changeMicVolume, toggleMicMuted } = useWebRTC();
   const sliderRef = useRef<HTMLInputElement>(null);
-  const isBtnHoveredRef = useRef<boolean>(false);
+  const isButtonHoveredRef = useRef<boolean>(false);
   const isMicMuted = useAppSelector((state) => state.webrtc.isMicMuted);
   const micVolume = useAppSelector((state) => state.webrtc.micVolume);
   const [isMicModeMenuVisible, setIsMicModeMenuVisible] = useState<boolean>(false);
@@ -18,24 +18,24 @@ const MicVolumeSlider = React.memo(() => {
     changeMicVolume(parseInt(e.target.value));
   };
 
-  const handleBtnClick = () => {
+  const handleButtonClick = () => {
     toggleMicMuted();
   };
 
-  const handleBtnMouseDown = () => {
-    isBtnHoveredRef.current = true;
+  const handleButtonMouseDown = () => {
+    isButtonHoveredRef.current = true;
   };
 
-  const handleBtnMouseUp = () => {
-    isBtnHoveredRef.current = false;
+  const handleButtonMouseUp = () => {
+    isButtonHoveredRef.current = false;
   };
 
-  const handleMicModeDropdownBtnClick = () => {
+  const handleMicModeDropdownButtonClick = () => {
     setIsMicModeMenuVisible(true);
   };
 
-  const handleBtnWheel = (e: React.WheelEvent<HTMLInputElement>) => {
-    if (!isBtnHoveredRef.current || !sliderRef.current) return;
+  const handleButtonWheel = (e: React.WheelEvent<HTMLInputElement>) => {
+    if (!isButtonHoveredRef.current || !sliderRef.current) return;
     const newValue = parseInt(sliderRef.current.value);
 
     if (e.deltaY > 0) sliderRef.current.value = (newValue - 4).toString();
@@ -74,15 +74,15 @@ const MicVolumeSlider = React.memo(() => {
         </div>
         <div
           className={`relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/Mic.svg')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/Mic.svg')] after:bg-no-repeat after:bg-[position:-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
-          onClick={handleBtnClick}
-          onMouseEnter={handleBtnMouseDown}
-          onMouseLeave={handleBtnMouseUp}
-          onWheel={handleBtnWheel}
+          onClick={handleButtonClick}
+          onMouseEnter={handleButtonMouseDown}
+          onMouseLeave={handleButtonMouseUp}
+          onWheel={handleButtonWheel}
         />
       </div>
       <div
         className="relative w-[8px] min-w-[8px] h-[8px] min-h-[8px] cursor-pointer after:absolute after:min-w-[8px] after:min-h-[8px] after:content-[''] after:bg-[url('/channel/triangle.svg')] after:bg-no-repeat after:bg-[position:0_0] after:rotate-180 hover:after:bg-[position:-9px_0] active:after:bg-[position:-18px_0]"
-        onClick={handleMicModeDropdownBtnClick}
+        onClick={handleMicModeDropdownButtonClick}
       >
         {isMicModeMenuVisible ? <MicModeMenu /> : ''}
       </div>

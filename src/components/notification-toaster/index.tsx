@@ -12,7 +12,7 @@ const NotificationToaster: React.FC = React.memo(() => {
   const [showNotificationIndex, setShowNotificationIndex] = useState<number>(0);
   const filteredNotifications = notifications.filter((notification) => !closedNotificationIds.has(notification.notificationId));
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     const notificationId = filteredNotifications[showNotificationIndex]?.notificationId ?? 0;
     setClosedNotificationIds((prev) => prev.add(notificationId));
     setIsVisible(false);
@@ -38,7 +38,7 @@ const NotificationToaster: React.FC = React.memo(() => {
       <MarkdownContent markdownText={filteredNotifications[showNotificationIndex]?.content ?? ''} isSelectable={false} />
       <div
         className="w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/loading_close.svg')] bg-position-[0_0] bg-cover hover:bg-position-[-18px_0] active:bg-position-[-36px_0]"
-        onClick={handleCloseBtnClick}
+        onClick={handleCloseButtonClick}
       />
     </div>
   );

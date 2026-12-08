@@ -12,7 +12,7 @@ const MemberInvitationPopup: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const memberInvitations = useAppSelector((state) => state.memberInvitations.data, shallowEqual);
 
-  const handleRejectAllBtnClick = () => {
+  const handleRejectAllButtonClick = () => {
     rejectAllMemberInvitation(memberInvitations);
   };
 
@@ -24,7 +24,7 @@ const MemberInvitationPopup: React.FC = React.memo(() => {
             {t('unprocessed')}
             <span>({memberInvitations.length})</span>
           </div>
-          <div className="cursor-pointer hover:text-text-color-quaternary active:text-text-color-senary" onClick={handleRejectAllBtnClick}>
+          <div className="cursor-pointer hover:text-text-color-quaternary active:text-text-color-senary" onClick={handleRejectAllButtonClick}>
             {t('reject-all')}
           </div>
         </div>

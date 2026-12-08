@@ -17,19 +17,19 @@ interface PopupHeaderProps {
 const PopupHeader: React.FC<PopupHeaderProps> = React.memo(({ title, buttons, popupType, isFullscreen, onMinimize, onMaximize, onRestore, onClose }) => {
   const { t } = useTranslation();
 
-  const handleMinimizeBtnClick = () => {
+  const handleMinimizeButtonClick = () => {
     onMinimize();
   };
 
-  const handleMaximizeBtnClick = () => {
+  const handleMaximizeButtonClick = () => {
     onMaximize();
   };
 
-  const handleRestoreBtnClick = () => {
+  const handleRestoreButtonClick = () => {
     onRestore();
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     onClose();
   };
 
@@ -48,25 +48,25 @@ const PopupHeader: React.FC<PopupHeaderProps> = React.memo(({ title, buttons, po
         {buttons.includes('minimize') && (
           <div
             className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0] bg-[url('/Button_Minsize.svg')]"
-            onClick={handleMinimizeBtnClick}
+            onClick={handleMinimizeButtonClick}
           />
         )}
         {buttons.includes('maximize') &&
           (isFullscreen ? (
             <div
               className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0] bg-[url('/Button_Restore.svg')]"
-              onClick={handleRestoreBtnClick}
+              onClick={handleRestoreButtonClick}
             />
           ) : (
             <div
               className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0] bg-[url('/Button_Maxsize.svg')]"
-              onClick={handleMaximizeBtnClick}
+              onClick={handleMaximizeButtonClick}
             />
           ))}
         {buttons.includes('close') && (
           <div
             className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0] bg-[url('/Button_Close.svg')]"
-            onClick={handleCloseBtnClick}
+            onClick={handleCloseButtonClick}
           />
         )}
       </div>

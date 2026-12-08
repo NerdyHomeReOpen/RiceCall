@@ -38,7 +38,7 @@ const ServerBroadcastPopup: React.FC<ServerBroadcastPopupProps> = React.memo(({ 
     setBroadcastContent(e.target.value);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     if (!canSend) return;
 
     if (broadcastType === 'channel') broadcastChannel(serverId, channelId, { type: 'alert', content: broadcastContent });
@@ -47,7 +47,7 @@ const ServerBroadcastPopup: React.FC<ServerBroadcastPopupProps> = React.memo(({ 
     ipc.popup.close(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -87,10 +87,10 @@ const ServerBroadcastPopup: React.FC<ServerBroadcastPopupProps> = React.memo(({ 
         </div>
       </div>
       <div className="popup-footer">
-        <div className={`button ${!canSend ? 'disabled' : ''}`} onClick={handleConfirmBtnClick}>
+        <div className={`button ${!canSend ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

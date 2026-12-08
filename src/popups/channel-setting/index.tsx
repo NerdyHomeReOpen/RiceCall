@@ -161,7 +161,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
     setChannel((prev) => ({ ...prev, bitrate: e.target.value === 'bitrate-64000' ? 64000 : 256000 }));
   };
 
-  const handleShowPreviewBtnClick = () => {
+  const handleShowPreviewButtonClick = () => {
     setIsPreviewVisible((prev) => !prev);
   };
 
@@ -217,12 +217,12 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
     setBlockMemberQuery(e.target.value);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     editChannel(server.serverId, channel.channelId, objectDiff(channel, channelData));
     ipc.popup.close(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -322,7 +322,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
             <div className="input-box row" style={{ justifyContent: 'space-between' }}>
               <div className="label">{t('input-announcement')}</div>
               {!isReadOnly && (
-                <div className="button" onClick={handleShowPreviewBtnClick}>
+                <div className="button" onClick={handleShowPreviewButtonClick}>
                   {isPreviewVisible ? t('edit') : t('preview')}
                 </div>
               )}
@@ -532,15 +532,15 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
         </div>
       </div>
       <div className="popup-footer" style={!isReadOnly ? {} : { display: 'none' }}>
-        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmBtnClick}>
+        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>
       <div className="popup-footer" style={isReadOnly ? {} : { display: 'none' }}>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('close')}
         </div>
       </div>

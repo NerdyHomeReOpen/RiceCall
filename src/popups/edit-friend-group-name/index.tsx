@@ -18,13 +18,13 @@ const EditFriendGroupNamePopup: React.FC<EditFriendGroupNamePopupProps> = React.
     setFriendGroupName(e.target.value);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
     editFriendGroup(friendGroup.friendGroupId, { name: friendGroupName });
-    handleCloseBtnClick();
+    handleCloseButtonClick();
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -39,10 +39,10 @@ const EditFriendGroupNamePopup: React.FC<EditFriendGroupNamePopupProps> = React.
         </div>
       </div>
       <div className="popup-footer">
-        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmBtnClick}>
+        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

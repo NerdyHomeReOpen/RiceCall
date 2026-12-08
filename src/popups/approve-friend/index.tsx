@@ -18,7 +18,7 @@ const ApproveFriendPopup: React.FC<ApproveFriendPopupProps> = React.memo(({ id, 
   const [friendNotes, setFriendNotes] = useState<string>('');
   const [friendGroupId, setFriendGroupId] = useState<Types.FriendGroup['friendGroupId']>('');
 
-  const handleCreateFriendGroupBtnClick = () => {
+  const handleCreateFriendGroupButtonClick = () => {
     openCreateFriendGroup();
   };
 
@@ -30,12 +30,12 @@ const ApproveFriendPopup: React.FC<ApproveFriendPopupProps> = React.memo(({ id, 
     setFriendNotes(e.target.value);
   };
 
-  const handleAddBtnClick = () => {
+  const handleAddButtonClick = () => {
     approveFriendApplication(senderId, friendGroupId || null, friendNotes);
     ipc.popup.close(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -56,7 +56,7 @@ const ApproveFriendPopup: React.FC<ApproveFriendPopupProps> = React.memo(({ id, 
                   ))}
                 </select>
               </div>
-              <div className="link-text" onClick={handleCreateFriendGroupBtnClick}>
+              <div className="link-text" onClick={handleCreateFriendGroupButtonClick}>
                 {t('create-friend-group')}
               </div>
             </div>
@@ -68,10 +68,10 @@ const ApproveFriendPopup: React.FC<ApproveFriendPopupProps> = React.memo(({ id, 
         </div>
       </div>
       <div className="popup-footer">
-        <div className="button" onClick={handleAddBtnClick}>
+        <div className="button" onClick={handleAddButtonClick}>
           {t('add')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

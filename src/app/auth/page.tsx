@@ -19,23 +19,23 @@ const AuthPageComponent: React.FC = React.memo(() => {
   const isDisplayRegisterPage = section === 'register';
   const isDisplayChangeEnvironmentPage = section === 'change-environment';
 
-  const handleBackToLoginBtnClick = () => {
+  const handleBackToLoginButtonClick = () => {
     setSection('login');
   };
 
-  const handleRegisterBtnClick = () => {
+  const handleRegisterButtonClick = () => {
     setSection('register');
   };
 
-  const handleChangeEnvironmentBtnClick = () => {
+  const handleChangeEnvironmentButtonClick = () => {
     setSection('change-environment');
   };
 
-  const handleMinimizeBtnClick = () => {
+  const handleMinimizeButtonClick = () => {
     ipc.window.minimize();
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.window.close();
   };
 
@@ -59,10 +59,10 @@ const AuthPageComponent: React.FC = React.memo(() => {
 
   return (
     <>
-      <AuthHeader onMinimize={handleMinimizeBtnClick} onClose={handleCloseBtnClick} />
-      <LoginPage display={isDisplayLoginPage} onRegisterBtnClick={handleRegisterBtnClick} onChangeEnvironmentBtnClick={handleChangeEnvironmentBtnClick} />
-      <RegisterPage display={isDisplayRegisterPage} onBackToLoginBtnClick={handleBackToLoginBtnClick} />
-      <ChangeEnvironmentPage display={isDisplayChangeEnvironmentPage} onBackToLoginBtnClick={handleBackToLoginBtnClick} />
+      <AuthHeader onMinimize={handleMinimizeButtonClick} onClose={handleCloseButtonClick} />
+      <LoginPage display={isDisplayLoginPage} onRegisterButtonClick={handleRegisterButtonClick} onChangeEnvironmentButtonClick={handleChangeEnvironmentButtonClick} />
+      <RegisterPage display={isDisplayRegisterPage} onBackToLoginButtonClick={handleBackToLoginButtonClick} />
+      <ChangeEnvironmentPage display={isDisplayChangeEnvironmentPage} onBackToLoginButtonClick={handleBackToLoginButtonClick} />
     </>
   );
 });

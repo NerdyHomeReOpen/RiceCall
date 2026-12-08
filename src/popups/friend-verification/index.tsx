@@ -17,7 +17,7 @@ const FriendVerificationPopup: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const friendApplications = useAppSelector((state) => state.friendApplications.data, shallowEqual);
 
-  const handleRejectAllBtnClick = () => {
+  const handleRejectAllButtonClick = () => {
     rejectAllFriendApplication(friendApplications);
   };
 
@@ -29,7 +29,7 @@ const FriendVerificationPopup: React.FC = React.memo(() => {
             {t('unprocessed')}
             <span>({friendApplications.length})</span>
           </div>
-          <div className="cursor-pointer hover:text-text-color-quaternary active:text-text-color-senary" onClick={handleRejectAllBtnClick}>
+          <div className="cursor-pointer hover:text-text-color-quaternary active:text-text-color-senary" onClick={handleRejectAllButtonClick}>
             {t('reject-all')}
           </div>
         </div>
@@ -58,15 +58,15 @@ const FriendApplicationItem: React.FC<FriendApplicationItemProps> = React.memo((
     openUserInfo(application.senderId);
   };
 
-  const handleAcceptBtnClick = () => {
+  const handleAcceptButtonClick = () => {
     openApproveFriend(application.senderId);
   };
 
-  const handleRejectBtnClick = () => {
+  const handleRejectButtonClick = () => {
     rejectFriendApplication(application.senderId, application.name);
   };
 
-  const handleDirectMessageBtnClick = () => {
+  const handleDirectMessageButtonClick = () => {
     openDirectMessage(application.senderId);
   };
 
@@ -91,14 +91,14 @@ const FriendApplicationItem: React.FC<FriendApplicationItemProps> = React.memo((
           </div>
           <div className="row" style={{ alignSelf: 'flex-end' }}>
             <div className="flex items-center justify-end min-w-max h-[28px] cursor-pointer">
-              <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleAcceptBtnClick}>
+              <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleAcceptButtonClick}>
                 {t('accept')}
               </div>
-              <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleRejectBtnClick}>
+              <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleRejectButtonClick}>
                 {t('reject')}
               </div>
             </div>
-            <div className="w-[30px] h-[28px] cursor-pointer" onClick={handleDirectMessageBtnClick}>
+            <div className="w-[30px] h-[28px] cursor-pointer" onClick={handleDirectMessageButtonClick}>
               <div className="w-full h-full bg-[url('/icon_notice_chat.svg')] bg-position-[0_0] bg-auto hover:bg-position-[-30px_0] active:bg-position-[-60px_0]" />
             </div>
           </div>

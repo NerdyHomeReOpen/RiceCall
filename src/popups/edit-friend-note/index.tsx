@@ -17,12 +17,12 @@ const EditFriendNotePopup: React.FC<EditFriendNotePopupProps> = React.memo(({ id
     setFriendNote(e.target.value);
   };
 
-  const handleSaveBtnClick = () => {
+  const handleSaveButtonClick = () => {
     editFriend(friend.targetId, { note: friendNote });
-    handleCloseBtnClick();
+    handleCloseButtonClick();
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -37,10 +37,10 @@ const EditFriendNotePopup: React.FC<EditFriendNotePopupProps> = React.memo(({ id
         </div>
       </div>
       <div className="popup-footer">
-        <div className="button" onClick={handleSaveBtnClick}>
+        <div className="button" onClick={handleSaveButtonClick}>
           {t('save')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

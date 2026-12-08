@@ -102,7 +102,7 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
     setCropBox({ x: newX, y: newY, size: clampedSize });
   };
 
-  const handleUploadBtnClick = async () => {
+  const handleUploadButtonClick = async () => {
     if (!previewRef.current) return;
 
     previewRef.current.toBlob(async (blob) => {
@@ -114,7 +114,7 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
     }, 'image/webp');
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -185,10 +185,10 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
         </div>
       </div>
       <div className="popup-footer">
-        <div className="button" onClick={handleUploadBtnClick}>
+        <div className="button" onClick={handleUploadButtonClick}>
           {t('upload')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('close')}
         </div>
       </div>

@@ -17,7 +17,7 @@ const ServerList: React.FC<ServerListProps> = React.memo(({ title, servers }) =>
   const displayedServers = isExpanded ? servers : servers.slice(0, 6);
   const canExpand = servers.length > 6;
 
-  const handleExpandBtnClick = () => {
+  const handleExpandButtonClick = () => {
     setIsExpanded((prev) => !prev);
   };
 
@@ -32,14 +32,14 @@ const ServerList: React.FC<ServerListProps> = React.memo(({ title, servers }) =>
           (isExpanded ? (
             <div
               className="relative flex gap-[5px] items-center justify-center w-fit p-[5px] mt-[8px] mx-auto mb-[16px] cursor-pointer bg-background border border-border rounded-[5px] hover:bg-hover before:inline-block before:min-w-[16px] before:min-h-[16px] before:content-[''] before:bg-[url('/btn_fold_person.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-auto before:transform-[rotate(180deg)] hover:before:bg-position-[-16px_0] active:before:bg-position-[-32px_0]"
-              onClick={handleExpandBtnClick}
+              onClick={handleExpandButtonClick}
             >
               {t('view-less')}
             </div>
           ) : (
             <div
               className="relative flex gap-[5px] items-center justify-center w-fit p-[5px] mt-[8px] mx-auto mb-[16px] cursor-pointer bg-background border border-border rounded-[5px] hover:bg-hover before:inline-block before:min-w-[16px] before:min-h-[16px] before:content-[''] before:bg-[url('/btn_fold_person.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-auto hover:before:bg-position-[-16px_0] active:before:bg-position-[-32px_0]"
-              onClick={handleExpandBtnClick}
+              onClick={handleExpandButtonClick}
             >
               {t('view-more')}
             </div>

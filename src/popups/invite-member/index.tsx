@@ -23,25 +23,25 @@ const InviteMemberPopup: React.FC<InviteMemberPopupProps> = React.memo(({ id, se
     setInvitationDescription(e.target.value);
   };
 
-  const handleModifyBtnClick = () => {
+  const handleModifyButtonClick = () => {
     setSection(2);
   };
 
-  const handleSubmitBtnClick = () => {
+  const handleSubmitButtonClick = () => {
     sendMemberInvitation(receiverMember.userId, serverId, { description: invitationDescription });
     ipc.popup.close(id);
   };
 
-  const handleSubmitEditBtnClick = () => {
+  const handleSubmitEditButtonClick = () => {
     editMemberInvitation(receiverMember.userId, serverId, { description: invitationDescription });
     ipc.popup.close(id);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     ipc.popup.close(id);
   };
 
-  const handleCancelBtnClick = () => {
+  const handleCancelButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -52,18 +52,18 @@ const InviteMemberPopup: React.FC<InviteMemberPopupProps> = React.memo(({ id, se
           receiverMember={receiverMember}
           invitationDescription={invitationDescription}
           onInvitationDescriptionChange={handleInvitationDescriptionChange}
-          onSubmitBtnClick={handleSubmitBtnClick}
-          onCancelBtnClick={handleCancelBtnClick}
+          onSubmitButtonClick={handleSubmitButtonClick}
+          onCancelButtonClick={handleCancelButtonClick}
         />
       )}
-      {isSentSection && <SentSection receiverMember={receiverMember} onModifyBtnClick={handleModifyBtnClick} onConfirmBtnClick={handleConfirmBtnClick} />}
+      {isSentSection && <SentSection receiverMember={receiverMember} onModifyButtonClick={handleModifyButtonClick} onConfirmButtonClick={handleConfirmButtonClick} />}
       {isEditSection && (
         <EditSection
           receiverMember={receiverMember}
           invitationDescription={invitationDescription}
           onInvitationDescriptionChange={handleInvitationDescriptionChange}
-          onSubmitBtnClick={handleSubmitEditBtnClick}
-          onCancelBtnClick={handleCancelBtnClick}
+          onSubmitButtonClick={handleSubmitEditButtonClick}
+          onCancelButtonClick={handleCancelButtonClick}
         />
       )}
     </div>

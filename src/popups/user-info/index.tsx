@@ -150,17 +150,17 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
     setSelectedTabId('servers');
   };
 
-  const handleEditProfileBtnClick = () => {
+  const handleEditProfileButtonClick = () => {
     setEditedTarget(target);
     setSelectedTabId('edit');
   };
 
-  const handleCancelBtnClick = () => {
+  const handleCancelButtonClick = () => {
     setTarget(target);
     setSelectedTabId('about');
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     if (!countries.includes(editedTarget.country)) {
       openErrorDialog(new Error('invalid-country'), () => {});
       return;
@@ -171,11 +171,11 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
     setSelectedTabId('about');
   };
 
-  const handleApplyFriendBtnClick = () => {
+  const handleApplyFriendButtonClick = () => {
     openApplyFriend(user.userId, target.userId);
   };
 
-  const handleChatBtnClick = () => {
+  const handleChatButtonClick = () => {
     openDirectMessage(target.userId);
   };
 
@@ -226,11 +226,11 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
     });
   };
 
-  const handleMinimizeBtnClick = () => {
+  const handleMinimizeButtonClick = () => {
     ipc.window.minimize(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -277,11 +277,11 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
           <div className="absolute top-[10px] right-0 flex items-center justify-evenly w-[50px] [-webkit-app-region:no-drag]">
             <div
               className="inline-block w-[14px] h-[14px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-14px_0] active:bg-position-[-28px_0] bg-[url('/im/btn-min.svg')]"
-              onClick={handleMinimizeBtnClick}
+              onClick={handleMinimizeButtonClick}
             />
             <div
               className="inline-block w-[14px] h-[14px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-14px_0] active:bg-position-[-28px_0] bg-[url('/im/btn-close.svg')]"
-              onClick={handleCloseBtnClick}
+              onClick={handleCloseButtonClick}
             />
           </div>
           <div
@@ -326,15 +326,15 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
         >
           {isEditTab ? (
             <>
-              <div className={`button button-primary ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmBtnClick}>
+              <div className={`button button-primary ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
                 {t('confirm')}
               </div>
-              <div className="button" onClick={handleCancelBtnClick}>
+              <div className="button" onClick={handleCancelButtonClick}>
                 {t('cancel')}
               </div>
             </>
           ) : (
-            <div className="button" onClick={handleEditProfileBtnClick}>
+            <div className="button" onClick={handleEditProfileButtonClick}>
               {t('edit-profile')}
             </div>
           )}
@@ -479,16 +479,16 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
       </div>
       <div className="popup-footer">
         {!isFriend && !isSelf && (
-          <div className="button button-success" onClick={handleApplyFriendBtnClick}>
+          <div className="button button-success" onClick={handleApplyFriendButtonClick}>
             {t('add-friend')}
           </div>
         )}
         {isSelf ? (
-          <div className="button" onClick={handleCloseBtnClick}>
+          <div className="button" onClick={handleCloseButtonClick}>
             {t('close')}
           </div>
         ) : (
-          <div className="button" onClick={handleChatBtnClick}>
+          <div className="button" onClick={handleChatButtonClick}>
             {t('chat')}
           </div>
         )}

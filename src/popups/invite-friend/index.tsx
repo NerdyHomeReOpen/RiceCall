@@ -45,7 +45,7 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
     else setSelectedUserIds([]);
   };
 
-  const handleInviteFriendBtnClick = () => {
+  const handleInviteFriendButtonClick = () => {
     if (selectedUserIds.length === 0) return;
 
     openAlertDialog(t('invite-friend-to-server-confirm', { 0: selectedUserIds.length, 1: server.name }), () => {
@@ -69,7 +69,7 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
             <input name="query" type="text" className="flex-1 w-[125px] p-[5px]" placeholder={t('search-friend-placeholder')} value={query} onChange={handleQueryChange} />
           </div>
         </div>
-        <div className={`button ${selectedUserIds.length === 0 ? 'disabled' : ''}`} onClick={handleInviteFriendBtnClick}>
+        <div className={`button ${selectedUserIds.length === 0 ? 'disabled' : ''}`} onClick={handleInviteFriendButtonClick}>
           {t('invite')}
         </div>
       </div>

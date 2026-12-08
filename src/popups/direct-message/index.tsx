@@ -163,7 +163,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     localStorage.setItem('dm-text-color', color);
   };
 
-  const handleShakeWindowBtnClick = () => {
+  const handleShakeWindowButtonClick = () => {
     if (shakeTimeoutRef.current) return;
 
     if (isFriend) {
@@ -194,19 +194,19 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     scrollToBottom();
   };
 
-  const handleApplyFriendBtnClick = () => {
+  const handleApplyFriendButtonClick = () => {
     openApplyFriend(user.userId, target.userId);
   };
 
-  const handleBlockUserBtnClick = () => {
+  const handleBlockUserButtonClick = () => {
     blockUser(target.userId, target.name);
   };
 
-  const handleUnblockUserBtnClick = () => {
+  const handleUnblockUserButtonClick = () => {
     unblockUser(target.userId, target.name);
   };
 
-  const handleReportBtnClick = () => {
+  const handleReportButtonClick = () => {
     window.open(`${Env.get().WEBSITE_PUBLIC_URL}/report?type=user&id=${encodeURIComponent(target.userId)}`, '_blank');
   };
 
@@ -222,11 +222,11 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     if (targetCurrentServer) handleServerSelect(targetCurrentServer);
   };
 
-  const handleMessageHistoryBtnClick = () => {
+  const handleMessageHistoryButtonClick = () => {
     openChatHistory(target.userId);
   };
 
-  const handleScreenShotBtnClick = () => {
+  const handleScreenShotButtonClick = () => {
     fileInputRef.current?.click();
   };
 
@@ -369,21 +369,27 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
         <div className="flex gap-[5px] [justify-content:left] ml-[18px] [-webkit-app-region:no-drag]">
           {}
           {!isFriend ? (
-            <div className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/AddContact.svg')]" onClick={handleApplyFriendBtnClick} />
+            <div
+              className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/AddContact.svg')]"
+              onClick={handleApplyFriendButtonClick}
+            />
           ) : (
             <>
               {!isBlocked ? (
-                <div className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/BlockUser.svg')]" onClick={handleBlockUserBtnClick} />
+                <div
+                  className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/BlockUser.svg')]"
+                  onClick={handleBlockUserButtonClick}
+                />
               ) : (
                 <div
                   className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/UnblockUser.svg')]"
-                  onClick={handleUnblockUserBtnClick}
+                  onClick={handleUnblockUserButtonClick}
                 />
               )}
               {}
             </>
           )}
-          <div className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/report.svg')]" onClick={handleReportBtnClick} />
+          <div className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/report.svg')]" onClick={handleReportButtonClick} />
         </div>
       </div>
       <div className="popup-body">
@@ -448,16 +454,16 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
               <div className="flex items-center ml-[5px]">
                 {}
                 <div className="min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/FaceButton.svg')]" onMouseDown={handleEmojiPickerClick} />
-                <div className="min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/ScreenShot.svg')]" onClick={handleScreenShotBtnClick} />
+                <div className="min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/ScreenShot.svg')]" onClick={handleScreenShotButtonClick} />
                 <div
                   className={`min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/im/Nudge.svg')] ${!isFriend || !canShakeWindow ? 'disabled' : ''}`}
-                  onClick={handleShakeWindowBtnClick}
+                  onClick={handleShakeWindowButtonClick}
                 />
               </div>
               <div className="flex items-center ml-[5px]">
                 <div
                   className="flex items-center w-auto h-full mr-[15px] cursor-pointer before:min-w-[18px] before:min-h-[18px] before:mr-[3px] before:content-[''] before:bg-[url('/im/history.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain"
-                  onClick={handleMessageHistoryBtnClick}
+                  onClick={handleMessageHistoryButtonClick}
                 >
                   {t('message-history')}
                 </div>

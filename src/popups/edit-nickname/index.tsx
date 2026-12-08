@@ -13,16 +13,16 @@ const EditNicknamePopup: React.FC<EditNicknamePopupProps> = React.memo(({ id, se
   const { t } = useTranslation();
   const [memberNickname, setMemberNickname] = useState<string>(member.nickname || '');
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     editMember(member.userId, serverId, { nickname: memberNickname || null });
     ipc.popup.close(id);
   };
 
-  const handleApplyBtnClick = () => {
+  const handleApplyButtonClick = () => {
     editMember(member.userId, serverId, { nickname: memberNickname || null });
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -43,13 +43,13 @@ const EditNicknamePopup: React.FC<EditNicknamePopupProps> = React.memo(({ id, se
         </div>
       </div>
       <div className="popup-footer">
-        <div className="button" onClick={handleConfirmBtnClick}>
+        <div className="button" onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
-        <div className="button" onClick={handleApplyBtnClick}>
+        <div className="button" onClick={handleApplyButtonClick}>
           {t('apply')}
         </div>
       </div>

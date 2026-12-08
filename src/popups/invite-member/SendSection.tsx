@@ -10,11 +10,11 @@ interface SendSectionProps {
   receiverMember: Types.Member;
   invitationDescription: string;
   onInvitationDescriptionChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
-  onSubmitBtnClick: () => void;
-  onCancelBtnClick: () => void;
+  onSubmitButtonClick: () => void;
+  onCancelButtonClick: () => void;
 }
 
-const SendSection: React.FC<SendSectionProps> = React.memo(({ receiverMember, invitationDescription, onInvitationDescriptionChange, onSubmitBtnClick, onCancelBtnClick }) => {
+const SendSection: React.FC<SendSectionProps> = React.memo(({ receiverMember, invitationDescription, onInvitationDescriptionChange, onSubmitButtonClick, onCancelButtonClick }) => {
   const { t } = useTranslation();
 
   return (
@@ -43,10 +43,10 @@ const SendSection: React.FC<SendSectionProps> = React.memo(({ receiverMember, in
         </div>
       </div>
       <div className="popup-footer">
-        <div className="button" onClick={onSubmitBtnClick}>
+        <div className="button" onClick={onSubmitButtonClick}>
           {t('submit')}
         </div>
-        <div className="button" onClick={onCancelBtnClick}>
+        <div className="button" onClick={onCancelButtonClick}>
           {t('cancel')}
         </div>
       </div>
