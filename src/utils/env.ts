@@ -39,7 +39,7 @@ async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
   const load = ++latestLoad;
   let envLoaded = pickEnv(process.env);
 
-  // The web build has no .env.dev to read, so its test server endpoints are built in under the *_DEV_URL names.
+  // The web build has no .env.dev to read, so its test environment endpoints are built in under the *_DEV_URL names.
   if (!isMain() && enviroment === 'dev') {
     envLoaded = {
       ...envLoaded,

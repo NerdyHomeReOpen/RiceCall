@@ -6,19 +6,19 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog } from '@/actions';
 
-import { SERVER_OPTIONS } from '@/constants';
+import { ENVIRONMENT_OPTIONS } from '@/constants';
 
-import ServerOption from './ServerOption';
+import EnvironmentOption from './EnvironmentOption';
 
-interface ChangeServerPageProps {
+interface ChangeEnvironmentPageProps {
   display: boolean;
   onBackToLoginBtnClick: () => void;
 }
 
-const ChangeServerPageComponent: React.FC<ChangeServerPageProps> = React.memo(({ display, onBackToLoginBtnClick }) => {
+const ChangeEnvironmentPageComponent: React.FC<ChangeEnvironmentPageProps> = React.memo(({ display, onBackToLoginBtnClick }) => {
   const { t } = useTranslation();
 
-  const handleServerSelect = (value: 'prod' | 'dev') => {
+  const handleEnvironmentSelect = (value: 'prod' | 'dev') => {
     if (value === 'dev') {
       openAlertDialog(t('confirm-change-server-to-dev'), () => {
         ipc.env.change(value);
@@ -39,8 +39,8 @@ const ChangeServerPageComponent: React.FC<ChangeServerPageProps> = React.memo(({
       <main className="flex flex-col gap-[10px] items-center justify-center w-[226px] h-full">
         <div className="block min-w-[226px] min-h-[54px] bg-[url('/login_logo.svg')] bg-no-repeat bg-center bg-contain" />
         <div className="grid grid-cols-[repeat(1,1fr)] gap-[10px] justify-items-center w-full max-w-[400px]">
-          {SERVER_OPTIONS.map((option) => (
-            <ServerOption key={option.value} option={option} onServerSelect={handleServerSelect} />
+          {ENVIRONMENT_OPTIONS.map((option) => (
+            <EnvironmentOption key={option.value} option={option} onEnvironmentSelect={handleEnvironmentSelect} />
           ))}
         </div>
       </main>
@@ -56,8 +56,8 @@ const ChangeServerPageComponent: React.FC<ChangeServerPageProps> = React.memo(({
   );
 });
 
-ChangeServerPageComponent.displayName = 'ChangeServerPageComponent';
+ChangeEnvironmentPageComponent.displayName = 'ChangeEnvironmentPageComponent';
 
-const ChangeServerPage = dynamic(() => Promise.resolve(ChangeServerPageComponent), { ssr: false });
+const ChangeEnvironmentPage = dynamic(() => Promise.resolve(ChangeEnvironmentPageComponent), { ssr: false });
 
-export default ChangeServerPage;
+export default ChangeEnvironmentPage;
