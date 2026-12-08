@@ -133,8 +133,8 @@ export function listen<A extends unknown[]>(channel: string, listener: (...args:
   return () => eventEmitter.removeListener(channel, listener as (...args: unknown[]) => void);
 }
 
-export function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, force = true): void {
-  eventEmitter.emit('open-popup', type, id, initialData, force);
+export function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true): void {
+  eventEmitter.emit('open-popup', type, id, initialData, shouldForce);
 }
 
 export function closeAllPopups(): void {

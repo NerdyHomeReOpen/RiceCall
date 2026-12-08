@@ -73,34 +73,34 @@ export const useQueueMemberContextMenu = ({
 
   const buildContextMenu = useCallback(() => {
     const memberManagementItems = buildMemberManagementContextMenu();
-    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
+    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.isShown);
 
     return new ContextMenu()
-      .addIncreaseQueueTimeOption({ show: canIncreaseQueueTime }, () => increaseMemberQueueTime(queueMember.userId, currentServer.serverId, currentChannel.channelId))
-      .addMoveUpQueueOption({ show: canMoveUpQueue }, () => moveMemberQueuePositionUp(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.position - 1))
-      .addMoveDownQueueOption({ show: canMoveDownQueue }, () => moveMemberQueuePositionDown(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.position + 1))
-      .addRemoveFromQueueOption({ show: isChannelMod }, () => removeMemberFromQueue(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.name))
-      .addClearQueueOption({ show: isChannelMod }, () => clearQueue(currentServer.serverId, currentChannel.channelId))
+      .addIncreaseQueueTimeOption({ isShown: canIncreaseQueueTime }, () => increaseMemberQueueTime(queueMember.userId, currentServer.serverId, currentChannel.channelId))
+      .addMoveUpQueueOption({ isShown: canMoveUpQueue }, () => moveMemberQueuePositionUp(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.position - 1))
+      .addMoveDownQueueOption({ isShown: canMoveDownQueue }, () => moveMemberQueuePositionDown(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.position + 1))
+      .addRemoveFromQueueOption({ isShown: isChannelMod }, () => removeMemberFromQueue(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.name))
+      .addClearQueueOption({ isShown: isChannelMod }, () => clearQueue(currentServer.serverId, currentChannel.channelId))
       .addSeparator()
-      .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(queueMember.userId))
-      .addViewProfileOption({ show: true }, () => openUserInfo(queueMember.userId))
-      .addAddFriendOption({ show: canAddFriend }, () => openApplyFriend(user.userId, queueMember.userId))
-      .addSetMuteOption({ show: !isSelf, isMuted }, () => (isMuted ? onUnmuteUser(queueMember.userId) : onMuteUser(queueMember.userId)))
-      .addEditNicknameOptionWithNoIcon({ show: canEditNickname }, () => openEditNickname(queueMember.userId, currentServer.serverId))
+      .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(queueMember.userId))
+      .addViewProfileOption({ isShown: true }, () => openUserInfo(queueMember.userId))
+      .addAddFriendOption({ isShown: canAddFriend }, () => openApplyFriend(user.userId, queueMember.userId))
+      .addSetMuteOption({ isShown: !isSelf, isMuted }, () => (isMuted ? onUnmuteUser(queueMember.userId) : onMuteUser(queueMember.userId)))
+      .addEditNicknameOptionWithNoIcon({ isShown: canEditNickname }, () => openEditNickname(queueMember.userId, currentServer.serverId))
       .addSeparator()
-      .addForbidVoiceOption({ show: canMuteInChannel, isVoiceMuted: queueMember.isVoiceMuted }, () =>
+      .addForbidVoiceOption({ isShown: canMuteInChannel, isVoiceMuted: queueMember.isVoiceMuted }, () =>
         forbidMemberVoiceInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.isVoiceMuted),
       )
-      .addForbidTextOption({ show: canMuteInChannel, isTextMuted: queueMember.isTextMuted }, () =>
+      .addForbidTextOption({ isShown: canMuteInChannel, isTextMuted: queueMember.isTextMuted }, () =>
         forbidMemberTextInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.isTextMuted),
       )
-      .addKickMemberFromChannelOption({ show: canKickFromChannel }, () => openKickMemberFromChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId))
-      .addKickMemberFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(queueMember.userId, currentServer.serverId))
-      .addBlockMemberFromServerOption({ show: canBlockFromServer }, () => openBlockMember(queueMember.userId, currentServer.serverId))
+      .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () => openKickMemberFromChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId))
+      .addKickMemberFromServerOption({ isShown: canKickFromServer }, () => openKickMemberFromServer(queueMember.userId, currentServer.serverId))
+      .addBlockMemberFromServerOption({ isShown: canBlockFromServer }, () => openBlockMember(queueMember.userId, currentServer.serverId))
       .addSeparator()
-      .addTerminateSelfMembershipOption({ show: canTerminateSelfMembership }, () => terminateMember(user.userId, currentServer.serverId, t('self')))
-      .addInviteToBeMemberOption({ show: canInviteToBeMember }, () => openInviteMember(queueMember.userId, currentServer.serverId))
-      .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
+      .addTerminateSelfMembershipOption({ isShown: canTerminateSelfMembership }, () => terminateMember(user.userId, currentServer.serverId, t('self')))
+      .addInviteToBeMemberOption({ isShown: canInviteToBeMember }, () => openInviteMember(queueMember.userId, currentServer.serverId))
+      .addMemberManagementOption({ isShown: canOpenMemberManagement }, memberManagementItems)
       .build();
   }, [
     user,

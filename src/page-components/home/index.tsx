@@ -17,10 +17,10 @@ import AnnouncementContent from '@/components/announcement-content';
 import { getFormatDate } from '@/utils/language';
 
 interface HomePageProps {
-  display: boolean;
+  isVisible: boolean;
 }
 
-const HomePageComponent: React.FC<HomePageProps> = React.memo(({ display }) => {
+const HomePageComponent: React.FC<HomePageProps> = React.memo(({ isVisible }) => {
   const { t } = useTranslation();
   const [section, setSection] = useState<'home' | 'personal-exclusive'>('home');
   const [selectedAnnouncement, setSelectedAnnouncement] = useState<Types.Announcement | null>(null);
@@ -48,7 +48,7 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ display }) => {
   };
 
   return (
-    <main className="flex flex-col w-full min-w-0 h-full min-h-0" style={display ? {} : { display: 'none' }}>
+    <main className="flex flex-col w-full min-w-0 h-full min-h-0" style={isVisible ? {} : { display: 'none' }}>
       <div
         className={`animate-visibility absolute top-0 left-0 z-10000 flex items-center justify-center w-full h-full bg-[#00000080]`}
         style={selectedAnnouncement ? {} : { display: 'none' }}

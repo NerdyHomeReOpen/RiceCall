@@ -114,8 +114,8 @@ export type SystemSettings = {
 export type ContextMenuItem = {
   id: string;
   label: string;
-  show?: boolean;
-  disabled?: boolean;
+  isShown?: boolean;
+  isDisabled?: boolean;
   hasSubmenu?: boolean;
   submenuItems?: ContextMenuItem[];
   icon?: string;
@@ -129,8 +129,8 @@ export type ContextMenuBuilder = { buildContextMenu: () => ContextMenuItem[] };
 export type NotificationMenuItem = {
   id: string;
   label: string;
-  show?: boolean;
-  disabled?: boolean;
+  isShown?: boolean;
+  isDisabled?: boolean;
   showContentLength?: boolean;
   showContent?: boolean;
   contentType?: string;
@@ -486,8 +486,8 @@ export type MtrHop = {
 
 export type DiagnosisResult = {
   domain: string;
-  dns: { resolved: boolean; addresses: string[]; error: string | null };
-  mtr: { executed: boolean; hops: MtrHop[]; error: string | null };
+  dns: { isResolved: boolean; addresses: string[]; error: string | null };
+  mtr: { isExecuted: boolean; hops: MtrHop[]; error: string | null };
 };
 
 export type ProgressData = {

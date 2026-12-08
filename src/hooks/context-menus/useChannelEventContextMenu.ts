@@ -23,9 +23,9 @@ export const useChannelEventContextMenu = ({ user, currentServer, event, permiss
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addViewProfileOption({ show: true }, () => openUserInfo(event.userId))
-        .addKickMemberFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(event.userId, currentServer.serverId))
-        .addBlockMemberFromServerOption({ show: canBlockFromServer }, () => openBlockMember(event.userId, currentServer.serverId))
+        .addViewProfileOption({ isShown: true }, () => openUserInfo(event.userId))
+        .addKickMemberFromServerOption({ isShown: canKickFromServer }, () => openKickMemberFromServer(event.userId, currentServer.serverId))
+        .addBlockMemberFromServerOption({ isShown: canBlockFromServer }, () => openBlockMember(event.userId, currentServer.serverId))
         .build(),
     [currentServer.serverId, event, canKickFromServer, canBlockFromServer],
   );

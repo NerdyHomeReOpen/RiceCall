@@ -7,11 +7,11 @@ import * as ipc from '@/main/ipc';
 import { openAlertDialog } from '@/actions';
 
 interface RegisterPageProps {
-  display: boolean;
+  isVisible: boolean;
   onBackToLoginButtonClick: () => void;
 }
 
-const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display, onBackToLoginButtonClick }) => {
+const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisible, onBackToLoginButtonClick }) => {
   const { t } = useTranslation();
   const [account, setAccount] = useState<string>('');
   const [password, setPassword] = useState<string>('');
@@ -152,7 +152,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display
   };
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-background-secondary" style={display ? {} : { display: 'none' }}>
+    <main className="flex flex-1 flex-col items-center justify-center bg-background-secondary" style={isVisible ? {} : { display: 'none' }}>
       <main className="flex flex-1 flex-col items-center justify-center w-full h-[60%]">
         <form className="flex flex-col gap-[10px] items-center justify-center w-[300px]" onSubmit={handleSubmit}>
           {isLoading ? (

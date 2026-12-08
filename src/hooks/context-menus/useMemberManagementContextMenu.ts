@@ -31,18 +31,18 @@ export const useMemberManagementContextMenu = ({ user, currentServer, channel, m
   const buildMemberManagementContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addTerminateMemberOption({ show: canTerminateMember }, () => terminateMember(member.userId, currentServer.serverId, member.name))
-        .addSetChannelModOption({ show: canSetChannelMod, isChannelMod: isMemberChannelMod }, () =>
+        .addTerminateMemberOption({ isShown: canTerminateMember }, () => terminateMember(member.userId, currentServer.serverId, member.name))
+        .addSetChannelModOption({ isShown: canSetChannelMod, isChannelMod: isMemberChannelMod }, () =>
           isMemberChannelMod
             ? editChannelPermission(member.userId, currentServer.serverId, channel.channelId, { permissionLevel: Permission.Member })
             : editChannelPermission(member.userId, currentServer.serverId, channel.channelId, { permissionLevel: Permission.ChannelMod }),
         )
-        .addSetChannelAdminOption({ show: canSetChannelAdmin, isChannelAdmin: isMemberChannelAdmin }, () =>
+        .addSetChannelAdminOption({ isShown: canSetChannelAdmin, isChannelAdmin: isMemberChannelAdmin }, () =>
           isMemberChannelAdmin
             ? editChannelPermission(member.userId, currentServer.serverId, channel.categoryId || channel.channelId, { permissionLevel: Permission.Member })
             : editChannelPermission(member.userId, currentServer.serverId, channel.categoryId || channel.channelId, { permissionLevel: Permission.ChannelAdmin }),
         )
-        .addSetServerAdminOption({ show: canSetServerAdmin, isServerAdmin: isMemberServerAdmin }, () =>
+        .addSetServerAdminOption({ isShown: canSetServerAdmin, isServerAdmin: isMemberServerAdmin }, () =>
           isMemberServerAdmin
             ? editServerPermission(member.userId, currentServer.serverId, { permissionLevel: Permission.Member })
             : editServerPermission(member.userId, currentServer.serverId, { permissionLevel: Permission.ServerAdmin }),

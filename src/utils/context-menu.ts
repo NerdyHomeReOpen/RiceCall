@@ -12,12 +12,12 @@ export class ContextMenu {
     return this;
   }
 
-  addJoinChannelOption(params: { show: boolean; disabled: boolean }, onClick: () => void): this {
+  addJoinChannelOption(params: { isShown: boolean; isDisabled: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'join-channel',
       label: 'join-channel',
-      show: params.show,
-      disabled: params.disabled,
+      isShown: params.isShown,
+      isDisabled: params.isDisabled,
       onClick: onClick,
     });
 
@@ -34,134 +34,134 @@ export class ContextMenu {
     return this;
   }
 
-  addCreateChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addCreateChannelOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'create-channel',
       label: 'create-channel',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addCreateSubChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addCreateSubChannelOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'create-sub-channel',
       label: 'create-sub-channel',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addDeleteChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addDeleteChannelOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'delete-channel',
       label: 'delete-channel',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addBroadcastOption(params: { show: boolean }, onClick: () => void): this {
+  addBroadcastOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'broadcast',
       label: 'broadcast',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addMoveAllMembersToChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addMoveAllMembersToChannelOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'move-all-user-to-channel',
       label: 'move-all-user-to-channel',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addEditChannelOrderOption(params: { show: boolean }, onClick: () => void): this {
+  addEditChannelOrderOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'edit-channel-order',
       label: 'edit-channel-order',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addKickChannelMembersFromServerOption(params: { show: boolean }, onClick: () => void): this {
+  addKickChannelMembersFromServerOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'kick-channel-users-from-server',
       label: 'kick-channel-users-from-server',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addKickAllMembersFromServerOption(params: { show: boolean }, onClick: () => void): this {
+  addKickAllMembersFromServerOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'kick-all-users-from-server',
       label: 'kick-all-users-from-server',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addSetReceptionLobbyOption(params: { show: boolean; disabled: boolean }, onClick: () => void): this {
+  addSetReceptionLobbyOption(params: { isShown: boolean; isDisabled: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'set-reception-lobby',
       label: 'set-reception-lobby',
-      show: params.show,
-      disabled: params.disabled,
+      isShown: params.isShown,
+      isDisabled: params.isDisabled,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addApplyMemberOption(params: { show: boolean }, onClick: () => void): this {
+  addApplyMemberOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'apply-member',
       label: 'apply-member',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addServerSettingOption(params: { show: boolean }, onClick: () => void): this {
+  addServerSettingOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'member-management',
       label: 'member-management',
       icon: 'member-management',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addEditNicknameOption(params: { show: boolean }, onClick: () => void): this {
+  addEditNicknameOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'edit-nickname',
       label: 'edit-nickname',
-      show: params.show,
+      isShown: params.isShown,
       icon: 'edit-nickname',
       onClick: onClick,
     });
@@ -169,11 +169,11 @@ export class ContextMenu {
     return this;
   }
 
-  addEditNicknameOptionWithNoIcon(params: { show: boolean }, onClick: () => void): this {
+  addEditNicknameOptionWithNoIcon(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'edit-nickname',
       label: 'edit-nickname',
-      show: params.show,
+      isShown: params.isShown,
       icon: 'edit-nickname-no-icon',
       onClick: onClick,
     });
@@ -308,100 +308,100 @@ export class ContextMenu {
     return this;
   }
 
-  addDirectMessageOption(params: { show: boolean }, onClick: () => void): this {
+  addDirectMessageOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'direct-message',
       label: 'direct-message',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addViewProfileOption(params: { show: boolean }, onClick: () => void): this {
+  addViewProfileOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'view-profile',
       label: 'view-profile',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addKickMemberFromChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addKickMemberFromChannelOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'kick-channel',
       label: 'kick-channel',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addKickMemberFromServerOption(params: { show: boolean }, onClick: () => void): this {
+  addKickMemberFromServerOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'kick-server',
       label: 'kick-server',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addBlockMemberFromServerOption(params: { show: boolean }, onClick: () => void): this {
+  addBlockMemberFromServerOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'block',
       label: 'block',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addUnblockMemberFromServerOption(params: { show: boolean }, onClick: () => void): this {
+  addUnblockMemberFromServerOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'unblock-server',
       label: 'unblock',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addUnblockMemberFromChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addUnblockMemberFromChannelOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'unblock-channel',
       label: 'unblock',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addInviteToBeMemberOption(params: { show: boolean }, onClick: () => void): this {
+  addInviteToBeMemberOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'invite-to-be-member',
       label: 'invite-to-be-member',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addMemberManagementOption(params: { show: boolean }, submenuItems: Types.ContextMenuItem[]): this {
+  addMemberManagementOption(params: { isShown: boolean }, submenuItems: Types.ContextMenuItem[]): this {
     this.options.push({
       id: 'member-management',
       label: 'member-management',
       icon: 'submenu',
-      show: params.show,
+      isShown: params.isShown,
       hasSubmenu: true,
       submenuItems: submenuItems,
     });
@@ -409,117 +409,117 @@ export class ContextMenu {
     return this;
   }
 
-  addTerminateMemberOption(params: { show: boolean }, onClick: () => void): this {
+  addTerminateMemberOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'terminate-member',
       label: 'terminate-member',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addSetChannelModOption(params: { show: boolean; isChannelMod: boolean }, onClick: () => void): this {
+  addSetChannelModOption(params: { isShown: boolean; isChannelMod: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'set-channel-mod',
       label: params.isChannelMod ? 'unset-channel-mod' : 'set-channel-mod',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addSetChannelAdminOption(params: { show: boolean; isChannelAdmin: boolean }, onClick: () => void): this {
+  addSetChannelAdminOption(params: { isShown: boolean; isChannelAdmin: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'set-channel-admin',
       label: params.isChannelAdmin ? 'unset-channel-admin' : 'set-channel-admin',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addSetServerAdminOption(params: { show: boolean; isServerAdmin: boolean }, onClick: () => void): this {
+  addSetServerAdminOption(params: { isShown: boolean; isServerAdmin: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'set-server-admin',
       label: params.isServerAdmin ? 'unset-server-admin' : 'set-server-admin',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addEditFriendGroupNameOption(params: { show: boolean }, onClick: () => void): this {
+  addEditFriendGroupNameOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'edit-friend-group-name',
       label: 'edit-friend-group-name',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addDeleteFriendGroupOption(params: { show: boolean }, onClick: () => void): this {
+  addDeleteFriendGroupOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'delete-friend-group',
       label: 'delete-friend-group',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addAddFriendOption(params: { show: boolean }, onClick: () => void): this {
+  addAddFriendOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'add-friend',
       label: 'add-friend',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addEditNoteOption(params: { show: boolean }, onClick: () => void): this {
+  addEditNoteOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'edit-note',
       label: 'edit-note',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addPermissionSettingOption(params: { show: boolean; disabled: boolean; onHideOrShowOnlineClick: () => void; onNotifyFriendOnlineClick: () => void }): this {
+  addPermissionSettingOption(params: { isShown: boolean; isDisabled: boolean; onHideOrShowOnlineClick: () => void; onNotifyFriendOnlineClick: () => void }): this {
     this.options.push({
       id: 'permission-setting',
       label: 'permission-setting',
       icon: 'submenu',
-      show: params.show,
-      disabled: params.disabled,
+      isShown: params.isShown,
+      isDisabled: params.isDisabled,
       hasSubmenu: true,
       submenuItems: [
-        { id: 'hide-online-to-friend', label: 'hide-online-to-friend', disabled: params.disabled, onClick: params.onHideOrShowOnlineClick },
-        { id: 'notify-friend-online', label: 'notify-friend-online', disabled: params.disabled, onClick: params.onNotifyFriendOnlineClick },
+        { id: 'hide-online-to-friend', label: 'hide-online-to-friend', isDisabled: params.isDisabled, onClick: params.onHideOrShowOnlineClick },
+        { id: 'notify-friend-online', label: 'notify-friend-online', isDisabled: params.isDisabled, onClick: params.onNotifyFriendOnlineClick },
       ],
     });
 
     return this;
   }
 
-  addEditFriendFriendGroupOption(params: { show: boolean }, submenuItems: Types.ContextMenuItem[]): this {
+  addEditFriendFriendGroupOption(params: { isShown: boolean }, submenuItems: Types.ContextMenuItem[]): this {
     this.options.push({
       id: 'edit-friend-friend-group',
       label: 'edit-friend-friend-group',
       icon: 'submenu',
-      show: params.show,
+      isShown: params.isShown,
       hasSubmenu: true,
       submenuItems: submenuItems,
     });
@@ -527,44 +527,44 @@ export class ContextMenu {
     return this;
   }
 
-  addFriendGroupOption(params: { friendGroup: Types.FriendGroup; show: boolean }, onClick: () => void): this {
+  addFriendGroupOption(params: { friendGroup: Types.FriendGroup; isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: `friend-group-${params.friendGroup.friendGroupId}`,
       label: params.friendGroup.name,
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addBlockUserOption(params: { show: boolean; isBlocked: boolean }, onClick: () => void): this {
+  addBlockUserOption(params: { isShown: boolean; isBlocked: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'block',
       label: params.isBlocked ? 'unblock' : 'block',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addDeleteFriendOption(params: { show: boolean }, onClick: () => void): this {
+  addDeleteFriendOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'delete-friend',
       label: 'delete-friend',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addDeleteFriendApplicationOption(params: { show: boolean }, onClick: () => void): this {
+  addDeleteFriendApplicationOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'delete-friend-application',
       label: 'delete-friend-application',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
@@ -591,89 +591,89 @@ export class ContextMenu {
     return this;
   }
 
-  addTerminateSelfMembershipOption(params: { show: boolean }, onClick: () => void): this {
+  addTerminateSelfMembershipOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'terminate-self-membership',
       label: 'terminate-self-membership',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addJoinMemberChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addJoinMemberChannelOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'join-user-channel',
       label: 'join-user-channel',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addAddToQueueOption(params: { show: boolean; disabled: boolean }, onClick: () => void): this {
+  addAddToQueueOption(params: { isShown: boolean; isDisabled: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'add-to-queue',
       label: 'add-to-queue',
-      show: params.show,
-      disabled: params.disabled,
+      isShown: params.isShown,
+      isDisabled: params.isDisabled,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addSetMuteOption(params: { show: boolean; isMuted: boolean }, onClick: () => void): this {
+  addSetMuteOption(params: { isShown: boolean; isMuted: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'set-mute',
       label: params.isMuted ? 'unmute' : 'mute',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addMoveToChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addMoveToChannelOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'move-to-channel',
       label: 'move-to-channel',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addForbidVoiceOption(params: { show: boolean; isVoiceMuted: boolean }, onClick: () => void): this {
+  addForbidVoiceOption(params: { isShown: boolean; isVoiceMuted: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'forbid-voice',
       label: params.isVoiceMuted ? 'unforbid-voice' : 'forbid-voice',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addForbidTextOption(params: { show: boolean; isTextMuted: boolean }, onClick: () => void): this {
+  addForbidTextOption(params: { isShown: boolean; isTextMuted: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'forbid-text',
       label: params.isTextMuted ? 'unforbid-text' : 'forbid-text',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addOpenAnnouncementOption(params: { show: boolean }, onClick: () => void): this {
+  addOpenAnnouncementOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'open-announcement',
       label: 'open-announcement',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
@@ -710,36 +710,36 @@ export class ContextMenu {
     return this;
   }
 
-  addFreeSpeechOption(params: { show: boolean; isFreeMode: boolean }, onClick: () => void): this {
+  addFreeSpeechOption(params: { isShown: boolean; isFreeMode: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'free-speech',
       label: 'free-speech',
       icon: params.isFreeMode ? 'checked' : '',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addAdminSpeechOption(params: { show: boolean; isAdminMode: boolean }, onClick: () => void): this {
+  addAdminSpeechOption(params: { isShown: boolean; isAdminMode: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'admin-speech',
       label: 'admin-speech',
       icon: params.isAdminMode ? 'checked' : '',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addQueueSpeechOption(params: { show: boolean; isQueueMode: boolean }, onClick: () => void, submenuItems: Types.ContextMenuItem[]): this {
+  addQueueSpeechOption(params: { isShown: boolean; isQueueMode: boolean }, onClick: () => void, submenuItems: Types.ContextMenuItem[]): this {
     this.options.push({
       id: 'queue-speech',
       label: 'queue-speech',
       icon: params.isQueueMode ? 'submenu' : '',
-      show: params.show,
+      isShown: params.isShown,
       hasSubmenu: params.isQueueMode,
       submenuItems: submenuItems,
       onClick: onClick,
@@ -748,79 +748,79 @@ export class ContextMenu {
     return this;
   }
 
-  addForbidQueueOption(params: { show: boolean; isForbidQueue: boolean }, onClick: () => void): this {
+  addForbidQueueOption(params: { isShown: boolean; isQueueForbidden: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'forbid-queue',
       label: 'forbid-queue',
-      icon: params.isForbidQueue ? 'checked' : '',
-      show: params.show,
+      icon: params.isQueueForbidden ? 'checked' : '',
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addControlQueueOption(params: { show: boolean; isQueueControlled: boolean }, onClick: () => void): this {
+  addControlQueueOption(params: { isShown: boolean; isQueueControlled: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'control-queue',
       label: 'control-queue',
       icon: params.isQueueControlled ? 'checked' : '',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addIncreaseQueueTimeOption(params: { show: boolean }, onClick: () => void): this {
+  addIncreaseQueueTimeOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'increase-queue-time',
       label: 'increase-queue-time',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addMoveUpQueueOption(params: { show: boolean }, onClick: () => void): this {
+  addMoveUpQueueOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'move-up-queue',
       label: 'move-up-queue',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addMoveDownQueueOption(params: { show: boolean }, onClick: () => void): this {
+  addMoveDownQueueOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'move-down-queue',
       label: 'move-down-queue',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addRemoveFromQueueOption(params: { show: boolean }, onClick: () => void): this {
+  addRemoveFromQueueOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'remove-from-queue',
       label: 'remove-from-queue',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 
     return this;
   }
 
-  addClearQueueOption(params: { show: boolean }, onClick: () => void): this {
+  addClearQueueOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'clear-queue',
       label: 'clear-queue',
-      show: params.show,
+      isShown: params.isShown,
       onClick: onClick,
     });
 

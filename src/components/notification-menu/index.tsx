@@ -17,7 +17,7 @@ const NotificationMenu: React.FC<NotificationMenuProps> = React.memo(({ x, y, di
   const [isVisible, setIsVisible] = useState(false);
   const [menuX, setMenuX] = useState(x);
   const [menuY, setMenuY] = useState(y);
-  const filteredItems = items.filter((item) => item?.show ?? true);
+  const filteredItems = items.filter((item) => item?.isShown ?? true);
 
   useLayoutEffect(() => {
     if (!menuRef.current) return;

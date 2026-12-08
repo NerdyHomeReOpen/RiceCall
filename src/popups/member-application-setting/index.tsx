@@ -11,11 +11,11 @@ type MemberApplicationSettingPopupProps = Types.PopupProps<'memberApplicationSet
 
 const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps> = React.memo(({ id, server }) => {
   const { t } = useTranslation();
-  const [serverReceiveApplication, setServerReceiveApplication] = useState<boolean>(server.receiveApply);
+  const [canReceiveApplications, setCanReceiveApplications] = useState<boolean>(server.receiveApply);
   const [serverApplyNote, setServerApplyNote] = useState<string>(server.applyNotice);
 
   const handleReceiveApplicationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setServerReceiveApplication(e.target.checked);
+    setCanReceiveApplications(e.target.checked);
   };
 
   const handleApplyNoteChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -23,7 +23,7 @@ const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps
   };
 
   const handleConfirmButtonClick = () => {
-    editServer(server.serverId, { receiveApply: !!serverReceiveApplication, applyNotice: serverApplyNote });
+    editServer(server.serverId, { receiveApply: !!canReceiveApplications, applyNotice: serverApplyNote });
     ipc.popup.close(id);
   };
 
@@ -37,7 +37,7 @@ const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps
         <div className="dialog-content col">
           <div className="input-box row">
             <div className="label">{t('is-receive-member-application-label')}</div>
-            <input name="receive-apply" type="checkbox" checked={serverReceiveApplication} onChange={handleReceiveApplicationChange} />
+            <input name="receive-apply" type="checkbox" checked={canReceiveApplications} onChange={handleReceiveApplicationChange} />
           </div>
           <div className="input-box col">
             <div className="label">{t('apply-member-note')}</div>

@@ -50,22 +50,24 @@ export const useChannelContextMenu = ({
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addJoinChannelOption({ show: !isInChannel, disabled: !canJoin }, () => connectChannel(currentServer.serverId, channel.channelId, canJoin, isPasswordNeeded))
+        .addJoinChannelOption({ isShown: !isInChannel, isDisabled: !canJoin }, () => connectChannel(currentServer.serverId, channel.channelId, canJoin, isPasswordNeeded))
         .addViewOrEditOption(() => openChannelSetting(user.userId, currentServer.serverId, channel.channelId))
         .addSeparator()
-        .addCreateChannelOption({ show: canCreateChannel }, () => openCreateChannel(user.userId, currentServer.serverId))
-        .addCreateSubChannelOption({ show: canCreateSubChannel }, () => openCreateChannel(user.userId, currentServer.serverId, channel.categoryId ?? channel.channelId))
-        .addDeleteChannelOption({ show: canDeleteChannel }, () => deleteChannel(currentServer.serverId, channel.channelId, channel.name))
+        .addCreateChannelOption({ isShown: canCreateChannel }, () => openCreateChannel(user.userId, currentServer.serverId))
+        .addCreateSubChannelOption({ isShown: canCreateSubChannel }, () => openCreateChannel(user.userId, currentServer.serverId, channel.categoryId ?? channel.channelId))
+        .addDeleteChannelOption({ isShown: canDeleteChannel }, () => deleteChannel(currentServer.serverId, channel.channelId, channel.name))
         .addSeparator()
-        .addBroadcastOption({ show: canBroadcast }, () => openServerBroadcast(currentServer.serverId, channel.channelId))
+        .addBroadcastOption({ isShown: canBroadcast }, () => openServerBroadcast(currentServer.serverId, channel.channelId))
         .addSeparator()
-        .addMoveAllMembersToChannelOption({ show: canMoveAllMembersToChannel }, () => moveAllMembersToChannel(movableChannelMemberIds, currentServer.serverId, currentChannel.channelId))
-        .addEditChannelOrderOption({ show: canEditChannelOrder }, () => openEditChannelOrder(user.userId, currentServer.serverId))
+        .addMoveAllMembersToChannelOption({ isShown: canMoveAllMembersToChannel }, () => moveAllMembersToChannel(movableChannelMemberIds, currentServer.serverId, currentChannel.channelId))
+        .addEditChannelOrderOption({ isShown: canEditChannelOrder }, () => openEditChannelOrder(user.userId, currentServer.serverId))
         .addSeparator()
-        .addKickChannelMembersFromServerOption({ show: canKickChannelMembersFromServer }, () => kickMembersFromServer(movableChannelMemberIds, currentServer.serverId))
-        .addKickAllMembersFromServerOption({ show: canKickAllMembersFromServer }, () => kickMembersFromServer(movableServerMemberIds, currentServer.serverId))
+        .addKickChannelMembersFromServerOption({ isShown: canKickChannelMembersFromServer }, () => kickMembersFromServer(movableChannelMemberIds, currentServer.serverId))
+        .addKickAllMembersFromServerOption({ isShown: canKickAllMembersFromServer }, () => kickMembersFromServer(movableServerMemberIds, currentServer.serverId))
         .addSeparator()
-        .addSetReceptionLobbyOption({ show: canSetReceptionLobby, disabled: isPrivateChannel || isReadonlyChannel }, () => editServer(currentServer.serverId, { receptionLobbyId: channel.channelId }))
+        .addSetReceptionLobbyOption({ isShown: canSetReceptionLobby, isDisabled: isPrivateChannel || isReadonlyChannel }, () =>
+          editServer(currentServer.serverId, { receptionLobbyId: channel.channelId }),
+        )
         .build(),
     [
       user,

@@ -94,8 +94,8 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
       ...prev,
       domain: domains.map((d) => ({
         domain: d,
-        dns: { resolved: false, addresses: [], error: null },
-        mtr: { executed: false, hops: [], error: null },
+        dns: { isResolved: false, addresses: [], error: null },
+        mtr: { isExecuted: false, hops: [], error: null },
       })),
     }));
 
@@ -128,8 +128,8 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
             sfu: [
               {
                 domain: sfuIp,
-                dns: { resolved: true, addresses: [sfuIp], error: null },
-                mtr: { executed: false, hops: [], error: null },
+                dns: { isResolved: true, addresses: [sfuIp], error: null },
+                mtr: { isExecuted: false, hops: [], error: null },
               },
             ],
           }));
@@ -183,7 +183,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
       reports.domain.forEach((result) => {
         content += `Target: ${result.domain} (${result.dns.addresses.join(', ') || 'DNS Failed'})\n`;
 
-        if (result.mtr.executed) {
+        if (result.mtr.isExecuted) {
           content += `Hop | Host                 | Loss% | Min   | Max   | Avg\n`;
 
           result.mtr.hops.forEach((hop, hopIndex) => {
@@ -203,7 +203,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
       reports.sfu.forEach((result) => {
         content += `Target: ${result.domain}\n`;
 
-        if (result.mtr.executed) {
+        if (result.mtr.isExecuted) {
           content += `Hop | Host                 | Loss% | Min   | Max   | Avg\n`;
 
           result.mtr.hops.forEach((hop, hopIndex) => {
@@ -252,7 +252,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
         if (hops && domain) {
           setReports((prev) => {
             const isSfu = prev.sfu?.some((r) => r.domain === domain);
-            const updateTarget = (list?: Types.DiagnosisResult[]) => list?.map((r) => (r.domain === domain ? { ...r, mtr: { ...r.mtr, executed: true, hops } } : r));
+            const updateTarget = (list?: Types.DiagnosisResult[]) => list?.map((r) => (r.domain === domain ? { ...r, mtr: { ...r.mtr, isExecuted: true, hops } } : r));
             if (isSfu) return { ...prev, sfu: updateTarget(prev.sfu) };
             return { ...prev, domain: updateTarget(prev.domain) };
           });
@@ -307,9 +307,9 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
       <div key={index} className="p-[12px] mb-[14px] overflow-x-scroll bg-popup-background border border-border rounded-[8px]">
         <div className="sticky top-0 left-0 flex items-center justify-between pb-[6px] mb-[8px] text-[0.9rem] font-semibold text-text-link border-b border-border">
           <span>Target: {result.domain}</span>
-          {result.dns.resolved && <span className="text-[0.75rem] font-normal text-text-color-quaternary">{result.dns.addresses[0]}</span>}
+          {result.dns.isResolved && <span className="text-[0.75rem] font-normal text-text-color-quaternary">{result.dns.addresses[0]}</span>}
         </div>
-        {result.mtr.executed ? (
+        {result.mtr.isExecuted ? (
           <table className="w-full text-[0.8rem] text-text-color-secondary border-collapse [&_th]:py-[6px] [&_th]:px-[8px] [&_th]:font-medium [&_th]:text-text-color [&_th]:text-left [&_th]:border-b [&_th]:border-border [&_td]:py-[6px] [&_td]:px-[8px] [&_td]:border-b [&_td]:border-border [&_tr:last-child_td]:[border-bottom:none]">
             <thead>
               <tr>

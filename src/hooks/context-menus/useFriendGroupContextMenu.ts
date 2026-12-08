@@ -17,8 +17,8 @@ export const useFriendGroupContextMenu = ({ user, friendGroup }: UseFriendGroupC
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addEditFriendGroupNameOption({ show: isCustomFriendGroup }, () => openEditFriendGroupName(user.userId, friendGroup.friendGroupId))
-        .addDeleteFriendGroupOption({ show: isCustomFriendGroup }, () => deleteFriendGroup(friendGroup.friendGroupId, friendGroup.name))
+        .addEditFriendGroupNameOption({ isShown: isCustomFriendGroup }, () => openEditFriendGroupName(user.userId, friendGroup.friendGroupId))
+        .addDeleteFriendGroupOption({ isShown: isCustomFriendGroup }, () => deleteFriendGroup(friendGroup.friendGroupId, friendGroup.name))
         .build(),
     [user, friendGroup, isCustomFriendGroup],
   );

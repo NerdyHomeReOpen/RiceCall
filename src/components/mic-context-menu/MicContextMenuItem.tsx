@@ -16,7 +16,7 @@ const MicContextMenuItem: React.FC<MicContextMenuItemProps> = React.memo(({ dire
   const [subMenu, setSubMenu] = useState<React.ReactNode>(null);
 
   const handleClick = () => {
-    if (item.disabled) return;
+    if (item.isDisabled) return;
     item.onClick?.();
     onClose();
   };
@@ -35,7 +35,7 @@ const MicContextMenuItem: React.FC<MicContextMenuItemProps> = React.memo(({ dire
 
   return (
     <div
-      className={`relative flex items-center justify-center w-full px-[30px] py-[8px] text-text-color-quaternary hover:text-text-color-secondary before:absolute before:left-[6px] before:self-center before:min-w-[16px] before:min-h-[16px] before:content-[''] before:bg-no-repeat before:bg-center before:bg-auto ${item.disabled ? 'disabled' : ''}`}
+      className={`relative flex items-center justify-center w-full px-[30px] py-[8px] text-text-color-quaternary hover:text-text-color-secondary before:absolute before:left-[6px] before:self-center before:min-w-[16px] before:min-h-[16px] before:content-[''] before:bg-no-repeat before:bg-center before:bg-auto ${item.isDisabled ? 'disabled' : ''}`}
       data-type={item.icon || ''}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}

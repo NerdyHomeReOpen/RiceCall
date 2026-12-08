@@ -181,25 +181,25 @@ export function registerSystemHandlers(): void {
     event.returnValue = store.get('locale');
   });
 
-  ipcMain.on('set-is-auto-login-enabled', (_, enable = false) => {
-    store.set('isAutoLoginEnabled', enable);
-    broadcast('is-auto-login-enabled', enable);
+  ipcMain.on('set-is-auto-login-enabled', (_, isEnabled = false) => {
+    store.set('isAutoLoginEnabled', isEnabled);
+    broadcast('is-auto-login-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-auto-launch-enabled', (_, enable = false) => {
-    setIsAutoLaunchEnabled(enable);
-    broadcast('is-auto-launch-enabled', enable);
+  ipcMain.on('set-is-auto-launch-enabled', (_, isEnabled = false) => {
+    setIsAutoLaunchEnabled(isEnabled);
+    broadcast('is-auto-launch-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-always-on-top', (_, enable = false) => {
-    store.set('isAlwaysOnTop', enable);
-    broadcast('is-always-on-top', enable);
-    mainWindow?.setAlwaysOnTop(enable);
+  ipcMain.on('set-is-always-on-top', (_, isEnabled = false) => {
+    store.set('isAlwaysOnTop', isEnabled);
+    broadcast('is-always-on-top', isEnabled);
+    mainWindow?.setAlwaysOnTop(isEnabled);
   });
 
-  ipcMain.on('set-is-status-auto-idle-enabled', (_, enable = false) => {
-    store.set('isStatusAutoIdleEnabled', enable);
-    broadcast('is-status-auto-idle-enabled', enable);
+  ipcMain.on('set-is-status-auto-idle-enabled', (_, isEnabled = false) => {
+    store.set('isStatusAutoIdleEnabled', isEnabled);
+    broadcast('is-status-auto-idle-enabled', isEnabled);
   });
 
   ipcMain.on('set-status-auto-idle-minutes', (_, value = 10) => {
@@ -207,9 +207,9 @@ export function registerSystemHandlers(): void {
     broadcast('status-auto-idle-minutes', value);
   });
 
-  ipcMain.on('set-is-status-auto-dnd-enabled', (_, enable = false) => {
-    store.set('isStatusAutoDndEnabled', enable);
-    broadcast('is-status-auto-dnd-enabled', enable);
+  ipcMain.on('set-is-status-auto-dnd-enabled', (_, isEnabled = false) => {
+    store.set('isStatusAutoDndEnabled', isEnabled);
+    broadcast('is-status-auto-dnd-enabled', isEnabled);
   });
 
   ipcMain.on('set-channel-ui-mode', (_, mode = 'classic') => {
@@ -217,9 +217,9 @@ export function registerSystemHandlers(): void {
     broadcast('channel-ui-mode', mode);
   });
 
-  ipcMain.on('set-close-to-tray', (_, enable = false) => {
-    store.set('closeToTray', enable);
-    broadcast('close-to-tray', enable);
+  ipcMain.on('set-close-to-tray', (_, isEnabled = false) => {
+    store.set('closeToTray', isEnabled);
+    broadcast('close-to-tray', isEnabled);
   });
 
   ipcMain.on('set-font', (_, font = '') => {
@@ -252,9 +252,9 @@ export function registerSystemHandlers(): void {
     broadcast('record-save-path', path);
   });
 
-  ipcMain.on('set-is-mix-effect-enabled', (_, enable = false) => {
-    store.set('isMixEffectEnabled', enable);
-    broadcast('is-mix-effect-enabled', enable);
+  ipcMain.on('set-is-mix-effect-enabled', (_, isEnabled = false) => {
+    store.set('isMixEffectEnabled', isEnabled);
+    broadcast('is-mix-effect-enabled', isEnabled);
   });
 
   ipcMain.on('set-mix-effect-type', (_, type = '') => {
@@ -262,29 +262,29 @@ export function registerSystemHandlers(): void {
     broadcast('mix-effect-type', type);
   });
 
-  ipcMain.on('set-is-auto-mix-setting-enabled', (_, enable = false) => {
-    store.set('isAutoMixSettingEnabled', enable);
-    broadcast('is-auto-mix-setting-enabled', enable);
+  ipcMain.on('set-is-auto-mix-setting-enabled', (_, isEnabled = false) => {
+    store.set('isAutoMixSettingEnabled', isEnabled);
+    broadcast('is-auto-mix-setting-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-echo-cancellation-enabled', (_, enable = false) => {
-    store.set('isEchoCancellationEnabled', enable);
-    broadcast('is-echo-cancellation-enabled', enable);
+  ipcMain.on('set-is-echo-cancellation-enabled', (_, isEnabled = false) => {
+    store.set('isEchoCancellationEnabled', isEnabled);
+    broadcast('is-echo-cancellation-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-noise-cancellation-enabled', (_, enable = false) => {
-    store.set('isNoiseCancellationEnabled', enable);
-    broadcast('is-noise-cancellation-enabled', enable);
+  ipcMain.on('set-is-noise-cancellation-enabled', (_, isEnabled = false) => {
+    store.set('isNoiseCancellationEnabled', isEnabled);
+    broadcast('is-noise-cancellation-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-microphone-amplification-enabled', (_, enable = false) => {
-    store.set('isMicrophoneAmplificationEnabled', enable);
-    broadcast('is-microphone-amplification-enabled', enable);
+  ipcMain.on('set-is-microphone-amplification-enabled', (_, isEnabled = false) => {
+    store.set('isMicrophoneAmplificationEnabled', isEnabled);
+    broadcast('is-microphone-amplification-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-manual-mix-mode', (_, enable = false) => {
-    store.set('isManualMixMode', enable);
-    broadcast('is-manual-mix-mode', enable);
+  ipcMain.on('set-is-manual-mix-mode', (_, isEnabled = false) => {
+    store.set('isManualMixMode', isEnabled);
+    broadcast('is-manual-mix-mode', isEnabled);
   });
 
   ipcMain.on('set-mix-mode', (_, mode = 'all') => {
@@ -302,9 +302,9 @@ export function registerSystemHandlers(): void {
     broadcast('default-speaking-key', key);
   });
 
-  ipcMain.on('set-disable-message-history', (_, enable = false) => {
-    store.set('disableMessageHistory', enable);
-    broadcast('disable-message-history', enable);
+  ipcMain.on('set-disable-message-history', (_, isDisabled = false) => {
+    store.set('disableMessageHistory', isDisabled);
+    broadcast('disable-message-history', isDisabled);
   });
 
   ipcMain.on('set-hot-key-open-main-window', (_, key = '') => {
@@ -332,48 +332,48 @@ export function registerSystemHandlers(): void {
     broadcast('hot-key-toggle-microphone', key);
   });
 
-  ipcMain.on('set-disable-all-sound-effect', (_, enable = false) => {
-    store.set('disableAllSoundEffect', enable);
-    broadcast('disable-all-sound-effect', enable);
+  ipcMain.on('set-disable-all-sound-effect', (_, isDisabled = false) => {
+    store.set('disableAllSoundEffect', isDisabled);
+    broadcast('disable-all-sound-effect', isDisabled);
   });
 
-  ipcMain.on('set-is-enter-voice-channel-sound-enabled', (_, enable = false) => {
-    store.set('isEnterVoiceChannelSoundEnabled', enable);
-    broadcast('is-enter-voice-channel-sound-enabled', enable);
+  ipcMain.on('set-is-enter-voice-channel-sound-enabled', (_, isEnabled = false) => {
+    store.set('isEnterVoiceChannelSoundEnabled', isEnabled);
+    broadcast('is-enter-voice-channel-sound-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-leave-voice-channel-sound-enabled', (_, enable = false) => {
-    store.set('isLeaveVoiceChannelSoundEnabled', enable);
-    broadcast('is-leave-voice-channel-sound-enabled', enable);
+  ipcMain.on('set-is-leave-voice-channel-sound-enabled', (_, isEnabled = false) => {
+    store.set('isLeaveVoiceChannelSoundEnabled', isEnabled);
+    broadcast('is-leave-voice-channel-sound-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-start-speaking-sound-enabled', (_, enable = false) => {
-    store.set('isStartSpeakingSoundEnabled', enable);
-    broadcast('is-start-speaking-sound-enabled', enable);
+  ipcMain.on('set-is-start-speaking-sound-enabled', (_, isEnabled = false) => {
+    store.set('isStartSpeakingSoundEnabled', isEnabled);
+    broadcast('is-start-speaking-sound-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-stop-speaking-sound-enabled', (_, enable = false) => {
-    store.set('isStopSpeakingSoundEnabled', enable);
-    broadcast('is-stop-speaking-sound-enabled', enable);
+  ipcMain.on('set-is-stop-speaking-sound-enabled', (_, isEnabled = false) => {
+    store.set('isStopSpeakingSoundEnabled', isEnabled);
+    broadcast('is-stop-speaking-sound-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-receive-direct-message-sound-enabled', (_, enable = false) => {
-    store.set('isReceiveDirectMessageSoundEnabled', enable);
-    broadcast('is-receive-direct-message-sound-enabled', enable);
+  ipcMain.on('set-is-receive-direct-message-sound-enabled', (_, isEnabled = false) => {
+    store.set('isReceiveDirectMessageSoundEnabled', isEnabled);
+    broadcast('is-receive-direct-message-sound-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-receive-channel-message-sound-enabled', (_, enable = false) => {
-    store.set('isReceiveChannelMessageSoundEnabled', enable);
-    broadcast('is-receive-channel-message-sound-enabled', enable);
+  ipcMain.on('set-is-receive-channel-message-sound-enabled', (_, isEnabled = false) => {
+    store.set('isReceiveChannelMessageSoundEnabled', isEnabled);
+    broadcast('is-receive-channel-message-sound-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-auto-check-for-updates-enabled', (_, enable = false) => {
-    store.set('isAutoCheckForUpdatesEnabled', enable);
+  ipcMain.on('set-is-auto-check-for-updates-enabled', (_, isEnabled = false) => {
+    store.set('isAutoCheckForUpdatesEnabled', isEnabled);
 
-    if (enable) startCheckForUpdates();
+    if (isEnabled) startCheckForUpdates();
     else stopCheckForUpdates();
 
-    broadcast('is-auto-check-for-updates-enabled', enable);
+    broadcast('is-auto-check-for-updates-enabled', isEnabled);
   });
 
   ipcMain.on('set-update-check-interval', (_, interval = 1 * 60 * 1000) => {

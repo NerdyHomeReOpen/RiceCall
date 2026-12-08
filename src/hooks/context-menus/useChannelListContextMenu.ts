@@ -24,13 +24,13 @@ export const useChannelListContextMenu = ({ user, currentServer, currentChannel,
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addCreateChannelOption({ show: canCreateChannel }, () => openCreateChannel(user.userId, currentServer.serverId))
+        .addCreateChannelOption({ isShown: canCreateChannel }, () => openCreateChannel(user.userId, currentServer.serverId))
         .addSeparator()
-        .addKickAllMembersFromServerOption({ show: canKickAllMembersFromServer }, () => kickMembersFromServer(movableServerMemberIds, currentServer.serverId))
+        .addKickAllMembersFromServerOption({ isShown: canKickAllMembersFromServer }, () => kickMembersFromServer(movableServerMemberIds, currentServer.serverId))
         .addSeparator()
-        .addBroadcastOption({ show: canBroadcast }, () => openServerBroadcast(currentServer.serverId, currentChannel.channelId))
+        .addBroadcastOption({ isShown: canBroadcast }, () => openServerBroadcast(currentServer.serverId, currentChannel.channelId))
         .addSeparator()
-        .addEditChannelOrderOption({ show: canEditChannelOrder }, () => openEditChannelOrder(user.userId, currentServer.serverId))
+        .addEditChannelOrderOption({ isShown: canEditChannelOrder }, () => openEditChannelOrder(user.userId, currentServer.serverId))
         .build(),
     [user, currentServer, currentChannel, movableServerMemberIds, canCreateChannel, canKickAllMembersFromServer, canBroadcast, canEditChannelOrder],
   );

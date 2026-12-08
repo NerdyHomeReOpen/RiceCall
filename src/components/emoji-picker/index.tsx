@@ -12,7 +12,7 @@ interface EmojiPickerProps {
   y: number;
   direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
   anchorElement?: HTMLElement | null;
-  showFontbar?: boolean;
+  shouldShowFontbar?: boolean;
   fontSize?: string;
   textColor?: string;
   onEmojiSelect?: (code: string, full: string) => void;
@@ -21,7 +21,7 @@ interface EmojiPickerProps {
 }
 
 const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
-  ({ x, y, direction, anchorElement, showFontbar = false, fontSize: propFontSize = '13px', textColor: propTextColor = '#000000', onEmojiSelect, onFontSizeChange, onTextColorChange }) => {
+  ({ x, y, direction, anchorElement, shouldShowFontbar = false, fontSize: propFontSize = '13px', textColor: propTextColor = '#000000', onEmojiSelect, onFontSizeChange, onTextColorChange }) => {
     const { showColorPicker } = useContextMenu();
     const { t } = useTranslation();
     const emojiPickerRef = useRef<HTMLDivElement>(null);
@@ -147,11 +147,11 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
     return (
       <div
         ref={emojiPickerRef}
-        className={`context-menu-container absolute z-10000 box-border flex flex-col pr-px pb-px overflow-hidden bg-background rounded-[2px] shadow-box-shadow ${!showFontbar ? 'h-[200px]' : ''}`}
+        className={`context-menu-container absolute z-10000 box-border flex flex-col pr-px pb-px overflow-hidden bg-background rounded-[2px] shadow-box-shadow ${!shouldShowFontbar ? 'h-[200px]' : ''}`}
         style={isVisible ? { left: pickerX, top: pickerY, position: 'fixed' } : { opacity: 0, position: 'fixed' }}
         onMouseDown={(e) => e.stopPropagation()}
       >
-        {showFontbar && (
+        {shouldShowFontbar && (
           <div className="flex gap-[5px] items-center h-[34px] pt-[10px] pl-[10px]">
             <div className="flex-[0_0_12px] w-[12px] h-[12px] mr-[8px] ml-[10px] bg-[url('/channel/FontButton.svg')] bg-no-repeat bg-center bg-contain" aria-hidden="true" />
             <div className="select-box w-[65px]!">

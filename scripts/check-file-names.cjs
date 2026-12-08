@@ -32,8 +32,8 @@ function checkDirectory(directory) {
       entryPath !== path.join('src', 'popups', 'popup-registry.tsx');
 
     const isHook = parts[1] === 'hooks' && ['.ts', '.tsx'].includes(extension) && hookName.test(stem);
-    const valid = isComponent ? componentName.test(stem) : isHook || kebabCase.test(stem);
-    if (!valid) failures.push(entryPath);
+    const isValid = isComponent ? componentName.test(stem) : isHook || kebabCase.test(stem);
+    if (!isValid) failures.push(entryPath);
   }
 }
 

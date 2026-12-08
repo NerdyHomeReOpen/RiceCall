@@ -128,7 +128,7 @@ const MicButton: React.FC = React.memo(() => {
           {
             id: 'untake-mic',
             label: t('untake-mic'),
-            show: isCurrentChannelQueueMode,
+            isShown: isCurrentChannelQueueMode,
             onClick: () => leaveQueue(currentServer.serverId, currentChannel.channelId),
           },
         ]);
@@ -139,7 +139,7 @@ const MicButton: React.FC = React.memo(() => {
           {
             id: 'take-mic-in-queue',
             label: t('take-mic-in-queue'),
-            show: isCurrentChannelQueueMode,
+            isShown: isCurrentChannelQueueMode,
             onClick: () => joinQueue(currentServer.serverId, currentChannel.channelId),
           },
           {
@@ -149,7 +149,7 @@ const MicButton: React.FC = React.memo(() => {
           {
             id: 'take-mic-directly',
             label: t('take-mic-directly'),
-            show: isCurrentChannelQueueMode,
+            isShown: isCurrentChannelQueueMode,
             onClick: () => joinQueue(currentServer.serverId, currentChannel.channelId, -2),
           },
         ]);

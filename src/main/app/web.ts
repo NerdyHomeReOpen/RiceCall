@@ -2,8 +2,8 @@ import { eventEmitter, store } from '@/main/web';
 
 import Logger from '@/utils/logger';
 
-export function hideDisclaimerNextTime(enable: boolean = false): void {
-  store.set('isDisclaimerHidden', enable);
+export function hideDisclaimerNextTime(isHidden: boolean = false): void {
+  store.set('isDisclaimerHidden', isHidden);
 }
 
 export function serverSelect(data: { serverDisplayId: string; serverId: string; timestamp: number }): void {

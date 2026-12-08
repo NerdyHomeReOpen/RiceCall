@@ -31,23 +31,23 @@ export const useFriendTabContextMenu = ({ user, friend, friendGroups, defaultFri
 
     for (const friendGroup of [defaultFriendGroup, ...friendGroups]) {
       const friendGroupId = friendGroup.friendGroupId || null;
-      friendGroupMenu.addFriendGroupOption({ friendGroup, show: friendGroupId !== friend.friendGroupId }, () => editFriend(friend.targetId, { friendGroupId }));
+      friendGroupMenu.addFriendGroupOption({ friendGroup, isShown: friendGroupId !== friend.friendGroupId }, () => editFriend(friend.targetId, { friendGroupId }));
     }
 
     const friendGroupItems = friendGroupMenu.build();
-    const canOpenFriendGroups = canEditFriendGroup && friendGroupItems.some((item) => item.show);
+    const canOpenFriendGroups = canEditFriendGroup && friendGroupItems.some((item) => item.isShown);
 
     return new ContextMenu()
-      .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(friend.targetId))
-      .addViewProfileOption({ show: true }, () => openUserInfo(friend.targetId))
-      .addAddFriendOption({ show: canAddFriend }, () => openApplyFriend(user.userId, friend.targetId))
-      .addEditNoteOption({ show: canEditNote }, () => openEditFriendNote(user.userId, friend.targetId))
+      .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(friend.targetId))
+      .addViewProfileOption({ isShown: true }, () => openUserInfo(friend.targetId))
+      .addAddFriendOption({ isShown: canAddFriend }, () => openApplyFriend(user.userId, friend.targetId))
+      .addEditNoteOption({ isShown: canEditNote }, () => openEditFriendNote(user.userId, friend.targetId))
       .addSeparator()
-      .addPermissionSettingOption({ show: canSetPermission, disabled: true, onHideOrShowOnlineClick: () => {}, onNotifyFriendOnlineClick: () => {} })
-      .addEditFriendFriendGroupOption({ show: canOpenFriendGroups }, friendGroupItems)
-      .addBlockUserOption({ show: !isSelf, isBlocked: friend.isBlocked }, () => (friend.isBlocked ? unblockUser(friend.targetId, friend.name) : blockUser(friend.targetId, friend.name)))
-      .addDeleteFriendOption({ show: canDeleteFriend }, () => deleteFriend(friend.targetId, friend.name))
-      .addDeleteFriendApplicationOption({ show: canDeleteFriendApplication }, () => deleteFriendApplication(friend.targetId))
+      .addPermissionSettingOption({ isShown: canSetPermission, isDisabled: true, onHideOrShowOnlineClick: () => {}, onNotifyFriendOnlineClick: () => {} })
+      .addEditFriendFriendGroupOption({ isShown: canOpenFriendGroups }, friendGroupItems)
+      .addBlockUserOption({ isShown: !isSelf, isBlocked: friend.isBlocked }, () => (friend.isBlocked ? unblockUser(friend.targetId, friend.name) : blockUser(friend.targetId, friend.name)))
+      .addDeleteFriendOption({ isShown: canDeleteFriend }, () => deleteFriend(friend.targetId, friend.name))
+      .addDeleteFriendApplicationOption({ isShown: canDeleteFriendApplication }, () => deleteFriendApplication(friend.targetId))
       .build();
   }, [user, friend, friendGroups, defaultFriendGroup, isSelf, canAddFriend, canEditNote, canSetPermission, canEditFriendGroup, canDeleteFriend, canDeleteFriendApplication]);
 

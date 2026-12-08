@@ -134,9 +134,9 @@ const RootPageComponent: React.FC = React.memo(() => {
             <LoadingSpinner />
           ) : (
             <>
-              <HomePage display={isSelectedHomePage} />
-              <FriendPage display={isSelectedFriendsPage} />
-              <ServerPage display={isSelectedServerPage} />
+              <HomePage isVisible={isSelectedHomePage} />
+              <FriendPage isVisible={isSelectedFriendsPage} />
+              <ServerPage isVisible={isSelectedServerPage} />
               <NotificationToaster />
             </>
           )}

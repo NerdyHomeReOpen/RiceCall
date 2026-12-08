@@ -1,7 +1,7 @@
 import type * as Types from '@/types';
 
 export function cleanMenu(items: Types.ContextMenuItem[]): Types.ContextMenuItem[] {
-  const preFiltered = items.filter((item) => item.id === 'separator' || item.show !== false);
+  const preFiltered = items.filter((item) => item.id === 'separator' || item.isShown !== false);
   const result: Types.ContextMenuItem[] = [];
 
   for (let i = 0; i < preFiltered.length; i++) {

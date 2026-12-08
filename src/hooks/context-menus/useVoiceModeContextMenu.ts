@@ -23,16 +23,16 @@ export const useVoiceModeContextMenu = ({ currentServer, currentChannel, permiss
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addFreeSpeechOption({ show: isChannelMod, isFreeMode: isCurrentChannelFreeMode }, () => editChannel(currentServer.serverId, currentChannel.channelId, { voiceMode: 'free' }))
-        .addAdminSpeechOption({ show: isChannelMod, isAdminMode: isCurrentChannelAdminMode }, () => editChannel(currentServer.serverId, currentChannel.channelId, { voiceMode: 'admin' }))
+        .addFreeSpeechOption({ isShown: isChannelMod, isFreeMode: isCurrentChannelFreeMode }, () => editChannel(currentServer.serverId, currentChannel.channelId, { voiceMode: 'free' }))
+        .addAdminSpeechOption({ isShown: isChannelMod, isAdminMode: isCurrentChannelAdminMode }, () => editChannel(currentServer.serverId, currentChannel.channelId, { voiceMode: 'admin' }))
         .addQueueSpeechOption(
-          { show: isChannelMod, isQueueMode: isCurrentChannelQueueMode },
+          { isShown: isChannelMod, isQueueMode: isCurrentChannelQueueMode },
           () => editChannel(currentServer.serverId, currentChannel.channelId, { voiceMode: 'queue' }),
           new ContextMenu()
-            .addForbidQueueOption({ show: isChannelMod, isForbidQueue: currentChannel.forbidQueue }, () =>
+            .addForbidQueueOption({ isShown: isChannelMod, isQueueForbidden: currentChannel.forbidQueue }, () =>
               editChannel(currentServer.serverId, currentChannel.channelId, { forbidQueue: !currentChannel.forbidQueue }),
             )
-            .addControlQueueOption({ show: isChannelMod, isQueueControlled }, () => controlQueue(currentServer.serverId, currentChannel.channelId))
+            .addControlQueueOption({ isShown: isChannelMod, isQueueControlled }, () => controlQueue(currentServer.serverId, currentChannel.channelId))
             .build(),
         )
         .build(),

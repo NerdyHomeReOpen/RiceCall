@@ -9,11 +9,11 @@ export const initialData = {
 };
 
 export const popup = {
-  open: async <T extends Types.PopupType>(type: T, id: string, ...[initialData, force]: Types.PopupOpenArgs<T>): Promise<unknown> => {
-    return await modules.default.openPopup(type, id, initialData ?? ({} as Types.PopupOpenData<T>), force);
+  open: async <T extends Types.PopupType>(type: T, id: string, ...[initialData, shouldForce]: Types.PopupOpenArgs<T>): Promise<unknown> => {
+    return await modules.default.openPopup(type, id, initialData ?? ({} as Types.PopupOpenData<T>), shouldForce);
   },
-  openRequest: async ({ type, id, initialData, force }: Types.PopupOpenRequest): Promise<unknown> => {
-    return await modules.default.openPopup(type, id, initialData, force);
+  openRequest: async ({ type, id, initialData, shouldForce }: Types.PopupOpenRequest): Promise<unknown> => {
+    return await modules.default.openPopup(type, id, initialData, shouldForce);
   },
   close: (id: string): void => {
     modules.default.closePopup(id);

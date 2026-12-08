@@ -7,12 +7,12 @@ import * as ipc from '@/main/ipc';
 import { Env } from '@/utils/env';
 
 interface LoginPageProps {
-  display: boolean;
+  isVisible: boolean;
   onRegisterButtonClick: () => void;
   onChangeEnvironmentButtonClick: () => void;
 }
 
-const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRegisterButtonClick, onChangeEnvironmentButtonClick }) => {
+const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, onRegisterButtonClick, onChangeEnvironmentButtonClick }) => {
   const { t } = useTranslation();
   const comboRef = useRef<HTMLDivElement>(null);
   const [account, setAccount] = useState<string>('');
@@ -110,7 +110,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRe
   }, []);
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center min-w-0 min-h-0 bg-background" style={display ? {} : { display: 'none' }}>
+    <main className="flex flex-1 flex-col items-center justify-center min-w-0 min-h-0 bg-background" style={isVisible ? {} : { display: 'none' }}>
       <main className="flex flex-col gap-[10px] items-center justify-center w-[226px] h-full">
         <div className="block min-w-[226px] min-h-[54px] bg-[url('/login_logo.svg')] bg-no-repeat bg-center bg-contain" />
         <form className="flex flex-col gap-[10px] items-center justify-center w-full h-[60%]" onSubmit={handleSubmit}>

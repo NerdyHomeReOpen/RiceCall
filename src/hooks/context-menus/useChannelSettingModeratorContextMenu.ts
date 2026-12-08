@@ -34,33 +34,33 @@ export const useChannelSettingModeratorContextMenu = ({ user, server, channel, m
 
   const buildContextMenu = useCallback(() => {
     const memberManagementItems = new ContextMenu()
-      .addTerminateMemberOption({ show: canTerminateMember }, () => terminateMember(moderator.userId, server.serverId, moderator.name))
-      .addSetChannelModOption({ show: canSetChannelMod, isChannelMod: isModeratorChannelMod }, () =>
+      .addTerminateMemberOption({ isShown: canTerminateMember }, () => terminateMember(moderator.userId, server.serverId, moderator.name))
+      .addSetChannelModOption({ isShown: canSetChannelMod, isChannelMod: isModeratorChannelMod }, () =>
         isModeratorChannelMod
           ? editChannelPermission(moderator.userId, server.serverId, channel.channelId, { permissionLevel: Permission.Member })
           : editChannelPermission(moderator.userId, server.serverId, channel.channelId, { permissionLevel: Permission.ChannelMod }),
       )
-      .addSetChannelAdminOption({ show: canSetChannelAdmin, isChannelAdmin: isModeratorChannelAdmin }, () =>
+      .addSetChannelAdminOption({ isShown: canSetChannelAdmin, isChannelAdmin: isModeratorChannelAdmin }, () =>
         isModeratorChannelAdmin
           ? editChannelPermission(moderator.userId, server.serverId, channel.categoryId || channel.channelId, { permissionLevel: Permission.Member })
           : editChannelPermission(moderator.userId, server.serverId, channel.categoryId || channel.channelId, { permissionLevel: Permission.ChannelAdmin }),
       )
-      .addSetServerAdminOption({ show: canSetServerAdmin, isServerAdmin: isModeratorServerAdmin }, () =>
+      .addSetServerAdminOption({ isShown: canSetServerAdmin, isServerAdmin: isModeratorServerAdmin }, () =>
         isModeratorServerAdmin
           ? editServerPermission(moderator.userId, server.serverId, { permissionLevel: Permission.Member })
           : editServerPermission(moderator.userId, server.serverId, { permissionLevel: Permission.ServerAdmin }),
       )
       .build();
 
-    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
+    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.isShown);
 
     return new ContextMenu()
-      .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(moderator.userId))
-      .addViewProfileOption({ show: true }, () => openUserInfo(moderator.userId))
-      .addEditNicknameOption({ show: canEditNickname }, () => openEditNickname(moderator.userId, server.serverId))
-      .addBlockMemberFromServerOption({ show: canBlockFromServer }, () => openBlockMember(moderator.userId, server.serverId))
+      .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(moderator.userId))
+      .addViewProfileOption({ isShown: true }, () => openUserInfo(moderator.userId))
+      .addEditNicknameOption({ isShown: canEditNickname }, () => openEditNickname(moderator.userId, server.serverId))
+      .addBlockMemberFromServerOption({ isShown: canBlockFromServer }, () => openBlockMember(moderator.userId, server.serverId))
       .addSeparator()
-      .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
+      .addMemberManagementOption({ isShown: canOpenMemberManagement }, memberManagementItems)
       .build();
   }, [
     server.serverId,

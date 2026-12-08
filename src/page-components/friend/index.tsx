@@ -6,10 +6,10 @@ import FriendPageSidebar from './FriendPageSidebar';
 import FriendPageContent from './FriendPageContent';
 
 interface FriendPageProps {
-  display: boolean;
+  isVisible: boolean;
 }
 
-const FriendPageComponent: React.FC<FriendPageProps> = React.memo(({ display }) => {
+const FriendPageComponent: React.FC<FriendPageProps> = React.memo(({ isVisible }) => {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const isResizingSidebarRef = useRef<boolean>(false);
 
@@ -33,7 +33,7 @@ const FriendPageComponent: React.FC<FriendPageProps> = React.memo(({ display }) 
   }, []);
 
   return (
-    <main className="flex flex-col w-full min-w-0 h-full min-h-0" style={display ? {} : { display: 'none' }}>
+    <main className="flex flex-col w-full min-w-0 h-full min-h-0" style={isVisible ? {} : { display: 'none' }}>
       <header className="flex gap-[5px] items-center h-[50px] px-[10px] py-[4px]">
         <FriendPageHeader />
       </header>

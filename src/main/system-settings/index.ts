@@ -49,46 +49,46 @@ export const systemSettings = {
     return modules.default.getSystemSettings();
   },
   isAutoLoginEnabled: {
-    set: (enable: boolean): void => {
-      modules.default.setIsAutoLoginEnabled(enable);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsAutoLoginEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsAutoLoginEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-auto-login-enabled', callback);
     },
   },
   isAutoLaunchEnabled: {
-    set: (enable: boolean): void => {
-      modules.default.setIsAutoLaunchEnabled(enable);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsAutoLaunchEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsAutoLaunchEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-auto-launch-enabled', callback);
     },
   },
   isAlwaysOnTop: {
-    set: (enable: boolean): void => {
-      modules.default.setIsAlwaysOnTop(enable);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsAlwaysOnTop(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsAlwaysOnTop();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-always-on-top', callback);
     },
   },
   isStatusAutoIdleEnabled: {
-    set: (enable: boolean): void => {
-      modules.default.setIsStatusAutoIdleEnabled(enable);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsStatusAutoIdleEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsStatusAutoIdleEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-status-auto-idle-enabled', callback);
     },
   },
@@ -104,13 +104,13 @@ export const systemSettings = {
     },
   },
   isStatusAutoDndEnabled: {
-    set: (enable: boolean): void => {
-      modules.default.setIsStatusAutoDndEnabled(enable);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsStatusAutoDndEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsStatusAutoDndEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-status-auto-dnd-enabled', callback);
     },
   },
@@ -126,13 +126,13 @@ export const systemSettings = {
     },
   },
   closeToTray: {
-    set: (enable: boolean): void => {
-      modules.default.setCloseToTray(enable);
+    set: (isEnabled: boolean): void => {
+      modules.default.setCloseToTray(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getCloseToTray();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('close-to-tray', callback);
     },
   },
@@ -203,13 +203,13 @@ export const systemSettings = {
     },
   },
   isMixEffectEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsMixEffectEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsMixEffectEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsMixEffectEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-mix-effect-enabled', callback);
     },
   },
@@ -225,57 +225,57 @@ export const systemSettings = {
     },
   },
   isAutoMixSettingEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsAutoMixSettingEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsAutoMixSettingEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsAutoMixSettingEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-auto-mix-setting-enabled', callback);
     },
   },
   isEchoCancellationEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsEchoCancellationEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsEchoCancellationEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsEchoCancellationEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-echo-cancellation-enabled', callback);
     },
   },
   isNoiseCancellationEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsNoiseCancellationEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsNoiseCancellationEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsNoiseCancellationEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-noise-cancellation-enabled', callback);
     },
   },
   isMicrophoneAmplificationEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsMicrophoneAmplificationEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsMicrophoneAmplificationEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsMicrophoneAmplificationEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-microphone-amplification-enabled', callback);
     },
   },
   isManualMixMode: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsManualMixMode(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsManualMixMode(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsManualMixMode();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-manual-mix-mode', callback);
     },
   },
@@ -313,13 +313,13 @@ export const systemSettings = {
     },
   },
   disableMessageHistory: {
-    set: (enabled: boolean): void => {
-      modules.default.setDisableMessageHistory(enabled);
+    set: (isDisabled: boolean): void => {
+      modules.default.setDisableMessageHistory(isDisabled);
     },
     get: (): boolean => {
       return modules.default.getDisableMessageHistory();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isDisabled: boolean) => void): (() => void) => {
       return modules.default.listen('disable-message-history', callback);
     },
   },
@@ -379,90 +379,90 @@ export const systemSettings = {
     },
   },
   disableAllSoundEffect: {
-    set: (enabled: boolean): void => {
-      modules.default.setDisableAllSoundEffect(enabled);
+    set: (isDisabled: boolean): void => {
+      modules.default.setDisableAllSoundEffect(isDisabled);
     },
     get: (): boolean => {
       return modules.default.getDisableAllSoundEffect();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isDisabled: boolean) => void): (() => void) => {
       return modules.default.listen('disable-all-sound-effect', callback);
     },
   },
   isEnterVoiceChannelSoundEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsEnterVoiceChannelSoundEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsEnterVoiceChannelSoundEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsEnterVoiceChannelSoundEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-enter-voice-channel-sound-enabled', callback);
     },
   },
   isLeaveVoiceChannelSoundEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsLeaveVoiceChannelSoundEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsLeaveVoiceChannelSoundEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsLeaveVoiceChannelSoundEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-leave-voice-channel-sound-enabled', callback);
     },
   },
   isStartSpeakingSoundEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsStartSpeakingSoundEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsStartSpeakingSoundEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsStartSpeakingSoundEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-start-speaking-sound-enabled', callback);
     },
   },
   isStopSpeakingSoundEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsStopSpeakingSoundEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsStopSpeakingSoundEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsStopSpeakingSoundEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-stop-speaking-sound-enabled', callback);
     },
   },
   isReceiveDirectMessageSoundEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsReceiveDirectMessageSoundEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsReceiveDirectMessageSoundEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsReceiveDirectMessageSoundEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-receive-direct-message-sound-enabled', callback);
     },
   },
   isReceiveChannelMessageSoundEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsReceiveChannelMessageSoundEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsReceiveChannelMessageSoundEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsReceiveChannelMessageSoundEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-receive-channel-message-sound-enabled', callback);
     },
   },
   isAutoCheckForUpdatesEnabled: {
-    set: (enabled: boolean): void => {
-      modules.default.setIsAutoCheckForUpdatesEnabled(enabled);
+    set: (isEnabled: boolean): void => {
+      modules.default.setIsAutoCheckForUpdatesEnabled(isEnabled);
     },
     get: (): boolean => {
       return modules.default.getIsAutoCheckForUpdatesEnabled();
     },
-    onUpdate: (callback: (enabled: boolean) => void): (() => void) => {
+    onUpdate: (callback: (isEnabled: boolean) => void): (() => void) => {
       return modules.default.listen('is-auto-check-for-updates-enabled', callback);
     },
   },

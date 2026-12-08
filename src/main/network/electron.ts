@@ -6,8 +6,20 @@ import Logger from '@/utils/logger';
 
 import { broadcast } from '@/main/electron';
 
+type RawDiagnosisResult = {
+  domain: string;
+  dns: { resolved: boolean; addresses: string[]; error: string | null };
+  mtr: { executed: boolean; hops: Types.MtrHop[]; error: string | null };
+};
+
+type RawFullReport = {
+  timestamp: string;
+  localNetwork: unknown;
+  diagnosis: RawDiagnosisResult[];
+};
+
 // networkdiagnosistool ships without types; these are the parts this module uses.
-type DiagnosisToolInstance = { run: (onProgress: (progress: Types.ProgressData) => void) => Promise<Types.FullReport>; cancel?: () => void };
+type DiagnosisToolInstance = { run: (onProgress: (progress: Types.ProgressData) => void) => Promise<RawFullReport>; cancel?: () => void };
 
 type DiagnosisToolConstructor = new (domains: string[], duration: number) => DiagnosisToolInstance;
 
@@ -72,9 +84,17 @@ export function registerNetworkHandlers(): void {
                 sender.send('network-diagnosis-progress', progress);
               }
             })
-            .then((report: Types.FullReport) => {
+            .then((rawReport: RawFullReport) => {
               activeTool = null;
-              resolve(report);
+
+              resolve({
+                ...rawReport,
+                diagnosis: rawReport.diagnosis.map((item) => ({
+                  domain: item.domain,
+                  dns: { isResolved: item.dns.resolved, addresses: item.dns.addresses, error: item.dns.error },
+                  mtr: { isExecuted: item.mtr.executed, hops: item.mtr.hops, error: item.mtr.error },
+                })),
+              });
             })
             .catch((e: unknown) => {
               activeTool = null;

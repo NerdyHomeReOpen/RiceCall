@@ -23,7 +23,7 @@ interface ContextMenuContextType {
     y: number,
     position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom',
     anchorElement?: HTMLElement | null,
-    showFontbar?: boolean,
+    shouldShowFontbar?: boolean,
     fontSize?: string,
     textColor?: string,
     onEmojiSelect?: (code: string, full: string) => void,
@@ -126,7 +126,7 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
       y: number,
       direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom',
       anchorElement?: HTMLElement | null,
-      showFontbar?: boolean,
+      shouldShowFontbar?: boolean,
       fontSize?: string,
       textColor?: string,
       onEmojiSelect?: (code: string, full: string) => void,
@@ -139,7 +139,7 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
           y={y}
           direction={direction}
           anchorElement={anchorElement}
-          showFontbar={showFontbar}
+          shouldShowFontbar={shouldShowFontbar}
           fontSize={fontSize}
           textColor={textColor}
           onEmojiSelect={onEmojiSelect}

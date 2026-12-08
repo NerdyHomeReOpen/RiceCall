@@ -511,13 +511,13 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                       {
                         id: 'view-profile',
                         label: t('view-profile'),
-                        show: !isSelf,
+                        isShown: !isSelf,
                         onClick: () => openUserInfo(application.userId),
                       },
                       {
                         id: 'accept-application',
                         label: t('accept-application'),
-                        show: !isSelf && permissionLevel >= Permission.ServerAdmin,
+                        isShown: !isSelf && permissionLevel >= Permission.ServerAdmin,
                         onClick: () => {
                           approveMemberApplication(application.userId, server.serverId);
                         },
@@ -525,7 +525,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                       {
                         id: 'deny-application',
                         label: t('deny-application'),
-                        show: !isSelf && permissionLevel >= Permission.ServerAdmin,
+                        isShown: !isSelf && permissionLevel >= Permission.ServerAdmin,
                         onClick: () => {
                           rejectMemberApplication(application.userId, server.serverId);
                         },

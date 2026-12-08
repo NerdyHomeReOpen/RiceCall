@@ -25,10 +25,10 @@ interface ProvidersProps {
 }
 
 const ProvidersComponent = ({ children }: ProvidersProps) => {
-  const [i18nLoaded, setI18nLoaded] = useState(false);
+  const [isI18nLoaded, setIsI18nLoaded] = useState(false);
 
   useEffect(() => {
-    i18nReady.then(() => setI18nLoaded(true));
+    i18nReady.then(() => setIsI18nLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -71,7 +71,7 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
   }, []);
 
   useEffect(() => {
-    if (!i18nLoaded) return;
+    if (!isI18nLoaded) return;
 
     const applyLocale = (locale: Types.Locale) => {
       new Logger('LOCALE').info(`Locale updated: ${locale}`);
@@ -82,9 +82,9 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
     applyLocale(ipc.systemSettings.locale.get());
     const unsubscribe = ipc.systemSettings.locale.onUpdate(applyLocale);
     return () => unsubscribe();
-  }, [i18nLoaded]);
+  }, [isI18nLoaded]);
 
-  if (!i18nLoaded) return null;
+  if (!isI18nLoaded) return null;
 
   return (
     <Provider store={store}>

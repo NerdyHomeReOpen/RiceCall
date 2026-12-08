@@ -29,21 +29,21 @@ export const detectSpeaking = (
       audioProducerRef.current?.resume();
 
       if (!Store.store.getState().webrtc.speakingById[targetId]) {
-        Store.store.dispatch(Store.setSpeakingId({ id: targetId, value: true }));
+        Store.store.dispatch(Store.setSpeakingId({ id: targetId, isSpeaking: true }));
       }
     } else {
       Store.store.dispatch(Store.setWebRTC({ volumePercent: 0, volumeLevel: 0 }));
       audioProducerRef.current?.pause();
 
       if (Store.store.getState().webrtc.speakingById[targetId]) {
-        Store.store.dispatch(Store.setSpeakingId({ id: targetId, value: false }));
+        Store.store.dispatch(Store.setSpeakingId({ id: targetId, isSpeaking: false }));
       }
     }
   } else {
     if (volume > 0 && !Store.store.getState().webrtc.speakingById[targetId]) {
-      Store.store.dispatch(Store.setSpeakingId({ id: targetId, value: true }));
+      Store.store.dispatch(Store.setSpeakingId({ id: targetId, isSpeaking: true }));
     } else if (volume === 0 && Store.store.getState().webrtc.speakingById[targetId]) {
-      Store.store.dispatch(Store.setSpeakingId({ id: targetId, value: false }));
+      Store.store.dispatch(Store.setSpeakingId({ id: targetId, isSpeaking: false }));
     }
   }
 

@@ -9,17 +9,17 @@ interface BadgeListProps {
   position?: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
   direction?: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
   maxDisplay?: number;
-  grid?: boolean;
+  isGridLayout?: boolean;
 }
 
-const BadgeList: React.FC<BadgeListProps> = React.memo(({ badges, position = 'left-top', direction = 'right-bottom', maxDisplay = 21, grid = false }) => {
+const BadgeList: React.FC<BadgeListProps> = React.memo(({ badges, position = 'left-top', direction = 'right-bottom', maxDisplay = 21, isGridLayout = false }) => {
   const sortedBadges = badges
     .filter((b) => b.showEndsAt <= 0 || b.showEndsAt >= Date.now())
     .sort((a, b) => a.order - b.order)
     .slice(0, maxDisplay);
 
   return (
-    <div className={`gap-[2px] ${grid ? 'grid grid-cols-[repeat(auto-fill,minmax(17px,1fr))] auto-rows-[17px] w-full' : 'flex'}`}>
+    <div className={`gap-[2px] ${isGridLayout ? 'grid grid-cols-[repeat(auto-fill,minmax(17px,1fr))] auto-rows-[17px] w-full' : 'flex'}`}>
       {sortedBadges.map((badge) => (
         <BadgeItem key={badge.badgeId} badge={badge} position={position} direction={direction} />
       ))}
