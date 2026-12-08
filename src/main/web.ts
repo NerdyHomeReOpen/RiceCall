@@ -1,4 +1,5 @@
 import packageJson from '../../package.json';
+import { WebStore } from './web-store';
 
 import type * as Types from '@/types';
 import { pickLocale } from '@/types/locales';
@@ -19,33 +20,7 @@ export const DEV = typeof process !== 'undefined' && Array.isArray(process.argv)
 export const PORT = 3000;
 export const BASE_URI = `http://localhost:${PORT}`;
 
-class Store {
-  private defaults: Types.StoreType;
-
-  constructor({ defaults }: { defaults: Types.StoreType }) {
-    this.defaults = defaults;
-  }
-
-  public get<T extends keyof Types.StoreType>(key: T): Types.StoreType[T] {
-    const value = localStorage.getItem(key);
-    if (value === null) return this.defaults[key];
-    if (value === 'undefined') return this.defaults[key];
-
-    try {
-      const parsed = JSON.parse(value);
-      if (parsed === null && this.defaults[key] !== null) return this.defaults[key];
-      return parsed as Types.StoreType[T];
-    } catch {
-      return value as unknown as Types.StoreType[T];
-    }
-  }
-
-  public set(key: keyof Types.StoreType, value: Types.StoreType[keyof Types.StoreType]) {
-    localStorage.setItem(key, JSON.stringify(value));
-  }
-}
-
-export const store = new Store({
+export const store = new WebStore({
   defaults: {
     accounts: {},
     locale: getSystemLocale(),
