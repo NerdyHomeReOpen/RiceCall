@@ -227,7 +227,7 @@ const MessageInputBox: React.FC = React.memo(() => {
         maxLength={maxLength}
       />
       {isCloseToMaxLength && (
-        <div className="absolute right-[5px] bottom-[5px] text-[0.9rem] text-text-color-senary">
+        <div className="absolute right-[5px] bottom-[5px] text-[12px] text-text-color-senary">
           {textLength}/{maxLength}
         </div>
       )}

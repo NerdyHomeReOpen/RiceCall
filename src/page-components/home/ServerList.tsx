@@ -23,7 +23,7 @@ const ServerList: React.FC<ServerListProps> = React.memo(({ title, servers }) =>
 
   return (
     <>
-      <div className="p-[10px] mx-auto my-[10px] text-[1.5em] font-bold border-b-2 border-b-border">{title}</div>
+      <div className="p-[10px] mx-auto my-[10px] text-[20px] font-bold border-b-2 border-b-border">{title}</div>
       <div className="flex flex-col place-items-center w-full p-[10px] bg-background-secondary">
         <div className="flex flex-wrap gap-[10px] justify-start w-[830px] [@media(width<=900px)]:w-[550px]">
           {displayedServers.map((server) => ('online' in server ? <RecommendServerCard key={server.serverId} recommendServer={server} /> : <ServerCard key={server.serverId} server={server} />))}

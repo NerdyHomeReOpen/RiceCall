@@ -116,7 +116,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
         <form className="flex flex-col gap-[10px] items-center justify-center w-full h-[60%]" onSubmit={handleSubmit}>
           {isLoading ? (
             <>
-              <div className="text-[0.9rem] text-text-color-secondary">{`${t('logining')}...`}</div>
+              <div className="text-[12px] text-text-color-secondary">{`${t('logining')}...`}</div>
               <div className="flex items-center justify-center w-[256px] h-[12px] bg-[url('/icon_loading.gif')] bg-no-repeat bg-center bg-auto" />
             </>
           ) : (
@@ -178,7 +178,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                   />
                 </div>
               </div>
-              <div className="flex items-center justify-between w-full max-w-[400px] text-[0.9rem] text-text-color-quaternary">
+              <div className="flex items-center justify-between w-full max-w-[400px] text-[12px] text-text-color-quaternary">
                 <div className="flex items-center">
                   <input
                     type="checkbox"
@@ -214,7 +214,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
           )}
         </form>
       </main>
-      <div className="flex items-center justify-between w-full px-[15px] py-[10px] text-[0.9rem] text-text-color-quaternary bg-footer-background border-t border-t-border">
+      <div className="flex items-center justify-between w-full px-[15px] py-[10px] text-[12px] text-text-color-quaternary bg-footer-background border-t border-t-border">
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
           <div
             className="flex items-end no-underline cursor-pointer hover:text-[#0073c6] before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-cover before:bg-[url('/icon_createaccount.svg')] before:bg-no-repeat before:bg-[position:0_0]"

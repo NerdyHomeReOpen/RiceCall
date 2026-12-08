@@ -68,7 +68,7 @@ const BadgeInfoCard: React.FC<BadgeInfoCardProps> = React.memo(({ x, y, directio
           <div className="mt-[8px] text-text-vip-name">{`[${t('rare')}]`}</div>
         </div>
         <div className="flex flex-col gap-[10px] items-start justify-start w-full h-full ml-[10px]">
-          <div className="text-[1.1em] font-bold text-text-color-quaternary">{t(badge.name)}</div>
+          <div className="text-[14px] font-bold text-text-color-quaternary">{t(badge.name)}</div>
           <div className="text-text-color-quaternary">{t(badge.description, { nickname: badge.displayNickname })}</div>
         </div>
       </div>

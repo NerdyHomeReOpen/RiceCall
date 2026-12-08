@@ -278,7 +278,7 @@
  *   background-position values, `content`, `appearance`, `-webkit-*`, scrollbar pseudo-elements.
  * - `font-weight: unset` (`font-[unset]` would be read as a font family), `hr`'s dashed top border
  *   (`border-dashed` sets every side's style) and `border*: 0` (`border-0` also sets border-style to solid).
- * Lengths are px (or rem where the original was rem) arbitrary values, as in the rest of the app.
+ * Lengths are px arbitrary values, as in the rest of the app.
  */
 @layer base {
   * {
@@ -490,7 +490,7 @@
 
   .input-box input[type='text'],
   .input-box input[type='number'] {
-    @apply relative inline-block w-full h-[2rem] p-[2px] bg-background border border-border;
+    @apply relative inline-block w-full h-[26px] p-[2px] bg-background border border-border;
 
     &:not([datatype='read-only'], [readOnly]) {
       box-shadow: 1px 1px 3px #0000001f inset;
@@ -502,7 +502,7 @@
   }
 
   .input-box textarea {
-    @apply relative inline-block w-full h-[4rem] p-[2px] resize-none bg-background border border-border;
+    @apply relative inline-block w-full h-[52px] p-[2px] resize-none bg-background border border-border;
 
     &:not([datatype='read-only'], [readOnly]) {
       box-shadow: 1px 1px 3px #0000001f inset;
@@ -518,15 +518,15 @@
   }
 
   .markdown-content h1 {
-    @apply mt-[16px] mb-[8px] text-[1.5rem];
+    @apply mt-[16px] mb-[8px] text-[20px];
   }
 
   .markdown-content h2 {
-    @apply mt-[16px] mb-[8px] text-[1.25rem];
+    @apply mt-[16px] mb-[8px] text-[16px];
   }
 
   .markdown-content h3 {
-    @apply mt-[16px] mb-[8px] text-[1rem];
+    @apply mt-[16px] mb-[8px] text-[13px];
   }
 
   .markdown-content p {
@@ -538,7 +538,7 @@
   }
 
   .markdown-content a {
-    @apply font-medium text-text-link wrap-break-word whitespace-pre-wrap no-underline underline-offset-[0.125rem] cursor-pointer;
+    @apply font-medium text-text-link wrap-break-word whitespace-pre-wrap no-underline underline-offset-[2px] cursor-pointer;
 
     &:hover {
       @apply text-text-link-hover underline;
@@ -642,7 +642,7 @@
   }
 
   .markdown-code-wrapper {
-    @apply p-[0.5rem] font-[monospace]! bg-background-secondary border border-border rounded-[4px];
+    @apply p-[7px] font-[monospace]! bg-background-secondary border border-border rounded-[4px];
   }
 
   .editable-markdown-container {
@@ -804,7 +804,7 @@
   }
 
   .popup-tab {
-    @apply flex items-center justify-center w-max min-w-[100px] h-full px-[10px] text-[0.9rem] text-center;
+    @apply flex items-center justify-center w-max min-w-[100px] h-full px-[10px] text-[12px] text-center;
   }
 
   .popup-tab.active {
@@ -850,7 +850,7 @@
   }
 
   .label {
-    @apply inline-block min-w-max py-[5px] pr-[5px] leading-[1rem] wrap-break-word whitespace-normal;
+    @apply inline-block min-w-max py-[5px] pr-[5px] leading-[13px] wrap-break-word whitespace-normal;
   }
 
   .label-header {
@@ -872,7 +872,7 @@
   }
 
   .hint-text {
-    @apply text-[0.9rem] text-text-color-quaternary;
+    @apply text-[12px] text-text-color-quaternary;
   }
 
   .link-text {
@@ -935,7 +935,7 @@
   }
 
   .select-box select {
-    @apply relative flex w-full h-[2rem] p-[2px] pr-[25px] no-underline bg-background border border-border;
+    @apply relative flex w-full h-[26px] p-[2px] pr-[25px] no-underline bg-background border border-border;
 
     appearance: none;
 
@@ -1057,16 +1057,16 @@
 }
 
 .hljs {
-  line-height: 1.25rem;
+  line-height: 16px;
 }
 
 .markdown-content code {
   align-self: baseline;
-  padding: 0.125rem 0.25rem;
+  padding: 2px 3px;
   font-family: monospace;
-  font-size: 0.875em;
+  font-size: 11px;
   font-weight: bold;
-  line-height: 1.5rem;
+  line-height: 20px;
   background-color: var(--background-secondary);
   border: 1px solid var(--border);
   border-radius: 4px;

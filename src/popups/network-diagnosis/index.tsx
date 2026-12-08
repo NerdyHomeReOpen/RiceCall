@@ -272,25 +272,25 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
           >
             <div className="flex flex-row gap-[8px] items-center justify-center w-full min-h-[40px]">
               <div
-                className={`flex shrink-0 items-center justify-center w-[40px] h-[40px] text-[1.5rem] transition-[color] duration-200 ease-[ease] ${stage.status === 'active' ? 'text-text-link' : stage.status === 'completed' ? 'text-[#0fb11f]' : 'text-text-color-quaternary'}`}
+                className={`flex shrink-0 items-center justify-center w-[40px] h-[40px] text-[20px] transition-[color] duration-200 ease-[ease] ${stage.status === 'active' ? 'text-text-link' : stage.status === 'completed' ? 'text-[#0fb11f]' : 'text-text-color-quaternary'}`}
               >
                 {stage.status === 'active' ? <FaSpinner className="animate-spin" /> : stage.icon}
               </div>
             </div>
             <div
-              className={`max-w-full overflow-hidden text-ellipsis text-[0.7rem] font-semibold text-center whitespace-nowrap ${stage.status === 'active' || stage.status === 'completed' ? 'text-text-color-secondary' : 'text-text-color-quaternary'}`}
+              className={`max-w-full overflow-hidden text-ellipsis text-[9px] font-semibold text-center whitespace-nowrap ${stage.status === 'active' || stage.status === 'completed' ? 'text-text-color-secondary' : 'text-text-color-quaternary'}`}
             >
               {stage.label}
             </div>
             {stage.status === 'active' && (stage.id === 'domain' || stage.id === 'sfuTest') && (
-              <span className="absolute bottom-[1rem] shrink-0 text-[0.65rem] text-text-link whitespace-nowrap">
+              <span className="absolute bottom-[13px] shrink-0 text-[8px] text-text-link whitespace-nowrap">
                 {progress.cycle}/{progress.totalCycles}
               </span>
             )}
           </div>
           {index < stages.length - 1 && (
             <div
-              className={`flex flex-[0_0_24px] items-center justify-center text-[0.85rem] transition-[color] duration-200 ease-[ease] ${stage.status === 'completed' ? 'text-[#0fb11f]' : 'text-border'}`}
+              className={`flex flex-[0_0_24px] items-center justify-center text-[11px] transition-[color] duration-200 ease-[ease] ${stage.status === 'completed' ? 'text-[#0fb11f]' : 'text-border'}`}
             >
               <FaArrowRight />
             </div>
@@ -305,12 +305,12 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
 
     return results.map((result, index) => (
       <div key={index} className="p-[12px] mb-[14px] overflow-x-scroll bg-popup-background border border-border rounded-[8px]">
-        <div className="sticky top-0 left-0 flex items-center justify-between pb-[6px] mb-[8px] text-[0.9rem] font-semibold text-text-link border-b border-border">
+        <div className="sticky top-0 left-0 flex items-center justify-between pb-[6px] mb-[8px] text-[12px] font-semibold text-text-link border-b border-border">
           <span>Target: {result.domain}</span>
-          {result.dns.isResolved && <span className="text-[0.75rem] font-normal text-text-color-quaternary">{result.dns.addresses[0]}</span>}
+          {result.dns.isResolved && <span className="text-[10px] font-normal text-text-color-quaternary">{result.dns.addresses[0]}</span>}
         </div>
         {result.mtr.isExecuted ? (
-          <table className="w-full text-[0.8rem] text-text-color-secondary border-collapse [&_th]:py-[6px] [&_th]:px-[8px] [&_th]:font-medium [&_th]:text-text-color [&_th]:text-left [&_th]:border-b [&_th]:border-border [&_td]:py-[6px] [&_td]:px-[8px] [&_td]:border-b [&_td]:border-border [&_tr:last-child_td]:[border-bottom:none]">
+          <table className="w-full text-[10px] text-text-color-secondary border-collapse [&_th]:py-[6px] [&_th]:px-[8px] [&_th]:font-medium [&_th]:text-text-color [&_th]:text-left [&_th]:border-b [&_th]:border-border [&_td]:py-[6px] [&_td]:px-[8px] [&_td]:border-b [&_td]:border-border [&_tr:last-child_td]:[border-bottom:none]">
             <thead>
               <tr>
                 <th>Hop</th>
@@ -337,7 +337,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
             </tbody>
           </table>
         ) : (
-          <div className="p-[10px] text-[0.8rem] text-text-warning">MTR Error: {result.mtr.error || 'Unknown error'}</div>
+          <div className="p-[10px] text-[10px] text-text-warning">MTR Error: {result.mtr.error || 'Unknown error'}</div>
         )}
       </div>
     ));
@@ -347,7 +347,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
     return (
       <div className="popup-wrapper">
         <div className="popup-body flex flex-col gap-[20px] items-center justify-center h-full">
-          <div className="text-[1.2rem] font-bold text-[#555]">{t('app-only-feature')}</div>
+          <div className="text-[16px] font-bold text-[#555]">{t('app-only-feature')}</div>
         </div>
         <div className="popup-footer">
           <div className="button" onClick={handleCloseButtonClick}>
@@ -363,12 +363,12 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
       <div className="popup-body">
         <div className="flex flex-col gap-[14px] w-full h-full min-h-0 py-[16px] px-[20px] overflow-hidden">
           <div className="flex items-center justify-between mb-[2px]">
-            <h2 className="text-[1.1rem] font-semibold text-text-color">{t('network-diagnosis')}</h2>
+            <h2 className="text-[14px] font-semibold text-text-color">{t('network-diagnosis')}</h2>
           </div>
           {renderVisualProgress()}
           <div className="flex gap-0 mb-[10px] border-b border-border">
             <div
-              className={`flex gap-[6px] items-center py-[8px] px-[18px] -mb-px text-[0.85rem] cursor-pointer border-b-2 transition-[color,border-color] duration-200 ease-[ease] hover:text-text-color-secondary ${activeTab === 'logs' ? 'font-semibold text-text-link border-b-text-link' : 'text-text-color-quaternary border-b-transparent'}`}
+              className={`flex gap-[6px] items-center py-[8px] px-[18px] -mb-px text-[11px] cursor-pointer border-b-2 transition-[color,border-color] duration-200 ease-[ease] hover:text-text-color-secondary ${activeTab === 'logs' ? 'font-semibold text-text-link border-b-text-link' : 'text-text-color-quaternary border-b-transparent'}`}
               onClick={handleTabLogsClick}
               role="tab"
               aria-selected={activeTab === 'logs'}
@@ -376,7 +376,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
               {t('diagnosis-logs')}
             </div>
             <div
-              className={`flex gap-[6px] items-center py-[8px] px-[18px] -mb-px text-[0.85rem] cursor-pointer border-b-2 transition-[color,border-color] duration-200 ease-[ease] hover:text-text-color-secondary ${activeTab === 'reports' ? 'font-semibold text-text-link border-b-text-link' : 'text-text-color-quaternary border-b-transparent'}`}
+              className={`flex gap-[6px] items-center py-[8px] px-[18px] -mb-px text-[11px] cursor-pointer border-b-2 transition-[color,border-color] duration-200 ease-[ease] hover:text-text-color-secondary ${activeTab === 'reports' ? 'font-semibold text-text-link border-b-text-link' : 'text-text-color-quaternary border-b-transparent'}`}
               onClick={handleTabReportsClick}
               role="tab"
               aria-selected={activeTab === 'reports'}
@@ -389,7 +389,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
             {activeTab === 'logs' ? (
               <div
                 ref={scrollRef}
-                className="flex-1 p-[12px] overflow-y-auto [font-family:ui-monospace,monospace] text-[0.8rem] text-text-color-secondary whitespace-pre-wrap select-text bg-popup-background border border-border rounded-[6px] focus:outline-none"
+                className="flex-1 p-[12px] overflow-y-auto [font-family:ui-monospace,monospace] text-[10px] text-text-color-secondary whitespace-pre-wrap select-text bg-popup-background border border-border rounded-[6px] focus:outline-none"
                 tabIndex={0}
               >
                 {logs.length === 0 ? (
@@ -406,13 +406,13 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
               <div className="flex-1 overflow-y-auto select-text rounded-[6px]">
                 {!reports.domain && !reports.sfu && (
                   <div className="flex flex-col gap-[10px] items-center justify-center h-full min-h-[120px] text-text-color-quaternary">
-                    <FaSpinner className="text-[1.5rem] animate-spin" />
+                    <FaSpinner className="text-[20px] animate-spin" />
                     <span>{t('diagnosis-in-progress')}</span>
                   </div>
                 )}
                 {reports.domain && (
                   <>
-                    <div className="flex gap-[8px] items-center mb-[10px] text-[0.8rem] font-semibold text-text-color-tertiary">
+                    <div className="flex gap-[8px] items-center mb-[10px] text-[10px] font-semibold text-text-color-tertiary">
                       <FaCloud /> API / WEBSOCKET SERVER
                     </div>
                     {renderDiagnosisResult(reports.domain)}
@@ -420,7 +420,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
                 )}
                 {reports.sfu && (
                   <>
-                    <div className="flex gap-[8px] items-center mt-[18px] mb-[10px] text-[0.8rem] font-semibold text-text-color-tertiary first:mt-0">
+                    <div className="flex gap-[8px] items-center mt-[18px] mb-[10px] text-[10px] font-semibold text-text-color-tertiary first:mt-0">
                       <FaServer /> SFU (VOICE/VIDEO) SERVER
                     </div>
                     {renderDiagnosisResult(reports.sfu)}

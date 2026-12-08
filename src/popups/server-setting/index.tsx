@@ -368,11 +368,11 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 </div>
                 <input name="avatar" type="file" id="avatar-upload" style={{ display: 'none' }} accept="image/png, image/jpg, image/jpeg, image/webp, image/gif" onChange={handleImageChange} />
                 {!isReadOnly ? (
-                  <label htmlFor="avatar-upload" className="button" style={{ marginTop: '10px', height: '2em' }}>
+                  <label htmlFor="avatar-upload" className="button" style={{ marginTop: '10px', height: '26px' }}>
                     {t('change-avatar')}
                   </label>
                 ) : (
-                  <div style={{ marginTop: '10px', height: '2em' }} />
+                  <div style={{ marginTop: '10px', height: '26px' }} />
                 )}
               </div>
             </div>

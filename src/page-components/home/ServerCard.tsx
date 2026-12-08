@@ -61,7 +61,7 @@ const ServerCard: React.FC<ServerCardProps> = React.memo(({ server }) => {
         <div
           className={`flex items-center text-text-color-quaternary ${isOwned ? "before:block before:w-[13px] before:h-[15px] before:mr-[2px] before:content-[''] before:bg-[url('/icon_creator.svg')] before:bg-position-[0_0] before:bg-contain" : ''}`}
         >{`ID: ${server.specialId || server.displayId}`}</div>
-        <div className="flex items-center h-[1rem] text-text-color-quaternary">{server.slogan}</div>
+        <div className="flex items-center h-[13px] text-text-color-quaternary">{server.slogan}</div>
       </div>
     </div>
   );

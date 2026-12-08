@@ -59,15 +59,15 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ isVisible }) =>
             className={`animate-fade-in flex flex-col w-[60%] h-[80%] px-[10px] overflow-y-auto bg-background border border-border rounded-[5px] shadow-[0_1px_1px_#00000080]`}
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="sticky top-0 z-100 flex flex-row gap-[10px] items-center justify-start py-[10px] text-[1.2rem] font-bold bg-background border-b border-b-border">
+            <div className="sticky top-0 z-100 flex flex-row gap-[10px] items-center justify-start py-[10px] text-[16px] font-bold bg-background border-b border-b-border">
               <div
                 className="w-fit min-w-[50px] px-[10px] py-[5px] text-text-color-quaternary text-center bg-hover border-2 border-border rounded-[5px] data-[category=general]:text-[#005cbf] data-[category=general]:bg-[#e7f3ff] data-[category=general]:border-[#005cbf] data-[category=update]:text-[#c85a17] data-[category=update]:bg-[#fff0e6] data-[category=update]:border-[#c85a17] data-[category=system]:text-[#e72525] data-[category=system]:bg-[#fae6e6] data-[category=system]:border-[#e72525] data-[category=event]:text-[#1e7e34] data-[category=event]:bg-[#e6ffed] data-[category=event]:border-[#1e7e34]"
                 data-category={selectedAnnouncement.category}
               >
                 {t(`${selectedAnnouncement.category}`)}
               </div>
-              <div className="flex-5 items-start text-[1.2rem]">{selectedAnnouncement.title}</div>
-              <div className="flex-1 text-[0.9rem] text-[#999] text-right">{getFormatDate(selectedAnnouncement.publishedAt)}</div>
+              <div className="flex-5 items-start text-[16px]">{selectedAnnouncement.title}</div>
+              <div className="flex-1 text-[12px] text-[#999] text-right">{getFormatDate(selectedAnnouncement.publishedAt)}</div>
             </div>
             {selectedAnnouncement.attachmentUrl && (
               <div className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial,sans-serif] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain">

@@ -59,8 +59,8 @@ const RecommendServerCard: React.FC<RecommendServerCardProps> = React.memo(({ re
       <div className="flex flex-1 flex-col justify-between w-full h-full ml-[10px] truncate">
         <div className="truncate text-text-link">{recommendServer.name}</div>
         <div className="flex items-center text-text-color-quaternary">{`ID: ${recommendServer.specialId || recommendServer.displayId}`}</div>
-        <div className="flex items-center h-[1rem] text-text-color-quaternary">{recommendServer.slogan}</div>
-        <div className="flex items-center h-[1rem] text-text-color-quaternary">
+        <div className="flex items-center h-[13px] text-text-color-quaternary">{recommendServer.slogan}</div>
+        <div className="flex items-center h-[13px] text-text-color-quaternary">
           {t('online')}: {recommendServer.online}
         </div>
       </div>
