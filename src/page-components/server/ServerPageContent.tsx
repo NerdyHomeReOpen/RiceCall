@@ -17,9 +17,9 @@ import { useWebRTC } from '@/providers/WebRTC';
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector, useAppDispatch } from '@/hooks/useStore';
-import { useAnnouncementAreaCtxMenu } from '@/hooks/context-menus/useAnnouncementAreaCtxMenu';
-import { useMessageAreaCtxMenu } from '@/hooks/context-menus/useMessageAreaCtxMenu';
-import { useVoiceModeCtxMenu } from '@/hooks/context-menus/useVoiceModeCtxMenu';
+import { useAnnouncementAreaContextMenu } from '@/hooks/context-menus/useAnnouncementAreaContextMenu';
+import { useMessageAreaContextMenu } from '@/hooks/context-menus/useMessageAreaContextMenu';
+import { useVoiceModeContextMenu } from '@/hooks/context-menus/useVoiceModeContextMenu';
 
 import MicButton from './MicButton';
 import MessageInputBox from './MessageInputBox';
@@ -87,11 +87,11 @@ const ServerPageContent: React.FC = React.memo(() => {
   const [isWidgetExpanded, setIsWidgetExpanded] = useState(false);
   const [centralAreaMode, setCentralAreaMode] = useState<'none' | 'announcement' | 'show'>('announcement');
 
-  const { buildContextMenu: buildAnnouncementAreaContextMenu } = useAnnouncementAreaCtxMenu({
+  const { buildContextMenu: buildAnnouncementAreaContextMenu } = useAnnouncementAreaContextMenu({
     onCloseAnnouncement: () => setCentralAreaMode('none'),
   });
 
-  const { buildContextMenu: buildMessageAreaContextMenu } = useMessageAreaCtxMenu({
+  const { buildContextMenu: buildMessageAreaContextMenu } = useMessageAreaContextMenu({
     isAnnouncementVisible: centralAreaMode === 'announcement',
     onOpenAnnouncement: () => setCentralAreaMode('announcement'),
     onClearMessages: () => {
@@ -100,7 +100,7 @@ const ServerPageContent: React.FC = React.memo(() => {
     },
   });
 
-  const { buildContextMenu: buildVoiceModeContextMenu } = useVoiceModeCtxMenu({
+  const { buildContextMenu: buildVoiceModeContextMenu } = useVoiceModeContextMenu({
     currentServer,
     currentChannel,
     permissionLevel: Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel),

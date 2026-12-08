@@ -12,7 +12,7 @@ import { useContextMenu } from '@/providers/ContextMenu';
 import { useActionScanner } from '@/providers/ActionScanner';
 
 import { useAppSelector } from '@/hooks/useStore';
-import { useHeaderCtxMenu } from '@/hooks/context-menus/useHeaderCtxMenu';
+import { useHeaderContextMenu } from '@/hooks/context-menus/useHeaderContextMenu';
 
 import MainTabItem from './MainTabItem';
 
@@ -78,7 +78,7 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
     ipc.systemSettings.locale.set(locale);
   };
 
-  const { buildContextMenu: buildHeaderContextMenu } = useHeaderCtxMenu({
+  const { buildContextMenu: buildHeaderContextMenu } = useHeaderContextMenu({
     user,
     onChangeLocale: changeLocale,
     onLogout: logout,

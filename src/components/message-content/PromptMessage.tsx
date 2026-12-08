@@ -5,7 +5,7 @@ import type * as Types from '@/types';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
-import { usePromptMessageCtxMenu } from '@/hooks/context-menus/usePromptMessageCtxMenu';
+import { usePromptMessageContextMenu } from '@/hooks/context-menus/usePromptMessageContextMenu';
 
 import MarkdownContent from '@/components/markdown-content';
 
@@ -35,7 +35,7 @@ const PromptMessage: React.FC<PromptMessageProps> = React.memo(({ messageGroup, 
     [messageGroup.contents, escapedMessageParameter, messageGroup.parameter, t],
   );
 
-  const { buildContextMenu: buildMessageContextMenu } = usePromptMessageCtxMenu({ contentMetadata: messageGroup.contentMetadata });
+  const { buildContextMenu: buildMessageContextMenu } = usePromptMessageContextMenu({ contentMetadata: messageGroup.contentMetadata });
 
   const handleMessageContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();

@@ -16,7 +16,7 @@ import { useContextMenu } from '@/providers/ContextMenu';
 import { useLoading } from '@/providers/Loading';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-import { useFriendTabCtxMenu } from '@/hooks/context-menus/useFriendTabCtxMenu';
+import { useFriendTabContextMenu } from '@/hooks/context-menus/useFriendTabContextMenu';
 
 import BadgeList from '@/components/badge-list';
 import LevelIcon from '@/components/level-icon';
@@ -55,7 +55,7 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
   const isSignatureVisible = !isPending && !displayedServer;
   const hasVip = friend.vip > 0;
   const hasNote = friend.note !== '' && friend.note !== null;
-  const { buildContextMenu: buildFriendTabContextMenu } = useFriendTabCtxMenu({ user, friend, friendGroups, defaultFriendGroup });
+  const { buildContextMenu: buildFriendTabContextMenu } = useFriendTabContextMenu({ user, friend, friendGroups, defaultFriendGroup });
 
   const handleServerNameClick = () => {
     if (getIsLoading() || !friendCurrentServer || user.currentServerId === friendCurrentServer.serverId) return;

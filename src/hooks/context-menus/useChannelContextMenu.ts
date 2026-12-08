@@ -7,7 +7,7 @@ import { connectChannel, openChannelSetting, openCreateChannel, openEditChannelO
 
 import { ContextMenu } from '@/utils/context-menu';
 
-interface UseChannelCtxMenuProps {
+interface UseChannelContextMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;
   currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'lobbyId' | 'receptionLobbyId'>;
   currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel'>;
@@ -19,7 +19,7 @@ interface UseChannelCtxMenuProps {
   isPasswordNeeded: boolean;
 }
 
-export const useChannelCtxMenu = ({
+export const useChannelContextMenu = ({
   channel,
   user,
   currentServer,
@@ -28,7 +28,7 @@ export const useChannelCtxMenu = ({
   movableServerMemberIds,
   canJoin,
   isPasswordNeeded,
-}: UseChannelCtxMenuProps): Types.ContextMenuBuilder => {
+}: UseChannelContextMenuProps): Types.ContextMenuBuilder => {
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, channel.permissionLevel);
   const currentPermissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
   const isInChannel = currentChannel.channelId === channel.channelId;

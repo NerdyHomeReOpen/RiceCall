@@ -8,7 +8,7 @@ import * as Store from '@/store';
 import { openDirectMessage } from '@/actions';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-import { useQueueMemberCtxMenu } from '@/hooks/context-menus/useQueueMemberCtxMenu';
+import { useQueueMemberContextMenu } from '@/hooks/context-menus/useQueueMemberContextMenu';
 
 import BadgeList from '@/components/badge-list';
 
@@ -80,7 +80,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
     return 'bg-[position:-36px_0]';
   };
 
-  const { buildContextMenu: buildTabContextMenu } = useQueueMemberCtxMenu({
+  const { buildContextMenu: buildTabContextMenu } = useQueueMemberContextMenu({
     user,
     currentServer,
     currentChannel,

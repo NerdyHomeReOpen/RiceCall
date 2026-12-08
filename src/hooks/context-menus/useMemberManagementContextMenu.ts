@@ -7,16 +7,16 @@ import { ContextMenu } from '@/utils/context-menu';
 
 import { terminateMember, editChannelPermission, editServerPermission } from '@/actions';
 
-interface UseMemberManagementCtxMenuProps {
+interface UseMemberManagementContextMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;
   currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel'>;
   channel: Pick<Types.Channel | Types.Category, 'channelId' | 'categoryId' | 'permissionLevel'>;
   member: Pick<Types.OnlineMember | Types.ChannelMessage, 'userId' | 'permissionLevel' | 'name'>;
 }
 
-export type UseMemberManagementCtxMenuResult = { buildMemberManagementCtxMenu: () => Types.ContextMenuItem[] };
+export type UseMemberManagementContextMenuResult = { buildMemberManagementContextMenu: () => Types.ContextMenuItem[] };
 
-export const useMemberManagementCtxMenu = ({ user, currentServer, channel, member }: UseMemberManagementCtxMenuProps): UseMemberManagementCtxMenuResult => {
+export const useMemberManagementContextMenu = ({ user, currentServer, channel, member }: UseMemberManagementContextMenuProps): UseMemberManagementContextMenuResult => {
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, channel.permissionLevel);
   const isSelf = user.userId === member.userId;
   const isLowerLevel = member.permissionLevel < permissionLevel;
@@ -28,7 +28,7 @@ export const useMemberManagementCtxMenu = ({ user, currentServer, channel, membe
   const canSetChannelAdmin = permissionLevel >= Permission.ServerAdmin && member.permissionLevel < Permission.ServerAdmin;
   const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.permissionLevel < Permission.ServerOwner;
 
-  const buildMemberManagementCtxMenu = useCallback(
+  const buildMemberManagementContextMenu = useCallback(
     () =>
       new ContextMenu()
         .addTerminateMemberOption({ show: canTerminateMember }, () => terminateMember(member.userId, currentServer.serverId, member.name))
@@ -51,5 +51,5 @@ export const useMemberManagementCtxMenu = ({ user, currentServer, channel, membe
     [currentServer, channel, member, isMemberChannelMod, isMemberChannelAdmin, isMemberServerAdmin, canTerminateMember, canSetChannelMod, canSetChannelAdmin, canSetServerAdmin],
   );
 
-  return { buildMemberManagementCtxMenu };
+  return { buildMemberManagementContextMenu };
 };

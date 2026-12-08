@@ -18,8 +18,8 @@ import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-import { useServerSettingMemberCtxMenu } from '@/hooks/context-menus/useServerSettingMemberCtxMenu';
-import { useServerSettingBlockedMemberCtxMenu } from '@/hooks/context-menus/useServerSettingBlockedMemberCtxMenu';
+import { useServerSettingMemberContextMenu } from '@/hooks/context-menus/useServerSettingMemberContextMenu';
+import { useServerSettingBlockedMemberContextMenu } from '@/hooks/context-menus/useServerSettingBlockedMemberContextMenu';
 
 import AnnouncementEditor from '@/components/announcement-editor';
 
@@ -621,7 +621,7 @@ const ServerSettingMemberRow: React.FC<ServerSettingMemberRowProps> = React.memo
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `member-${member.userId}`;
-  const { buildContextMenu } = useServerSettingMemberCtxMenu({ user, server, member, permissionLevel });
+  const { buildContextMenu } = useServerSettingMemberContextMenu({ user, server, member, permissionLevel });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));
@@ -662,7 +662,7 @@ const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
-  const { buildContextMenu } = useServerSettingBlockedMemberCtxMenu({ server, member });
+  const { buildContextMenu } = useServerSettingBlockedMemberContextMenu({ server, member });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));

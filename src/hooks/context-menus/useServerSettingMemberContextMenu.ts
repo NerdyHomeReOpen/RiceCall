@@ -7,14 +7,14 @@ import { ContextMenu } from '@/utils/context-menu';
 
 import { openDirectMessage, openUserInfo, openEditNickname, openBlockMember, terminateMember, editServerPermission } from '@/actions';
 
-interface UseServerSettingMemberCtxMenuProps {
+interface UseServerSettingMemberContextMenuProps {
   user: Pick<Types.User, 'userId'>;
   server: Pick<Types.Server, 'serverId'>;
   member: Pick<Types.Member, 'userId' | 'name' | 'permissionLevel'>;
   permissionLevel: Types.Permission;
 }
 
-export const useServerSettingMemberCtxMenu = ({ user, server, member, permissionLevel }: UseServerSettingMemberCtxMenuProps): Types.ContextMenuBuilder => {
+export const useServerSettingMemberContextMenu = ({ user, server, member, permissionLevel }: UseServerSettingMemberContextMenuProps): Types.ContextMenuBuilder => {
   const isSelf = member.userId === user.userId;
   const isLowerLevel = member.permissionLevel < permissionLevel;
   const isMemberServerAdmin = member.permissionLevel >= Permission.ServerAdmin;
