@@ -11,8 +11,6 @@
     "outDir": "build",
     "skipLibCheck": true,
     "baseUrl": ".",
-    "experimentalDecorators": true,
-    "emitDecoratorMetadata": true,
     "paths": {
       "@/*": ["./src/*"],
       "@": ["./src"]
