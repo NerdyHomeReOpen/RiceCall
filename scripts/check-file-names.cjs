@@ -24,11 +24,13 @@ function checkDirectory(directory) {
     let stem = entry.name.slice(0, -extension.length);
     if (extension === '.ts' && stem.endsWith('.d')) stem = stem.slice(0, -'.d'.length);
     const parts = entryPath.split(path.sep);
+
     const isComponent =
       ['components', 'page-components', 'popups', 'providers'].includes(parts[1]) &&
       ['.tsx', '.jsx'].includes(extension) &&
       stem !== 'index' &&
       entryPath !== path.join('src', 'popups', 'popup-registry.tsx');
+
     const isHook = parts[1] === 'hooks' && ['.ts', '.tsx'].includes(extension) && hookName.test(stem);
     const valid = isComponent ? componentName.test(stem) : isHook || kebabCase.test(stem);
     if (!valid) failures.push(entryPath);
