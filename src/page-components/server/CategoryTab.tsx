@@ -78,7 +78,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const isMemberChannel = category.visibility === 'member';
   const isPrivateChannel = category.visibility === 'private';
   const isReadonlyChannel = category.visibility === 'readonly';
-  const isFull = category.userLimit && category.userLimit <= categoryMembers.length;
+  const isFull = category.userLimit > 0 && category.userLimit <= categoryMembers.length;
   const isDraggable = permissionLevel >= Permission.ChannelMod && movableCategoryMemberIds.length > 0;
   const isPasswordNeeded = permissionLevel < Permission.ChannelMod && isPrivateChannel;
   const canJoin = !isInChannel && !isReadonlyChannel && !(isMemberChannel && permissionLevel < Permission.Member) && (!isFull || permissionLevel >= Permission.ChannelMod);

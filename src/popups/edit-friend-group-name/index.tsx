@@ -12,7 +12,7 @@ type EditFriendGroupNamePopupProps = Types.PopupProps<'editFriendGroupName'>;
 const EditFriendGroupNamePopup: React.FC<EditFriendGroupNamePopupProps> = React.memo(({ id, friendGroup }) => {
   const { t } = useTranslation();
   const [friendGroupName, setFriendGroupName] = useState<string>(friendGroup.name);
-  const canSubmit = friendGroupName.trim();
+  const canSubmit = friendGroupName.trim().length > 0;
 
   const handleFriendGroupNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFriendGroupName(e.target.value);

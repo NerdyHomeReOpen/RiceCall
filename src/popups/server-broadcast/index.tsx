@@ -16,7 +16,7 @@ const ServerBroadcastPopup: React.FC<ServerBroadcastPopupProps> = React.memo(({ 
   const [sendType, setSendType] = useState<'text' | 'voice'>('text');
   const [broadcastType, setBroadcastType] = useState<'channel' | 'server'>('channel');
   const [broadcastContent, setBroadcastContent] = useState<string>('');
-  const canSend = broadcastContent.trim() && broadcastContent.length <= MAX_BROADCAST_LENGTH;
+  const canSend = broadcastContent.trim().length > 0 && broadcastContent.length <= MAX_BROADCAST_LENGTH;
 
   const handleBroadcastChannelClick = () => {
     setBroadcastType('channel');

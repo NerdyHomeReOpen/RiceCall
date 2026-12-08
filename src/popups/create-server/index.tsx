@@ -45,7 +45,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
     return maxServers - servers.filter((s) => s.isOwned).length;
   }, [user.level, servers]);
 
-  const canSubmit = remainingServers > 0 && serverName.trim();
+  const canSubmit = remainingServers > 0 && serverName.trim().length > 0;
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const image = e.target.files?.[0];
