@@ -6,7 +6,7 @@ import { loadPopupData } from '@/main/popup/initial-data-loader';
 import { createPopup, getSettings } from '@/main/web';
 import { eventEmitter } from '@/main/event';
 
-export async function openPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>, force: boolean = true): Promise<void> {
+export async function openPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>, shouldForce: boolean = true): Promise<void> {
   new Logger('SYSTEM').info(`Opening ${type} (${id})...`);
 
   const popupData = await loadPopupData(type, initialData ?? {}, getSettings()).catch(() => {
@@ -15,7 +15,7 @@ export async function openPopup<T extends Types.PopupType>(type: T, id: string, 
   });
 
   if (!popupData) return;
-  createPopup(type, id, popupData, force);
+  createPopup(type, id, popupData, shouldForce);
 }
 
 export function closePopup(id: string): void {

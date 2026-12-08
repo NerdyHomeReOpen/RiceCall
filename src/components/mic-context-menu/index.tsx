@@ -19,7 +19,7 @@ const MicContextMenu: React.FC<MicContextMenuProps> = React.memo(({ x, y, direct
   const [isVisible, setIsVisible] = useState(false);
   const [menuX, setMenuX] = useState(x);
   const [menuY, setMenuY] = useState(y);
-  const filteredItems = cleanMenu(items).filter((item) => item?.show ?? true);
+  const filteredItems = cleanMenu(items).filter((item) => item?.isShown ?? true);
 
   useLayoutEffect(() => {
     if (!menuRef.current) return;

@@ -18,7 +18,7 @@ export const useMessageAreaContextMenu = ({ isAnnouncementVisible, onOpenAnnounc
       new ContextMenu()
         .addCleanUpMessageOption(onClearMessages)
         .addOpenChannelEventOption(() => openChannelEvent())
-        .addOpenAnnouncementOption({ show: !isAnnouncementVisible }, onOpenAnnouncement)
+        .addOpenAnnouncementOption({ isShown: !isAnnouncementVisible }, onOpenAnnouncement)
         .build(),
     [isAnnouncementVisible, onClearMessages, onOpenAnnouncement],
   );

@@ -11,11 +11,11 @@ import { ENVIRONMENT_OPTIONS } from '@/constants';
 import EnvironmentOption from './EnvironmentOption';
 
 interface ChangeEnvironmentPageProps {
-  display: boolean;
+  isVisible: boolean;
   onBackToLoginButtonClick: () => void;
 }
 
-const ChangeEnvironmentPageComponent: React.FC<ChangeEnvironmentPageProps> = React.memo(({ display, onBackToLoginButtonClick }) => {
+const ChangeEnvironmentPageComponent: React.FC<ChangeEnvironmentPageProps> = React.memo(({ isVisible, onBackToLoginButtonClick }) => {
   const { t } = useTranslation();
 
   const handleEnvironmentSelect = (value: 'prod' | 'dev') => {
@@ -35,7 +35,7 @@ const ChangeEnvironmentPageComponent: React.FC<ChangeEnvironmentPageProps> = Rea
   };
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-background-secondary" style={display ? {} : { display: 'none' }}>
+    <main className="flex flex-1 flex-col items-center justify-center bg-background-secondary" style={isVisible ? {} : { display: 'none' }}>
       <main className="flex flex-col gap-[10px] items-center justify-center w-[226px] h-full">
         <div className="block min-w-[226px] min-h-[54px] bg-[url('/login_logo.svg')] bg-no-repeat bg-center bg-contain" />
         <div className="grid grid-cols-[repeat(1,1fr)] gap-[10px] justify-items-center w-full max-w-[400px]">

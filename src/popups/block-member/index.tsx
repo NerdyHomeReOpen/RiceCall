@@ -14,8 +14,8 @@ const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serv
   const [blockType, setBlockType] = useState<'block-permanent' | 'block-ip'>('block-permanent');
 
   const blockTypeOptions = [
-    { key: 'block-permanent', label: t('block-permanent'), disabled: false },
-    { key: 'block-ip', label: t('block-ip'), disabled: true },
+    { key: 'block-permanent', label: t('block-permanent'), isDisabled: false },
+    { key: 'block-ip', label: t('block-ip'), isDisabled: true },
   ];
 
   const handleBlockTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -44,7 +44,7 @@ const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serv
                 <div className="select-box">
                   <select value={blockType} onChange={handleBlockTypeChange}>
                     {blockTypeOptions.map((option) => (
-                      <option key={option.key} value={option.key} disabled={option.disabled}>
+                      <option key={option.key} value={option.key} disabled={option.isDisabled}>
                         {option.label}
                       </option>
                     ))}

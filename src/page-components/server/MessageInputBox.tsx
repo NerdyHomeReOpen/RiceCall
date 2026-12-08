@@ -106,7 +106,7 @@ const MessageInputBox: React.FC = React.memo(() => {
   const isForbidByMutedText = currentChannel.isTextMuted;
   const isForbidByForbidText = permissionLevel < Permission.ChannelMod && currentChannel.forbidText;
   const isForbidByForbidGuestText = permissionLevel < Permission.Member && currentChannel.forbidGuestText;
-  const disabled = isForbidByMutedText || isForbidByForbidText || isForbidByForbidGuestText;
+  const isDisabled = isForbidByMutedText || isForbidByForbidText || isForbidByForbidGuestText;
 
   const setStyles = useCallback(() => {
     editor?.chain().setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
@@ -166,7 +166,7 @@ const MessageInputBox: React.FC = React.memo(() => {
   };
 
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
-    if (disabled) return;
+    if (isDisabled) return;
     if (isWarning) return;
     if (isComposingRef.current) return;
     if (e.shiftKey || e.ctrlKey) return;

@@ -15,9 +15,9 @@ import ChangeEnvironmentPage from '@/page-components/change-environment';
 const AuthPageComponent: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const [section, setSection] = useState<'register' | 'login' | 'change-environment'>('login');
-  const isDisplayLoginPage = section === 'login';
-  const isDisplayRegisterPage = section === 'register';
-  const isDisplayChangeEnvironmentPage = section === 'change-environment';
+  const isLoginPageVisible = section === 'login';
+  const isRegisterPageVisible = section === 'register';
+  const isChangeEnvironmentPageVisible = section === 'change-environment';
 
   const handleBackToLoginButtonClick = () => {
     setSection('login');
@@ -60,9 +60,9 @@ const AuthPageComponent: React.FC = React.memo(() => {
   return (
     <>
       <AuthHeader onMinimize={handleMinimizeButtonClick} onClose={handleCloseButtonClick} />
-      <LoginPage display={isDisplayLoginPage} onRegisterButtonClick={handleRegisterButtonClick} onChangeEnvironmentButtonClick={handleChangeEnvironmentButtonClick} />
-      <RegisterPage display={isDisplayRegisterPage} onBackToLoginButtonClick={handleBackToLoginButtonClick} />
-      <ChangeEnvironmentPage display={isDisplayChangeEnvironmentPage} onBackToLoginButtonClick={handleBackToLoginButtonClick} />
+      <LoginPage isVisible={isLoginPageVisible} onRegisterButtonClick={handleRegisterButtonClick} onChangeEnvironmentButtonClick={handleChangeEnvironmentButtonClick} />
+      <RegisterPage isVisible={isRegisterPageVisible} onBackToLoginButtonClick={handleBackToLoginButtonClick} />
+      <ChangeEnvironmentPage isVisible={isChangeEnvironmentPageVisible} onBackToLoginButtonClick={handleBackToLoginButtonClick} />
     </>
   );
 });

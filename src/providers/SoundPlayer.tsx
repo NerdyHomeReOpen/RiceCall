@@ -5,7 +5,7 @@ import * as ipc from '@/main/ipc';
 import Logger from '@/utils/logger';
 
 interface SoundPlayerContextType {
-  playSound: (sound: 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage' | 'startSpeaking' | 'stopSpeaking', force?: boolean) => void;
+  playSound: (sound: 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage' | 'startSpeaking' | 'stopSpeaking', shouldForce?: boolean) => void;
 }
 
 const SoundPlayerContext = createContext<SoundPlayerContextType | null>(null);
@@ -31,9 +31,9 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
   const isReceiveChannelMessageSoundEnabledRef = useRef(false);
   const outputDeviceIdRef = useRef<string | null>(null);
 
-  const playSound = useCallback((sound: 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage' | 'startSpeaking' | 'stopSpeaking', force?: boolean) => {
+  const playSound = useCallback((sound: 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage' | 'startSpeaking' | 'stopSpeaking', shouldForce?: boolean) => {
     new Logger('SOUND_PLAYER').info(`Play sound: ${sound} in ${window.location.href}`);
-    if (disableAllSoundEffectRef.current && !force) return;
+    if (disableAllSoundEffectRef.current && !shouldForce) return;
 
     if (audioRef.current) {
       audioRef.current.pause();
@@ -41,7 +41,7 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
     }
 
     if (sound === 'enterVoiceChannel') {
-      if (!isEnterVoiceChannelSoundEnabledRef.current && !force) return;
+      if (!isEnterVoiceChannelSoundEnabledRef.current && !shouldForce) return;
       audioRef.current = new Audio('/sounds/JoinVoiceChannel.mp3');
       audioRef.current.setSinkId(outputDeviceIdRef.current || '');
       audioRef.current.volume = 0.5;
@@ -49,7 +49,7 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
     }
 
     if (sound === 'leaveVoiceChannel') {
-      if (!isLeaveVoiceChannelSoundEnabledRef.current && !force) return;
+      if (!isLeaveVoiceChannelSoundEnabledRef.current && !shouldForce) return;
       audioRef.current = new Audio('/sounds/LeaveVoiceChannel.mp3');
       audioRef.current.setSinkId(outputDeviceIdRef.current || '');
       audioRef.current.volume = 0.5;
@@ -57,7 +57,7 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
     }
 
     if (sound === 'receiveChannelMessage') {
-      if (!isReceiveChannelMessageSoundEnabledRef.current && !force) return;
+      if (!isReceiveChannelMessageSoundEnabledRef.current && !shouldForce) return;
       audioRef.current = new Audio('/sounds/ReceiveChannelMsg.mp3');
       audioRef.current.setSinkId(outputDeviceIdRef.current || '');
       audioRef.current.volume = 0.5;
@@ -65,7 +65,7 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
     }
 
     if (sound === 'receiveDirectMessage') {
-      if (!isReceiveDirectMessageSoundEnabledRef.current && !force) return;
+      if (!isReceiveDirectMessageSoundEnabledRef.current && !shouldForce) return;
       audioRef.current = new Audio('/sounds/ReceiveDirectMsg.mp3');
       audioRef.current.setSinkId(outputDeviceIdRef.current || '');
       audioRef.current.volume = 0.5;
@@ -73,7 +73,7 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
     }
 
     if (sound === 'startSpeaking') {
-      if (!isStartSpeakingSoundEnabledRef.current && !force) return;
+      if (!isStartSpeakingSoundEnabledRef.current && !shouldForce) return;
       audioRef.current = new Audio('/sounds/MicKeyDown.mp3');
       audioRef.current.setSinkId(outputDeviceIdRef.current || '');
       audioRef.current.volume = 0.5;
@@ -81,7 +81,7 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
     }
 
     if (sound === 'stopSpeaking') {
-      if (!isStopSpeakingSoundEnabledRef.current && !force) return;
+      if (!isStopSpeakingSoundEnabledRef.current && !shouldForce) return;
       audioRef.current = new Audio('/sounds/MicKeyUp.mp3');
       audioRef.current.setSinkId(outputDeviceIdRef.current || '');
       audioRef.current.volume = 0.5;
@@ -95,39 +95,39 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
       outputDeviceIdRef.current = deviceId || null;
     };
 
-    const changeDisableAllSoundEffect = (enabled: boolean) => {
-      new Logger('SOUND_PLAYER').info(`Disable all sound effect updated: ${enabled}`);
-      disableAllSoundEffectRef.current = enabled;
+    const changeDisableAllSoundEffect = (isDisabled: boolean) => {
+      new Logger('SOUND_PLAYER').info(`Disable all sound effect updated: ${isDisabled}`);
+      disableAllSoundEffectRef.current = isDisabled;
     };
 
-    const changeIsEnterVoiceChannelSoundEnabled = (enabled: boolean) => {
-      new Logger('SOUND_PLAYER').info(`Enter voice channel sound updated: ${enabled}`);
-      isEnterVoiceChannelSoundEnabledRef.current = enabled;
+    const changeIsEnterVoiceChannelSoundEnabled = (isEnabled: boolean) => {
+      new Logger('SOUND_PLAYER').info(`Enter voice channel sound updated: ${isEnabled}`);
+      isEnterVoiceChannelSoundEnabledRef.current = isEnabled;
     };
 
-    const changeIsLeaveVoiceChannelSoundEnabled = (enabled: boolean) => {
-      new Logger('SOUND_PLAYER').info(`Leave voice channel sound updated: ${enabled}`);
-      isLeaveVoiceChannelSoundEnabledRef.current = enabled;
+    const changeIsLeaveVoiceChannelSoundEnabled = (isEnabled: boolean) => {
+      new Logger('SOUND_PLAYER').info(`Leave voice channel sound updated: ${isEnabled}`);
+      isLeaveVoiceChannelSoundEnabledRef.current = isEnabled;
     };
 
-    const changeIsStartSpeakingSoundEnabled = (enabled: boolean) => {
-      new Logger('SOUND_PLAYER').info(`Start speaking sound updated: ${enabled}`);
-      isStartSpeakingSoundEnabledRef.current = enabled;
+    const changeIsStartSpeakingSoundEnabled = (isEnabled: boolean) => {
+      new Logger('SOUND_PLAYER').info(`Start speaking sound updated: ${isEnabled}`);
+      isStartSpeakingSoundEnabledRef.current = isEnabled;
     };
 
-    const changeIsStopSpeakingSoundEnabled = (enabled: boolean) => {
-      new Logger('SOUND_PLAYER').info(`Stop speaking sound updated: ${enabled}`);
-      isStopSpeakingSoundEnabledRef.current = enabled;
+    const changeIsStopSpeakingSoundEnabled = (isEnabled: boolean) => {
+      new Logger('SOUND_PLAYER').info(`Stop speaking sound updated: ${isEnabled}`);
+      isStopSpeakingSoundEnabledRef.current = isEnabled;
     };
 
-    const changeIsReceiveDirectMessageSoundEnabled = (enabled: boolean) => {
-      new Logger('SOUND_PLAYER').info(`Receive direct message sound updated: ${enabled}`);
-      isReceiveDirectMessageSoundEnabledRef.current = enabled;
+    const changeIsReceiveDirectMessageSoundEnabled = (isEnabled: boolean) => {
+      new Logger('SOUND_PLAYER').info(`Receive direct message sound updated: ${isEnabled}`);
+      isReceiveDirectMessageSoundEnabledRef.current = isEnabled;
     };
 
-    const changeIsReceiveChannelMessageSoundEnabled = (enabled: boolean) => {
-      new Logger('SOUND_PLAYER').info(`Receive channel message sound updated: ${enabled}`);
-      isReceiveChannelMessageSoundEnabledRef.current = enabled;
+    const changeIsReceiveChannelMessageSoundEnabled = (isEnabled: boolean) => {
+      new Logger('SOUND_PLAYER').info(`Receive channel message sound updated: ${isEnabled}`);
+      isReceiveChannelMessageSoundEnabledRef.current = isEnabled;
     };
 
     changeOutputAudioDevice(ipc.systemSettings.outputAudioDevice.get());

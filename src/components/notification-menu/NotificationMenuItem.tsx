@@ -10,7 +10,7 @@ interface NotificationMenuItemProps {
 
 const NotificationMenuItem: React.FC<NotificationMenuItemProps> = React.memo(({ item, onClose }) => {
   const handleClick = () => {
-    if (item.disabled) return;
+    if (item.isDisabled) return;
     item.onClick?.();
     onClose();
   };
@@ -18,7 +18,7 @@ const NotificationMenuItem: React.FC<NotificationMenuItemProps> = React.memo(({ 
   return (
     <>
       <div
-        className={`relative flex flex-col gap-[6px] items-start justify-start w-full px-[30px] py-[6px] text-text-color rounded-[3px] before:absolute before:left-[6px] before:self-center before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-no-repeat before:bg-center before:bg-auto data-[type=notification]:before:bg-[url('/icon_notice_friend.svg')] ${item.className === 'readonly' ? '' : 'hover:cursor-pointer hover:bg-hover'} ${item.disabled ? 'disabled' : ''}`}
+        className={`relative flex flex-col gap-[6px] items-start justify-start w-full px-[30px] py-[6px] text-text-color rounded-[3px] before:absolute before:left-[6px] before:self-center before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-no-repeat before:bg-center before:bg-auto data-[type=notification]:before:bg-[url('/icon_notice_friend.svg')] ${item.className === 'readonly' ? '' : 'hover:cursor-pointer hover:bg-hover'} ${item.isDisabled ? 'disabled' : ''}`}
         data-type={item.icon || ''}
         onClick={handleClick}
       >

@@ -26,23 +26,23 @@ export const useServerSettingMemberContextMenu = ({ user, server, member, permis
 
   const buildContextMenu = useCallback(() => {
     const memberManagementItems = new ContextMenu()
-      .addTerminateMemberOption({ show: canTerminateMember }, () => terminateMember(member.userId, server.serverId, member.name))
-      .addSetServerAdminOption({ show: canSetServerAdmin, isServerAdmin: isMemberServerAdmin }, () =>
+      .addTerminateMemberOption({ isShown: canTerminateMember }, () => terminateMember(member.userId, server.serverId, member.name))
+      .addSetServerAdminOption({ isShown: canSetServerAdmin, isServerAdmin: isMemberServerAdmin }, () =>
         isMemberServerAdmin
           ? editServerPermission(member.userId, server.serverId, { permissionLevel: Permission.Member })
           : editServerPermission(member.userId, server.serverId, { permissionLevel: Permission.ServerAdmin }),
       )
       .build();
 
-    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
+    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.isShown);
 
     return new ContextMenu()
-      .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(member.userId))
-      .addViewProfileOption({ show: true }, () => openUserInfo(member.userId))
-      .addEditNicknameOption({ show: canEditNickname }, () => openEditNickname(member.userId, server.serverId))
-      .addBlockMemberFromServerOption({ show: canBlockFromServer }, () => openBlockMember(member.userId, server.serverId))
+      .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(member.userId))
+      .addViewProfileOption({ isShown: true }, () => openUserInfo(member.userId))
+      .addEditNicknameOption({ isShown: canEditNickname }, () => openEditNickname(member.userId, server.serverId))
+      .addBlockMemberFromServerOption({ isShown: canBlockFromServer }, () => openBlockMember(member.userId, server.serverId))
       .addSeparator()
-      .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
+      .addMemberManagementOption({ isShown: canOpenMemberManagement }, memberManagementItems)
       .build();
   }, [server.serverId, member, isSelf, isMemberServerAdmin, canEditNickname, canBlockFromServer, canManageMember, canTerminateMember, canSetServerAdmin]);
 

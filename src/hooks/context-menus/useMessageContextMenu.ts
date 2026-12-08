@@ -32,16 +32,16 @@ export const useMessageContextMenu = ({ user, currentServer, currentChannel, mem
 
   const buildContextMenu = useCallback(() => {
     const memberManagementItems = buildMemberManagementContextMenu();
-    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
+    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.isShown);
 
     return new ContextMenu()
-      .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(member.userId))
-      .addViewProfileOption({ show: true }, () => openUserInfo(member.userId))
-      .addKickMemberFromChannelOption({ show: canKickFromChannel }, () => openKickMemberFromChannel(member.userId, currentServer.serverId, currentChannel.channelId))
-      .addKickMemberFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(member.userId, currentServer.serverId))
-      .addBlockMemberFromServerOption({ show: canBlockFromServer }, () => openBlockMember(member.userId, currentServer.serverId))
-      .addInviteToBeMemberOption({ show: canInviteToBeMember }, () => openInviteMember(member.userId, currentServer.serverId))
-      .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
+      .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(member.userId))
+      .addViewProfileOption({ isShown: true }, () => openUserInfo(member.userId))
+      .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () => openKickMemberFromChannel(member.userId, currentServer.serverId, currentChannel.channelId))
+      .addKickMemberFromServerOption({ isShown: canKickFromServer }, () => openKickMemberFromServer(member.userId, currentServer.serverId))
+      .addBlockMemberFromServerOption({ isShown: canBlockFromServer }, () => openBlockMember(member.userId, currentServer.serverId))
+      .addInviteToBeMemberOption({ isShown: canInviteToBeMember }, () => openInviteMember(member.userId, currentServer.serverId))
+      .addMemberManagementOption({ isShown: canOpenMemberManagement }, memberManagementItems)
       .build();
   }, [currentServer, currentChannel, member, isSelf, canKickFromChannel, canKickFromServer, canBlockFromServer, canInviteToBeMember, canManageMember, buildMemberManagementContextMenu]);
 

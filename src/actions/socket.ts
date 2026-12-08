@@ -14,8 +14,8 @@ export function addMemberToQueue(userId: Types.User['userId'], serverId: Types.S
   ipc.socket.send('addUserToQueue', { userId, serverId, channelId });
 }
 
-export function applyMember(userId: Types.User['userId'], serverId: Types.Server['serverId'], isReceiveApply: boolean): void {
-  if (!isReceiveApply) openAlertDialog(t('cannot-apply-member'), () => {});
+export function applyMember(userId: Types.User['userId'], serverId: Types.Server['serverId'], canReceiveApplication: boolean): void {
+  if (!canReceiveApplication) openAlertDialog(t('cannot-apply-member'), () => {});
   else openApplyMember(userId, serverId);
 }
 

@@ -20,10 +20,10 @@ export const useServerSettingContextMenu = ({ user, currentServer, onLocateMe }:
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addApplyMemberOption({ show: permissionLevel < Permission.Member }, () => applyMember(user.userId, currentServer.serverId, currentServer.receiveApply))
-        .addServerSettingOption({ show: permissionLevel >= Permission.ServerAdmin }, () => openServerSetting(user.userId, currentServer.serverId))
+        .addApplyMemberOption({ isShown: permissionLevel < Permission.Member }, () => applyMember(user.userId, currentServer.serverId, currentServer.receiveApply))
+        .addServerSettingOption({ isShown: permissionLevel >= Permission.ServerAdmin }, () => openServerSetting(user.userId, currentServer.serverId))
         .addSeparator()
-        .addEditNicknameOption({ show: permissionLevel >= Permission.Member }, () => openEditNickname(user.userId, currentServer.serverId))
+        .addEditNicknameOption({ isShown: permissionLevel >= Permission.Member }, () => openEditNickname(user.userId, currentServer.serverId))
         .addLocateMeOption(() => onLocateMe())
         .addSeparator()
         .addReportOption(() => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/report?type=server&id=${encodeURIComponent(currentServer.serverId)}`, '_blank'))

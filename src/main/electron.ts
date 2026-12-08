@@ -172,8 +172,8 @@ export function configureTray(): void {
   setTrayDetail();
 }
 
-export async function checkForUpdates(force = false): Promise<ElectronUpdater.UpdateCheckResult | null> {
-  if (_isUpdateNotified && !force) return null;
+export async function checkForUpdates(shouldForce = false): Promise<ElectronUpdater.UpdateCheckResult | null> {
+  if (_isUpdateNotified && !shouldForce) return null;
 
   if (IS_DEVELOPMENT) {
     autoUpdater.forceDevUpdateConfig = true;
@@ -321,10 +321,10 @@ export const store = new Store<Types.StoreType>({
   },
 });
 
-export function setIsAutoLaunchEnabled(enable: boolean): void {
+export function setIsAutoLaunchEnabled(isEnabled: boolean): void {
   try {
     app.setLoginItemSettings({
-      openAtLogin: enable,
+      openAtLogin: isEnabled,
       openAsHidden: false,
     });
   } catch (e) {
@@ -527,12 +527,12 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
   return authWindow;
 }
 
-export async function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, force = true, title?: string): Promise<BrowserWindow> {
+export async function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true, title?: string): Promise<BrowserWindow> {
   const fullTitle = title ? `${title} · ${MAIN_TITLE}` : VERSION_TITLE;
   const behavior = POPUP_BEHAVIORS[type] ?? { resizable: false, maximizable: false, fullscreenable: false };
   const size = POPUP_SIZES[type] ?? { width: 400, height: 300 };
 
-  if (force) {
+  if (shouldForce) {
     if (popups[id] && !popups[id].isDestroyed()) {
       popups[id].destroy();
     }

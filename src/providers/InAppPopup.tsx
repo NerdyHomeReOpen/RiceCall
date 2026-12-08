@@ -50,10 +50,10 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
   }, []);
 
   const open = useCallback(
-    async (type: Types.PopupType, id: string, initialData: unknown = {}, force = true) => {
+    async (type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true) => {
       new Logger('POPUP').info(`Opening ${type} (${id})...`);
 
-      if (force) {
+      if (shouldForce) {
         close(id);
       } else {
         if (popupsRef.current.findIndex((p) => p.id === id) !== -1) {

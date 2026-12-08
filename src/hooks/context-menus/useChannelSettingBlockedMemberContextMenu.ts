@@ -16,8 +16,8 @@ export const useChannelSettingBlockedMemberContextMenu = ({ server, channel, mem
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addViewProfileOption({ show: true }, () => openUserInfo(member.userId))
-        .addUnblockMemberFromChannelOption({ show: true }, () => unblockMemberFromChannel(member.userId, server.serverId, channel.channelId, member.name))
+        .addViewProfileOption({ isShown: true }, () => openUserInfo(member.userId))
+        .addUnblockMemberFromChannelOption({ isShown: true }, () => unblockMemberFromChannel(member.userId, server.serverId, channel.channelId, member.name))
         .build(),
     [server.serverId, channel.channelId, member],
   );

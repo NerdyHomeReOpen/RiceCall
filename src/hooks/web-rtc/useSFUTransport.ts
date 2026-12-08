@@ -434,7 +434,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         if (consumer.appData.userId === userId) consumer.pause();
       });
 
-      Store.store.dispatch(Store.setMutedId({ id: userId, value: true }));
+      Store.store.dispatch(Store.setMutedId({ id: userId, isMuted: true }));
       window.localStorage.setItem('muted-by-id', JSON.stringify(Store.store.getState().webrtc.mutedById));
     },
     [consumersRef],
@@ -446,7 +446,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         if (consumer.appData.userId === userId) consumer.resume();
       });
 
-      Store.store.dispatch(Store.setMutedId({ id: userId, value: false }));
+      Store.store.dispatch(Store.setMutedId({ id: userId, isMuted: false }));
       window.localStorage.setItem('muted-by-id', JSON.stringify(Store.store.getState().webrtc.mutedById));
     },
     [consumersRef],
@@ -464,10 +464,10 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
     const unsubscribe = ipc.socket.on('sfuJoined', async ({ channelId }: { channelId: string }) => {
       const receiveTransport = receiveTransportRef.current;
       const send = sendTransportRef.current;
-      const receiveHealthy = receiveTransport && !receiveTransport.closed && receiveTransport.connectionState === 'connected';
-      const sendHealthy = !Store.store.getState().webrtc.isMicTaken || (send && !send.closed && send.connectionState === 'connected');
+      const isReceiveHealthy = !!receiveTransport && !receiveTransport.closed && receiveTransport.connectionState === 'connected';
+      const isSendHealthy = !Store.store.getState().webrtc.isMicTaken || (!!send && !send.closed && send.connectionState === 'connected');
 
-      if (currentChannelIdRef.current === channelId && receiveHealthy && sendHealthy) {
+      if (currentChannelIdRef.current === channelId && isReceiveHealthy && isSendHealthy) {
         new Logger('WEB_RTC').info(`sfuJoined dedup: already healthy on channel ${channelId}`);
         return;
       }

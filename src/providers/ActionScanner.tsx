@@ -26,7 +26,7 @@ interface ActionScannerProviderProps {
 
 const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.JSX.Element => {
   const { pressSpeakKey, releaseSpeakKey, addSpeakerVolume, subtractSpeakerVolume, toggleSpeakerMuted, toggleMicMuted } = useWebRTC();
-  const idleCheck = useRef<boolean>(false);
+  const isCheckingIdleRef = useRef<boolean>(false);
   const idleMinutes = useRef<number>(0);
   const speakingKeyRef = useRef<string>('v');
   const openMainWindowKeyRef = useRef<string>('F1');
@@ -97,7 +97,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     const interval = setInterval(() => {
       const now = Date.now();
 
-      if (idleCheck.current && now - lastActiveRef.current >= idleMinutes.current * 60_000) {
+      if (isCheckingIdleRef.current && now - lastActiveRef.current >= idleMinutes.current * 60_000) {
         setIsIdling(true);
       }
     }, 1000);
@@ -106,16 +106,16 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
   }, []);
 
   useEffect(() => {
-    let ticking = false;
+    let isTicking = false;
 
     const updateActivity = () => {
-      if (!ticking) {
-        ticking = true;
+      if (!isTicking) {
+        isTicking = true;
 
         requestAnimationFrame(() => {
           lastActiveRef.current = Date.now();
           if (isIdling && !isManualIdlingRef.current) setIsIdling(false);
-          ticking = false;
+          isTicking = false;
         });
       }
     };
@@ -189,9 +189,9 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
   }, [startSpeak, stopSpeak, toggleMainWindows, toggleUpVolume, toggleDownVolume, toggleSpeakerMute, toggleMicMute]);
 
   useEffect(() => {
-    const changeIsStatusAutoIdleEnabled = (enable: boolean) => {
-      new Logger('ACTION_SCANNER').info(`Status auto idle updated: ${enable}`);
-      idleCheck.current = enable;
+    const changeIsStatusAutoIdleEnabled = (isEnabled: boolean) => {
+      new Logger('ACTION_SCANNER').info(`Status auto idle updated: ${isEnabled}`);
+      isCheckingIdleRef.current = isEnabled;
       lastActiveRef.current = Date.now();
     };
 

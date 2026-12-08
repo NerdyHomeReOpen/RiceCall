@@ -81,30 +81,32 @@ export const useMemberContextMenu = ({
 
   const buildContextMenu = useCallback(() => {
     const memberManagementItems = buildMemberManagementContextMenu();
-    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
+    const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.isShown);
 
     return new ContextMenu()
-      .addJoinMemberChannelOption({ show: canJoinMemberChannel }, () => connectChannel(currentServer.serverId, channel.channelId, canJoin, isPasswordNeeded))
-      .addAddToQueueOption({ show: canAddToQueue, disabled: isInQueue }, () => addMemberToQueue(member.userId, currentServer.serverId, channel.channelId))
-      .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(member.userId))
-      .addViewProfileOption({ show: true }, () => openUserInfo(member.userId))
-      .addAddFriendOption({ show: canAddFriend }, () => openApplyFriend(user.userId, member.userId))
-      .addSetMuteOption({ show: !isSelf, isMuted }, () => (isMuted ? onUnmuteUser(member.userId) : onMuteUser(member.userId)))
-      .addEditNicknameOptionWithNoIcon({ show: canEditNickname }, () => openEditNickname(member.userId, currentServer.serverId))
+      .addJoinMemberChannelOption({ isShown: canJoinMemberChannel }, () => connectChannel(currentServer.serverId, channel.channelId, canJoin, isPasswordNeeded))
+      .addAddToQueueOption({ isShown: canAddToQueue, isDisabled: isInQueue }, () => addMemberToQueue(member.userId, currentServer.serverId, channel.channelId))
+      .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(member.userId))
+      .addViewProfileOption({ isShown: true }, () => openUserInfo(member.userId))
+      .addAddFriendOption({ isShown: canAddFriend }, () => openApplyFriend(user.userId, member.userId))
+      .addSetMuteOption({ isShown: !isSelf, isMuted }, () => (isMuted ? onUnmuteUser(member.userId) : onMuteUser(member.userId)))
+      .addEditNicknameOptionWithNoIcon({ isShown: canEditNickname }, () => openEditNickname(member.userId, currentServer.serverId))
       .addSeparator()
-      .addMoveToChannelOption({ show: canMoveToChannel }, () => moveMemberToChannel(member.userId, currentServer.serverId, currentChannel.channelId))
+      .addMoveToChannelOption({ isShown: canMoveToChannel }, () => moveMemberToChannel(member.userId, currentServer.serverId, currentChannel.channelId))
       .addSeparator()
-      .addForbidVoiceOption({ show: canMuteInChannel, isVoiceMuted: member.isVoiceMuted }, () =>
+      .addForbidVoiceOption({ isShown: canMuteInChannel, isVoiceMuted: member.isVoiceMuted }, () =>
         forbidMemberVoiceInChannel(member.userId, currentServer.serverId, channel.channelId, !member.isVoiceMuted),
       )
-      .addForbidTextOption({ show: canMuteInChannel, isTextMuted: member.isTextMuted }, () => forbidMemberTextInChannel(member.userId, currentServer.serverId, channel.channelId, !member.isTextMuted))
-      .addKickMemberFromChannelOption({ show: canKickFromChannel }, () => openKickMemberFromChannel(member.userId, currentServer.serverId, channel.channelId))
-      .addKickMemberFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(member.userId, currentServer.serverId))
-      .addBlockMemberFromServerOption({ show: canBlockFromServer }, () => openBlockMember(member.userId, currentServer.serverId))
+      .addForbidTextOption({ isShown: canMuteInChannel, isTextMuted: member.isTextMuted }, () =>
+        forbidMemberTextInChannel(member.userId, currentServer.serverId, channel.channelId, !member.isTextMuted),
+      )
+      .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () => openKickMemberFromChannel(member.userId, currentServer.serverId, channel.channelId))
+      .addKickMemberFromServerOption({ isShown: canKickFromServer }, () => openKickMemberFromServer(member.userId, currentServer.serverId))
+      .addBlockMemberFromServerOption({ isShown: canBlockFromServer }, () => openBlockMember(member.userId, currentServer.serverId))
       .addSeparator()
-      .addTerminateSelfMembershipOption({ show: canTerminateSelfMembership }, () => terminateMember(user.userId, currentServer.serverId, t('self')))
-      .addInviteToBeMemberOption({ show: canInviteToBeMember }, () => openInviteMember(member.userId, currentServer.serverId))
-      .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
+      .addTerminateSelfMembershipOption({ isShown: canTerminateSelfMembership }, () => terminateMember(user.userId, currentServer.serverId, t('self')))
+      .addInviteToBeMemberOption({ isShown: canInviteToBeMember }, () => openInviteMember(member.userId, currentServer.serverId))
+      .addMemberManagementOption({ isShown: canOpenMemberManagement }, memberManagementItems)
       .build();
   }, [
     member,

@@ -15,8 +15,8 @@ export const useServerSettingBlockedMemberContextMenu = ({ server, member }: Use
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addViewProfileOption({ show: true }, () => openUserInfo(member.userId))
-        .addUnblockMemberFromServerOption({ show: true }, () => unblockMemberFromServer(member.userId, server.serverId, member.name))
+        .addViewProfileOption({ isShown: true }, () => openUserInfo(member.userId))
+        .addUnblockMemberFromServerOption({ isShown: true }, () => unblockMemberFromServer(member.userId, server.serverId, member.name))
         .build(),
     [server.serverId, member],
   );

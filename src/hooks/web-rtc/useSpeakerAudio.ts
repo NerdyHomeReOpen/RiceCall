@@ -43,7 +43,7 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
         delete speakerNodesRef.current[userId];
       }
 
-      Store.store.dispatch(Store.setSpeakingId({ id: userId, value: false }));
+      Store.store.dispatch(Store.setSpeakingId({ id: userId, isSpeaking: false }));
     },
     [animationFrameIdsRef, speakerNodesRef],
   );

@@ -13,7 +13,7 @@ import { detectSpeaking } from './detect-speaking';
 
 interface UseMicAudioDependencies {
   initAudioContext: () => Promise<void>;
-  playSound: (sound: 'startSpeaking' | 'stopSpeaking' | 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage', force?: boolean) => void;
+  playSound: (sound: 'startSpeaking' | 'stopSpeaking' | 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage', shouldForce?: boolean) => void;
 }
 
 export type UseMicAudioResult = {
@@ -55,7 +55,7 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
       micNodesRef.current = { stream: null, source: null, gain: null };
     }
 
-    Store.store.dispatch(Store.setSpeakingId({ id: 'user', value: false }));
+    Store.store.dispatch(Store.setSpeakingId({ id: 'user', isSpeaking: false }));
   }, [animationFrameIdsRef, micNodesRef]);
 
   const initMicAudio = useCallback(
