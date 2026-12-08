@@ -12,7 +12,7 @@ const FriendPageContent: React.FC = React.memo(() => {
 
   return (
     <>
-      <header className="p-[10px] text-[1rem] font-bold">{t('friend-activity')}</header>
+      <header className="p-[10px] text-[13px] font-bold">{t('friend-activity')}</header>
       <div className="flex flex-1 flex-col min-w-0 min-h-0 p-[10px] overflow-y-auto">
         <div className="flex flex-1 flex-col gap-[15px]">
           {friendActivities.map((friendActivity, index) => (

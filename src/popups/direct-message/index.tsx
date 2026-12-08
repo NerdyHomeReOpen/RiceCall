@@ -365,7 +365,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     <div className="popup-wrapper">
       <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleFileInputChange} />
       <div className="flex flex-col items-start w-full px-[10px] pb-[5px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_-30px] bg-cover">
-        <div className="min-h-[1.5em] ml-[18px]">{target.signature}</div>
+        <div className="min-h-[20px] ml-[18px]">{target.signature}</div>
         <div className="flex gap-[5px] [justify-content:left] ml-[18px] [-webkit-app-region:no-drag]">
           {}
           {!isFriend ? (

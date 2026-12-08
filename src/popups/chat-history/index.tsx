@@ -170,8 +170,8 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
     <div className="popup-wrapper">
       <div className="popup-body">
         <div className="popup-content col">
-          <div className="flex gap-[1rem] place-items-center w-full h-[50px] py-[10px] row">
-            <div className="flex flex-row gap-[1rem]">
+          <div className="flex gap-[13px] place-items-center w-full h-[50px] py-[10px] row">
+            <div className="flex flex-row gap-[13px]">
               <div className="select-box" style={{ maxWidth: '100px', minWidth: '0' }}>
                 <select className="select" value={source} onChange={handleSourceChange}>
                   <option value="direct">{t('chat-history-current-contact')}</option>
@@ -216,15 +216,15 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
             </div>
             <div className="flex flex-col w-full h-full">
               <div className="flex items-center justify-between w-full h-[33px] bg-background-secondary border-b border-border">
-                <div className="ml-[0.8rem]">{title}</div>
+                <div className="ml-[10px]">{title}</div>
                 {/* Deleting a shared conversation for one side is not designed yet. */}
-                <div className="flex items-center justify-between w-[80px] h-[22px] p-[2px] mr-[0.5rem] cursor-not-allowed opacity-50 border border-border-secondary hover:bg-hover" title={t('soon')}>
+                <div className="flex items-center justify-between w-[80px] h-[22px] p-[2px] mr-[7px] cursor-not-allowed opacity-50 border border-border-secondary hover:bg-hover" title={t('soon')}>
                   <div className="w-[16px] h-[16px] bg-[url('/Delete_ico.svg')] bg-auto" />
                   <div>{t('chat-history-delete')}</div>
                 </div>
               </div>
-              <div className="flex flex-1 flex-col items-center pt-[0.7rem] overflow-y-auto">
-                {messageDays.length === 0 && <div className="p-[1rem] text-text-color-quinary">{t('chat-history-empty')}</div>}
+              <div className="flex flex-1 flex-col items-center pt-[9px] overflow-y-auto">
+                {messageDays.length === 0 && <div className="p-[13px] text-text-color-quinary">{t('chat-history-empty')}</div>}
                 {messageDays.map((day) => (
                   <React.Fragment key={day.date}>
                     <div className="flex gap-[10px] items-center w-[95%] h-[40px] text-text-color-quinary before:flex-1 before:border-t before:border-border after:flex-1 after:border-t after:border-border">
@@ -240,12 +240,12 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
               </div>
               <div className="flex shrink-0 gap-[5px] items-center justify-center h-[40px] py-[5px] px-[10px] bg-background-secondary border-t border-border">
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-44px_0]' : 'bg-position-[0_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-44px_0]' : 'bg-position-[0_0]'}`}
                   onClick={() => changePage(1)}
                   disabled={page === 1}
                 />
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-55px_0]' : 'bg-position-[-11px_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-55px_0]' : 'bg-position-[-11px_0]'}`}
                   onClick={() => changePage(page - 1)}
                   disabled={page === 1}
                 />
@@ -253,12 +253,12 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                   <input type="text" className="text-center" value={`${page}/${totalPages}`} readOnly />
                 </div>
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-66px_0]' : 'bg-position-[-22px_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-66px_0]' : 'bg-position-[-22px_0]'}`}
                   onClick={() => changePage(page + 1)}
                   disabled={page === totalPages}
                 />
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[0.5rem] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-77px_0]' : 'bg-position-[-33px_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-77px_0]' : 'bg-position-[-33px_0]'}`}
                   onClick={() => changePage(totalPages)}
                   disabled={page === totalPages}
                 />

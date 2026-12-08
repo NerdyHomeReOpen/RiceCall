@@ -78,7 +78,7 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
             <div className="label">{t('please-input-user-account')}</div>
             <input name="search-query" type="text" value={query} onChange={handleQueryChange} required />
             {error && (
-              <div style={{ position: 'absolute', top: '2rem', right: '5px' }} className="error-text">
+              <div style={{ position: 'absolute', top: '26px', right: '5px' }} className="error-text">
                 {`(${t(error)})`}
               </div>
             )}

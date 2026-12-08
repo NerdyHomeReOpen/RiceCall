@@ -157,14 +157,14 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
         <form className="flex flex-col gap-[10px] items-center justify-center w-[300px]" onSubmit={handleSubmit}>
           {isLoading ? (
             <>
-              <div className="text-[0.9rem] text-text-color-secondary">{`${t('registering')}...`}</div>
+              <div className="text-[12px] text-text-color-secondary">{`${t('registering')}...`}</div>
               <div className="flex items-center justify-center w-[256px] h-[12px] bg-[url('/icon_loading.gif')] bg-no-repeat bg-center bg-cover" />
             </>
           ) : (
             <>
               <div className="flex flex-col gap-[3px] w-full">
                 <div className="flex items-center w-full">
-                  <div className="inline-block w-[80px] pr-[10px] text-[0.9rem] text-text-color-secondary text-right">{t('account')}</div>
+                  <div className="inline-block w-[80px] pr-[10px] text-[12px] text-text-color-secondary text-right">{t('account')}</div>
                   <input
                     type="text"
                     name="account"
@@ -180,7 +180,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
               </div>
               <div className="flex flex-col gap-[3px] w-full">
                 <div className="flex items-center w-full">
-                  <div className="inline-block w-[80px] pr-[10px] text-[0.9rem] text-text-color-secondary text-right">{t('password')}</div>
+                  <div className="inline-block w-[80px] pr-[10px] text-[12px] text-text-color-secondary text-right">{t('password')}</div>
                   <input
                     type="password"
                     name="password"
@@ -196,7 +196,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
               </div>
               <div className="flex flex-col gap-[3px] w-full">
                 <div className="flex items-center w-full">
-                  <div className="inline-block w-[80px] pr-[10px] text-[0.9rem] text-text-color-secondary text-right">{t('confirm-password')}</div>
+                  <div className="inline-block w-[80px] pr-[10px] text-[12px] text-text-color-secondary text-right">{t('confirm-password')}</div>
                   <input
                     type="password"
                     name="confirmPassword"
@@ -216,7 +216,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
               </div>
               <div className="flex flex-col gap-[3px] w-full">
                 <div className="flex items-center w-full">
-                  <div className="inline-block w-[80px] pr-[10px] text-[0.9rem] text-text-color-secondary text-right">{t('email')}</div>
+                  <div className="inline-block w-[80px] pr-[10px] text-[12px] text-text-color-secondary text-right">{t('email')}</div>
                   <input
                     type="email"
                     name="email"
@@ -232,7 +232,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
               </div>
               <div className="flex flex-col gap-[3px] w-full">
                 <div className="flex items-center w-full">
-                  <div className="inline-block w-[80px] pr-[10px] text-[0.9rem] text-text-color-secondary text-right">{t('nickname')}</div>
+                  <div className="inline-block w-[80px] pr-[10px] text-[12px] text-text-color-secondary text-right">{t('nickname')}</div>
                   <input
                     name="username"
                     value={username}
@@ -256,7 +256,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
           )}
         </form>
       </main>
-      <div className="flex items-center justify-start w-full px-[15px] py-[10px] mt-auto text-[0.9rem] text-text-color-quaternary bg-footer-background border-t border-t-border">
+      <div className="flex items-center justify-start w-full px-[15px] py-[10px] mt-auto text-[12px] text-text-color-quaternary bg-footer-background border-t border-t-border">
         <div
           className="flex items-end no-underline cursor-pointer hover:text-[#0073c6] before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-no-repeat before:bg-[position:0_0]"
           onClick={handleBackToLoginButtonClick}

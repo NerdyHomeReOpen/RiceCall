@@ -291,7 +291,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
             <Image src={target.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="user_avatar" width={74} height={74} loading="lazy" draggable="false" />
           </div>
           <div className="row" style={{ gap: '3px', marginTop: '5px' }}>
-            <p className="max-w-[250px] overflow-hidden text-ellipsis text-[1.5em] font-bold text-white whitespace-nowrap cursor-text select-text [-webkit-app-region:no-drag]">{target.name}</p>
+            <p className="max-w-[250px] overflow-hidden text-ellipsis text-[20px] font-bold text-white whitespace-nowrap cursor-text select-text [-webkit-app-region:no-drag]">{target.name}</p>
             {target.vip > 0 && <div className={`vip-icon vip-${target.vip}`} />}
             <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={true} />
             {target.isVerified ? <div className="w-[17px] h-[16px] [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover" title={t('is-official')} /> : null}

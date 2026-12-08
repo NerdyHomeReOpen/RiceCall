@@ -104,7 +104,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
         </div>
         <div className="popup-body">
           <div className="flex flex-col justify-center w-full h-full p-[15px]">
-            <div className="p-[8px] mb-[15px] text-[0.9rem] text-text-color-quaternary bg-notification-toaster-background border border-notification-toaster-border">
+            <div className="p-[8px] mb-[15px] text-[12px] text-text-color-quaternary bg-notification-toaster-background border border-notification-toaster-border">
               {t('remaining-server', { '0': remainingServers.toString() })}
             </div>
             <div className="font-bold text-text-color-quaternary">{t('please-select-server-type')}</div>

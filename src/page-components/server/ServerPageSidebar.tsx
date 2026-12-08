@@ -204,7 +204,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
             {`${t('audio-latency', { 0: rtcLatency || '-' })}`}
           </div>
         </div>
-        <div className="ml-[3px] truncate text-[1.1rem] text-text-color-quinary">{currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name}</div>
+        <div className="ml-[3px] truncate text-[14px] text-text-color-quinary">{currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name}</div>
       </div>
       {isCurrentChannelQueueMode && (
         <>

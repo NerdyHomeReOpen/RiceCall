@@ -31,7 +31,7 @@ const MainTabItem = React.memo(({ tab, currentServerId, isSelected, onTabSelect 
     <div
       key={`tabs-${tab.id}`}
       data-tab-id={tab.id}
-      className={`relative flex items-center justify-center w-max max-w-[200px] h-[30px] px-[13px] overflow-hidden text-[1.06rem] whitespace-nowrap [-webkit-app-region:no-drag] cursor-pointer before:absolute before:top-0 before:left-0 before:z-2 before:min-w-[10px] before:min-h-[31px] before:content-[''] before:bg-[url('/tab_item_mainframe.svg')] before:bg-no-repeat after:absolute after:top-0 after:right-0 after:z-2 after:min-w-[10px] after:min-h-[31px] after:content-[''] after:bg-[url('/tab_item_mainframe.svg')] after:bg-no-repeat ${isSelected ? 'before:bg-position-[0_-32px] after:bg-position-[-11px_-32px]' : 'before:bg-position-[0_0] after:bg-position-[0_0]'}`}
+      className={`relative flex items-center justify-center w-max max-w-[200px] h-[30px] px-[13px] overflow-hidden text-[14px] whitespace-nowrap [-webkit-app-region:no-drag] cursor-pointer before:absolute before:top-0 before:left-0 before:z-2 before:min-w-[10px] before:min-h-[31px] before:content-[''] before:bg-[url('/tab_item_mainframe.svg')] before:bg-no-repeat after:absolute after:top-0 after:right-0 after:z-2 after:min-w-[10px] after:min-h-[31px] after:content-[''] after:bg-[url('/tab_item_mainframe.svg')] after:bg-no-repeat ${isSelected ? 'before:bg-position-[0_-32px] after:bg-position-[-11px_-32px]' : 'before:bg-position-[0_0] after:bg-position-[0_0]'}`}
       onClick={handleTabClick}
     >
       <div className={`z-1 w-full mx-[20px] truncate text-center ${isSelected ? 'text-main-color' : 'text-secondary-color'}`}>{tab.label}</div>

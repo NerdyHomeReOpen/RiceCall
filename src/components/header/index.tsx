@@ -198,7 +198,7 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
     <header className="z-10 flex justify-between min-h-[40px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_0] bg-cover border-none [-webkit-app-region:drag]">
       <div className="flex flex-row gap-[5px] items-center justify-between px-[10px] before:inline-block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/rc_logo_small.svg')] before:bg-no-repeat before:bg-center before:bg-auto">
         <div
-          className="max-w-[150px] max-h-[26px] px-[2px] truncate text-[0.9rem] font-bold leading-[16px] text-text-color [text-shadow:0_0_4px_#fff9] [-webkit-app-region:no-drag] cursor-pointer hover:[text-shadow:0_0_4px_#fff] hover:bg-[#ffffff1f] hover:rounded-[3px] active:[text-shadow:0_0_4px_#fff] active:bg-[#ffffff36]"
+          className="max-w-[150px] max-h-[26px] px-[2px] truncate text-[12px] font-bold leading-[16px] text-text-color [text-shadow:0_0_4px_#fff9] [-webkit-app-region:no-drag] cursor-pointer hover:[text-shadow:0_0_4px_#fff] hover:bg-[#ffffff1f] hover:rounded-[3px] active:[text-shadow:0_0_4px_#fff] active:bg-[#ffffff36]"
           onClick={handleNameClick}
         >
           {user.name}
