@@ -100,16 +100,16 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
         if (!image || isUploadingRef.current) return;
 
         image.arrayBuffer().then((arrayBuffer) => {
-          const imageUnit8Array = new Uint8Array(arrayBuffer);
+          const imageUint8Array = new Uint8Array(arrayBuffer);
           isUploadingRef.current = true;
 
-          if (imageUnit8Array.length > MAX_FILE_SIZE) {
+          if (imageUint8Array.length > MAX_FILE_SIZE) {
             openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
             isUploadingRef.current = false;
             return;
           }
 
-          ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUnit8Array }).then((response) => {
+          ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }).then((response) => {
             if (response) {
               editor?.chain().insertImage({ src: response.imageUrl, alt: image.name }).focus().run();
               syncStyles();
@@ -236,16 +236,16 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     e.target.value = '';
 
     file.arrayBuffer().then((arrayBuffer) => {
-      const imageUnit8Array = new Uint8Array(arrayBuffer);
+      const imageUint8Array = new Uint8Array(arrayBuffer);
       isUploadingRef.current = true;
 
-      if (imageUnit8Array.length > MAX_FILE_SIZE) {
+      if (imageUint8Array.length > MAX_FILE_SIZE) {
         openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
         isUploadingRef.current = false;
         return;
       }
 
-      ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUnit8Array }).then((response) => {
+      ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }).then((response) => {
         if (response) {
           editor?.chain().insertImage({ src: response.imageUrl, alt: file.name }).focus().run();
           syncStyles();

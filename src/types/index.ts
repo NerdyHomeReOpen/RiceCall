@@ -184,7 +184,7 @@ export type Popup = {
   position: { top: number; left: number };
   title: string;
   hideHeader: boolean;
-  buttons: ('close' | 'minimize' | 'maxsize')[];
+  buttons: ('close' | 'minimize' | 'maximize')[];
   node: () => React.ReactNode | null;
 };
 

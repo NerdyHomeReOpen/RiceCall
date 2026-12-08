@@ -193,16 +193,16 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
         if (!image || isUploadingRef.current) return;
 
         image.arrayBuffer().then((arrayBuffer) => {
-          const imageUnit8Array = new Uint8Array(arrayBuffer);
+          const imageUint8Array = new Uint8Array(arrayBuffer);
           isUploadingRef.current = true;
 
-          if (imageUnit8Array.length > MAX_FILE_SIZE) {
+          if (imageUint8Array.length > MAX_FILE_SIZE) {
             openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
             isUploadingRef.current = false;
             return;
           }
 
-          ipc.api.uploadImage({ folder: 'announcement', imageName: `${Date.now()}`, imageUnit8Array, targetServerId, targetChannelId }).then((response) => {
+          ipc.api.uploadImage({ folder: 'announcement', imageName: `${Date.now()}`, imageUint8Array, targetServerId, targetChannelId }).then((response) => {
             if (response) {
               editor?.chain().insertImage({ src: response.imageUrl, alt: image.name }).focus().run();
               syncStyles();

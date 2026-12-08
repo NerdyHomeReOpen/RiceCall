@@ -10,7 +10,7 @@ type ImageCropperPopupProps = Types.PopupProps<'imageCropper'>;
 const INITIAL_CROP_SIZE = 200;
 const MIN_CROP_SIZE = 100;
 
-const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, imageUnit8Array }) => {
+const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, imageUint8Array }) => {
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
@@ -119,7 +119,7 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
   };
 
   useEffect(() => {
-    const blob = new Blob([imageUnit8Array as unknown as ArrayBuffer]);
+    const blob = new Blob([imageUint8Array as unknown as ArrayBuffer]);
     const imageUrl = URL.createObjectURL(blob);
     imgRef.current.src = imageUrl;
 
@@ -138,7 +138,7 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
       const cropY = drawY + (drawHeight - maxCropSize) / 2;
       setCropBox({ x: cropX, y: cropY, size: maxCropSize });
     };
-  }, [imageUnit8Array]);
+  }, [imageUint8Array]);
 
   useEffect(() => {
     draw();

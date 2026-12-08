@@ -108,8 +108,8 @@ const ChangeThemePopup: React.FC = React.memo(() => {
     if (!image) return;
 
     image.arrayBuffer().then((arrayBuffer) => {
-      openImageCropper(new Uint8Array(arrayBuffer), async (imageUnit8Array) => {
-        const buffer = imageUnit8Array.buffer;
+      openImageCropper(new Uint8Array(arrayBuffer), async (imageUint8Array) => {
+        const buffer = imageUint8Array.buffer;
 
         const imageUrl = await ipc.customThemes.saveImage(buffer as ArrayBuffer, 'custom_themes', 'theme', 'webp').catch((e) => {
           const error = e instanceof Error ? e : new Error('Unknown error');

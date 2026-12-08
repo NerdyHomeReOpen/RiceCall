@@ -119,7 +119,7 @@ type FetchChannelMessagesParams = HistoryFilter & { serverId: string; channelId:
 type UploadImageParams = {
   folder: string;
   imageName: string;
-  imageUnit8Array: Uint8Array;
+  imageUint8Array: Uint8Array;
   targetServerId?: string;
   targetChannelId?: string;
 };
@@ -248,7 +248,7 @@ export async function uploadImage(params: UploadImageParams): Promise<{ imageNam
   form.append('imageName', params.imageName);
   if (params.targetServerId) form.append('targetServerId', params.targetServerId);
   if (params.targetChannelId) form.append('targetChannelId', params.targetChannelId);
-  form.append('image', new Blob([params.imageUnit8Array as unknown as ArrayBuffer], { type: 'image/webp' }), `${params.imageName}.webp`);
+  form.append('image', new Blob([params.imageUint8Array as unknown as ArrayBuffer], { type: 'image/webp' }), `${params.imageName}.webp`);
   return await post('/upload/image', form);
 }
 

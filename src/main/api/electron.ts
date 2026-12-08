@@ -139,7 +139,7 @@ export function registerApiHandlers(): void {
     return await fetchChannelMessages(params);
   });
 
-  ipcMain.handle('upload-image', async (_, params: { folder: string; imageName: string; imageUnit8Array: Uint8Array; targetServerId?: string; targetChannelId?: string }) => {
+  ipcMain.handle('upload-image', async (_, params: { folder: string; imageName: string; imageUint8Array: Uint8Array; targetServerId?: string; targetChannelId?: string }) => {
     return await uploadImage(params);
   });
 

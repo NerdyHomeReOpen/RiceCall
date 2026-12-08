@@ -275,7 +275,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
       toggleMicrophone: { default: 'Alt+v', setFunc: (value: string) => setSystemSettings((prev) => ({ ...prev, hotKeyToggleMicrophone: value })) },
     };
 
-    const closeDelection = () => {
+    const closeDetection = () => {
       setConflicts([]);
       setInputFocus(null);
       activeInputRef.current = null;
@@ -289,14 +289,14 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
       if (e.key === 'Escape') {
         const target = defaultHotKeyConfig[current as keyof typeof defaultHotKeyConfig];
         target.setFunc(target.default);
-        closeDelection();
+        closeDetection();
         return;
       }
 
       if (e.key === 'Backspace') {
         const target = defaultHotKeyConfig[current as keyof typeof defaultHotKeyConfig];
         target.setFunc('');
-        closeDelection();
+        closeDetection();
         return;
       }
 
@@ -329,7 +329,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
         const target = defaultHotKeyConfig[current as keyof typeof defaultHotKeyConfig];
         const targetValue = mergeKey ?? target.default;
         target.setFunc(targetValue);
-        closeDelection();
+        closeDetection();
       }
     };
 

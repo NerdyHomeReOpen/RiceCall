@@ -53,7 +53,7 @@ export const POPUP_SIZES: Record<Types.PopupType, PopupSizeConfig> = {
 };
 
 export interface PopupHeaderConfig {
-  buttons: ('minimize' | 'maxsize' | 'close')[];
+  buttons: ('minimize' | 'maximize' | 'close')[];
   hideHeader: boolean;
 }
 
@@ -78,7 +78,7 @@ export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
   dialogInfo: { buttons: ['close'], hideHeader: false },
   dialogSuccess: { buttons: ['close'], hideHeader: false },
   dialogWarning: { buttons: ['close'], hideHeader: false },
-  directMessage: { buttons: ['close', 'minimize', 'maxsize'], hideHeader: false },
+  directMessage: { buttons: ['close', 'minimize', 'maximize'], hideHeader: false },
   editChannelOrder: { buttons: ['close'], hideHeader: false },
   editChannelName: { buttons: ['close'], hideHeader: false },
   editFriendNote: { buttons: ['close'], hideHeader: false },
@@ -207,7 +207,7 @@ export const POPUP_BEHAVIORS: Record<Types.PopupType, PopupBehaviorConfig> = {
 interface PopupConfig {
   size: PopupSizeConfig;
   title: string;
-  buttons: ('close' | 'minimize' | 'maxsize')[];
+  buttons: ('close' | 'minimize' | 'maximize')[];
   hideHeader: boolean;
   resizable: boolean;
   maximizable: boolean;

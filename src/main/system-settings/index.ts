@@ -93,13 +93,13 @@ export const systemSettings = {
     },
   },
   statusAutoIdleMinutes: {
-    set: (fontSize: number): void => {
-      modules.default.setStatusAutoIdleMinutes(fontSize);
+    set: (minutes: number): void => {
+      modules.default.setStatusAutoIdleMinutes(minutes);
     },
     get: (): number => {
       return modules.default.getStatusAutoIdleMinutes();
     },
-    onUpdate: (callback: (fontSize: number) => void): (() => void) => {
+    onUpdate: (callback: (minutes: number) => void): (() => void) => {
       return modules.default.listen('status-auto-idle-minutes', callback);
     },
   },

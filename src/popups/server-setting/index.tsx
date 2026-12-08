@@ -190,16 +190,16 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
     if (!file || isUploadingRef.current) return;
 
     file.arrayBuffer().then((arrayBuffer) => {
-      openImageCropper(new Uint8Array(arrayBuffer), async (imageUnit8Array) => {
+      openImageCropper(new Uint8Array(arrayBuffer), async (imageUint8Array) => {
         isUploadingRef.current = true;
 
-        if (imageUnit8Array.length > MAX_FILE_SIZE) {
+        if (imageUint8Array.length > MAX_FILE_SIZE) {
           openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
           isUploadingRef.current = false;
           return;
         }
 
-        ipc.api.uploadImage({ folder: 'server', imageName: server.serverId, imageUnit8Array }).then((response) => {
+        ipc.api.uploadImage({ folder: 'server', imageName: server.serverId, imageUint8Array }).then((response) => {
           if (response) {
             setServer((prev) => ({ ...prev, avatar: response.imageName, avatarUrl: response.imageUrl }));
           }

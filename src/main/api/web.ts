@@ -141,7 +141,7 @@ export async function fetchChannelMessages(params: { serverId: string; channelId
 export async function uploadImage(params: {
   folder: string;
   imageName: string;
-  imageUnit8Array: Uint8Array;
+  imageUint8Array: Uint8Array;
   targetServerId?: string;
   targetChannelId?: string;
 }): Promise<{ imageName: string; imageUrl: string } | null> {

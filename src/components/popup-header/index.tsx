@@ -5,7 +5,7 @@ import type * as Types from '@/types';
 
 interface PopupHeaderProps {
   title: string;
-  buttons: ('minimize' | 'maxsize' | 'close')[];
+  buttons: ('minimize' | 'maximize' | 'close')[];
   popupType: Types.PopupType;
   isFullscreen: boolean;
   onMinimize: () => void;
@@ -51,7 +51,7 @@ const PopupHeader: React.FC<PopupHeaderProps> = React.memo(({ title, buttons, po
             onClick={handleMinimizeBtnClick}
           />
         )}
-        {buttons.includes('maxsize') &&
+        {buttons.includes('maximize') &&
           (isFullscreen ? (
             <div
               className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0] bg-[url('/Button_Restore.svg')]"

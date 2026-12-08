@@ -156,7 +156,7 @@ export const REGIONS: { code: Types.RegionKey; label: string }[] = [
 
 export const ANNOUNCEMENT_SLIDE_INTERVAL = 8000;
 export const REFRESH_REGION_INFO_INTERVAL = 1000 * 60 * 10;
-export const MESSAGE_VIERER_DEVIATION = 100;
+export const MESSAGE_VIEWER_DEVIATION = 100;
 
 export const ENVIRONMENT_OPTIONS: { tKey: string; value: 'prod' | 'dev' }[] = [
   { tKey: 'prod-server', value: 'prod' },

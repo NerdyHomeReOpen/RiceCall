@@ -215,7 +215,7 @@ const SocketManager: React.FC = React.memo(() => {
 
   useEffect(() => {
     const unsub = ipc.socket.on('userUpdate', (...args) => {
-      const newActives = args.reduce<Types.FriendActivity[]>((acc, curr) => {
+      const newActivities = args.reduce<Types.FriendActivity[]>((acc, curr) => {
         if (curr.update.signature && userRef.current.signature !== curr.update.signature) {
           acc.push(getDefaultFriendActivity({ ...userRef.current, content: curr.update.signature, occurredAt: Date.now() }));
         }
@@ -223,7 +223,7 @@ const SocketManager: React.FC = React.memo(() => {
         return acc;
       }, []);
 
-      dispatch(Store.addFriendActivities(newActives));
+      dispatch(Store.addFriendActivities(newActivities));
       const newCurrentServerId = args[0].update.currentServerId;
 
       if (newCurrentServerId !== undefined && newCurrentServerId !== userRef.current.currentServerId) {
