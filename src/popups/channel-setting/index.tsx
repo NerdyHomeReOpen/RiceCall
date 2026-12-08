@@ -21,7 +21,7 @@ import { useChannelSettingBlockedMemberContextMenu } from '@/hooks/context-menus
 
 import AnnouncementEditor from '@/components/announcement-editor';
 
-import { objDiff } from '@/utils';
+import { objectDiff } from '@/utils';
 import { sorter, getNextSortDirection, getSortIndicator } from '@/utils/sorter';
 import { getPermissionText } from '@/utils/language';
 
@@ -218,7 +218,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   };
 
   const handleConfirmBtnClick = () => {
-    editChannel(server.serverId, channel.channelId, objDiff(channel, channelData));
+    editChannel(server.serverId, channel.channelId, objectDiff(channel, channelData));
     ipc.popup.close(id);
   };
 
@@ -475,7 +475,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                   <tr>
                     {MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
                       <th key={field.key} style={{ width: `${moderatorColumnWidths[index]}px` }} onClick={() => handleModeratorSort(field.key as keyof Types.Member)}>
-                        {`${t(field.tKey)} ${getSortIndicator(moderatorSortField === field.key, moderatorSortDirection)}`}
+                        {`${t(field.translationKey)} ${getSortIndicator(moderatorSortField === field.key, moderatorSortDirection)}`}
                         <div className="resizer" onPointerDown={(e) => handleModeratorColumnHandleDown(e, index)} onPointerMove={(e) => handleModeratorColumnHandleMove(e, index)} />
                       </th>
                     ))}
@@ -514,7 +514,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                   <tr>
                     {BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
                       <th key={field.key} style={{ width: `${blockMemberColumnWidths[index]}px` }} onClick={() => handleBlockMemberSort(field.key as keyof Types.Member)}>
-                        {`${t(field.tKey)} ${getSortIndicator(blockMemberSortField === field.key, blockMemberSortDirection)}`}
+                        {`${t(field.translationKey)} ${getSortIndicator(blockMemberSortField === field.key, blockMemberSortDirection)}`}
                         <div className="resizer" onPointerDown={(e) => handleBlockMemberColumnHandleDown(e, index)} onPointerMove={(e) => handleBlockMemberColumnHandleMove(e, index)} />
                       </th>
                     ))}

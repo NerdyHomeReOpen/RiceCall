@@ -14,13 +14,13 @@ type ApplyMemberPopupProps = Types.PopupProps<'applyMember'>;
 
 const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, server, memberApplication }) => {
   const [section, setSection] = useState<number>(memberApplication ? 1 : 0);
-  const [applicationDesc, setApplicationDesc] = useState<Types.MemberApplication['description']>(memberApplication?.description || '');
+  const [applicationDescription, setApplicationDescription] = useState<Types.MemberApplication['description']>(memberApplication?.description || '');
   const isSendSection = section === 0;
   const isSentSection = section === 1;
   const isEditSection = section === 2;
 
-  const handleApplicationDescChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setApplicationDesc(e.target.value);
+  const handleApplicationDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    setApplicationDescription(e.target.value);
   };
 
   const handleModifyBtnClick = () => {
@@ -30,12 +30,12 @@ const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, serv
   const handleServerNameLinkClick = () => {};
 
   const handleSubmitBtnClick = () => {
-    sendMemberApplication(server.serverId, { description: applicationDesc });
+    sendMemberApplication(server.serverId, { description: applicationDescription });
     ipc.popup.close(id);
   };
 
   const handleSubmitEditBtnClick = () => {
-    editMemberApplication(server.serverId, { description: applicationDesc });
+    editMemberApplication(server.serverId, { description: applicationDescription });
     ipc.popup.close(id);
   };
 
@@ -52,9 +52,9 @@ const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, serv
       {isSendSection && (
         <SendSection
           server={server}
-          applicationDesc={applicationDesc}
+          applicationDescription={applicationDescription}
           onServerNameLinkClick={handleServerNameLinkClick}
-          onApplicationDescChange={handleApplicationDescChange}
+          onApplicationDescriptionChange={handleApplicationDescriptionChange}
           onSubmitBtnClick={handleSubmitBtnClick}
           onCancelBtnClick={handleCancelBtnClick}
         />
@@ -63,9 +63,9 @@ const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, serv
       {isEditSection && (
         <EditSection
           server={server}
-          applicationDesc={applicationDesc}
+          applicationDescription={applicationDescription}
           onServerNameLinkClick={handleServerNameLinkClick}
-          onApplicationDescChange={handleApplicationDescChange}
+          onApplicationDescriptionChange={handleApplicationDescriptionChange}
           onSubmitBtnClick={handleSubmitEditBtnClick}
           onCancelBtnClick={handleCancelBtnClick}
         />

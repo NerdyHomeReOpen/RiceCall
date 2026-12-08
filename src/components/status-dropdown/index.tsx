@@ -25,35 +25,35 @@ const StatusDropdown: React.FC<StatusDropdownProps> = React.memo(({ x, y, direct
     const { offsetWidth: menuWidth, offsetHeight: menuHeight } = dropdownRef.current;
     const { innerWidth: windowWidth, innerHeight: windowHeight } = window;
     const marginEdge = 10;
-    let newPosX = x;
-    let newPosY = y;
+    let newPositionX = x;
+    let newPositionY = y;
 
     if (direction === 'left-top' || direction === 'right-top') {
-      newPosY -= menuHeight;
+      newPositionY -= menuHeight;
     }
 
     if (direction === 'left-top' || direction === 'left-bottom') {
-      newPosX -= menuWidth;
+      newPositionX -= menuWidth;
     }
 
-    if (newPosX + menuWidth + marginEdge > windowWidth) {
-      newPosX = windowWidth - menuWidth - marginEdge;
+    if (newPositionX + menuWidth + marginEdge > windowWidth) {
+      newPositionX = windowWidth - menuWidth - marginEdge;
     }
 
-    if (newPosX < marginEdge) {
-      newPosX = marginEdge;
+    if (newPositionX < marginEdge) {
+      newPositionX = marginEdge;
     }
 
-    if (newPosY + menuHeight + marginEdge > windowHeight) {
-      newPosY = windowHeight - menuHeight - marginEdge;
+    if (newPositionY + menuHeight + marginEdge > windowHeight) {
+      newPositionY = windowHeight - menuHeight - marginEdge;
     }
 
-    if (newPosY < marginEdge) {
-      newPosY = marginEdge;
+    if (newPositionY < marginEdge) {
+      newPositionY = marginEdge;
     }
 
-    setDropdownX(newPosX);
-    setDropdownY(newPosY);
+    setDropdownX(newPositionX);
+    setDropdownY(newPositionY);
     setIsVisible(true);
   }, [x, y, direction]);
 

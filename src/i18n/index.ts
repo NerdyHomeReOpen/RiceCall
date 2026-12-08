@@ -48,9 +48,9 @@ async function checkCacheVersion(): Promise<void> {
   if (!baseUrl) return;
 
   try {
-    const res = await fetch(`${baseUrl.replace(/\/$/, '')}/manifest.json`);
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    const manifest = (await res.json()) as Record<string, unknown>;
+    const response = await fetch(`${baseUrl.replace(/\/$/, '')}/manifest.json`);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const manifest = (await response.json()) as Record<string, unknown>;
     const remoteVersion = typeof manifest.version === 'string' ? manifest.version : null;
 
     if (!remoteVersion) {
@@ -72,31 +72,31 @@ async function checkCacheVersion(): Promise<void> {
 class HttpBackend {
   type = 'backend' as const;
 
-  read(lng: string, ns: string, cb: (error: Error | null, data: Record<string, unknown> | null) => void) {
+  read(lng: string, ns: string, callback: (error: Error | null, data: Record<string, unknown> | null) => void) {
     const cached = readCache(lng, ns);
 
     if (cached) {
-      cb(null, cached);
+      callback(null, cached);
       return;
     }
 
     const baseUrl = Env.get().DOCS_BASE_URL;
 
     if (!baseUrl) {
-      cb(new Error('DOCS_BASE_URL is not configured'), null);
+      callback(new Error('DOCS_BASE_URL is not configured'), null);
       return;
     }
 
     fetch(`${baseUrl.replace(/\/$/, '')}/locales/${lng}/${ns}.json`)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
-        return res.json();
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status} ${response.statusText}`);
+        return response.json();
       })
       .then((data: Record<string, unknown>) => {
         writeCache(lng, ns, data);
-        cb(null, data);
+        callback(null, data);
       })
-      .catch((error: Error) => cb(error, null));
+      .catch((error: Error) => callback(error, null));
   }
 }
 

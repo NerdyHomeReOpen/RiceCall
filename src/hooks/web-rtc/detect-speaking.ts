@@ -7,7 +7,7 @@ export const detectSpeaking = (
   targetId: string,
   analyserNode: AnalyserNode,
   dataArray: Uint8Array<ArrayBuffer>,
-  rafIdListRef: MutableRefObject<{ [userId: string]: number }>,
+  animationFrameIdsRef: MutableRefObject<{ [userId: string]: number }>,
   audioProducerRef: MutableRefObject<mediasoupClient.types.Producer | null>,
 ): void => {
   analyserNode.getByteTimeDomainData(dataArray);
@@ -47,5 +47,5 @@ export const detectSpeaking = (
     }
   }
 
-  rafIdListRef.current[targetId] = requestAnimationFrame(() => detectSpeaking(targetId, analyserNode, dataArray, rafIdListRef, audioProducerRef));
+  animationFrameIdsRef.current[targetId] = requestAnimationFrame(() => detectSpeaking(targetId, analyserNode, dataArray, animationFrameIdsRef, audioProducerRef));
 };

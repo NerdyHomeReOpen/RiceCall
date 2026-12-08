@@ -11,7 +11,7 @@ import Logger from '@/utils/logger';
 import type { SharedRefs } from './useSharedRefs';
 import { detectSpeaking } from './detect-speaking';
 
-interface UseMicAudioDeps {
+interface UseMicAudioDependencies {
   initAudioContext: () => Promise<void>;
   playSound: (sound: 'startSpeaking' | 'stopSpeaking' | 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage', force?: boolean) => void;
 }
@@ -27,13 +27,13 @@ export type UseMicAudioResult = {
   toggleMicMuted: () => void;
 };
 
-export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: UseMicAudioDeps): UseMicAudioResult => {
+export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: UseMicAudioDependencies): UseMicAudioResult => {
   const {
     audioContextRef,
-    inputDesRef,
+    inputDestinationRef,
     inputAnalyserRef,
     micNodesRef,
-    rafIdListRef,
+    animationFrameIdsRef,
     isMicrophoneAmplificationEnabledRef,
     inputAudioDeviceRef,
     isEchoCancellationEnabledRef,
@@ -42,9 +42,9 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
   } = refs;
 
   const removeMicAudio = useCallback(() => {
-    if (rafIdListRef.current['user']) {
-      cancelAnimationFrame(rafIdListRef.current['user']);
-      delete rafIdListRef.current['user'];
+    if (animationFrameIdsRef.current['user']) {
+      cancelAnimationFrame(animationFrameIdsRef.current['user']);
+      delete animationFrameIdsRef.current['user'];
     }
 
     if (micNodesRef.current) {
@@ -56,11 +56,11 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     }
 
     Store.store.dispatch(Store.setSpeakingId({ id: 'user', value: false }));
-  }, [rafIdListRef, micNodesRef]);
+  }, [animationFrameIdsRef, micNodesRef]);
 
   const initMicAudio = useCallback(
     async (stream: MediaStream) => {
-      if (!audioContextRef.current || !inputDesRef.current || !inputAnalyserRef.current) {
+      if (!audioContextRef.current || !inputDestinationRef.current || !inputAnalyserRef.current) {
         initAudioContext().then(() => initMicAudio(stream));
         return;
       }
@@ -77,11 +77,11 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
       gainNode.gain.value = Store.store.getState().webrtc.micVolume / (isMicrophoneAmplificationEnabledRef.current ? 20 : 100);
       micNodesRef.current = { stream, source: sourceNode, gain: gainNode };
       sourceNode.connect(gainNode);
-      gainNode.connect(inputDesRef.current);
+      gainNode.connect(inputDestinationRef.current);
       gainNode.connect(inputAnalyserRef.current);
       const dataArray = new Uint8Array(inputAnalyserRef.current.fftSize) as Uint8Array<ArrayBuffer>;
-      detectSpeaking('user', inputAnalyserRef.current, dataArray, rafIdListRef, audioProducerRef);
-      const newTrack = inputDesRef.current.stream.getAudioTracks()[0];
+      detectSpeaking('user', inputAnalyserRef.current, dataArray, animationFrameIdsRef, audioProducerRef);
+      const newTrack = inputDestinationRef.current.stream.getAudioTracks()[0];
 
       if (audioProducerRef.current && !audioProducerRef.current.closed && newTrack) {
         try {
@@ -92,7 +92,7 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
         }
       }
     },
-    [removeMicAudio, initAudioContext, audioContextRef, inputDesRef, inputAnalyserRef, micNodesRef, isMicrophoneAmplificationEnabledRef, rafIdListRef, audioProducerRef],
+    [removeMicAudio, initAudioContext, audioContextRef, inputDestinationRef, inputAnalyserRef, micNodesRef, isMicrophoneAmplificationEnabledRef, animationFrameIdsRef, audioProducerRef],
   );
 
   const startSpeaking = useCallback(() => {

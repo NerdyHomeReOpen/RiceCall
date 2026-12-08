@@ -9,7 +9,7 @@ export const FontSize = Mark.create({
     return {
       fontSize: {
         default: null,
-        parseHTML: (el) => el.style.fontSize || null,
+        parseHTML: (element) => element.style.fontSize || null,
         renderHTML: (attrs) => (attrs.fontSize ? { style: `font-size: ${attrs.fontSize}` } : {}),
       },
     };

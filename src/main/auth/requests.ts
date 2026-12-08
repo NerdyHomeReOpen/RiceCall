@@ -16,19 +16,19 @@ type LoginForm = {
 };
 
 export async function register(formData: RegisterForm): Promise<{ success: true; message: string } | { success: false }> {
-  const res = await post('/account/register', formData);
-  if (!res || typeof res !== 'object' || !('message' in res) || typeof res.message !== 'string') return { success: false };
-  return { success: true, message: res.message };
+  const response = await post('/account/register', formData);
+  if (!response || typeof response !== 'object' || !('message' in response) || typeof response.message !== 'string') return { success: false };
+  return { success: true, message: response.message };
 }
 
 export async function login(formData: LoginForm): Promise<{ success: true; token: string } | { success: false }> {
-  const res = await post('/account/login', { ...formData, version: packageJson.version });
-  if (!res || typeof res !== 'object' || !('token' in res) || typeof res.token !== 'string') return { success: false };
-  return { success: true, token: res.token };
+  const response = await post('/account/login', { ...formData, version: packageJson.version });
+  if (!response || typeof response !== 'object' || !('token' in response) || typeof response.token !== 'string') return { success: false };
+  return { success: true, token: response.token };
 }
 
 export async function autoLogin(token: string): Promise<{ success: true; token: string } | { success: false }> {
-  const res = await post('/token/verify', { token, version: packageJson.version });
-  if (!res || typeof res !== 'object' || !('token' in res) || typeof res.token !== 'string') return { success: false };
-  return { success: true, token: res.token };
+  const response = await post('/token/verify', { token, version: packageJson.version });
+  if (!response || typeof response !== 'object' || !('token' in response) || typeof response.token !== 'string') return { success: false };
+  return { success: true, token: response.token };
 }

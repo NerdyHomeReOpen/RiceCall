@@ -12,7 +12,7 @@ const MAX_TRANSPORT_RETRY_COUNT = 3;
 
 type CandidatePairInfo = Pick<RTCIceCandidatePairStats, 'state' | 'currentRoundTripTime' | 'requestsSent' | 'responsesReceived' | 'localCandidateId' | 'remoteCandidateId'>;
 
-interface UseSFUTransportDeps {
+interface UseSFUTransportDependencies {
   initAudioContext: () => Promise<void>;
   initSpeakerAudio: (userId: string, stream: MediaStream) => void;
   removeSpeakerAudio: (userId: string) => void;
@@ -22,9 +22,9 @@ interface UseSFUTransportDeps {
 
 export type UseSFUTransportResult = {
   setupSend: (channelId: string) => Promise<void>;
-  setupRecv: (channelId: string) => Promise<void>;
+  setupReceive: (channelId: string) => Promise<void>;
   closeSend: () => Promise<void>;
-  closeRecv: () => void;
+  closeReceive: () => void;
   consumeOne: (producerId: string, channelId: string) => Promise<void>;
   unconsumeOne: (producerId: string) => Promise<void>;
   takeMic: (channelId: string) => Promise<void>;
@@ -34,24 +34,24 @@ export type UseSFUTransportResult = {
   changeBitrate: (bitrate: number) => void;
 };
 
-export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeakerAudio, removeSpeakerAudio, startSpeaking, stopSpeaking }: UseSFUTransportDeps): UseSFUTransportResult => {
-  const { audioProducerRef, inputDesRef, bitrateRef, deviceRef, sendTransportRef, recvTransportRef, consumersRef } = refs;
+export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeakerAudio, removeSpeakerAudio, startSpeaking, stopSpeaking }: UseSFUTransportDependencies): UseSFUTransportResult => {
+  const { audioProducerRef, inputDestinationRef, bitrateRef, deviceRef, sendTransportRef, receiveTransportRef, consumersRef } = refs;
   const currentChannelIdRef = useRef<string | null>(null);
   const sendRetryCountRef = useRef<number>(0);
-  const recvRetryCountRef = useRef<number>(0);
+  const receiveRetryCountRef = useRef<number>(0);
   const sendRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const recvRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const receiveRetryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const consumeOne = useCallback(
     async (producerId: string, channelId: string) => {
-      if (!recvTransportRef.current) {
+      if (!receiveTransportRef.current) {
         new Logger('WEB_RTC').error('No recv transport found');
         return;
       }
 
       const consumerInfo = await ipc.socket
         .emit('sfuCreateConsumer', {
-          transportId: recvTransportRef.current.id,
+          transportId: receiveTransportRef.current.id,
           producerId,
           rtpCapabilities: deviceRef.current.rtpCapabilities,
           channelId,
@@ -63,7 +63,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       if (!consumerInfo) return;
 
-      const consumer = await recvTransportRef.current.consume({
+      const consumer = await receiveTransportRef.current.consume({
         id: consumerInfo.id,
         kind: consumerInfo.kind,
         producerId: consumerInfo.producerId,
@@ -78,7 +78,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       initSpeakerAudio(userId, stream);
       new Logger('WEB_RTC').info(`Consumed producer: ${userId}`);
     },
-    [initSpeakerAudio, recvTransportRef, deviceRef, consumersRef],
+    [initSpeakerAudio, receiveTransportRef, deviceRef, consumersRef],
   );
 
   const unconsumeOne = useCallback(
@@ -101,12 +101,12 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
   const setupSend = useCallback(
     async (channelId: string) => {
-      if (!inputDesRef.current) {
+      if (!inputDestinationRef.current) {
         initAudioContext().then(() => setupSend(channelId));
         return;
       }
 
-      const track = inputDesRef.current.stream.getAudioTracks()[0];
+      const track = inputDestinationRef.current.stream.getAudioTracks()[0];
 
       if (!track) {
         new Logger('WEB_RTC').error('setupSend: no input track available');
@@ -135,24 +135,24 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       const sendTransport = deviceRef.current.createSendTransport(transport);
 
-      sendTransport.on('connect', ({ dtlsParameters }, cb, eb) => {
+      sendTransport.on('connect', ({ dtlsParameters }, callback, errorCallback) => {
         ipc.socket
           .emit('sfuConnectTransport', { transportId: sendTransport.id, dtlsParameters })
           .then(() => {
             new Logger('WEB_RTC').info('SendTransport connected to SFU');
-            cb();
+            callback();
           })
-          .catch(eb);
+          .catch(errorCallback);
       });
 
-      sendTransport.on('produce', ({ kind, rtpParameters }, cb, eb) => {
+      sendTransport.on('produce', ({ kind, rtpParameters }, callback, errorCallback) => {
         ipc.socket
           .emit('sfuCreateProducer', { transportId: sendTransport.id, kind, rtpParameters, channelId })
           .then(({ id }) => {
             new Logger('WEB_RTC').info('SendTransport produced to SFU');
-            cb({ id });
+            callback({ id });
           })
-          .catch(eb);
+          .catch(errorCallback);
       });
 
       sendTransport.on('connectionstatechange', async (s) => {
@@ -249,14 +249,14 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       audioProducerRef.current = producer;
     },
-    [audioProducerRef, inputDesRef, bitrateRef, deviceRef, sendTransportRef, initAudioContext],
+    [audioProducerRef, inputDestinationRef, bitrateRef, deviceRef, sendTransportRef, initAudioContext],
   );
 
-  const setupRecv = useCallback(
+  const setupReceive = useCallback(
     async (channelId: string) => {
-      if (recvTransportRef.current) {
-        const old = recvTransportRef.current;
-        recvTransportRef.current = null;
+      if (receiveTransportRef.current) {
+        const old = receiveTransportRef.current;
+        receiveTransportRef.current = null;
 
         try {
           old.close();
@@ -287,53 +287,53 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         await deviceRef.current.load({ routerRtpCapabilities: transport.routerRtpCapabilities });
       }
 
-      const recvTransport = deviceRef.current.createRecvTransport(transport);
+      const receiveTransport = deviceRef.current.createRecvTransport(transport);
 
-      recvTransport.on('connect', ({ dtlsParameters }, cb, eb) => {
+      receiveTransport.on('connect', ({ dtlsParameters }, callback, errorCallback) => {
         ipc.socket
-          .emit('sfuConnectTransport', { transportId: recvTransport.id, dtlsParameters })
+          .emit('sfuConnectTransport', { transportId: receiveTransport.id, dtlsParameters })
           .then(() => {
             new Logger('WEB_RTC').info('RecvTransport connected to SFU');
-            cb();
+            callback();
           })
-          .catch(eb);
+          .catch(errorCallback);
       });
 
-      recvTransport.on('connectionstatechange', (s) => {
+      receiveTransport.on('connectionstatechange', (s) => {
         new Logger('WEB_RTC').info(`RecvTransport connection state = ${s}`);
-        if (recvTransportRef.current !== recvTransport) return;
+        if (receiveTransportRef.current !== receiveTransport) return;
 
         if (s === 'connected') {
-          recvRetryCountRef.current = 0;
+          receiveRetryCountRef.current = 0;
 
-          if (recvRetryTimerRef.current) {
-            clearTimeout(recvRetryTimerRef.current);
-            recvRetryTimerRef.current = null;
+          if (receiveRetryTimerRef.current) {
+            clearTimeout(receiveRetryTimerRef.current);
+            receiveRetryTimerRef.current = null;
           }
         }
 
         if (s === 'failed' || s === 'disconnected' || s === 'closed') {
-          if (currentChannelIdRef.current && recvRetryCountRef.current < MAX_TRANSPORT_RETRY_COUNT) {
-            recvRetryCountRef.current++;
-            const delay = 2000 * recvRetryCountRef.current;
+          if (currentChannelIdRef.current && receiveRetryCountRef.current < MAX_TRANSPORT_RETRY_COUNT) {
+            receiveRetryCountRef.current++;
+            const delay = 2000 * receiveRetryCountRef.current;
 
-            if (recvRetryTimerRef.current) {
-              clearTimeout(recvRetryTimerRef.current);
+            if (receiveRetryTimerRef.current) {
+              clearTimeout(receiveRetryTimerRef.current);
             }
 
-            recvRetryTimerRef.current = setTimeout(() => {
-              recvRetryTimerRef.current = null;
+            receiveRetryTimerRef.current = setTimeout(() => {
+              receiveRetryTimerRef.current = null;
               const channelId = currentChannelIdRef.current;
               if (!channelId) return;
-              setupRecv(channelId);
+              setupReceive(channelId);
             }, delay);
 
-            new Logger('WEB_RTC').info(`Retrying recv transport in ${delay}ms (attempt ${recvRetryCountRef.current})`);
+            new Logger('WEB_RTC').info(`Retrying recv transport in ${delay}ms (attempt ${receiveRetryCountRef.current})`);
           }
         }
       });
 
-      recvTransportRef.current = recvTransport;
+      receiveTransportRef.current = receiveTransport;
 
       for (const producer of transport.producers ?? []) {
         consumeOne(producer.id, channelId).catch((e) => {
@@ -341,7 +341,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         });
       }
     },
-    [consumeOne, removeSpeakerAudio, deviceRef, recvTransportRef, consumersRef],
+    [consumeOne, removeSpeakerAudio, deviceRef, receiveTransportRef, consumersRef],
   );
 
   const closeSend = useCallback(async () => {
@@ -372,13 +372,13 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
     }
   }, [sendTransportRef, audioProducerRef]);
 
-  const closeRecv = useCallback(() => {
+  const closeReceive = useCallback(() => {
     currentChannelIdRef.current = null;
-    recvRetryCountRef.current = 0;
+    receiveRetryCountRef.current = 0;
 
-    if (recvRetryTimerRef.current) {
-      clearTimeout(recvRetryTimerRef.current);
-      recvRetryTimerRef.current = null;
+    if (receiveRetryTimerRef.current) {
+      clearTimeout(receiveRetryTimerRef.current);
+      receiveRetryTimerRef.current = null;
     }
 
     for (const producerId of Object.keys(consumersRef.current)) {
@@ -394,15 +394,15 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
     consumersRef.current = {};
 
-    if (recvTransportRef.current) {
-      const old = recvTransportRef.current;
-      recvTransportRef.current = null;
+    if (receiveTransportRef.current) {
+      const old = receiveTransportRef.current;
+      receiveTransportRef.current = null;
 
       try {
         old.close();
       } catch {}
     }
-  }, [recvTransportRef, consumersRef, removeSpeakerAudio]);
+  }, [receiveTransportRef, consumersRef, removeSpeakerAudio]);
 
   const takeMic = useCallback(
     async (channelId: string) => {
@@ -462,31 +462,31 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
   useEffect(() => {
     const unsub = ipc.socket.on('sfuJoined', async ({ channelId }: { channelId: string }) => {
-      const recv = recvTransportRef.current;
+      const receiveTransport = receiveTransportRef.current;
       const send = sendTransportRef.current;
-      const recvHealthy = recv && !recv.closed && recv.connectionState === 'connected';
+      const receiveHealthy = receiveTransport && !receiveTransport.closed && receiveTransport.connectionState === 'connected';
       const sendHealthy = !Store.store.getState().webrtc.isMicTaken || (send && !send.closed && send.connectionState === 'connected');
 
-      if (currentChannelIdRef.current === channelId && recvHealthy && sendHealthy) {
+      if (currentChannelIdRef.current === channelId && receiveHealthy && sendHealthy) {
         new Logger('WEB_RTC').info(`sfuJoined dedup: already healthy on channel ${channelId}`);
         return;
       }
 
       currentChannelIdRef.current = channelId;
       sendRetryCountRef.current = 0;
-      recvRetryCountRef.current = 0;
+      receiveRetryCountRef.current = 0;
 
       if (sendRetryTimerRef.current) {
         clearTimeout(sendRetryTimerRef.current);
         sendRetryTimerRef.current = null;
       }
 
-      if (recvRetryTimerRef.current) {
-        clearTimeout(recvRetryTimerRef.current);
-        recvRetryTimerRef.current = null;
+      if (receiveRetryTimerRef.current) {
+        clearTimeout(receiveRetryTimerRef.current);
+        receiveRetryTimerRef.current = null;
       }
 
-      await setupRecv(channelId);
+      await setupReceive(channelId);
 
       if (Store.store.getState().webrtc.isMicTaken) {
         await setupSend(channelId);
@@ -494,16 +494,16 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
     });
 
     return () => unsub();
-  }, [setupRecv, setupSend, recvTransportRef, sendTransportRef]);
+  }, [setupReceive, setupSend, receiveTransportRef, sendTransportRef]);
 
   useEffect(() => {
     const unsub = ipc.socket.on('sfuLeft', () => {
       closeSend();
-      closeRecv();
+      closeReceive();
     });
 
     return () => unsub();
-  }, [closeSend, closeRecv]);
+  }, [closeSend, closeReceive]);
 
   useEffect(() => {
     const unsub = ipc.socket.on('sfuProducerAdd', ({ userId, producerId, channelId }: { userId: string; producerId: string; channelId: string }) => {
@@ -532,8 +532,8 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
   useEffect(() => {
     const interval = setInterval(async () => {
       const sendTransport = sendTransportRef.current;
-      const recvTransport = recvTransportRef.current;
-      const transport = sendTransport || recvTransport;
+      const receiveTransport = receiveTransportRef.current;
+      const transport = sendTransport || receiveTransport;
 
       if (transport) {
         const s = transport.connectionState;
@@ -543,7 +543,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         else if (s === 'new' || s === 'connecting') Store.store.dispatch(Store.setWebRTC({ status: 'connecting' }));
         else Store.store.dispatch(Store.setWebRTC({ status: 'disconnected' }));
 
-        const activeTransport = [sendTransport, recvTransport].find((t) => t?.connectionState === 'connected') ?? null;
+        const activeTransport = [sendTransport, receiveTransport].find((t) => t?.connectionState === 'connected') ?? null;
 
         if (activeTransport) {
           const stats = await activeTransport.getStats();
@@ -564,13 +564,13 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
     }, 500);
 
     return () => clearInterval(interval);
-  }, [sendTransportRef, recvTransportRef]);
+  }, [sendTransportRef, receiveTransportRef]);
 
   return {
     setupSend,
-    setupRecv,
+    setupReceive,
     closeSend,
-    closeRecv,
+    closeReceive,
     consumeOne,
     unconsumeOne,
     takeMic,

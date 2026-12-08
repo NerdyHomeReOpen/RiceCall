@@ -76,10 +76,10 @@ const ServerPageContent: React.FC = React.memo(() => {
   const isMixModeActive = useAppSelector((state) => state.webrtc.isMixModeActive, shallowEqual);
   const isRecording = useAppSelector((state) => state.webrtc.isRecording, shallowEqual);
   const recordTime = useAppSelector((state) => state.webrtc.recordTime, shallowEqual);
-  const annAreaRef = useRef<HTMLDivElement>(null);
+  const announcementAreaRef = useRef<HTMLDivElement>(null);
   const showAreaRef = useRef<HTMLIFrameElement>(null);
   const messageAreaRef = useRef<HTMLDivElement>(null);
-  const isResizingAnnAreaRef = useRef<boolean>(false);
+  const isResizingAnnouncementAreaRef = useRef<boolean>(false);
   const [isActionMessageVisible, setIsActionMessageVisible] = useState<boolean>(false);
   const [channelUIMode, setChannelUIMode] = useState<Types.ChannelUIMode>('three-line');
   const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
@@ -127,21 +127,21 @@ const ServerPageContent: React.FC = React.memo(() => {
   }, []);
 
   const getResizableAreaRef = () => {
-    if (isCentralAreaAnnouncementMode) return annAreaRef;
+    if (isCentralAreaAnnouncementMode) return announcementAreaRef;
     if (isCentralAreaShowMode) return showAreaRef;
     return null;
   };
 
-  const handleAnnAreaHandleDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handleAnnouncementAreaHandleDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const targetRef = getResizableAreaRef();
     if (!targetRef?.current) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    isResizingAnnAreaRef.current = true;
+    isResizingAnnouncementAreaRef.current = true;
   };
 
-  const handleAnnAreaHandleMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handleAnnouncementAreaHandleMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const targetRef = getResizableAreaRef();
-    if (!isResizingAnnAreaRef.current || !targetRef?.current) return;
+    if (!isResizingAnnouncementAreaRef.current || !targetRef?.current) return;
 
     if (isChannelUIClassicMode) {
       targetRef.current.style.height = `${e.clientY - targetRef.current.offsetTop}px`;
@@ -156,7 +156,7 @@ const ServerPageContent: React.FC = React.memo(() => {
     setIsAtBottom(isBottom);
   };
 
-  const handleWidgetAnnClick = () => {
+  const handleWidgetAnnouncementClick = () => {
     if (isCentralAreaAnnouncementMode) setCentralAreaMode('none');
     else setCentralAreaMode('announcement');
 
@@ -186,7 +186,7 @@ const ServerPageContent: React.FC = React.memo(() => {
     showContextMenu(x, y, 'right-bottom', buildMessageAreaContextMenu());
   };
 
-  const handleAnnAreaContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+  const handleAnnouncementAreaContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
     const { clientX: x, clientY: y } = e;
@@ -239,7 +239,7 @@ const ServerPageContent: React.FC = React.memo(() => {
 
   useEffect(() => {
     const onPointerup = () => {
-      isResizingAnnAreaRef.current = false;
+      isResizingAnnouncementAreaRef.current = false;
     };
 
     document.addEventListener('pointerup', onPointerup);
@@ -299,7 +299,7 @@ const ServerPageContent: React.FC = React.memo(() => {
         <div
           className={`widget-bar absolute right-[10px] z-1 flex gap-[5px] items-center overflow-hidden bg-white rounded-b-[5px] shadow-box-shadow transition-transform duration-500 ease-linear ${isWidgetExpanded ? 'translate-y-[0%]' : 'translate-y-[-110%]'}`}
         >
-          <div className="group/item flex gap-[5px] place-items-center px-[25px] py-[3px] cursor-pointer" onClick={handleWidgetAnnClick}>
+          <div className="group/item flex gap-[5px] place-items-center px-[25px] py-[3px] cursor-pointer" onClick={handleWidgetAnnouncementClick}>
             <div
               className={`flex w-[12px] h-[12px] bg-auto group-hover/item:bg-[position:-12px_0] group-[:active:not(:hover)]/item:bg-[position:-24px_0] bg-[url('/channel/widgetbar_bullet.svg')] ${isCentralAreaAnnouncementMode ? 'bg-[position:-24px_0]' : 'bg-[position:0_0]'}`}
             />
@@ -320,10 +320,10 @@ const ServerPageContent: React.FC = React.memo(() => {
         </div>
         {isCentralAreaAnnouncementMode && (
           <div
-            ref={annAreaRef}
+            ref={announcementAreaRef}
             className="w-full min-w-[200px] h-full min-h-[60px] p-[10px] overflow-y-auto"
             style={isChannelUIClassicMode ? { minWidth: '100%', minHeight: '60px' } : { minWidth: '200px', minHeight: '100%' }}
-            onContextMenu={handleAnnAreaContextMenu}
+            onContextMenu={handleAnnouncementAreaContextMenu}
           >
             <MarkdownContent markdownText={currentChannel.announcement} imageSize={'big'} />
           </div>
@@ -340,14 +340,14 @@ const ServerPageContent: React.FC = React.memo(() => {
         <div
           className="resize-handle-vertical"
           style={isChannelUIClassicMode && !isCentralAreaNoneMode ? {} : { display: 'none' }}
-          onPointerDown={handleAnnAreaHandleDown}
-          onPointerMove={handleAnnAreaHandleMove}
+          onPointerDown={handleAnnouncementAreaHandleDown}
+          onPointerMove={handleAnnouncementAreaHandleMove}
         />
         <div
           className="resize-handle"
           style={isChannelUIThreeLineMode && !isCentralAreaNoneMode ? {} : { display: 'none' }}
-          onPointerDown={handleAnnAreaHandleDown}
-          onPointerMove={handleAnnAreaHandleMove}
+          onPointerDown={handleAnnouncementAreaHandleDown}
+          onPointerMove={handleAnnouncementAreaHandleMove}
         />
         <div className="flex flex-[5] flex-col min-w-[260px] min-h-[200px] overflow-y-hidden bg-background-secondary">
           <div ref={messageAreaRef} className="flex flex-col h-full px-[10px] pt-[10px] pb-0 overflow-x-hidden overflow-y-scroll" onScroll={handleScroll} onContextMenu={handleMessageAreaContextMenu}>

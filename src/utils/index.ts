@@ -20,7 +20,7 @@ export function cleanMenu(items: Types.ContextMenuItem[]): Types.ContextMenuItem
   return result;
 }
 
-export function objDiff<T extends object>(newObj: Partial<T>, originalObj: T): Partial<T> {
+export function objectDiff<T extends object>(newObj: Partial<T>, originalObj: T): Partial<T> {
   return Object.keys(newObj).reduce((acc, key) => {
     if (newObj[key as keyof T] !== originalObj[key as keyof T]) {
       acc[key as keyof T] = newObj[key as keyof T];

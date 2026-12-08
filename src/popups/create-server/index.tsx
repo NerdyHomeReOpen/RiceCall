@@ -118,7 +118,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
                     setSection(1);
                   }}
                 >
-                  {t(type.tKey)}
+                  {t(type.translationKey)}
                 </div>
               ))}
             </div>

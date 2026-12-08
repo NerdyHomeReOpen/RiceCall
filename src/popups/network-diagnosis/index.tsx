@@ -180,17 +180,17 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
     if (reports.domain) {
       content += `--- API / WEBSOCKET SERVER REPORT ---\n`;
 
-      reports.domain.forEach((res) => {
-        content += `Target: ${res.domain} (${res.dns.addresses.join(', ') || 'DNS Failed'})\n`;
+      reports.domain.forEach((result) => {
+        content += `Target: ${result.domain} (${result.dns.addresses.join(', ') || 'DNS Failed'})\n`;
 
-        if (res.mtr.executed) {
+        if (result.mtr.executed) {
           content += `Hop | Host                 | Loss% | Min   | Max   | Avg\n`;
 
-          res.mtr.hops.forEach((h, hIdx) => {
+          result.mtr.hops.forEach((h, hIdx) => {
             content += `${String(h.hop || hIdx + 1).padEnd(3)} | ${String(h.host || h.ip).padEnd(20)} | ${String(h.loss + '%').padEnd(5)} | ${String(h.best + 'ms').padEnd(5)} | ${String(h.worst + 'ms').padEnd(5)} | ${h.avg}ms\n`;
           });
         } else {
-          content += `MTR Error: ${res.mtr.error}\n`;
+          content += `MTR Error: ${result.mtr.error}\n`;
         }
 
         content += `\n`;
@@ -200,17 +200,17 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
     if (reports.sfu) {
       content += `--- SFU (VOICE/VIDEO) SERVER REPORT ---\n`;
 
-      reports.sfu.forEach((res) => {
-        content += `Target: ${res.domain}\n`;
+      reports.sfu.forEach((result) => {
+        content += `Target: ${result.domain}\n`;
 
-        if (res.mtr.executed) {
+        if (result.mtr.executed) {
           content += `Hop | Host                 | Loss% | Min   | Max   | Avg\n`;
 
-          res.mtr.hops.forEach((h, hIdx) => {
+          result.mtr.hops.forEach((h, hIdx) => {
             content += `${String(h.hop || hIdx + 1).padEnd(3)} | ${String(h.host || h.ip).padEnd(20)} | ${String(h.loss + '%').padEnd(5)} | ${String(h.best + 'ms').padEnd(5)} | ${String(h.worst + 'ms').padEnd(5)} | ${h.avg}ms\n`;
           });
         } else {
-          content += `MTR Error: ${res.mtr.error}\n`;
+          content += `MTR Error: ${result.mtr.error}\n`;
         }
 
         content += `\n`;
@@ -303,13 +303,13 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
   const renderDiagnosisResult = (results?: Types.DiagnosisResult[]) => {
     if (!results) return null;
 
-    return results.map((res, idx) => (
+    return results.map((result, idx) => (
       <div key={idx} className="p-[12px] mb-[14px] overflow-x-scroll bg-popup-background border border-border rounded-[8px]">
         <div className="sticky top-0 left-0 flex items-center justify-between pb-[6px] mb-[8px] text-[0.9rem] font-semibold text-text-link border-b border-border">
-          <span>Target: {res.domain}</span>
-          {res.dns.resolved && <span className="text-[0.75rem] font-normal text-text-color-quaternary">{res.dns.addresses[0]}</span>}
+          <span>Target: {result.domain}</span>
+          {result.dns.resolved && <span className="text-[0.75rem] font-normal text-text-color-quaternary">{result.dns.addresses[0]}</span>}
         </div>
-        {res.mtr.executed ? (
+        {result.mtr.executed ? (
           <table className="w-full text-[0.8rem] text-text-color-secondary border-collapse [&_th]:py-[6px] [&_th]:px-[8px] [&_th]:font-medium [&_th]:text-text-color [&_th]:text-left [&_th]:border-b [&_th]:border-border [&_td]:py-[6px] [&_td]:px-[8px] [&_td]:border-b [&_td]:border-border [&_tr:last-child_td]:[border-bottom:none]">
             <thead>
               <tr>
@@ -322,7 +322,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
               </tr>
             </thead>
             <tbody>
-              {res.mtr.hops.map((hop, hIdx) => (
+              {result.mtr.hops.map((hop, hIdx) => (
                 <tr key={hIdx}>
                   <td>{hop.hop || hIdx + 1}</td>
                   <td className="max-w-[180px] overflow-hidden text-ellipsis whitespace-nowrap" title={hop.host || hop.ip}>
@@ -337,7 +337,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
             </tbody>
           </table>
         ) : (
-          <div className="p-[10px] text-[0.8rem] text-text-warning">MTR Error: {res.mtr.error || 'Unknown error'}</div>
+          <div className="p-[10px] text-[0.8rem] text-text-warning">MTR Error: {result.mtr.error || 'Unknown error'}</div>
         )}
       </div>
     ));

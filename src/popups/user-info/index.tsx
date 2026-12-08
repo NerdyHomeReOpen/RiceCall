@@ -24,7 +24,7 @@ import FavoriteServerCard from './FavoriteServerCard';
 import LevelIcon from '@/components/level-icon';
 import BadgeItem from '@/components/badge-item';
 
-import { objDiff } from '@/utils';
+import { objectDiff } from '@/utils';
 
 type UserInfoPopupProps = Types.PopupProps<'userInfo'>;
 
@@ -166,7 +166,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
       return;
     }
 
-    editUser(objDiff(editedTarget, target));
+    editUser(objectDiff(editedTarget, target));
     setTarget(editedTarget);
     setSelectedTabId('about');
   };

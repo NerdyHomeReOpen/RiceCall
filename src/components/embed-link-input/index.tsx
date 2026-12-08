@@ -35,35 +35,35 @@ const EmbedLinkInput: React.FC<EmbedLinkInputProps> = React.memo(({ x, y, direct
     const { offsetWidth: pickerWidth, offsetHeight: pickerHeight } = embedLinkInputRef.current;
     const { innerWidth: windowWidth, innerHeight: windowHeight } = window;
     const marginEdge = 10;
-    let newPosX = x;
-    let newPosY = y;
+    let newPositionX = x;
+    let newPositionY = y;
 
     if (direction === 'left-top' || direction === 'right-top') {
-      newPosY -= pickerHeight;
+      newPositionY -= pickerHeight;
     }
 
     if (direction === 'left-top' || direction === 'left-bottom') {
-      newPosX -= pickerWidth;
+      newPositionX -= pickerWidth;
     }
 
-    if (newPosX + pickerWidth + marginEdge > windowWidth) {
-      newPosX = windowWidth - pickerWidth - marginEdge;
+    if (newPositionX + pickerWidth + marginEdge > windowWidth) {
+      newPositionX = windowWidth - pickerWidth - marginEdge;
     }
 
-    if (newPosX < marginEdge) {
-      newPosX = marginEdge;
+    if (newPositionX < marginEdge) {
+      newPositionX = marginEdge;
     }
 
-    if (newPosY + pickerHeight + marginEdge > windowHeight) {
-      newPosY = windowHeight - pickerHeight - marginEdge;
+    if (newPositionY + pickerHeight + marginEdge > windowHeight) {
+      newPositionY = windowHeight - pickerHeight - marginEdge;
     }
 
-    if (newPosY < marginEdge) {
-      newPosY = marginEdge;
+    if (newPositionY < marginEdge) {
+      newPositionY = marginEdge;
     }
 
-    setPickerX(newPosX);
-    setPickerY(newPosY);
+    setPickerX(newPositionX);
+    setPickerY(newPositionY);
     setIsVisible(true);
   }, [x, y, direction]);
 

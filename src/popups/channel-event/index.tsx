@@ -32,7 +32,7 @@ const ChannelEventPopup: React.FC = React.memo(() => {
   const sortedChannelEvents = filteredChannelEvents.sort((a, b) => b.timestamp - a.timestamp);
 
   const sortedCurrentChannelEvents = filteredChannelEvents
-    .filter((e) => e.prevChannelId === currentChannel.channelId || e.nextChannelId === currentChannel.channelId)
+    .filter((e) => e.previousChannelId === currentChannel.channelId || e.nextChannelId === currentChannel.channelId)
     .sort((a, b) => b.timestamp - a.timestamp);
 
   const handleCurrentChannelTabClick = () => {
@@ -150,15 +150,15 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
         </div>
       );
     } else {
-      const prevChannelName = getChannelName(channelEvent.prevChannelId);
+      const previousChannelName = getChannelName(channelEvent.previousChannelId);
       const nextChannelName = getChannelName(channelEvent.nextChannelId);
 
       return (
         <div
           className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-[#0f8318]"
-          title={t('move-to-new-channel', { 0: prevChannelName, 1: nextChannelName })}
+          title={t('move-to-new-channel', { 0: previousChannelName, 1: nextChannelName })}
         >
-          {t('move-to-new-channel', { 0: prevChannelName, 1: nextChannelName })}
+          {t('move-to-new-channel', { 0: previousChannelName, 1: nextChannelName })}
         </div>
       );
     }
@@ -171,7 +171,7 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
           {t('join-current-channel')}
         </div>
       );
-    } else if (channelEvent.type === 'leave' || (channelEvent.type === 'move' && channelEvent.prevChannelId === currentChannel.channelId)) {
+    } else if (channelEvent.type === 'leave' || (channelEvent.type === 'move' && channelEvent.previousChannelId === currentChannel.channelId)) {
       return (
         <div className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-[#cc2121]" title={t('leave-current-channel')}>
           {t('leave-current-channel')}

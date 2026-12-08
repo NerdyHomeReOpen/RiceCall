@@ -64,8 +64,8 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRe
     if (!account || !password) return;
     setIsLoading(true);
 
-    await ipc.auth.login({ account, password }).then((res) => {
-      if (res.success) {
+    await ipc.auth.login({ account, password }).then((response) => {
+      if (response.success) {
         if (rememberAccount) ipc.accounts.add(account, { isAutoLoginEnabled, rememberAccount, password });
         localStorage.setItem('login-account', account);
       }

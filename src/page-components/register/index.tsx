@@ -138,9 +138,9 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ display
     if (!canSubmit) return;
     setIsLoading(true);
 
-    await ipc.auth.register({ account, password, email, username, locale: ipc.systemSettings.locale.get() }).then((res) => {
-      if (res.success) {
-        openAlertDialog(t(res.message, { '0': email }), onBackToLoginBtnClick);
+    await ipc.auth.register({ account, password, email, username, locale: ipc.systemSettings.locale.get() }).then((response) => {
+      if (response.success) {
+        openAlertDialog(t(response.message, { '0': email }), onBackToLoginBtnClick);
       }
     });
 

@@ -58,10 +58,10 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
       } else {
         if (popupsRef.current.findIndex((p) => p.id === id) !== -1) {
           restore(id);
-          const popupEl = document.querySelector(`[data-popup-id="${id}"]`) as HTMLElement;
-          if (!popupEl) return;
+          const popupElement = document.querySelector(`[data-popup-id="${id}"]`) as HTMLElement;
+          if (!popupElement) return;
           topZIndexRef.current++;
-          popupEl.style.zIndex = `${topZIndexRef.current}`;
+          popupElement.style.zIndex = `${topZIndexRef.current}`;
           return;
         }
       }
@@ -119,36 +119,36 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
     let popupStartY = 0;
 
     const handleMouseDown = (e: MouseEvent) => {
-      const el = e.target as HTMLElement;
-      const popupEl = el.closest('[data-popup-id]') as HTMLElement | null;
-      if (!popupEl) return;
+      const element = e.target as HTMLElement;
+      const popupElement = element.closest('[data-popup-id]') as HTMLElement | null;
+      if (!popupElement) return;
       topZIndexRef.current++;
-      popupEl.style.zIndex = `${topZIndexRef.current}`;
-      if (!el.closest('[data-draggable]')) return;
-      const id = popupEl.getAttribute('data-popup-id');
+      popupElement.style.zIndex = `${topZIndexRef.current}`;
+      if (!element.closest('[data-draggable]')) return;
+      const id = popupElement.getAttribute('data-popup-id');
       if (!id) return;
       holdingPopupIdRef.current = id;
       startX = e.clientX;
       startY = e.clientY;
-      popupStartX = popupEl.offsetLeft;
-      popupStartY = popupEl.offsetTop;
+      popupStartX = popupElement.offsetLeft;
+      popupStartY = popupElement.offsetTop;
     };
 
     const handleMouseMove = (e: MouseEvent) => {
       const id = holdingPopupIdRef.current;
       if (!id) return;
-      const popupEl = document.querySelector(`[data-popup-id="${id}"]`) as HTMLElement;
-      if (!popupEl) return;
+      const popupElement = document.querySelector(`[data-popup-id="${id}"]`) as HTMLElement;
+      if (!popupElement) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
       let newLeft = popupStartX + dx;
       let newTop = popupStartY + dy;
-      const popupWidth = popupEl.offsetWidth;
-      const popupHeight = popupEl.offsetHeight;
+      const popupWidth = popupElement.offsetWidth;
+      const popupHeight = popupElement.offsetHeight;
       newLeft = Math.max(0, Math.min(newLeft, window.innerWidth - popupWidth));
       newTop = Math.max(0, Math.min(newTop, window.innerHeight - popupHeight));
-      popupEl.style.left = `${newLeft}px`;
-      popupEl.style.top = `${newTop}px`;
+      popupElement.style.left = `${newLeft}px`;
+      popupElement.style.top = `${newTop}px`;
     };
 
     const handleMouseUp = () => {

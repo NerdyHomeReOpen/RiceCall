@@ -32,16 +32,16 @@ function convertWavToMp3AndSave(inputWav: ArrayBuffer, outputMp3: string) {
 export function registerRecordHandlers(): void {
   ipcMain.on('save-record', (_, record: ArrayBuffer) => {
     try {
-      const outputDir = store.get('recordSavePath');
+      const outputDirectory = store.get('recordSavePath');
 
-      if (!fs.existsSync(outputDir)) {
-        fs.mkdirSync(outputDir, { recursive: true });
+      if (!fs.existsSync(outputDirectory)) {
+        fs.mkdirSync(outputDirectory, { recursive: true });
       }
 
       const format = store.get('recordFormat') === 'mp3' ? 'mp3' : 'wav';
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       const fileName = `recording-${timestamp}.${format}`;
-      const outputPath = path.join(outputDir, fileName);
+      const outputPath = path.join(outputDirectory, fileName);
 
       if (format === 'mp3') {
         convertWavToMp3AndSave(record, outputPath);

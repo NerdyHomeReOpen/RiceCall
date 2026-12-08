@@ -10,17 +10,17 @@ interface SendSectionProps {
   receiver: Types.User;
   friendGroups: Types.FriendGroup[];
   friendGroupId: string;
-  applicationDesc: string;
+  applicationDescription: string;
   onReceiverNameClick: () => void;
   onFriendGroupIdChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
-  onApplicationDescChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  onApplicationDescriptionChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   onCreateFriendGroupBtnClick: () => void;
   onSubmitBtnClick: () => void;
   onCancelBtnClick: () => void;
 }
 
 const SendSection: React.FC<SendSectionProps> = React.memo(
-  ({ receiver, friendGroups, applicationDesc, onReceiverNameClick, onFriendGroupIdChange, onApplicationDescChange, onCreateFriendGroupBtnClick, onSubmitBtnClick, onCancelBtnClick }) => {
+  ({ receiver, friendGroups, applicationDescription, onReceiverNameClick, onFriendGroupIdChange, onApplicationDescriptionChange, onCreateFriendGroupBtnClick, onSubmitBtnClick, onCancelBtnClick }) => {
     const { t } = useTranslation();
 
     return (
@@ -61,7 +61,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(
               </div>
               <div className="input-box col">
                 <div className="label">{t('note')}</div>
-                <textarea rows={2} value={applicationDesc} onChange={onApplicationDescChange} />
+                <textarea rows={2} value={applicationDescription} onChange={onApplicationDescriptionChange} />
               </div>
             </div>
           </div>

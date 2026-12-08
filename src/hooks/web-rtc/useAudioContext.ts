@@ -29,7 +29,7 @@ registerProcessor('recorder-processor', RecorderProcessor);
 export type UseAudioContextResult = { initAudioContext: () => Promise<void> };
 
 export const useAudioContext = (refs: SharedRefs): UseAudioContextResult => {
-  const { audioContextRef, inputDesRef, outputDesRef, recorderDesRef, inputAnalyserRef, masterGainNodeRef, speakerRef } = refs;
+  const { audioContextRef, inputDestinationRef, outputDestinationRef, recorderDestinationRef, inputAnalyserRef, masterGainNodeRef, speakerRef } = refs;
   const initPromiseRef = useRef<Promise<void> | null>(null);
 
   const initAudioContext = useCallback(async (): Promise<void> => {
@@ -37,9 +37,9 @@ export const useAudioContext = (refs: SharedRefs): UseAudioContextResult => {
 
     const run = async () => {
       if (audioContextRef.current) await audioContextRef.current.close();
-      if (inputDesRef.current) inputDesRef.current.disconnect();
-      if (outputDesRef.current) outputDesRef.current.disconnect();
-      if (recorderDesRef.current) recorderDesRef.current.disconnect();
+      if (inputDestinationRef.current) inputDestinationRef.current.disconnect();
+      if (outputDestinationRef.current) outputDestinationRef.current.disconnect();
+      if (recorderDestinationRef.current) recorderDestinationRef.current.disconnect();
       if (inputAnalyserRef.current) inputAnalyserRef.current.disconnect();
       if (masterGainNodeRef.current) masterGainNodeRef.current.disconnect();
 
@@ -52,16 +52,16 @@ export const useAudioContext = (refs: SharedRefs): UseAudioContextResult => {
       const audioContext = new AudioContext();
       await audioContext.audioWorklet.addModule(URL.createObjectURL(new Blob([workletCode], { type: 'text/javascript' })));
       audioContextRef.current = audioContext;
-      inputDesRef.current = audioContext.createMediaStreamDestination();
-      outputDesRef.current = audioContext.createMediaStreamDestination();
-      recorderDesRef.current = audioContext.createMediaStreamDestination();
+      inputDestinationRef.current = audioContext.createMediaStreamDestination();
+      outputDestinationRef.current = audioContext.createMediaStreamDestination();
+      recorderDestinationRef.current = audioContext.createMediaStreamDestination();
       inputAnalyserRef.current = audioContext.createAnalyser();
       inputAnalyserRef.current.fftSize = 2048;
       masterGainNodeRef.current = audioContext.createGain();
       masterGainNodeRef.current.gain.value = Store.store.getState().webrtc.speakerVolume / 100;
-      masterGainNodeRef.current.connect(outputDesRef.current!);
+      masterGainNodeRef.current.connect(outputDestinationRef.current!);
       speakerRef.current = new Audio();
-      speakerRef.current.srcObject = outputDesRef.current.stream;
+      speakerRef.current.srcObject = outputDestinationRef.current.stream;
       speakerRef.current.volume = 1;
       speakerRef.current.autoplay = true;
       speakerRef.current.style.display = 'none';
@@ -75,7 +75,7 @@ export const useAudioContext = (refs: SharedRefs): UseAudioContextResult => {
     });
 
     return initPromiseRef.current;
-  }, [audioContextRef, inputDesRef, outputDesRef, recorderDesRef, inputAnalyserRef, masterGainNodeRef, speakerRef]);
+  }, [audioContextRef, inputDestinationRef, outputDestinationRef, recorderDestinationRef, inputAnalyserRef, masterGainNodeRef, speakerRef]);
 
   useEffect(() => {
     const initAudioOnInteraction = () => {

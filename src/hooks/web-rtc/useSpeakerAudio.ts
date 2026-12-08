@@ -11,7 +11,7 @@ import { detectSpeaking } from './detect-speaking';
 
 const BASE_VOLUME = 4;
 
-interface UseSpeakerAudioDeps {
+interface UseSpeakerAudioDependencies {
   initAudioContext: () => Promise<void>;
 }
 
@@ -24,14 +24,14 @@ export type UseSpeakerAudioResult = {
   toggleSpeakerMuted: () => void;
 };
 
-export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeakerAudioDeps): UseSpeakerAudioResult => {
-  const { audioContextRef, outputDesRef, masterGainNodeRef, speakerNodesRef, rafIdListRef, speakerRef, audioProducerRef } = refs;
+export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeakerAudioDependencies): UseSpeakerAudioResult => {
+  const { audioContextRef, outputDestinationRef, masterGainNodeRef, speakerNodesRef, animationFrameIdsRef, speakerRef, audioProducerRef } = refs;
 
   const removeSpeakerAudio = useCallback(
     (userId: string) => {
-      if (rafIdListRef.current[userId]) {
-        cancelAnimationFrame(rafIdListRef.current[userId]);
-        delete rafIdListRef.current[userId];
+      if (animationFrameIdsRef.current[userId]) {
+        cancelAnimationFrame(animationFrameIdsRef.current[userId]);
+        delete animationFrameIdsRef.current[userId];
       }
 
       if (speakerNodesRef.current[userId]) {
@@ -45,12 +45,12 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
 
       Store.store.dispatch(Store.setSpeakingId({ id: userId, value: false }));
     },
-    [rafIdListRef, speakerNodesRef],
+    [animationFrameIdsRef, speakerNodesRef],
   );
 
   const initSpeakerAudio = useCallback(
     (userId: string, stream: MediaStream) => {
-      if (!audioContextRef.current || !outputDesRef.current || !masterGainNodeRef.current) {
+      if (!audioContextRef.current || !outputDestinationRef.current || !masterGainNodeRef.current) {
         initAudioContext().then(() => initSpeakerAudio(userId, stream));
         return;
       }
@@ -71,7 +71,7 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
       gainNode.connect(masterGainNodeRef.current);
       analyserNode.fftSize = 2048;
       const dataArray = new Uint8Array(analyserNode.fftSize) as Uint8Array<ArrayBuffer>;
-      detectSpeaking(userId, analyserNode, dataArray, rafIdListRef, audioProducerRef);
+      detectSpeaking(userId, analyserNode, dataArray, animationFrameIdsRef, audioProducerRef);
       const speaker = new Audio();
       speaker.srcObject = stream;
       speaker.volume = 0;
@@ -80,7 +80,7 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
       speaker.play().catch(() => {});
       speaker.remove();
     },
-    [removeSpeakerAudio, initAudioContext, audioContextRef, outputDesRef, masterGainNodeRef, speakerNodesRef, rafIdListRef, audioProducerRef],
+    [removeSpeakerAudio, initAudioContext, audioContextRef, outputDestinationRef, masterGainNodeRef, speakerNodesRef, animationFrameIdsRef, audioProducerRef],
   );
 
   const changeSpeakerVolume = useCallback(
@@ -122,10 +122,10 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
   useEffect(() => {
     const changeOutputAudioDevice = (outputAudioDevice: string) => {
       new Logger('WEB_RTC').info(`Output audio device updated: ${outputAudioDevice}`);
-      const el = speakerRef.current;
+      const element = speakerRef.current;
 
-      if (el && typeof el.setSinkId === 'function') {
-        el.setSinkId(outputAudioDevice).catch((e) => {
+      if (element && typeof element.setSinkId === 'function') {
+        element.setSinkId(outputAudioDevice).catch((e) => {
           const error = e instanceof Error ? e : new Error('Unknown error');
           new Logger('WEB_RTC').warn(`Set output device failed: ${error.message}`);
         });

@@ -7,14 +7,14 @@ import { login as _login, register as _register, autoLogin as _autoLogin } from 
 
 export async function login(formData: { account: string; password: string }): Promise<{ success: true; token: string } | { success: false }> {
   return await _login(formData)
-    .then((res) => {
-      if (res.success) {
-        store.set('token', res.token);
-        setToken(res.token);
+    .then((response) => {
+      if (response.success) {
+        store.set('token', response.token);
+        setToken(response.token);
         window.location.href = '/';
       }
 
-      return res as { success: true; token: string };
+      return response as { success: true; token: string };
     })
     .catch((e) => {
       const error = e instanceof Error ? e : new Error('Unknown error');
@@ -43,12 +43,12 @@ export async function renewToken(): Promise<boolean> {
   const token = getToken();
 
   try {
-    const res = token ? await _autoLogin(token) : { success: false as const };
+    const response = token ? await _autoLogin(token) : { success: false as const };
 
-    if (res.success) {
-      store.set('token', res.token);
-      setToken(res.token);
-      setSocketToken(res.token);
+    if (response.success) {
+      store.set('token', response.token);
+      setToken(response.token);
+      setSocketToken(response.token);
       return true;
     }
   } catch (e) {
@@ -61,18 +61,18 @@ export async function renewToken(): Promise<boolean> {
 
 export async function autoLogin(token: string): Promise<{ success: true; token: string } | { success: false }> {
   return await _autoLogin(token)
-    .then((res) => {
-      if (res.success) {
-        store.set('token', res.token);
-        setToken(res.token);
-        connectSocket(res.token);
+    .then((response) => {
+      if (response.success) {
+        store.set('token', response.token);
+        setToken(response.token);
+        connectSocket(response.token);
       } else {
         store.set('token', '');
         removeToken();
         window.location.href = '/auth';
       }
 
-      return res;
+      return response;
     })
     .catch((e) => {
       store.set('token', '');
