@@ -1,4 +1,4 @@
-/* eslint-disable @typescript-eslint/no-require-imports */
+/* eslint-disable @typescript-eslint/no-require-imports -- Lazy CommonJS require avoids bundling web IPC handlers into Electron or renderer builds */
 import type { IpcRendererHandlers } from '@/types/preload';
 
 import { isRenderer, isWebsite } from '@/utils/platform';

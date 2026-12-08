@@ -1,27 +1,29 @@
-/* eslint-disable */
-// @ts-nocheck
+import type { IpcRendererEvent } from 'electron';
 
+import type { ElectronLogHandlers, IpcRendererHandlers, eventEmitterHandlers as EventEmitterHandlers } from '@/types/preload';
+
+// eslint-disable-next-line @typescript-eslint/no-require-imports -- Sandboxed Electron preload scripts load electron via CommonJS require
 const { contextBridge, ipcRenderer } = require('electron');
 
-const eventEmitterHandlers = {
+const eventEmitterHandlers: EventEmitterHandlers = {
   removeAllListeners: (channel) => ipcRenderer.removeAllListeners(channel),
 };
 
-const ipcRendererHandlers = {
+const ipcRendererHandlers: IpcRendererHandlers = {
   eventEmitter: eventEmitterHandlers,
-  listen: (channel, listener) => {
-    const l = (_, ...args) => listener(...args);
-    ipcRenderer.on(channel, l);
-    return () => ipcRenderer.removeListener(channel, l);
+  listen: <A extends unknown[]>(channel: string, listener: (...args: A) => void) => {
+    const wrappedListener = (_: IpcRendererEvent, ...args: unknown[]) => listener(...(args as A));
+    ipcRenderer.on(channel, wrappedListener);
+    return () => ipcRenderer.removeListener(channel, wrappedListener);
   },
-  socketSend: (...args) => ipcRenderer.send(...args),
+  socketSend: (event, ...args) => ipcRenderer.send(event, ...args),
   socketEmit: (...args) => ipcRenderer.invoke(...args),
   getInitialData: (id) => ipcRenderer.sendSync(`get-initial-data?id=${id}`),
   syncStoreState: (state) => ipcRenderer.send('sync-store-state', state),
   getStoreState: () => ipcRenderer.sendSync('get-store-state'),
   errorSubmit: (...args) => ipcRenderer.send('error-submit', ...args),
   exit: () => ipcRenderer.send('exit'),
-  windowMinimize: (popupId) => ipcRenderer.send('window-control-minimize'),
+  windowMinimize: () => ipcRenderer.send('window-control-minimize'),
   windowMaximize: () => ipcRenderer.send('window-control-maximize'),
   windowUnmaximize: () => ipcRenderer.send('window-control-unmaximize'),
   windowClose: () => ipcRenderer.send('window-control-close'),
@@ -175,15 +177,12 @@ const ipcRendererHandlers = {
   getUpdateChannel: () => ipcRenderer.sendSync('get-update-channel'),
   serverSelect: (...args) => ipcRenderer.send('server-select', ...args),
   webRTCSignalStateChange: (...args) => ipcRenderer.send('webRTC-signal-state-change', ...args),
-  logInfo: (...args) => ipcRenderer.send('log-info', ...args),
-  logWarn: (...args) => ipcRenderer.send('log-warn', ...args),
-  logError: (...args) => ipcRenderer.send('log-error', ...args),
 };
 
-const electronLogHandlers = {
-  info: (...args) => ipcRenderer.send('electron-log-info', args),
-  warn: (...args) => ipcRenderer.send('electron-log-warn', args),
-  error: (...args) => ipcRenderer.send('electron-log-error', args),
+const electronLogHandlers: ElectronLogHandlers = {
+  info: (...messages) => ipcRenderer.send('electron-log-info', messages),
+  warn: (...messages) => ipcRenderer.send('electron-log-warn', messages),
+  error: (...messages) => ipcRenderer.send('electron-log-error', messages),
 };
 
 contextBridge.exposeInMainWorld('ipcRenderer', ipcRendererHandlers);

@@ -123,7 +123,6 @@ function loadPaletteCanvas(): Promise<CanvasRenderingContext2D> {
   return paletteCanvas;
 }
 
-// Reads the colour under a point of the palette image drawn at width × height.
 export async function getPaletteColor(x: number, y: number, width: number, height: number): Promise<RGB> {
   const ctx = await loadPaletteCanvas();
   const px = Math.max(0, Math.min(Math.floor((x / width) * ctx.canvas.width), ctx.canvas.width - 1));
