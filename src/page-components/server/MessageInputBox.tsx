@@ -15,7 +15,7 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog, sendChannelMessage } from '@/services';
 
-import { MAX_FILE_SIZE } from '@/constants';
+import { MAX_FILE_SIZE, MEMBER_TEXT_MAX_LENGTH } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -27,8 +27,6 @@ import { ImageNode } from '@/extensions/image-node';
 import { ChatEnter } from '@/extensions/chat-enter';
 
 import { toTags } from '@/utils/tag-converter';
-
-const MEMBER_TEXT_MAX_LENGTH = 3000;
 
 // Main Service counts the sent HTML without its tags and emoji codes, so line breaks, emoji and embeds add nothing.
 function getTextLength(editor: Editor): number {

@@ -11,7 +11,7 @@ import * as Store from '@/store';
 
 import { editChannel } from '@/services';
 
-import { MEMBER_MANAGEMENT_TABLE_FIELDS, BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS } from '@/constants';
+import { MEMBER_MANAGEMENT_TABLE_FIELDS, BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS, MEMBER_TEXT_MAX_LENGTH } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -198,7 +198,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   };
 
   const handleGuestTextMaxLengthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setChannel((prev) => ({ ...prev, guestTextMaxLength: Math.max(0, Math.min(3000, parseInt(e.target.value) || 0)) }));
+    setChannel((prev) => ({ ...prev, guestTextMaxLength: Math.max(0, Math.min(MEMBER_TEXT_MAX_LENGTH, parseInt(e.target.value) || 0)) }));
   };
 
   const handleGuestTextWaitTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -417,7 +417,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                     type="number"
                     value={channel.guestTextMaxLength}
                     min={0}
-                    max={3000}
+                    max={MEMBER_TEXT_MAX_LENGTH}
                     onChange={handleGuestTextMaxLengthChange}
                     style={{ width: '60px' }}
                     readOnly={isReadOnly}

@@ -22,7 +22,7 @@ The Blueprint has no module specification for the App; its shared rules apply (c
 - Screens call Main Service through `ipc.api.*`, implemented in `src/main/api/electron.ts` (Electron main process) and `src/main/api/web.ts` (web version). Components do not `fetch` Main Service or import `src/api` directly: the Electron renderer has no login token, so such calls get 401.
 - Read environment variables only through `src/utils/env.ts` and the `env` block of `next.config.ts`; the renderer gets them from the main process. Add new keys to `.env.example`, README and both release workflows.
 - Use `Logger` from `@/utils/logger`.
-- The channel text rules in `src/page-components/server/MessageInputBox.tsx` duplicate Main Service's until they are unified (`RiceCallBlueprint/docs/migration.md`). A rule change needs both.
+- Channel text limits come from `src/constants/limits.ts` (synced from `RiceCallBlueprint/shared/limits.ts`). `MessageInputBox` uses them for instant UI hints; Main Service enforces the authoritative rules.
 
 File names (`yarn check-names`):
 

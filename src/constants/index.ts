@@ -192,3 +192,4 @@ export const DEFAULT_USER_AVATAR_URL = '/default/userAvatar.svg';
 export const DEFAULT_SERVER_AVATAR_URL = '/default/serverAvatar.svg';
 
 export * from './emojis';
+export * from './limits';
