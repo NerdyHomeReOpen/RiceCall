@@ -8,13 +8,13 @@ import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 
 interface SendSectionProps {
   receiverMember: Types.Member;
-  invitationDesc: string;
-  onInvitationDescChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  invitationDescription: string;
+  onInvitationDescriptionChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   onSubmitBtnClick: () => void;
   onCancelBtnClick: () => void;
 }
 
-const SendSection: React.FC<SendSectionProps> = React.memo(({ receiverMember, invitationDesc, onInvitationDescChange, onSubmitBtnClick, onCancelBtnClick }) => {
+const SendSection: React.FC<SendSectionProps> = React.memo(({ receiverMember, invitationDescription, onInvitationDescriptionChange, onSubmitBtnClick, onCancelBtnClick }) => {
   const { t } = useTranslation();
 
   return (
@@ -38,7 +38,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(({ receiverMember, in
           <div className="w-full my-[5px] border-b border-b-border" />
           <div className="input-box col">
             <div className="label">{t('note')}</div>
-            <textarea rows={2} value={invitationDesc} onChange={onInvitationDescChange} />
+            <textarea rows={2} value={invitationDescription} onChange={onInvitationDescriptionChange} />
           </div>
         </div>
       </div>

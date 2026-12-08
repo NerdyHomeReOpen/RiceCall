@@ -4,13 +4,13 @@ import type * as Types from '@/types';
 
 import { broadcast } from '@/main/electron';
 
-import { objDiff } from '@/utils';
+import { objectDiff } from '@/utils';
 
 let cache: Types.StoreStateSnapshot | null = null;
 
 export function registerStoreStateHandlers(): void {
   ipcMain.on('sync-store-state', (_, state: Types.StoreStateSnapshot) => {
-    const diff = objDiff(state, cache || {});
+    const diff = objectDiff(state, cache || {});
     if (Object.keys(diff).length === 0) return;
     broadcast('store-state', diff);
     cache = state;

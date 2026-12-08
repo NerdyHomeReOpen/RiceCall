@@ -48,15 +48,15 @@ export function registerCustomThemesHandlers(): void {
   ipcMain.handle('save-image', async (_, buffer: ArrayBuffer, directory: string, filenamePrefix: string, extension: string): Promise<string | null> => {
     try {
       const userDataPath = app.getPath('userData');
-      const dirPath = path.join(userDataPath, directory);
+      const directoryPath = path.join(userDataPath, directory);
 
-      if (!fs.existsSync(dirPath)) {
-        fs.mkdirSync(dirPath, { recursive: true });
+      if (!fs.existsSync(directoryPath)) {
+        fs.mkdirSync(directoryPath, { recursive: true });
       }
 
       const timestamp = Date.now();
       const fileName = `${filenamePrefix}-${timestamp}.${extension}`;
-      const filePath = path.join(dirPath, fileName);
+      const filePath = path.join(directoryPath, fileName);
       fs.writeFileSync(filePath, Buffer.from(buffer));
       return `local-resource://${directory}/${fileName}`;
     } catch (e) {

@@ -26,9 +26,9 @@ export const EmojiNode = Node.create({
     return [
       {
         tag: 'img[data-emoji]',
-        getAttrs: (el) => ({
-          code: (el as HTMLElement).dataset.emoji,
-          src: (el as HTMLImageElement).src,
+        getAttrs: (element) => ({
+          code: (element as HTMLElement).dataset.emoji,
+          src: (element as HTMLImageElement).src,
         }),
       },
     ];

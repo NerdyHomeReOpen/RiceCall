@@ -7,7 +7,7 @@ import * as ipc from '@/main/ipc';
 
 import { useSoundPlayer } from '@/providers/SoundPlayer';
 
-import { objDiff } from '@/utils';
+import { objectDiff } from '@/utils';
 
 type SystemSettingPopupProps = Types.PopupProps<'systemSetting'>;
 
@@ -256,8 +256,8 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
   };
 
   const handleConfirmBtnClick = () => {
-    ipc.systemSettings.set(objDiff(systemSettings, systemSettingsData));
-    ipc.socket.send('editUserSetting', { update: objDiff(userSettings, userSettingsData) });
+    ipc.systemSettings.set(objectDiff(systemSettings, systemSettingsData));
+    ipc.socket.send('editUserSetting', { update: objectDiff(userSettings, userSettingsData) });
     ipc.popup.close(id);
   };
 

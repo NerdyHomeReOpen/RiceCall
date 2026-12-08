@@ -9,7 +9,7 @@ import Logger from '@/utils/logger';
 import type { SharedRefs } from './useSharedRefs';
 import { detectSpeaking } from './detect-speaking';
 
-interface UseMixAudioDeps {
+interface UseMixAudioDependencies {
   initAudioContext: () => Promise<void>;
 }
 
@@ -22,13 +22,13 @@ export type UseMixAudioResult = {
   changeMixVolume: (volume: number) => void;
 };
 
-export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioDeps): UseMixAudioResult => {
-  const { audioContextRef, inputDesRef, inputAnalyserRef, mixNodesRef, recorderGainRef, rafIdListRef, audioProducerRef } = refs;
+export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioDependencies): UseMixAudioResult => {
+  const { audioContextRef, inputDestinationRef, inputAnalyserRef, mixNodesRef, recorderGainRef, animationFrameIdsRef, audioProducerRef } = refs;
 
   const removeMixAudio = useCallback(() => {
-    if (rafIdListRef.current['system']) {
-      cancelAnimationFrame(rafIdListRef.current['system']);
-      delete rafIdListRef.current['system'];
+    if (animationFrameIdsRef.current['system']) {
+      cancelAnimationFrame(animationFrameIdsRef.current['system']);
+      delete animationFrameIdsRef.current['system'];
     }
 
     if (mixNodesRef.current) {
@@ -38,11 +38,11 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
       if (stream) stream.getTracks().forEach((t) => t.stop());
       mixNodesRef.current = { stream: null, source: null, gain: null };
     }
-  }, [mixNodesRef, rafIdListRef]);
+  }, [mixNodesRef, animationFrameIdsRef]);
 
   const initMixAudio = useCallback(
     (systemStream: MediaStream) => {
-      if (!audioContextRef.current || !inputDesRef.current || !inputAnalyserRef.current) {
+      if (!audioContextRef.current || !inputDestinationRef.current || !inputAnalyserRef.current) {
         initAudioContext().then(() => initMixAudio(systemStream));
         return;
       }
@@ -58,13 +58,13 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
       gainNode.gain.value = Store.store.getState().webrtc.mixVolume / 100;
       mixNodesRef.current = { stream: systemStream, source: sourceNode, gain: gainNode };
       sourceNode.connect(gainNode);
-      gainNode.connect(inputDesRef.current);
+      gainNode.connect(inputDestinationRef.current);
       gainNode.connect(inputAnalyserRef.current);
       if (Store.store.getState().webrtc.isRecording) gainNode.connect(recorderGainRef.current!);
       const dataArray = new Uint8Array(inputAnalyserRef.current.fftSize) as Uint8Array<ArrayBuffer>;
-      detectSpeaking('system', inputAnalyserRef.current, dataArray, rafIdListRef, audioProducerRef);
+      detectSpeaking('system', inputAnalyserRef.current, dataArray, animationFrameIdsRef, audioProducerRef);
     },
-    [initAudioContext, removeMixAudio, audioContextRef, inputDesRef, inputAnalyserRef, mixNodesRef, recorderGainRef, rafIdListRef, audioProducerRef],
+    [initAudioContext, removeMixAudio, audioContextRef, inputDestinationRef, inputAnalyserRef, mixNodesRef, recorderGainRef, animationFrameIdsRef, audioProducerRef],
   );
 
   const startMixing = useCallback(() => {

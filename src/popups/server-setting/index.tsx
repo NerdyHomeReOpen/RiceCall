@@ -25,7 +25,7 @@ import AnnouncementEditor from '@/components/announcement-editor';
 
 import { getPermissionText } from '@/utils/language';
 import { sorter, getNextSortDirection, getSortIndicator } from '@/utils/sorter';
-import { objDiff } from '@/utils';
+import { objectDiff } from '@/utils';
 import { Env } from '@/utils/env';
 
 type ServerSettingPopupProps = Types.PopupProps<'serverSetting'>;
@@ -264,7 +264,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
 
   const handleSaveBtnClick = () => {
     if (!canSubmit) return;
-    editServer(server.serverId, objDiff(server, serverData));
+    editServer(server.serverId, objectDiff(server, serverData));
     ipc.popup.close(id);
   };
 
@@ -430,7 +430,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                   <tr>
                     {MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
                       <th key={field.key} style={{ width: `${memberColumnWidths[index]}px` }} onClick={() => handleMemberSort(field.key as keyof Types.Member)}>
-                        {`${t(field.tKey)} ${getSortIndicator(memberSortField === field.key, memberSortDirection)}`}
+                        {`${t(field.translationKey)} ${getSortIndicator(memberSortField === field.key, memberSortDirection)}`}
                         <div className="resizer" onPointerDown={(e) => handleMemberColumnHandleDown(e, index)} onPointerMove={(e) => handleMemberColumnHandleMove(e, index)} />
                       </th>
                     ))}
@@ -493,7 +493,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                   <tr>
                     {MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
                       <th key={field.key} style={{ width: `${applicationColumnWidths[index]}px` }} onClick={() => handleApplicationSort(field.key as keyof Types.MemberApplication)}>
-                        {`${t(field.tKey)} ${getSortIndicator(applicationSortField === field.key, applicationSortDirection)}`}
+                        {`${t(field.translationKey)} ${getSortIndicator(applicationSortField === field.key, applicationSortDirection)}`}
                         <div className="resizer" onPointerDown={(e) => handleApplicationColumnHandleDown(e, index)} onPointerMove={(e) => handleApplicationColumnHandleMove(e, index)} />
                       </th>
                     ))}
@@ -570,7 +570,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                   <tr>
                     {BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
                       <th key={field.key} style={{ width: `${blockMemberColumnWidths[index]}px` }} onClick={() => handleBlockMemberSort(field.key as keyof Types.Member)}>
-                        {`${t(field.tKey)} ${getSortIndicator(blockMemberSortField === field.key, blockMemberSortDirection)}`}
+                        {`${t(field.translationKey)} ${getSortIndicator(blockMemberSortField === field.key, blockMemberSortDirection)}`}
                         <div className="resizer" onPointerDown={(e) => handleBlockMemberColumnHandleDown(e, index)} onPointerMove={(e) => handleBlockMemberColumnHandleMove(e, index)} />
                       </th>
                     ))}

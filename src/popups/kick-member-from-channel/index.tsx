@@ -107,7 +107,7 @@ const KickMemberFromChannelPopup: React.FC<KickMemberFromChannelPopupProps> = Re
                     <select value={formatType} onChange={handleFormatTypeChange}>
                       {KICK_TIME_FORMAT_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
-                          {t(option.tKey)}
+                          {t(option.translationKey)}
                         </option>
                       ))}
                     </select>
@@ -121,7 +121,7 @@ const KickMemberFromChannelPopup: React.FC<KickMemberFromChannelPopupProps> = Re
                     <select value={reason} onChange={handleReasonChange}>
                       {KICK_REASON_OPTIONS.map((option) => (
                         <option key={option.value} value={option.value}>
-                          {t(option.tKey)}
+                          {t(option.translationKey)}
                         </option>
                       ))}
                     </select>

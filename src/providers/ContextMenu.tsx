@@ -22,7 +22,7 @@ interface ContextMenuContextType {
     x: number,
     y: number,
     position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom',
-    anchorEl?: HTMLElement | null,
+    anchorElement?: HTMLElement | null,
     showFontbar?: boolean,
     fontSize?: string,
     textColor?: string,
@@ -125,7 +125,7 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
       x: number,
       y: number,
       direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom',
-      anchorEl?: HTMLElement | null,
+      anchorElement?: HTMLElement | null,
       showFontbar?: boolean,
       fontSize?: string,
       textColor?: string,
@@ -138,7 +138,7 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
           x={x}
           y={y}
           direction={direction}
-          anchorEl={anchorEl}
+          anchorElement={anchorElement}
           showFontbar={showFontbar}
           fontSize={fontSize}
           textColor={textColor}

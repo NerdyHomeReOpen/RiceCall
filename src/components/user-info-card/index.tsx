@@ -42,35 +42,35 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
     const { offsetWidth: cardWidth, offsetHeight: cardHeight } = cardRef.current;
     const { innerWidth: windowWidth, innerHeight: windowHeight } = window;
     const marginEdge = 10;
-    let newPosX = x;
-    let newPosY = y;
+    let newPositionX = x;
+    let newPositionY = y;
 
     if (direction === 'left-top' || direction === 'right-top') {
-      newPosY -= cardHeight;
+      newPositionY -= cardHeight;
     }
 
     if (direction === 'left-top' || direction === 'left-bottom') {
-      newPosX -= cardWidth;
+      newPositionX -= cardWidth;
     }
 
-    if (newPosX + cardWidth + marginEdge > windowWidth) {
-      newPosX = windowWidth - cardWidth - marginEdge;
+    if (newPositionX + cardWidth + marginEdge > windowWidth) {
+      newPositionX = windowWidth - cardWidth - marginEdge;
     }
 
-    if (newPosX < marginEdge) {
-      newPosX = marginEdge;
+    if (newPositionX < marginEdge) {
+      newPositionX = marginEdge;
     }
 
-    if (newPosY + cardHeight + marginEdge > windowHeight) {
-      newPosY = windowHeight - cardHeight - marginEdge;
+    if (newPositionY + cardHeight + marginEdge > windowHeight) {
+      newPositionY = windowHeight - cardHeight - marginEdge;
     }
 
-    if (newPosY < marginEdge) {
-      newPosY = marginEdge;
+    if (newPositionY < marginEdge) {
+      newPositionY = marginEdge;
     }
 
-    setCardX(newPosX);
-    setCardY(newPosY);
+    setCardX(newPositionX);
+    setCardY(newPositionY);
     setIsVisible(true);
   }, [x, y, direction]);
 

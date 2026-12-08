@@ -24,13 +24,13 @@ export function getFormatTimeDiff(timestamp: number): string {
   const absDiff = Math.abs(diff);
 
   const intervals = [
-    { tKey: 'years', seconds: 31536000 },
-    { tKey: 'months', seconds: 2592000 },
-    { tKey: 'weeks', seconds: 604800 },
-    { tKey: 'days', seconds: 86400 },
-    { tKey: 'hours', seconds: 3600 },
-    { tKey: 'minutes', seconds: 60 },
-    { tKey: 'seconds', seconds: 1 },
+    { translationKey: 'years', seconds: 31536000 },
+    { translationKey: 'months', seconds: 2592000 },
+    { translationKey: 'weeks', seconds: 604800 },
+    { translationKey: 'days', seconds: 86400 },
+    { translationKey: 'hours', seconds: 3600 },
+    { translationKey: 'minutes', seconds: 60 },
+    { translationKey: 'seconds', seconds: 1 },
   ];
 
   if (absDiff > 10) {
@@ -38,8 +38,8 @@ export function getFormatTimeDiff(timestamp: number): string {
       const count = Math.floor(absDiff / interval.seconds);
 
       if (count >= 1) {
-        const tKey = `${interval.tKey}-${isFuture ? 'later' : 'ago'}`;
-        return t(tKey, { 0: count.toString() });
+        const translationKey = `${interval.translationKey}-${isFuture ? 'later' : 'ago'}`;
+        return t(translationKey, { 0: count.toString() });
       }
     }
   }
@@ -75,7 +75,7 @@ export function getFormatTimeFromSecond(seconds: number): string {
 }
 
 export function getFormatTimestamp(timestamp: number): string {
-  const timezoneLang = navigator.language;
+  const timezoneLanguage = navigator.language;
   const now = new Date();
   const messageDate = new Date(timestamp);
   const messageDay = new Date(messageDate.getFullYear(), messageDate.getMonth(), messageDate.getDate());
@@ -93,5 +93,5 @@ export function getFormatTimestamp(timestamp: number): string {
     return `${t('yesterday')} ${timeString}`;
   }
 
-  return `${messageDate.toLocaleDateString(timezoneLang)} ${timeString}`;
+  return `${messageDate.toLocaleDateString(timezoneLanguage)} ${timeString}`;
 }

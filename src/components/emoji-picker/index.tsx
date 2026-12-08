@@ -11,7 +11,7 @@ interface EmojiPickerProps {
   x: number;
   y: number;
   direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
-  anchorEl?: HTMLElement | null;
+  anchorElement?: HTMLElement | null;
   showFontbar?: boolean;
   fontSize?: string;
   textColor?: string;
@@ -21,7 +21,7 @@ interface EmojiPickerProps {
 }
 
 const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
-  ({ x, y, direction, anchorEl, showFontbar = false, fontSize: propFontSize = '13px', textColor: propTextColor = '#000000', onEmojiSelect, onFontSizeChange, onTextColorChange }) => {
+  ({ x, y, direction, anchorElement, showFontbar = false, fontSize: propFontSize = '13px', textColor: propTextColor = '#000000', onEmojiSelect, onFontSizeChange, onTextColorChange }) => {
     const { showColorPicker } = useContextMenu();
     const { t } = useTranslation();
     const emojiPickerRef = useRef<HTMLDivElement>(null);
@@ -81,59 +81,59 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
         const { offsetWidth: pickerWidth, offsetHeight: pickerHeight } = emojiPickerRef.current;
         const { innerWidth: windowWidth, innerHeight: windowHeight } = window;
         const marginEdge = 10;
-        let newPosX = x;
-        let newPosY = y;
+        let newPositionX = x;
+        let newPositionY = y;
 
-        if (anchorEl) {
-          const rect = anchorEl.getBoundingClientRect();
+        if (anchorElement) {
+          const rect = anchorElement.getBoundingClientRect();
           const isTop = direction === 'left-top' || direction === 'right-top';
           const isLeft = direction === 'left-top' || direction === 'left-bottom';
           const gap = 6;
-          newPosX = isLeft ? rect.left - (pickerWidth - rect.width) : rect.left;
+          newPositionX = isLeft ? rect.left - (pickerWidth - rect.width) : rect.left;
 
-          if (!isLeft && newPosX + pickerWidth + marginEdge > windowWidth) {
-            newPosX = rect.right - pickerWidth;
+          if (!isLeft && newPositionX + pickerWidth + marginEdge > windowWidth) {
+            newPositionX = rect.right - pickerWidth;
           }
 
-          if (isLeft && newPosX < marginEdge) {
-            newPosX = rect.left;
+          if (isLeft && newPositionX < marginEdge) {
+            newPositionX = rect.left;
           }
 
-          newPosY = isTop ? rect.top - pickerHeight - gap : rect.bottom + gap;
+          newPositionY = isTop ? rect.top - pickerHeight - gap : rect.bottom + gap;
         } else {
           if (direction === 'left-top' || direction === 'right-top') {
-            newPosY -= pickerHeight;
+            newPositionY -= pickerHeight;
           }
 
           if (direction === 'left-top' || direction === 'left-bottom') {
-            newPosX -= pickerWidth;
+            newPositionX -= pickerWidth;
           }
         }
 
-        if (newPosX + pickerWidth + marginEdge > windowWidth) {
-          newPosX = windowWidth - pickerWidth - marginEdge;
+        if (newPositionX + pickerWidth + marginEdge > windowWidth) {
+          newPositionX = windowWidth - pickerWidth - marginEdge;
         }
 
-        if (newPosX < marginEdge) {
-          newPosX = marginEdge;
+        if (newPositionX < marginEdge) {
+          newPositionX = marginEdge;
         }
 
-        if (newPosY + pickerHeight + marginEdge > windowHeight) {
-          newPosY = windowHeight - pickerHeight - marginEdge;
+        if (newPositionY + pickerHeight + marginEdge > windowHeight) {
+          newPositionY = windowHeight - pickerHeight - marginEdge;
         }
 
-        if (newPosY < marginEdge) {
-          newPosY = marginEdge;
+        if (newPositionY < marginEdge) {
+          newPositionY = marginEdge;
         }
 
-        setPickerX(newPosX);
-        setPickerY(newPosY);
+        setPickerX(newPositionX);
+        setPickerY(newPositionY);
         setIsVisible(true);
       };
 
       recalc();
 
-      if (anchorEl) {
+      if (anchorElement) {
         window.addEventListener('resize', recalc);
         window.addEventListener('scroll', recalc, true);
 
@@ -142,7 +142,7 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
           window.removeEventListener('scroll', recalc, true);
         };
       }
-    }, [x, y, direction, anchorEl]);
+    }, [x, y, direction, anchorElement]);
 
     return (
       <div

@@ -8,14 +8,14 @@ import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 
 interface EditSectionProps {
   receiver: Types.User;
-  applicationDesc: string;
+  applicationDescription: string;
   onReceiverNameClick: () => void;
-  onApplicationDescChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  onApplicationDescriptionChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   onSubmitBtnClick: () => void;
   onCancelBtnClick: () => void;
 }
 
-const EditSection: React.FC<EditSectionProps> = React.memo(({ receiver, applicationDesc, onReceiverNameClick, onApplicationDescChange, onSubmitBtnClick, onCancelBtnClick }) => {
+const EditSection: React.FC<EditSectionProps> = React.memo(({ receiver, applicationDescription, onReceiverNameClick, onApplicationDescriptionChange, onSubmitBtnClick, onCancelBtnClick }) => {
   const { t } = useTranslation();
 
   return (
@@ -37,7 +37,7 @@ const EditSection: React.FC<EditSectionProps> = React.memo(({ receiver, applicat
           <div className="w-full my-[5px] border-b border-b-border" />
           <div className="input-box col">
             <div className="label">{t('note')}</div>
-            <textarea rows={2} value={applicationDesc} onChange={onApplicationDescChange} />
+            <textarea rows={2} value={applicationDescription} onChange={onApplicationDescriptionChange} />
           </div>
         </div>
       </div>

@@ -101,7 +101,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
       let info: { transportId?: string; ip?: string; port?: string } | null = null;
 
       try {
-        if (!refs.recvTransportRef.current) {
+        if (!refs.receiveTransportRef.current) {
           new Logger('WEB_RTC').info('Not in a channel, attempting to join one for diagnosis using standard logic...');
           let targetServer = null;
           const searchResults = await ipc.api.searchServer({ query: '10' });
@@ -140,7 +140,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
             }).catch((e) => new Logger('WEB_RTC').error(e.message));
 
             for (let i = 0; i < 5; i++) {
-              if (refs.recvTransportRef.current) break;
+              if (refs.receiveTransportRef.current) break;
               await new Promise((r) => setTimeout(r, 1000));
             }
           }
@@ -148,14 +148,14 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
           new Logger('WEB_RTC').info('Already in an SFU session, reusing existing transport for diagnosis.');
         }
 
-        if (refs.recvTransportRef.current) {
+        if (refs.receiveTransportRef.current) {
           for (let retry = 0; retry < 10; retry++) {
-            const stats = await refs.recvTransportRef.current.getStats();
+            const stats = await refs.receiveTransportRef.current.getStats();
 
             stats.forEach((report) => {
               if (report.type === 'candidate-pair' && report.state === 'succeeded') {
                 info = {
-                  transportId: refs.recvTransportRef.current?.id,
+                  transportId: refs.receiveTransportRef.current?.id,
                   ip: report.remoteCandidateId ? stats.get(report.remoteCandidateId)?.ip : 'unknown',
                   port: report.remoteCandidateId ? stats.get(report.remoteCandidateId)?.port : 'unknown',
                 };
@@ -182,7 +182,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
     });
 
     return () => unsub();
-  }, [loadServer, refs.recvTransportRef]);
+  }, [loadServer, refs.receiveTransportRef]);
 
   const contextValue = useMemo(
     () => ({

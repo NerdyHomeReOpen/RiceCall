@@ -85,67 +85,67 @@ export const INVITE_LINK_REGEX = /^https?:\/\/ricecall(\.com|\.com\.tw)\/join(?:
 export const ALLOWED_MESSAGE_KEYS = ['guest-send-an-external-link', 'message:send-shake-window', 'message:receive-shake-window'];
 export const STATUS_OPTIONS: Types.User['status'][] = ['online', 'dnd', 'idle', 'gn'];
 
-export const MEMBER_MANAGEMENT_TABLE_FIELDS: { tKey: string; key: string; minWidth: number }[] = [
+export const MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
   {
-    tKey: 'name',
+    translationKey: 'name',
     key: 'name',
     minWidth: 150,
   },
   {
-    tKey: 'permission',
+    translationKey: 'permission',
     key: 'permissionLevel',
     minWidth: 120,
   },
   {
-    tKey: 'contribution',
+    translationKey: 'contribution',
     key: 'contribution',
     minWidth: 70,
   },
   {
-    tKey: 'join-date',
+    translationKey: 'join-date',
     key: 'joinedAt',
     minWidth: 100,
   },
 ];
 
-export const MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS: { tKey: string; key: string; minWidth: number }[] = [
+export const MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
   {
-    tKey: 'name',
+    translationKey: 'name',
     key: 'name',
     minWidth: 150,
   },
   {
-    tKey: 'description',
+    translationKey: 'description',
     key: 'description',
     minWidth: 200,
   },
   {
-    tKey: 'create-at',
+    translationKey: 'create-at',
     key: 'createdAt',
     minWidth: 90,
   },
 ];
 
-export const BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS: { tKey: string; key: string; minWidth: number }[] = [
+export const BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
   {
-    tKey: 'name',
+    translationKey: 'name',
     key: 'name',
     minWidth: 220,
   },
   {
-    tKey: 'unblock-date',
+    translationKey: 'unblock-date',
     key: 'blockedUntil',
     minWidth: 220,
   },
 ];
 
 export const RECOMMEND_SERVER_CATEGORY_TABS = [
-  { key: 'all', tKey: 'all' },
-  { key: 'radio', tKey: 'radio' },
-  { key: 'entertainment', tKey: 'entertainment' },
-  { key: 'sing', tKey: 'sing' },
-  { key: 'game', tKey: 'game' },
-  { key: 'community', tKey: 'community' },
+  { key: 'all', translationKey: 'all' },
+  { key: 'radio', translationKey: 'radio' },
+  { key: 'entertainment', translationKey: 'entertainment' },
+  { key: 'sing', translationKey: 'sing' },
+  { key: 'game', translationKey: 'game' },
+  { key: 'community', translationKey: 'community' },
 ];
 
 export const REGIONS: { code: Types.RegionKey; label: string }[] = [
@@ -158,34 +158,34 @@ export const ANNOUNCEMENT_SLIDE_INTERVAL = 8000;
 export const REFRESH_REGION_INFO_INTERVAL = 1000 * 60 * 10;
 export const MESSAGE_VIEWER_DEVIATION = 100;
 
-export const ENVIRONMENT_OPTIONS: { tKey: string; value: 'prod' | 'dev' }[] = [
-  { tKey: 'prod-server', value: 'prod' },
-  { tKey: 'test-server', value: 'dev' },
+export const ENVIRONMENT_OPTIONS: { translationKey: string; value: 'prod' | 'dev' }[] = [
+  { translationKey: 'prod-server', value: 'prod' },
+  { translationKey: 'test-server', value: 'dev' },
 ];
 
 export const KICK_TIME_FORMAT_OPTIONS = [
-  { tKey: 'second', value: 'seconds' },
-  { tKey: 'minute', value: 'minutes' },
-  { tKey: 'hour', value: 'hours' },
-  { tKey: 'day', value: 'days' },
-  { tKey: 'month', value: 'month' },
-  { tKey: 'year', value: 'years' },
+  { translationKey: 'second', value: 'seconds' },
+  { translationKey: 'minute', value: 'minutes' },
+  { translationKey: 'hour', value: 'hours' },
+  { translationKey: 'day', value: 'days' },
+  { translationKey: 'month', value: 'month' },
+  { translationKey: 'year', value: 'years' },
 ];
 
 export const KICK_REASON_OPTIONS = [
-  { tKey: 'reason-spam', value: 'spam' },
-  { tKey: 'reason-abuse', value: 'abuse' },
-  { tKey: 'reason-harassment', value: 'harassment' },
-  { tKey: 'reason-inappropriate-content', value: 'inappropriate-content' },
-  { tKey: 'reason-other', value: 'other' },
+  { translationKey: 'reason-spam', value: 'spam' },
+  { translationKey: 'reason-abuse', value: 'abuse' },
+  { translationKey: 'reason-harassment', value: 'harassment' },
+  { translationKey: 'reason-inappropriate-content', value: 'inappropriate-content' },
+  { translationKey: 'reason-other', value: 'other' },
 ];
 
 export const KICK_REASON_OTHER_MAX_LENGTH = 20;
 
-export const SERVER_TYPES: { tKey: string; value: Types.Server['type'] }[] = [
-  { tKey: 'game', value: 'game' },
-  { tKey: 'entertainment', value: 'entertainment' },
-  { tKey: 'other', value: 'other' },
+export const SERVER_TYPES: { translationKey: string; value: Types.Server['type'] }[] = [
+  { translationKey: 'game', value: 'game' },
+  { translationKey: 'entertainment', value: 'entertainment' },
+  { translationKey: 'other', value: 'other' },
 ];
 
 export const DEFAULT_USER_AVATAR_URL = '/default/userAvatar.svg';

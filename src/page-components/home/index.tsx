@@ -23,7 +23,7 @@ interface HomePageProps {
 const HomePageComponent: React.FC<HomePageProps> = React.memo(({ display }) => {
   const { t } = useTranslation();
   const [section, setSection] = useState<'home' | 'personal-exclusive'>('home');
-  const [selectedAnn, setSelectedAnn] = useState<Types.Announcement | null>(null);
+  const [selectedAnnouncement, setSelectedAnnouncement] = useState<Types.Announcement | null>(null);
   const isHomeSection = section === 'home';
   const isPersonalExclusiveSection = section === 'personal-exclusive';
 
@@ -44,17 +44,17 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ display }) => {
   };
 
   const handleAnnouncementSelect = (announcement: Types.Announcement) => {
-    setSelectedAnn(announcement);
+    setSelectedAnnouncement(announcement);
   };
 
   return (
     <main className="flex flex-col w-full min-w-0 h-full min-h-0" style={display ? {} : { display: 'none' }}>
       <div
         className={`animate-visibility absolute top-0 left-0 z-10000 flex items-center justify-center w-full h-full bg-[#00000080]`}
-        style={selectedAnn ? {} : { display: 'none' }}
-        onClick={() => setSelectedAnn(null)}
+        style={selectedAnnouncement ? {} : { display: 'none' }}
+        onClick={() => setSelectedAnnouncement(null)}
       >
-        {selectedAnn && (
+        {selectedAnnouncement && (
           <div
             className={`animate-fade-in flex flex-col w-[60%] h-[80%] px-[10px] overflow-y-auto bg-background border border-border rounded-[5px] shadow-[0_1px_1px_#00000080]`}
             onClick={(e) => e.stopPropagation()}
@@ -62,20 +62,20 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ display }) => {
             <div className="sticky top-0 z-100 flex flex-row gap-[10px] items-center justify-start py-[10px] text-[1.2rem] font-bold bg-background border-b border-b-border">
               <div
                 className="w-fit min-w-[50px] px-[10px] py-[5px] text-text-color-quaternary text-center bg-hover border-2 border-border rounded-[5px] data-[category=general]:text-[#005cbf] data-[category=general]:bg-[#e7f3ff] data-[category=general]:border-[#005cbf] data-[category=update]:text-[#c85a17] data-[category=update]:bg-[#fff0e6] data-[category=update]:border-[#c85a17] data-[category=system]:text-[#e72525] data-[category=system]:bg-[#fae6e6] data-[category=system]:border-[#e72525] data-[category=event]:text-[#1e7e34] data-[category=event]:bg-[#e6ffed] data-[category=event]:border-[#1e7e34]"
-                data-category={selectedAnn.category}
+                data-category={selectedAnnouncement.category}
               >
-                {t(`${selectedAnn.category}`)}
+                {t(`${selectedAnnouncement.category}`)}
               </div>
-              <div className="flex-5 items-start text-[1.2rem]">{selectedAnn.title}</div>
-              <div className="flex-1 text-[0.9rem] text-[#999] text-right">{getFormatDate(selectedAnn.publishedAt)}</div>
+              <div className="flex-5 items-start text-[1.2rem]">{selectedAnnouncement.title}</div>
+              <div className="flex-1 text-[0.9rem] text-[#999] text-right">{getFormatDate(selectedAnnouncement.publishedAt)}</div>
             </div>
-            {selectedAnn.attachmentUrl && (
+            {selectedAnnouncement.attachmentUrl && (
               <div className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial,sans-serif] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain">
-                <Image src={selectedAnn.attachmentUrl} alt="announcement" width={1800} height={600} loading="lazy" draggable="false" className="h-full w-full object-contain" />
+                <Image src={selectedAnnouncement.attachmentUrl} alt="announcement" width={1800} height={600} loading="lazy" draggable="false" className="h-full w-full object-contain" />
               </div>
             )}
             <div className="flex-1 p-[10px]">
-              <AnnouncementContent content={selectedAnn.content} />
+              <AnnouncementContent content={selectedAnnouncement.content} />
             </div>
           </div>
         )}
