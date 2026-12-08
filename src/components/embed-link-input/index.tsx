@@ -21,12 +21,12 @@ const EmbedLinkInput: React.FC<EmbedLinkInputProps> = React.memo(({ x, y, direct
     setLinkUrl(e.target.value);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     onSubmit(linkUrl);
     onClose();
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     onClose();
   };
 
@@ -78,10 +78,10 @@ const EmbedLinkInput: React.FC<EmbedLinkInputProps> = React.memo(({ x, y, direct
         <input type="text" placeholder="YouTube/Twitch/Kick" value={linkUrl} onChange={handleLinkUrlChange} />
       </div>
       <div className="row" style={{ justifyContent: 'space-between' }}>
-        <div className="button" onClick={handleConfirmBtnClick}>
+        <div className="button" onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

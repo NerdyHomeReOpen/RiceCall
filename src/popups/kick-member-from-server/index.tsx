@@ -72,12 +72,12 @@ const KickMemberFromServerPopup: React.FC<KickMemberFromServerPopupProps> = Reac
     setOtherReason(e.target.value);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     blockMemberFromServer(member.userId, serverId, Date.now() + getBlockTime());
     ipc.popup.close(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -142,10 +142,10 @@ const KickMemberFromServerPopup: React.FC<KickMemberFromServerPopupProps> = Reac
         </div>
       </div>
       <div className="popup-footer">
-        <div className="button" onClick={handleConfirmBtnClick}>
+        <div className="button" onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

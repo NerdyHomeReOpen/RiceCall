@@ -204,19 +204,19 @@ const ServerPageContent: React.FC = React.memo(() => {
     clearUnreadMessageNotification();
   };
 
-  const handleWidgetMoreBtnClick = () => {
+  const handleWidgetMoreButtonClick = () => {
     setIsWidgetExpanded(true);
   };
 
-  const handleCloseActionMessageBtnClick = () => {
+  const handleCloseActionMessageButtonClick = () => {
     setIsActionMessageVisible(false);
   };
 
-  const handleMixingBtnClick = () => {
+  const handleMixingButtonClick = () => {
     toggleMixMode();
   };
 
-  const handleRecordModeBtnClick = () => {
+  const handleRecordModeButtonClick = () => {
     toggleRecording();
   };
 
@@ -292,7 +292,7 @@ const ServerPageContent: React.FC = React.memo(() => {
     <>
       <div className={`flex flex-1 min-h-0 ${isChannelUIThreeLineMode ? 'flex-row' : 'flex-col'}`}>
         <div className="absolute right-[15px] z-1 bg-white rounded-b-[5px] shadow-box-shadow">
-          <div className="group/item flex gap-[5px] place-items-center p-0 cursor-pointer" onClick={handleWidgetMoreBtnClick}>
+          <div className="group/item flex gap-[5px] place-items-center p-0 cursor-pointer" onClick={handleWidgetMoreButtonClick}>
             <span className="flex w-[20px] h-[16px] bg-[url('/channel/widgetBar_Stretch.svg')] bg-[position:0_0] bg-auto group-hover/item:bg-[position:-20px_0] group-active/item:bg-[position:-20px_0]" />
           </div>
         </div>
@@ -363,7 +363,7 @@ const ServerPageContent: React.FC = React.memo(() => {
               <MessageContent messages={actionMessages.length !== 0 ? [actionMessages[actionMessages.length - 1]] : []} />
               <div
                 className="w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/loading_close.svg')] bg-[position:0_0] bg-cover hover:bg-[position:-18px_0] active:bg-[position:-36px_0]"
-                onClick={handleCloseActionMessageBtnClick}
+                onClick={handleCloseActionMessageButtonClick}
               />
             </div>
             <MessageInputBox />
@@ -384,7 +384,7 @@ const ServerPageContent: React.FC = React.memo(() => {
         <div className="flex gap-[10px] items-center justify-between">
           <div
             className={`flex items-center text-text-color-quaternary cursor-pointer before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/channel/music_bkg.svg')] before:bg-no-repeat ${isMixModeActive ? `before:bg-[position:-18px_0] before:animate-mixing` : 'before:bg-[position:0_0]'}`}
-            onClick={handleMixingBtnClick}
+            onClick={handleMixingButtonClick}
             title={isMixModeActive ? t('mixing-on') : t('mixing-off')}
           >
             {t('mixing')}
@@ -395,7 +395,7 @@ const ServerPageContent: React.FC = React.memo(() => {
           <div className="flex flex-row">
             <div
               className={`relative min-w-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/recorder.svg')] bg-no-repeat ${isRecording ? "bg-[position:-18px_0] after:absolute after:top-[-5px] after:left-[-5px] after:z-[-1] after:min-w-[28px] after:min-h-[28px] after:content-[''] after:bg-[url('/channel/recorder_bg.svg')] after:bg-no-repeat after:bg-[position:0_0]" : 'bg-[position:0_0]'}`}
-              onClick={handleRecordModeBtnClick}
+              onClick={handleRecordModeButtonClick}
             />
             <div className={`items-center ml-[5px] text-text-color-quaternary ${isRecording ? 'flex' : 'hidden'}`}>{getFormatTimeFromSecond(recordTime)}</div>
           </div>

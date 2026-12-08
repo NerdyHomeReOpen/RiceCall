@@ -112,7 +112,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
     selectServer(exactMatch);
   };
 
-  const handleClearSearchInputBtnClick = () => {
+  const handleClearSearchInputButtonClick = () => {
     clearSearchState(true);
   };
 
@@ -157,7 +157,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
       />
       <div
         className="absolute right-[5px] flex w-[13px] h-[13px] cursor-pointer bg-background bg-[url('/channel/searchCancel.svg')] bg-position-[0_0] bg-auto hover:bg-position-[-13px_0] active:bg-position-[-26px_0]"
-        onClick={handleClearSearchInputBtnClick}
+        onClick={handleClearSearchInputButtonClick}
         style={hasInput ? {} : { display: 'none' }}
       />
       <div className="absolute right-[5px] block w-[16px] h-[16px] bg-background bg-[url('/icon_search.svg')] bg-position-[0_0] bg-auto" style={hasInput ? {} : { display: 'none' }} />

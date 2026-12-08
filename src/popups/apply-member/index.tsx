@@ -23,27 +23,27 @@ const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, serv
     setApplicationDescription(e.target.value);
   };
 
-  const handleModifyBtnClick = () => {
+  const handleModifyButtonClick = () => {
     setSection(2);
   };
 
   const handleServerNameLinkClick = () => {};
 
-  const handleSubmitBtnClick = () => {
+  const handleSubmitButtonClick = () => {
     sendMemberApplication(server.serverId, { description: applicationDescription });
     ipc.popup.close(id);
   };
 
-  const handleSubmitEditBtnClick = () => {
+  const handleSubmitEditButtonClick = () => {
     editMemberApplication(server.serverId, { description: applicationDescription });
     ipc.popup.close(id);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     ipc.popup.close(id);
   };
 
-  const handleCancelBtnClick = () => {
+  const handleCancelButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -55,19 +55,19 @@ const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, serv
           applicationDescription={applicationDescription}
           onServerNameLinkClick={handleServerNameLinkClick}
           onApplicationDescriptionChange={handleApplicationDescriptionChange}
-          onSubmitBtnClick={handleSubmitBtnClick}
-          onCancelBtnClick={handleCancelBtnClick}
+          onSubmitButtonClick={handleSubmitButtonClick}
+          onCancelButtonClick={handleCancelButtonClick}
         />
       )}
-      {isSentSection && <SentSection server={server} onServerNameLinkClick={handleServerNameLinkClick} onModifyBtnClick={handleModifyBtnClick} onConfirmBtnClick={handleConfirmBtnClick} />}
+      {isSentSection && <SentSection server={server} onServerNameLinkClick={handleServerNameLinkClick} onModifyButtonClick={handleModifyButtonClick} onConfirmButtonClick={handleConfirmButtonClick} />}
       {isEditSection && (
         <EditSection
           server={server}
           applicationDescription={applicationDescription}
           onServerNameLinkClick={handleServerNameLinkClick}
           onApplicationDescriptionChange={handleApplicationDescriptionChange}
-          onSubmitBtnClick={handleSubmitEditBtnClick}
-          onCancelBtnClick={handleCancelBtnClick}
+          onSubmitButtonClick={handleSubmitEditButtonClick}
+          onCancelButtonClick={handleCancelButtonClick}
         />
       )}
     </div>

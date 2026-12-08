@@ -226,7 +226,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
     setServer((prev) => ({ ...prev, description: e.target.value }));
   };
 
-  const handleShowPreviewBtnClick = () => {
+  const handleShowPreviewButtonClick = () => {
     setIsPreviewVisible((prev) => !prev);
   };
 
@@ -258,17 +258,17 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
     setServer((prev) => ({ ...prev, visibility: 'invisible' }));
   };
 
-  const handleApplySettingBtnClick = () => {
+  const handleApplySettingButtonClick = () => {
     openMemberApplicationSetting(user.userId, server.serverId);
   };
 
-  const handleSaveBtnClick = () => {
+  const handleSaveButtonClick = () => {
     if (!canSubmit) return;
     editServer(server.serverId, objectDiff(server, serverData));
     ipc.popup.close(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -407,7 +407,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
             <div className="input-box row" style={{ justifyContent: 'space-between' }}>
               <div className="label">{t('input-announcement')}</div>
               {!isReadOnly && (
-                <div className="button" onClick={handleShowPreviewBtnClick}>
+                <div className="button" onClick={handleShowPreviewButtonClick}>
                   {isPreviewVisible ? t('edit') : t('preview')}
                 </div>
               )}
@@ -478,7 +478,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
             <div className="input-box row" style={{ justifyContent: 'space-between' }}>
               <div className="label">{`${t('applicants')} (${totalApplicationsCount})`}</div>
               <div className="row">
-                <div className="button" onClick={handleApplySettingBtnClick}>
+                <div className="button" onClick={handleApplySettingButtonClick}>
                   {t('apply-setting')}
                 </div>
                 <div className="search-box">
@@ -588,15 +588,15 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
         </div>
       </div>
       <div className="popup-footer" style={!isReadOnly ? {} : { display: 'none' }}>
-        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleSaveBtnClick}>
+        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleSaveButtonClick}>
           {t('save')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>
       <div className="popup-footer" style={isReadOnly ? {} : { display: 'none' }}>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('close')}
         </div>
       </div>

@@ -10,12 +10,12 @@ type ServerAppPopupProps = Types.PopupProps<'serverApp'>;
 const ServerAppPopup: React.FC<ServerAppPopupProps> = React.memo(({ id, server }) => {
   const { t } = useTranslation();
 
-  const handleShowFrameBtnClick = () => {
+  const handleShowFrameButtonClick = () => {
     ipc.popup.submit('serverApp', 'openShowFrame');
     ipc.popup.close(id);
   };
 
-  const handleChannelEventBtnClick = () => {
+  const handleChannelEventButtonClick = () => {
     ipc.popup.submit('serverApp', 'openChannelEvent');
     ipc.popup.close(id);
   };
@@ -28,11 +28,11 @@ const ServerAppPopup: React.FC<ServerAppPopupProps> = React.memo(({ id, server }
             <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_vote.svg')]" />
             <div className="mt-[4px] text-[12px] text-center">{t('vote')}</div>
           </div>
-          <div className="flex flex-col items-center w-[55px] cursor-pointer" onClick={handleChannelEventBtnClick}>
+          <div className="flex flex-col items-center w-[55px] cursor-pointer" onClick={handleChannelEventButtonClick}>
             <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_chnEvent.svg')]" />
             <div className="mt-[4px] text-[12px] text-center">{t('channel-event')}</div>
           </div>
-          <div className="flex flex-col items-center w-[55px] cursor-pointer" onClick={handleShowFrameBtnClick}>
+          <div className="flex flex-col items-center w-[55px] cursor-pointer" onClick={handleShowFrameButtonClick}>
             <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_flower.svg')]" />
             <div className="mt-[4px] text-[12px] text-center">{t('send-flower')}</div>
           </div>

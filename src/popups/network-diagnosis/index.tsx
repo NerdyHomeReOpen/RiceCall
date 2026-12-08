@@ -228,7 +228,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
     URL.revokeObjectURL(url);
   }, [logs, reports]);
 
-  const handleCloseBtnClick = useCallback(() => {
+  const handleCloseButtonClick = useCallback(() => {
     ipc.popup.close(id);
   }, [id]);
 
@@ -350,7 +350,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
           <div className="text-[1.2rem] font-bold text-[#555]">{t('app-only-feature')}</div>
         </div>
         <div className="popup-footer">
-          <div className="button" onClick={handleCloseBtnClick}>
+          <div className="button" onClick={handleCloseButtonClick}>
             {t('close')}
           </div>
         </div>
@@ -438,7 +438,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
         <div className={`button ${isTesting ? 'pointer-events-none opacity-50' : ''}`} onClick={handleStartTestClick}>
           {isTesting ? t('testing') : t('start-test')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('close')}
         </div>
       </div>

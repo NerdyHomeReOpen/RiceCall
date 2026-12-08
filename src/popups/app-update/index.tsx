@@ -21,15 +21,15 @@ const AppUpdatePopup: React.FC<AppUpdatePopupProps> = React.memo(({ state: initi
     return () => unsub();
   }, []);
 
-  const handleOpenWebsiteBtnClick = () => {
+  const handleOpenWebsiteButtonClick = () => {
     ipc.appUpdate.openWebsite();
   };
 
-  const handleContinueBtnClick = () => {
+  const handleContinueButtonClick = () => {
     ipc.appUpdate.continue();
   };
 
-  const handleQuitBtnClick = () => {
+  const handleQuitButtonClick = () => {
     ipc.appUpdate.quit();
   };
 
@@ -62,15 +62,15 @@ const AppUpdatePopup: React.FC<AppUpdatePopupProps> = React.memo(({ state: initi
       </div>
       {state.status === 'failed' && (
         <div className="popup-footer">
-          <div className="button" onClick={handleOpenWebsiteBtnClick}>
+          <div className="button" onClick={handleOpenWebsiteButtonClick}>
             {t('app-update-open-website')}
           </div>
           {state.isMajor ? (
-            <div className="button" onClick={handleQuitBtnClick}>
+            <div className="button" onClick={handleQuitButtonClick}>
               {t('close')}
             </div>
           ) : (
-            <div className="button" onClick={handleContinueBtnClick}>
+            <div className="button" onClick={handleContinueButtonClick}>
               {t('app-update-continue')}
             </div>
           )}

@@ -11,11 +11,11 @@ interface SendSectionProps {
   applicationDescription: string;
   onServerNameLinkClick: () => void;
   onApplicationDescriptionChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
-  onSubmitBtnClick: () => void;
-  onCancelBtnClick: () => void;
+  onSubmitButtonClick: () => void;
+  onCancelButtonClick: () => void;
 }
 
-const SendSection: React.FC<SendSectionProps> = React.memo(({ server, applicationDescription, onServerNameLinkClick, onApplicationDescriptionChange, onSubmitBtnClick, onCancelBtnClick }) => {
+const SendSection: React.FC<SendSectionProps> = React.memo(({ server, applicationDescription, onServerNameLinkClick, onApplicationDescriptionChange, onSubmitButtonClick, onCancelButtonClick }) => {
   const { t } = useTranslation();
 
   return (
@@ -45,10 +45,10 @@ const SendSection: React.FC<SendSectionProps> = React.memo(({ server, applicatio
         </div>
       </div>
       <div className="popup-footer">
-        <div className="button" onClick={onSubmitBtnClick}>
+        <div className="button" onClick={onSubmitButtonClick}>
           {t('submit')}
         </div>
-        <div className="button" onClick={onCancelBtnClick}>
+        <div className="button" onClick={onCancelButtonClick}>
           {t('cancel')}
         </div>
       </div>

@@ -27,12 +27,12 @@ const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, mess
   // crypto.randomUUID only exists in secure contexts; getRandomValues also works on plain http.
   const errorId = error ? Array.from(crypto.getRandomValues(new Uint8Array(4)), (byte) => byte.toString(16).padStart(2, '0')).join('') : undefined;
 
-  const handleSubmitBtnClick = () => {
+  const handleSubmitButtonClick = () => {
     ipc.popup.submit(id);
     ipc.popup.close(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -53,10 +53,10 @@ const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, mess
         </div>
       </div>
       <div className="popup-footer">
-        <div className="button" onClick={handleSubmitBtnClick}>
+        <div className="button" onClick={handleSubmitButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

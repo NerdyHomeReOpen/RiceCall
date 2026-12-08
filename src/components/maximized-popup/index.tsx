@@ -13,11 +13,11 @@ interface MaximizedPopupProps {
 const MaximizedPopup: React.FC<MaximizedPopupProps> = React.memo(({ title, buttons, id, onRestore }) => {
   const { t } = useTranslation();
 
-  const handleRestoreBtnClick = () => {
+  const handleRestoreButtonClick = () => {
     onRestore();
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -25,7 +25,7 @@ const MaximizedPopup: React.FC<MaximizedPopupProps> = React.memo(({ title, butto
     <button
       key={id}
       type="button"
-      onClick={handleRestoreBtnClick}
+      onClick={handleRestoreButtonClick}
       title={t(title)}
       className="flex gap-[8px] items-center justify-between h-[40px] px-[10px] py-[8px] overflow-hidden text-ellipsis text-secondary-color whitespace-nowrap bg-main-color rounded-[20px] opacity-50 transition-opacity duration-100 ease-[ease-in-out] hover:opacity-100"
     >
@@ -33,7 +33,7 @@ const MaximizedPopup: React.FC<MaximizedPopupProps> = React.memo(({ title, butto
       {buttons.includes('close') && (
         <div
           className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-[url('/Button_Close.svg')] bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
-          onClick={handleCloseBtnClick}
+          onClick={handleCloseButtonClick}
           title={t('close')}
         />
       )}

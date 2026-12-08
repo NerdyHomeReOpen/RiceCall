@@ -28,7 +28,7 @@ const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, rece
     openUserInfo(receiver.userId);
   };
 
-  const handleCreateFriendGroupBtnClick = () => {
+  const handleCreateFriendGroupButtonClick = () => {
     openCreateFriendGroup();
   };
 
@@ -40,7 +40,7 @@ const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, rece
     setFriendGroupId(e.target.value);
   };
 
-  const handleModifyBtnClick = () => {
+  const handleModifyButtonClick = () => {
     setSection(2);
   };
 
@@ -49,16 +49,16 @@ const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, rece
     ipc.popup.close(id);
   };
 
-  const handleSubmitEditBtnClick = () => {
+  const handleSubmitEditButtonClick = () => {
     editFriendApplication(receiver.userId, { description: applicationDescription });
     ipc.popup.close(id);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     ipc.popup.close(id);
   };
 
-  const handleCancelBtnClick = () => {
+  const handleCancelButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -73,20 +73,20 @@ const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, rece
           onReceiverNameClick={handleReceiverNameClick}
           onFriendGroupIdChange={handleFriendGroupIdChange}
           onApplicationDescriptionChange={handleApplicationDescriptionChange}
-          onCreateFriendGroupBtnClick={handleCreateFriendGroupBtnClick}
-          onSubmitBtnClick={handleSubmitClick}
-          onCancelBtnClick={handleCancelBtnClick}
+          onCreateFriendGroupButtonClick={handleCreateFriendGroupButtonClick}
+          onSubmitButtonClick={handleSubmitClick}
+          onCancelButtonClick={handleCancelButtonClick}
         />
       )}
-      {isSentSection && <SentSection receiver={receiver} onReceiverNameClick={handleReceiverNameClick} onModifyBtnClick={handleModifyBtnClick} onConfirmBtnClick={handleConfirmBtnClick} />}
+      {isSentSection && <SentSection receiver={receiver} onReceiverNameClick={handleReceiverNameClick} onModifyButtonClick={handleModifyButtonClick} onConfirmButtonClick={handleConfirmButtonClick} />}
       {isEditSection && (
         <EditSection
           receiver={receiver}
           applicationDescription={applicationDescription}
           onReceiverNameClick={handleReceiverNameClick}
           onApplicationDescriptionChange={handleApplicationDescriptionChange}
-          onSubmitBtnClick={handleSubmitEditBtnClick}
-          onCancelBtnClick={handleCancelBtnClick}
+          onSubmitButtonClick={handleSubmitEditButtonClick}
+          onCancelButtonClick={handleCancelButtonClick}
         />
       )}
     </div>

@@ -66,7 +66,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
       .catch(() => new Logger('COLOR_SELECTOR').error('Error loading the colour palette image'));
   };
 
-  const handleColorSaveBtnClick = () => {
+  const handleColorSaveButtonClick = () => {
     const headerImage = () => {
       const canvas = document.createElement('canvas');
       canvas.width = 20;
@@ -91,15 +91,15 @@ const ChangeThemePopup: React.FC = React.memo(() => {
     setIsColorPickerVisible(false);
   };
 
-  const handleColorCancelBtnClick = () => {
+  const handleColorCancelButtonClick = () => {
     setIsColorPickerVisible(false);
   };
 
-  const handleColorSelectBtnClick = () => {
+  const handleColorSelectButtonClick = () => {
     setIsColorPickerVisible((prev) => !prev);
   };
 
-  const handleUploadImageBtnClick = () => {
+  const handleUploadImageButtonClick = () => {
     ImageInputRef.current?.click();
   };
 
@@ -199,14 +199,14 @@ const ChangeThemePopup: React.FC = React.memo(() => {
                   ))}
                   <div
                     className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-[#20a5d8] bg-[url('/palette.svg')]"
-                    onClick={handleColorSelectBtnClick}
+                    onClick={handleColorSelectButtonClick}
                   />
                   {customThemes.slice(0, 7).map((customTheme, i) => (
                     <CustomThemeItem key={`custom-${i}`} index={i} customTheme={customTheme} onThemeSelect={handleThemeSelect} onThemeRemove={handleThemeRemove} />
                   ))}
                   <div
                     className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-[#20a5d8] min-w-[60px] min-h-[60px] bg-[url('/user_defined.svg')] hover:bg-position-[-58px_0] active:bg-position-[-116px_0]"
-                    onClick={handleUploadImageBtnClick}
+                    onClick={handleUploadImageButtonClick}
                   />
                   <input type="file" ref={ImageInputRef} style={{ display: 'none' }} accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
                 </div>
@@ -223,11 +223,11 @@ const ChangeThemePopup: React.FC = React.memo(() => {
                       <div className="flex items-center justify-between">
                         <div
                           className="w-[56px] h-[25px] mr-[3px] cursor-pointer border border-border bg-[url('/palette_ok.svg')] bg-no-repeat bg-center bg-auto hover:bg-hover"
-                          onClick={handleColorSaveBtnClick}
+                          onClick={handleColorSaveButtonClick}
                         />
                         <div
                           className="w-[56px] h-[25px] cursor-pointer border border-border bg-[url('/palette_cancel.svg')] bg-no-repeat bg-center bg-auto hover:bg-hover"
-                          onClick={handleColorCancelBtnClick}
+                          onClick={handleColorCancelButtonClick}
                         />
                       </div>
                     </div>

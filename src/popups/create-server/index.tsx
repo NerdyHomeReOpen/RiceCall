@@ -81,17 +81,17 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
     setServerSlogan(e.target.value);
   };
 
-  const handlePreviousBtnClick = () => {
+  const handlePreviousButtonClick = () => {
     setSection(0);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
     createServer({ name: serverName, avatar: serverAvatar, avatarUrl: serverAvatarUrl, slogan: serverSlogan, type: serverType });
     ipc.popup.close(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -125,7 +125,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
           </div>
         </div>
         <div className="popup-footer">
-          <div className="button" onClick={handleCloseBtnClick}>
+          <div className="button" onClick={handleCloseButtonClick}>
             {t('cancel')}
           </div>
         </div>
@@ -169,13 +169,13 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
           </div>
         </div>
         <div className="popup-footer">
-          <div className="button" onClick={handlePreviousBtnClick}>
+          <div className="button" onClick={handlePreviousButtonClick}>
             {t('previous')}
           </div>
-          <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmBtnClick}>
+          <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
             {t('confirm')}
           </div>
-          <div className="button" onClick={handleCloseBtnClick}>
+          <div className="button" onClick={handleCloseButtonClick}>
             {t('cancel')}
           </div>
         </div>

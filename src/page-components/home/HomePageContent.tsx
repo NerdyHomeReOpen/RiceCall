@@ -26,11 +26,11 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
   const filteredRecommendServers = recommendServers.filter((server) => !server.tags.includes('official'));
   const filteredOfficialServers = recommendServers.filter((server) => server.tags.includes('official'));
 
-  const handleNextAnnouncementBtnClick = () => {
+  const handleNextAnnouncementButtonClick = () => {
     setSelectedAnnouncementIndex((prev) => (prev + 1) % sortedAnnouncements.length);
   };
 
-  const handlePrevAnnouncementBtnClick = () => {
+  const handlePrevAnnouncementButtonClick = () => {
     setSelectedAnnouncementIndex((prev) => (prev === 0 ? sortedAnnouncements.length - 1 : prev - 1));
   };
 
@@ -100,13 +100,13 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
               </div>
               <nav
                 className="absolute top-1/2 z-10 flex items-center justify-center w-[30px] h-[30px] p-[10px] text-[10px] text-white cursor-pointer bg-[#0006] border-none rounded-[10px] transition-all duration-200 ease-[ease-in-out] hover:bg-[#000000b3] group-hover/banner:transform-[translateX(0)] left-[10px] transform-[translateX(-100px)]"
-                onClick={handlePrevAnnouncementBtnClick}
+                onClick={handlePrevAnnouncementButtonClick}
               >
                 {'◀'}
               </nav>
               <nav
                 className="absolute top-1/2 z-10 flex items-center justify-center w-[30px] h-[30px] p-[10px] text-[10px] text-white cursor-pointer bg-[#0006] border-none rounded-[10px] transition-all duration-200 ease-[ease-in-out] hover:bg-[#000000b3] group-hover/banner:transform-[translateX(0)] right-[10px] transform-[translateX(100px)]"
-                onClick={handleNextAnnouncementBtnClick}
+                onClick={handleNextAnnouncementButtonClick}
               >
                 {'▶'}
               </nav>

@@ -8,11 +8,11 @@ import { Env } from '@/utils/env';
 
 interface LoginPageProps {
   display: boolean;
-  onRegisterBtnClick: () => void;
-  onChangeEnvironmentBtnClick: () => void;
+  onRegisterButtonClick: () => void;
+  onChangeEnvironmentButtonClick: () => void;
 }
 
-const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRegisterBtnClick, onChangeEnvironmentBtnClick }) => {
+const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRegisterButtonClick, onChangeEnvironmentButtonClick }) => {
   const { t } = useTranslation();
   const comboRef = useRef<HTMLDivElement>(null);
   const [account, setAccount] = useState<string>('');
@@ -74,12 +74,12 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRe
     setIsLoading(false);
   };
 
-  const handleChangeEnvironmentBtnClick = () => {
-    onChangeEnvironmentBtnClick();
+  const handleChangeEnvironmentButtonClick = () => {
+    onChangeEnvironmentButtonClick();
   };
 
-  const handleRegisterBtnClick = () => {
-    onRegisterBtnClick();
+  const handleRegisterButtonClick = () => {
+    onRegisterButtonClick();
   };
 
   useEffect(() => {
@@ -218,12 +218,12 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRe
         <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
           <div
             className="flex items-end no-underline cursor-pointer hover:text-[#0073c6] before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-cover before:bg-[url('/icon_createaccount.svg')] before:bg-no-repeat before:bg-[position:0_0]"
-            onClick={handleRegisterBtnClick}
+            onClick={handleRegisterButtonClick}
           >
             {t('register-account')}
           </div>
           {'/'}
-          <div className="flex items-end no-underline cursor-pointer hover:text-[#0073c6]" onClick={handleChangeEnvironmentBtnClick}>
+          <div className="flex items-end no-underline cursor-pointer hover:text-[#0073c6]" onClick={handleChangeEnvironmentButtonClick}>
             {t('change-server')}
           </div>
         </div>

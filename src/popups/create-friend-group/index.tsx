@@ -18,13 +18,13 @@ const CreateFriendGroupPopup: React.FC<CreateFriendGroupPopupProps> = React.memo
     setFriendGroupName(e.target.value);
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
     ipc.socket.send('createFriendGroup', { preset: { name: friendGroupName } });
     ipc.popup.close(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -39,10 +39,10 @@ const CreateFriendGroupPopup: React.FC<CreateFriendGroupPopupProps> = React.memo
         </div>
       </div>
       <div className="popup-footer">
-        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmBtnClick}>
+        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

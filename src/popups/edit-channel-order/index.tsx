@@ -115,37 +115,37 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
     setCategoryChildren(newCategoryChildren.sort((a, b) => a.order - b.order));
   };
 
-  const handleAddChannelBtnClick = (e: React.MouseEvent) => {
+  const handleAddChannelButtonClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     openCreateChannel(user.userId, serverId, selectedChannel?.channelId);
   };
 
-  const handleChangeChannelNameBtnClick = (e: React.MouseEvent) => {
+  const handleChangeChannelNameButtonClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     openEditChannelName(user.userId, serverId, selectedChannel?.channelId ?? '');
   };
 
-  const handleDeleteChannelBtnClick = (e: React.MouseEvent) => {
+  const handleDeleteChannelButtonClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     deleteChannel(serverId, selectedChannel?.channelId ?? '', selectedChannel?.name ?? '');
   };
 
-  const handleMoveUpBtnClick = (e: React.MouseEvent) => {
+  const handleMoveUpButtonClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     changeOrder(currentIndex, currentIndex - 1);
   };
 
-  const handleMoveDownBtnClick = (e: React.MouseEvent) => {
+  const handleMoveDownButtonClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     changeOrder(currentIndex, currentIndex + 1);
   };
 
-  const handleTopBtnClick = (e: React.MouseEvent) => {
+  const handleTopButtonClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     changeOrder(currentIndex, 0);
   };
 
-  const handleBottomBtnClick = (e: React.MouseEvent) => {
+  const handleBottomButtonClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     changeOrder(currentIndex, categoryChildren.length - 1);
   };
@@ -155,13 +155,13 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
     setCategoryChildren(channels.filter((c) => c.categoryId === channel.categoryId && !c.isLobby).sort((a, b) => a.order - b.order));
   };
 
-  const handleConfirmBtnClick = () => {
+  const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
     editChannels(serverId, editedChannels);
     ipc.popup.close(id);
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
 
@@ -170,43 +170,43 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
       <div className="sticky top-0 z-1 flex justify-between w-full px-[5px] py-[8px] bg-[url('/channel/chn_toolbar_bg.svg')]">
         <div
           className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_add.svg')] ${!canAdd ? 'disabled' : ''}`}
-          onClick={handleAddChannelBtnClick}
+          onClick={handleAddChannelButtonClick}
         >
           {t('create')}
         </div>
         <div
           className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_rename.svg')] ${!canRename ? 'disabled' : ''}`}
-          onClick={handleChangeChannelNameBtnClick}
+          onClick={handleChangeChannelNameButtonClick}
         >
           {t('change-name')}
         </div>
         <div
           className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_delete.svg')] ${!canDelete ? 'disabled' : ''}`}
-          onClick={handleDeleteChannelBtnClick}
+          onClick={handleDeleteChannelButtonClick}
         >
           {t('delete')}
         </div>
         <div
           className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_up.svg')] ${!canMoveUp ? 'disabled' : ''}`}
-          onClick={handleMoveUpBtnClick}
+          onClick={handleMoveUpButtonClick}
         >
           {t('move-up')}
         </div>
         <div
           className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_down.svg')] ${!canMoveDown ? 'disabled' : ''}`}
-          onClick={handleMoveDownBtnClick}
+          onClick={handleMoveDownButtonClick}
         >
           {t('move-down')}
         </div>
         <div
           className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_head.svg')] ${!canTop ? 'disabled' : ''}`}
-          onClick={handleTopBtnClick}
+          onClick={handleTopButtonClick}
         >
           {t('move-top')}
         </div>
         <div
           className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_end.svg')] ${!canBottom ? 'disabled' : ''}`}
-          onClick={handleBottomBtnClick}
+          onClick={handleBottomButtonClick}
         >
           {t('move-bottom')}
         </div>
@@ -221,10 +221,10 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
         </div>
       </div>
       <div className="popup-footer">
-        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmBtnClick}>
+        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseBtnClick}>
+        <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

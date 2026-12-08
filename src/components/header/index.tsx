@@ -127,21 +127,21 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
     },
   ];
 
-  const handleMaximizeBtnClick = () => {
+  const handleMaximizeButtonClick = () => {
     if (isFullscreen) return;
     ipc.window.maximize();
   };
 
-  const handleUnmaximizeBtnClick = () => {
+  const handleUnmaximizeButtonClick = () => {
     if (!isFullscreen) return;
     ipc.window.unmaximize();
   };
 
-  const handleMinimizeBtnClick = () => {
+  const handleMinimizeButtonClick = () => {
     ipc.window.minimize();
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     const isCloseToTray = ipc.systemSettings.closeToTray.get();
 
     if (isCloseToTray) ipc.window.close();
@@ -237,22 +237,22 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
         />
         <div
           className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[20px] min-h-[20px] bg-[url('/Button_Minsize.svg')] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
-          onClick={handleMinimizeBtnClick}
+          onClick={handleMinimizeButtonClick}
         />
         {isFullscreen ? (
           <div
             className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[20px] min-h-[20px] bg-[url('/Button_Restore.svg')] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
-            onClick={handleUnmaximizeBtnClick}
+            onClick={handleUnmaximizeButtonClick}
           />
         ) : (
           <div
             className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[20px] min-h-[20px] bg-[url('/Button_Maxsize.svg')] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
-            onClick={handleMaximizeBtnClick}
+            onClick={handleMaximizeButtonClick}
           />
         )}
         <div
           className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[20px] min-h-[20px] bg-[url('/Button_Close.svg')] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
-          onClick={handleCloseBtnClick}
+          onClick={handleCloseButtonClick}
         />
       </div>
     </header>

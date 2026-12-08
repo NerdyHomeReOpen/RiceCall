@@ -14,13 +14,23 @@ interface SendSectionProps {
   onReceiverNameClick: () => void;
   onFriendGroupIdChange: (e: React.ChangeEvent<HTMLSelectElement>) => void;
   onApplicationDescriptionChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
-  onCreateFriendGroupBtnClick: () => void;
-  onSubmitBtnClick: () => void;
-  onCancelBtnClick: () => void;
+  onCreateFriendGroupButtonClick: () => void;
+  onSubmitButtonClick: () => void;
+  onCancelButtonClick: () => void;
 }
 
 const SendSection: React.FC<SendSectionProps> = React.memo(
-  ({ receiver, friendGroups, applicationDescription, onReceiverNameClick, onFriendGroupIdChange, onApplicationDescriptionChange, onCreateFriendGroupBtnClick, onSubmitBtnClick, onCancelBtnClick }) => {
+  ({
+    receiver,
+    friendGroups,
+    applicationDescription,
+    onReceiverNameClick,
+    onFriendGroupIdChange,
+    onApplicationDescriptionChange,
+    onCreateFriendGroupButtonClick,
+    onSubmitButtonClick,
+    onCancelButtonClick,
+  }) => {
     const { t } = useTranslation();
 
     return (
@@ -54,7 +64,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(
                       ))}
                     </select>
                   </div>
-                  <div className="link-text" onClick={onCreateFriendGroupBtnClick}>
+                  <div className="link-text" onClick={onCreateFriendGroupButtonClick}>
                     {t('create-friend-group')}
                   </div>
                 </div>
@@ -67,10 +77,10 @@ const SendSection: React.FC<SendSectionProps> = React.memo(
           </div>
         </div>
         <div className="popup-footer">
-          <div className="button" onClick={onSubmitBtnClick}>
+          <div className="button" onClick={onSubmitButtonClick}>
             {t('submit')}
           </div>
-          <div className="button" onClick={onCancelBtnClick}>
+          <div className="button" onClick={onCancelButtonClick}>
             {t('cancel')}
           </div>
         </div>

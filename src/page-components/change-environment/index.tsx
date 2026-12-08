@@ -12,26 +12,26 @@ import EnvironmentOption from './EnvironmentOption';
 
 interface ChangeEnvironmentPageProps {
   display: boolean;
-  onBackToLoginBtnClick: () => void;
+  onBackToLoginButtonClick: () => void;
 }
 
-const ChangeEnvironmentPageComponent: React.FC<ChangeEnvironmentPageProps> = React.memo(({ display, onBackToLoginBtnClick }) => {
+const ChangeEnvironmentPageComponent: React.FC<ChangeEnvironmentPageProps> = React.memo(({ display, onBackToLoginButtonClick }) => {
   const { t } = useTranslation();
 
   const handleEnvironmentSelect = (value: 'prod' | 'dev') => {
     if (value === 'dev') {
       openAlertDialog(t('confirm-change-server-to-dev'), () => {
         ipc.env.change(value);
-        onBackToLoginBtnClick();
+        onBackToLoginButtonClick();
       });
     } else {
       ipc.env.change(value);
-      onBackToLoginBtnClick();
+      onBackToLoginButtonClick();
     }
   };
 
-  const handleBackToLoginBtnClick = () => {
-    onBackToLoginBtnClick();
+  const handleBackToLoginButtonClick = () => {
+    onBackToLoginButtonClick();
   };
 
   return (
@@ -47,7 +47,7 @@ const ChangeEnvironmentPageComponent: React.FC<ChangeEnvironmentPageProps> = Rea
       <div className="flex items-center justify-start w-full px-[15px] py-[10px] mt-auto text-[0.9rem] text-text-color-quaternary bg-footer-background border-t border-t-border">
         <div
           className="flex items-end no-underline cursor-pointer hover:text-[#0073c6] before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-no-repeat before:bg-[position:0_0]"
-          onClick={handleBackToLoginBtnClick}
+          onClick={handleBackToLoginButtonClick}
         >
           {t('back-to-login')}
         </div>
