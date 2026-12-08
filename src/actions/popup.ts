@@ -99,8 +99,8 @@ export function openFriendVerification(): void {
   ipc.popup.open('friendVerification', 'friendVerification');
 }
 
-export function openImageCropper(imageUnit8Array: Uint8Array, onSubmit: (imageUnit8Array: Uint8Array) => void): void {
-  ipc.popup.open('imageCropper', 'imageCropper', { imageUnit8Array });
+export function openImageCropper(imageUint8Array: Uint8Array, onSubmit: (imageUint8Array: Uint8Array) => void): void {
+  ipc.popup.open('imageCropper', 'imageCropper', { imageUint8Array });
   ipc.popup.onSubmit('imageCropper', onSubmit);
 }
 

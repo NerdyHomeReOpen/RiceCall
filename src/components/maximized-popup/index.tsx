@@ -6,7 +6,7 @@ import * as ipc from '@/main/ipc';
 interface MaximizedPopupProps {
   id: string;
   title: string;
-  buttons: ('minimize' | 'maxsize' | 'close')[];
+  buttons: ('minimize' | 'maximize' | 'close')[];
   onRestore: () => void;
 }
 

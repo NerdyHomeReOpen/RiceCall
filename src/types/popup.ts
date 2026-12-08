@@ -46,7 +46,7 @@ export type PopupInitialData = {
   editFriendGroupName: { friendGroup: FriendGroup };
   editNickname: { serverId: Server['serverId']; member: Member };
   friendVerification: NoData;
-  imageCropper: { imageUnit8Array: Uint8Array };
+  imageCropper: { imageUint8Array: Uint8Array };
   inviteFriend: { server: Server };
   inviteMember: { serverId: Server['serverId']; receiverMember: Member; memberInvitation: MemberInvitation | null };
   kickMemberFromChannel: { serverId: Server['serverId']; channel: Channel; member: Member };

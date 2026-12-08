@@ -11,7 +11,7 @@ import * as Store from '@/store';
 
 import { openServerApp, openChannelEvent, openServerAnnouncement } from '@/actions';
 
-import { MESSAGE_VIERER_DEVIATION } from '@/constants';
+import { MESSAGE_VIEWER_DEVIATION } from '@/constants';
 
 import { useWebRTC } from '@/providers/WebRTC';
 import { useContextMenu } from '@/providers/ContextMenu';
@@ -152,7 +152,7 @@ const ServerPageContent: React.FC = React.memo(() => {
 
   const handleScroll = () => {
     if (!messageAreaRef.current) return;
-    const isBottom = messageAreaRef.current.scrollHeight - messageAreaRef.current.scrollTop - messageAreaRef.current.clientHeight <= MESSAGE_VIERER_DEVIATION;
+    const isBottom = messageAreaRef.current.scrollHeight - messageAreaRef.current.scrollTop - messageAreaRef.current.clientHeight <= MESSAGE_VIEWER_DEVIATION;
     setIsAtBottom(isBottom);
   };
 
@@ -269,7 +269,7 @@ const ServerPageContent: React.FC = React.memo(() => {
   useEffect(() => {
     if (!messageAreaRef.current || channelMessages.length === 0) return;
     const lastMessage = channelMessages[channelMessages.length - 1];
-    const isBottom = messageAreaRef.current.scrollHeight - messageAreaRef.current.scrollTop - messageAreaRef.current.clientHeight <= MESSAGE_VIERER_DEVIATION;
+    const isBottom = messageAreaRef.current.scrollHeight - messageAreaRef.current.scrollTop - messageAreaRef.current.clientHeight <= MESSAGE_VIEWER_DEVIATION;
 
     if (isBottom || lastMessage.type !== 'general' || lastMessage.userId === user.userId) {
       setTimeout(() => scrollToBottom(), 50);

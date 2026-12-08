@@ -50,10 +50,10 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
 
     openAlertDialog(t('invite-friend-to-server-confirm', { 0: selectedUserIds.length, 1: server.name }), () => {
       const invitationLink = `${Env.get().WEBSITE_PUBLIC_URL}/join?serverDisplayId=${server.specialId || server.displayId}`;
-      const formatedMessage = `<a href='${invitationLink}' type='invitation' customLink='true' >${invitationLink}</a>`;
+      const formattedMessage = `<a href='${invitationLink}' type='invitation' customLink='true' >${invitationLink}</a>`;
 
       for (const userId of selectedUserIds) {
-        ipc.socket.send('directMessage', { targetId: userId, preset: { type: 'dm', content: formatedMessage } });
+        ipc.socket.send('directMessage', { targetId: userId, preset: { type: 'dm', content: formattedMessage } });
       }
 
       ipc.popup.close(id);

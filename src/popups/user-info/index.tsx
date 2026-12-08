@@ -114,16 +114,16 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
       if (!image || isUploadingRef.current) return;
 
       image.arrayBuffer().then((arrayBuffer) => {
-        openImageCropper(new Uint8Array(arrayBuffer), async (imageUnit8Array) => {
+        openImageCropper(new Uint8Array(arrayBuffer), async (imageUint8Array) => {
           isUploadingRef.current = true;
 
-          if (imageUnit8Array.length > MAX_FILE_SIZE) {
+          if (imageUint8Array.length > MAX_FILE_SIZE) {
             openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
             isUploadingRef.current = false;
             return;
           }
 
-          ipc.api.uploadImage({ folder: 'user', imageName: target.userId, imageUnit8Array }).then((response) => {
+          ipc.api.uploadImage({ folder: 'user', imageName: target.userId, imageUint8Array }).then((response) => {
             if (response) {
               setTarget((prev) => ({ ...prev, avatar: response.imageName, avatarUrl: response.imageUrl }));
               editUser({ avatar: response.imageName, avatarUrl: response.imageUrl });

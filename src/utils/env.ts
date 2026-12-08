@@ -35,12 +35,12 @@ function pickEnv(source: Record<string, string | null | undefined>, fallback: En
   };
 }
 
-async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
+async function loadEnv(environment: 'dev' | 'prod' = 'prod') {
   const load = ++latestLoad;
   let envLoaded = pickEnv(process.env);
 
   // The web build has no .env.dev to read, so its test environment endpoints are built in under the *_DEV_URL names.
-  if (!isMain() && enviroment === 'dev') {
+  if (!isMain() && environment === 'dev') {
     envLoaded = {
       ...envLoaded,
       MAIN_SERVICE_URL: process.env.MAIN_SERVICE_DEV_URL || '',
@@ -65,10 +65,10 @@ async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
       if (app && app.isPackaged) {
         const resourcesPath = process.resourcesPath;
         envPaths.push(path.join(resourcesPath, 'app.env'));
-        if (enviroment === 'dev') envPaths.push(path.join(resourcesPath, 'app.env.dev'));
+        if (environment === 'dev') envPaths.push(path.join(resourcesPath, 'app.env.dev'));
       } else {
         envPaths.push(path.join(root, '.env'));
-        if (enviroment === 'dev') envPaths.push(path.join(root, '.env.dev'));
+        if (environment === 'dev') envPaths.push(path.join(root, '.env.dev'));
       }
 
       const cfg = dotenv.config({ path: envPaths, override: true });
@@ -86,8 +86,8 @@ async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
 loadEnv();
 
 export class Env {
-  static async load(enviroment: 'prod' | 'dev' = 'prod'): Promise<void> {
-    await loadEnv(enviroment);
+  static async load(environment: 'prod' | 'dev' = 'prod'): Promise<void> {
+    await loadEnv(environment);
   }
 
   static get(): EnvType {

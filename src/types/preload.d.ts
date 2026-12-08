@@ -125,7 +125,7 @@ export type IpcRendererHandlers = {
   uploadImage: (params: {
     folder: string;
     imageName: string;
-    imageUnit8Array: Uint8Array;
+    imageUint8Array: Uint8Array;
     targetServerId?: string;
     targetChannelId?: string;
   }) => Promise<{ imageName: string; imageUrl: string } | null>;

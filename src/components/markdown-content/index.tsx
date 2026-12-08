@@ -91,8 +91,8 @@ const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownTe
     blockquote: ({ ...props }: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) => <blockquote {...props} />,
     a: ({ ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
       if (!props.href) return <a {...props} target="_blank" rel="noreferrer" />;
-      const isInvitelink = INVITE_LINK_REGEX.test(props.href);
-      if (!isInvitelink) return <a {...props} target="_blank" rel="noreferrer" />;
+      const isInviteLink = INVITE_LINK_REGEX.test(props.href);
+      if (!isInviteLink) return <a {...props} target="_blank" rel="noreferrer" />;
       return <ActionLink href={props.href} />;
     },
     table: ({ ...props }: React.TableHTMLAttributes<HTMLTableElement>) => <table className="markdown-table-wrapper" {...props} />,
