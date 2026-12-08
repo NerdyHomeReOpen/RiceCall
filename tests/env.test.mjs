@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -25,6 +26,10 @@ const ENV_KEYS = ['DOCS_BASE_URL', 'ERROR_SUBMISSION_URL', 'MAIN_SERVICE_URL', '
 const { Env } = await import('@/utils/env');
 
 async function withElectronMainEnv(files, fn) {
+  const require = createRequire(import.meta.url);
+  const electronModulePath = require.resolve('electron');
+  const hadElectronCache = Object.hasOwn(require.cache, electronModulePath);
+  const originalElectronCache = require.cache[electronModulePath];
   const originalCwd = process.cwd();
   const originalElectronVersion = process.versions.electron;
   const originalProcessType = process.type;
@@ -37,12 +42,22 @@ async function withElectronMainEnv(files, fn) {
       writeFileSync(join(tempDir, name), content, 'utf8');
     }
 
+    require.cache[electronModulePath] = {
+      id: electronModulePath,
+      filename: electronModulePath,
+      loaded: true,
+      exports: { app: { isPackaged: false } },
+    };
+
     process.chdir(tempDir);
     process.versions.electron = '39.0.0';
     process.type = 'browser';
     await fn();
   } finally {
     process.chdir(originalCwd);
+
+    if (hadElectronCache) require.cache[electronModulePath] = originalElectronCache;
+    else delete require.cache[electronModulePath];
 
     if (originalElectronVersion === undefined) delete process.versions.electron;
     else process.versions.electron = originalElectronVersion;
@@ -141,22 +156,11 @@ test('Electron dotenv loading whitelists only EnvType keys and normalizes empty 
 });
 
 test('Env.get() fallback before loadEnv finishes returns ERROR_SUBMISSION_URL as null', async () => {
-  const originalElectronVersion = process.versions.electron;
-  const originalProcessType = process.type;
-
-  try {
-    process.versions.electron = '39.0.0';
-    process.type = 'browser';
+  await withElectronMainEnv({ '.env': 'MAIN_SERVICE_URL=https://fallback.example\n' }, async () => {
     const freshEnvModule = await import(`@/utils/env?fallback-test=${Date.now()}`);
     const fallbackEnv = freshEnvModule.Env.get();
     assert.deepEqual(Object.keys(fallbackEnv).sort(), ENV_KEYS);
     assert.strictEqual(fallbackEnv.ERROR_SUBMISSION_URL, null);
     await freshEnvModule.Env.load('prod');
-  } finally {
-    if (originalElectronVersion === undefined) delete process.versions.electron;
-    else process.versions.electron = originalElectronVersion;
-
-    if (originalProcessType === undefined) delete process.type;
-    else process.type = originalProcessType;
-  }
+  });
 });
