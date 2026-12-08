@@ -9,24 +9,35 @@ export type EnvType = {
   DOCS_BASE_URL: string;
   WEBSITE_PUBLIC_URL: string;
   SHOW_PUBLIC_URL: string;
-  ERROR_SUBMISSION_URL: string | undefined;
+  ERROR_SUBMISSION_URL: string | null;
+};
+
+const DEFAULT_ENV: EnvType = {
+  MAIN_SERVICE_URL: '',
+  MAIN_SERVICE_WS_URL: '',
+  DOCS_BASE_URL: '',
+  WEBSITE_PUBLIC_URL: '',
+  SHOW_PUBLIC_URL: '',
+  ERROR_SUBMISSION_URL: null,
 };
 
 let env: EnvType | null = null;
 let latestLoad = 0;
 
+function pickEnv(source: Record<string, string | null | undefined>, fallback: EnvType = DEFAULT_ENV): EnvType {
+  return {
+    MAIN_SERVICE_URL: (source.MAIN_SERVICE_URL ?? fallback.MAIN_SERVICE_URL) || '',
+    MAIN_SERVICE_WS_URL: (source.MAIN_SERVICE_WS_URL ?? fallback.MAIN_SERVICE_WS_URL) || '',
+    DOCS_BASE_URL: (source.DOCS_BASE_URL ?? fallback.DOCS_BASE_URL) || '',
+    WEBSITE_PUBLIC_URL: (source.WEBSITE_PUBLIC_URL ?? fallback.WEBSITE_PUBLIC_URL) || '',
+    SHOW_PUBLIC_URL: (source.SHOW_PUBLIC_URL ?? fallback.SHOW_PUBLIC_URL) || '',
+    ERROR_SUBMISSION_URL: (source.ERROR_SUBMISSION_URL ?? fallback.ERROR_SUBMISSION_URL) || null,
+  };
+}
+
 async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
   const load = ++latestLoad;
-
-  let envLoaded: Record<string, string> = {
-    ...process.env,
-    MAIN_SERVICE_URL: process.env.MAIN_SERVICE_URL || '',
-    MAIN_SERVICE_WS_URL: process.env.MAIN_SERVICE_WS_URL || '',
-    DOCS_BASE_URL: process.env.DOCS_BASE_URL || '',
-    WEBSITE_PUBLIC_URL: process.env.WEBSITE_PUBLIC_URL || '',
-    SHOW_PUBLIC_URL: process.env.SHOW_PUBLIC_URL || '',
-    ERROR_SUBMISSION_URL: process.env.ERROR_SUBMISSION_URL || '',
-  };
+  let envLoaded = pickEnv(process.env);
 
   // The web build has no .env.dev to read, so its test server endpoints are built in under the *_DEV_URL names.
   if (!isMain() && enviroment === 'dev') {
@@ -62,14 +73,14 @@ async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
 
       const cfg = dotenv.config({ path: envPaths, override: true });
       expand(cfg);
-      envLoaded = { ...envLoaded, ...(cfg.parsed ?? {}) };
+      envLoaded = pickEnv((cfg.parsed ?? {}) as Record<string, string | undefined>, envLoaded);
     } catch (e) {
       new Logger('ENV').error(`Failed to load Electron env files: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
   // The prod load started at import can finish after a later dev load and must not replace it.
-  if (load === latestLoad) env = envLoaded as EnvType;
+  if (load === latestLoad) env = envLoaded;
 }
 
 loadEnv();
@@ -85,15 +96,7 @@ export class Env {
 
     if (!env) {
       new Logger('ENV').error('Env is not loaded');
-
-      return {
-        MAIN_SERVICE_URL: '',
-        MAIN_SERVICE_WS_URL: '',
-        DOCS_BASE_URL: '',
-        WEBSITE_PUBLIC_URL: '',
-        SHOW_PUBLIC_URL: '',
-        ERROR_SUBMISSION_URL: undefined,
-      };
+      return { ...DEFAULT_ENV };
     }
 
     return env;
