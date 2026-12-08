@@ -75,8 +75,8 @@ const RootPageComponent: React.FC = React.memo(() => {
       ipc.socket.send('connectServer', { serverId: data.serverId });
     };
 
-    const unsub = ipc.server.onSelect(onServerSelect);
-    return () => unsub();
+    const unsubscribe = ipc.server.onSelect(onServerSelect);
+    return () => unsubscribe();
   }, [user.currentServerId, getIsLoading, loadServer]);
 
   useEffect(() => {

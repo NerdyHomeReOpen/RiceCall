@@ -142,8 +142,8 @@ const ChangeThemePopup: React.FC = React.memo(() => {
     };
 
     changeCustomTheme(ipc.customThemes.get());
-    const unsub = ipc.customThemes.onUpdate(changeCustomTheme);
-    return () => unsub();
+    const unsubscribe = ipc.customThemes.onUpdate(changeCustomTheme);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {

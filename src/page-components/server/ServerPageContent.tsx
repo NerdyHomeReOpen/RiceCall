@@ -284,8 +284,8 @@ const ServerPageContent: React.FC = React.memo(() => {
     };
 
     changeChannelUIMode(ipc.systemSettings.channelUIMode.get());
-    const unsub = ipc.systemSettings.channelUIMode.onUpdate(changeChannelUIMode);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.channelUIMode.onUpdate(changeChannelUIMode);
+    return () => unsubscribe();
   }, []);
 
   return (

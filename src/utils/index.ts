@@ -5,28 +5,28 @@ export function cleanMenu(items: Types.ContextMenuItem[]): Types.ContextMenuItem
   const result: Types.ContextMenuItem[] = [];
 
   for (let i = 0; i < preFiltered.length; i++) {
-    const cur = preFiltered[i];
+    const current = preFiltered[i];
 
-    if (cur.id === 'separator') {
+    if (current.id === 'separator') {
       if (result.length === 0) continue;
       const hasVisibleAfter = preFiltered.slice(i + 1).some((it) => it.id !== 'separator');
       if (!hasVisibleAfter) continue;
       if (result[result.length - 1].id === 'separator') continue;
     }
 
-    result.push(cur);
+    result.push(current);
   }
 
   return result;
 }
 
-export function objectDiff<T extends object>(newObj: Partial<T>, originalObj: T): Partial<T> {
-  return Object.keys(newObj).reduce((acc, key) => {
-    if (newObj[key as keyof T] !== originalObj[key as keyof T]) {
-      acc[key as keyof T] = newObj[key as keyof T];
+export function objectDiff<T extends object>(newObject: Partial<T>, originalObject: T): Partial<T> {
+  return Object.keys(newObject).reduce((result, key) => {
+    if (newObject[key as keyof T] !== originalObject[key as keyof T]) {
+      result[key as keyof T] = newObject[key as keyof T];
     }
 
-    return acc;
+    return result;
   }, {} as Partial<T>);
 }
 

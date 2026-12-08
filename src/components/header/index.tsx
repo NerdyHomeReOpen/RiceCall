@@ -190,8 +190,8 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
   }, [isIdling, isManualIdling, user.status]);
 
   useEffect(() => {
-    const unsubs = [ipc.window.onMaximize(() => setIsFullscreen(true)), ipc.window.onUnmaximize(() => setIsFullscreen(false))];
-    return () => unsubs.forEach((unsub) => unsub());
+    const unsubscribes = [ipc.window.onMaximize(() => setIsFullscreen(true)), ipc.window.onUnmaximize(() => setIsFullscreen(false))];
+    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, []);
 
   return (

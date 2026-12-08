@@ -183,8 +183,8 @@ const MicButton: React.FC = React.memo(() => {
 
     changeSpeakingMode(ipc.systemSettings.speakingMode.get());
     changeDefaultSpeakingKey(ipc.systemSettings.defaultSpeakingKey.get());
-    const unsubs = [ipc.systemSettings.speakingMode.onUpdate(changeSpeakingMode), ipc.systemSettings.defaultSpeakingKey.onUpdate(changeDefaultSpeakingKey)];
-    return () => unsubs.forEach((unsub) => unsub());
+    const unsubscribes = [ipc.systemSettings.speakingMode.onUpdate(changeSpeakingMode), ipc.systemSettings.defaultSpeakingKey.onUpdate(changeDefaultSpeakingKey)];
+    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, []);
 
   return (

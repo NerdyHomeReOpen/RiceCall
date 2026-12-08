@@ -29,9 +29,9 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
 
   const channelOrderMapRef = useRef<Record<string, number>>(
     channelsData.reduce(
-      (acc, channel) => {
-        acc[channel.channelId] = channel.order;
-        return acc;
+      (orderMap, channel) => {
+        orderMap[channel.channelId] = channel.order;
+        return orderMap;
       },
       {} as Record<string, number>,
     ),
@@ -43,24 +43,24 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
 
   const editedChannels = useMemo(() => {
     return channels
-      .filter((c) => !c.categoryId && !c.isLobby)
+      .filter((channel) => !channel.categoryId && !channel.isLobby)
       .sort((a, b) => a.order - b.order)
       .reduce(
-        (acc, c, index) => {
-          if (c.order !== index || c.order !== channelOrderMapRef.current[c.channelId]) {
-            acc.push({ order: index, channelId: c.channelId });
+        (updates, channel, index) => {
+          if (channel.order !== index || channel.order !== channelOrderMapRef.current[channel.channelId]) {
+            updates.push({ order: index, channelId: channel.channelId });
           }
 
           channels
-            .filter((sc) => sc.categoryId === c.channelId)
+            .filter((subChannel) => subChannel.categoryId === channel.channelId)
             .sort((a, b) => a.order - b.order)
-            .forEach((sc, sindex) => {
-              if (sc.order !== sindex || sc.order !== channelOrderMapRef.current[sc.channelId]) {
-                acc.push({ order: sindex, channelId: sc.channelId });
+            .forEach((subChannel, subIndex) => {
+              if (subChannel.order !== subIndex || subChannel.order !== channelOrderMapRef.current[subChannel.channelId]) {
+                updates.push({ order: subIndex, channelId: subChannel.channelId });
               }
             });
 
-          return acc;
+          return updates;
         },
         [] as { order: number; channelId: string }[],
       );

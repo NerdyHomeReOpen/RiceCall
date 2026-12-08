@@ -237,12 +237,17 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   }, []);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('channelMemberUpdate', (...args: { userId: string; serverId: string; channelId: string; update: Partial<Types.Member> }[]) => {
-      const update = new Map(args.map((i) => [`${i.userId}#${i.serverId}#${i.channelId}`, i.update] as const));
-      setChannelMembers((prev) => prev.map((m) => (update.has(`${m.userId}#${m.serverId}#${channel.channelId}`) ? { ...m, ...update.get(`${m.userId}#${m.serverId}#${channel.channelId}`) } : m)));
+    const unsubscribe = ipc.socket.on('channelMemberUpdate', (...args: { userId: string; serverId: string; channelId: string; update: Partial<Types.Member> }[]) => {
+      const update = new Map(args.map((item) => [`${item.userId}#${item.serverId}#${item.channelId}`, item.update] as const));
+
+      setChannelMembers((prev) =>
+        prev.map((member) =>
+          update.has(`${member.userId}#${member.serverId}#${channel.channelId}`) ? { ...member, ...update.get(`${member.userId}#${member.serverId}#${channel.channelId}`) } : member,
+        ),
+      );
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [channel.channelId]);
 
   return (

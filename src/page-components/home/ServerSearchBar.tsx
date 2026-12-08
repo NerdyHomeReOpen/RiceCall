@@ -43,23 +43,23 @@ const ServerSearchBar: React.FC = React.memo(() => {
     }
 
     ipc.api.searchServer({ query }).then((serverResults) => {
-      const q = queryRef.current;
+      const currentQuery = queryRef.current;
       clearSearchState();
       if (!serverResults.length) return;
 
       const sorted = [...serverResults].sort((a, b) => {
-        const aHasId = a.displayId.toString().includes(q);
-        const bHasId = b.displayId.toString().includes(q);
+        const aHasId = a.displayId.toString().includes(currentQuery);
+        const bHasId = b.displayId.toString().includes(currentQuery);
         return Number(bHasId) - Number(aHasId);
       });
 
       const { exact, personal, related } = sorted.reduce<{ exact: Types.Server | null; personal: Types.Server[]; related: Types.Server[] }>(
-        (acc, s) => {
-          if (s.specialId === q || s.displayId === q) acc.exact = s;
-          else if (servers.some((ps) => ps.serverId === s.serverId)) acc.personal.push(s);
-          else acc.related.push(s);
+        (grouped, server) => {
+          if (server.specialId === currentQuery || server.displayId === currentQuery) grouped.exact = server;
+          else if (servers.some((personalServer) => personalServer.serverId === server.serverId)) grouped.personal.push(server);
+          else grouped.related.push(server);
 
-          return acc;
+          return grouped;
         },
         { exact: null, personal: [], related: [] },
       );
@@ -132,7 +132,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
   }, []);
 
   useEffect(() => {
-    const unsub = ipc.deepLink.onDeepLink((serverDisplayId: string) => {
+    const unsubscribe = ipc.deepLink.onDeepLink((serverDisplayId: string) => {
       if (!user.userId || !serverDisplayId) return;
 
       ipc.api.searchServer({ query: serverDisplayId }).then((servers) => {
@@ -142,7 +142,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
       });
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [user.userId, selectServer]);
 
   return (

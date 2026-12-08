@@ -321,8 +321,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     };
 
     if (event === 'directMessage' && message) onDirectMessage(message);
-    const unsub = ipc.socket.on('directMessage', onDirectMessage);
-    return () => unsub();
+    const unsubscribe = ipc.socket.on('directMessage', onDirectMessage);
+    return () => unsubscribe();
   }, [event, message, user.userId, target.userId]);
 
   useEffect(() => {
@@ -357,8 +357,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     };
 
     if (event === 'shakeWindow' && message) onShakeWindow(message);
-    const unsub = ipc.socket.on('shakeWindow', onShakeWindow);
-    return () => unsub();
+    const unsubscribe = ipc.socket.on('shakeWindow', onShakeWindow);
+    return () => unsubscribe();
   }, [event, message, user.userId, target.userId]);
 
   return (

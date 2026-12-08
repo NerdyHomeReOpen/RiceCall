@@ -187,40 +187,40 @@ const SocketManager: React.FC = React.memo(() => {
   }, [user.userId, user.currentServerId, user.currentChannelId, dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('connect', () => {
+    const unsubscribe = ipc.socket.on('connect', () => {
       ipc.popup.close('errorDialog');
       if (disconnectTimerRef.current) clearTimeout(disconnectTimerRef.current);
       dispatch(Store.setIsSocketConnected(true));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('disconnect', () => {
+    const unsubscribe = ipc.socket.on('disconnect', () => {
       if (disconnectTimerRef.current) clearTimeout(disconnectTimerRef.current);
       disconnectTimerRef.current = setTimeout(() => dispatch(Store.setIsSocketConnected(false)), 30000);
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('heartbeat', (...args) => {
+    const unsubscribe = ipc.socket.on('heartbeat', (...args) => {
       dispatch(Store.setLatency(args[0].latency));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('userUpdate', (...args) => {
-      const newActivities = args.reduce<Types.FriendActivity[]>((acc, curr) => {
-        if (curr.update.signature && userRef.current.signature !== curr.update.signature) {
-          acc.push(getDefaultFriendActivity({ ...userRef.current, content: curr.update.signature, occurredAt: Date.now() }));
+    const unsubscribe = ipc.socket.on('userUpdate', (...args) => {
+      const newActivities = args.reduce<Types.FriendActivity[]>((activities, item) => {
+        if (item.update.signature && userRef.current.signature !== item.update.signature) {
+          activities.push(getDefaultFriendActivity({ ...userRef.current, content: item.update.signature, occurredAt: Date.now() }));
         }
 
-        return acc;
+        return activities;
       }, []);
 
       dispatch(Store.addFriendActivities(newActivities));
@@ -240,290 +240,290 @@ const SocketManager: React.FC = React.memo(() => {
       if (args[0].update.userId) localStorage.setItem('user-id', args[0].update.userId);
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('friendAdd', (...args) => {
+    const unsubscribe = ipc.socket.on('friendAdd', (...args) => {
       dispatch(Store.addFriends(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('friendUpdate', (...args) => {
-      const newActivities = args.reduce<Types.FriendActivity[]>((acc, curr) => {
-        const targetFriend = friendsRef.current.find((f) => f.targetId === curr.targetId && f.relationStatus === RelationStatus.Friend);
+    const unsubscribe = ipc.socket.on('friendUpdate', (...args) => {
+      const newActivities = args.reduce<Types.FriendActivity[]>((activities, item) => {
+        const targetFriend = friendsRef.current.find((friend) => friend.targetId === item.targetId && friend.relationStatus === RelationStatus.Friend);
 
-        if (targetFriend && curr.update.signature && targetFriend.signature !== curr.update.signature) {
-          acc.push(getDefaultFriendActivity({ ...targetFriend, content: curr.update.signature, occurredAt: Date.now() }));
+        if (targetFriend && item.update.signature && targetFriend.signature !== item.update.signature) {
+          activities.push(getDefaultFriendActivity({ ...targetFriend, content: item.update.signature, occurredAt: Date.now() }));
         }
 
-        return acc;
+        return activities;
       }, []);
 
       dispatch(Store.addFriendActivities(newActivities));
       dispatch(Store.updateFriends(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('friendGroupAdd', (...args) => {
+    const unsubscribe = ipc.socket.on('friendGroupAdd', (...args) => {
       dispatch(Store.addFriendGroups(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('friendGroupUpdate', (...args) => {
+    const unsubscribe = ipc.socket.on('friendGroupUpdate', (...args) => {
       dispatch(Store.updateFriendGroups(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('friendGroupRemove', (...args) => {
+    const unsubscribe = ipc.socket.on('friendGroupRemove', (...args) => {
       dispatch(Store.removeFriendGroups(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('friendApplicationAdd', (...args) => {
+    const unsubscribe = ipc.socket.on('friendApplicationAdd', (...args) => {
       dispatch(Store.addFriendApplications(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('friendApplicationUpdate', (...args) => {
+    const unsubscribe = ipc.socket.on('friendApplicationUpdate', (...args) => {
       dispatch(Store.updateFriendApplications(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('friendApplicationRemove', (...args) => {
+    const unsubscribe = ipc.socket.on('friendApplicationRemove', (...args) => {
       dispatch(Store.removeFriendApplications(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('serverAdd', (...args) => {
+    const unsubscribe = ipc.socket.on('serverAdd', (...args) => {
       dispatch(Store.addServers(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('serverUpdate', (...args) => {
-      const currentServerUpdate = args.filter((i) => i.serverId === serverRef.current.serverId).reduce<Partial<Types.Server>>((acc, curr) => ({ ...acc, ...curr.update }), {});
+    const unsubscribe = ipc.socket.on('serverUpdate', (...args) => {
+      const currentServerUpdate = args.filter((item) => item.serverId === serverRef.current.serverId).reduce<Partial<Types.Server>>((update, item) => ({ ...update, ...item.update }), {});
       dispatch(Store.updateCurrentServer(currentServerUpdate));
       dispatch(Store.updateServers(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('serverOnlineMemberAdd', (...args) => {
-      const newChannelEvents = args.reduce<Types.ChannelEvent[]>((acc, curr) => {
-        const originMember = onlineMembersRef.current.find((om) => om.userId === curr.data.userId && om.serverId === curr.data.serverId);
+    const unsubscribe = ipc.socket.on('serverOnlineMemberAdd', (...args) => {
+      const newChannelEvents = args.reduce<Types.ChannelEvent[]>((events, item) => {
+        const originMember = onlineMembersRef.current.find((onlineMember) => onlineMember.userId === item.data.userId && onlineMember.serverId === item.data.serverId);
 
         if (!originMember) {
-          acc.push({ ...curr.data, type: 'join' as Types.ChannelEvent['type'], previousChannelId: null, nextChannelId: curr.data.currentChannelId, timestamp: Date.now() });
+          events.push({ ...item.data, type: 'join' as Types.ChannelEvent['type'], previousChannelId: null, nextChannelId: item.data.currentChannelId, timestamp: Date.now() });
         }
 
-        return acc;
+        return events;
       }, []);
 
       dispatch(Store.addChannelEvents(newChannelEvents));
       dispatch(Store.addOnlineMembers(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('serverOnlineMemberUpdate', (...args) => {
-      const newChannelEvents = args.reduce<Types.ChannelEvent[]>((acc, curr) => {
-        const originMember = onlineMembersRef.current.find((om) => om.userId === curr.userId && om.serverId === curr.serverId);
+    const unsubscribe = ipc.socket.on('serverOnlineMemberUpdate', (...args) => {
+      const newChannelEvents = args.reduce<Types.ChannelEvent[]>((events, item) => {
+        const originMember = onlineMembersRef.current.find((onlineMember) => onlineMember.userId === item.userId && onlineMember.serverId === item.serverId);
 
-        if (originMember && curr.update.currentChannelId) {
-          acc.push({
+        if (originMember && item.update.currentChannelId) {
+          events.push({
             ...originMember,
             type: 'move' as Types.ChannelEvent['type'],
             previousChannelId: originMember.currentChannelId,
-            nextChannelId: curr.update.currentChannelId,
+            nextChannelId: item.update.currentChannelId,
             timestamp: Date.now(),
           });
         }
 
-        return acc;
+        return events;
       }, []);
 
       dispatch(Store.addChannelEvents(newChannelEvents));
       dispatch(Store.updateOnlineMembers(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('serverOnlineMemberRemove', (...args) => {
-      const newChannelEvents = args.reduce<Types.ChannelEvent[]>((acc, curr) => {
-        const originMember = onlineMembersRef.current.find((om) => om.userId === curr.userId && om.serverId === curr.serverId);
+    const unsubscribe = ipc.socket.on('serverOnlineMemberRemove', (...args) => {
+      const newChannelEvents = args.reduce<Types.ChannelEvent[]>((events, item) => {
+        const originMember = onlineMembersRef.current.find((onlineMember) => onlineMember.userId === item.userId && onlineMember.serverId === item.serverId);
 
         if (originMember) {
-          acc.push({ ...originMember, type: 'leave' as Types.ChannelEvent['type'], previousChannelId: originMember.currentChannelId, nextChannelId: null, timestamp: Date.now() });
+          events.push({ ...originMember, type: 'leave' as Types.ChannelEvent['type'], previousChannelId: originMember.currentChannelId, nextChannelId: null, timestamp: Date.now() });
         }
 
-        return acc;
+        return events;
       }, []);
 
       dispatch(Store.addChannelEvents(newChannelEvents));
       dispatch(Store.removeOnlineMembers(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('serverMemberApplicationAdd', (...args) => {
+    const unsubscribe = ipc.socket.on('serverMemberApplicationAdd', (...args) => {
       dispatch(Store.addMemberApplications(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('serverMemberApplicationRemove', (...args) => {
+    const unsubscribe = ipc.socket.on('serverMemberApplicationRemove', (...args) => {
       dispatch(Store.removeMemberApplications(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('channelAdd', (...args) => {
+    const unsubscribe = ipc.socket.on('channelAdd', (...args) => {
       dispatch(Store.addChannels(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('channelUpdate', (...args) => {
-      const currentChannelUpdate = args.filter((i) => i.channelId === channelRef.current.channelId).reduce<Partial<Types.Channel>>((acc, curr) => ({ ...acc, ...curr.update }), {});
+    const unsubscribe = ipc.socket.on('channelUpdate', (...args) => {
+      const currentChannelUpdate = args.filter((item) => item.channelId === channelRef.current.channelId).reduce<Partial<Types.Channel>>((update, item) => ({ ...update, ...item.update }), {});
       dispatch(Store.updateCurrentChannel(currentChannelUpdate));
       dispatch(Store.updateChannels(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('channelRemove', (...args) => {
+    const unsubscribe = ipc.socket.on('channelRemove', (...args) => {
       dispatch(Store.removeChannels(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('memberInvitationAdd', (...args) => {
+    const unsubscribe = ipc.socket.on('memberInvitationAdd', (...args) => {
       dispatch(Store.addMemberInvitations(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('memberInvitationUpdate', (...args) => {
+    const unsubscribe = ipc.socket.on('memberInvitationUpdate', (...args) => {
       dispatch(Store.updateMemberInvitations(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('memberInvitationRemove', (...args) => {
+    const unsubscribe = ipc.socket.on('memberInvitationRemove', (...args) => {
       dispatch(Store.removeMemberInvitations(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('channelMessage', (...args) => {
+    const unsubscribe = ipc.socket.on('channelMessage', (...args) => {
       dispatch(Store.addChannelMessages(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('actionMessage', (...args) => {
+    const unsubscribe = ipc.socket.on('actionMessage', (...args) => {
       dispatch(Store.addActionMessages(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('queueMembersSet', (...args) => {
+    const unsubscribe = ipc.socket.on('queueMembersSet', (...args) => {
       dispatch(Store.setQueueMembers(args));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [dispatch]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('playSound', (...args) => {
-      args.forEach((s) => playSound(s));
+    const unsubscribe = ipc.socket.on('playSound', (...args) => {
+      args.forEach((sound) => playSound(sound));
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, [playSound]);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('openPopup', (...args) => {
-      args.forEach((p) => {
-        ipc.popup.openRequest(p);
+    const unsubscribe = ipc.socket.on('openPopup', (...args) => {
+      args.forEach((popup) => {
+        ipc.popup.openRequest(popup);
         popupOffSubmitRef.current?.();
 
-        popupOffSubmitRef.current = ipc.popup.onSubmit(p.id, () => {
-          if (p.id === 'logout') {
+        popupOffSubmitRef.current = ipc.popup.onSubmit(popup.id, () => {
+          if (popup.id === 'logout') {
             ipc.auth.logout();
           }
         });
       });
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('error', (error) => {
+    const unsubscribe = ipc.socket.on('error', (error) => {
       openErrorDialog(new Error(error.message), () => {});
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('shakeWindow', (...args) => {
+    const unsubscribe = ipc.socket.on('shakeWindow', (...args) => {
       args.forEach((item) => {
         if (!item) return;
         const targetId = getTargetId(item.initialData);
@@ -532,17 +532,17 @@ const SocketManager: React.FC = React.memo(() => {
       });
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
-    const unsub = ipc.socket.on('directMessage', (...args) => {
+    const unsubscribe = ipc.socket.on('directMessage', (...args) => {
       const targetId = getTargetId(args[0].initialData);
       if (!targetId) return;
       ipc.popup.open('directMessage', `directMessage-${targetId}`, { targetId, event: 'directMessage', message: args[0] }, false);
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, []);
 
   return null;

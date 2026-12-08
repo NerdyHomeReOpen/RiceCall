@@ -14,9 +14,9 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
   const { t } = useTranslation();
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
-  const imgRef = useRef<HTMLImageElement>(new Image());
+  const imageRef = useRef<HTMLImageElement>(new Image());
   const imageInfoRef = useRef({ drawX: 0, drawY: 0, drawWidth: 0, drawHeight: 0 });
-  const startPosRef = useRef({ x: 0, y: 0 });
+  const startPositionRef = useRef({ x: 0, y: 0 });
   const [cropBox, setCropBox] = useState({ x: 100, y: 100, size: INITIAL_CROP_SIZE });
   const [isDraggingBox, setIsDraggingBox] = useState(false);
 
@@ -26,7 +26,7 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
     if (!canvas || !ctx) return;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const { drawX, drawY, drawWidth, drawHeight } = imageInfoRef.current;
-    ctx.drawImage(imgRef.current, drawX, drawY, drawWidth, drawHeight);
+    ctx.drawImage(imageRef.current, drawX, drawY, drawWidth, drawHeight);
     const { x: cropX, y: cropY, size } = cropBox;
     ctx.save();
     ctx.fillStyle = 'rgba(0, 0, 0, 0.5)';
@@ -36,19 +36,19 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
     ctx.fill('evenodd');
     ctx.restore();
     const previewCanvas = previewRef.current;
-    const previewCtx = previewCanvas?.getContext('2d');
+    const previewContext = previewCanvas?.getContext('2d');
 
-    if (previewCanvas && previewCtx) {
-      const sx = ((cropX - drawX) / drawWidth) * imgRef.current.width;
-      const sy = ((cropY - drawY) / drawHeight) * imgRef.current.height;
-      const sSize = (cropBox.size / drawWidth) * imgRef.current.width;
+    if (previewCanvas && previewContext) {
+      const sourceX = ((cropX - drawX) / drawWidth) * imageRef.current.width;
+      const sourceY = ((cropY - drawY) / drawHeight) * imageRef.current.height;
+      const sourceSize = (cropBox.size / drawWidth) * imageRef.current.width;
       const previewSize = 500;
       previewCanvas.width = previewSize;
       previewCanvas.height = previewSize;
-      previewCtx.clearRect(0, 0, previewSize, previewSize);
-      previewCtx.imageSmoothingEnabled = true;
-      previewCtx.imageSmoothingQuality = 'high';
-      previewCtx.drawImage(imgRef.current, sx, sy, sSize, sSize, 0, 0, previewSize, previewSize);
+      previewContext.clearRect(0, 0, previewSize, previewSize);
+      previewContext.imageSmoothingEnabled = true;
+      previewContext.imageSmoothingQuality = 'high';
+      previewContext.drawImage(imageRef.current, sourceX, sourceY, sourceSize, sourceSize, 0, 0, previewSize, previewSize);
     }
   }, [cropBox]);
 
@@ -57,11 +57,11 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
     const rect = canvasRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const { x: bx, y: by, size } = cropBox;
+    const { x: boxX, y: boxY, size } = cropBox;
 
-    if (x >= bx && x <= bx + size && y >= by && y <= by + size) {
+    if (x >= boxX && x <= boxX + size && y >= boxY && y <= boxY + size) {
       setIsDraggingBox(true);
-      startPosRef.current = { x, y };
+      startPositionRef.current = { x, y };
     }
   };
 
@@ -72,14 +72,14 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
     const rect = canvasRef.current.getBoundingClientRect();
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
-    const dx = x - startPosRef.current.x;
-    const dy = y - startPosRef.current.y;
+    const deltaX = x - startPositionRef.current.x;
+    const deltaY = y - startPositionRef.current.y;
     const size = cropBox.size;
     const { drawX, drawY, drawWidth, drawHeight } = imageInfoRef.current;
-    const newX = Math.min(Math.max(drawX, cropBox.x + dx), drawX + drawWidth - size);
-    const newY = Math.min(Math.max(drawY, cropBox.y + dy), drawY + drawHeight - size);
+    const newX = Math.min(Math.max(drawX, cropBox.x + deltaX), drawX + drawWidth - size);
+    const newY = Math.min(Math.max(drawY, cropBox.y + deltaY), drawY + drawHeight - size);
     setCropBox({ ...cropBox, x: newX, y: newY });
-    startPosRef.current = { x, y };
+    startPositionRef.current = { x, y };
   };
 
   const handleMouseLeave = () => setIsDraggingBox(false);
@@ -93,10 +93,10 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
     const { drawX, drawY, drawWidth, drawHeight } = imageInfoRef.current;
     const maxSize = Math.min(drawWidth, drawHeight);
     const clampedSize = Math.min(maxSize, Math.max(MIN_CROP_SIZE, newSize));
-    const relX = (mouseX - cropBox.x) / cropBox.size;
-    const relY = (mouseY - cropBox.y) / cropBox.size;
-    let newX = mouseX - relX * clampedSize;
-    let newY = mouseY - relY * clampedSize;
+    const relativeX = (mouseX - cropBox.x) / cropBox.size;
+    const relativeY = (mouseY - cropBox.y) / cropBox.size;
+    let newX = mouseX - relativeX * clampedSize;
+    let newY = mouseY - relativeY * clampedSize;
     newX = Math.min(drawX + drawWidth - clampedSize, Math.max(drawX, newX));
     newY = Math.min(drawY + drawHeight - clampedSize, Math.max(drawY, newY));
     setCropBox({ x: newX, y: newY, size: clampedSize });
@@ -121,14 +121,14 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
   useEffect(() => {
     const blob = new Blob([imageUint8Array as unknown as ArrayBuffer]);
     const imageUrl = URL.createObjectURL(blob);
-    imgRef.current.src = imageUrl;
+    imageRef.current.src = imageUrl;
 
-    imgRef.current.onload = () => {
+    imageRef.current.onload = () => {
       const canvas = canvasRef.current;
       if (!canvas) return;
-      const scale = Math.min(canvas.width / imgRef.current.width, canvas.height / imgRef.current.height);
-      const drawWidth = imgRef.current.width * scale;
-      const drawHeight = imgRef.current.height * scale;
+      const scale = Math.min(canvas.width / imageRef.current.width, canvas.height / imageRef.current.height);
+      const drawWidth = imageRef.current.width * scale;
+      const drawHeight = imageRef.current.height * scale;
       const drawX = (canvas.width - drawWidth) / 2;
       const drawY = (canvas.height - drawHeight) / 2;
       imageInfoRef.current = { drawX, drawY, drawWidth, drawHeight };

@@ -74,7 +74,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
     setStages((prev) => prev.map((s) => ({ ...s, status: 'pending' })));
     addLog('Starting Network Diagnosis');
     updateStage('init', 'active');
-    const env = Env.get();
+    const environment = Env.get();
 
     const getDomain = (url: string) => {
       try {
@@ -84,8 +84,8 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
       }
     };
 
-    const apiDomain = getDomain(env.MAIN_SERVICE_URL);
-    const wsDomain = getDomain(env.MAIN_SERVICE_WS_URL);
+    const apiDomain = getDomain(environment.MAIN_SERVICE_URL);
+    const wsDomain = getDomain(environment.MAIN_SERVICE_WS_URL);
     updateStage('init', 'completed');
     updateStage('domain', 'active');
     const domains = Array.from(new Set([apiDomain, wsDomain])).filter(Boolean);
@@ -186,8 +186,8 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
         if (result.mtr.executed) {
           content += `Hop | Host                 | Loss% | Min   | Max   | Avg\n`;
 
-          result.mtr.hops.forEach((h, hIdx) => {
-            content += `${String(h.hop || hIdx + 1).padEnd(3)} | ${String(h.host || h.ip).padEnd(20)} | ${String(h.loss + '%').padEnd(5)} | ${String(h.best + 'ms').padEnd(5)} | ${String(h.worst + 'ms').padEnd(5)} | ${h.avg}ms\n`;
+          result.mtr.hops.forEach((hop, hopIndex) => {
+            content += `${String(hop.hop || hopIndex + 1).padEnd(3)} | ${String(hop.host || hop.ip).padEnd(20)} | ${String(hop.loss + '%').padEnd(5)} | ${String(hop.best + 'ms').padEnd(5)} | ${String(hop.worst + 'ms').padEnd(5)} | ${hop.avg}ms\n`;
           });
         } else {
           content += `MTR Error: ${result.mtr.error}\n`;
@@ -206,8 +206,8 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
         if (result.mtr.executed) {
           content += `Hop | Host                 | Loss% | Min   | Max   | Avg\n`;
 
-          result.mtr.hops.forEach((h, hIdx) => {
-            content += `${String(h.hop || hIdx + 1).padEnd(3)} | ${String(h.host || h.ip).padEnd(20)} | ${String(h.loss + '%').padEnd(5)} | ${String(h.best + 'ms').padEnd(5)} | ${String(h.worst + 'ms').padEnd(5)} | ${h.avg}ms\n`;
+          result.mtr.hops.forEach((hop, hopIndex) => {
+            content += `${String(hop.hop || hopIndex + 1).padEnd(3)} | ${String(hop.host || hop.ip).padEnd(20)} | ${String(hop.loss + '%').padEnd(5)} | ${String(hop.best + 'ms').padEnd(5)} | ${String(hop.worst + 'ms').padEnd(5)} | ${hop.avg}ms\n`;
           });
         } else {
           content += `MTR Error: ${result.mtr.error}\n`;
@@ -242,7 +242,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
   }, [logs, activeTab]);
 
   useEffect(() => {
-    const unsub = ipc.networkDiagnosis.onProgress((progress: Types.ProgressData) => {
+    const unsubscribe = ipc.networkDiagnosis.onProgress((progress: Types.ProgressData) => {
       const { step, cycle, totalCycles, hops, domain } = progress;
 
       if (step === 'mtr_ping_progress' && cycle !== undefined && totalCycles !== undefined) {
@@ -260,7 +260,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
       }
     });
 
-    return () => unsub();
+    return () => unsubscribe();
   }, []);
 
   const renderVisualProgress = () => (
@@ -303,8 +303,8 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
   const renderDiagnosisResult = (results?: Types.DiagnosisResult[]) => {
     if (!results) return null;
 
-    return results.map((result, idx) => (
-      <div key={idx} className="p-[12px] mb-[14px] overflow-x-scroll bg-popup-background border border-border rounded-[8px]">
+    return results.map((result, index) => (
+      <div key={index} className="p-[12px] mb-[14px] overflow-x-scroll bg-popup-background border border-border rounded-[8px]">
         <div className="sticky top-0 left-0 flex items-center justify-between pb-[6px] mb-[8px] text-[0.9rem] font-semibold text-text-link border-b border-border">
           <span>Target: {result.domain}</span>
           {result.dns.resolved && <span className="text-[0.75rem] font-normal text-text-color-quaternary">{result.dns.addresses[0]}</span>}
@@ -322,9 +322,9 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
               </tr>
             </thead>
             <tbody>
-              {result.mtr.hops.map((hop, hIdx) => (
-                <tr key={hIdx}>
-                  <td>{hop.hop || hIdx + 1}</td>
+              {result.mtr.hops.map((hop, hopIndex) => (
+                <tr key={hopIndex}>
+                  <td>{hop.hop || hopIndex + 1}</td>
                   <td className="max-w-[180px] overflow-hidden text-ellipsis whitespace-nowrap" title={hop.host || hop.ip}>
                     {hop.host || hop.ip}
                   </td>

@@ -21,7 +21,7 @@ const DEFAULT_ENV: EnvType = {
   ERROR_SUBMISSION_URL: null,
 };
 
-let env: EnvType | null = null;
+let currentEnvironment: EnvType | null = null;
 let latestLoad = 0;
 
 function pickEnv(source: Record<string, string | null | undefined>, fallback: EnvType = DEFAULT_ENV): EnvType {
@@ -37,12 +37,12 @@ function pickEnv(source: Record<string, string | null | undefined>, fallback: En
 
 async function loadEnv(environment: 'dev' | 'prod' = 'prod') {
   const load = ++latestLoad;
-  let envLoaded = pickEnv(process.env);
+  let loadedEnvironment = pickEnv(process.env);
 
   // The web build has no .env.dev to read, so its test environment endpoints are built in under the *_DEV_URL names.
   if (!isMain() && environment === 'dev') {
-    envLoaded = {
-      ...envLoaded,
+    loadedEnvironment = {
+      ...loadedEnvironment,
       MAIN_SERVICE_URL: process.env.MAIN_SERVICE_DEV_URL || '',
       MAIN_SERVICE_WS_URL: process.env.MAIN_SERVICE_WS_DEV_URL || '',
       DOCS_BASE_URL: process.env.DOCS_BASE_DEV_URL || '',
@@ -71,16 +71,16 @@ async function loadEnv(environment: 'dev' | 'prod' = 'prod') {
         if (environment === 'dev') envPaths.push(path.join(root, '.env.dev'));
       }
 
-      const cfg = dotenv.config({ path: envPaths, override: true });
-      expand(cfg);
-      envLoaded = pickEnv((cfg.parsed ?? {}) as Record<string, string | undefined>, envLoaded);
+      const config = dotenv.config({ path: envPaths, override: true });
+      expand(config);
+      loadedEnvironment = pickEnv((config.parsed ?? {}) as Record<string, string | undefined>, loadedEnvironment);
     } catch (e) {
       new Logger('ENV').error(`Failed to load Electron env files: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
   // The prod load started at import can finish after a later dev load and must not replace it.
-  if (load === latestLoad) env = envLoaded;
+  if (load === latestLoad) currentEnvironment = loadedEnvironment;
 }
 
 loadEnv();
@@ -94,11 +94,11 @@ export class Env {
     // Renderer windows use the main process env so the prod/dev switch reaches them without a reload.
     if (isRenderer()) return modules.default.getEnv();
 
-    if (!env) {
+    if (!currentEnvironment) {
       new Logger('ENV').error('Env is not loaded');
       return { ...DEFAULT_ENV };
     }
 
-    return env;
+    return currentEnvironment;
   }
 }

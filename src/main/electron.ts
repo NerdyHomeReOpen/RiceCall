@@ -74,13 +74,13 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { 
 const PROFILE_SUFFIX = PROFILE === 'default' ? '' : ` (${PROFILE})`;
 export const MAIN_TITLE = `RiceCall${PROFILE_SUFFIX}`;
 export const VERSION_TITLE = `RiceCall v${app.getVersion()}${PROFILE_SUFFIX}`;
-export const DEV = process.argv.includes('--dev');
+export const IS_DEVELOPMENT = process.argv.includes('--dev');
 export const PORT = 3000;
-export const PRELOAD_PATH = DEV ? path.join(app.getAppPath(), 'preload.ts') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
-export const BASE_URI = DEV ? `http://localhost:${PORT}` : 'app://-';
+export const PRELOAD_PATH = IS_DEVELOPMENT ? path.join(app.getAppPath(), 'preload.ts') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
+export const BASE_URI = IS_DEVELOPMENT ? `http://localhost:${PORT}` : 'app://-';
 
 function getIconPath(name: string): string {
-  if (DEV) return path.join(app.getAppPath(), '..', '..', 'resources', `${name}.ico`);
+  if (IS_DEVELOPMENT) return path.join(app.getAppPath(), '..', '..', 'resources', `${name}.ico`);
   const extension = process.platform === 'win32' ? 'ico' : 'png';
   return path.join(app.getAppPath(), 'resources', `${name}.${extension}`);
 }
@@ -175,7 +175,7 @@ export function configureTray(): void {
 export async function checkForUpdates(force = false): Promise<ElectronUpdater.UpdateCheckResult | null> {
   if (_isUpdateNotified && !force) return null;
 
-  if (DEV) {
+  if (IS_DEVELOPMENT) {
     autoUpdater.forceDevUpdateConfig = true;
     autoUpdater.updateConfigPath = path.join(app.getAppPath(), 'dev-app-update.yml');
   }
@@ -418,7 +418,7 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     icon: APP_ICON,
     show: false,
     webPreferences: {
-      devTools: DEV,
+      devTools: IS_DEVELOPMENT,
       webviewTag: true,
       webSecurity: true,
       nodeIntegration: false,
@@ -429,7 +429,7 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !DEV) {
+  if (app.isPackaged || !IS_DEVELOPMENT) {
     appServe(mainWindow).then(() => {
       mainWindow?.loadURL(`${BASE_URI}`);
     });
@@ -488,7 +488,7 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     icon: APP_ICON,
     show: false,
     webPreferences: {
-      devTools: DEV,
+      devTools: IS_DEVELOPMENT,
       webviewTag: true,
       nodeIntegration: false,
       contextIsolation: true,
@@ -498,7 +498,7 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !DEV) {
+  if (app.isPackaged || !IS_DEVELOPMENT) {
     appServe(authWindow).then(() => {
       authWindow?.loadURL(`${BASE_URI}/auth.html`);
     });
@@ -560,7 +560,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     icon: APP_ICON,
     show: false,
     webPreferences: {
-      devTools: DEV,
+      devTools: IS_DEVELOPMENT,
       webviewTag: true,
       nodeIntegration: false,
       contextIsolation: true,
@@ -570,7 +570,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !DEV) {
+  if (app.isPackaged || !IS_DEVELOPMENT) {
     appServe(popups[id]).then(() => {
       popups[id].loadURL(`${BASE_URI}/popup.html?type=${type}&id=${id}`);
     });
@@ -688,7 +688,7 @@ app.on('ready', async () => {
   registerAppUpdateHandlers();
 
   // --check-update forces the startup check, so it can be tried in dev and with extra profiles.
-  const isStartupUpdateSkipped = !process.argv.includes('--check-update') && (PROFILE !== 'default' || DEV);
+  const isStartupUpdateSkipped = !process.argv.includes('--check-update') && (PROFILE !== 'default' || IS_DEVELOPMENT);
 
   if (isStartupUpdateSkipped) openApp();
   else runStartupUpdate(openApp);

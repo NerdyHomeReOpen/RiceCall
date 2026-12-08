@@ -16,7 +16,7 @@ import { autoLogin, renewToken } from '@/main/auth/web';
 export const START_TIMESTAMP = Date.now();
 export const MAIN_TITLE = 'RiceCall';
 export const VERSION_TITLE = `RiceCall v${packageJson.version}`;
-export const DEV = typeof process !== 'undefined' && Array.isArray(process.argv) ? process.argv.includes('--dev') : false;
+export const IS_DEVELOPMENT = typeof process !== 'undefined' && Array.isArray(process.argv) ? process.argv.includes('--dev') : false;
 export const PORT = 3000;
 export const BASE_URI = `http://localhost:${PORT}`;
 

@@ -7,14 +7,14 @@ export function encodeAudio(buffers: StereoBuffer[], sampleRate: number): ArrayB
   const buffer = new ArrayBuffer(44 + length * 2);
   const view = new DataView(buffer);
 
-  const writeStr = (offset: number, str: string) => {
-    for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+  const writeString = (offset: number, text: string) => {
+    for (let i = 0; i < text.length; i++) view.setUint8(offset + i, text.charCodeAt(i));
   };
 
-  writeStr(0, 'RIFF');
+  writeString(0, 'RIFF');
   view.setUint32(4, 36 + length * 2, true);
-  writeStr(8, 'WAVE');
-  writeStr(12, 'fmt ');
+  writeString(8, 'WAVE');
+  writeString(12, 'fmt ');
   view.setUint32(16, 16, true);
   view.setUint16(20, 1, true);
   view.setUint16(22, 2, true);
@@ -22,15 +22,15 @@ export function encodeAudio(buffers: StereoBuffer[], sampleRate: number): ArrayB
   view.setUint32(28, sampleRate * 4, true);
   view.setUint16(32, 4, true);
   view.setUint16(34, 16, true);
-  writeStr(36, 'data');
+  writeString(36, 'data');
   view.setUint32(40, length * 2, true);
   let offset = 44;
 
   for (let i = 0; i < left.length; i++) {
-    const l = Math.max(-1, Math.min(1, left[i]));
-    const r = Math.max(-1, Math.min(1, right[i]));
-    view.setInt16(offset, l * 0x7fff, true);
-    view.setInt16(offset + 2, r * 0x7fff, true);
+    const leftSample = Math.max(-1, Math.min(1, left[i]));
+    const rightSample = Math.max(-1, Math.min(1, right[i]));
+    view.setInt16(offset, leftSample * 0x7fff, true);
+    view.setInt16(offset + 2, rightSample * 0x7fff, true);
     offset += 4;
   }
 
