@@ -1,0 +1,159 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+const { toStorageKey, WebStore } = await import('@/main/web-store');
+const KEBAB_CASE_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
+
+const STORE_KEYS = [
+  'accounts',
+  'locale',
+  'customThemes',
+  'currentTheme',
+  'isAutoLoginEnabled',
+  'isAutoLaunchEnabled',
+  'isAlwaysOnTop',
+  'closeToTray',
+  'isStatusAutoIdleEnabled',
+  'statusAutoIdleMinutes',
+  'isStatusAutoDndEnabled',
+  'channelUIMode',
+  'font',
+  'fontSize',
+  'inputAudioDevice',
+  'outputAudioDevice',
+  'recordFormat',
+  'recordSavePath',
+  'isMixEffectEnabled',
+  'mixEffectType',
+  'isAutoMixSettingEnabled',
+  'isEchoCancellationEnabled',
+  'isNoiseCancellationEnabled',
+  'isMicrophoneAmplificationEnabled',
+  'isManualMixMode',
+  'mixMode',
+  'speakingMode',
+  'defaultSpeakingKey',
+  'disableMessageHistory',
+  'hotKeyOpenMainWindow',
+  'hotKeyScreenshot',
+  'hotKeyIncreaseVolume',
+  'hotKeyDecreaseVolume',
+  'hotKeyToggleSpeaker',
+  'hotKeyToggleMicrophone',
+  'disableAllSoundEffect',
+  'isEnterVoiceChannelSoundEnabled',
+  'isLeaveVoiceChannelSoundEnabled',
+  'isStartSpeakingSoundEnabled',
+  'isStopSpeakingSoundEnabled',
+  'isReceiveDirectMessageSoundEnabled',
+  'isReceiveChannelMessageSoundEnabled',
+  'isDisclaimerHidden',
+  'isAutoCheckForUpdatesEnabled',
+  'updateCheckInterval',
+  'updateChannel',
+  'pendingUpdateVersion',
+  'env',
+  'token',
+];
+
+const DEFAULT_STORE_VALUES = {
+  accounts: {},
+  locale: 'zh-TW',
+  customThemes: [],
+  currentTheme: null,
+  isAutoLoginEnabled: false,
+  isAutoLaunchEnabled: false,
+  isAlwaysOnTop: false,
+  closeToTray: false,
+  isStatusAutoIdleEnabled: false,
+  statusAutoIdleMinutes: 10,
+  isStatusAutoDndEnabled: false,
+  channelUIMode: 'classic',
+  font: '',
+  fontSize: 13,
+  inputAudioDevice: '',
+  outputAudioDevice: '',
+  recordFormat: 'wav',
+  recordSavePath: '',
+  isMixEffectEnabled: false,
+  mixEffectType: '',
+  isAutoMixSettingEnabled: false,
+  isEchoCancellationEnabled: false,
+  isNoiseCancellationEnabled: false,
+  isMicrophoneAmplificationEnabled: false,
+  isManualMixMode: false,
+  mixMode: 'all',
+  speakingMode: 'auto',
+  defaultSpeakingKey: '',
+  disableMessageHistory: true,
+  hotKeyOpenMainWindow: '',
+  hotKeyScreenshot: '',
+  hotKeyIncreaseVolume: '',
+  hotKeyDecreaseVolume: '',
+  hotKeyToggleSpeaker: '',
+  hotKeyToggleMicrophone: '',
+  disableAllSoundEffect: false,
+  isEnterVoiceChannelSoundEnabled: true,
+  isLeaveVoiceChannelSoundEnabled: true,
+  isStartSpeakingSoundEnabled: true,
+  isStopSpeakingSoundEnabled: true,
+  isReceiveDirectMessageSoundEnabled: true,
+  isReceiveChannelMessageSoundEnabled: true,
+  isDisclaimerHidden: false,
+  isAutoCheckForUpdatesEnabled: true,
+  updateCheckInterval: 60000,
+  updateChannel: 'latest',
+  pendingUpdateVersion: null,
+  env: 'prod',
+  token: '',
+};
+
+function createMemoryStorage(initial = {}) {
+  const map = new Map(Object.entries(initial));
+
+  return {
+    getItem(key) {
+      return map.has(key) ? map.get(key) : null;
+    },
+    setItem(key, value) {
+      map.set(key, value);
+    },
+  };
+}
+
+test('toStorageKey converts all 49 store keys to unique kebab-case strings', () => {
+  assert.equal(STORE_KEYS.length, 49);
+  const mapped = STORE_KEYS.map((key) => toStorageKey(key));
+
+  for (const storageKey of mapped) {
+    assert.match(storageKey, KEBAB_CASE_PATTERN);
+  }
+
+  assert.equal(new Set(mapped).size, STORE_KEYS.length);
+  assert.equal(toStorageKey('channelUIMode'), 'channel-ui-mode');
+  assert.equal(toStorageKey('isAutoLoginEnabled'), 'is-auto-login-enabled');
+  assert.equal(toStorageKey('hotKeyOpenMainWindow'), 'hot-key-open-main-window');
+  assert.equal(toStorageKey('token'), 'token');
+  assert.equal(toStorageKey('env'), 'env');
+});
+
+test('WebStore reads and writes values under kebab-case keys without legacy fallback', () => {
+  const storage = createMemoryStorage({
+    'channelUIMode': '"three-line"',
+    'is-always-on-top': 'undefined',
+    'font-size': 'null',
+    'current-theme': 'null',
+    'token': 'raw-token-value',
+  });
+
+  const webStore = new WebStore({ defaults: DEFAULT_STORE_VALUES, storage });
+  webStore.set('channelUIMode', 'auto');
+  assert.equal(storage.getItem('channel-ui-mode'), '"auto"');
+  assert.equal(storage.getItem('channelUIMode'), '"three-line"');
+  assert.equal(webStore.get('channelUIMode'), 'auto');
+  assert.equal(webStore.get('isAutoLoginEnabled'), false);
+  assert.equal(webStore.get('isAlwaysOnTop'), false);
+  assert.equal(webStore.get('fontSize'), 13);
+  assert.equal(webStore.get('currentTheme'), null);
+  assert.equal(webStore.get('token'), 'raw-token-value');
+});
