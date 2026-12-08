@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import type * as Types from '@/types';
 
-import { openUserInfo, unblockUserFromChannel } from '@/services';
+import { openUserInfo, unblockUserFromChannel } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 

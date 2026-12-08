@@ -5,7 +5,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { openUserInfo, openCreateFriendGroup, sendFriendApplication, editFriendApplication } from '@/services';
+import { openUserInfo, openCreateFriendGroup, sendFriendApplication, editFriendApplication } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
 

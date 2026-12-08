@@ -5,7 +5,7 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
-import { editMember } from '@/services';
+import { editMember } from '@/actions';
 
 type EditNicknamePopupProps = Types.PopupProps<'editNickname'>;
 

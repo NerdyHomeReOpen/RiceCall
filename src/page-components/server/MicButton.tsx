@@ -7,7 +7,7 @@ import { Permission } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { leaveQueue, joinQueue } from '@/services';
+import { leaveQueue, joinQueue } from '@/actions';
 
 import { useWebRTC } from '@/providers/WebRTC';
 import { useContextMenu } from '@/providers/ContextMenu';

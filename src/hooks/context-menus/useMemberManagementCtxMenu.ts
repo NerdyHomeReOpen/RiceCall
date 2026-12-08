@@ -5,7 +5,7 @@ import { Permission } from '@/types';
 
 import { ContextMenu } from '@/utils/context-menu';
 
-import { terminateMember, editChannelPermission, editServerPermission } from '@/services';
+import { terminateMember, editChannelPermission, editServerPermission } from '@/actions';
 
 interface UseMemberManagementCtxMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;

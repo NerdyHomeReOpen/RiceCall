@@ -5,7 +5,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { createChannel } from '@/services';
+import { createChannel } from '@/actions';
 
 import { getDefaultChannel } from '@/utils/default';
 

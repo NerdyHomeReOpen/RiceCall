@@ -5,7 +5,7 @@ import { Permission } from '@/types';
 
 import { ContextMenu } from '@/utils/context-menu';
 
-import { openDirectMessage, openUserInfo, openEditNickname, openBlockMember, terminateMember, editServerPermission } from '@/services';
+import { openDirectMessage, openUserInfo, openEditNickname, openBlockMember, terminateMember, editServerPermission } from '@/actions';
 
 interface UseServerSettingMemberCtxMenuProps {
   user: Pick<Types.User, 'userId'>;

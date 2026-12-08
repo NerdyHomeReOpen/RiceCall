@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type * as Types from '@/types';
 import { Permission } from '@/types';
 
-import { openUserInfo } from '@/services';
+import { openUserInfo } from '@/actions';
 
 import { ALLOWED_MESSAGE_KEYS } from '@/constants';
 

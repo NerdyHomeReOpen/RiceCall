@@ -19,7 +19,7 @@ import {
   openBlockMember,
   terminateMember,
   openInviteMember,
-} from '@/services';
+} from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 

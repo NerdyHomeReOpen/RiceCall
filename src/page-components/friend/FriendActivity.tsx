@@ -3,7 +3,7 @@ import Image from 'next/image';
 
 import type * as Types from '@/types';
 
-import { openUserInfo } from '@/services';
+import { openUserInfo } from '@/actions';
 
 import { getFormatTimeDiff } from '@/utils/language';
 

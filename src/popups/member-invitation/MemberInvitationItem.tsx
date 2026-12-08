@@ -4,7 +4,7 @@ import Image from 'next/image';
 
 import type * as Types from '@/types';
 
-import { acceptMemberInvitation, rejectMemberInvitation } from '@/services';
+import { acceptMemberInvitation, rejectMemberInvitation } from '@/actions';
 
 import { getFormatTimestamp, getFormatTimeDiff } from '@/utils/language';
 

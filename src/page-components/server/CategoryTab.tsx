@@ -6,7 +6,7 @@ import { Permission } from '@/types';
 
 import * as Store from '@/store';
 
-import { connectChannel, moveAllUsersToChannel } from '@/services';
+import { connectChannel, moveAllUsersToChannel } from '@/actions';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useChannelCtxMenu } from '@/hooks/context-menus/useChannelCtxMenu';

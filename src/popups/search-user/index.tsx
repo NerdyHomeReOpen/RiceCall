@@ -7,7 +7,7 @@ import { RelationStatus } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { openApplyFriend } from '@/services';
+import { openApplyFriend } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
 

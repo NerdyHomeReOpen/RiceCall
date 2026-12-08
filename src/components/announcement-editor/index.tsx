@@ -8,7 +8,7 @@ import { TextStyle, FontSize, FontFamily } from '@tiptap/extension-text-style';
 
 import * as ipc from '@/main/ipc';
 
-import { openAlertDialog } from '@/services';
+import { openAlertDialog } from '@/actions';
 
 import { FONT_LIST, MAX_FILE_SIZE } from '@/constants';
 

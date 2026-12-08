@@ -13,7 +13,7 @@ import { Permission } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { openAlertDialog, sendChannelMessage } from '@/services';
+import { openAlertDialog, sendChannelMessage } from '@/actions';
 
 import { MAX_FILE_SIZE, MEMBER_TEXT_MAX_LENGTH } from '@/constants';
 

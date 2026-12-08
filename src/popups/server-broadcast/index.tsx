@@ -5,7 +5,7 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
-import { broadcastChannel, broadcastServer } from '@/services';
+import { broadcastChannel, broadcastServer } from '@/actions';
 
 import { MAX_BROADCAST_LENGTH } from '@/constants';
 

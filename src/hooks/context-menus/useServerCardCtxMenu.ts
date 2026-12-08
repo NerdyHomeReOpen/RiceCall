@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type * as Types from '@/types';
 import { Permission } from '@/types';
 
-import { openServerSetting, favoriteServer, terminateMember } from '@/services';
+import { openServerSetting, favoriteServer, terminateMember } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 

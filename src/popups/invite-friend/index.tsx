@@ -8,7 +8,7 @@ import { RelationStatus } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { openAlertDialog } from '@/services';
+import { openAlertDialog } from '@/actions';
 
 import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 

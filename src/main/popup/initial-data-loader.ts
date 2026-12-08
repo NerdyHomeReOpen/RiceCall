@@ -16,7 +16,7 @@ import {
   fetchMemberApplication,
   fetchMemberApplications,
   fetchMemberInvitation,
-} from '@/services';
+} from '@/main/api/requests';
 
 // A popup cannot open without the records it shows, so a missing one aborts the open.
 function required<T>(value: T | null, name: string): T {

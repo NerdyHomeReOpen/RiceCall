@@ -5,7 +5,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { blockUserFromServer } from '@/services';
+import { blockUserFromServer } from '@/actions';
 
 type BlockMemberPopupProps = Types.PopupProps<'blockMember'>;
 

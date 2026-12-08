@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import type * as Types from '@/types';
 
-import { openEditFriendGroupName, deleteFriendGroup } from '@/services';
+import { openEditFriendGroupName, deleteFriendGroup } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 

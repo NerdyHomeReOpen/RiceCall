@@ -6,7 +6,7 @@ import { Permission, RelationStatus } from '@/types';
 
 import * as Store from '@/store';
 
-import { openDirectMessage } from '@/services';
+import { openDirectMessage } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 import { useLocateMeContext } from '@/providers/LocateMe';

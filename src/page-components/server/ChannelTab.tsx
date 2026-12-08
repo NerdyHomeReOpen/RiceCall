@@ -7,7 +7,7 @@ import { Permission } from '@/types';
 
 import * as Store from '@/store';
 
-import { connectChannel, moveAllUsersToChannel } from '@/services';
+import { connectChannel, moveAllUsersToChannel } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 import { useLocateMeContext } from '@/providers/LocateMe';

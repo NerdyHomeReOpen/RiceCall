@@ -2,10 +2,10 @@ import { ipcMain } from 'electron';
 
 import { setToken, getToken, removeToken, isInvalidTokenError, setTokenRenewer } from '@/api';
 
-import { login as _login, register as _register, autoLogin as _autoLogin } from '@/services';
-
 import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail } from '@/main/electron';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/electron';
+
+import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 
 export async function login(formData: { account: string; password: string }): Promise<{ success: true; token: string } | { success: false }> {
   return await _login(formData)

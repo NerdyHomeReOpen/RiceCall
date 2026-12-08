@@ -9,7 +9,7 @@ import * as ipc from '@/main/ipc';
 
 import * as Store from '@/store';
 
-import { openServerApplication, openChannelEvent, openServerAnnouncement } from '@/services';
+import { openServerApplication, openChannelEvent, openServerAnnouncement } from '@/actions';
 
 import { MESSAGE_VIERER_DEVIATION } from '@/constants';
 

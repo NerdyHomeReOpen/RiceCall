@@ -8,7 +8,7 @@ import * as ipc from '@/main/ipc';
 
 import * as Store from '@/store';
 
-import { openErrorDialog } from '@/services';
+import { openErrorDialog } from '@/actions';
 
 import { REFRESH_REGION_INFO_INTERVAL } from '@/constants';
 

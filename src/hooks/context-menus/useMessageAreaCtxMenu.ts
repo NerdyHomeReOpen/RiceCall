@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import type * as Types from '@/types';
 
-import { openChannelEvent } from '@/services';
+import { openChannelEvent } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 

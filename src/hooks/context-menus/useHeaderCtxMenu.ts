@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import type * as Types from '@/types';
 import { LOCALES } from '@/types/locales';
 
-import { openSystemSetting, openChangeTheme, openAboutUs, openNetworkDiagnosis } from '@/services';
+import { openSystemSetting, openChangeTheme, openAboutUs, openNetworkDiagnosis } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 import { Env } from '@/utils/env';
