@@ -38,15 +38,15 @@ const MainTabItem = React.memo(({ tab, currentServerId, isSelected, onTabSelect 
       <div className={`absolute bottom-0 left-[10px] w-[calc(100%-20px)] h-[30px] overflow-hidden ${isSelected ? 'bg-background' : ''}`} />
       {tab.id === 'server' && (
         <svg
-          className={`relative z-2 flex items-center justify-center min-w-[12px] min-h-[12px] cursor-pointer bg-main-color rounded-[50%] shadow-[0_0_2px_rgb(255_255_255/35%)] ${isSelected ? 'text-main-color' : ''}`}
+          className={`relative z-2 flex items-center justify-center min-w-[12px] min-h-[12px] cursor-pointer bg-main-color rounded-[50%] shadow-[0_0_2px_var(--tab-close-shadow)] ${isSelected ? 'text-main-color' : ''}`}
           onClick={handleCloseButtonClick}
           xmlns="http://www.w3.org/2000/svg"
           width="12"
           height="12"
           viewBox="0 0 24 24"
         >
-          <circle cx="12" cy="12" r="12" fill="var(--main-color, rgb(55 144 206))" />
-          <path d="M17 7L7 17M7 7l10 10" stroke="#fff" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
+          <circle cx="12" cy="12" r="12" fill="var(--main-color)" />
+          <path d="M17 7L7 17M7 7l10 10" stroke="var(--text-inverse)" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
       )}
     </div>

@@ -13,8 +13,8 @@ type NetworkDiagnosisPopupProps = Types.PopupProps<'networkDiagnosis'>;
 
 function getLossClassName(loss: number): string {
   if (loss > 10) return 'text-text-warning';
-  if (loss > 0) return 'text-[#f0a020]';
-  return 'text-[#0fb11f]';
+  if (loss > 0) return 'text-status-warning';
+  return 'text-status-success';
 }
 
 const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo(({ id }) => {
@@ -272,7 +272,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
           >
             <div className="flex flex-row gap-[8px] items-center justify-center w-full min-h-[40px]">
               <div
-                className={`flex shrink-0 items-center justify-center w-[40px] h-[40px] text-[20px] transition-[color] duration-200 ease-[ease] ${stage.status === 'active' ? 'text-text-link' : stage.status === 'completed' ? 'text-[#0fb11f]' : 'text-text-color-quaternary'}`}
+                className={`flex shrink-0 items-center justify-center w-[40px] h-[40px] text-[20px] transition-[color] duration-200 ease-[ease] ${stage.status === 'active' ? 'text-text-link' : stage.status === 'completed' ? 'text-status-success' : 'text-text-color-quaternary'}`}
               >
                 {stage.status === 'active' ? <FaSpinner className="animate-spin" /> : stage.icon}
               </div>
@@ -290,7 +290,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
           </div>
           {index < stages.length - 1 && (
             <div
-              className={`flex flex-[0_0_24px] items-center justify-center text-[11px] transition-[color] duration-200 ease-[ease] ${stage.status === 'completed' ? 'text-[#0fb11f]' : 'text-border'}`}
+              className={`flex flex-[0_0_24px] items-center justify-center text-[11px] transition-[color] duration-200 ease-[ease] ${stage.status === 'completed' ? 'text-status-success' : 'text-border'}`}
             >
               <FaArrowRight />
             </div>
@@ -347,7 +347,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
     return (
       <div className="popup-wrapper">
         <div className="popup-body flex flex-col gap-[20px] items-center justify-center h-full">
-          <div className="text-[16px] font-bold text-[#555]">{t('app-only-feature')}</div>
+          <div className="text-[16px] font-bold text-text-color-tertiary">{t('app-only-feature')}</div>
         </div>
         <div className="popup-footer">
           <div className="button" onClick={handleCloseButtonClick}>
@@ -382,7 +382,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
               aria-selected={activeTab === 'reports'}
             >
               {t('diagnosis-reports')}
-              {(reports.domain || reports.sfu) && <span className="shrink-0 w-[6px] h-[6px] bg-[#0fb11f] rounded-[50%]" aria-hidden />}
+              {(reports.domain || reports.sfu) && <span className="shrink-0 w-[6px] h-[6px] bg-status-success rounded-[50%]" aria-hidden />}
             </div>
           </div>
           <div className="flex flex-1 flex-col min-h-0 overflow-hidden">

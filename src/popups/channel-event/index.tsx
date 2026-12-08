@@ -139,13 +139,13 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
   const getActionContent = (channelEvent: Types.ChannelEvent) => {
     if (channelEvent.type === 'join') {
       return (
-        <div className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-[#0f8318]" title={t('join-current-server')}>
+        <div className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-status-join" title={t('join-current-server')}>
           {t('join-current-server')}
         </div>
       );
     } else if (channelEvent.type === 'leave') {
       return (
-        <div className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-[#cc2121]" title={t('leave-current-server')}>
+        <div className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-status-leave" title={t('leave-current-server')}>
           {t('leave-current-server')}
         </div>
       );
@@ -155,7 +155,7 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
 
       return (
         <div
-          className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-[#0f8318]"
+          className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-status-join"
           title={t('move-to-new-channel', { 0: previousChannelName, 1: nextChannelName })}
         >
           {t('move-to-new-channel', { 0: previousChannelName, 1: nextChannelName })}
@@ -167,13 +167,13 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
   const getCurrentActionContent = (channelEvent: Types.ChannelEvent) => {
     if (channelEvent.type === 'join' || (channelEvent.type === 'move' && channelEvent.nextChannelId === currentChannel.channelId)) {
       return (
-        <div className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-[#0f8318]" title={t('join-current-channel')}>
+        <div className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-status-join" title={t('join-current-channel')}>
           {t('join-current-channel')}
         </div>
       );
     } else if (channelEvent.type === 'leave' || (channelEvent.type === 'move' && channelEvent.previousChannelId === currentChannel.channelId)) {
       return (
-        <div className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-[#cc2121]" title={t('leave-current-channel')}>
+        <div className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-status-leave" title={t('leave-current-channel')}>
           {t('leave-current-channel')}
         </div>
       );

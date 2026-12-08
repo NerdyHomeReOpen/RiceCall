@@ -37,7 +37,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ channels, category
         />
         <div className="inline-flex overflow-hidden text-ellipsis text-text-color-secondary whitespace-nowrap">
           {category.name}
-          <div className="ml-[5px] text-[rgb(255_0_0)]">{`(${category.order})`}</div>
+          <div className="ml-[5px] text-text-warning">{`(${category.order})`}</div>
         </div>
       </div>
       <div className="flex flex-col *:pl-[25px]">

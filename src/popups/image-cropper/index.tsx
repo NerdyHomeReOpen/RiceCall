@@ -152,7 +152,7 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
             ref={canvasRef}
             width={400}
             height={400}
-            className="border border-[#000]"
+            className="border border-text-color"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
@@ -160,8 +160,8 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
             onWheel={handleWheel}
           />
           <div className="col">
-            <div className="input-box col w-[150px] h-[150px] p-[5px] border border-[#888] rounded-[12px] shadow-[0_1px_1px_#00000080]">
-              <canvas ref={previewRef} className="w-full h-full border border-[#888] rounded-[8px]" />
+            <div className="input-box col w-[150px] h-[150px] p-[5px] border border-border-secondary rounded-[12px] shadow-drop">
+              <canvas ref={previewRef} className="w-full h-full border border-border-secondary rounded-[8px]" />
             </div>
           </div>
         </div>

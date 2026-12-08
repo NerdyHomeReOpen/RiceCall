@@ -50,18 +50,15 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ isVisible }) =>
   return (
     <main className="flex flex-col w-full min-w-0 h-full min-h-0" style={isVisible ? {} : { display: 'none' }}>
       <div
-        className={`animate-visibility absolute top-0 left-0 z-10000 flex items-center justify-center w-full h-full bg-[#00000080]`}
+        className={`animate-visibility absolute top-0 left-0 z-10000 flex items-center justify-center w-full h-full bg-overlay-backdrop`}
         style={selectedAnnouncement ? {} : { display: 'none' }}
         onClick={() => setSelectedAnnouncement(null)}
       >
         {selectedAnnouncement && (
-          <div
-            className={`animate-fade-in flex flex-col w-[60%] h-[80%] px-[10px] overflow-y-auto bg-background border border-border rounded-[5px] shadow-[0_1px_1px_#00000080]`}
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className={`animate-fade-in flex flex-col w-[60%] h-[80%] px-[10px] overflow-y-auto bg-background border border-border rounded-[5px] shadow-drop`} onClick={(e) => e.stopPropagation()}>
             <div className="sticky top-0 z-100 flex flex-row gap-[10px] items-center justify-start py-[10px] text-[16px] font-bold bg-background border-b border-b-border">
               <div
-                className="w-fit min-w-[50px] px-[10px] py-[5px] text-text-color-quaternary text-center bg-hover border-2 border-border rounded-[5px] data-[category=general]:text-[#005cbf] data-[category=general]:bg-[#e7f3ff] data-[category=general]:border-[#005cbf] data-[category=update]:text-[#c85a17] data-[category=update]:bg-[#fff0e6] data-[category=update]:border-[#c85a17] data-[category=system]:text-[#e72525] data-[category=system]:bg-[#fae6e6] data-[category=system]:border-[#e72525] data-[category=event]:text-[#1e7e34] data-[category=event]:bg-[#e6ffed] data-[category=event]:border-[#1e7e34]"
+                className="w-fit min-w-[50px] px-[10px] py-[5px] text-text-color-quaternary text-center bg-hover border-2 border-border rounded-[5px] data-[category=general]:text-badge-general data-[category=general]:bg-badge-general-bg data-[category=general]:border-badge-general data-[category=update]:text-badge-update data-[category=update]:bg-badge-update-bg data-[category=update]:border-badge-update data-[category=system]:text-badge-system data-[category=system]:bg-badge-system-bg data-[category=system]:border-badge-system data-[category=event]:text-badge-event data-[category=event]:bg-badge-event-bg data-[category=event]:border-badge-event"
                 data-category={selectedAnnouncement.category}
               >
                 {t(`${selectedAnnouncement.category}`)}
@@ -70,7 +67,7 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ isVisible }) =>
               <div className="flex-1 text-[12px] text-text-color-quinary text-right">{getFormatDate(selectedAnnouncement.publishedAt)}</div>
             </div>
             {selectedAnnouncement.attachmentUrl && (
-              <div className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain">
+              <div className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-banner-background bg-no-repeat bg-center bg-contain">
                 <Image src={selectedAnnouncement.attachmentUrl} alt="announcement" width={1800} height={600} loading="lazy" draggable="false" className="h-full w-full object-contain" />
               </div>
             )}

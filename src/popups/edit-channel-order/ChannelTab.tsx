@@ -32,7 +32,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, onSelect })
       />
       <div className="inline-flex overflow-hidden text-ellipsis text-text-color-secondary whitespace-nowrap">
         {channel.name}
-        <div className="ml-[5px] text-[rgb(255_0_0)]">{`(${channel.order})`}</div>
+        <div className="ml-[5px] text-text-warning">{`(${channel.order})`}</div>
       </div>
     </div>
   );

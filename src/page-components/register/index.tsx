@@ -172,7 +172,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-account')}
-                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
+                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-input-inset hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
                     style={accountError ? { borderColor: 'var(--text-warning)' } : {}}
                   />
                 </div>
@@ -188,7 +188,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-password')}
-                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
+                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-input-inset hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
                     style={passwordError ? { borderColor: 'var(--text-warning)' } : {}}
                   />
                 </div>
@@ -204,7 +204,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-password-again')}
-                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
+                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-input-inset hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
                     style={confirmPasswordError ? { borderColor: 'var(--text-warning)' } : {}}
                   />
                 </div>
@@ -224,7 +224,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-email')}
-                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
+                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-input-inset hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
                     style={emailError ? { borderColor: 'var(--text-warning)' } : {}}
                   />
                 </div>
@@ -239,14 +239,14 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-nickname')}
-                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
+                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-input-inset hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
                     style={usernameError ? { borderColor: 'var(--text-warning)' } : {}}
                   />
                 </div>
                 {usernameError ? <div className="ml-[80px] text-text-warning">{usernameError}</div> : <div className="ml-[80px] text-text-color-quaternary">{t('nickname-hint')}</div>}
               </div>
               <button
-                className="w-[200px] h-[42px] mt-[10px] text-white cursor-pointer bg-[#1680ce] rounded-[4px] hover:bg-[#419ddd] active:bg-[#1680ce] disabled:cursor-not-allowed disabled:bg-[#1680ce] disabled:opacity-60"
+                className="w-[200px] h-[42px] mt-[10px] text-text-inverse cursor-pointer bg-button-auth rounded-[4px] hover:bg-button-auth-hover active:bg-button-auth disabled:cursor-not-allowed disabled:bg-button-auth disabled:opacity-60"
                 onClick={handleSubmit}
                 disabled={!canSubmit}
               >

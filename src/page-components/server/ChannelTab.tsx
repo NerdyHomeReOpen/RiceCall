@@ -168,7 +168,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
           onClick={handleTabExpandedClick}
         />
         <div className={`truncate ${isReceptionLobby ? 'text-text-warning' : 'text-text-color-secondary'}`}>{isLobby ? t(`lobby`) : channel.name}</div>
-        {!isReadonlyChannel && <div className="text-[#808080]">{`(${channelMembers.length}${channel.userLimit > 0 ? `/${channel.userLimit}` : ''})`}</div>}
+        {!isReadonlyChannel && <div className="text-text-muted">{`(${channelMembers.length}${channel.userLimit > 0 ? `/${channel.userLimit}` : ''})`}</div>}
         {isInChannel && !isExpanded && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.svg')] bg-no-repeat bg-cover" />}
       </div>
       <div className="pl-0!" style={isExpanded ? {} : { display: 'none' }}>

@@ -71,7 +71,7 @@ const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friendGroup,
           className={`inline-block min-w-[14px] min-h-[14px] content-[''] bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`}
         />
         <div className="truncate text-text-color-secondary">{friendGroup.name}</div>
-        <div className="text-[#808080]">{!isStranger && !isBlacklist ? `(${onlineCount}/${friendGroupFriends.length})` : `(${friendGroupFriends.length})`}</div>
+        <div className="text-text-muted">{!isStranger && !isBlacklist ? `(${onlineCount}/${friendGroupFriends.length})` : `(${friendGroupFriends.length})`}</div>
       </div>
       <div className="ml-[20px]" style={isExpanded ? {} : { display: 'none' }}>
         {sortedFriendGroupFriends.map((friend) => (

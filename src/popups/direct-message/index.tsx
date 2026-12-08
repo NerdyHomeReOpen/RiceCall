@@ -438,8 +438,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
               <div className="flex items-center w-full h-[22px] after:absolute after:-bottom-px after:left-1/2 after:w-full after:h-[22px] after:content-[''] after:bg-[url('/im/serverin_bkg.svg')] after:bg-no-repeat after:bg-center after:bg-contain after:[transform:translateX(-50%)]">
                 <div className="w-[17px] h-[16px] min-w-[14px] min-h-[14px] ml-[10px] [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover" />
                 <div className="flex items-center w-full ml-[5px]">
-                  <span className="text-[#636363]">{t('official-title')}</span>
-                  <span className="ml-[10px] text-[#0084e3]">{t('is-official')}</span>
+                  <span className="text-text-color-quaternary">{t('official-title')}</span>
+                  <span className="ml-[10px] text-text-official">{t('is-official')}</span>
                 </div>
               </div>
             ) : null}

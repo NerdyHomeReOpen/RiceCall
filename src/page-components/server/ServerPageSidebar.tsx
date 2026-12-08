@@ -170,10 +170,10 @@ const ServerPageSidebar: React.FC = React.memo(() => {
             <div className="line-clamp-2 text-ellipsis text-text-color-quaternary wrap-break-word">{currentServer.name} </div>
           </div>
           <div className="flex gap-[5px] items-center justify-start">
-            <div className="flex items-center justify-start min-w-[75px] text-text-color-quaternary text-shadow-[0_1px_0_#fff] before:relative before:min-w-[12px] before:min-h-[12px] before:mr-[2px] before:content-[''] before:bg-no-repeat before:bg-[position:0_0] before:bg-[url('/channel/ID.svg')]">
+            <div className="flex items-center justify-start min-w-[75px] text-text-color-quaternary text-shadow-[0_1px_0_var(--text-shadow-light)] before:relative before:min-w-[12px] before:min-h-[12px] before:mr-[2px] before:content-[''] before:bg-no-repeat before:bg-[position:0_0] before:bg-[url('/channel/ID.svg')]">
               {currentServer.specialId || currentServer.displayId}
             </div>
-            <div className="flex items-center justify-start min-w-[55px] text-text-color-quaternary text-shadow-[0_1px_0_#fff] before:relative before:min-w-[12px] before:min-h-[12px] before:mr-[2px] before:content-[''] before:bg-no-repeat before:bg-[position:0_0] before:bg-[url('/channel/member.svg')]">
+            <div className="flex items-center justify-start min-w-[55px] text-text-color-quaternary text-shadow-[0_1px_0_var(--text-shadow-light)] before:relative before:min-w-[12px] before:min-h-[12px] before:mr-[2px] before:content-[''] before:bg-no-repeat before:bg-[position:0_0] before:bg-[url('/channel/member.svg')]">
               {onlineMembers.length}
             </div>
             <div className="flex flex-1 gap-[5px] items-center justify-end">
@@ -208,7 +208,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
       </div>
       {isCurrentChannelQueueMode && (
         <>
-          <div className="px-[10px] py-[5px] text-text-color-senary text-shadow-[0_1px_#fff]">{t('mic-order')}</div>
+          <div className="px-[10px] py-[5px] text-text-color-senary text-shadow-[0_1px_var(--text-shadow-light)]">{t('mic-order')}</div>
           <div ref={queueListRef} className="flex flex-1 flex-col min-w-0 min-h-[120px] max-h-[120px] overflow-y-auto">
             <div className="flex flex-col">
               {queueMemberIds.map((queueMemberId) => (
@@ -223,7 +223,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
           />
         </>
       )}
-      <div className="px-[10px] py-[5px] text-text-color-senary text-shadow-[0_1px_#fff]">{isCurrentTab ? t('current-channel') : t('all-channel')}</div>
+      <div className="px-[10px] py-[5px] text-text-color-senary text-shadow-[0_1px_var(--text-shadow-light)]">{isCurrentTab ? t('current-channel') : t('all-channel')}</div>
       <div className="flex flex-1 flex-col min-w-0 min-h-0 overflow-y-auto" onContextMenu={handleChannelListContextMenu}>
         <div className="flex flex-col">
           {isCurrentTab ? (

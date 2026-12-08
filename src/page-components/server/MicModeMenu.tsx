@@ -18,8 +18,8 @@ const MicModeMenu: React.FC = React.memo(() => {
   const volumePercent = useAppSelector((state) => state.webrtc.volumePercent, shallowEqual);
   const volumeThreshold = voiceThreshold;
   const isActive = volumePercent > volumeThreshold;
-  const activeColor = isActive ? getLerpColor('#0fb300', '#be0000', Math.pow(volumePercent / 100, 2)) : 'gray';
-  const voiceThresholdColor = `linear-gradient(to right, ${activeColor} ${volumePercent}%, #eee ${volumePercent}%)`;
+  const activeColor = isActive ? getLerpColor('#0fb300', '#be0000', Math.pow(volumePercent / 100, 2)) : 'var(--text-muted)';
+  const voiceThresholdColor = `linear-gradient(to right, ${activeColor} ${volumePercent}%, var(--text-color-octonary) ${volumePercent}%)`;
   const defaultSpeakingKey = ipc.systemSettings.defaultSpeakingKey.get();
   const isKeyMode = speakingMode === 'key';
   const isAutoMode = speakingMode === 'auto';
@@ -55,7 +55,7 @@ const MicModeMenu: React.FC = React.memo(() => {
           <div style={isAutoMode ? {} : { display: 'none' }} className="flex gap-[5px] items-center">
             <div className="flex gap-[5px] items-center">
               <input
-                className="relative flex-1 h-[8px] appearance-none cursor-pointer border border-border rounded-[5px] shadow-[inset_0_2px_2px_-2px_#0000001f] [&::-webkit-slider-thumb]:w-[8px] [&::-webkit-slider-thumb]:h-[20px] [&::-webkit-slider-thumb]:mt-[-10px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:bg-[url('/channel/Thresholdslider.svg')] before:absolute before:w-full before:h-full before:content-[''] before:bg-[url('/channel/ThresholdLine.svg')] before:bg-repeat-x before:bg-[position:50%_0]"
+                className="relative flex-1 h-[8px] appearance-none cursor-pointer border border-border rounded-[5px] shadow-[inset_0_2px_2px_-2px_var(--border-subtle)] [&::-webkit-slider-thumb]:w-[8px] [&::-webkit-slider-thumb]:h-[20px] [&::-webkit-slider-thumb]:mt-[-10px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:bg-[url('/channel/Thresholdslider.svg')] before:absolute before:w-full before:h-full before:content-[''] before:bg-[url('/channel/ThresholdLine.svg')] before:bg-repeat-x before:bg-[position:50%_0]"
                 type="range"
                 min="0"
                 max="100"

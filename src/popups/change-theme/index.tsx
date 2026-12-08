@@ -177,10 +177,10 @@ const ChangeThemePopup: React.FC = React.memo(() => {
                   {Array.from({ length: 4 }).map((_, i) => (
                     <div
                       key={i}
-                      className={`group relative h-[120px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-[#20a5d8] ${PRESET_THEMES[i]}`}
+                      className={`group relative h-[120px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight ${PRESET_THEMES[i]}`}
                       onClick={handleThemeSelect}
                     >
-                      <div className="relative h-[120px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-[#20a5d8] hidden items-center justify-center w-full text-white bg-[#00000080] group-hover:flex">
+                      <div className="relative h-[120px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight hidden items-center justify-center w-full text-text-inverse bg-overlay-backdrop group-hover:flex">
                         {i === 0 && t('pink-memory')}
                         {i === 1 && t('pure-childhood')}
                         {i === 2 && t('cute-cat')}
@@ -193,19 +193,19 @@ const ChangeThemePopup: React.FC = React.memo(() => {
                   {Array.from({ length: 15 }, (_, i) => (
                     <div
                       key={i + 4}
-                      className={`relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-[#20a5d8] ${PRESET_THEMES[i + 4]}`}
+                      className={`relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight ${PRESET_THEMES[i + 4]}`}
                       onClick={handleThemeSelect}
                     />
                   ))}
                   <div
-                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-[#20a5d8] bg-[url('/palette.svg')]"
+                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight bg-[url('/palette.svg')]"
                     onClick={handleColorSelectButtonClick}
                   />
                   {customThemes.slice(0, 7).map((customTheme, i) => (
                     <CustomThemeItem key={`custom-${i}`} index={i} customTheme={customTheme} onThemeSelect={handleThemeSelect} onThemeRemove={handleThemeRemove} />
                   ))}
                   <div
-                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-[#20a5d8] min-w-[60px] min-h-[60px] bg-[url('/user_defined.svg')] hover:bg-position-[-58px_0] active:bg-position-[-116px_0]"
+                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight min-w-[60px] min-h-[60px] bg-[url('/user_defined.svg')] hover:bg-position-[-58px_0] active:bg-position-[-116px_0]"
                     onClick={handleUploadImageButtonClick}
                   />
                   <input type="file" ref={ImageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
@@ -270,7 +270,7 @@ const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, cus
 
   return customTheme ? (
     <div
-      className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-[#20a5d8]"
+      className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight"
       style={
         {
           'backgroundColor': customTheme.mainColor,

@@ -123,7 +123,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
             <>
               <div className="flex flex-col w-full max-w-[400px]">
                 <div className="block w-auto mb-[5px] text-text-color-secondary text-left">{t('account')}</div>
-                <div className="group relative flex border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary" ref={comboRef}>
+                <div className="group relative flex border border-border shadow-input-inset hover:border-border-secondary" ref={comboRef}>
                   <input
                     type="text"
                     name="account"
@@ -133,7 +133,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                     className="relative flex-1 h-[29px] p-[8px] transition-shadow duration-300 ease-[ease]"
                   />
                   <div
-                    className="relative flex items-center justify-center w-[25px] h-full before:w-[2px] before:h-[20px] before:mr-[3px] before:content-[''] before:bg-[url('/channel/icon_v_split.svg')] before:bg-no-repeat before:bg-[position:0_0] after:w-[20px] after:h-[12px] after:content-[''] after:bg-[url('/login_combobox_triangle.svg')] after:bg-no-repeat after:bg-[position:-7px_0] group-hover:bg-[linear-gradient(to_bottom,#fff_0%,#f3f3f3_50%,#e0e0e0_100%)] group-hover:after:bg-[position:-33px_0] active:bg-[linear-gradient(to_bottom,#e0e0e0_0%,#f3f3f3_50%,#fff_100%)] active:after:bg-[position:-59px_0]"
+                    className="relative flex items-center justify-center w-[25px] h-full before:w-[2px] before:h-[20px] before:mr-[3px] before:content-[''] before:bg-[url('/channel/icon_v_split.svg')] before:bg-no-repeat before:bg-[position:0_0] after:w-[20px] after:h-[12px] after:content-[''] after:bg-[url('/login_combobox_triangle.svg')] after:bg-no-repeat after:bg-[position:-7px_0] group-hover:bg-[linear-gradient(to_bottom,var(--select-gradient-start)_0%,var(--select-gradient-mid)_50%,var(--select-gradient-end)_100%)] group-hover:after:bg-[position:-33px_0] active:bg-[linear-gradient(to_bottom,var(--select-gradient-end)_0%,var(--select-gradient-mid)_50%,var(--select-gradient-start)_100%)] active:after:bg-[position:-59px_0]"
                     onClick={handleAccountSelectClick}
                   />
                   <div
@@ -167,7 +167,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
               </div>
               <div className="flex flex-col w-full max-w-[400px]">
                 <div className="block w-auto mb-[5px] text-text-color-secondary text-left">{t('password')}</div>
-                <div className="group relative flex border border-border shadow-[inset_1px_1px_3px_#0000001f] hover:border-border-secondary">
+                <div className="group relative flex border border-border shadow-input-inset hover:border-border-secondary">
                   <input
                     type="password"
                     name="password"
@@ -203,7 +203,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                 </div>
               </div>
               <button
-                className="w-[200px] h-[42px] mt-[10px] text-white cursor-pointer bg-[#1680ce] rounded-[4px] hover:bg-[#419ddd] active:bg-[#1680ce] disabled:cursor-not-allowed disabled:bg-[#1680ce] disabled:opacity-60"
+                className="w-[200px] h-[42px] mt-[10px] text-text-inverse cursor-pointer bg-button-auth rounded-[4px] hover:bg-button-auth-hover active:bg-button-auth disabled:cursor-not-allowed disabled:bg-button-auth disabled:opacity-60"
                 onClick={handleSubmit}
                 tabIndex={-1}
                 disabled={!account || !password}
