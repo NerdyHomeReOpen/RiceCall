@@ -101,7 +101,7 @@ const FriendPageHeader: React.FC = React.memo(() => {
           <BadgeList badges={userBadges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
         </div>
       </div>
-      <div className="group/signature flex gap-[5px] items-center w-[60%] h-[40px] px-[5px] py-[2px] ml-[100px] border border-[#fff0] focus-within:border-border focus-within:rounded-[3px]">
+      <div className="group/signature flex gap-[5px] items-center w-[60%] h-[40px] px-[5px] py-[2px] ml-[100px] border border-transparent focus-within:border-border focus-within:rounded-[3px]">
         <textarea
           ref={signatureInputRef}
           className="z-1 flex flex-wrap items-center justify-start w-full h-full resize-none empty:before:block empty:before:pointer-events-none empty:before:content-[attr(data-placeholder-text)]"

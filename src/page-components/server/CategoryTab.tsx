@@ -171,7 +171,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
           onClick={handleTabExpandedClick}
         />
         <div className={`truncate ${isReceptionLobby ? 'text-text-warning' : 'text-text-color-secondary'}`}>{category.name}</div>
-        {!isReadonlyChannel && <div className="text-[#808080]">{`(${categoryMembers.length}${category.userLimit > 0 ? `/${category.userLimit}` : ''})`}</div>}
+        {!isReadonlyChannel && <div className="text-text-muted">{`(${categoryMembers.length}${category.userLimit > 0 ? `/${category.userLimit}` : ''})`}</div>}
         {!isExpanded && isInCategory && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.svg')] bg-no-repeat bg-cover" />}
       </div>
       <div style={isExpanded ? {} : { display: 'none' }}>

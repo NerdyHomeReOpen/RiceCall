@@ -58,14 +58,14 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
   return (
     <>
       <div className="w-full max-w-[900px]">
-        <div className="group/banner relative flex aspect-[3/1] overflow-hidden rounded-[5px] transition-all duration-200 ease-[ease-in-out] hover:shadow-[0_0_5px_0_#0000003f] hover:transform-[scale(1.01)]">
+        <div className="group/banner relative flex aspect-[3/1] overflow-hidden rounded-[5px] transition-all duration-200 ease-[ease-in-out] hover:shadow-soft hover:transform-[scale(1.01)]">
           <div ref={containerRef} className="flex flex-row w-full h-full overflow-x-auto scroll-smooth snap-x snap-mandatory [&::-webkit-scrollbar]:hidden">
             {sortedAnnouncements.length > 0 ? (
               sortedAnnouncements.map((announcement) =>
                 announcement.attachmentUrl ? (
                   <div
                     key={announcement.announcementId}
-                    className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain"
+                    className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-banner-background bg-no-repeat bg-center bg-contain"
                     onClick={() => onAnnouncementSelect(announcement)}
                   >
                     <Image src={announcement.attachmentUrl} alt="announcement_attachment" width={1800} height={600} loading="lazy" draggable="false" className="h-full w-full object-contain" />
@@ -73,7 +73,7 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
                 ) : (
                   <div
                     key={announcement.announcementId}
-                    className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain"
+                    className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-banner-background bg-no-repeat bg-center bg-contain"
                     onClick={() => onAnnouncementSelect(announcement)}
                   >
                     <Image loading="lazy" src="/ricecall_logo.svg" alt="RiceCall logo" height={80} width={-1} />
@@ -82,7 +82,7 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
                 ),
               )
             ) : (
-              <div className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain">
+              <div className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-banner-background bg-no-repeat bg-center bg-contain">
                 <Image loading="lazy" src="/ricecall_logo.svg" alt="RiceCall logo" height={80} width={-1} />
               </div>
             )}
@@ -93,19 +93,19 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
                 {sortedAnnouncements.map((_, index) => (
                   <nav
                     key={index}
-                    className={`flex items-center justify-center h-[8px] aspect-square text-white border-none rounded-[4px] transition-all duration-200 ease-[ease-in-out] ${index === selectedAnnouncementIndex ? 'w-[16px] bg-white shadow-[0_0_5px_0_#0000003f]' : 'w-[8px] bg-[#0006] hover:bg-[#000000b3]'}`}
+                    className={`flex items-center justify-center h-[8px] aspect-square text-text-inverse border-none rounded-[4px] transition-all duration-200 ease-[ease-in-out] ${index === selectedAnnouncementIndex ? 'w-[16px] bg-text-inverse shadow-soft' : 'w-[8px] bg-overlay-control hover:bg-overlay-control-hover'}`}
                     onClick={() => setSelectedAnnouncementIndex(index)}
                   />
                 ))}
               </div>
               <nav
-                className="absolute top-1/2 z-10 flex items-center justify-center w-[30px] h-[30px] p-[10px] text-[10px] text-white cursor-pointer bg-[#0006] border-none rounded-[10px] transition-all duration-200 ease-[ease-in-out] hover:bg-[#000000b3] group-hover/banner:transform-[translateX(0)] left-[10px] transform-[translateX(-100px)]"
+                className="absolute top-1/2 z-10 flex items-center justify-center w-[30px] h-[30px] p-[10px] text-[10px] text-text-inverse cursor-pointer bg-overlay-control border-none rounded-[10px] transition-all duration-200 ease-[ease-in-out] hover:bg-overlay-control-hover group-hover/banner:transform-[translateX(0)] left-[10px] transform-[translateX(-100px)]"
                 onClick={handlePreviousAnnouncementButtonClick}
               >
                 {'◀'}
               </nav>
               <nav
-                className="absolute top-1/2 z-10 flex items-center justify-center w-[30px] h-[30px] p-[10px] text-[10px] text-white cursor-pointer bg-[#0006] border-none rounded-[10px] transition-all duration-200 ease-[ease-in-out] hover:bg-[#000000b3] group-hover/banner:transform-[translateX(0)] right-[10px] transform-[translateX(100px)]"
+                className="absolute top-1/2 z-10 flex items-center justify-center w-[30px] h-[30px] p-[10px] text-[10px] text-text-inverse cursor-pointer bg-overlay-control border-none rounded-[10px] transition-all duration-200 ease-[ease-in-out] hover:bg-overlay-control-hover group-hover/banner:transform-[translateX(0)] right-[10px] transform-[translateX(100px)]"
                 onClick={handleNextAnnouncementButtonClick}
               >
                 {'▶'}

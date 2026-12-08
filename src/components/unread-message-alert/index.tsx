@@ -13,7 +13,7 @@ const UnreadMessageAlert: React.FC<UnreadMessageAlertProps> = React.memo(({ unre
     <>
       {unreadMessageCount > 0 && (
         <div
-          className="absolute right-[10px] h-[24px] px-[5px] text-[12px] leading-[24px] text-white text-center bg-[#ff3b3b] rounded-[12px] transition-[color,background-color] duration-200 ease-[ease] hover:cursor-pointer hover:bg-[#cc2121]"
+          className="absolute right-[10px] h-[24px] px-[5px] text-[12px] leading-[24px] text-text-inverse text-center bg-unread-badge rounded-[12px] transition-[color,background-color] duration-200 ease-[ease] hover:cursor-pointer hover:bg-unread-badge-hover"
           onClick={onAlertClick}
         >
           {t('has-new-message', { 0: unreadMessageCount })}

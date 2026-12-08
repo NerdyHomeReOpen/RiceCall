@@ -249,7 +249,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const renderServerListContent = (isHidden: boolean, hiddenTipKey: string, emptyTipKey: string, serverCards: React.ReactNode[]) => {
     if (isHidden) {
       return (
-        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-[#436da1] text-center bg-[url('/card/bg_list_tips.svg')] bg-no-repeat bg-center bg-auto">
+        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-text-server-tips text-center bg-[url('/card/bg_list_tips.svg')] bg-no-repeat bg-center bg-auto">
           {t(`${hiddenTipKey}.top`)}
           <br />
           {t(`${hiddenTipKey}.bottom`)}
@@ -259,7 +259,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
 
     if (!serverCards.length)
       return (
-        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-[#436da1] text-center bg-[url('/card/bg_list_tips.svg')] bg-no-repeat bg-center bg-auto">
+        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-text-server-tips text-center bg-[url('/card/bg_list_tips.svg')] bg-no-repeat bg-center bg-auto">
           {t(emptyTipKey)}
         </div>
       );
@@ -272,7 +272,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
       <div className="flex flex-col justify-between h-full min-h-0 [background-image:unset]!">
         <div
           data-draggable
-          className="relative flex flex-col gap-[5px] items-center justify-center w-full min-h-[225px] pt-[30px] pb-[60px] text-white bg-[url('/im/wallpaper.svg')] bg-cover [-webkit-app-region:drag]"
+          className="relative flex flex-col gap-[5px] items-center justify-center w-full min-h-[225px] pt-[30px] pb-[60px] text-text-inverse bg-[url('/im/wallpaper.svg')] bg-cover [-webkit-app-region:drag]"
         >
           <div className="absolute top-[10px] right-0 flex items-center justify-evenly w-[50px] [-webkit-app-region:no-drag]">
             <div
@@ -285,24 +285,24 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
             />
           </div>
           <div
-            className={`relative inline-block w-[74px] h-[74px] transition-all duration-300 ease-[ease-in-out] [-webkit-app-region:no-drag] after:absolute after:-top-[7px] after:-left-[7px] after:z-1 after:w-[88px] after:h-[88px] after:content-[''] after:bg-[url('/im/avatar_border.svg')] after:bg-no-repeat after:bg-position-[0_0] ${isSelf ? 'cursor-pointer hover:rounded-[3px] hover:[box-shadow:0_0_3px_6px_rgb(255_255_255/100%)]' : ''}`}
+            className={`relative inline-block w-[74px] h-[74px] transition-all duration-300 ease-[ease-in-out] [-webkit-app-region:no-drag] after:absolute after:-top-[7px] after:-left-[7px] after:z-1 after:w-[88px] after:h-[88px] after:content-[''] after:bg-[url('/im/avatar_border.svg')] after:bg-no-repeat after:bg-position-[0_0] ${isSelf ? 'cursor-pointer hover:rounded-[3px] hover:shadow-[0_0_3px_6px_var(--text-inverse)]' : ''}`}
             onClick={handleAvatarClick}
           >
             <Image src={target.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="user_avatar" width={74} height={74} loading="lazy" draggable="false" />
           </div>
           <div className="row gap-[3px] mt-[5px]">
-            <p className="max-w-[250px] overflow-hidden text-ellipsis text-[20px] font-bold text-white whitespace-nowrap cursor-text select-text [-webkit-app-region:no-drag]">{target.name}</p>
+            <p className="max-w-[250px] overflow-hidden text-ellipsis text-[20px] font-bold text-text-inverse whitespace-nowrap cursor-text select-text [-webkit-app-region:no-drag]">{target.name}</p>
             {target.vip > 0 && <div className={`vip-icon vip-${target.vip}`} />}
             <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={true} />
             {target.isVerified ? <div className="w-[17px] h-[16px] [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover" title={t('is-official')} /> : null}
           </div>
-          <p className="text-white cursor-pointer select-text [-webkit-app-region:no-drag]" onClick={handleAccountTextClick}>
+          <p className="text-text-inverse cursor-pointer select-text [-webkit-app-region:no-drag]" onClick={handleAccountTextClick}>
             @{target.displayId}
           </p>
-          <p className="text-white [-webkit-app-region:no-drag]">
+          <p className="text-text-inverse [-webkit-app-region:no-drag]">
             {t(target.gender.toLowerCase())} · {getUserAge()} · {t(target.country, { ns: 'country' })}
           </p>
-          <p className="flex flex-wrap items-center justify-center max-w-[75%] overflow-auto [-webkit-line-clamp:2] [line-clamp:2] text-white text-center cursor-text select-text [-webkit-box-orient:vertical]">
+          <p className="flex flex-wrap items-center justify-center max-w-[75%] overflow-auto [-webkit-line-clamp:2] [line-clamp:2] text-text-inverse text-center cursor-text select-text [-webkit-box-orient:vertical]">
             {target.signature}
           </p>
           <div className="absolute bottom-0 flex w-full">
@@ -357,7 +357,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
           <div className="label">{t('recent-earned')}</div>
           <div className="flex gap-[2px] items-center min-h-[30px] p-[2px] bg-background-secondary border border-border">
             {badges.map((badge: Types.Badge) => (
-              <div key={badge.badgeId} className="flex p-[2px] border border-[#fff0] hover:bg-hover hover:border-border hover:rounded-[2px]">
+              <div key={badge.badgeId} className="flex p-[2px] border border-transparent hover:bg-hover hover:border-border hover:rounded-[2px]">
                 <BadgeItem key={badge.badgeId} badge={badge} position="left-top" direction="right-top" />
               </div>
             ))}

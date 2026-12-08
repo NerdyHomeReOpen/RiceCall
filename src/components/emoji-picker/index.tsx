@@ -166,7 +166,7 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
               </div>
             </div>
             <div className="group select-box w-[90px]! ml-[8px] cursor-pointer" onMouseDown={handleColorPickerClick}>
-              <div className="flex items-center w-full h-[28px] pr-[25px] bg-background border border-border shadow-[inset_1px_1px_3px_#0000001f] group-hover:border-border-secondary">
+              <div className="flex items-center w-full h-[28px] pr-[25px] bg-background border border-border shadow-input-inset group-hover:border-border-secondary">
                 <div className="w-[50px] h-[17px] ml-[6px] border border-border" style={{ backgroundColor: selectedColor }} />
               </div>
             </div>
@@ -178,7 +178,7 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
             aria-labelledby="btn-def"
             tabIndex={0}
           >
-            <div className="grid grid-cols-[repeat(10,1fr)] auto-rows-[24px] gap-0 w-full h-full p-0 overflow-auto bg-background border-t border-l border-t-[#0000001f] border-l-[#0000001f]">
+            <div className="grid grid-cols-[repeat(10,1fr)] auto-rows-[24px] gap-0 w-full h-full p-0 overflow-auto bg-background border-t border-l border-t-border-subtle border-l-border-subtle">
               {DEFAULT_EMOJIS.map((e) => (
                 <EmojiItem key={`def-${e.code}`} emoji={e} onEmojiSelect={handleEmojiSelect} />
               ))}
@@ -189,7 +189,7 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
             aria-labelledby="btn-other"
             tabIndex={0}
           >
-            <div className="grid grid-cols-[repeat(10,1fr)] auto-rows-[24px] gap-0 w-full h-full p-0 overflow-auto bg-background border-t border-l border-t-[#0000001f] border-l-[#0000001f]">
+            <div className="grid grid-cols-[repeat(10,1fr)] auto-rows-[24px] gap-0 w-full h-full p-0 overflow-auto bg-background border-t border-l border-t-border-subtle border-l-border-subtle">
               {TW_EMOJIS.map((e) => (
                 <EmojiItem key={`other-${e.code}`} emoji={e} onEmojiSelect={handleEmojiSelect} />
               ))}

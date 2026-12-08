@@ -35,7 +35,7 @@ const ActionLink: React.FC<ActionLinkProps> = React.memo(({ href }) => {
   if (!displayId) return <span>{href}</span>;
 
   return (
-    <span className="relative flex flex-col p-[5px] bg-background border border-border rounded-[10px] shadow-[0_0_5px_1px_rgb(0_0_0/10%)]">
+    <span className="relative flex flex-col p-[5px] bg-background border border-border rounded-[10px] shadow-card">
       <span className="flex flex-row items-center justify-start">
         <span className="w-[15px] h-[15px] bg-[url('/im/invitenotify.svg')] bg-no-repeat bg-center bg-contain" />
         <span className="ml-[5px] text-[14px] text-text-color-quinary">{t('join-server-invitation')}</span>

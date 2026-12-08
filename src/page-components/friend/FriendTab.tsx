@@ -117,7 +117,7 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
         {displayedServer && (
           <div className="flex gap-[2px] items-center cursor-pointer" onClick={handleServerNameClick}>
             <div className="w-[16px] h-[18px] content-[''] bg-[url('/mylocation.svg')] bg-no-repeat bg-center bg-auto" />
-            <div className="min-h-[18px] truncate leading-[18px] text-[#3a9abe]">{displayedServer.name}</div>
+            <div className="min-h-[18px] truncate leading-[18px] text-text-friend-server">{displayedServer.name}</div>
           </div>
         )}
         {isSignatureVisible && <div className="max-w-full min-h-[18px] truncate text-text-color-quaternary select-none">{friend.signature}</div>}

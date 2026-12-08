@@ -243,7 +243,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               </select>
             </div>
             <div
-              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-[0_0_0_2px_#6496fa4d] ${isTextAlignLeft ? 'text-white bg-[#a7c0e9] border-[#50a1db]' : 'hover:bg-hover active:bg-selected'}`}
+              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-focus ${isTextAlignLeft ? 'text-text-inverse bg-popup-tab-active border-button-primary-border' : 'hover:bg-hover active:bg-selected'}`}
               onClick={handleTextAlignLeftClick}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -254,7 +254,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               </svg>
             </div>
             <div
-              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-[0_0_0_2px_#6496fa4d] ${isTextAlignCenter ? 'text-white bg-[#a7c0e9] border-[#50a1db]' : 'hover:bg-hover active:bg-selected'}`}
+              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-focus ${isTextAlignCenter ? 'text-text-inverse bg-popup-tab-active border-button-primary-border' : 'hover:bg-hover active:bg-selected'}`}
               onClick={handleTextAlignCenterClick}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -265,7 +265,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               </svg>
             </div>
             <div
-              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-[0_0_0_2px_#6496fa4d] ${isTextAlignRight ? 'text-white bg-[#a7c0e9] border-[#50a1db]' : 'hover:bg-hover active:bg-selected'}`}
+              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-focus ${isTextAlignRight ? 'text-text-inverse bg-popup-tab-active border-button-primary-border' : 'hover:bg-hover active:bg-selected'}`}
               onClick={handleTextAlignRightClick}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -276,7 +276,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               </svg>
             </div>
             <div
-              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-[0_0_0_2px_#6496fa4d] ${isBold ? 'text-white bg-[#a7c0e9] border-[#50a1db]' : 'hover:bg-hover active:bg-selected'}`}
+              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-focus ${isBold ? 'text-text-inverse bg-popup-tab-active border-button-primary-border' : 'hover:bg-hover active:bg-selected'}`}
               onClick={handleBoldClick}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -284,7 +284,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               </svg>
             </div>
             <div
-              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-[0_0_0_2px_#6496fa4d] ${isItalic ? 'text-white bg-[#a7c0e9] border-[#50a1db]' : 'hover:bg-hover active:bg-selected'}`}
+              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-focus ${isItalic ? 'text-text-inverse bg-popup-tab-active border-button-primary-border' : 'hover:bg-hover active:bg-selected'}`}
               onClick={handleItalicClick}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -292,7 +292,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               </svg>
             </div>
             <div
-              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-[0_0_0_2px_#6496fa4d] ${isUnderline ? 'text-white bg-[#a7c0e9] border-[#50a1db]' : 'hover:bg-hover active:bg-selected'}`}
+              className={`flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-focus ${isUnderline ? 'text-text-inverse bg-popup-tab-active border-button-primary-border' : 'hover:bg-hover active:bg-selected'}`}
               onClick={handleUnderlineClick}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -300,13 +300,13 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               </svg>
             </div>
             <div
-              className="flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-[0_0_0_2px_#6496fa4d] hover:bg-hover active:bg-selected"
+              className="flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-focus hover:bg-hover active:bg-selected"
               onClick={handleTextColorClick}
             >
               <div className="w-[16px] h-[16px] rounded-[2px]" style={{ backgroundColor: textColor || '#FFFFFF' }} />
             </div>
             <div
-              className="flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-[0_0_0_2px_#6496fa4d] hover:bg-hover active:bg-selected"
+              className="flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-focus hover:bg-hover active:bg-selected"
               onClick={handleEmojiPickerClick}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
@@ -315,7 +315,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               </svg>
             </div>
             <div
-              className="flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-[0_0_0_2px_#6496fa4d] hover:bg-hover active:bg-selected"
+              className="flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-focus hover:bg-hover active:bg-selected"
               onClick={handleEmbedLinkInputClick}
             >
               <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">

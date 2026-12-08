@@ -95,8 +95,8 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
             </div>
             <div className="flex flex-col">
               <div className="text-text-color-quaternary">{`${t('level')} ${member.level} (${member.xp}/${member.requiredXp})`}</div>
-              <div className="h-[5px] bg-[#e5e7eb] border border-[#b6b6b6] rounded-[2.5px]">
-                <div className="h-full bg-[#f6b03b] rounded-[2px]" style={{ width: `${(member.xp / member.requiredXp) * 100}%` }} />
+              <div className="h-[5px] bg-xp-bar-track border border-xp-bar-border rounded-[2.5px]">
+                <div className="h-full bg-xp-bar-fill rounded-[2px]" style={{ width: `${(member.xp / member.requiredXp) * 100}%` }} />
               </div>
             </div>
           </div>
@@ -108,7 +108,7 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
           <div className="flex items-center">
             <div className="flex items-center">
               <div className={`permission-${member.gender} permission-lv-${member.permissionLevel}`} />
-              <div className="text-[#25476a] before:content-['['] after:content-[']']">{getPermissionText(member.permissionLevel)}</div>
+              <div className="text-text-permission before:content-['['] after:content-[']']">{getPermissionText(member.permissionLevel)}</div>
             </div>
             <div className="min-w-[2px] min-h-[12px] mx-[5px] bg-[url('/icon_v_split.svg')] bg-no-repeat bg-position-[0_0] bg-auto" />
             <div className="flex items-center">

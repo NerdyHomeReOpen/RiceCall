@@ -169,43 +169,43 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
     <div className="popup-wrapper">
       <div className="sticky top-0 z-1 flex justify-between w-full px-[5px] py-[8px] bg-[url('/channel/chn_toolbar_bg.svg')]">
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_add.svg')] ${!canAdd ? 'disabled' : ''}`}
+          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_add.svg')] ${!canAdd ? 'disabled' : ''}`}
           onClick={handleAddChannelButtonClick}
         >
           {t('create')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_rename.svg')] ${!canRename ? 'disabled' : ''}`}
+          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_rename.svg')] ${!canRename ? 'disabled' : ''}`}
           onClick={handleChangeChannelNameButtonClick}
         >
           {t('change-name')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_delete.svg')] ${!canDelete ? 'disabled' : ''}`}
+          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_delete.svg')] ${!canDelete ? 'disabled' : ''}`}
           onClick={handleDeleteChannelButtonClick}
         >
           {t('delete')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_up.svg')] ${!canMoveUp ? 'disabled' : ''}`}
+          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_up.svg')] ${!canMoveUp ? 'disabled' : ''}`}
           onClick={handleMoveUpButtonClick}
         >
           {t('move-up')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_down.svg')] ${!canMoveDown ? 'disabled' : ''}`}
+          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_down.svg')] ${!canMoveDown ? 'disabled' : ''}`}
           onClick={handleMoveDownButtonClick}
         >
           {t('move-down')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_head.svg')] ${!canTop ? 'disabled' : ''}`}
+          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_head.svg')] ${!canTop ? 'disabled' : ''}`}
           onClick={handleTopButtonClick}
         >
           {t('move-top')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-[#fff0] hover:bg-[#ffffff4d] hover:border-border active:bg-[#ffffff96] before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_end.svg')] ${!canBottom ? 'disabled' : ''}`}
+          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_end.svg')] ${!canBottom ? 'disabled' : ''}`}
           onClick={handleBottomButtonClick}
         >
           {t('move-bottom')}

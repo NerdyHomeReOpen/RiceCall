@@ -191,10 +191,10 @@ const MicButton: React.FC = React.memo(() => {
     <div className={getMicButtonClass()} onClick={handleMicButtonClick}>
       <div className={getMicIconClass()} />
       <div className="flex flex-col items-center">
-        <div className={isMicTaken ? 'text-[#62a35b]' : isQueuing ? 'text-[#dda11e]' : 'text-[#2594ca]'} style={{ fontSize: isIdling ? '17px' : '14px' }}>
+        <div className={isMicTaken ? 'text-status-mic-taken' : isQueuing ? 'text-status-mic-queuing' : 'text-status-mic-idle'} style={{ fontSize: isIdling ? '17px' : '14px' }}>
           {getMicText()}
         </div>
-        <div className="text-[12px] text-[#777]">{getMicSubText()}</div>
+        <div className="text-[12px] text-text-muted">{getMicSubText()}</div>
       </div>
     </div>
   );

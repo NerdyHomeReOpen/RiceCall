@@ -135,7 +135,7 @@ const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, o
       >
         {marker && (
           <div
-            className="absolute w-[12px] h-[12px] -translate-x-1/2 -translate-y-1/2 pointer-events-none border-2 border-white rounded-full shadow-[0_0_0_1px_#00000099]"
+            className="absolute w-[12px] h-[12px] -translate-x-1/2 -translate-y-1/2 pointer-events-none border-2 border-text-inverse rounded-full shadow-marker"
             style={{ left: marker.x, top: marker.y, backgroundColor: marker.color }}
           />
         )}
@@ -143,7 +143,7 @@ const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, o
       <div className="grid grid-cols-[repeat(8,1fr)] gap-[4px] mt-[5px]">
         {Array.from({ length: RECENT_COLOR_SLOTS }, (_, i) => recentColors[i]).map((color, i) =>
           color ? (
-            <div key={i} className="h-[20px] cursor-pointer border border-border hover:border-[#20a5d8]" style={{ backgroundColor: color }} title={color} onClick={() => selectColor(color)} />
+            <div key={i} className="h-[20px] cursor-pointer border border-border hover:border-border-highlight" style={{ backgroundColor: color }} title={color} onClick={() => selectColor(color)} />
           ) : (
             <div key={i} className="h-[20px] border border-border" />
           ),

@@ -16,7 +16,7 @@ const EnvironmentOption: React.FC<EnvironmentOptionProps> = React.memo(({ option
   return (
     <button
       key={option.value}
-      className="w-[200px] h-[42px] mt-[10px] text-white cursor-pointer bg-[#1680ce] rounded-[4px] hover:bg-[#419ddd] active:bg-[#1680ce] disabled:cursor-not-allowed disabled:bg-[#1680ce] disabled:opacity-60"
+      className="w-[200px] h-[42px] mt-[10px] text-text-inverse cursor-pointer bg-button-auth rounded-[4px] hover:bg-button-auth-hover active:bg-button-auth disabled:cursor-not-allowed disabled:bg-button-auth disabled:opacity-60"
       onClick={handleClick}
     >
       {t(option.translationKey)}
