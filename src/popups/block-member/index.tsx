@@ -5,7 +5,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { blockUserFromServer } from '@/actions';
+import { blockMemberFromServer } from '@/actions';
 
 type BlockMemberPopupProps = Types.PopupProps<'blockMember'>;
 
@@ -23,7 +23,7 @@ const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serv
   };
 
   const handleConfirmBtnClick = () => {
-    blockUserFromServer(member.userId, serverId, -1);
+    blockMemberFromServer(member.userId, serverId, -1);
     ipc.popup.close(id);
   };
 

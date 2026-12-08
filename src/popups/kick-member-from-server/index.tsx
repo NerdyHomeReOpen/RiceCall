@@ -5,7 +5,7 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
-import { blockUserFromServer } from '@/actions';
+import { blockMemberFromServer } from '@/actions';
 
 import { KICK_TIME_FORMAT_OPTIONS, KICK_REASON_OPTIONS, KICK_REASON_OTHER_MAX_LENGTH } from '@/constants';
 
@@ -73,7 +73,7 @@ const KickMemberFromServerPopup: React.FC<KickMemberFromServerPopupProps> = Reac
   };
 
   const handleConfirmBtnClick = () => {
-    blockUserFromServer(member.userId, serverId, Date.now() + getBlockTime());
+    blockMemberFromServer(member.userId, serverId, Date.now() + getBlockTime());
     ipc.popup.close(id);
   };
 

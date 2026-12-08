@@ -3,7 +3,7 @@ import type * as Types from '@/types';
 import * as ipc from '@/main/ipc';
 
 export function openAboutUs(): void {
-  ipc.popup.open('aboutus', 'aboutUs');
+  ipc.popup.open('aboutUs', 'aboutUs');
 }
 
 export function openAlertDialog(message: string, callback: () => void): void {
@@ -140,9 +140,9 @@ export function openServerAnnouncement(serverAnnouncement: Types.Server['announc
   ipc.popup.open('serverAnnouncement', 'serverAnnouncement', { serverAnnouncement });
 }
 
-export function openServerApplication(userId: Types.User['userId'], serverId: Types.Server['serverId'], onSubmit: (action: string) => void): void {
-  ipc.popup.open('serverApplication', 'serverApplication', { userId, serverId });
-  ipc.popup.onSubmit('serverApplication', onSubmit);
+export function openServerApp(userId: Types.User['userId'], serverId: Types.Server['serverId'], onSubmit: (action: string) => void): void {
+  ipc.popup.open('serverApp', 'serverApp', { userId, serverId });
+  ipc.popup.onSubmit('serverApp', onSubmit);
 }
 
 export function openServerBroadcast(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {

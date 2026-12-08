@@ -5,17 +5,17 @@ import type * as Types from '@/types';
 import { Permission } from '@/types';
 
 import {
-  increaseUserQueueTime,
-  moveUserQueuePositionUp,
-  moveUserQueuePositionDown,
-  removeUserFromQueue,
+  increaseMemberQueueTime,
+  moveMemberQueuePositionUp,
+  moveMemberQueuePositionDown,
+  removeMemberFromQueue,
   clearQueue,
   openDirectMessage,
   openUserInfo,
   openApplyFriend,
   openEditNickname,
-  forbidUserVoiceInChannel,
-  forbidUserTextInChannel,
+  forbidMemberVoiceInChannel,
+  forbidMemberTextInChannel,
   openKickMemberFromChannel,
   openKickMemberFromServer,
   openBlockMember,
@@ -27,7 +27,7 @@ import { ContextMenu } from '@/utils/context-menu';
 
 import { useMemberManagementCtxMenu } from '@/hooks/context-menus/useMemberManagementCtxMenu';
 
-interface UseQueueUserCtxMenuProps {
+interface UseQueueMemberCtxMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;
   currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'lobbyId'>;
   currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel' | 'categoryId'>;
@@ -39,7 +39,7 @@ interface UseQueueUserCtxMenuProps {
   onUnmuteUser: (userId: string) => void;
 }
 
-export const useQueueUserCtxMenu = ({
+export const useQueueMemberCtxMenu = ({
   user,
   currentServer,
   currentChannel,
@@ -49,7 +49,7 @@ export const useQueueUserCtxMenu = ({
   isFriend,
   onMuteUser,
   onUnmuteUser,
-}: UseQueueUserCtxMenuProps): Types.ContextMenuBuilder => {
+}: UseQueueMemberCtxMenuProps): Types.ContextMenuBuilder => {
   const { t } = useTranslation();
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
   const isSelf = queueMember.userId === user.userId;
@@ -76,10 +76,10 @@ export const useQueueUserCtxMenu = ({
     const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
 
     return new ContextMenu()
-      .addIncreaseQueueTimeOption({ show: canIncreaseQueueTime }, () => increaseUserQueueTime(queueMember.userId, currentServer.serverId, currentChannel.channelId))
-      .addMoveUpQueueOption({ show: canMoveUpQueue }, () => moveUserQueuePositionUp(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.position - 1))
-      .addMoveDownQueueOption({ show: canMoveDownQueue }, () => moveUserQueuePositionDown(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.position + 1))
-      .addRemoveFromQueueOption({ show: isChannelMod }, () => removeUserFromQueue(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.name))
+      .addIncreaseQueueTimeOption({ show: canIncreaseQueueTime }, () => increaseMemberQueueTime(queueMember.userId, currentServer.serverId, currentChannel.channelId))
+      .addMoveUpQueueOption({ show: canMoveUpQueue }, () => moveMemberQueuePositionUp(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.position - 1))
+      .addMoveDownQueueOption({ show: canMoveDownQueue }, () => moveMemberQueuePositionDown(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.position + 1))
+      .addRemoveFromQueueOption({ show: isChannelMod }, () => removeMemberFromQueue(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.name))
       .addClearQueueOption({ show: isChannelMod }, () => clearQueue(currentServer.serverId, currentChannel.channelId))
       .addSeparator()
       .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(queueMember.userId))
@@ -89,14 +89,14 @@ export const useQueueUserCtxMenu = ({
       .addEditNicknameOptionWithNoIcon({ show: canEditNickname }, () => openEditNickname(queueMember.userId, currentServer.serverId))
       .addSeparator()
       .addForbidVoiceOption({ show: canMuteInChannel, isVoiceMuted: queueMember.isVoiceMuted }, () =>
-        forbidUserVoiceInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.isVoiceMuted),
+        forbidMemberVoiceInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.isVoiceMuted),
       )
       .addForbidTextOption({ show: canMuteInChannel, isTextMuted: queueMember.isTextMuted }, () =>
-        forbidUserTextInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.isTextMuted),
+        forbidMemberTextInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.isTextMuted),
       )
-      .addKickUserFromChannelOption({ show: canKickFromChannel }, () => openKickMemberFromChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId))
-      .addKickUserFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(queueMember.userId, currentServer.serverId))
-      .addBlockUserFromServerOption({ show: canBlockFromServer }, () => openBlockMember(queueMember.userId, currentServer.serverId))
+      .addKickMemberFromChannelOption({ show: canKickFromChannel }, () => openKickMemberFromChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId))
+      .addKickMemberFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(queueMember.userId, currentServer.serverId))
+      .addBlockMemberFromServerOption({ show: canBlockFromServer }, () => openBlockMember(queueMember.userId, currentServer.serverId))
       .addSeparator()
       .addTerminateSelfMembershipOption({ show: canTerminateSelfMembership }, () => terminateMember(user.userId, currentServer.serverId, t('self')))
       .addInviteToBeMemberOption({ show: canInviteToBeMember }, () => openInviteMember(queueMember.userId, currentServer.serverId))

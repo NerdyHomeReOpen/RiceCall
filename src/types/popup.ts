@@ -19,7 +19,7 @@ type NoData = Record<never, never>;
 type DialogData = { message?: string; parameter?: Record<string, string>; error?: Error };
 
 export type PopupInitialData = {
-  aboutus: NoData;
+  aboutUs: NoData;
   applyFriend: { receiver: User; friendApplication: FriendApplication | null };
   applyMember: { server: Server; memberApplication: MemberApplication | null };
   appUpdate: { state: AppUpdateState };
@@ -57,7 +57,7 @@ export type PopupInitialData = {
   rtcDisconnect: { count?: number };
   searchUser: NoData;
   serverAnnouncement: { serverAnnouncement: Server['announcement'] };
-  serverApplication: { server: Server };
+  serverApp: { server: Server };
   serverBroadcast: { serverId: Server['serverId']; channelId: Channel['channelId'] };
   serverSetting: { server: Server; serverMembers: Member[]; memberApplications: MemberApplication[] };
   systemSetting: { userSettings: UserSetting; systemSettings: SystemSettings };
@@ -82,7 +82,7 @@ export type PopupRequestData = {
   kickMemberFromServer: { userId: User['userId']; serverId: Server['serverId'] };
   kickMemberFromChannel: { userId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
   memberApplicationSetting: { userId: User['userId']; serverId: Server['serverId'] };
-  serverApplication: { userId: User['userId']; serverId: Server['serverId'] };
+  serverApp: { userId: User['userId']; serverId: Server['serverId'] };
   serverSetting: { userId: User['userId']; serverId: Server['serverId'] };
   systemSetting: { userId: User['userId'] };
   userInfo: { targetId: User['userId'] };

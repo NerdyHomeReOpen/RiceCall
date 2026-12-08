@@ -18,7 +18,7 @@ import { useServerSettingCtxMenu } from '@/hooks/context-menus/useServerSettingC
 
 import ChannelTab from './ChannelTab';
 import CategoryTab from './CategoryTab';
-import QueueUserTab from './QueueUserTab';
+import QueueMemberTab from './QueueMemberTab';
 
 import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
@@ -63,7 +63,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const memberApplicationsCount = useAppSelector((state) => state.memberApplications.data.length, shallowEqual);
   const onlineMembers = useAppSelector((state) => state.onlineMembers.data, shallowEqual);
   const channels = useAppSelector((state) => state.channels.data, shallowEqual);
-  const queueUserIds = useAppSelector((state) => state.queueUsers.data.filter((q) => q.position >= 0).map((q) => q.userId), shallowEqual);
+  const queueMemberIds = useAppSelector((state) => state.queueMembers.data.filter((q) => q.position >= 0).map((q) => q.userId), shallowEqual);
   const latency = useAppSelector((state) => state.socket.latency, shallowEqual);
   const rtcLatency = useAppSelector((state) => state.webrtc.latency, shallowEqual);
   const queueListRef = useRef<HTMLDivElement>(null);
@@ -71,7 +71,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const [selectedTabId, setSelectedTabId] = useState<'all' | 'current'>('all');
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel);
 
-  const movableServerUserIds = useMemo(
+  const movableServerMemberIds = useMemo(
     () => onlineMembers.filter((om) => om.userId !== user.userId && om.permissionLevel <= permissionLevel).map((om) => om.userId),
     [onlineMembers, user.userId, permissionLevel],
   );
@@ -98,7 +98,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
     user,
     currentServer,
     currentChannel,
-    movableServerUserIds,
+    movableServerMemberIds,
   });
 
   const handleQueueListHandleDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -211,8 +211,8 @@ const ServerPageSidebar: React.FC = React.memo(() => {
           <div className="px-[10px] py-[5px] text-text-color-senary text-shadow-[0_1px_#fff]">{t('mic-order')}</div>
           <div ref={queueListRef} className="flex flex-1 flex-col min-w-0 min-h-0 overflow-y-auto" style={{ minHeight: '120px', maxHeight: '120px' }}>
             <div className="flex flex-col">
-              {queueUserIds.map((queueUserId) => (
-                <QueueUserTab key={queueUserId} queueUserId={queueUserId} />
+              {queueMemberIds.map((queueMemberId) => (
+                <QueueMemberTab key={queueMemberId} queueMemberId={queueMemberId} />
               ))}
             </div>
           </div>

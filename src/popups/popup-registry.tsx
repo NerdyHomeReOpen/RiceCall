@@ -37,14 +37,14 @@ import InviteFriend from '@/popups/invite-friend';
 import InviteMember from '@/popups/invite-member';
 import SearchUser from '@/popups/search-user';
 import ServerAnnouncement from '@/popups/server-announcement';
-import ServerApplication from '@/popups/server-application';
+import ServerApp from '@/popups/server-app';
 import ServerSetting from '@/popups/server-setting';
 import ServerBroadcast from '@/popups/server-broadcast';
 import SystemSetting from '@/popups/system-setting';
 import UserInfo from '@/popups/user-info';
 
 const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupInitialData[T]) => React.ReactNode } = {
-  aboutus: (id, data) => <About id={id} {...data} />,
+  aboutUs: (id, data) => <About id={id} {...data} />,
   applyFriend: (id, data) => <ApplyFriend id={id} {...data} />,
   applyMember: (id, data) => <ApplyMember id={id} {...data} />,
   appUpdate: (id, data) => <AppUpdate id={id} {...data} />,
@@ -82,7 +82,7 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   rtcDisconnect: (id, data) => <RTCDisconnect id={id} {...data} />,
   searchUser: (id, data) => <SearchUser id={id} {...data} />,
   serverAnnouncement: (id, data) => <ServerAnnouncement id={id} {...data} />,
-  serverApplication: (id, data) => <ServerApplication id={id} {...data} />,
+  serverApp: (id, data) => <ServerApp id={id} {...data} />,
   serverBroadcast: (id, data) => <ServerBroadcast id={id} {...data} />,
   serverSetting: (id, data) => <ServerSetting id={id} {...data} />,
   systemSetting: (id, data) => <SystemSetting id={id} {...data} />,

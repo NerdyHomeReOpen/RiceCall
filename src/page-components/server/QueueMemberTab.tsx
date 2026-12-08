@@ -8,7 +8,7 @@ import * as Store from '@/store';
 import { openDirectMessage } from '@/actions';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-import { useQueueUserCtxMenu } from '@/hooks/context-menus/useQueueUserCtxMenu';
+import { useQueueMemberCtxMenu } from '@/hooks/context-menus/useQueueMemberCtxMenu';
 
 import BadgeList from '@/components/badge-list';
 
@@ -17,11 +17,11 @@ import { useWebRTC } from '@/providers/WebRTC';
 
 import { getDefaultQueueMember } from '@/utils/default';
 
-interface QueueUserTabProps {
-  queueUserId: string;
+interface QueueMemberTabProps {
+  queueMemberId: string;
 }
 
-const QueueUserTab: React.FC<QueueUserTabProps> = React.memo(({ queueUserId }) => {
+const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberId }) => {
   const { showContextMenu, showUserInfoBlock } = useContextMenu();
   const { unmuteUser, muteUser } = useWebRTC();
   const dispatch = useAppDispatch();
@@ -55,18 +55,18 @@ const QueueUserTab: React.FC<QueueUserTabProps> = React.memo(({ queueUserId }) =
 
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
   const onlineMembers = useAppSelector((state) => state.onlineMembers.data, shallowEqual);
-  const queueUser = useAppSelector((state) => state.queueUsers.data.find((qu) => qu.userId === queueUserId), shallowEqual);
-  const queueLength = useAppSelector((state) => state.queueUsers.data.filter((qu) => qu.position >= 0).length, shallowEqual);
-  const isSelected = useAppSelector((state) => state.ui.selectedItemId === `queue-${queueUserId}`, shallowEqual);
-  const isSpeaking = useAppSelector((state) => (queueUserId === user.userId ? !!state.webrtc.speakingById['user'] : !!state.webrtc.speakingById[queueUserId]), shallowEqual);
-  const isMuted = useAppSelector((state) => !!state.webrtc.mutedById[queueUserId], shallowEqual);
+  const queueEntry = useAppSelector((state) => state.queueMembers.data.find((qm) => qm.userId === queueMemberId), shallowEqual);
+  const queueLength = useAppSelector((state) => state.queueMembers.data.filter((qm) => qm.position >= 0).length, shallowEqual);
+  const isSelected = useAppSelector((state) => state.ui.selectedItemId === `queue-${queueMemberId}`, shallowEqual);
+  const isSpeaking = useAppSelector((state) => (queueMemberId === user.userId ? !!state.webrtc.speakingById['user'] : !!state.webrtc.speakingById[queueMemberId]), shallowEqual);
+  const isMuted = useAppSelector((state) => !!state.webrtc.mutedById[queueMemberId], shallowEqual);
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
 
   const queueMember = useMemo(() => {
-    const onlineMember = onlineMembers.find((om) => om.userId === queueUserId);
-    if (!onlineMember || !queueUser) return getDefaultQueueMember();
-    return { ...queueUser, ...onlineMember };
-  }, [onlineMembers, queueUser, queueUserId]);
+    const onlineMember = onlineMembers.find((om) => om.userId === queueMemberId);
+    if (!onlineMember || !queueEntry) return getDefaultQueueMember();
+    return { ...queueEntry, ...onlineMember };
+  }, [onlineMembers, queueEntry, queueMemberId]);
 
   const isFriend = useMemo(() => friends.some((f) => f.targetId === queueMember.userId && f.relationStatus === RelationStatus.Friend), [friends, queueMember.userId]);
   const isSelf = queueMember.userId === user.userId;
@@ -80,7 +80,7 @@ const QueueUserTab: React.FC<QueueUserTabProps> = React.memo(({ queueUserId }) =
     return 'bg-[position:-36px_0]';
   };
 
-  const { buildContextMenu: buildTabContextMenu } = useQueueUserCtxMenu({
+  const { buildContextMenu: buildTabContextMenu } = useQueueMemberCtxMenu({
     user,
     currentServer,
     currentChannel,
@@ -147,6 +147,6 @@ const QueueUserTab: React.FC<QueueUserTabProps> = React.memo(({ queueUserId }) =
   );
 });
 
-QueueUserTab.displayName = 'QueueUserTab';
+QueueMemberTab.displayName = 'QueueMemberTab';
 
-export default QueueUserTab;
+export default QueueMemberTab;

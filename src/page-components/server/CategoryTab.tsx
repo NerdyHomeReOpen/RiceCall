@@ -6,7 +6,7 @@ import { Permission } from '@/types';
 
 import * as Store from '@/store';
 
-import { connectChannel, moveAllUsersToChannel } from '@/actions';
+import { connectChannel, moveAllMembersToChannel } from '@/actions';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useChannelCtxMenu } from '@/hooks/context-menus/useChannelCtxMenu';
@@ -68,8 +68,8 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, category.permissionLevel);
   const categoryChannels = channels.filter((c) => c.type === 'channel').filter((c) => c.categoryId === category.channelId);
   const categoryMembers = onlineMembers.filter((om) => om.currentChannelId === category.channelId);
-  const movableServerUserIds = onlineMembers.filter((om) => om.userId !== user.userId && om.permissionLevel <= permissionLevel).map((om) => om.userId);
-  const movableCategoryUserIds = categoryMembers.filter((cm) => cm.userId !== user.userId && cm.permissionLevel <= permissionLevel).map((cm) => cm.userId);
+  const movableServerMemberIds = onlineMembers.filter((om) => om.userId !== user.userId && om.permissionLevel <= permissionLevel).map((om) => om.userId);
+  const movableCategoryMemberIds = categoryMembers.filter((cm) => cm.userId !== user.userId && cm.permissionLevel <= permissionLevel).map((cm) => cm.userId);
   const sortedCategoryChannels = [...categoryChannels].sort((a, b) => a.order - b.order);
   const sortedCategoryMembers = [...categoryMembers].sort((a, b) => b.lastJoinChannelAt - a.lastJoinChannelAt);
   const isInChannel = currentChannel.channelId === category.channelId;
@@ -79,7 +79,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const isPrivateChannel = category.visibility === 'private';
   const isReadonlyChannel = category.visibility === 'readonly';
   const isFull = category.userLimit && category.userLimit <= categoryMembers.length;
-  const isDraggable = permissionLevel >= Permission.ChannelMod && movableCategoryUserIds.length > 0;
+  const isDraggable = permissionLevel >= Permission.ChannelMod && movableCategoryMemberIds.length > 0;
   const isPasswordNeeded = permissionLevel < Permission.ChannelMod && isPrivateChannel;
   const canJoin = !isInChannel && !isReadonlyChannel && !(isMemberChannel && permissionLevel < Permission.Member) && (!isFull || permissionLevel >= Permission.ChannelMod);
 
@@ -89,8 +89,8 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
     currentChannel,
     channel: category,
     category,
-    movableChannelUserIds: movableCategoryUserIds,
-    movableServerUserIds,
+    movableChannelMemberIds: movableCategoryMemberIds,
+    movableServerMemberIds,
     canJoin,
     isPasswordNeeded,
   });
@@ -107,7 +107,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const handleTabDragStart = (e: React.DragEvent) => {
     if (!isDraggable) return;
     e.dataTransfer.clearData();
-    e.dataTransfer.setData('moveUserEvent/userIds', JSON.stringify(movableCategoryUserIds));
+    e.dataTransfer.setData('moveUserEvent/userIds', JSON.stringify(movableCategoryMemberIds));
     e.dataTransfer.setData('moveUserEvent/currentChannelId', category.channelId);
   };
 
@@ -134,7 +134,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
 
     if (userIds.length === 0) return;
     if (currentChannelId === category.channelId || isReadonlyChannel) return;
-    moveAllUsersToChannel(userIds, currentServer.serverId, category.channelId);
+    moveAllMembersToChannel(userIds, currentServer.serverId, category.channelId);
     e.dataTransfer.clearData();
   };
 

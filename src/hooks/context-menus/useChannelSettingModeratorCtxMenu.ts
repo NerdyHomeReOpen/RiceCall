@@ -58,7 +58,7 @@ export const useChannelSettingModeratorCtxMenu = ({ user, server, channel, moder
       .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(moderator.userId))
       .addViewProfileOption({ show: true }, () => openUserInfo(moderator.userId))
       .addEditNicknameOption({ show: canEditNickname }, () => openEditNickname(moderator.userId, server.serverId))
-      .addBlockUserFromServerOption({ show: canBlockFromServer }, () => openBlockMember(moderator.userId, server.serverId))
+      .addBlockMemberFromServerOption({ show: canBlockFromServer }, () => openBlockMember(moderator.userId, server.serverId))
       .addSeparator()
       .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
       .build();

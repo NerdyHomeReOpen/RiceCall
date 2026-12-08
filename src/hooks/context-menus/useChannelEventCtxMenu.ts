@@ -24,8 +24,8 @@ export const useChannelEventCtxMenu = ({ user, currentServer, event, permissionL
     () =>
       new ContextMenu()
         .addViewProfileOption({ show: true }, () => openUserInfo(event.userId))
-        .addKickUserFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(event.userId, currentServer.serverId))
-        .addBlockUserFromServerOption({ show: canBlockFromServer }, () => openBlockMember(event.userId, currentServer.serverId))
+        .addKickMemberFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(event.userId, currentServer.serverId))
+        .addBlockMemberFromServerOption({ show: canBlockFromServer }, () => openBlockMember(event.userId, currentServer.serverId))
         .build(),
     [currentServer.serverId, event, canKickFromServer, canBlockFromServer],
   );

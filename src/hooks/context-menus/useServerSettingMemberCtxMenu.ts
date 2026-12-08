@@ -40,7 +40,7 @@ export const useServerSettingMemberCtxMenu = ({ user, server, member, permission
       .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(member.userId))
       .addViewProfileOption({ show: true }, () => openUserInfo(member.userId))
       .addEditNicknameOption({ show: canEditNickname }, () => openEditNickname(member.userId, server.serverId))
-      .addBlockUserFromServerOption({ show: canBlockFromServer }, () => openBlockMember(member.userId, server.serverId))
+      .addBlockMemberFromServerOption({ show: canBlockFromServer }, () => openBlockMember(member.userId, server.serverId))
       .addSeparator()
       .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
       .build();

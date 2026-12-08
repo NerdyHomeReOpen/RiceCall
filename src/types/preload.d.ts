@@ -117,9 +117,9 @@ export type IpcRendererHandlers = {
   fetchMemberApplications: (params: { serverId: string }) => Promise<Types.MemberApplication[]>;
   fetchMemberInvitation: (params: { receiverId: string; serverId: string }) => Promise<Types.MemberInvitation | null>;
   fetchMemberInvitations: (params: { receiverId: string }) => Promise<Types.MemberInvitation[]>;
-  fetchNotifications: (params: { region: Types.Locale }) => Promise<Types.Notification[]>;
-  fetchAnnouncements: (params: { region: Types.Locale }) => Promise<Types.Announcement[]>;
-  fetchRecommendServers: (params: { region: Types.Locale }) => Promise<Types.RecommendServer[]>;
+  fetchNotifications: (params: { region: Types.RegionKey }) => Promise<Types.Notification[]>;
+  fetchAnnouncements: (params: { region: Types.RegionKey }) => Promise<Types.Announcement[]>;
+  fetchRecommendServers: (params: { region: Types.RegionKey }) => Promise<Types.RecommendServer[]>;
   fetchDirectMessages: (params: { targetId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<Types.HistoryPage | null>;
   fetchChannelMessages: (params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<Types.HistoryPage | null>;
   uploadImage: (params: {

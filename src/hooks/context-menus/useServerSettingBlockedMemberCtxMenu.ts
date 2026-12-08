@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import type * as Types from '@/types';
 
-import { openUserInfo, unblockUserFromServer } from '@/actions';
+import { openUserInfo, unblockMemberFromServer } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 
@@ -16,7 +16,7 @@ export const useServerSettingBlockedMemberCtxMenu = ({ server, member }: UseServ
     () =>
       new ContextMenu()
         .addViewProfileOption({ show: true }, () => openUserInfo(member.userId))
-        .addUnblockUserFromServerOption({ show: true }, () => unblockUserFromServer(member.userId, server.serverId, member.name))
+        .addUnblockMemberFromServerOption({ show: true }, () => unblockMemberFromServer(member.userId, server.serverId, member.name))
         .build(),
     [server.serverId, member],
   );

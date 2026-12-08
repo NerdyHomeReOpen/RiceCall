@@ -9,7 +9,7 @@ import * as ipc from '@/main/ipc';
 
 import * as Store from '@/store';
 
-import { openServerApplication, openChannelEvent, openServerAnnouncement } from '@/actions';
+import { openServerApp, openChannelEvent, openServerAnnouncement } from '@/actions';
 
 import { MESSAGE_VIERER_DEVIATION } from '@/constants';
 
@@ -70,7 +70,7 @@ const ServerPageContent: React.FC = React.memo(() => {
     shallowEqual,
   );
 
-  const isQueueControlled = useAppSelector((state) => state.queueUsers.data.some((q) => q.isQueueControlled), shallowEqual);
+  const isQueueControlled = useAppSelector((state) => state.queueMembers.data.some((q) => q.isQueueControlled), shallowEqual);
   const channelMessages = useAppSelector((state) => state.channelMessages.data, shallowEqual);
   const actionMessages = useAppSelector((state) => state.actionMessages.data, shallowEqual);
   const isMixModeActive = useAppSelector((state) => state.webrtc.isMixModeActive, shallowEqual);
@@ -171,7 +171,7 @@ const ServerPageContent: React.FC = React.memo(() => {
   };
 
   const handleWidgetMoreClick = () => {
-    openServerApplication(user.userId, currentServer.serverId, (action) => {
+    openServerApp(user.userId, currentServer.serverId, (action) => {
       if (action === 'openShowFrame') setCentralAreaMode('show');
       if (action === 'openChannelEvent') openChannelEvent();
     });

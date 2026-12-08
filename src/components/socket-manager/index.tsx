@@ -139,7 +139,7 @@ const SocketManager: React.FC = React.memo(() => {
       dispatch(Store.clearMemberApplications());
       dispatch(Store.clearActionMessages());
       dispatch(Store.clearChannelMessages());
-      dispatch(Store.clearQueueUsers());
+      dispatch(Store.clearQueueMembers());
       dispatch(Store.clearChannelEvents());
       return;
     }
@@ -232,7 +232,7 @@ const SocketManager: React.FC = React.memo(() => {
         dispatch(Store.clearMemberApplications());
         dispatch(Store.clearActionMessages());
         dispatch(Store.clearChannelMessages());
-        dispatch(Store.clearQueueUsers());
+        dispatch(Store.clearQueueMembers());
         dispatch(Store.clearChannelEvents());
       }
 
@@ -477,7 +477,7 @@ const SocketManager: React.FC = React.memo(() => {
 
   useEffect(() => {
     const unsub = ipc.socket.on('queueMembersSet', (...args) => {
-      dispatch(Store.setQueueUsers(args));
+      dispatch(Store.setQueueMembers(args));
     });
 
     return () => unsub();
