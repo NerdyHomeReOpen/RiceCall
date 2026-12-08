@@ -107,6 +107,6 @@ export function registerNetworkHandlers(): void {
   });
 
   ipcMain.on('sfu-diagnosis-response', (_, data: { targetSenderId: number; info: unknown } | null) => {
-    broadcast('sfu-diagnosis-response', data?.info);
+    broadcast('sfu-diagnosis-response', data?.info ?? null);
   });
 }

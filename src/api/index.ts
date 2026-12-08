@@ -86,7 +86,7 @@ async function withTokenRenewal<T>(endpoint: string, send: () => Promise<T>): Pr
   }
 }
 
-export async function handleResponse<T>(response: Response, method: 'GET' | 'POST'): Promise<T> {
+export async function handleResponse<T>(response: Response, method: 'GET' | 'POST'): Promise<T | null> {
   // Gateway errors from Cloudflare arrive as HTML pages; the status is what tells them apart.
   const result = await response.json().catch(() => null);
 
@@ -97,7 +97,7 @@ export async function handleResponse<T>(response: Response, method: 'GET' | 'POS
   } else {
     new Logger('API').info(`HTTP ${method} ${response.url} [${response.status}]: ${result.message}`);
     if (result.data) result.data.message = result.message || '';
-    return result.data;
+    return result.data ?? null;
   }
 }
 

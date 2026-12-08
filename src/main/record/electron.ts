@@ -63,6 +63,6 @@ export function registerRecordHandlers(): void {
     });
 
     if (canceled) return null;
-    return filePaths[0];
+    return filePaths[0] ?? null;
   });
 }

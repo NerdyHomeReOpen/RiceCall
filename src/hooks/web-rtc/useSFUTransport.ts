@@ -10,6 +10,8 @@ import type { SharedRefs } from './useSharedRefs';
 
 const MAX_TRANSPORT_RETRY_COUNT = 3;
 
+type CandidatePairInfo = Pick<RTCIceCandidatePairStats, 'state' | 'currentRoundTripTime' | 'requestsSent' | 'responsesReceived' | 'localCandidateId' | 'remoteCandidateId'>;
+
 interface UseSFUTransportDeps {
   initAudioContext: () => Promise<void>;
   initSpeakerAudio: (userId: string, stream: MediaStream) => void;
@@ -167,7 +169,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         }
 
         if (s === 'failed' || s === 'disconnected' || s === 'closed') {
-          let info;
+          let info: CandidatePairInfo | null = null;
           const stats = await sendTransport.getStats().catch(() => null);
 
           stats?.forEach((report) => {
