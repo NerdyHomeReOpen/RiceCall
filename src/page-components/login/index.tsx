@@ -9,10 +9,10 @@ import { Env } from '@/utils/env';
 interface LoginPageProps {
   display: boolean;
   onRegisterBtnClick: () => void;
-  onChangeServerBtnClick: () => void;
+  onChangeEnvironmentBtnClick: () => void;
 }
 
-const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRegisterBtnClick, onChangeServerBtnClick }) => {
+const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRegisterBtnClick, onChangeEnvironmentBtnClick }) => {
   const { t } = useTranslation();
   const comboRef = useRef<HTMLDivElement>(null);
   const [account, setAccount] = useState<string>('');
@@ -74,8 +74,8 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRe
     setIsLoading(false);
   };
 
-  const handleChangeServerBtnClick = () => {
-    onChangeServerBtnClick();
+  const handleChangeEnvironmentBtnClick = () => {
+    onChangeEnvironmentBtnClick();
   };
 
   const handleRegisterBtnClick = () => {
@@ -223,7 +223,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ display, onRe
             {t('register-account')}
           </div>
           {'/'}
-          <div className="flex items-end no-underline cursor-pointer hover:text-[#0073c6]" onClick={handleChangeServerBtnClick}>
+          <div className="flex items-end no-underline cursor-pointer hover:text-[#0073c6]" onClick={handleChangeEnvironmentBtnClick}>
             {t('change-server')}
           </div>
         </div>

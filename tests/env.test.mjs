@@ -74,7 +74,7 @@ async function withElectronMainEnv(files, fn) {
   }
 }
 
-test('outside Electron the test server uses the built-in dev endpoints', async () => {
+test('outside Electron the test environment uses the built-in dev endpoints', async () => {
   await Env.load('dev');
 
   assert.deepEqual(
@@ -83,7 +83,7 @@ test('outside Electron the test server uses the built-in dev endpoints', async (
   );
 });
 
-test('switching back to the production server uses the production endpoints again', async () => {
+test('switching back to the production environment uses the production endpoints again', async () => {
   await Env.load('dev');
   await Env.load('prod');
   assert.equal(Env.get().MAIN_SERVICE_URL, 'https://api.example');

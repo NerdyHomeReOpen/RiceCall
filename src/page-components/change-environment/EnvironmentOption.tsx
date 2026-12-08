@@ -1,16 +1,16 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 
-interface ServerOptionProps {
+interface EnvironmentOptionProps {
   option: { tKey: string; value: 'prod' | 'dev' };
-  onServerSelect: (value: 'prod' | 'dev') => void;
+  onEnvironmentSelect: (value: 'prod' | 'dev') => void;
 }
 
-const ServerOption: React.FC<ServerOptionProps> = React.memo(({ option, onServerSelect }) => {
+const EnvironmentOption: React.FC<EnvironmentOptionProps> = React.memo(({ option, onEnvironmentSelect }) => {
   const { t } = useTranslation();
 
   const handleClick = () => {
-    onServerSelect(option.value);
+    onEnvironmentSelect(option.value);
   };
 
   return (
@@ -24,6 +24,6 @@ const ServerOption: React.FC<ServerOptionProps> = React.memo(({ option, onServer
   );
 });
 
-ServerOption.displayName = 'ServerOption';
+EnvironmentOption.displayName = 'EnvironmentOption';
 
-export default ServerOption;
+export default EnvironmentOption;

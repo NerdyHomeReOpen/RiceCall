@@ -10,14 +10,14 @@ import AuthHeader from '@/components/auth-header';
 
 import LoginPage from '@/page-components/login';
 import RegisterPage from '@/page-components/register';
-import ChangeServerPage from '@/page-components/change-server';
+import ChangeEnvironmentPage from '@/page-components/change-environment';
 
 const AuthPageComponent: React.FC = React.memo(() => {
   const { t } = useTranslation();
-  const [section, setSection] = useState<'register' | 'login' | 'change-server'>('login');
+  const [section, setSection] = useState<'register' | 'login' | 'change-environment'>('login');
   const isDisplayLoginPage = section === 'login';
   const isDisplayRegisterPage = section === 'register';
-  const isDisplayChangeServerPage = section === 'change-server';
+  const isDisplayChangeEnvironmentPage = section === 'change-environment';
 
   const handleBackToLoginBtnClick = () => {
     setSection('login');
@@ -27,8 +27,8 @@ const AuthPageComponent: React.FC = React.memo(() => {
     setSection('register');
   };
 
-  const handleChangeServerBtnClick = () => {
-    setSection('change-server');
+  const handleChangeEnvironmentBtnClick = () => {
+    setSection('change-environment');
   };
 
   const handleMinimizeBtnClick = () => {
@@ -60,9 +60,9 @@ const AuthPageComponent: React.FC = React.memo(() => {
   return (
     <>
       <AuthHeader onMinimize={handleMinimizeBtnClick} onClose={handleCloseBtnClick} />
-      <LoginPage display={isDisplayLoginPage} onRegisterBtnClick={handleRegisterBtnClick} onChangeServerBtnClick={handleChangeServerBtnClick} />
+      <LoginPage display={isDisplayLoginPage} onRegisterBtnClick={handleRegisterBtnClick} onChangeEnvironmentBtnClick={handleChangeEnvironmentBtnClick} />
       <RegisterPage display={isDisplayRegisterPage} onBackToLoginBtnClick={handleBackToLoginBtnClick} />
-      <ChangeServerPage display={isDisplayChangeServerPage} onBackToLoginBtnClick={handleBackToLoginBtnClick} />
+      <ChangeEnvironmentPage display={isDisplayChangeEnvironmentPage} onBackToLoginBtnClick={handleBackToLoginBtnClick} />
     </>
   );
 });
