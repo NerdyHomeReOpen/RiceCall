@@ -10,7 +10,7 @@ import * as ipc from '@/main/ipc';
 
 import * as Store from '@/store';
 
-import { openDirectMessage } from '@/services';
+import { openDirectMessage } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 import { useLoading } from '@/providers/Loading';

@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import type * as Types from '@/types';
 import { Permission } from '@/types';
 
-import { editChannel, controlQueue } from '@/services';
+import { editChannel, controlQueue } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 

@@ -8,7 +8,7 @@ import * as ipc from '@/main/ipc';
 import Logger from '@/utils/logger';
 import { getDominantColor, getVisibleColor, getContrastColor, getPaletteColor, toRGBString, RGB } from '@/utils/color';
 
-import { openImageCropper } from '@/services';
+import { openImageCropper } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 

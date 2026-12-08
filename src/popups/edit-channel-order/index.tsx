@@ -6,7 +6,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { openCreateChannel, openEditChannelName, deleteChannel, editChannels } from '@/services';
+import { openCreateChannel, openEditChannelName, deleteChannel, editChannels } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
 

@@ -6,7 +6,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { editUserStatus, openUserInfo, openFriendVerification, openMemberInvitation } from '@/services';
+import { editUserStatus, openUserInfo, openFriendVerification, openMemberInvitation } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 import { useActionScanner } from '@/providers/ActionScanner';

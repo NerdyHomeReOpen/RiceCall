@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
-import { openCreateFriendGroup, openSearchUser } from '@/services';
+import { openCreateFriendGroup, openSearchUser } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
 

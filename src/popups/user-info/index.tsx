@@ -8,7 +8,7 @@ import { Permission, RelationStatus } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { openImageCropper, openAlertDialog, editUser, openApplyFriend, openDirectMessage, openErrorDialog } from '@/services';
+import { openImageCropper, openAlertDialog, editUser, openApplyFriend, openDirectMessage, openErrorDialog } from '@/actions';
 
 import { MAX_FILE_SIZE, DEFAULT_USER_AVATAR_URL } from '@/constants';
 

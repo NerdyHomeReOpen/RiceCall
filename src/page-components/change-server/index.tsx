@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import * as ipc from '@/main/ipc';
 
-import { openAlertDialog } from '@/services';
+import { openAlertDialog } from '@/actions';
 
 import { SERVER_OPTIONS } from '@/constants';
 

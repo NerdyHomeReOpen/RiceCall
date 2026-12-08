@@ -7,7 +7,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { createServer, openImageCropper, openAlertDialog } from '@/services';
+import { createServer, openImageCropper, openAlertDialog } from '@/actions';
 
 import { MAX_FILE_SIZE, SERVER_TYPES, DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 

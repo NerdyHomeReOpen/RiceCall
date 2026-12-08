@@ -5,7 +5,7 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
-import { editFriendGroup } from '@/services';
+import { editFriendGroup } from '@/actions';
 
 type EditFriendGroupNamePopupProps = Types.PopupProps<'editFriendGroupName'>;
 

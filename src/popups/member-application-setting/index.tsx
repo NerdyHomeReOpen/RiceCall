@@ -5,7 +5,7 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
-import { editServer } from '@/services';
+import { editServer } from '@/actions';
 
 type MemberApplicationSettingPopupProps = Types.PopupProps<'memberApplicationSetting'>;
 

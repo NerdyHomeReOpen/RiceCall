@@ -4,7 +4,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { sendMemberApplication, editMemberApplication } from '@/services';
+import { sendMemberApplication, editMemberApplication } from '@/actions';
 
 import SendSection from './SendSection';
 import SentSection from './SentSection';

@@ -2,7 +2,7 @@ import React from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
-import { rejectAllMemberInvitation } from '@/services';
+import { rejectAllMemberInvitation } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
 

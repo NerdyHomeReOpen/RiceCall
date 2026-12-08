@@ -31,7 +31,7 @@ import {
   uploadImage as _uploadImage,
   searchServer as _searchServer,
   searchUser as _searchUser,
-} from '@/services';
+} from './requests';
 
 export async function fetchUser(params: { userId: string }): Promise<Types.User | null> {
   return await _fetchUser(params);

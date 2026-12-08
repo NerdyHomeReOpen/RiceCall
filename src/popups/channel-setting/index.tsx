@@ -9,7 +9,7 @@ import * as ipc from '@/main/ipc';
 
 import * as Store from '@/store';
 
-import { editChannel } from '@/services';
+import { editChannel } from '@/actions';
 
 import { MEMBER_MANAGEMENT_TABLE_FIELDS, BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS, MEMBER_TEXT_MAX_LENGTH } from '@/constants';
 

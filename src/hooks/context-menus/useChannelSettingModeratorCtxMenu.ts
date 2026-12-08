@@ -5,7 +5,7 @@ import { Permission } from '@/types';
 
 import { ContextMenu } from '@/utils/context-menu';
 
-import { openDirectMessage, openUserInfo, openEditNickname, openBlockMember, terminateMember, editChannelPermission, editServerPermission } from '@/services';
+import { openDirectMessage, openUserInfo, openEditNickname, openBlockMember, terminateMember, editChannelPermission, editServerPermission } from '@/actions';
 
 interface UseChannelSettingModeratorCtxMenuProps {
   user: Pick<Types.User, 'userId'>;

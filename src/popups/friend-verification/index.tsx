@@ -5,7 +5,7 @@ import Image from 'next/image';
 
 import type * as Types from '@/types';
 
-import { rejectAllFriendApplication, openApproveFriend, openDirectMessage, openUserInfo, rejectFriendApplication } from '@/services';
+import { rejectAllFriendApplication, openApproveFriend, openDirectMessage, openUserInfo, rejectFriendApplication } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
 

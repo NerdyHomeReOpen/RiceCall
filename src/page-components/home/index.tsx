@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
-import { openCreateServer } from '@/services';
+import { openCreateServer } from '@/actions';
 
 import HomePageHeader from './HomePageHeader';
 import HomePageContent from './HomePageContent';

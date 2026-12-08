@@ -1,9 +1,9 @@
 import { setToken, getToken, removeToken, isInvalidTokenError } from '@/api';
 
-import { login as _login, register as _register, autoLogin as _autoLogin } from '@/services';
-
 import { createPopup, store } from '@/main/web';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/web';
+
+import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 
 export async function login(formData: { account: string; password: string }): Promise<{ success: true; token: string } | { success: false }> {
   return await _login(formData)

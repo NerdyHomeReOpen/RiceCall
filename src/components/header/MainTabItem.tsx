@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { leaveServer } from '@/services';
+import { leaveServer } from '@/actions';
 
 interface TabType {
   id: 'home' | 'friends' | 'server';

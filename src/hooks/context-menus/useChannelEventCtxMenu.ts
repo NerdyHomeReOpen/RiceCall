@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import type * as Types from '@/types';
 import { Permission } from '@/types';
 
-import { openUserInfo, openKickMemberFromServer, openBlockMember } from '@/services';
+import { openUserInfo, openKickMemberFromServer, openBlockMember } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 

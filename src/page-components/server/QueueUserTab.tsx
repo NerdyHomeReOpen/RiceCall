@@ -5,7 +5,7 @@ import { Permission, RelationStatus } from '@/types';
 
 import * as Store from '@/store';
 
-import { openDirectMessage } from '@/services';
+import { openDirectMessage } from '@/actions';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useQueueUserCtxMenu } from '@/hooks/context-menus/useQueueUserCtxMenu';

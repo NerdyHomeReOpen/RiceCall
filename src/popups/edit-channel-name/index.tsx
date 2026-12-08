@@ -5,7 +5,7 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
-import { editChannel } from '@/services';
+import { editChannel } from '@/actions';
 
 type EditChannelNamePopupProps = Types.PopupProps<'editChannelName'>;
 

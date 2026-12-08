@@ -8,7 +8,7 @@ import { RelationStatus } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { openUserInfo } from '@/services';
+import { openUserInfo } from '@/actions';
 
 import { ALLOWED_MESSAGE_KEYS, DEFAULT_USER_AVATAR_URL } from '@/constants';
 

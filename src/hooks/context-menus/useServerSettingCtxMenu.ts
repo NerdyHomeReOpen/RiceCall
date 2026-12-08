@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import type * as Types from '@/types';
 import { Permission } from '@/types';
 
-import { applyMember, openServerSetting, openEditNickname, favoriteServer } from '@/services';
+import { applyMember, openServerSetting, openEditNickname, favoriteServer } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 import { Env } from '@/utils/env';

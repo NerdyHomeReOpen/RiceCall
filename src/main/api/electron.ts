@@ -31,7 +31,7 @@ import {
   uploadImage,
   searchServer,
   searchUser,
-} from '@/services';
+} from './requests';
 
 export function registerApiHandlers(): void {
   ipcMain.handle('fetch-user', async (_, params: { userId: string }) => {

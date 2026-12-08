@@ -7,7 +7,7 @@ import { Permission } from '@/types';
 
 import * as Store from '@/store';
 
-import { openInviteFriend, openServerSetting } from '@/services';
+import { openInviteFriend, openServerSetting } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 import { useLocateMeContext } from '@/providers/LocateMe';
