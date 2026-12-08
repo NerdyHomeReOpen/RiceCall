@@ -5,7 +5,7 @@ import { setToken, isInvalidTokenError, renewRejectedToken } from '@/api';
 import type * as Types from '@/types';
 
 import Logger from '@/utils/logger';
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 import { NO_LOG_ON_EVENTS, SEND_EVENTS } from '@/configs/socket';
 

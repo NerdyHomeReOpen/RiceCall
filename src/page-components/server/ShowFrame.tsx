@@ -6,7 +6,7 @@ import * as ipc from '@/main/ipc';
 
 import { useAppSelector } from '@/hooks/useStore';
 
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 type ShowMessage = { type: 'ricecall-show:gift'; channelId: string; action: 'heart' | 'flower'; requestId: string };
 

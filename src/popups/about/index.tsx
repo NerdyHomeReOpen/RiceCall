@@ -12,7 +12,7 @@ import { useStaffList } from '@/hooks/useStaffList';
 
 import MarkdownContent from '@/components/markdown-content';
 
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 type AboutPopupProps = Types.PopupProps<'aboutus'>;
 

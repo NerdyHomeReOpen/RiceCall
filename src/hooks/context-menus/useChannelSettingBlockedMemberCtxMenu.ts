@@ -4,7 +4,7 @@ import type * as Types from '@/types';
 
 import { openUserInfo, unblockUserFromChannel } from '@/services';
 
-import ContextMenu from '@/utils/context-menu';
+import { ContextMenu } from '@/utils/context-menu';
 
 interface UseChannelSettingBlockedMemberCtxMenuProps {
   server: Pick<Types.Server, 'serverId'>;

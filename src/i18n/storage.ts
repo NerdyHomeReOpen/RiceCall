@@ -92,7 +92,7 @@ class NoopStorage implements I18nStorageType {
 /* eslint-enable @typescript-eslint/no-unused-vars */
 let storage: I18nStorageType | null = null;
 
-export async function loadStorage(): Promise<void> {
+async function loadStorage(): Promise<void> {
   if (isMain()) {
     const createRequire = await import(/* webpackIgnore: true */ 'module').then((module) => module.createRequire).then((cr) => cr(import.meta.url));
     const electron = createRequire('electron');
@@ -109,7 +109,7 @@ export async function loadStorage(): Promise<void> {
   }
 }
 
-export default class I18nStorage {
+export class I18nStorage {
   static async load(): Promise<void> {
     return await loadStorage();
   }

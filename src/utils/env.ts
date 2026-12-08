@@ -74,7 +74,7 @@ async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
 
 loadEnv();
 
-export default class Env {
+export class Env {
   static async load(enviroment: 'prod' | 'dev' = 'prod'): Promise<void> {
     await loadEnv(enviroment);
   }

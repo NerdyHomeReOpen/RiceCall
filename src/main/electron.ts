@@ -16,7 +16,7 @@ initMain();
 import type * as Types from '@/types';
 
 import Logger from '@/utils/logger';
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 import { i18nReady, t } from '@/i18n';
 

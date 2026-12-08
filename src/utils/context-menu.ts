@@ -1,6 +1,6 @@
 import type * as Types from '@/types';
 
-export default class ContextMenu {
+export class ContextMenu {
   private options: Types.ContextMenuItem[] = [];
 
   addSeparator(): this {

@@ -4,7 +4,7 @@ import type * as Types from '@/types';
 
 import { openUserInfo } from '@/services';
 
-import ContextMenu from '@/utils/context-menu';
+import { ContextMenu } from '@/utils/context-menu';
 
 interface UsePromptMessageCtxMenuProps {
   contentMetadata: Types.PromptMessage['contentMetadata'];

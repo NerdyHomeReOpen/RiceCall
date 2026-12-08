@@ -5,8 +5,8 @@ import { Permission } from '@/types';
 
 import { applyMember, openServerSetting, openEditNickname, favoriteServer } from '@/services';
 
-import ContextMenu from '@/utils/context-menu';
-import Env from '@/utils/env';
+import { ContextMenu } from '@/utils/context-menu';
+import { Env } from '@/utils/env';
 
 interface UseServerSettingCtxMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;

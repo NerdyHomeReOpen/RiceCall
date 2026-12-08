@@ -3,7 +3,7 @@ import packageJson from '../../package.json';
 import type * as Types from '@/types';
 import { pickLocale } from '@/types/locales';
 
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 import { setTokenRenewer } from '@/api';
 

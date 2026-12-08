@@ -5,7 +5,7 @@ import { RelationStatus } from '@/types';
 
 import { openDirectMessage, openUserInfo, openApplyFriend, openEditFriendNote, editFriend, unblockUser, blockUser, deleteFriend, deleteFriendApplication } from '@/services';
 
-import ContextMenu from '@/utils/context-menu';
+import { ContextMenu } from '@/utils/context-menu';
 
 interface UseFriendTabCtxMenuProps {
   user: Pick<Types.User, 'userId'>;

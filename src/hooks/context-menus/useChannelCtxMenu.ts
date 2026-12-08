@@ -5,7 +5,7 @@ import { Permission } from '@/types';
 
 import { connectChannel, openChannelSetting, openCreateChannel, openEditChannelOrder, deleteChannel, openServerBroadcast, moveAllUsersToChannel, kickUsersFromServer, editServer } from '@/services';
 
-import ContextMenu from '@/utils/context-menu';
+import { ContextMenu } from '@/utils/context-menu';
 
 interface UseChannelCtxMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;

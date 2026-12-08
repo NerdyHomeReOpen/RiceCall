@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import type * as Types from '@/types';
 
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 export type UseStaffListResult = { staffList: Types.Staff[] };
 

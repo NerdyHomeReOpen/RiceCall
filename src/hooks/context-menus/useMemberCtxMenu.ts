@@ -21,7 +21,7 @@ import {
   openInviteMember,
 } from '@/services';
 
-import ContextMenu from '@/utils/context-menu';
+import { ContextMenu } from '@/utils/context-menu';
 
 import { useMemberManagementCtxMenu } from './useMemberManagementCtxMenu';
 

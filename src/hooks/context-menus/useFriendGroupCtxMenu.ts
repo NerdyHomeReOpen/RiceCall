@@ -4,7 +4,7 @@ import type * as Types from '@/types';
 
 import { openEditFriendGroupName, deleteFriendGroup } from '@/services';
 
-import ContextMenu from '@/utils/context-menu';
+import { ContextMenu } from '@/utils/context-menu';
 
 interface UseFriendGroupCtxMenuProps {
   user: Pick<Types.User, 'userId'>;

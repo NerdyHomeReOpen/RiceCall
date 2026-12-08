@@ -7,7 +7,7 @@ import * as ipc from '@/main/ipc';
 
 import MarkdownContent from '@/components/markdown-content';
 
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 type AppUpdatePopupProps = Types.PopupProps<'appUpdate'>;
 
