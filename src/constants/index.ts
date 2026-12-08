@@ -134,7 +134,7 @@ export const BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS: { tKey: string; key: string; 
   },
   {
     tKey: 'unblock-date',
-    key: 'isBlocked',
+    key: 'blockedUntil',
     minWidth: 220,
   },
 ];

@@ -66,13 +66,13 @@ export const api = {
   fetchMemberInvitations: async (params: { receiverId: string }): Promise<Types.MemberInvitation[]> => {
     return await modules.default.fetchMemberInvitations(params);
   },
-  fetchNotifications: async (params: { region: Types.Locale }): Promise<Types.Notification[]> => {
+  fetchNotifications: async (params: { region: Types.RegionKey }): Promise<Types.Notification[]> => {
     return await modules.default.fetchNotifications(params);
   },
-  fetchAnnouncements: async (params: { region: Types.Locale }): Promise<Types.Announcement[]> => {
+  fetchAnnouncements: async (params: { region: Types.RegionKey }): Promise<Types.Announcement[]> => {
     return await modules.default.fetchAnnouncements(params);
   },
-  fetchRecommendServers: async (params: { region: Types.Locale }): Promise<Types.RecommendServer[]> => {
+  fetchRecommendServers: async (params: { region: Types.RegionKey }): Promise<Types.RecommendServer[]> => {
     return await modules.default.fetchRecommendServers(params);
   },
   fetchDirectMessages: async (params: { targetId: string; page: number; sinceMs?: number; keyword?: string }): Promise<Types.HistoryPage | null> => {

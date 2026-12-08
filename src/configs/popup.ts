@@ -6,7 +6,7 @@ export interface PopupSizeConfig {
 }
 
 export const POPUP_SIZES: Record<Types.PopupType, PopupSizeConfig> = {
-  aboutus: { width: 500, height: 750 },
+  aboutUs: { width: 500, height: 750 },
   applyFriend: { width: 490, height: 375 },
   approveFriend: { width: 400, height: 250 },
   applyMember: { width: 490, height: 300 },
@@ -44,7 +44,7 @@ export const POPUP_SIZES: Record<Types.PopupType, PopupSizeConfig> = {
   rtcDisconnect: { width: 380, height: 200 },
   searchUser: { width: 380, height: 200 },
   serverAnnouncement: { width: 500, height: 400 },
-  serverApplication: { width: 320, height: 150 },
+  serverApp: { width: 320, height: 150 },
   serverSetting: { width: 600, height: 520 },
   serverBroadcast: { width: 450, height: 300 },
   systemSetting: { width: 600, height: 520 },
@@ -58,7 +58,7 @@ export interface PopupHeaderConfig {
 }
 
 export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
-  aboutus: { buttons: ['close'], hideHeader: false },
+  aboutUs: { buttons: ['close'], hideHeader: false },
   applyFriend: { buttons: ['close'], hideHeader: false },
   applyMember: { buttons: ['close'], hideHeader: false },
   appUpdate: { buttons: [], hideHeader: false },
@@ -96,7 +96,7 @@ export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
   rtcDisconnect: { buttons: ['close'], hideHeader: false },
   searchUser: { buttons: ['close'], hideHeader: false },
   serverAnnouncement: { buttons: ['close'], hideHeader: true },
-  serverApplication: { buttons: ['close'], hideHeader: false },
+  serverApp: { buttons: ['close'], hideHeader: false },
   serverBroadcast: { buttons: ['close'], hideHeader: false },
   serverSetting: { buttons: ['close'], hideHeader: false },
   systemSetting: { buttons: ['close'], hideHeader: false },
@@ -105,7 +105,7 @@ export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
 };
 
 export const POPUP_TITLE_KEYS: Record<Types.PopupType, string> = {
-  aboutus: 'about-ricecall',
+  aboutUs: 'about-ricecall',
   applyFriend: 'apply-friend',
   applyMember: 'apply-member',
   appUpdate: 'app-update-title',
@@ -143,7 +143,7 @@ export const POPUP_TITLE_KEYS: Record<Types.PopupType, string> = {
   rtcDisconnect: 'rtc-disconnect',
   searchUser: 'search-user',
   serverAnnouncement: 'server-announcement',
-  serverApplication: 'server-application',
+  serverApp: 'server-application',
   serverBroadcast: 'server-broadcast',
   serverSetting: 'server-setting',
   systemSetting: 'system-setting',
@@ -158,7 +158,7 @@ export interface PopupBehaviorConfig {
 }
 
 export const POPUP_BEHAVIORS: Record<Types.PopupType, PopupBehaviorConfig> = {
-  aboutus: { resizable: false, maximizable: false, fullscreenable: false },
+  aboutUs: { resizable: false, maximizable: false, fullscreenable: false },
   applyFriend: { resizable: false, maximizable: false, fullscreenable: false },
   approveFriend: { resizable: false, maximizable: false, fullscreenable: false },
   applyMember: { resizable: false, maximizable: false, fullscreenable: false },
@@ -196,7 +196,7 @@ export const POPUP_BEHAVIORS: Record<Types.PopupType, PopupBehaviorConfig> = {
   rtcDisconnect: { resizable: false, maximizable: false, fullscreenable: false },
   searchUser: { resizable: false, maximizable: false, fullscreenable: false },
   serverAnnouncement: { resizable: false, maximizable: false, fullscreenable: false },
-  serverApplication: { resizable: false, maximizable: false, fullscreenable: false },
+  serverApp: { resizable: false, maximizable: false, fullscreenable: false },
   serverSetting: { resizable: false, maximizable: false, fullscreenable: false },
   serverBroadcast: { resizable: false, maximizable: false, fullscreenable: false },
   systemSetting: { resizable: false, maximizable: false, fullscreenable: false },
@@ -215,11 +215,11 @@ interface PopupConfig {
 }
 
 export const POPUP_CONFIGS: Record<Types.PopupType, PopupConfig> = {
-  aboutus: {
-    size: POPUP_SIZES.aboutus,
-    title: POPUP_TITLE_KEYS.aboutus,
-    ...POPUP_HEADERS.aboutus,
-    ...POPUP_BEHAVIORS.aboutus,
+  aboutUs: {
+    size: POPUP_SIZES.aboutUs,
+    title: POPUP_TITLE_KEYS.aboutUs,
+    ...POPUP_HEADERS.aboutUs,
+    ...POPUP_BEHAVIORS.aboutUs,
   },
   applyFriend: {
     size: POPUP_SIZES.applyFriend,
@@ -443,11 +443,11 @@ export const POPUP_CONFIGS: Record<Types.PopupType, PopupConfig> = {
     ...POPUP_HEADERS.serverAnnouncement,
     ...POPUP_BEHAVIORS.serverAnnouncement,
   },
-  serverApplication: {
-    size: POPUP_SIZES.serverApplication,
-    title: POPUP_TITLE_KEYS.serverApplication,
-    ...POPUP_HEADERS.serverApplication,
-    ...POPUP_BEHAVIORS.serverApplication,
+  serverApp: {
+    size: POPUP_SIZES.serverApp,
+    title: POPUP_TITLE_KEYS.serverApp,
+    ...POPUP_HEADERS.serverApp,
+    ...POPUP_BEHAVIORS.serverApp,
   },
   serverBroadcast: {
     size: POPUP_SIZES.serverBroadcast,

@@ -14,7 +14,7 @@ import MarkdownContent from '@/components/markdown-content';
 
 import { Env } from '@/utils/env';
 
-type AboutPopupProps = Types.PopupProps<'aboutus'>;
+type AboutPopupProps = Types.PopupProps<'aboutUs'>;
 
 const AboutPopup: React.FC<AboutPopupProps> = React.memo(({ id }) => {
   const { t } = useTranslation();

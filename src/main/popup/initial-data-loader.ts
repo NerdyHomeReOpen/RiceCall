@@ -112,7 +112,7 @@ const initialDataLoader: Types.PopupLoaders = {
     const [server] = await Promise.all([serverPromise]);
     return { server: required(server, 'server') };
   },
-  serverApplication: async ({ userId, serverId }: { userId: string; serverId: string }) => {
+  serverApp: async ({ userId, serverId }: { userId: string; serverId: string }) => {
     const serverPromise = fetchServer({ userId, serverId });
     const [server] = await Promise.all([serverPromise]);
     return { server: required(server, 'server') };

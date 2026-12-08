@@ -42,8 +42,8 @@ export type Category = table_channels & table_channel_muted_users & table_channe
 export type Channel = table_channels & table_channel_muted_users & table_channel_permissions & { type: 'channel' };
 export type ChannelEvent = OnlineMember & { type: 'join' | 'move' | 'leave'; prevChannelId: string | null; nextChannelId: string | null; timestamp: number };
 export type OnlineMember = table_members & table_users & table_channel_muted_users & table_server_permissions & { badges: string };
-export type QueueUser = { userId: string; position: number; leftTime: number; isQueueControlled: boolean };
-export type QueueMember = QueueUser & OnlineMember;
+export type QueueMemberEntry = { userId: string; position: number; leftTime: number; isQueueControlled: boolean };
+export type QueueMember = QueueMemberEntry & OnlineMember;
 export type Member = table_members & table_users & table_server_blocked_users & table_server_permissions;
 export type MemberApplication = table_member_applications & table_users;
 export type MemberInvitation = table_member_invitations & table_servers;
@@ -189,7 +189,7 @@ export type Popup = {
 };
 
 export type PopupType =
-  | 'aboutus'
+  | 'aboutUs'
   | 'applyFriend'
   | 'applyMember'
   | 'appUpdate'
@@ -227,7 +227,7 @@ export type PopupType =
   | 'rtcDisconnect'
   | 'searchUser'
   | 'serverAnnouncement'
-  | 'serverApplication'
+  | 'serverApp'
   | 'serverBroadcast'
   | 'serverSetting'
   | 'systemSetting'
@@ -327,7 +327,7 @@ export type ServerToClientEvents = {
   channelUpdate: (...args: { channelId: string; update: Partial<Channel> }[]) => void;
   channelRemove: (...args: { channelId: string }[]) => void;
   channelMemberUpdate: (...args: { userId: string; serverId: string; channelId: string; update: Partial<Member> }[]) => void;
-  queueMembersSet: (...args: QueueUser[]) => void;
+  queueMembersSet: (...args: QueueMemberEntry[]) => void;
   memberInvitationAdd: (...args: { data: MemberInvitation }[]) => void;
   memberInvitationUpdate: (...args: { serverId: string; update: Partial<MemberInvitation> }[]) => void;
   memberInvitationRemove: (...args: { serverId: string }[]) => void;

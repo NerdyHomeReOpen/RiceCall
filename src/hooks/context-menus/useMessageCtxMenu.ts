@@ -37,9 +37,9 @@ export const useMessageCtxMenu = ({ user, currentServer, currentChannel, member 
     return new ContextMenu()
       .addDirectMessageOption({ show: !isSelf }, () => openDirectMessage(member.userId))
       .addViewProfileOption({ show: true }, () => openUserInfo(member.userId))
-      .addKickUserFromChannelOption({ show: canKickFromChannel }, () => openKickMemberFromChannel(member.userId, currentServer.serverId, currentChannel.channelId))
-      .addKickUserFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(member.userId, currentServer.serverId))
-      .addBlockUserFromServerOption({ show: canBlockFromServer }, () => openBlockMember(member.userId, currentServer.serverId))
+      .addKickMemberFromChannelOption({ show: canKickFromChannel }, () => openKickMemberFromChannel(member.userId, currentServer.serverId, currentChannel.channelId))
+      .addKickMemberFromServerOption({ show: canKickFromServer }, () => openKickMemberFromServer(member.userId, currentServer.serverId))
+      .addBlockMemberFromServerOption({ show: canBlockFromServer }, () => openBlockMember(member.userId, currentServer.serverId))
       .addInviteToBeMemberOption({ show: canInviteToBeMember }, () => openInviteMember(member.userId, currentServer.serverId))
       .addMemberManagementOption({ show: canOpenMemberManagement }, memberManagementItems)
       .build();

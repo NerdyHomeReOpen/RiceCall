@@ -78,7 +78,7 @@ export class ContextMenu {
     return this;
   }
 
-  addMoveAllUserToChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addMoveAllMembersToChannelOption(params: { show: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'move-all-user-to-channel',
       label: 'move-all-user-to-channel',
@@ -100,7 +100,7 @@ export class ContextMenu {
     return this;
   }
 
-  addKickChannelUsersFromServerOption(params: { show: boolean }, onClick: () => void): this {
+  addKickChannelMembersFromServerOption(params: { show: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'kick-channel-users-from-server',
       label: 'kick-channel-users-from-server',
@@ -111,7 +111,7 @@ export class ContextMenu {
     return this;
   }
 
-  addKickAllUsersFromServerOption(params: { show: boolean }, onClick: () => void): this {
+  addKickAllMembersFromServerOption(params: { show: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'kick-all-users-from-server',
       label: 'kick-all-users-from-server',
@@ -330,7 +330,7 @@ export class ContextMenu {
     return this;
   }
 
-  addKickUserFromChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addKickMemberFromChannelOption(params: { show: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'kick-channel',
       label: 'kick-channel',
@@ -341,7 +341,7 @@ export class ContextMenu {
     return this;
   }
 
-  addKickUserFromServerOption(params: { show: boolean }, onClick: () => void): this {
+  addKickMemberFromServerOption(params: { show: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'kick-server',
       label: 'kick-server',
@@ -352,7 +352,7 @@ export class ContextMenu {
     return this;
   }
 
-  addBlockUserFromServerOption(params: { show: boolean }, onClick: () => void): this {
+  addBlockMemberFromServerOption(params: { show: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'block',
       label: 'block',
@@ -363,7 +363,7 @@ export class ContextMenu {
     return this;
   }
 
-  addUnblockUserFromServerOption(params: { show: boolean }, onClick: () => void): this {
+  addUnblockMemberFromServerOption(params: { show: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'unblock-server',
       label: 'unblock',
@@ -374,7 +374,7 @@ export class ContextMenu {
     return this;
   }
 
-  addUnblockUserFromChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addUnblockMemberFromChannelOption(params: { show: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'unblock-channel',
       label: 'unblock',
@@ -602,7 +602,7 @@ export class ContextMenu {
     return this;
   }
 
-  addJoinUserChannelOption(params: { show: boolean }, onClick: () => void): this {
+  addJoinMemberChannelOption(params: { show: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'join-user-channel',
       label: 'join-user-channel',

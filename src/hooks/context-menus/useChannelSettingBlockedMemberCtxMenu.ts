@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import type * as Types from '@/types';
 
-import { openUserInfo, unblockUserFromChannel } from '@/actions';
+import { openUserInfo, unblockMemberFromChannel } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 
@@ -17,7 +17,7 @@ export const useChannelSettingBlockedMemberCtxMenu = ({ server, channel, member 
     () =>
       new ContextMenu()
         .addViewProfileOption({ show: true }, () => openUserInfo(member.userId))
-        .addUnblockUserFromChannelOption({ show: true }, () => unblockUserFromChannel(member.userId, server.serverId, channel.channelId, member.name))
+        .addUnblockMemberFromChannelOption({ show: true }, () => unblockMemberFromChannel(member.userId, server.serverId, channel.channelId, member.name))
         .build(),
     [server.serverId, channel.channelId, member],
   );

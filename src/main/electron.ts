@@ -636,7 +636,7 @@ export function broadcast(channel: string, ...args: unknown[]): void {
 }
 
 export function openApp(): void {
-  if (!store.get('isDisclaimerHidden')) createPopup('aboutus', 'aboutUs');
+  if (!store.get('isDisclaimerHidden')) createPopup('aboutUs', 'aboutUs');
   createAuthWindow().then((authWindow) => authWindow.showInactive());
   createMainWindow().then((mainWindow) => mainWindow.hide());
   const token = store.get('token');

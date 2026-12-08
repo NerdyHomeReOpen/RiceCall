@@ -5,7 +5,7 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
-import { blockUserFromChannel } from '@/actions';
+import { blockMemberFromChannel } from '@/actions';
 
 import { KICK_TIME_FORMAT_OPTIONS, KICK_REASON_OPTIONS, KICK_REASON_OTHER_MAX_LENGTH } from '@/constants';
 
@@ -73,7 +73,7 @@ const KickMemberFromChannelPopup: React.FC<KickMemberFromChannelPopupProps> = Re
   };
 
   const handleConfirmBtnClick = () => {
-    blockUserFromChannel(member.userId, serverId, channel.channelId, Date.now() + getBlockTime());
+    blockMemberFromChannel(member.userId, serverId, channel.channelId, Date.now() + getBlockTime());
     ipc.popup.close(id);
   };
 

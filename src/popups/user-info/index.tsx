@@ -46,7 +46,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const [target, setTarget] = useState(targetData);
   const [editedTarget, setEditedTarget] = useState(targetData);
   const [serversView, setServersView] = useState<'joined' | 'favorite'>('joined');
-  const [selectedTabId, setSelectedTabId] = useState<'about' | 'groups' | 'edit'>('about');
+  const [selectedTabId, setSelectedTabId] = useState<'about' | 'servers' | 'edit'>('about');
   const currentYear = new Date().getFullYear();
   const currentMonth = new Date().getMonth() + 1;
   const currentDay = new Date().getDate();
@@ -59,7 +59,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const isFavoriteServersHidden = !isSelf && !target.shareFavoriteServers;
   const isFriend = friends.find((f) => f.targetId === target.userId && f.relationStatus === RelationStatus.Friend) !== undefined;
   const isAboutTab = selectedTabId === 'about';
-  const isGroupsTab = selectedTabId === 'groups';
+  const isServersTab = selectedTabId === 'servers';
   const isEditTab = selectedTabId === 'edit';
   const isJoinedServersView = serversView === 'joined';
   const isFavoriteServersView = serversView === 'favorite';
@@ -146,8 +146,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
     setSelectedTabId('about');
   };
 
-  const handleGroupsTabClick = () => {
-    setSelectedTabId('groups');
+  const handleServersTabClick = () => {
+    setSelectedTabId('servers');
   };
 
   const handleEditProfileBtnClick = () => {
@@ -313,8 +313,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
               {t('about-me')}
             </div>
             <div
-              className={`flex gap-[5px] items-center justify-center w-1/2 h-[38px] pb-[6px] cursor-pointer bg-[url('/im/userpage_tab.svg')] bg-repeat bg-auto [-webkit-app-region:no-drag] before:content-[''] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain before:min-w-[18px] before:min-h-[14px] before:bg-[url('/im/icon-group.svg')] ${isGroupsTab ? 'bg-position-[0_-38px]' : 'bg-position-[0_0]'} ${isEditTab ? 'disabled' : ''}`}
-              onClick={handleGroupsTabClick}
+              className={`flex gap-[5px] items-center justify-center w-1/2 h-[38px] pb-[6px] cursor-pointer bg-[url('/im/userpage_tab.svg')] bg-repeat bg-auto [-webkit-app-region:no-drag] before:content-[''] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain before:min-w-[18px] before:min-h-[14px] before:bg-[url('/im/icon-group.svg')] ${isServersTab ? 'bg-position-[0_-38px]' : 'bg-position-[0_0]'} ${isEditTab ? 'disabled' : ''}`}
+              onClick={handleServersTabClick}
             >
               {t('servers')}
             </div>
@@ -322,7 +322,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
         </div>
         <div
           className="z-1 flex gap-[10px] items-center justify-end min-h-[45px] p-[10px] bg-[linear-gradient(to_bottom,var(--background),var(--sidebar))] border-b border-border"
-          style={isSelf && !isGroupsTab ? {} : { display: 'none' }}
+          style={isSelf && !isServersTab ? {} : { display: 'none' }}
         >
           {isEditTab ? (
             <>
@@ -363,7 +363,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
             ))}
           </div>
         </div>
-        <div className="flex flex-[2] flex-col justify-start w-full p-[10px] overflow-y-auto" style={isGroupsTab ? {} : { display: 'none' }}>
+        <div className="flex flex-[2] flex-col justify-start w-full p-[10px] overflow-y-auto" style={isServersTab ? {} : { display: 'none' }}>
           <div className="select-box">
             <select value={serversView} onChange={handleServersViewChange}>
               <option value="joined">{t('joined-servers')}</option>

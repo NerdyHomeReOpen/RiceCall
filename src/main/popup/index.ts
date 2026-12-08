@@ -24,8 +24,8 @@ export const popup = {
   submit: (to: string, data?: unknown): void => {
     modules.default.popupSubmit(to, data);
   },
-  onSubmit: <T>(host: string, callback: (data: T) => void): (() => void) => {
-    modules.default.eventEmitter.removeAllListeners(`popup-submit-${host}`);
-    return modules.default.listen(`popup-submit-${host}`, callback);
+  onSubmit: <T>(popupId: string, callback: (data: T) => void): (() => void) => {
+    modules.default.eventEmitter.removeAllListeners(`popup-submit-${popupId}`);
+    return modules.default.listen(`popup-submit-${popupId}`, callback);
   },
 };

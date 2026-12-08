@@ -37,12 +37,12 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
   const [serverAvatarUrl, setServerAvatarUrl] = useState<Types.Server['avatarUrl']>(getDefaultServer().avatarUrl);
 
   const remainingServers = useMemo(() => {
-    let maxGroups = 3;
+    let maxServers = 3;
 
-    if (user.level >= 16) maxGroups = 5;
-    else if (user.level >= 6) maxGroups = 4;
+    if (user.level >= 16) maxServers = 5;
+    else if (user.level >= 6) maxServers = 4;
 
-    return maxGroups - servers.filter((s) => s.isOwned).length;
+    return maxServers - servers.filter((s) => s.isOwned).length;
   }, [user.level, servers]);
 
   const canSubmit = remainingServers > 0 && serverName.trim();

@@ -5,18 +5,18 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
-type ServerApplicationPopupProps = Types.PopupProps<'serverApplication'>;
+type ServerAppPopupProps = Types.PopupProps<'serverApp'>;
 
-const ServerApplicationPopup: React.FC<ServerApplicationPopupProps> = React.memo(({ id, server }) => {
+const ServerAppPopup: React.FC<ServerAppPopupProps> = React.memo(({ id, server }) => {
   const { t } = useTranslation();
 
   const handleShowFrameBtnClick = () => {
-    ipc.popup.submit('serverApplication', 'openShowFrame');
+    ipc.popup.submit('serverApp', 'openShowFrame');
     ipc.popup.close(id);
   };
 
   const handleChannelEventBtnClick = () => {
-    ipc.popup.submit('serverApplication', 'openChannelEvent');
+    ipc.popup.submit('serverApp', 'openChannelEvent');
     ipc.popup.close(id);
   };
 
@@ -53,6 +53,6 @@ const ServerApplicationPopup: React.FC<ServerApplicationPopupProps> = React.memo
   );
 });
 
-ServerApplicationPopup.displayName = 'ServerApplicationPopup';
+ServerAppPopup.displayName = 'ServerAppPopup';
 
-export default ServerApplicationPopup;
+export default ServerAppPopup;

@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import type * as Types from '@/types';
 import { Permission } from '@/types';
 
-import { connectChannel, openChannelSetting, openCreateChannel, openEditChannelOrder, deleteChannel, openServerBroadcast, moveAllUsersToChannel, kickUsersFromServer, editServer } from '@/actions';
+import { connectChannel, openChannelSetting, openCreateChannel, openEditChannelOrder, deleteChannel, openServerBroadcast, moveAllMembersToChannel, kickMembersFromServer, editServer } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 
@@ -13,8 +13,8 @@ interface UseChannelCtxMenuProps {
   currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel'>;
   channel: Pick<Types.Channel | Types.Category, 'channelId' | 'permissionLevel' | 'categoryId' | 'visibility' | 'name'>;
   category?: Pick<Types.Category, 'channelId' | 'permissionLevel'>;
-  movableChannelUserIds: string[];
-  movableServerUserIds: string[];
+  movableChannelMemberIds: string[];
+  movableServerMemberIds: string[];
   canJoin: boolean;
   isPasswordNeeded: boolean;
 }
@@ -24,8 +24,8 @@ export const useChannelCtxMenu = ({
   user,
   currentServer,
   currentChannel,
-  movableChannelUserIds,
-  movableServerUserIds,
+  movableChannelMemberIds,
+  movableServerMemberIds,
   canJoin,
   isPasswordNeeded,
 }: UseChannelCtxMenuProps): Types.ContextMenuBuilder => {
@@ -41,10 +41,10 @@ export const useChannelCtxMenu = ({
   const canCreateSubChannel = !isLobby && permissionLevel >= Permission.ChannelAdmin;
   const canDeleteChannel = !isLobby && (isSubChannel ? permissionLevel >= Permission.ChannelAdmin : permissionLevel >= Permission.ServerAdmin);
   const canBroadcast = permissionLevel >= Permission.ChannelMod;
-  const canMoveAllUsersToChannel = !isInChannel && currentPermissionLevel >= Permission.ChannelMod && permissionLevel >= Permission.ChannelMod && movableChannelUserIds.length > 0;
+  const canMoveAllMembersToChannel = !isInChannel && currentPermissionLevel >= Permission.ChannelMod && permissionLevel >= Permission.ChannelMod && movableChannelMemberIds.length > 0;
   const canEditChannelOrder = permissionLevel >= Permission.ServerAdmin;
-  const canKickChannelUsersFromServer = movableChannelUserIds.length > 0 && permissionLevel >= Permission.Staff;
-  const canKickAllUsersFromServer = movableServerUserIds.length > 0 && permissionLevel >= Permission.Staff;
+  const canKickChannelMembersFromServer = movableChannelMemberIds.length > 0 && permissionLevel >= Permission.Staff;
+  const canKickAllMembersFromServer = movableServerMemberIds.length > 0 && permissionLevel >= Permission.Staff;
   const canSetReceptionLobby = !isReceptionLobby && permissionLevel >= Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(
@@ -59,11 +59,11 @@ export const useChannelCtxMenu = ({
         .addSeparator()
         .addBroadcastOption({ show: canBroadcast }, () => openServerBroadcast(currentServer.serverId, channel.channelId))
         .addSeparator()
-        .addMoveAllUserToChannelOption({ show: canMoveAllUsersToChannel }, () => moveAllUsersToChannel(movableChannelUserIds, currentServer.serverId, currentChannel.channelId))
+        .addMoveAllMembersToChannelOption({ show: canMoveAllMembersToChannel }, () => moveAllMembersToChannel(movableChannelMemberIds, currentServer.serverId, currentChannel.channelId))
         .addEditChannelOrderOption({ show: canEditChannelOrder }, () => openEditChannelOrder(user.userId, currentServer.serverId))
         .addSeparator()
-        .addKickChannelUsersFromServerOption({ show: canKickChannelUsersFromServer }, () => kickUsersFromServer(movableChannelUserIds, currentServer.serverId))
-        .addKickAllUsersFromServerOption({ show: canKickAllUsersFromServer }, () => kickUsersFromServer(movableServerUserIds, currentServer.serverId))
+        .addKickChannelMembersFromServerOption({ show: canKickChannelMembersFromServer }, () => kickMembersFromServer(movableChannelMemberIds, currentServer.serverId))
+        .addKickAllMembersFromServerOption({ show: canKickAllMembersFromServer }, () => kickMembersFromServer(movableServerMemberIds, currentServer.serverId))
         .addSeparator()
         .addSetReceptionLobbyOption({ show: canSetReceptionLobby, disabled: isPrivateChannel || isReadonlyChannel }, () => editServer(currentServer.serverId, { receptionLobbyId: channel.channelId }))
         .build(),
@@ -72,8 +72,8 @@ export const useChannelCtxMenu = ({
       currentServer,
       currentChannel,
       channel,
-      movableChannelUserIds,
-      movableServerUserIds,
+      movableChannelMemberIds,
+      movableServerMemberIds,
       canJoin,
       isPasswordNeeded,
       isInChannel,
@@ -83,10 +83,10 @@ export const useChannelCtxMenu = ({
       canCreateSubChannel,
       canDeleteChannel,
       canBroadcast,
-      canMoveAllUsersToChannel,
+      canMoveAllMembersToChannel,
       canEditChannelOrder,
-      canKickChannelUsersFromServer,
-      canKickAllUsersFromServer,
+      canKickChannelMembersFromServer,
+      canKickAllMembersFromServer,
       canSetReceptionLobby,
     ],
   );

@@ -59,7 +59,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   );
 
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
-  const isInQueue = useAppSelector((state) => state.queueUsers.data.some((qu) => qu.userId === member.userId), shallowEqual);
+  const isInQueue = useAppSelector((state) => state.queueMembers.data.some((qm) => qm.userId === member.userId), shallowEqual);
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `user-${member.userId}`, shallowEqual);
   const isSpeaking = useAppSelector((state) => (member.userId === user.userId ? !!state.webrtc.speakingById['user'] : !!state.webrtc.speakingById[member.userId]), shallowEqual);
   const isMuted = useAppSelector((state) => !!state.webrtc.mutedById[member.userId], shallowEqual);
