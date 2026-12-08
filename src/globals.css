@@ -370,39 +370,6 @@
   --box-shadow-marker: 0 0 0 1px #0009;
 }
 
-@media (prefers-color-scheme: dark) {
-  /* :root {
-    --background: #1f1f1f;
-    --foreground: #292929;
-    --sidebar: #242424;
-    --border: #333;
-    --border-secondary: #222;
-    --border-tertiary: #444;
-    --shadow: #00000080;
-    --hover: #333;
-    --selected: #444;
-    --text-color: #eee;
-    --text-color-secondary: #ccc;
-    --text-color-tertiary: #aaa;
-    --text-color-quaternary: #888;
-    --text-color-quinary: #666;
-    --text-color-senary: #444;
-    --text-color-septenary: #222;
-    --text-color-octonary: #000;
-    --text-warning: #ff3030;
-    --text-link: #76a1ff;
-    --text-link-hover: #5c8aff;
-    --text-username: #2f94db;
-    --text-username-hover: #1d4ed8;
-    --text-vip-name: #e4493e;
-    --text-vip-name-hover: #9c3028;
-    --text-nickname: #6e849b;
-    --notification-toaster-border: #855800;
-    --notification-toaster-background: #3b3b00;
-    --button-background: linear-gradient(#242424, #1f1f1f);
-  } */
-}
-
 /*
  * The shared classes below are written with `@apply`; plain declarations are kept where a utility would be worse:
  * - `border: none` / `outline: none` in the `*` reset: `border-none` / `outline-none` would set --tw-border-style /
