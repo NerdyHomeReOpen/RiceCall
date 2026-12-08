@@ -218,8 +218,7 @@ const MessageInputBox: React.FC = React.memo(() => {
       />
       <EditorContent
         editor={editor}
-        className="flex-1 overflow-auto resize-none [&_div]:h-full markdown-content"
-        style={{ wordBreak: 'break-all', border: 'none' }}
+        className="flex-1 overflow-auto resize-none [&_div]:h-full markdown-content break-all border-none"
         onPaste={handleInputPaste}
         onKeyDown={handleInputKeyDown}
         onCompositionStart={handleInputCompositionStart}

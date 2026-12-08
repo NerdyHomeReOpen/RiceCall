@@ -258,7 +258,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
       </main>
       <div className="flex items-center justify-start w-full px-[15px] py-[10px] mt-auto text-[12px] text-text-color-quaternary bg-footer-background border-t border-t-border">
         <div
-          className="flex items-end no-underline cursor-pointer hover:text-[#0073c6] before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-no-repeat before:bg-[position:0_0]"
+          className="flex items-end no-underline cursor-pointer hover:text-main-color before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-no-repeat before:bg-[position:0_0]"
           onClick={handleBackToLoginButtonClick}
         >
           {t('back-to-login')}

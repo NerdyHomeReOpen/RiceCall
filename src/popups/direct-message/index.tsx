@@ -363,7 +363,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
 
   return (
     <div className="popup-wrapper">
-      <input ref={fileInputRef} type="file" accept="image/*" style={{ display: 'none' }} onChange={handleFileInputChange} />
+      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileInputChange} />
       <div className="flex flex-col items-start w-full px-[10px] pb-[5px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_-30px] bg-cover">
         <div className="min-h-[20px] ml-[18px]">{target.signature}</div>
         <div className="flex gap-[5px] [justify-content:left] ml-[18px] [-webkit-app-region:no-drag]">
@@ -446,7 +446,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
           </div>
           <div ref={messageAreaRef} onScroll={handleScroll} className="flex flex-[5] flex-col pt-[10px] px-[10px] pb-0 overflow-x-hidden overflow-y-scroll">
             <MessageContent messages={directMessages} />
-            <div style={{ minHeight: '10px' }} />
+            <div className="min-h-[10px]" />
             <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={handleUnreadMessageAlertClick} />
           </div>
           <div className="flex flex-col w-full h-[150px] overflow-hidden">
@@ -472,8 +472,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
             <EditorContent
               editor={editor}
               placeholder={t('input-message')}
-              className={`block flex-1 p-[8px] overflow-auto resize-none [&_div]:h-full markdown-content ${isWarning ? 'border! border-text-warning!' : 'border-none!'}`}
-              style={{ wordBreak: 'break-all', border: 'none', borderTop: '1px solid #ccc' }}
+              className={`block flex-1 p-[8px] overflow-auto resize-none [&_div]:h-full markdown-content break-all ${isWarning ? 'border! border-text-warning!' : 'border-none!'}`}
               onPaste={handleInputPaste}
               onKeyDown={handleInputKeyDown}
               onCompositionStart={handleInputCompositionStart}

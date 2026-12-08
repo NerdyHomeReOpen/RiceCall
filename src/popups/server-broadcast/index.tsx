@@ -57,29 +57,29 @@ const ServerBroadcastPopup: React.FC<ServerBroadcastPopupProps> = React.memo(({ 
         <div className="dialog-content col">
           <div className="row">
             <div className="label">{t('receive-channel')}</div>
-            <div className="input-box row" style={{ width: 'fit-content' }}>
+            <div className="input-box row w-fit">
               <input name="channelType" type="radio" checked={broadcastType === 'channel'} onChange={handleBroadcastChannelClick} />
               <div className="label">{t('current-channel')}</div>
             </div>
-            <div className="input-box row" style={{ width: 'fit-content' }}>
+            <div className="input-box row w-fit">
               <input name="channelType" type="radio" checked={broadcastType === 'server'} onChange={handleBroadcastServerClick} />
               <div className="label">{t('all-channel')}</div>
             </div>
           </div>
           <div className="row">
             <div className="label">{t('broadcast-type')}</div>
-            <div className="input-box row" style={{ width: 'fit-content' }}>
+            <div className="input-box row w-fit">
               <input name="sendType" type="radio" checked={sendType === 'text'} onChange={handleSendTextClick} />
               <div className="label">{t('text-broadcast')}</div>
             </div>
-            <div className="input-box row disabled" style={{ width: 'fit-content' }}>
+            <div className="input-box row disabled w-fit">
               <input name="sendType" type="radio" checked={sendType === 'voice'} onChange={handleSendVoiceClick} />
               <div className="label">{`${t('voice-broadcast')} ${t('soon')}`}</div>
             </div>
           </div>
           <div className="input-box col">
             <div className="label">{t('broadcast-content')}</div>
-            <textarea name="content" maxLength={MAX_BROADCAST_LENGTH} style={{ minHeight: '90px' }} onChange={handleBroadcastContentChange} />
+            <textarea name="content" maxLength={MAX_BROADCAST_LENGTH} className="min-h-[90px]" onChange={handleBroadcastContentChange} />
             <div className="hint-text">
               {broadcastContent.length}/{MAX_BROADCAST_LENGTH}
             </div>

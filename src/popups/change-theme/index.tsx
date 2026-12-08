@@ -208,7 +208,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
                     className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-[#20a5d8] min-w-[60px] min-h-[60px] bg-[url('/user_defined.svg')] hover:bg-position-[-58px_0] active:bg-position-[-116px_0]"
                     onClick={handleUploadImageButtonClick}
                   />
-                  <input type="file" ref={ImageInputRef} style={{ display: 'none' }} accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
+                  <input type="file" ref={ImageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
                 </div>
                 {isColorPickerVisible && (
                   <div className="absolute top-[100px] left-[100px] p-[5px] bg-background shadow-box-shadow">

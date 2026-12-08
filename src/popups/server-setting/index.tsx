@@ -366,13 +366,13 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 <div className="w-[100px] h-[100px] border border-border">
                   <Image src={server.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={100} height={100} loading="lazy" draggable="false" />
                 </div>
-                <input name="avatar" type="file" id="avatar-upload" style={{ display: 'none' }} accept="image/png, image/jpg, image/jpeg, image/webp, image/gif" onChange={handleImageChange} />
+                <input name="avatar" type="file" id="avatar-upload" className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp, image/gif" onChange={handleImageChange} />
                 {!isReadOnly ? (
-                  <label htmlFor="avatar-upload" className="button" style={{ marginTop: '10px', height: '26px' }}>
+                  <label htmlFor="avatar-upload" className="button mt-[10px] h-[26px]">
                     {t('change-avatar')}
                   </label>
                 ) : (
-                  <div style={{ marginTop: '10px', height: '26px' }} />
+                  <div className="mt-[10px] h-[26px]" />
                 )}
               </div>
             </div>
@@ -387,7 +387,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                   <input name="created-at" type="text" value={new Date(server.createdAt).toLocaleString()} readOnly />
                 </div>
                 <div className="input-box col">
-                  <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <div className="flex items-center">
                     <div className="label">{t('wealth')}</div>
                     <div className="block w-[16px] h-[16px] bg-[url('/golden_pea.svg')] bg-cover" />
                   </div>
@@ -407,7 +407,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
         </div>
         <div className="popup-content" style={activeTabIndex === 1 ? {} : { display: 'none' }}>
           <div className="col">
-            <div className="input-box row" style={{ justifyContent: 'space-between' }}>
+            <div className="input-box row justify-between">
               <div className="label">{t('input-announcement')}</div>
               {!isReadOnly && (
                 <div className="button" onClick={handleShowPreviewButtonClick}>
@@ -420,7 +420,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
         </div>
         <div className="popup-content" style={activeTabIndex === 2 ? {} : { display: 'none' }}>
           <div className="col">
-            <div className="input-box row" style={{ justifyContent: 'space-between' }}>
+            <div className="input-box row justify-between">
               <div className="label">{`${t('member')} (${totalMembersCount})`}</div>
               <div className="search-box">
                 <div className="search-icon" />
@@ -428,7 +428,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
               </div>
             </div>
             <div className="input-box col">
-              <table style={{ height: '330px' }}>
+              <table className="h-[330px]">
                 <thead>
                   <tr>
                     {MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
@@ -478,7 +478,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
         </div>
         <div className="popup-content" style={activeTabIndex === 4 ? {} : { display: 'none' }}>
           <div className="col">
-            <div className="input-box row" style={{ justifyContent: 'space-between' }}>
+            <div className="input-box row justify-between">
               <div className="label">{`${t('applicants')} (${totalApplicationsCount})`}</div>
               <div className="row">
                 <div className="button" onClick={handleApplySettingButtonClick}>
@@ -491,7 +491,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
               </div>
             </div>
             <div className="input-box col">
-              <table style={{ height: '330px' }}>
+              <table className="h-[330px]">
                 <thead>
                   <tr>
                     {MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
@@ -560,7 +560,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
         </div>
         <div className="popup-content" style={activeTabIndex === 5 ? {} : { display: 'none' }}>
           <div className="col">
-            <div className="input-box row" style={{ justifyContent: 'space-between' }}>
+            <div className="input-box row justify-between">
               <div className="label">{`${t('blacklist')} (${totalBlockMembersCount})`}</div>
               <div className="search-box">
                 <div className="search-icon" />
@@ -568,7 +568,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
               </div>
             </div>
             <div className="input-box col">
-              <table style={{ height: '330px' }}>
+              <table className="h-[330px]">
                 <thead>
                   <tr>
                     {BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (

@@ -98,7 +98,7 @@ const MicButton: React.FC = React.memo(() => {
 
   const getMicButtonClass = () => {
     let className =
-      "flex items-center justify-between min-w-[154px] max-w-[154px] min-h-[50px] max-h-[50px] px-[10px] font-[Arial,Helvetica,sans-serif] cursor-pointer bg-no-repeat bg-[position:0_2px] bg-auto hover:bg-[position:-154px_2px] active:bg-[position:-308px_2px] after:block after:min-w-[11px] after:min-h-[7px] after:cursor-pointer after:content-[''] after:bg-no-repeat";
+      "flex items-center justify-between min-w-[154px] max-w-[154px] min-h-[50px] max-h-[50px] px-[10px] font-[Arial] cursor-pointer bg-no-repeat bg-[position:0_2px] bg-auto hover:bg-[position:-154px_2px] active:bg-[position:-308px_2px] after:block after:min-w-[11px] after:min-h-[7px] after:cursor-pointer after:content-[''] after:bg-no-repeat";
 
     if (isMicTaken) className += " bg-[url('/channel/mic_state_speaking.svg')] after:bg-[position:-22px_0]";
     else if (isQueuing) className += " bg-[url('/channel/mic_state_queuing.svg')] after:bg-[position:-11px_0]";
@@ -190,7 +190,7 @@ const MicButton: React.FC = React.memo(() => {
   return (
     <div className={getMicButtonClass()} onClick={handleMicButtonClick}>
       <div className={getMicIconClass()} />
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
+      <div className="flex flex-col items-center">
         <div className={isMicTaken ? 'text-[#62a35b]' : isQueuing ? 'text-[#dda11e]' : 'text-[#2594ca]'} style={{ fontSize: isIdling ? '17px' : '14px' }}>
           {getMicText()}
         </div>

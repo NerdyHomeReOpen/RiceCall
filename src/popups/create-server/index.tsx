@@ -136,33 +136,27 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
           <div className="popup-tab active">{t('fill-info')}</div>
         </div>
         <div className="popup-body">
-          <div className="flex flex-col justify-center w-full h-full p-[15px]" style={{ justifyContent: 'space-evenly' }}>
+          <div className="flex flex-col justify-evenly w-full h-full p-[15px]">
             <div className="flex flex-col items-center justify-center w-full h-auto">
               <div className="relative w-[100px] h-[100px]">
                 <Image src={serverAvatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={100} height={100} loading="lazy" draggable="false" />
               </div>
-              <input name="avatar" type="file" id="avatar-upload" style={{ display: 'none' }} accept="image/png, image/jpg, image/jpeg, image/webp, image/gif" onChange={handleImageChange} />
-              <label htmlFor="avatar-upload" style={{ marginTop: '10px' }} className="button">
+              <input name="avatar" type="file" id="avatar-upload" className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp, image/gif" onChange={handleImageChange} />
+              <label htmlFor="avatar-upload" className="button mt-[10px]">
                 {t('upload-avatar')}
               </label>
             </div>
             <div className="col">
               <div className="input-box row">
-                <div className="label" style={{ width: '100px' }}>
-                  {t('server-type')}
-                </div>
+                <div className="label w-[100px]">{t('server-type')}</div>
                 <input name="type" type="text" disabled value={t(serverType as keyof typeof t)} />
               </div>
               <div className="input-box row">
-                <div className="label" style={{ width: '100px' }}>
-                  {t('server-name')}
-                </div>
+                <div className="label w-[100px]">{t('server-name')}</div>
                 <input name="server-name" type="text" placeholder={t('server-name-placeholder')} maxLength={32} onChange={handleServerNameChange} />
               </div>
               <div className="input-box row">
-                <div className="label" style={{ width: '100px' }}>
-                  {t('server-slogan')}
-                </div>
+                <div className="label w-[100px]">{t('server-slogan')}</div>
                 <input name="server-slogan" type="text" placeholder={t('server-slogan-placeholder')} maxLength={32} onChange={handleServerSloganChange} />
               </div>
             </div>

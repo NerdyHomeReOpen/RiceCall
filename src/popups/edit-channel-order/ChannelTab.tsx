@@ -30,7 +30,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, onSelect })
       <div
         className={`inline-block min-w-[14px] min-h-[14px] cursor-pointer bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${channel.isLobby ? 'bg-position-[-56px_-14px]' : { public: 'bg-position-[-14px_0]', member: 'bg-position-[-14px_-14px]', private: 'bg-position-[-28px_-14px]', readonly: 'bg-position-[-42px_-14px]' }[channel.visibility]}`}
       />
-      <div className="overflow-hidden text-ellipsis text-text-color-secondary whitespace-nowrap" style={{ display: 'inline-flex' }}>
+      <div className="inline-flex overflow-hidden text-ellipsis text-text-color-secondary whitespace-nowrap">
         {channel.name}
         <div className="ml-[5px] text-[rgb(255_0_0)]">{`(${channel.order})`}</div>
       </div>

@@ -222,7 +222,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
   return (
     <div className="input-box">
       {!showPreview ? (
-        <div style={{ display: 'flex', flexDirection: 'column', border: '1px solid #ccc', height: '380px' }}>
+        <div className="flex flex-col h-[380px] border border-border">
           <div className="relative flex flex-wrap gap-[8px] p-[4px]">
             <div className="select-box">
               <select value={fontFamily} onChange={handleFontFamilyChange}>
@@ -303,7 +303,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               className="flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-[0_0_0_2px_#6496fa4d] hover:bg-hover active:bg-selected"
               onClick={handleTextColorClick}
             >
-              <div style={{ backgroundColor: textColor || '#FFFFFF', width: '16px', height: '16px', borderRadius: '2px' }} />
+              <div className="w-[16px] h-[16px] rounded-[2px]" style={{ backgroundColor: textColor || '#FFFFFF' }} />
             </div>
             <div
               className="flex items-center justify-center h-[26px] px-[4px] text-text-color cursor-pointer bg-background border border-border rounded-[3px] focus:shadow-[0_0_0_2px_#6496fa4d] hover:bg-hover active:bg-selected"
@@ -323,16 +323,10 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               </svg>
             </div>
           </div>
-          <EditorContent
-            editor={editor}
-            className="editable-markdown-container markdown-content"
-            style={{ wordBreak: 'break-all', border: 'none', borderTop: '1px solid #ccc' }}
-            onPaste={handlePaste}
-            maxLength={1000}
-          />
+          <EditorContent editor={editor} className="editable-markdown-container markdown-content break-all border-0 border-t border-t-border" onPaste={handlePaste} maxLength={1000} />
         </div>
       ) : (
-        <div className="editable-markdown-container" style={{ height: '380px' }}>
+        <div className="editable-markdown-container h-[380px]">
           <MarkdownContent markdownText={announcement} />
         </div>
       )}

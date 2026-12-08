@@ -46,7 +46,7 @@ const MicModeMenu: React.FC = React.memo(() => {
           <input type="radio" name="visibility" checked={isKeyMode} onChange={handleKeyModeSelect} />
           <div className="label">{t('default-speaking-mode-key-label')}</div>
           <div style={isKeyMode ? {} : { display: 'none' }} className="input-box">
-            <input name="speaking-key" type="text" value={defaultSpeakingKey} style={{ maxWidth: '200px' }} readOnly />
+            <input name="speaking-key" type="text" value={defaultSpeakingKey} className="max-w-[200px]" readOnly />
           </div>
         </div>
         <div className="input-box row">

@@ -30,7 +30,7 @@ const MemberInvitationItem: React.FC<MemberInvitationItemProps> = React.memo(({ 
       <div className="w-[45px] h-[45px] mr-[15px] cursor-pointer bg-[url('/im/SecretaryLogo.svg')] bg-center bg-cover border border-border">
         <Image src={invitation.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="sender_avatar" width={45} height={45} loading="lazy" draggable="false" />
       </div>
-      <div style={{ flex: 1 }}>
+      <div className="flex-1">
         <div className="flex items-center justify-between">
           <div className="font-bold">{invitation.name}</div>
           <div className="text-text-color-quaternary" title={getFormatTimestamp(invitation.createdAt)}>
@@ -44,7 +44,7 @@ const MemberInvitationItem: React.FC<MemberInvitationItemProps> = React.memo(({ 
               {t('note')}: {invitation.description}
             </div>
           </div>
-          <div className="row" style={{ alignSelf: 'flex-end' }}>
+          <div className="row self-end">
             <div className="flex items-center justify-end min-w-max h-[28px] cursor-pointer">
               <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleAcceptButtonClick}>
                 {t('accept')}

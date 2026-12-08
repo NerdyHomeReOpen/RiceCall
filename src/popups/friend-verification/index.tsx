@@ -23,7 +23,7 @@ const FriendVerificationPopup: React.FC = React.memo(() => {
 
   return (
     <div className="popup-wrapper" tabIndex={0}>
-      <div className="popup-body" style={{ flexDirection: 'column' }}>
+      <div className="popup-body flex-col">
         <div className="z-1 flex justify-between w-full p-[10px]">
           <div>
             {t('unprocessed')}
@@ -75,7 +75,7 @@ const FriendApplicationItem: React.FC<FriendApplicationItemProps> = React.memo((
       <div className="relative w-[40px] h-[40px] mr-[15px] cursor-pointer" onClick={handleSenderAvatarClick}>
         <Image src={application.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="sender_avatar" width={40} height={40} loading="lazy" draggable="false" />
       </div>
-      <div style={{ flex: 1 }}>
+      <div className="flex-1">
         <div className="flex items-center justify-between">
           <div className="font-bold">{application.name}</div>
           <div className="text-text-color-quaternary" title={getFormatTimestamp(application.createdAt)}>
@@ -89,7 +89,7 @@ const FriendApplicationItem: React.FC<FriendApplicationItemProps> = React.memo((
               {t('note')}: {application.description}
             </div>
           </div>
-          <div className="row" style={{ alignSelf: 'flex-end' }}>
+          <div className="row self-end">
             <div className="flex items-center justify-end min-w-max h-[28px] cursor-pointer">
               <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleAcceptButtonClick}>
                 {t('accept')}

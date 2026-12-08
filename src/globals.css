@@ -290,7 +290,7 @@
 
   html,
   body {
-    @apply relative flex flex-col w-full h-full p-0 m-0 overflow-clip font-[arial,sans-serif] text-[13px] text-text-color select-none bg-background;
+    @apply relative flex flex-col w-full h-full p-0 m-0 overflow-clip font-app text-[13px] text-text-color select-none bg-background;
 
     --font-family: arial, sans-serif;
   }
@@ -895,11 +895,11 @@
   .button {
     @apply flex items-center justify-center w-max min-w-[80px] h-[27px] px-[10px] text-text-color-secondary text-center cursor-pointer border border-border rounded-[5px];
 
-    background: linear-gradient(#fdfdfd, #ededed);
+    background: linear-gradient(var(--button-background), #ededed);
   }
 
   .button:hover {
-    background: linear-gradient(#ededed, #fdfdfd);
+    background: linear-gradient(#ededed, var(--button-background));
   }
 
   .button-primary {

@@ -291,31 +291,31 @@ const ServerPageContent: React.FC = React.memo(() => {
   return (
     <>
       <div className={`flex flex-1 min-h-0 ${isChannelUIThreeLineMode ? 'flex-row' : 'flex-col'}`}>
-        <div className="absolute right-[15px] z-1 bg-white rounded-b-[5px] shadow-box-shadow">
+        <div className="absolute right-[15px] z-1 bg-background rounded-b-[5px] shadow-box-shadow">
           <div className="group/item flex gap-[5px] place-items-center p-0 cursor-pointer" onClick={handleWidgetMoreButtonClick}>
             <span className="flex w-[20px] h-[16px] bg-[url('/channel/widgetBar_Stretch.svg')] bg-[position:0_0] bg-auto group-hover/item:bg-[position:-20px_0] group-active/item:bg-[position:-20px_0]" />
           </div>
         </div>
         <div
-          className={`widget-bar absolute right-[10px] z-1 flex gap-[5px] items-center overflow-hidden bg-white rounded-b-[5px] shadow-box-shadow transition-transform duration-500 ease-linear ${isWidgetExpanded ? 'translate-y-[0%]' : 'translate-y-[-110%]'}`}
+          className={`widget-bar absolute right-[10px] z-1 flex gap-[5px] items-center overflow-hidden bg-background rounded-b-[5px] shadow-box-shadow transition-transform duration-500 ease-linear ${isWidgetExpanded ? 'translate-y-[0%]' : 'translate-y-[-110%]'}`}
         >
           <div className="group/item flex gap-[5px] place-items-center px-[25px] py-[3px] cursor-pointer" onClick={handleWidgetAnnouncementClick}>
             <div
               className={`flex w-[12px] h-[12px] bg-auto group-hover/item:bg-[position:-12px_0] group-[:active:not(:hover)]/item:bg-[position:-24px_0] bg-[url('/channel/widgetbar_bullet.svg')] ${isCentralAreaAnnouncementMode ? 'bg-[position:-24px_0]' : 'bg-[position:0_0]'}`}
             />
-            <span className={`text-[12px] whitespace-nowrap select-none ${isCentralAreaAnnouncementMode ? 'font-bold text-black' : 'text-[#333]'}`}>{t('announcement')}</span>
+            <span className={`text-[12px] whitespace-nowrap select-none ${isCentralAreaAnnouncementMode ? 'font-bold text-text-color' : 'text-text-color-secondary'}`}>{t('announcement')}</span>
           </div>
           <div className="w-[2px] h-[16px] bg-[url('/channel/widgetbar_spliter.svg')] bg-no-repeat bg-center" />
           <div className="group/item flex gap-[5px] place-items-center px-[25px] py-[3px] cursor-pointer" onClick={handleWidgetShowClick}>
             <div
               className={`flex w-[12px] h-[12px] bg-auto group-hover/item:bg-[position:-12px_0] group-[:active:not(:hover)]/item:bg-[position:-24px_0] bg-[url('/channel/widgetbar_rcshow.svg')] ${isCentralAreaShowMode ? 'bg-[position:-24px_0]' : 'bg-[position:0_0]'}`}
             />
-            <span className={`text-[12px] whitespace-nowrap select-none ${isCentralAreaShowMode ? 'font-bold text-black' : 'text-[#333]'}`}>{t('send-flower')}</span>
+            <span className={`text-[12px] whitespace-nowrap select-none ${isCentralAreaShowMode ? 'font-bold text-text-color' : 'text-text-color-secondary'}`}>{t('send-flower')}</span>
           </div>
           <div className="w-[2px] h-[16px] bg-[url('/channel/widgetbar_spliter.svg')] bg-no-repeat bg-center" />
           <div className="group/item flex gap-[5px] place-items-center px-[25px] py-[3px] cursor-pointer" onClick={handleWidgetMoreClick}>
             <div className="flex w-[12px] h-[12px] bg-auto group-hover/item:bg-[position:-12px_0] group-[:active:not(:hover)]/item:bg-[position:-24px_0] bg-[url('/channel/widgetbar_more.svg')] bg-[position:0_0]" />
-            <span className="text-[12px] whitespace-nowrap select-none text-[#333]">{t('more')}</span>
+            <span className="text-[12px] whitespace-nowrap select-none text-text-color-secondary">{t('more')}</span>
           </div>
         </div>
         {isCentralAreaAnnouncementMode && (
@@ -352,7 +352,7 @@ const ServerPageContent: React.FC = React.memo(() => {
         <div className="flex flex-[5] flex-col min-w-[260px] min-h-[200px] overflow-y-hidden bg-background-secondary">
           <div ref={messageAreaRef} className="flex flex-col h-full px-[10px] pt-[10px] pb-0 overflow-x-hidden overflow-y-scroll" onScroll={handleScroll} onContextMenu={handleMessageAreaContextMenu}>
             <MessageContent messages={channelMessages} />
-            <div style={{ minHeight: '10px' }} />
+            <div className="min-h-[10px]" />
             <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={handleUnreadMessageAlertClick} />
           </div>
           <div className="relative flex min-h-[70px] max-h-[50%] px-[10px] pb-[10px]">

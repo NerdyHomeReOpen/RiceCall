@@ -188,7 +188,7 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
   };
 
   return (
-    <div className="flex flex-row gap-[5px] items-center justify-between py-[5px] px-[15px] cursor-pointer border-b border-text-color-octonary hover:bg-[#ddd]" onContextMenu={handleContextMenu}>
+    <div className="flex flex-row gap-[5px] items-center justify-between py-[5px] px-[15px] cursor-pointer border-b border-text-color-octonary hover:bg-hover" onContextMenu={handleContextMenu}>
       <div className="flex flex-row items-center min-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap">
         <div className={`permission-${event.gender} permission-lv-${event.permissionLevel}`} />
         <div className={`pl-[5px] overflow-hidden text-ellipsis whitespace-nowrap ${event.nickname ? 'text-text-nickname' : 'text-text-color-quaternary'}`}>{event.nickname || event.name}</div>
