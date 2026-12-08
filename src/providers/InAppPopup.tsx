@@ -4,18 +4,18 @@ import type * as Types from '@/types';
 
 import Logger from '@/utils/logger';
 
-import { buildPopup } from '@/popups/PopupRegistry';
+import { buildPopup } from '@/popups/popup-registry';
 
 import { eventEmitter } from '@/main/event';
 
 import PopupHeader from '@/components/popup-header';
 import MaximizedPopup from '@/components/maximized-popup';
 
-interface PopupProviderProps {
+interface InAppPopupProviderProps {
   children: ReactNode;
 }
 
-const PopupProvider = ({ children }: PopupProviderProps): React.JSX.Element => {
+const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.Element => {
   const [popups, setPopups] = useState<Types.Popup[]>([]);
   const [minimizedIds, setMinimizedIds] = useState<Set<string>>(new Set());
   const holdingPopupIdRef = useRef<string | null>(null);
@@ -228,6 +228,6 @@ const PopupProvider = ({ children }: PopupProviderProps): React.JSX.Element => {
   );
 };
 
-PopupProvider.displayName = 'PopupProvider';
+InAppPopupProvider.displayName = 'InAppPopupProvider';
 
-export default PopupProvider;
+export default InAppPopupProvider;

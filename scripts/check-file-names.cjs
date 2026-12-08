@@ -12,7 +12,9 @@ function checkDirectory(directory) {
     const entryPath = path.join(directory, entry.name);
 
     if (entry.isDirectory()) {
-      if (!kebabCase.test(entry.name) && !routeParameter.test(entry.name)) failures.push(entryPath);
+      const parts = entryPath.split(path.sep);
+      const isRouteDirectory = parts[0] === 'src' && parts[1] === 'app' && routeParameter.test(entry.name);
+      if (!kebabCase.test(entry.name) && !isRouteDirectory) failures.push(entryPath);
       checkDirectory(entryPath);
       continue;
     }
@@ -20,11 +22,14 @@ function checkDirectory(directory) {
     if (!entry.isFile()) continue;
     const extension = path.extname(entry.name);
     let stem = entry.name.slice(0, -extension.length);
-    if (extension === '.css' && stem.endsWith('.module')) stem = stem.slice(0, -'.module'.length);
     if (extension === '.ts' && stem.endsWith('.d')) stem = stem.slice(0, -'.d'.length);
     const parts = entryPath.split(path.sep);
-    const isComponent = ['components', 'page-components', 'popups', 'providers'].includes(parts[1]) && ['.tsx', '.jsx'].includes(extension) && stem !== 'index';
-    const isHook = parts[1] === 'hooks' && hookName.test(stem);
+    const isComponent =
+      ['components', 'page-components', 'popups', 'providers'].includes(parts[1]) &&
+      ['.tsx', '.jsx'].includes(extension) &&
+      stem !== 'index' &&
+      entryPath !== path.join('src', 'popups', 'popup-registry.tsx');
+    const isHook = parts[1] === 'hooks' && ['.ts', '.tsx'].includes(extension) && hookName.test(stem);
     const valid = isComponent ? componentName.test(stem) : isHook || kebabCase.test(stem);
     if (!valid) failures.push(entryPath);
   }

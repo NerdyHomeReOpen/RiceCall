@@ -7,7 +7,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { buildPopup } from '@/popups/PopupRegistry';
+import { buildPopup } from '@/popups/popup-registry';
 
 import StoreSyncer from '@/components/store-syncer';
 import PopupHeader from '@/components/popup-header';
