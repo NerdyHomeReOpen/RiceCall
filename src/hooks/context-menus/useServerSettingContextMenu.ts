@@ -8,13 +8,13 @@ import { applyMember, openServerSetting, openEditNickname, favoriteServer } from
 import { ContextMenu } from '@/utils/context-menu';
 import { Env } from '@/utils/env';
 
-interface UseServerSettingCtxMenuProps {
+interface UseServerSettingContextMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;
   currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'isFavorite' | 'receiveApply'>;
   onLocateMe: () => void;
 }
 
-export const useServerSettingCtxMenu = ({ user, currentServer, onLocateMe }: UseServerSettingCtxMenuProps): Types.ContextMenuBuilder => {
+export const useServerSettingContextMenu = ({ user, currentServer, onLocateMe }: UseServerSettingContextMenuProps): Types.ContextMenuBuilder => {
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel);
 
   const buildContextMenu = useCallback(

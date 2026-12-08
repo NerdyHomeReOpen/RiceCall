@@ -23,9 +23,9 @@ import {
 
 import { ContextMenu } from '@/utils/context-menu';
 
-import { useMemberManagementCtxMenu } from './useMemberManagementCtxMenu';
+import { useMemberManagementContextMenu } from './useMemberManagementContextMenu';
 
-interface UseMemberCtxMenuProps {
+interface UseMemberContextMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;
   currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'lobbyId'>;
   currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel'>;
@@ -41,7 +41,7 @@ interface UseMemberCtxMenuProps {
   onUnmuteUser: (userId: string) => void;
 }
 
-export const useMemberCtxMenu = ({
+export const useMemberContextMenu = ({
   member,
   channel,
   user,
@@ -55,7 +55,7 @@ export const useMemberCtxMenu = ({
   isPasswordNeeded,
   onMuteUser,
   onUnmuteUser,
-}: UseMemberCtxMenuProps): Types.ContextMenuBuilder => {
+}: UseMemberContextMenuProps): Types.ContextMenuBuilder => {
   const { t } = useTranslation();
   const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, channel.permissionLevel);
   const currentPermissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
@@ -77,10 +77,10 @@ export const useMemberCtxMenu = ({
   const canTerminateSelfMembership = isSelf && permissionLevel >= Permission.Member && permissionLevel < Permission.ServerOwner;
   const canInviteToBeMember = !isSelf && member.permissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;
   const canManageMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;
-  const { buildMemberManagementCtxMenu } = useMemberManagementCtxMenu({ user, currentServer, channel, member });
+  const { buildMemberManagementContextMenu } = useMemberManagementContextMenu({ user, currentServer, channel, member });
 
   const buildContextMenu = useCallback(() => {
-    const memberManagementItems = buildMemberManagementCtxMenu();
+    const memberManagementItems = buildMemberManagementContextMenu();
     const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.show);
 
     return new ContextMenu()
@@ -132,7 +132,7 @@ export const useMemberCtxMenu = ({
     t,
     onMuteUser,
     onUnmuteUser,
-    buildMemberManagementCtxMenu,
+    buildMemberManagementContextMenu,
   ]);
 
   return { buildContextMenu };

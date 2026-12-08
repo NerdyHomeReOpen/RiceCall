@@ -6,13 +6,13 @@ import { openUserInfo, unblockMemberFromChannel } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 
-interface UseChannelSettingBlockedMemberCtxMenuProps {
+interface UseChannelSettingBlockedMemberContextMenuProps {
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId'>;
   member: Pick<Types.Member, 'userId' | 'name'>;
 }
 
-export const useChannelSettingBlockedMemberCtxMenu = ({ server, channel, member }: UseChannelSettingBlockedMemberCtxMenuProps): Types.ContextMenuBuilder => {
+export const useChannelSettingBlockedMemberContextMenu = ({ server, channel, member }: UseChannelSettingBlockedMemberContextMenuProps): Types.ContextMenuBuilder => {
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()

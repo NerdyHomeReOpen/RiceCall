@@ -4,11 +4,11 @@ import type * as Types from '@/types';
 
 import { ContextMenu } from '@/utils/context-menu';
 
-interface UseAnnouncementAreaCtxMenuProps {
+interface UseAnnouncementAreaContextMenuProps {
   onCloseAnnouncement: () => void;
 }
 
-export const useAnnouncementAreaCtxMenu = ({ onCloseAnnouncement }: UseAnnouncementAreaCtxMenuProps): Types.ContextMenuBuilder => {
+export const useAnnouncementAreaContextMenu = ({ onCloseAnnouncement }: UseAnnouncementAreaContextMenuProps): Types.ContextMenuBuilder => {
   const buildContextMenu = useCallback(() => new ContextMenu().addCloseAnnouncementOption(onCloseAnnouncement).build(), [onCloseAnnouncement]);
   return { buildContextMenu };
 };

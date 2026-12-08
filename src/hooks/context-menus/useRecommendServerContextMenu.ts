@@ -6,13 +6,13 @@ import { openServerSetting } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 
-interface UseRecommendServerCtxMenuProps {
+interface UseRecommendServerContextMenuProps {
   user: Pick<Types.User, 'userId'>;
   recommendServer: Pick<Types.RecommendServer, 'serverId'>;
   onJoinServer: () => void;
 }
 
-export const useRecommendServerCtxMenu = ({ user, recommendServer, onJoinServer }: UseRecommendServerCtxMenuProps): Types.ContextMenuBuilder => {
+export const useRecommendServerContextMenu = ({ user, recommendServer, onJoinServer }: UseRecommendServerContextMenuProps): Types.ContextMenuBuilder => {
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()

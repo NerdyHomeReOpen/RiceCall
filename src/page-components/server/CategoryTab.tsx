@@ -9,7 +9,7 @@ import * as Store from '@/store';
 import { connectChannel, moveAllMembersToChannel } from '@/actions';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-import { useChannelCtxMenu } from '@/hooks/context-menus/useChannelCtxMenu';
+import { useChannelContextMenu } from '@/hooks/context-menus/useChannelContextMenu';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 import { useLocateMeContext } from '@/providers/LocateMe';
@@ -83,7 +83,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const isPasswordNeeded = permissionLevel < Permission.ChannelMod && isPrivateChannel;
   const canJoin = !isInChannel && !isReadonlyChannel && !(isMemberChannel && permissionLevel < Permission.Member) && (!isFull || permissionLevel >= Permission.ChannelMod);
 
-  const { buildContextMenu } = useChannelCtxMenu({
+  const { buildContextMenu } = useChannelContextMenu({
     user,
     currentServer,
     currentChannel,

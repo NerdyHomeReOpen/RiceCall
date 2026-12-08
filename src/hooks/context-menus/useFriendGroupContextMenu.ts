@@ -6,12 +6,12 @@ import { openEditFriendGroupName, deleteFriendGroup } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 
-interface UseFriendGroupCtxMenuProps {
+interface UseFriendGroupContextMenuProps {
   user: Pick<Types.User, 'userId'>;
   friendGroup: Pick<Types.FriendGroup, 'friendGroupId' | 'name'>;
 }
 
-export const useFriendGroupCtxMenu = ({ user, friendGroup }: UseFriendGroupCtxMenuProps): Types.ContextMenuBuilder => {
+export const useFriendGroupContextMenu = ({ user, friendGroup }: UseFriendGroupContextMenuProps): Types.ContextMenuBuilder => {
   const isCustomFriendGroup = !['', 'default', 'blacklist', 'stranger'].includes(friendGroup.friendGroupId);
 
   const buildContextMenu = useCallback(

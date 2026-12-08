@@ -16,8 +16,8 @@ import { MEMBER_MANAGEMENT_TABLE_FIELDS, BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS, M
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-import { useChannelSettingModeratorCtxMenu } from '@/hooks/context-menus/useChannelSettingModeratorCtxMenu';
-import { useChannelSettingBlockedMemberCtxMenu } from '@/hooks/context-menus/useChannelSettingBlockedMemberCtxMenu';
+import { useChannelSettingModeratorContextMenu } from '@/hooks/context-menus/useChannelSettingModeratorContextMenu';
+import { useChannelSettingBlockedMemberContextMenu } from '@/hooks/context-menus/useChannelSettingBlockedMemberContextMenu';
 
 import AnnouncementEditor from '@/components/announcement-editor';
 
@@ -566,7 +566,7 @@ const ChannelSettingModeratorRow: React.FC<ChannelSettingModeratorRowProps> = Re
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `member-${moderator.userId}`;
-  const { buildContextMenu } = useChannelSettingModeratorCtxMenu({ user, server, channel, moderator, permissionLevel });
+  const { buildContextMenu } = useChannelSettingModeratorContextMenu({ user, server, channel, moderator, permissionLevel });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));
@@ -609,7 +609,7 @@ const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowPro
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
   const isBlockedPermanently = member.blockedUntil === -1;
-  const { buildContextMenu } = useChannelSettingBlockedMemberCtxMenu({ server, channel, member });
+  const { buildContextMenu } = useChannelSettingBlockedMemberContextMenu({ server, channel, member });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));

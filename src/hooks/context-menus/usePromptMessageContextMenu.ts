@@ -6,11 +6,11 @@ import { openUserInfo } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 
-interface UsePromptMessageCtxMenuProps {
+interface UsePromptMessageContextMenuProps {
   contentMetadata: Types.PromptMessage['contentMetadata'];
 }
 
-export const usePromptMessageCtxMenu = ({ contentMetadata }: UsePromptMessageCtxMenuProps): Types.ContextMenuBuilder => {
+export const usePromptMessageContextMenu = ({ contentMetadata }: UsePromptMessageContextMenuProps): Types.ContextMenuBuilder => {
   const buildContextMenu = useCallback(
     () => (contentMetadata && contentMetadata.userId ? new ContextMenu().addViewProfileOption({ show: true }, () => openUserInfo(contentMetadata.userId)).build() : []),
     [contentMetadata],

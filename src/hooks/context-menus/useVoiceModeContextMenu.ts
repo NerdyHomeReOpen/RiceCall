@@ -7,14 +7,14 @@ import { editChannel, controlQueue } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 
-interface UseVoiceModeCtxMenuProps {
+interface UseVoiceModeContextMenuProps {
   currentServer: Pick<Types.Server, 'serverId'>;
   currentChannel: Pick<Types.Channel, 'channelId' | 'voiceMode' | 'forbidQueue'>;
   permissionLevel: Types.Permission;
   isQueueControlled: boolean;
 }
 
-export const useVoiceModeCtxMenu = ({ currentServer, currentChannel, permissionLevel, isQueueControlled }: UseVoiceModeCtxMenuProps): Types.ContextMenuBuilder => {
+export const useVoiceModeContextMenu = ({ currentServer, currentChannel, permissionLevel, isQueueControlled }: UseVoiceModeContextMenuProps): Types.ContextMenuBuilder => {
   const isCurrentChannelFreeMode = currentChannel.voiceMode === 'free';
   const isCurrentChannelAdminMode = currentChannel.voiceMode === 'admin';
   const isCurrentChannelQueueMode = currentChannel.voiceMode === 'queue';

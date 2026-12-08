@@ -9,7 +9,7 @@ import * as Store from '@/store';
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-import { useFriendGroupCtxMenu } from '@/hooks/context-menus/useFriendGroupCtxMenu';
+import { useFriendGroupContextMenu } from '@/hooks/context-menus/useFriendGroupContextMenu';
 
 import FriendTab from './FriendTab';
 
@@ -48,7 +48,7 @@ const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friendGroup,
 
   const sortedFriendGroupFriends = useMemo(() => [...friendGroupFriends].sort((a, b) => (b.status !== 'offline' ? 1 : 0) - (a.status !== 'offline' ? 1 : 0)), [friendGroupFriends]);
   const onlineCount = useMemo(() => friendGroupFriends.filter((f) => f.status !== 'offline').length, [friendGroupFriends]);
-  const { buildContextMenu: buildFriendGroupContextMenu } = useFriendGroupCtxMenu({ user, friendGroup });
+  const { buildContextMenu: buildFriendGroupContextMenu } = useFriendGroupContextMenu({ user, friendGroup });
 
   const handleTabClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));

@@ -13,8 +13,8 @@ import { useContextMenu } from '@/providers/ContextMenu';
 import { useLocateMeContext } from '@/providers/LocateMe';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-import { useChannelListCtxMenu } from '@/hooks/context-menus/useChannelListCtxMenu';
-import { useServerSettingCtxMenu } from '@/hooks/context-menus/useServerSettingCtxMenu';
+import { useChannelListContextMenu } from '@/hooks/context-menus/useChannelListContextMenu';
+import { useServerSettingContextMenu } from '@/hooks/context-menus/useServerSettingContextMenu';
 
 import ChannelTab from './ChannelTab';
 import CategoryTab from './CategoryTab';
@@ -88,13 +88,13 @@ const ServerPageSidebar: React.FC = React.memo(() => {
     dispatch(Store.setSelectedItemId(`user-${user.userId}`));
   };
 
-  const { buildContextMenu: buildServerSettingContextMenu } = useServerSettingCtxMenu({
+  const { buildContextMenu: buildServerSettingContextMenu } = useServerSettingContextMenu({
     user,
     currentServer,
     onLocateMe: handleLocateMe,
   });
 
-  const { buildContextMenu: buildChannelListContextMenu } = useChannelListCtxMenu({
+  const { buildContextMenu: buildChannelListContextMenu } = useChannelListContextMenu({
     user,
     currentServer,
     currentChannel,

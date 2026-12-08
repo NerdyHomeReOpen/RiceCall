@@ -12,7 +12,7 @@ import { ALLOWED_MESSAGE_KEYS } from '@/constants';
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
-import { useMessageCtxMenu } from '@/hooks/context-menus/useMessageCtxMenu';
+import { useMessageContextMenu } from '@/hooks/context-menus/useMessageContextMenu';
 
 import MarkdownContent from '@/components/markdown-content';
 
@@ -66,7 +66,7 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
     [messageGroup.contents, t],
   );
 
-  const { buildContextMenu: buildMessageContextMenu } = useMessageCtxMenu({
+  const { buildContextMenu: buildMessageContextMenu } = useMessageContextMenu({
     user,
     currentServer,
     currentChannel,

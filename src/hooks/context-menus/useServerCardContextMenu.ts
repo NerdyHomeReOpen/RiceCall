@@ -8,13 +8,13 @@ import { openServerSetting, favoriteServer, terminateMember } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 
-interface UseServerCardCtxMenuProps {
+interface UseServerCardContextMenuProps {
   user: Pick<Types.User, 'userId'>;
   server: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'isFavorite'>;
   onJoinServer: () => void;
 }
 
-export const useServerCardCtxMenu = ({ user, server, onJoinServer }: UseServerCardCtxMenuProps): Types.ContextMenuBuilder => {
+export const useServerCardContextMenu = ({ user, server, onJoinServer }: UseServerCardContextMenuProps): Types.ContextMenuBuilder => {
   const { t } = useTranslation();
   const canTerminateSelfMembership = server.permissionLevel >= Permission.Member && server.permissionLevel < Permission.ServerOwner;
 

@@ -13,7 +13,7 @@ import { useLocateMeContext } from '@/providers/LocateMe';
 import { useWebRTC } from '@/providers/WebRTC';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-import { useMemberCtxMenu } from '@/hooks/context-menus/useMemberCtxMenu';
+import { useMemberContextMenu } from '@/hooks/context-menus/useMemberContextMenu';
 
 import BadgeList from '@/components/badge-list';
 import LevelIcon from '@/components/level-icon';
@@ -71,7 +71,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   const isDraggable = !isSelf && isLowerLevel && permissionLevel >= Permission.ChannelMod;
   const hasVip = member.vip > 0;
 
-  const { buildContextMenu } = useMemberCtxMenu({
+  const { buildContextMenu } = useMemberContextMenu({
     member,
     channel,
     user,

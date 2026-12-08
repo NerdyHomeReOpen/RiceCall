@@ -7,7 +7,7 @@ import { ContextMenu } from '@/utils/context-menu';
 
 import { openDirectMessage, openUserInfo, openEditNickname, openBlockMember, terminateMember, editChannelPermission, editServerPermission } from '@/actions';
 
-interface UseChannelSettingModeratorCtxMenuProps {
+interface UseChannelSettingModeratorContextMenuProps {
   user: Pick<Types.User, 'userId'>;
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId' | 'categoryId'>;
@@ -15,7 +15,7 @@ interface UseChannelSettingModeratorCtxMenuProps {
   permissionLevel: Types.Permission;
 }
 
-export const useChannelSettingModeratorCtxMenu = ({ user, server, channel, moderator, permissionLevel }: UseChannelSettingModeratorCtxMenuProps): Types.ContextMenuBuilder => {
+export const useChannelSettingModeratorContextMenu = ({ user, server, channel, moderator, permissionLevel }: UseChannelSettingModeratorContextMenuProps): Types.ContextMenuBuilder => {
   const isSelf = moderator.userId === user.userId;
   const isLowerLevel = moderator.permissionLevel < permissionLevel;
   const isModeratorChannelMod = moderator.permissionLevel >= Permission.ChannelMod;

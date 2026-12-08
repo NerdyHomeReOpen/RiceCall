@@ -8,14 +8,14 @@ import { openSystemSetting, openChangeTheme, openAboutUs, openNetworkDiagnosis }
 import { ContextMenu } from '@/utils/context-menu';
 import { Env } from '@/utils/env';
 
-interface UseHeaderCtxMenuProps {
+interface UseHeaderContextMenuProps {
   user: Pick<Types.User, 'userId'>;
   onChangeLocale: (code: Types.Locale) => void;
   onLogout: () => void;
   onExit: () => void;
 }
 
-export const useHeaderCtxMenu = ({ user, onChangeLocale, onLogout, onExit }: UseHeaderCtxMenuProps): Types.ContextMenuBuilder => {
+export const useHeaderContextMenu = ({ user, onChangeLocale, onLogout, onExit }: UseHeaderContextMenuProps): Types.ContextMenuBuilder => {
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
