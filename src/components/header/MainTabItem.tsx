@@ -38,7 +38,7 @@ const MainTabItem = React.memo(({ tab, currentServerId, isSelected, onTabSelect 
       <div className={`absolute bottom-0 left-[10px] w-[calc(100%-20px)] h-[30px] overflow-hidden ${isSelected ? 'bg-background' : ''}`} />
       {tab.id === 'server' && (
         <svg
-          className={`relative z-2 flex items-center justify-center min-w-[12px] min-h-[12px] cursor-pointer bg-[rgb(55_144_206)] rounded-[50%] shadow-[0_0_2px_rgb(255_255_255/35%)] ${isSelected ? 'text-main-color' : ''}`}
+          className={`relative z-2 flex items-center justify-center min-w-[12px] min-h-[12px] cursor-pointer bg-main-color rounded-[50%] shadow-[0_0_2px_rgb(255_255_255/35%)] ${isSelected ? 'text-main-color' : ''}`}
           onClick={handleCloseButtonClick}
           xmlns="http://www.w3.org/2000/svg"
           width="12"

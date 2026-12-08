@@ -176,17 +176,13 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
         <div
           key={popup.id}
           data-popup-id={popup.id}
+          className={`${minimizedIds.has(popup.id) ? 'hidden' : 'flex'} flex-col absolute overflow-hidden shadow-box-shadow`}
           style={{
-            display: minimizedIds.has(popup.id) ? 'none' : 'flex',
-            flexDirection: 'column',
-            position: 'absolute',
             top: popup.position.top,
             left: popup.position.left,
             zIndex: topZIndexRef.current,
-            boxShadow: '0 0 10px 0 rgba(0, 0, 0, 0.5)',
             height: popup.size.height,
             width: popup.size.width,
-            overflow: 'hidden',
           }}
         >
           {!popup.hideHeader && (
@@ -205,19 +201,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
         </div>
       ))}
       {minimizedPopups.length > 0 && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: 12,
-            left: 12,
-            zIndex: 9999,
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
-            flexWrap: 'wrap',
-          }}
-        >
+        <div className="fixed bottom-[12px] left-[12px] z-9999 flex flex-row flex-wrap gap-[6px] items-center">
           {minimizedPopups.map((popup) => (
             <MaximizedPopup key={popup.id} id={popup.id} title={popup.title} buttons={popup.buttons} onRestore={() => restore(popup.id)} />
           ))}

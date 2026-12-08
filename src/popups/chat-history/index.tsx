@@ -172,13 +172,13 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
         <div className="popup-content col">
           <div className="flex gap-[13px] place-items-center w-full h-[50px] py-[10px] row">
             <div className="flex flex-row gap-[13px]">
-              <div className="select-box" style={{ maxWidth: '100px', minWidth: '0' }}>
+              <div className="select-box max-w-[100px] min-w-0">
                 <select className="select" value={source} onChange={handleSourceChange}>
                   <option value="direct">{t('chat-history-current-contact')}</option>
                   <option value="channel">{t('chat-history-server-messages')}</option>
                 </select>
               </div>
-              <div className="select-box" style={{ maxWidth: '100px', minWidth: '0' }}>
+              <div className="select-box max-w-[100px] min-w-0">
                 <select className="select" value={rangeDays} onChange={handleRangeChange}>
                   {RANGES.map((range) => (
                     <option key={range.days} value={range.days}>

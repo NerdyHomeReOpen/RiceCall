@@ -397,7 +397,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                   value={systemSettings.statusAutoIdleMinutes}
                   min={1}
                   max={60}
-                  style={{ maxWidth: '50px' }}
+                  className="max-w-[50px]"
                   onChange={handleStatusAutoIdleMinutesChange}
                 />
                 {t('status-auto-idle-label-2')}
@@ -440,7 +440,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
               <div className="input-box col">
                 <div className="label">{t('font')}</div>
                 <div className="select-box">
-                  <select value={systemSettings.font} style={{ minWidth: '100px', fontFamily: systemSettings.font }} onChange={handleFontSelect}>
+                  <select value={systemSettings.font} className="min-w-[100px]" style={{ fontFamily: systemSettings.font }} onChange={handleFontSelect}>
                     {fontList.map((font) => (
                       <option key={font} value={font} style={{ fontFamily: font }}>
                         {font}
@@ -465,7 +465,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
             </div>
             <div className="input-box col">
               <div className="label">{t('input-device')}</div>
-              <div className="select-box" style={{ width: '100%', minWidth: '0' }}>
+              <div className="select-box w-full min-w-0">
                 <select value={systemSettings.inputAudioDevice} onChange={handleInputAudioDeviceSelect}>
                   <option value="">
                     {t('default-microphone')} ({inputDevices[0]?.label || t('unknown-device')})
@@ -480,7 +480,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
             </div>
             <div className="input-box col">
               <div className="label">{t('output-device')}</div>
-              <div className="select-box" style={{ width: '100%', minWidth: '0' }}>
+              <div className="select-box w-full min-w-0">
                 <select value={systemSettings.outputAudioDevice} onChange={handleOutputAudioDeviceSelect}>
                   <option value="">
                     {t('default-speaker')} ({outputDevices[0]?.label || t('unknown-device')})
@@ -507,7 +507,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
               <div className="input-box col">
                 <div className="label">{t('record-save-path')}</div>
                 <div className="row">
-                  <input name="record-save-path" type="text" value={systemSettings.recordSavePath} style={{ maxWidth: '300px' }} readOnly />
+                  <input name="record-save-path" type="text" value={systemSettings.recordSavePath} className="max-w-[300px]" readOnly />
                   <button className="button" onClick={handleRecordSavePathSelectButtonClick}>
                     {t('select-record-save-path')}
                   </button>
@@ -549,7 +549,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                     name="speaking-key"
                     type="text"
                     value={inputFocus === 'speakingKey' ? `> ${systemSettings.defaultSpeakingKey} <` : systemSettings.defaultSpeakingKey}
-                    style={{ maxWidth: '200px' }}
+                    className="max-w-[200px]"
                     onClick={handleSpeakingKeyInputClick}
                     onBlur={handleKeyInputBlur}
                     readOnly
@@ -626,7 +626,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                 name={'hot-key-open-main-window'}
                 type="text"
                 value={inputFocus === 'openMainWindow' ? `> ${systemSettings.hotKeyOpenMainWindow} <` : systemSettings.hotKeyOpenMainWindow}
-                style={{ maxWidth: '300px' }}
+                className="max-w-[300px]"
                 onClick={handleOpenMainWindowInputClick}
                 onBlur={handleKeyInputBlur}
                 readOnly
@@ -640,7 +640,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                 name={'hot-key-increase-volume'}
                 type="text"
                 value={inputFocus === 'increaseVolume' ? `> ${systemSettings.hotKeyIncreaseVolume} <` : systemSettings.hotKeyIncreaseVolume}
-                style={{ maxWidth: '300px' }}
+                className="max-w-[300px]"
                 onClick={handleIncreaseVolumeInputClick}
                 onBlur={handleKeyInputBlur}
                 readOnly
@@ -654,7 +654,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                 name={'hot-key-decrease-volume'}
                 type="text"
                 value={inputFocus === 'decreaseVolume' ? `> ${systemSettings.hotKeyDecreaseVolume} <` : systemSettings.hotKeyDecreaseVolume}
-                style={{ maxWidth: '300px' }}
+                className="max-w-[300px]"
                 onClick={handleDecreaseVolumeInputClick}
                 onBlur={handleKeyInputBlur}
                 readOnly
@@ -668,7 +668,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                 name={'hot-key-toggle-speaker'}
                 type="text"
                 value={inputFocus === 'toggleSpeaker' ? `> ${systemSettings.hotKeyToggleSpeaker} <` : systemSettings.hotKeyToggleSpeaker}
-                style={{ maxWidth: '300px' }}
+                className="max-w-[300px]"
                 onClick={handleToggleSpeakerInputClick}
                 onBlur={handleKeyInputBlur}
                 readOnly
@@ -682,7 +682,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                 name={'hot-key-toggle-microphone'}
                 type="text"
                 value={inputFocus === 'toggleMicrophone' ? `> ${systemSettings.hotKeyToggleMicrophone} <` : systemSettings.hotKeyToggleMicrophone}
-                style={{ maxWidth: '300px' }}
+                className="max-w-[300px]"
                 onClick={handleToggleMicrophoneInputClick}
                 onBlur={handleKeyInputBlur}
                 readOnly
@@ -702,7 +702,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
             </div>
             <div>{t('sound-effect-setting-description')}</div>
             <div className="input-box col">
-              <table style={{ height: '330px' }}>
+              <table className="h-[330px]">
                 <thead>
                   <tr>
                     <th>{t('sound-effect-type-label')}</th>
@@ -805,7 +805,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
             <div className="row">
               <div className="input-box col">
                 <div className="label">{t('update-channel-label')}</div>
-                <div className="select-box" style={{ width: '100%' }}>
+                <div className="select-box w-full">
                   <select value={systemSettings.updateChannel} onChange={handleUpdateChannelChange}>
                     <option value="latest">{t('update-channel-latest-label')}</option>
                     <option value="dev">{t('update-channel-dev-label')}</option>

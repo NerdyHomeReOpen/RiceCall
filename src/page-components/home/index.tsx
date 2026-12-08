@@ -67,10 +67,10 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ isVisible }) =>
                 {t(`${selectedAnnouncement.category}`)}
               </div>
               <div className="flex-5 items-start text-[16px]">{selectedAnnouncement.title}</div>
-              <div className="flex-1 text-[12px] text-[#999] text-right">{getFormatDate(selectedAnnouncement.publishedAt)}</div>
+              <div className="flex-1 text-[12px] text-text-color-quinary text-right">{getFormatDate(selectedAnnouncement.publishedAt)}</div>
             </div>
             {selectedAnnouncement.attachmentUrl && (
-              <div className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial,sans-serif] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain">
+              <div className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-[#e6f1f9] bg-no-repeat bg-center bg-contain">
                 <Image src={selectedAnnouncement.attachmentUrl} alt="announcement" width={1800} height={600} loading="lazy" draggable="false" className="h-full w-full object-contain" />
               </div>
             )}

@@ -209,7 +209,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
       {isCurrentChannelQueueMode && (
         <>
           <div className="px-[10px] py-[5px] text-text-color-senary text-shadow-[0_1px_#fff]">{t('mic-order')}</div>
-          <div ref={queueListRef} className="flex flex-1 flex-col min-w-0 min-h-0 overflow-y-auto" style={{ minHeight: '120px', maxHeight: '120px' }}>
+          <div ref={queueListRef} className="flex flex-1 flex-col min-w-0 min-h-[120px] max-h-[120px] overflow-y-auto">
             <div className="flex flex-col">
               {queueMemberIds.map((queueMemberId) => (
                 <QueueMemberTab key={queueMemberId} queueMemberId={queueMemberId} />

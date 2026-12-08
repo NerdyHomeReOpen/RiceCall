@@ -324,7 +324,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
         </div>
         <div className="popup-content" style={activeTabIndex === 1 ? {} : { display: 'none' }}>
           <div className="col">
-            <div className="input-box row" style={{ justifyContent: 'space-between' }}>
+            <div className="input-box row justify-between">
               <div className="label">{t('input-announcement')}</div>
               {!isReadOnly && (
                 <div className="button" onClick={handleShowPreviewButtonClick}>
@@ -424,7 +424,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                     min={0}
                     max={MEMBER_TEXT_MAX_LENGTH}
                     onChange={handleGuestTextMaxLengthChange}
-                    style={{ width: '60px' }}
+                    className="w-[60px]"
                     readOnly={isReadOnly}
                   />
                   {t('characters')}
@@ -440,7 +440,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                     min={0}
                     max={1000}
                     onChange={handleGuestTextWaitTimeChange}
-                    style={{ width: '60px' }}
+                    className="w-[60px]"
                     readOnly={isReadOnly}
                   />
                   {t('second')}
@@ -456,7 +456,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                     min={0}
                     max={1000}
                     onChange={handleGuestTextGapTimeChange}
-                    style={{ width: '60px' }}
+                    className="w-[60px]"
                     readOnly={isReadOnly}
                   />
                   {t('second')}
@@ -467,7 +467,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
         </div>
         <div className="popup-content" style={activeTabIndex === 5 ? {} : { display: 'none' }}>
           <div className="col">
-            <div className="input-box row" style={{ justifyContent: 'space-between' }}>
+            <div className="input-box row justify-between">
               <div className="label">{`${t('channel-management')} (${totalModeratorsCount})`}</div>
               <div className="search-box">
                 <div className="search-icon" />
@@ -475,7 +475,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
               </div>
             </div>
             <div className="input-box col">
-              <table style={{ height: '330px' }}>
+              <table className="h-[330px]">
                 <thead>
                   <tr>
                     {MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
@@ -506,7 +506,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
         </div>
         <div className="popup-content" style={activeTabIndex === 6 ? {} : { display: 'none' }}>
           <div className="col">
-            <div className="input-box row" style={{ justifyContent: 'space-between' }}>
+            <div className="input-box row justify-between">
               <div className="label">{`${t('blacklist')} (${totalBlockMembersCount})`}</div>
               <div className="search-box">
                 <div className="search-icon" />
@@ -514,7 +514,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
               </div>
             </div>
             <div className="input-box col">
-              <table style={{ height: '330px' }}>
+              <table className="h-[330px]">
                 <thead>
                   <tr>
                     {BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (

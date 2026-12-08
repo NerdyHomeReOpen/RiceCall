@@ -87,9 +87,7 @@ const KickMemberFromChannelPopup: React.FC<KickMemberFromChannelPopupProps> = Re
         <div className="dialog-content">
           <div className="dialog-icon alert" />
           <div className="col">
-            <div className="label" style={{ minWidth: '0' }}>
-              {t('confirm-kick-user-from-channel', { '0': member.nickname || member.name, '1': channel.name })}
-            </div>
+            <div className="label min-w-0">{t('confirm-kick-user-from-channel', { '0': member.nickname || member.name, '1': channel.name })}</div>
             <div className="col">
               <div className="input-box col">
                 <div className="label">{t('kick-time')}</div>

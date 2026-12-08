@@ -249,7 +249,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const renderServerListContent = (isHidden: boolean, hiddenTipKey: string, emptyTipKey: string, serverCards: React.ReactNode[]) => {
     if (isHidden) {
       return (
-        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC',sans-serif] text-[16px] leading-[1.2] text-[#436da1] text-center bg-[url('/card/bg_list_tips.svg')] bg-no-repeat bg-center bg-auto">
+        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-[#436da1] text-center bg-[url('/card/bg_list_tips.svg')] bg-no-repeat bg-center bg-auto">
           {t(`${hiddenTipKey}.top`)}
           <br />
           {t(`${hiddenTipKey}.bottom`)}
@@ -259,7 +259,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
 
     if (!serverCards.length)
       return (
-        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC',sans-serif] text-[16px] leading-[1.2] text-[#436da1] text-center bg-[url('/card/bg_list_tips.svg')] bg-no-repeat bg-center bg-auto">
+        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-[#436da1] text-center bg-[url('/card/bg_list_tips.svg')] bg-no-repeat bg-center bg-auto">
           {t(emptyTipKey)}
         </div>
       );
@@ -290,7 +290,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
           >
             <Image src={target.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="user_avatar" width={74} height={74} loading="lazy" draggable="false" />
           </div>
-          <div className="row" style={{ gap: '3px', marginTop: '5px' }}>
+          <div className="row gap-[3px] mt-[5px]">
             <p className="max-w-[250px] overflow-hidden text-ellipsis text-[20px] font-bold text-white whitespace-nowrap cursor-text select-text [-webkit-app-region:no-drag]">{target.name}</p>
             {target.vip > 0 && <div className={`vip-icon vip-${target.vip}`} />}
             <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={true} />
@@ -396,7 +396,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
               </div>
               <div className="input-box col">
                 <div className="label">{t('gender')}</div>
-                <div className="select-box" style={{ width: '100%' }}>
+                <div className="select-box w-full">
                   <select value={editedTarget.gender} onChange={handleGenderChange}>
                     <option value="male">{t('male')}</option>
                     <option value="female">{t('female')}</option>
@@ -407,7 +407,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
             <div className="row">
               <div className="input-box col">
                 <div className="label">{t('country')}</div>
-                <div className="select-box" style={{ width: '100%' }}>
+                <div className="select-box w-full">
                   <select value={editedTarget.country} onChange={handleCountryChange}>
                     {countries.map((country) => (
                       <option key={country} value={country}>
@@ -417,11 +417,11 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
                   </select>
                 </div>
               </div>
-              <div style={{ width: '100%' }}>
+              <div className="w-full">
                 <div className="input-box col">
                   <div className="label">{t('birthdate')}</div>
                   <div className="row">
-                    <div className="select-box" style={{ width: '100%' }}>
+                    <div className="select-box w-full">
                       <select id="birthYear" value={editedTarget.birthYear} onChange={handleBirthYearChange}>
                         {yearOptions.map((year) => (
                           <option key={year} value={year} disabled={year > currentYear}>
@@ -430,7 +430,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
                         ))}
                       </select>
                     </div>
-                    <div className="select-box" style={{ width: '100%' }}>
+                    <div className="select-box w-full">
                       <select id="birthMonth" value={editedTarget.birthMonth} onChange={handleBirthMonthChange}>
                         {monthOptions.map((month) => (
                           <option key={month} value={month} disabled={editedTarget.birthYear === currentYear && month > currentMonth}>
@@ -439,7 +439,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
                         ))}
                       </select>
                     </div>
-                    <div className="select-box" style={{ width: '100%' }}>
+                    <div className="select-box w-full">
                       <select id="birthDay" value={editedTarget.birthDay} onChange={handleBirthDayChange}>
                         {dayOptions.map((day) => (
                           <option key={day} value={day} disabled={editedTarget.birthYear === currentYear && editedTarget.birthMonth === currentMonth && day > currentDay}>
@@ -455,15 +455,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
             <div className="input-box col">
               <div className="label">{t('signature')}</div>
               <div className="relative flex items-center">
-                <input
-                  ref={signatureInputRef}
-                  name="signature"
-                  type="text"
-                  value={editedTarget.signature}
-                  maxLength={100}
-                  onChange={handleSignatureChange}
-                  style={{ paddingRight: '28px', width: '100%' }}
-                />
+                <input ref={signatureInputRef} name="signature" type="text" value={editedTarget.signature} maxLength={100} onChange={handleSignatureChange} className="w-full pr-[28px]" />
                 <div
                   className="absolute right-[5px] w-[18px] h-[18px] cursor-pointer bg-[url('/channel/FaceButton.svg')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-18px_0] active:bg-position-[-36px_0]"
                   onMouseDown={handleEmojiPickerClick}

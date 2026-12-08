@@ -18,7 +18,7 @@ const MemberInvitationPopup: React.FC = React.memo(() => {
 
   return (
     <div className="popup-wrapper" tabIndex={0}>
-      <div className="popup-body" style={{ flexDirection: 'column' }}>
+      <div className="popup-body flex-col">
         <div className="z-1 flex justify-between w-full p-[10px]">
           <div>
             {t('unprocessed')}

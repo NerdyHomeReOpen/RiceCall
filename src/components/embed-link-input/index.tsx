@@ -77,7 +77,7 @@ const EmbedLinkInput: React.FC<EmbedLinkInputProps> = React.memo(({ x, y, direct
         <div className="label">{t('link')}</div>
         <input type="text" placeholder="YouTube/Twitch/Kick" value={linkUrl} onChange={handleLinkUrlChange} />
       </div>
-      <div className="row" style={{ justifyContent: 'space-between' }}>
+      <div className="row justify-between">
         <div className="button" onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>

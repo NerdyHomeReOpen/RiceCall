@@ -34,7 +34,7 @@ const RecentServerCard: React.FC<RecentServerCardProps> = React.memo(({ target, 
       <Image src={server.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={35} height={35} loading="lazy" draggable="false" />
       <div className="flex flex-1 flex-col justify-between min-h-[33px] overflow-hidden">
         <div className="flex items-center min-h-[1lh] overflow-hidden text-ellipsis text-text-color-quaternary whitespace-nowrap">{server.name}</div>
-        <div style={{ display: 'flex', flexDirection: 'row', alignItems: 'center' }}>
+        <div className="flex flex-row items-center">
           <div
             className={`${isSelf && isOwned ? "before:block before:w-[13px] before:h-[15px] before:mr-[5px] before:content-[''] before:bg-[url('/icon_creator.svg')] before:bg-position-[0_0] before:bg-contain" : ''}`}
           />

@@ -85,8 +85,8 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
         <div className="flex items-center justify-start w-full h-[98px]">
           <Image src={member.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="user_avatar" width={98} height={98} loading="lazy" draggable="false" />
           <div className="flex flex-1 flex-col justify-between h-full pl-[10px] overflow-hidden">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '5px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+            <div className="flex flex-col gap-[5px]">
+              <div className="flex items-center justify-between">
                 <div className={`truncate ${hasVip ? 'text-text-vip-name' : 'text-text-username'}`}>{member.name}</div>
                 <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} showTooltip={false} />
               </div>

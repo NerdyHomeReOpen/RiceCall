@@ -147,12 +147,12 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="popup-content row" style={{ alignItems: 'center', justifyContent: 'space-between' }}>
+        <div className="popup-content row items-center justify-between">
           <canvas
             ref={canvasRef}
             width={400}
             height={400}
-            style={{ border: '1px solid #000' }}
+            className="border border-[#000]"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}
             onMouseUp={handleMouseUp}
@@ -160,26 +160,8 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
             onWheel={handleWheel}
           />
           <div className="col">
-            <div
-              className="input-box col"
-              style={{
-                width: '150px',
-                height: '150px',
-                boxShadow: '0 1px 1px #00000080',
-                padding: '5px',
-                border: '1px solid #888',
-                borderRadius: '12px',
-              }}
-            >
-              <canvas
-                ref={previewRef}
-                style={{
-                  width: '100%',
-                  height: '100%',
-                  border: '1px solid #888',
-                  borderRadius: '8px',
-                }}
-              />
+            <div className="input-box col w-[150px] h-[150px] p-[5px] border border-[#888] rounded-[12px] shadow-[0_1px_1px_#00000080]">
+              <canvas ref={previewRef} className="w-full h-full border border-[#888] rounded-[8px]" />
             </div>
           </div>
         </div>

@@ -31,9 +31,7 @@ const EditNicknamePopup: React.FC<EditNicknamePopupProps> = React.memo(({ id, se
       <div className="popup-body">
         <div className="dialog-content col">
           <div className="input-box">
-            <div className="label" style={{ minWidth: '26px' }}>
-              {t('nickname')}:
-            </div>
+            <div className="label min-w-[26px]">{t('nickname')}:</div>
             <div className="label">{member.name}</div>
           </div>
           <div className="input-box col">
