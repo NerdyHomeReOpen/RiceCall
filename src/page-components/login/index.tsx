@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import * as ipc from '@/main/ipc';
 
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 interface LoginPageProps {
   display: boolean;

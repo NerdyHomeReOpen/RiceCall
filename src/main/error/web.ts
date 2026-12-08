@@ -1,5 +1,5 @@
 import Logger from '@/utils/logger';
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 import { createPopup } from '@/main/web';
 

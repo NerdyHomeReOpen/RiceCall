@@ -4,10 +4,10 @@ import { initReactI18next } from 'react-i18next';
 import type * as Types from '@/types';
 import { DEFAULT_LOCALE, LOCALE_CODES } from '@/types/locales';
 
-import I18nStorage from '@/i18n/storage';
-
 import Logger from '@/utils/logger';
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
+
+import { I18nStorage } from './storage';
 
 const I18N_VERSION_KEY = 'i18n-version';
 const I18N_CACHE_PREFIX = 'i18n-cache:';
@@ -136,5 +136,3 @@ export function changeLocale(locale: Types.Locale): void {
 
   i18next.changeLanguage(locale);
 }
-
-export default i18next;

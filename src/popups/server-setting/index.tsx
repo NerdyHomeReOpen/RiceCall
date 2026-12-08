@@ -26,7 +26,7 @@ import AnnouncementEditor from '@/components/announcement-editor';
 import { getPermissionText } from '@/utils/language';
 import { sorter, getNextSortDirection, getSortIndicator } from '@/utils/sorter';
 import { objDiff } from '@/utils';
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 type ServerSettingPopupProps = Types.PopupProps<'serverSetting'>;
 

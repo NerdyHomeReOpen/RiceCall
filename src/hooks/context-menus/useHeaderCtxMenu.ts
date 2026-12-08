@@ -5,8 +5,8 @@ import { LOCALES } from '@/types/locales';
 
 import { openSystemSetting, openChangeTheme, openAboutUs, openNetworkDiagnosis } from '@/services';
 
-import ContextMenu from '@/utils/context-menu';
-import Env from '@/utils/env';
+import { ContextMenu } from '@/utils/context-menu';
+import { Env } from '@/utils/env';
 
 interface UseHeaderCtxMenuProps {
   user: Pick<Types.User, 'userId'>;

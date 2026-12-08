@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import type * as Types from '@/types';
 import { Permission } from '@/types';
 
-import ContextMenu from '@/utils/context-menu';
+import { ContextMenu } from '@/utils/context-menu';
 
 import { terminateMember, editChannelPermission, editServerPermission } from '@/services';
 

@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import type * as Types from '@/types';
 
-import ContextMenu from '@/utils/context-menu';
+import { ContextMenu } from '@/utils/context-menu';
 
 interface UseAnnouncementAreaCtxMenuProps {
   onCloseAnnouncement: () => void;

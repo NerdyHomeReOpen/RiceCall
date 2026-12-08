@@ -5,7 +5,7 @@ import { Permission } from '@/types';
 
 import { openUserInfo, openKickMemberFromServer, openBlockMember } from '@/services';
 
-import ContextMenu from '@/utils/context-menu';
+import { ContextMenu } from '@/utils/context-menu';
 
 interface UseChannelEventCtxMenuProps {
   user: Pick<Types.User, 'userId'>;

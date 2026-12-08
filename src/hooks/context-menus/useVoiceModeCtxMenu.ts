@@ -5,7 +5,7 @@ import { Permission } from '@/types';
 
 import { editChannel, controlQueue } from '@/services';
 
-import ContextMenu from '@/utils/context-menu';
+import { ContextMenu } from '@/utils/context-menu';
 
 interface UseVoiceModeCtxMenuProps {
   currentServer: Pick<Types.Server, 'serverId'>;

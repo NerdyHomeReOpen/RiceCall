@@ -14,7 +14,7 @@ Object.assign(process.env, {
   SHOW_PUBLIC_DEV_URL: 'https://show-dev.example',
 });
 
-const { default: Env } = await import('@/utils/env');
+const { Env } = await import('@/utils/env');
 
 test('outside Electron the test server uses the built-in dev endpoints', async () => {
   await Env.load('dev');

@@ -15,7 +15,7 @@ import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 import { useAppSelector } from '@/hooks/useStore';
 
 import { getDefaultFriendGroup } from '@/utils/default';
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 type InviteFriendPopupProps = Types.PopupProps<'inviteFriend'>;
 

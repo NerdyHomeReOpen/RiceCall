@@ -8,7 +8,7 @@ import { watchDownload } from '@/main/app-update/download';
 import { isInstallFailed } from '@/main/app-update/version';
 import { broadcast, checkForUpdates, createPopup, popups, store } from '@/main/electron';
 
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 import Logger from '@/utils/logger';
 
 const { autoUpdater } = ElectronUpdater;

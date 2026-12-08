@@ -6,7 +6,7 @@ import { Permission } from '@/types';
 
 import { openServerSetting, favoriteServer, terminateMember } from '@/services';
 
-import ContextMenu from '@/utils/context-menu';
+import { ContextMenu } from '@/utils/context-menu';
 
 interface UseServerCardCtxMenuProps {
   user: Pick<Types.User, 'userId'>;

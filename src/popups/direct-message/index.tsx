@@ -32,7 +32,7 @@ import LevelIcon from '@/components/level-icon';
 import UnreadMessageAlert from '@/components/unread-message-alert';
 
 import { toTags } from '@/utils/tag-converter';
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 type DirectMessagePopupProps = Types.PopupInitialData['directMessage'];
 

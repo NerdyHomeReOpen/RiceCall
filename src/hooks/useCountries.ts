@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
 export type UseCountriesResult = { countries: string[] };
 
