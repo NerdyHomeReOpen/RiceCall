@@ -1,5 +1,5 @@
 import type * as Types from '@/types';
-import { RelationStatus } from '@/types';
+import { Permission, RelationStatus } from '@/types';
 
 const defaultTableUser: Types.table_users = {
   userId: '',
@@ -45,7 +45,7 @@ const defaultTableUserSettings: Types.table_user_settings = {
 
 const defaultTableGlobalPermission: Types.table_global_permissions = {
   userId: '',
-  permissionLevel: 1,
+  permissionLevel: Permission.Guest,
   updatedAt: 0,
   createdAt: 0,
 };
@@ -137,7 +137,7 @@ const defaultTableMember: Types.table_members = {
 const defaultTableServerPermission: Types.table_server_permissions = {
   userId: '',
   serverId: '',
-  permissionLevel: 1,
+  permissionLevel: Permission.Guest,
   updatedAt: 0,
   createdAt: 0,
 };
@@ -190,7 +190,7 @@ const defaultTableChannelMute: Types.table_channel_muted_users = {
 const defaultTableChannelPermission: Types.table_channel_permissions = {
   userId: '',
   channelId: '',
-  permissionLevel: 1,
+  permissionLevel: Permission.Guest,
   updatedAt: 0,
   createdAt: 0,
 };

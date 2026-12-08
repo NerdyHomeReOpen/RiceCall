@@ -28,7 +28,9 @@ export const useServerSettingMemberCtxMenu = ({ user, server, member, permission
     const memberManagementItems = new ContextMenu()
       .addTerminateMemberOption({ show: canTerminateMember }, () => terminateMember(member.userId, server.serverId, member.name))
       .addSetServerAdminOption({ show: canSetServerAdmin, isServerAdmin: isMemberServerAdmin }, () =>
-        isMemberServerAdmin ? editServerPermission(member.userId, server.serverId, { permissionLevel: 2 }) : editServerPermission(member.userId, server.serverId, { permissionLevel: 5 }),
+        isMemberServerAdmin
+          ? editServerPermission(member.userId, server.serverId, { permissionLevel: Permission.Member })
+          : editServerPermission(member.userId, server.serverId, { permissionLevel: Permission.ServerAdmin }),
       )
       .build();
 

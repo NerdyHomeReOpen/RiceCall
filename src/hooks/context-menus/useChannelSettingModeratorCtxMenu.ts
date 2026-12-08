@@ -37,16 +37,18 @@ export const useChannelSettingModeratorCtxMenu = ({ user, server, channel, moder
       .addTerminateMemberOption({ show: canTerminateMember }, () => terminateMember(moderator.userId, server.serverId, moderator.name))
       .addSetChannelModOption({ show: canSetChannelMod, isChannelMod: isModeratorChannelMod }, () =>
         isModeratorChannelMod
-          ? editChannelPermission(moderator.userId, server.serverId, channel.channelId, { permissionLevel: 2 })
-          : editChannelPermission(moderator.userId, server.serverId, channel.channelId, { permissionLevel: 3 }),
+          ? editChannelPermission(moderator.userId, server.serverId, channel.channelId, { permissionLevel: Permission.Member })
+          : editChannelPermission(moderator.userId, server.serverId, channel.channelId, { permissionLevel: Permission.ChannelMod }),
       )
       .addSetChannelAdminOption({ show: canSetChannelAdmin, isChannelAdmin: isModeratorChannelAdmin }, () =>
         isModeratorChannelAdmin
-          ? editChannelPermission(moderator.userId, server.serverId, channel.categoryId || channel.channelId, { permissionLevel: 2 })
-          : editChannelPermission(moderator.userId, server.serverId, channel.categoryId || channel.channelId, { permissionLevel: 4 }),
+          ? editChannelPermission(moderator.userId, server.serverId, channel.categoryId || channel.channelId, { permissionLevel: Permission.Member })
+          : editChannelPermission(moderator.userId, server.serverId, channel.categoryId || channel.channelId, { permissionLevel: Permission.ChannelAdmin }),
       )
       .addSetServerAdminOption({ show: canSetServerAdmin, isServerAdmin: isModeratorServerAdmin }, () =>
-        isModeratorServerAdmin ? editServerPermission(moderator.userId, server.serverId, { permissionLevel: 2 }) : editServerPermission(moderator.userId, server.serverId, { permissionLevel: 5 }),
+        isModeratorServerAdmin
+          ? editServerPermission(moderator.userId, server.serverId, { permissionLevel: Permission.Member })
+          : editServerPermission(moderator.userId, server.serverId, { permissionLevel: Permission.ServerAdmin }),
       )
       .build();
 

@@ -34,18 +34,18 @@ export const useMemberManagementCtxMenu = ({ user, currentServer, channel, membe
         .addTerminateMemberOption({ show: canTerminateMember }, () => terminateMember(member.userId, currentServer.serverId, member.name))
         .addSetChannelModOption({ show: canSetChannelMod, isChannelMod: isMemberChannelMod }, () =>
           isMemberChannelMod
-            ? editChannelPermission(member.userId, currentServer.serverId, channel.channelId, { permissionLevel: 2 })
-            : editChannelPermission(member.userId, currentServer.serverId, channel.channelId, { permissionLevel: 3 }),
+            ? editChannelPermission(member.userId, currentServer.serverId, channel.channelId, { permissionLevel: Permission.Member })
+            : editChannelPermission(member.userId, currentServer.serverId, channel.channelId, { permissionLevel: Permission.ChannelMod }),
         )
         .addSetChannelAdminOption({ show: canSetChannelAdmin, isChannelAdmin: isMemberChannelAdmin }, () =>
           isMemberChannelAdmin
-            ? editChannelPermission(member.userId, currentServer.serverId, channel.categoryId || channel.channelId, { permissionLevel: 2 })
-            : editChannelPermission(member.userId, currentServer.serverId, channel.categoryId || channel.channelId, { permissionLevel: 4 }),
+            ? editChannelPermission(member.userId, currentServer.serverId, channel.categoryId || channel.channelId, { permissionLevel: Permission.Member })
+            : editChannelPermission(member.userId, currentServer.serverId, channel.categoryId || channel.channelId, { permissionLevel: Permission.ChannelAdmin }),
         )
         .addSetServerAdminOption({ show: canSetServerAdmin, isServerAdmin: isMemberServerAdmin }, () =>
           isMemberServerAdmin
-            ? editServerPermission(member.userId, currentServer.serverId, { permissionLevel: 2 })
-            : editServerPermission(member.userId, currentServer.serverId, { permissionLevel: 5 }),
+            ? editServerPermission(member.userId, currentServer.serverId, { permissionLevel: Permission.Member })
+            : editServerPermission(member.userId, currentServer.serverId, { permissionLevel: Permission.ServerAdmin }),
         )
         .build(),
     [currentServer, channel, member, isMemberChannelMod, isMemberChannelAdmin, isMemberServerAdmin, canTerminateMember, canSetChannelMod, canSetChannelAdmin, canSetServerAdmin],
