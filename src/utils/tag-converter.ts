@@ -1,3 +1,5 @@
+import { Permission } from '@/types';
+
 import { EMOJIS } from '@/constants';
 
 const emojiRegex = /(?<![a-zA-Z0-9]):([^:]+):(?![a-zA-Z0-9])/g;
@@ -34,7 +36,7 @@ export function fromTags(raw: string): string {
       const date = new Date(parseInt(timestamp) * 1000);
       return date.toLocaleString();
     })
-    .replace(userTagRegex, (_, name, _level, level = '2', _gender, gender = 'male') => {
+    .replace(userTagRegex, (_, name, _level, level = String(Permission.Member), _gender, gender = 'male') => {
       return `<span data-name='${name}'><span class='markdown-user-icon permission-${gender} permission-lv-${level}'></span><span class='markdown-user-name'>${name}</span></span>`;
     })
     .replace(ytRegex, (_, videoId) => {
@@ -56,7 +58,7 @@ export function toTags(raw: string): string {
     .replace(discordTimestampRegex, (_, timestamp) => {
       return `<time data-timestamp='${escapeHtml(timestamp)}'></time>`;
     })
-    .replace(userTagBackRegex, (_: string, name: string, gender: string = 'male', level: string = '2') => {
+    .replace(userTagBackRegex, (_: string, name: string, gender: string = 'male', level: string = String(Permission.Member)) => {
       return `<tag data-tag='${escapeHtml(name)}-${escapeHtml(level)}-${escapeHtml(gender)}'></tag>`;
     })
     .replace(ytBackRegex, (_: string, videoId: string) => {
