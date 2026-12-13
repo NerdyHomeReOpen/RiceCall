@@ -8,6 +8,7 @@ type TimestampToken = { type: 'announcementTimestamp'; raw: string; epochSeconds
 const BANNER_LINE = /^!\[banner\]\([^)]*\)[ \t]*(?:\r?\n)*/;
 const TIMESTAMP = /^<t:(\d+)(?::([tTdDfFR]))?>/;
 const DEFAULT_TIMESTAMP_STYLE = 'f';
+const SITE_PATH_BASE = 'https://site.invalid';
 const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
 function escapeHtml(value: string): string {
@@ -23,8 +24,16 @@ function isWebUrl(href: string): boolean {
   }
 }
 
+// Browsers read /\evil.com as //evil.com, so a path is resolved against the site instead of checked by its prefix.
 function isSitePath(href: string): boolean {
-  return (href.startsWith('/') && !href.startsWith('//')) || href.startsWith('#');
+  if (href.startsWith('#')) return true;
+  if (!href.startsWith('/')) return false;
+
+  try {
+    return new URL(href, SITE_PATH_BASE).origin === SITE_PATH_BASE;
+  } catch {
+    return false;
+  }
 }
 
 function formatRelative(date: Date, locale: string): string {
@@ -50,7 +59,10 @@ const timestampExtension = (locale: string): TokenizerAndRendererExtension => ({
   tokenizer(src): TimestampToken | undefined {
     const match = TIMESTAMP.exec(src);
     if (!match) return undefined;
-    return { type: 'announcementTimestamp', raw: match[0], epochSeconds: Number(match[1]), style: match[2] ?? DEFAULT_TIMESTAMP_STYLE };
+    const epochSeconds = Number(match[1]);
+    const isValidTime = Number.isFinite(new Date(epochSeconds * 1000).getTime());
+    if (!isValidTime) return undefined;
+    return { type: 'announcementTimestamp', raw: match[0], epochSeconds, style: match[2] ?? DEFAULT_TIMESTAMP_STYLE };
   },
   renderer(token) {
     const { epochSeconds, style } = token as unknown as TimestampToken;
