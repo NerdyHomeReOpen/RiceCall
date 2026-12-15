@@ -1,7 +1,7 @@
 import type * as Types from '@/types';
 import { Permission, RelationStatus } from '@/types';
 
-const defaultTableUser: Types.table_users = {
+const DEFAULT_TABLE_USER: Types.table_users = {
   userId: '',
   name: '',
   displayId: '',
@@ -28,7 +28,7 @@ const defaultTableUser: Types.table_users = {
   createdAt: 0,
 };
 
-const defaultTableUserSettings: Types.table_user_settings = {
+const DEFAULT_TABLE_USER_SETTINGS: Types.table_user_settings = {
   userId: '',
   forbidFriendApplications: false,
   forbidShakeMessages: false,
@@ -43,14 +43,14 @@ const defaultTableUserSettings: Types.table_user_settings = {
   createdAt: 0,
 };
 
-const defaultTableGlobalPermission: Types.table_global_permissions = {
+const DEFAULT_TABLE_GLOBAL_PERMISSION: Types.table_global_permissions = {
   userId: '',
   permissionLevel: Permission.Guest,
   updatedAt: 0,
   createdAt: 0,
 };
 
-const defaultTableFriend: Types.table_friends = {
+const DEFAULT_TABLE_FRIEND: Types.table_friends = {
   userId: '',
   targetId: '',
   note: '',
@@ -61,7 +61,7 @@ const defaultTableFriend: Types.table_friends = {
   updatedAt: 0,
 };
 
-const defaultTableFriendGroup: Types.table_friend_groups = {
+const DEFAULT_TABLE_FRIEND_GROUP: Types.table_friend_groups = {
   friendGroupId: '',
   name: '',
   order: 0,
@@ -70,7 +70,7 @@ const defaultTableFriendGroup: Types.table_friend_groups = {
   updatedAt: 0,
 };
 
-const defaultTableFriendApplication: Types.table_friend_applications = {
+const DEFAULT_TABLE_FRIEND_APPLICATION: Types.table_friend_applications = {
   senderId: '',
   receiverId: '',
   description: '',
@@ -78,7 +78,7 @@ const defaultTableFriendApplication: Types.table_friend_applications = {
   updatedAt: 0,
 };
 
-const defaultTableUserActivity: Types.table_user_activities = {
+const DEFAULT_TABLE_USER_ACTIVITY: Types.table_user_activities = {
   activityId: 0,
   userId: '',
   content: '',
@@ -87,7 +87,7 @@ const defaultTableUserActivity: Types.table_user_activities = {
   createdAt: 0,
 };
 
-const defaultTableServer: Types.table_servers = {
+const DEFAULT_TABLE_SERVER: Types.table_servers = {
   serverId: '',
   name: '',
   avatar: `${Date.now()}`,
@@ -112,7 +112,7 @@ const defaultTableServer: Types.table_servers = {
   updatedAt: 0,
 };
 
-const defaultTableUserServer: Types.table_user_servers = {
+const DEFAULT_TABLE_USER_SERVER: Types.table_user_servers = {
   userId: '',
   serverId: '',
   isOwned: false,
@@ -123,7 +123,7 @@ const defaultTableUserServer: Types.table_user_servers = {
   createdAt: 0,
 };
 
-const defaultTableMember: Types.table_members = {
+const DEFAULT_TABLE_MEMBER: Types.table_members = {
   userId: '',
   serverId: '',
   nickname: null,
@@ -134,7 +134,7 @@ const defaultTableMember: Types.table_members = {
   updatedAt: 0,
 };
 
-const defaultTableServerPermission: Types.table_server_permissions = {
+const DEFAULT_TABLE_SERVER_PERMISSION: Types.table_server_permissions = {
   userId: '',
   serverId: '',
   permissionLevel: Permission.Guest,
@@ -142,7 +142,7 @@ const defaultTableServerPermission: Types.table_server_permissions = {
   createdAt: 0,
 };
 
-const defaultTableServerBlocked: Types.table_server_blocked_users = {
+const DEFAULT_TABLE_SERVER_BLOCKED: Types.table_server_blocked_users = {
   userId: '',
   serverId: '',
   blockedUntil: 0,
@@ -150,7 +150,7 @@ const defaultTableServerBlocked: Types.table_server_blocked_users = {
   createdAt: 0,
 };
 
-const defaultTableChannel: Types.table_channels = {
+const DEFAULT_TABLE_CHANNEL: Types.table_channels = {
   channelId: '',
   name: '',
   announcement: '',
@@ -178,7 +178,7 @@ const defaultTableChannel: Types.table_channels = {
   updatedAt: 0,
 };
 
-const defaultTableChannelMute: Types.table_channel_muted_users = {
+const DEFAULT_TABLE_CHANNEL_MUTE: Types.table_channel_muted_users = {
   userId: '',
   channelId: '',
   isTextMuted: false,
@@ -187,7 +187,7 @@ const defaultTableChannelMute: Types.table_channel_muted_users = {
   createdAt: 0,
 };
 
-const defaultTableChannelPermission: Types.table_channel_permissions = {
+const DEFAULT_TABLE_CHANNEL_PERMISSION: Types.table_channel_permissions = {
   userId: '',
   channelId: '',
   permissionLevel: Permission.Guest,
@@ -195,7 +195,7 @@ const defaultTableChannelPermission: Types.table_channel_permissions = {
   createdAt: 0,
 };
 
-const defaultTableMemberApplications: Types.table_member_applications = {
+const DEFAULT_TABLE_MEMBER_APPLICATIONS: Types.table_member_applications = {
   userId: '',
   serverId: '',
   description: '',
@@ -203,7 +203,7 @@ const defaultTableMemberApplications: Types.table_member_applications = {
   updatedAt: 0,
 };
 
-const defaultTableMemberInvitations: Types.table_member_invitations = {
+const DEFAULT_TABLE_MEMBER_INVITATIONS: Types.table_member_invitations = {
   receiverId: '',
   serverId: '',
   description: '',
@@ -213,9 +213,9 @@ const defaultTableMemberInvitations: Types.table_member_invitations = {
 
 export function getDefaultUser(overrides: Partial<Types.User> = {}): Types.User {
   return {
-    ...defaultTableUser,
-    ...defaultTableUserSettings,
-    ...defaultTableGlobalPermission,
+    ...DEFAULT_TABLE_USER,
+    ...DEFAULT_TABLE_USER_SETTINGS,
+    ...DEFAULT_TABLE_GLOBAL_PERMISSION,
     badges: '',
     ...overrides,
   };
@@ -223,9 +223,9 @@ export function getDefaultUser(overrides: Partial<Types.User> = {}): Types.User 
 
 export function getDefaultFriend(overrides: Partial<Types.Friend> = {}): Types.Friend {
   return {
-    ...defaultTableFriend,
-    ...defaultTableUser,
-    ...defaultTableUserSettings,
+    ...DEFAULT_TABLE_FRIEND,
+    ...DEFAULT_TABLE_USER,
+    ...DEFAULT_TABLE_USER_SETTINGS,
     badges: '',
     ...overrides,
   };
@@ -233,32 +233,32 @@ export function getDefaultFriend(overrides: Partial<Types.Friend> = {}): Types.F
 
 export function getDefaultFriendActivity(overrides: Partial<Types.FriendActivity> = {}): Types.FriendActivity {
   return {
-    ...defaultTableUser,
-    ...defaultTableUserActivity,
+    ...DEFAULT_TABLE_USER,
+    ...DEFAULT_TABLE_USER_ACTIVITY,
     ...overrides,
   };
 }
 
 export function getDefaultFriendGroup(overrides: Partial<Types.FriendGroup> = {}): Types.FriendGroup {
   return {
-    ...defaultTableFriendGroup,
+    ...DEFAULT_TABLE_FRIEND_GROUP,
     ...overrides,
   };
 }
 
 export function getDefaultFriendApplication(overrides: Partial<Types.FriendApplication> = {}): Types.FriendApplication {
   return {
-    ...defaultTableFriendApplication,
-    ...defaultTableUser,
+    ...DEFAULT_TABLE_FRIEND_APPLICATION,
+    ...DEFAULT_TABLE_USER,
     ...overrides,
   };
 }
 
 export function getDefaultServer(overrides: Partial<Types.Server> = {}): Types.Server {
   return {
-    ...defaultTableServer,
-    ...defaultTableUserServer,
-    ...defaultTableServerPermission,
+    ...DEFAULT_TABLE_SERVER,
+    ...DEFAULT_TABLE_USER_SERVER,
+    ...DEFAULT_TABLE_SERVER_PERMISSION,
     contribution: 0,
     ...overrides,
   };
@@ -266,9 +266,9 @@ export function getDefaultServer(overrides: Partial<Types.Server> = {}): Types.S
 
 export function getDefaultChannel(overrides: Partial<Types.Channel> = {}): Types.Channel {
   return {
-    ...defaultTableChannel,
-    ...defaultTableChannelMute,
-    ...defaultTableChannelPermission,
+    ...DEFAULT_TABLE_CHANNEL,
+    ...DEFAULT_TABLE_CHANNEL_MUTE,
+    ...DEFAULT_TABLE_CHANNEL_PERMISSION,
     type: 'channel',
     ...overrides,
   };
@@ -276,37 +276,37 @@ export function getDefaultChannel(overrides: Partial<Types.Channel> = {}): Types
 
 export function getDefaultMember(overrides: Partial<Types.Member> = {}): Types.Member {
   return {
-    ...defaultTableMember,
-    ...defaultTableUser,
-    ...defaultTableServerBlocked,
-    ...defaultTableGlobalPermission,
+    ...DEFAULT_TABLE_MEMBER,
+    ...DEFAULT_TABLE_USER,
+    ...DEFAULT_TABLE_SERVER_BLOCKED,
+    ...DEFAULT_TABLE_GLOBAL_PERMISSION,
     ...overrides,
   };
 }
 
 export function getDefaultMemberApplication(overrides: Partial<Types.MemberApplication> = {}): Types.MemberApplication {
   return {
-    ...defaultTableMemberApplications,
-    ...defaultTableUser,
+    ...DEFAULT_TABLE_MEMBER_APPLICATIONS,
+    ...DEFAULT_TABLE_USER,
     ...overrides,
   };
 }
 
 export function getDefaultMemberInvitation(overrides: Partial<Types.MemberInvitation> = {}): Types.MemberInvitation {
   return {
-    ...defaultTableMemberInvitations,
-    ...defaultTableServer,
+    ...DEFAULT_TABLE_MEMBER_INVITATIONS,
+    ...DEFAULT_TABLE_SERVER,
     ...overrides,
   };
 }
 
 export function getDefaultQueueMember(overrides: Partial<Types.QueueMember> = {}): Types.QueueMember {
   return {
-    ...defaultTableMember,
-    ...defaultTableUser,
-    ...defaultTableServerBlocked,
-    ...defaultTableChannelMute,
-    ...defaultTableServerPermission,
+    ...DEFAULT_TABLE_MEMBER,
+    ...DEFAULT_TABLE_USER,
+    ...DEFAULT_TABLE_SERVER_BLOCKED,
+    ...DEFAULT_TABLE_CHANNEL_MUTE,
+    ...DEFAULT_TABLE_SERVER_PERMISSION,
     badges: '[]',
     position: 0,
     leftTime: 0,

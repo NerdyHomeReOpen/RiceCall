@@ -7,6 +7,14 @@ import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/e
 
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 
+async function register(formData: { account: string; password: string; email: string; username: string; locale: string }) {
+  return await _register(formData).catch((e: unknown) => {
+    const error = e instanceof Error ? e : new Error(String(e));
+    createPopup('dialogError', 'dialogError', { error }, true);
+    return { success: false };
+  });
+}
+
 export async function login(formData: { account: string; password: string }): Promise<{ success: true; token: string } | { success: false }> {
   return await _login(formData)
     .then((response) => {
@@ -37,14 +45,6 @@ export async function logout(): Promise<void> {
   mainWindow?.hide();
   authWindow?.showInactive();
   closeAllPopups();
-}
-
-async function register(formData: { account: string; password: string; email: string; username: string; locale: string }) {
-  return await _register(formData).catch((e: unknown) => {
-    const error = e instanceof Error ? e : new Error(String(e));
-    createPopup('dialogError', 'dialogError', { error }, true);
-    return { success: false };
-  });
 }
 
 // Only a rejected token ends the session; a network error must not log the user out.

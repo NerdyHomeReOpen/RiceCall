@@ -4,24 +4,18 @@ import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, 
 import { pathToFileURL } from 'url';
 import type { ProgressInfo, UpdateInfo } from 'electron-updater';
 import ElectronUpdater from 'electron-updater';
-
-const { autoUpdater } = ElectronUpdater;
-
 import serve from 'electron-serve';
 import Store from 'electron-store';
 import log from 'electron-log';
 import { initMain } from 'electron-audio-loopback-josh';
 
-initMain();
-
 import type * as Types from '@/types';
+import { pickLocale } from '@/types/locales';
 
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
 import { i18nReady, t } from '@/i18n';
-
-import { pickLocale } from '@/types/locales';
 
 import { registerAccountHandlers } from '@/main/accounts/electron';
 import { registerApiHandlers } from '@/main/api/electron';
@@ -44,33 +38,13 @@ import { registerWindowHandlers } from '@/main/window/electron';
 
 import { POPUP_SIZES, POPUP_BEHAVIORS } from '@/configs/popup';
 
+const { autoUpdater } = ElectronUpdater;
+
 export const PROFILE = (() => {
   const arg = process.argv.find((a) => a.startsWith('--profile='));
   const value = arg ? arg.slice('--profile='.length).trim() : '';
   return value || 'default';
 })();
-
-if (PROFILE !== 'default') {
-  app.setPath('userData', path.join(app.getPath('appData'), `RiceCall-${PROFILE}`));
-}
-
-if (!app.requestSingleInstanceLock()) {
-  app.quit();
-} else {
-  app.on('second-instance', (_, argv) => {
-    const decision = decideSecondInstance(argv, PROFILE);
-
-    if (decision.kind === 'deep-link') openDeepLink(decision.url);
-    else if (decision.kind === 'open') openInstance(decision.profile);
-    else openAppWindow();
-  });
-}
-
-if (process.platform === 'linux') {
-  app.commandLine.appendSwitch('--no-sandbox');
-}
-
-protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, supportFetchAPI: true, standard: true, bypassCSP: true, corsEnabled: true } }]);
 
 const PROFILE_SUFFIX = PROFILE === 'default' ? '' : ` (${PROFILE})`;
 export const MAIN_TITLE = `RiceCall${PROFILE_SUFFIX}`;
@@ -79,13 +53,6 @@ export const IS_DEVELOPMENT = process.argv.includes('--dev');
 export const PORT = 3000;
 export const PRELOAD_PATH = IS_DEVELOPMENT ? path.join(app.getAppPath(), 'preload.ts') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
 export const BASE_URI = IS_DEVELOPMENT ? `http://localhost:${PORT}` : 'app://-';
-
-function getIconPath(name: string): string {
-  if (IS_DEVELOPMENT) return path.join(app.getAppPath(), '..', '..', 'resources', `${name}.ico`);
-  const extension = process.platform === 'win32' ? 'ico' : 'png';
-  return path.join(app.getAppPath(), 'resources', `${name}.${extension}`);
-}
-
 export const APP_ICON = getIconPath('icon');
 
 export const APP_TRAY_ICON = {
@@ -101,7 +68,11 @@ let _isLogin: boolean = false;
 let _isUpdateNotified: boolean = false;
 let _updateCheckInterval: NodeJS.Timeout | null = null;
 
-const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
+function getIconPath(name: string): string {
+  if (IS_DEVELOPMENT) return path.join(app.getAppPath(), '..', '..', 'resources', `${name}.ico`);
+  const extension = process.platform === 'win32' ? 'ico' : 'png';
+  return path.join(app.getAppPath(), 'resources', `${name}.${extension}`);
+}
 
 async function openDeepLink(url: string) {
   if (!url) return;
@@ -131,6 +102,32 @@ function openAppWindow() {
   if (_isLogin) mainWindow?.show();
   else authWindow?.show();
 }
+
+initMain();
+
+if (PROFILE !== 'default') {
+  app.setPath('userData', path.join(app.getPath('appData'), `RiceCall-${PROFILE}`));
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', (_, argv) => {
+    const decision = decideSecondInstance(argv, PROFILE);
+
+    if (decision.kind === 'deep-link') openDeepLink(decision.url);
+    else if (decision.kind === 'open') openInstance(decision.profile);
+    else openAppWindow();
+  });
+}
+
+if (process.platform === 'linux') {
+  app.commandLine.appendSwitch('--no-sandbox');
+}
+
+protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, supportFetchAPI: true, standard: true, bypassCSP: true, corsEnabled: true } }]);
+
+const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
 
 export function setTrayDetail(isLogin?: boolean): void {
   if (!tray) return;

@@ -11,6 +11,13 @@ import { getPermissionText } from '@/utils/language';
 
 import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 
+interface UserInfoCardProps {
+  x: number;
+  y: number;
+  direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
+  member: Types.OnlineMember;
+}
+
 const VIP_BACKGROUNDS: Record<number, string> = {
   0: "bg-[url('/channel/ucard_vip0_bg.svg')]",
   1: "bg-[url('/channel/ucard_vip1_bg.svg')]",
@@ -19,13 +26,6 @@ const VIP_BACKGROUNDS: Record<number, string> = {
   4: "bg-[url('/channel/ucard_vip4_bg.svg')]",
   5: "bg-[url('/channel/ucard_vip5_bg.svg')]",
 };
-
-interface UserInfoCardProps {
-  x: number;
-  y: number;
-  direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
-  member: Types.OnlineMember;
-}
 
 const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction, member }) => {
   const { t } = useTranslation();

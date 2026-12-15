@@ -24,6 +24,18 @@ type ChatHistoryPopupProps = Types.PopupProps<'chatHistory'>;
 type HistorySource = 'direct' | 'channel';
 type HistoryMessageGroup = { messageId: number; createdAt: number; sender: Types.HistoryMessage['sender']; contents: string[] };
 
+interface ContactGroupProps {
+  friendGroup: Types.FriendGroup;
+  contacts: Types.Friend[];
+  isBlacklist: boolean;
+  selectedUserId: string | null;
+  onSelect: (userId: string) => void;
+}
+
+interface HistoryMessageItemProps {
+  group: HistoryMessageGroup;
+}
+
 const DAY_MILLISECONDS = 24 * 60 * 60 * 1000;
 
 // Same grouping as the channel view in MessageContent.
@@ -34,6 +46,88 @@ const RANGES = [
   { days: 30, labelKey: 'chat-history-last-month' },
   { days: 90, labelKey: 'chat-history-last-three-months' },
 ];
+
+const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, contacts, isBlacklist, selectedUserId, onSelect }) => {
+  const [isExpanded, setIsExpanded] = useState<boolean>(true);
+
+  const groupContacts = useMemo(() => {
+    if (isBlacklist) return contacts.filter((f) => f.isBlocked);
+    const unblocked = contacts.filter((f) => !f.isBlocked);
+    if (friendGroup.friendGroupId) return unblocked.filter((f) => f.friendGroupId === friendGroup.friendGroupId);
+    return unblocked.filter((f) => !f.friendGroupId);
+  }, [contacts, friendGroup.friendGroupId, isBlacklist]);
+
+  const handleTabClick = () => {
+    setIsExpanded((prev) => !prev);
+  };
+
+  return (
+    <div className="flex flex-col">
+      <div className="flex gap-[2px] items-center h-[25px] p-[5px] cursor-pointer rounded-[3px] hover:bg-hover" onClick={handleTabClick}>
+        <div className={`inline-block min-w-[14px] min-h-[14px] bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`} />
+        <div className="truncate">{friendGroup.name}</div>
+        <div>{`(${groupContacts.length})`}</div>
+      </div>
+      <div className="ml-[20px]" style={isExpanded ? {} : { display: 'none' }}>
+        {groupContacts.map((friend) => (
+          <div
+            key={friend.targetId}
+            className={`relative flex gap-[5px] items-center justify-start p-[5px] rounded-[3px] ${selectedUserId === friend.targetId ? 'bg-selected' : 'hover:bg-hover'}`}
+            onClick={() => onSelect(friend.targetId)}
+          >
+            <div className="flex">
+              <div className="absolute z-1 w-[30px] h-[30px] bg-[url('/win_border.svg')] bg-no-repeat bg-center bg-cover" />
+              <Image
+                className="relative min-w-[30px] min-h-[30px] object-cover bg-[url('/im/SecretaryLogo.svg')] bg-no-repeat bg-center bg-cover"
+                src={friend.avatarUrl || DEFAULT_USER_AVATAR_URL}
+                alt={friend.name}
+                width={30}
+                height={30}
+                loading="lazy"
+                draggable="false"
+              />
+            </div>
+            <div className="overflow-hidden text-ellipsis whitespace-nowrap">{friend.note || friend.name}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+});
+
+ContactGroup.displayName = 'ContactGroup';
+
+const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ group }) => {
+  const { t } = useTranslation();
+
+  // System messages store translation keys among their words, as the chat views show them.
+  const contents = group.contents.map((content) =>
+    content
+      .split(' ')
+      .map((word) => (ALLOWED_MESSAGE_KEYS.includes(word) ? t(word) : word))
+      .join(' '),
+  );
+
+  const handleUsernameClick = () => {
+    openUserInfo(group.sender.userId);
+  };
+
+  return (
+    <div className="flex flex-col gap-[3px] items-start justify-start min-w-0 [&_.markdown-content_*]:wrap-anywhere">
+      <div className="flex flex-row gap-[3px] items-center overflow-hidden">
+        <div className="overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline text-text-username" onClick={handleUsernameClick}>
+          {group.sender.nickname || group.sender.name}
+        </div>
+        <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{getFormatDate(group.createdAt, 'all')}</div>
+      </div>
+      {contents.map((content, index) => (
+        <MarkdownContent key={index} markdownText={content} />
+      ))}
+    </div>
+  );
+});
+
+HistoryMessageItem.displayName = 'HistoryMessageItem';
 
 const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId: initialTargetId }) => {
   const { t } = useTranslation();
@@ -288,97 +382,3 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
 ChatHistoryPopup.displayName = 'ChatHistoryPopup';
 
 export default ChatHistoryPopup;
-
-interface ContactGroupProps {
-  friendGroup: Types.FriendGroup;
-  contacts: Types.Friend[];
-  isBlacklist: boolean;
-  selectedUserId: string | null;
-  onSelect: (userId: string) => void;
-}
-
-const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, contacts, isBlacklist, selectedUserId, onSelect }) => {
-  const [isExpanded, setIsExpanded] = useState<boolean>(true);
-
-  const groupContacts = useMemo(() => {
-    if (isBlacklist) return contacts.filter((f) => f.isBlocked);
-    const unblocked = contacts.filter((f) => !f.isBlocked);
-    if (friendGroup.friendGroupId) return unblocked.filter((f) => f.friendGroupId === friendGroup.friendGroupId);
-    return unblocked.filter((f) => !f.friendGroupId);
-  }, [contacts, friendGroup.friendGroupId, isBlacklist]);
-
-  const handleTabClick = () => {
-    setIsExpanded((prev) => !prev);
-  };
-
-  return (
-    <div className="flex flex-col">
-      <div className="flex gap-[2px] items-center h-[25px] p-[5px] cursor-pointer rounded-[3px] hover:bg-hover" onClick={handleTabClick}>
-        <div className={`inline-block min-w-[14px] min-h-[14px] bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`} />
-        <div className="truncate">{friendGroup.name}</div>
-        <div>{`(${groupContacts.length})`}</div>
-      </div>
-      <div className="ml-[20px]" style={isExpanded ? {} : { display: 'none' }}>
-        {groupContacts.map((friend) => (
-          <div
-            key={friend.targetId}
-            className={`relative flex gap-[5px] items-center justify-start p-[5px] rounded-[3px] ${selectedUserId === friend.targetId ? 'bg-selected' : 'hover:bg-hover'}`}
-            onClick={() => onSelect(friend.targetId)}
-          >
-            <div className="flex">
-              <div className="absolute z-1 w-[30px] h-[30px] bg-[url('/win_border.svg')] bg-no-repeat bg-center bg-cover" />
-              <Image
-                className="relative min-w-[30px] min-h-[30px] object-cover bg-[url('/im/SecretaryLogo.svg')] bg-no-repeat bg-center bg-cover"
-                src={friend.avatarUrl || DEFAULT_USER_AVATAR_URL}
-                alt={friend.name}
-                width={30}
-                height={30}
-                loading="lazy"
-                draggable="false"
-              />
-            </div>
-            <div className="overflow-hidden text-ellipsis whitespace-nowrap">{friend.note || friend.name}</div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-});
-
-ContactGroup.displayName = 'ContactGroup';
-
-interface HistoryMessageItemProps {
-  group: HistoryMessageGroup;
-}
-
-const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ group }) => {
-  const { t } = useTranslation();
-
-  // System messages store translation keys among their words, as the chat views show them.
-  const contents = group.contents.map((content) =>
-    content
-      .split(' ')
-      .map((word) => (ALLOWED_MESSAGE_KEYS.includes(word) ? t(word) : word))
-      .join(' '),
-  );
-
-  const handleUsernameClick = () => {
-    openUserInfo(group.sender.userId);
-  };
-
-  return (
-    <div className="flex flex-col gap-[3px] items-start justify-start min-w-0 [&_.markdown-content_*]:wrap-anywhere">
-      <div className="flex flex-row gap-[3px] items-center overflow-hidden">
-        <div className="overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline text-text-username" onClick={handleUsernameClick}>
-          {group.sender.nickname || group.sender.name}
-        </div>
-        <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{getFormatDate(group.createdAt, 'all')}</div>
-      </div>
-      {contents.map((content, index) => (
-        <MarkdownContent key={index} markdownText={content} />
-      ))}
-    </div>
-  );
-});
-
-HistoryMessageItem.displayName = 'HistoryMessageItem';

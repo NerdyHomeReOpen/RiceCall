@@ -11,10 +11,10 @@ import { t } from '@/i18n';
 
 import { createPopup, store } from '@/main/electron';
 
-const unpackedFfmpegPath = ffmpegPath && app.isPackaged ? ffmpegPath.replace('app.asar', 'app.asar.unpacked') : ffmpegPath;
-const binaryPath = unpackedFfmpegPath ?? '';
+const UNPACKED_FFMPEG_PATH = ffmpegPath && app.isPackaged ? ffmpegPath.replace('app.asar', 'app.asar.unpacked') : ffmpegPath;
+const BINARY_PATH = UNPACKED_FFMPEG_PATH ?? '';
 
-ffmpeg.setFfmpegPath(binaryPath);
+ffmpeg.setFfmpegPath(BINARY_PATH);
 
 function convertWavToMp3AndSave(inputWav: ArrayBuffer, outputMp3: string) {
   const buffer = Buffer.from(inputWav);

@@ -8,8 +8,6 @@ import Logger from '@/utils/logger';
 
 import type { SharedRefs } from './useSharedRefs';
 
-const MAX_TRANSPORT_RETRY_COUNT = 3;
-
 type CandidatePairInfo = Pick<RTCIceCandidatePairStats, 'state' | 'currentRoundTripTime' | 'requestsSent' | 'responsesReceived' | 'localCandidateId' | 'remoteCandidateId'>;
 
 interface UseSFUTransportDependencies {
@@ -33,6 +31,8 @@ export type UseSFUTransportResult = {
   unmuteUser: (userId: string) => void;
   changeBitrate: (bitrate: number) => void;
 };
+
+const MAX_TRANSPORT_RETRY_COUNT = 3;
 
 export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeakerAudio, removeSpeakerAudio, startSpeaking, stopSpeaking }: UseSFUTransportDependencies): UseSFUTransportResult => {
   const { audioProducerRef, inputDestinationRef, bitrateRef, deviceRef, sendTransportRef, receiveTransportRef, consumersRef } = refs;

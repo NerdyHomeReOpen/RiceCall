@@ -1,6 +1,6 @@
 import type { IpcRendererEvent } from 'electron';
 
-import type { ElectronLogHandlers, IpcRendererHandlers, eventEmitterHandlers as EventEmitterHandlers } from '@/types/preload';
+import type { ElectronLogHandlers, IpcRendererHandlers, EventEmitterHandlers } from '@/types/preload';
 
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- Sandboxed Electron preload scripts load electron via CommonJS require
 const { contextBridge, ipcRenderer } = require('electron');

@@ -11,6 +11,8 @@ export interface I18nStorageType {
   keys(): string[];
 }
 
+let storage: I18nStorageType | null = null;
+
 class LocalStorageAdapter implements I18nStorageType {
   getItem(key: string): string | null {
     return localStorage.getItem(key);
@@ -93,7 +95,6 @@ class NoopStorage implements I18nStorageType {
 }
 
 /* eslint-enable @typescript-eslint/no-unused-vars */
-let storage: I18nStorageType | null = null;
 
 async function loadStorage(): Promise<void> {
   if (isMain()) {

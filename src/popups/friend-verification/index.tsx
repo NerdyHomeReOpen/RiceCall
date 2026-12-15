@@ -13,40 +13,6 @@ import { getFormatTimestamp, getFormatTimeDiff } from '@/utils/language';
 
 import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 
-const FriendVerificationPopup: React.FC = React.memo(() => {
-  const { t } = useTranslation();
-  const friendApplications = useAppSelector((state) => state.friendApplications.data, shallowEqual);
-
-  const handleRejectAllButtonClick = () => {
-    rejectAllFriendApplication(friendApplications);
-  };
-
-  return (
-    <div className="popup-wrapper" tabIndex={0}>
-      <div className="popup-body flex-col">
-        <div className="z-1 flex justify-between w-full p-[10px]">
-          <div>
-            {t('unprocessed')}
-            <span>({friendApplications.length})</span>
-          </div>
-          <div className="cursor-pointer hover:text-text-color-quaternary active:text-text-color-senary" onClick={handleRejectAllButtonClick}>
-            {t('reject-all')}
-          </div>
-        </div>
-        <div className="flex flex-col gap-[5px] items-center justify-start w-full h-auto p-[15px] overflow-y-scroll">
-          {friendApplications.map((application) => (
-            <FriendApplicationItem key={application.senderId} application={application} />
-          ))}
-        </div>
-      </div>
-    </div>
-  );
-});
-
-FriendVerificationPopup.displayName = 'FriendVerificationPopup';
-
-export default FriendVerificationPopup;
-
 interface FriendApplicationItemProps {
   application: Types.FriendApplication;
 }
@@ -109,3 +75,37 @@ const FriendApplicationItem: React.FC<FriendApplicationItemProps> = React.memo((
 });
 
 FriendApplicationItem.displayName = 'FriendApplicationItem';
+
+const FriendVerificationPopup: React.FC = React.memo(() => {
+  const { t } = useTranslation();
+  const friendApplications = useAppSelector((state) => state.friendApplications.data, shallowEqual);
+
+  const handleRejectAllButtonClick = () => {
+    rejectAllFriendApplication(friendApplications);
+  };
+
+  return (
+    <div className="popup-wrapper" tabIndex={0}>
+      <div className="popup-body flex-col">
+        <div className="z-1 flex justify-between w-full p-[10px]">
+          <div>
+            {t('unprocessed')}
+            <span>({friendApplications.length})</span>
+          </div>
+          <div className="cursor-pointer hover:text-text-color-quaternary active:text-text-color-senary" onClick={handleRejectAllButtonClick}>
+            {t('reject-all')}
+          </div>
+        </div>
+        <div className="flex flex-col gap-[5px] items-center justify-start w-full h-auto p-[15px] overflow-y-scroll">
+          {friendApplications.map((application) => (
+            <FriendApplicationItem key={application.senderId} application={application} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+FriendVerificationPopup.displayName = 'FriendVerificationPopup';
+
+export default FriendVerificationPopup;
