@@ -34,14 +34,14 @@ export function errorSubmit(errorId: string, error: Error): void {
   })
     .then((response) => {
       if (response.ok) {
-        new Logger('ERROR').error(`(${errorId}), Error submitted: ${error.message}`);
+        new Logger('ERROR').info(`Error(${errorId}) submitted: ${error.message}`);
       } else {
-        new Logger('ERROR').error(`(${errorId}), Failed to submit error: ${response.statusText}`);
+        new Logger('ERROR').error(`Error(${errorId}) submit failed: ${response.statusText}`);
       }
     })
     .catch((e: unknown) => {
       const errorMessage = e instanceof Error ? e.message : String(e);
-      new Logger('ERROR').error(`(${errorId}), Failed to submit error: ${errorMessage}`);
+      new Logger('ERROR').error(`Error(${errorId}) submit failed: ${errorMessage}`);
     });
 }
 
@@ -85,7 +85,7 @@ export function webRTCSignalStateChange(formData: { signalState: string; userId:
     })
       .then((response) => {
         if (response.ok) {
-          new Logger('SYSTEM').info(`WebRTC signal log sent to Discord: ${formData.userId}, ${formData.channelId}, ${formData.signalState}`);
+          new Logger('SYSTEM').info(`WebRTC signal log sent to Discord: User(${formData.userId}) Channel(${formData.channelId}) state=${formData.signalState}`);
         } else {
           new Logger('SYSTEM').error(`Failed to send WebRTC signal log to Discord: ${response.statusText}`);
         }

@@ -76,7 +76,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       if (!userId || typeof userId !== 'string') return;
       const stream = new MediaStream([consumer.track]);
       initSpeakerAudio(userId, stream);
-      new Logger('WEB_RTC').info(`Consumed producer: ${userId}`);
+      new Logger('WEB_RTC').info(`Consumed producer for User(${userId})`);
     },
     [initSpeakerAudio, receiveTransportRef, deviceRef, consumersRef],
   );
@@ -94,7 +94,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       delete consumersRef.current[producerId];
       removeSpeakerAudio(userId);
-      new Logger('WEB_RTC').info(`Unconsumed producer: ${userId}`);
+      new Logger('WEB_RTC').info(`Unconsumed producer for User(${userId})`);
     },
     [removeSpeakerAudio, consumersRef],
   );
@@ -109,7 +109,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       const track = inputDestinationRef.current.stream.getAudioTracks()[0];
 
       if (!track) {
-        new Logger('WEB_RTC').error('setupSend: no input track available');
+        new Logger('WEB_RTC').error('Setup send transport failed: no input track available');
         return;
       }
 
@@ -468,7 +468,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       const isSendHealthy = !Store.store.getState().webrtc.isMicTaken || (!!send && !send.closed && send.connectionState === 'connected');
 
       if (currentChannelIdRef.current === channelId && isReceiveHealthy && isSendHealthy) {
-        new Logger('WEB_RTC').info(`sfuJoined dedup: already healthy on channel ${channelId}`);
+        new Logger('WEB_RTC').info(`Deduped sfuJoined on Channel(${channelId}): transport already healthy`);
         return;
       }
 
@@ -507,7 +507,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('sfuProducerAdd', ({ userId, producerId, channelId }: { userId: string; producerId: string; channelId: string }) => {
-      new Logger('WEB_RTC').info(`New producer: ${userId}`);
+      new Logger('WEB_RTC').info(`Producer added for User(${userId})`);
 
       consumeOne(producerId, channelId).catch((e: unknown) => {
         new Logger('WEB_RTC').error(`Error consuming producer: ${e instanceof Error ? e.message : String(e)}`);
@@ -519,7 +519,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('sfuProducerRemove', ({ userId, producerId }: { userId: string; producerId: string }) => {
-      new Logger('WEB_RTC').info(`Producer closed: ${userId}`);
+      new Logger('WEB_RTC').info(`Producer closed for User(${userId})`);
 
       unconsumeOne(producerId).catch((e: unknown) => {
         new Logger('WEB_RTC').error(`Error unconsuming producer: ${e instanceof Error ? e.message : String(e)}`);

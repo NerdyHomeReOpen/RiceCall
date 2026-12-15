@@ -120,7 +120,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
           }
 
           if (targetServer) {
-            new Logger('WEB_RTC').info(`Standard joining server: ${targetServer.name} (${targetServer.displayId})`);
+            new Logger('WEB_RTC').info(`Joining Server(${targetServer.serverId}) (${targetServer.displayId}) for diagnosis`);
             loadServer(targetServer.specialId || targetServer.displayId);
             ipc.socket.send('connectServer', { serverId: targetServer.serverId });
 
@@ -145,7 +145,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
             }
           }
         } else {
-          new Logger('WEB_RTC').info('Already in an SFU session, reusing existing transport for diagnosis.');
+          new Logger('WEB_RTC').info('Already in an SFU session, reusing existing transport for diagnosis');
         }
 
         if (refs.receiveTransportRef.current) {
