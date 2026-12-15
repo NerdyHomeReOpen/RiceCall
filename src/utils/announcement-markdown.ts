@@ -1,7 +1,7 @@
 // Copied from RiceCallBlueprint/shared/announcement-markdown.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
 // Official announcements (the announcements table), see docs/architecture.md#官方公告格式. Admin Panel, Website and App render them only through this file, so all three show the same result.
 
-import { Marked, type Token, type Tokens, type TokenizerAndRendererExtension } from 'marked';
+import { Marked, Renderer, type Token, type Tokens, type TokenizerAndRendererExtension } from 'marked';
 
 type TimestampToken = { type: 'announcementTimestamp'; raw: string; epochSeconds: number; style: string };
 
@@ -91,6 +91,10 @@ function createMarked(locale: string): Marked {
         if (!isWebUrl(href)) return escapeHtml(text);
         const titleAttribute = title ? ` title="${escapeHtml(title)}"` : '';
         return `<img src="${escapeHtml(href)}" alt="${escapeHtml(text)}"${titleAttribute} loading="lazy">`;
+      },
+      // A table cannot scroll by itself, so the wrapper scrolls when the columns do not fit while the table still fills the width.
+      table(token) {
+        return `<div class="announcement-table">${Renderer.prototype.table.call(this, token)}</div>\n`;
       },
     },
   });

@@ -3,6 +3,7 @@
 
 export const HTML_CASES = [
   { name: 'GFM tables render', markdown: '| a | b |\n| - | - |\n| 1 | 2 |', includes: ['<table>', '<th>a</th>', '<td>2</td>'] },
+  { name: 'tables are wrapped in a block that can scroll', markdown: '| a | b |\n| - | - |\n| 1 | 2 |', includes: ['<div class="announcement-table"><table>', '</table>\n</div>'] },
   { name: 'GFM strikethrough renders', markdown: '~~old~~', includes: ['<del>old</del>'] },
   {
     name: 'bare URLs become external links',
