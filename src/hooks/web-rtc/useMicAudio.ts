@@ -88,7 +88,7 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
           await audioProducerRef.current.replaceTrack({ track: newTrack });
           audioProducerRef.current.resume();
         } catch (e) {
-          new Logger('WEB_RTC').warn(`replaceTrack failed: ${e instanceof Error ? e.message : String(e)}`);
+          new Logger('WEB_RTC').warn(`Replace microphone audio track failed: ${e instanceof Error ? e.message : String(e)}`);
         }
       }
     },

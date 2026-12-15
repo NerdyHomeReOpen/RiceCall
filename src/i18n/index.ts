@@ -31,7 +31,7 @@ function writeCache(lng: string, ns: string, data: Record<string, unknown>): voi
   try {
     I18nStorage.get().setItem(cacheKey(lng, ns), JSON.stringify(data));
   } catch {
-    new Logger('I18N').warn('storage write failed');
+    new Logger('I18N').warn('Storage write failed');
   }
 }
 
@@ -54,7 +54,7 @@ async function checkCacheVersion(): Promise<void> {
     const remoteVersion = typeof manifest.version === 'string' ? manifest.version : null;
 
     if (!remoteVersion) {
-      new Logger('I18N').warn('manifest.json missing version field, skipping cache invalidation');
+      new Logger('I18N').warn('Skipped i18n cache invalidation: manifest.json missing version field');
       return;
     }
 
@@ -65,7 +65,7 @@ async function checkCacheVersion(): Promise<void> {
       I18nStorage.get().setItem(I18N_VERSION_KEY, remoteVersion);
     }
   } catch (e) {
-    new Logger('I18N').warn(`manifest.json fetch failed, using existing cache: ${e instanceof Error ? e.message : String(e)}`);
+    new Logger('I18N').warn(`Fetch manifest.json failed, using existing cache: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -121,7 +121,7 @@ export const i18nReady = I18nStorage.load()
 
 export function t(key: string, params?: Record<string, string>): string {
   if (!i18next.isInitialized) {
-    new Logger('I18N').error('i18next is not initialized');
+    new Logger('I18N').error('Translation failed: i18next is not initialized');
     return key;
   }
 
@@ -130,7 +130,7 @@ export function t(key: string, params?: Record<string, string>): string {
 
 export function changeLocale(locale: Types.Locale): void {
   if (!i18next.isInitialized) {
-    new Logger('I18N').error('i18next is not initialized');
+    new Logger('I18N').error('Translation failed: i18next is not initialized');
     return;
   }
 

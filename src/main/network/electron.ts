@@ -36,7 +36,7 @@ async function loadTool() {
     return DiagnosisTool;
   } catch (e1) {
     const errorMessage = e1 instanceof Error ? e1.message : String(e1);
-    new Logger('NETWORK_DIAGNOSIS_TOOL').warn(`createRequire failed, trying dynamic import: ${errorMessage}`);
+    new Logger('NETWORK_DIAGNOSIS_TOOL').warn(`Loading networkdiagnosistool via createRequire failed, trying dynamic import: ${errorMessage}`);
 
     try {
       // @ts-expect-error - No types for networkdiagnosistool
@@ -55,13 +55,13 @@ async function loadTool() {
 export function registerNetworkHandlers(): void {
   ipcMain.handle('run-network-diagnosis', async (event, params: { domains: string[]; duration?: number }): Promise<Types.FullReport | { error: string }> => {
     const sender = event.sender;
-    new Logger('NETWORK_DIAGNOSIS_TOOL').info(`Received run-network-diagnosis request: ${JSON.stringify(params)}`);
+    new Logger('NETWORK_DIAGNOSIS_TOOL').info(`Running network diagnosis for ${params.domains.length} domains (${params.duration ?? 3}s)`);
 
     try {
       const Tool = await loadTool();
 
       if (!Tool) {
-        new Logger('NETWORK_DIAGNOSIS_TOOL').error('Network diagnosis tool could not be loaded. Please check node_modules.');
+        new Logger('NETWORK_DIAGNOSIS_TOOL').error('Network diagnosis tool load failed: check node_modules');
         return { error: 'Network diagnosis tool could not be loaded. Please check node_modules.' };
       }
 

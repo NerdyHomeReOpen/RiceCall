@@ -67,7 +67,7 @@ export function connectSocket(token: string): void {
 
   SEND_EVENTS.forEach((event) => {
     socket!.on(event, (...args: unknown[]) => {
-      if (!NO_LOG_ON_EVENTS.includes(event)) new Logger('SOCKET').info(`socket.on ${event}`);
+      if (!NO_LOG_ON_EVENTS.includes(event)) new Logger('SOCKET').info(`Socket received ${event}`);
       broadcast(event, ...args);
     });
   });
@@ -135,17 +135,17 @@ export function disconnectSocket(): void {
 export function registerSocketHandlers(): void {
   EMIT_EVENTS.forEach((event) => {
     ipcMain.handle(event, (_, payload) => {
-      new Logger('SOCKET').info(`socket.emit ${event}`);
+      new Logger('SOCKET').info(`Socket emitting ${event}`);
 
       return new Promise((resolve) => {
         emitWithRetry(event, payload)
           .then((ack) => {
-            new Logger('SOCKET').info(`socket.onAck ${event}`);
+            new Logger('SOCKET').info(`Socket acknowledged ${event}`);
             resolve(ack);
           })
           .catch((e: unknown) => {
             const errorMessage = e instanceof Error ? e.message : String(e);
-            new Logger('SOCKET').error(`socket.emit ${event} error: ${errorMessage}`);
+            new Logger('SOCKET').error(`Socket emit ${event} failed: ${errorMessage}`);
             resolve({ ok: false, error: errorMessage });
           });
       });
@@ -154,7 +154,7 @@ export function registerSocketHandlers(): void {
 
   ON_EVENTS.forEach((event) => {
     ipcMain.on(event, (_, ...args) => {
-      new Logger('SOCKET').info(`socket.emit ${event}`);
+      new Logger('SOCKET').info(`Socket emitting ${event}`);
       socket?.emit(event, ...args);
     });
   });

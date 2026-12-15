@@ -137,7 +137,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
 
   useEffect(() => {
     const changeCustomTheme = (customThemes: Types.Theme[]) => {
-      new Logger('CUSTOM_THEMES').info(`Custom themes updated: ${customThemes}`);
+      new Logger('CUSTOM_THEMES').info(`Custom themes updated (${customThemes.filter(Boolean).length} items)`);
       setCustomThemes(customThemes);
     };
 

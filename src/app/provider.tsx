@@ -58,7 +58,7 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
 
   useEffect(() => {
     const changeTheme = (theme: Types.Theme | null) => {
-      new Logger('THEME').info(`Theme updated: ${theme}`);
+      new Logger('THEME').info(`Theme updated: ${JSON.stringify(theme)}`);
       if (!theme) return;
       document.body.style.setProperty('--header-image', theme.headerImage, 'important');
       document.body.style.setProperty('--main-color', theme.mainColor, 'important');
