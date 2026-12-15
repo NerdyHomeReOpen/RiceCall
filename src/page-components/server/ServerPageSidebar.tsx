@@ -4,6 +4,7 @@ import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import { Permission } from '@/types';
+import type { Category, Channel } from '@/types';
 
 import * as Store from '@/store';
 
@@ -155,6 +156,11 @@ const ServerPageSidebar: React.FC = React.memo(() => {
     locateMe();
   }, [isCurrentTab, locateMe]);
 
+  const renderChannelListItem = (item: Category | Channel) => {
+    if (item.type === 'category') return <CategoryTab key={item.channelId} category={item} />;
+    return <ChannelTab key={item.channelId} channel={item} />;
+  };
+
   return (
     <>
       <div className="relative flex gap-[5px] items-center p-[8px] border-b border-b-border">
@@ -225,13 +231,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
       )}
       <div className="px-[10px] py-[5px] text-text-color-senary text-shadow-[0_1px_var(--text-shadow-light)]">{isCurrentTab ? t('current-channel') : t('all-channel')}</div>
       <div className="flex flex-1 flex-col min-w-0 min-h-0 overflow-y-auto" onContextMenu={handleChannelListContextMenu}>
-        <div className="flex flex-col">
-          {isCurrentTab ? (
-            <ChannelTab key={currentChannel.channelId} channel={currentChannel} />
-          ) : (
-            sortedChannels.map((item) => (item.type === 'category' ? <CategoryTab key={item.channelId} category={item} /> : <ChannelTab key={item.channelId} channel={item} />))
-          )}
-        </div>
+        <div className="flex flex-col">{isCurrentTab ? <ChannelTab key={currentChannel.channelId} channel={currentChannel} /> : sortedChannels.map(renderChannelListItem)}</div>
       </div>
       <div className="min-h-[1px] bg-[url('/channel/spliter_SpecialMenu.svg')] bg-no-repeat bg-[position:50%_0]" />
       <div className="relative flex items-center justify-center">

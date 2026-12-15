@@ -20,7 +20,8 @@ import { getRegion, getDefaultFriendActivity } from '@/utils';
 
 // Direct messages carry the other user in initialData.targetId.
 function getTargetId(initialData: unknown): string | null {
-  if (!initialData || typeof initialData !== 'object' || !('targetId' in initialData)) return null;
+  const hasTargetId = initialData && typeof initialData === 'object' && 'targetId' in initialData;
+  if (!hasTargetId) return null;
   return typeof initialData.targetId === 'string' ? initialData.targetId : null;
 }
 
@@ -255,8 +256,9 @@ const SocketManager: React.FC = React.memo(() => {
     const unsubscribe = ipc.socket.on('friendUpdate', (...args) => {
       const newActivities = args.reduce<Types.FriendActivity[]>((activities, item) => {
         const targetFriend = friendsRef.current.find((friend) => friend.targetId === item.targetId && friend.relationStatus === RelationStatus.Friend);
+        const hasSignatureUpdate = Boolean(item.update.signature && targetFriend?.signature !== item.update.signature);
 
-        if (targetFriend && item.update.signature && targetFriend.signature !== item.update.signature) {
+        if (targetFriend && hasSignatureUpdate) {
           activities.push(getDefaultFriendActivity({ ...targetFriend, content: item.update.signature, occurredAt: Date.now() }));
         }
 

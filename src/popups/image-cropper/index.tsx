@@ -58,8 +58,9 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
     const x = e.clientX - rect.left;
     const y = e.clientY - rect.top;
     const { x: boxX, y: boxY, size } = cropBox;
+    const isInsideCropBox = x >= boxX && x <= boxX + size && y >= boxY && y <= boxY + size;
 
-    if (x >= boxX && x <= boxX + size && y >= boxY && y <= boxY + size) {
+    if (isInsideCropBox) {
       setIsDraggingBox(true);
       startPositionRef.current = { x, y };
     }

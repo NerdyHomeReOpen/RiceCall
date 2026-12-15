@@ -85,7 +85,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
     const birthDate = new Date(target.birthYear, target.birthMonth - 1, target.birthDay);
     let age = currentYear - birthDate.getFullYear();
     const monthDiff = currentMonth - birthDate.getMonth();
-    if (monthDiff < 0 || (monthDiff === 0 && currentDay < birthDate.getDate())) age--;
+    const isBeforeBirthdayThisYear = monthDiff < 0 || (monthDiff === 0 && currentDay < birthDate.getDate());
+    if (isBeforeBirthdayThisYear) age--;
     return age;
   };
 
@@ -93,7 +94,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
     (year: number, month: number, day: number) => {
       if (year > currentYear) return true;
       if (year === currentYear && month > currentMonth) return true;
-      if (year === currentYear && month === currentMonth && day > currentDay) return true;
+      const isFutureDayInCurrentMonth = year === currentYear && month === currentMonth && day > currentDay;
+      if (isFutureDayInCurrentMonth) return true;
       return false;
     },
     [currentYear, currentMonth, currentDay],

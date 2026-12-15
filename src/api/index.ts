@@ -81,7 +81,8 @@ async function withTokenRenewal<T>(endpoint: string, send: () => Promise<T>): Pr
   try {
     return await send();
   } catch (e) {
-    if (endpoint === '/token/verify' || !isRejectedToken(e) || !(await renewRejectedToken())) throw e;
+    const shouldAttemptRenewal = endpoint !== '/token/verify' && isRejectedToken(e);
+    if (!shouldAttemptRenewal || !(await renewRejectedToken())) throw e;
     return await send();
   }
 }

@@ -55,32 +55,38 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
     };
   }, [sortedAnnouncements]);
 
+  const renderAnnouncementSlide = (announcement: Types.Announcement) => {
+    if (announcement.attachmentUrl) {
+      return (
+        <div
+          key={announcement.announcementId}
+          className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-banner-background bg-no-repeat bg-center bg-contain"
+          onClick={() => onAnnouncementSelect(announcement)}
+        >
+          <Image src={announcement.attachmentUrl} alt="announcement_attachment" width={1800} height={600} loading="lazy" draggable="false" className="h-full w-full object-contain" />
+        </div>
+      );
+    }
+
+    return (
+      <div
+        key={announcement.announcementId}
+        className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-banner-background bg-no-repeat bg-center bg-contain"
+        onClick={() => onAnnouncementSelect(announcement)}
+      >
+        <Image loading="lazy" src="/ricecall_logo.svg" alt="RiceCall logo" height={80} width={-1} />
+        <span>{announcement.title}</span>
+      </div>
+    );
+  };
+
   return (
     <>
       <div className="w-full max-w-[900px]">
         <div className="group/banner relative flex aspect-[3/1] overflow-hidden rounded-[5px] transition-all duration-200 ease-[ease-in-out] hover:shadow-soft hover:transform-[scale(1.01)]">
           <div ref={containerRef} className="flex flex-row w-full h-full overflow-x-auto scroll-smooth snap-x snap-mandatory [&::-webkit-scrollbar]:hidden">
             {sortedAnnouncements.length > 0 ? (
-              sortedAnnouncements.map((announcement) =>
-                announcement.attachmentUrl ? (
-                  <div
-                    key={announcement.announcementId}
-                    className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-banner-background bg-no-repeat bg-center bg-contain"
-                    onClick={() => onAnnouncementSelect(announcement)}
-                  >
-                    <Image src={announcement.attachmentUrl} alt="announcement_attachment" width={1800} height={600} loading="lazy" draggable="false" className="h-full w-full object-contain" />
-                  </div>
-                ) : (
-                  <div
-                    key={announcement.announcementId}
-                    className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-banner-background bg-no-repeat bg-center bg-contain"
-                    onClick={() => onAnnouncementSelect(announcement)}
-                  >
-                    <Image loading="lazy" src="/ricecall_logo.svg" alt="RiceCall logo" height={80} width={-1} />
-                    <span>{announcement.title}</span>
-                  </div>
-                ),
-              )
+              sortedAnnouncements.map(renderAnnouncementSlide)
             ) : (
               <div className="relative flex flex-col items-center justify-center w-full aspect-[3/1] font-[arial] text-[36px] font-black text-text-color-tertiary text-center bg-banner-background bg-no-repeat bg-center bg-contain">
                 <Image loading="lazy" src="/ricecall_logo.svg" alt="RiceCall logo" height={80} width={-1} />

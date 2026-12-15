@@ -36,7 +36,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
   const hasResults = !!exactMatch || !!personalResults.length || !!relatedResults.length;
   const hasInput = !!inputRef.current?.value.trim();
 
-  const searchServers = async (query: string) => {
+  const searchServers = (query: string) => {
     if (!query) {
       clearSearchState(true);
       return;

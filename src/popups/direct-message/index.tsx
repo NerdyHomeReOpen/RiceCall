@@ -268,7 +268,9 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   }, [editor, syncStyles]);
 
   useEffect(() => {
-    if (!target.userId || !target.shareCurrentServer || isBlocked || !isFriend || !targetCurrentServer) {
+    const canFetchTargetServer = Boolean(target.userId && target.shareCurrentServer && !isBlocked && isFriend && targetCurrentServer);
+
+    if (!canFetchTargetServer || !targetCurrentServer) {
       setTargetCurrentServer(null);
       return;
     }
@@ -367,7 +369,6 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
       <div className="flex flex-col items-start w-full px-[10px] pb-[5px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_-30px] bg-cover">
         <div className="min-h-[20px] ml-[18px]">{target.signature}</div>
         <div className="flex gap-[5px] [justify-content:left] ml-[18px] [-webkit-app-region:no-drag]">
-          {}
           {!isFriend ? (
             <div
               className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/AddContact.svg')]"
@@ -386,7 +387,6 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
                   onClick={handleUnblockUserButtonClick}
                 />
               )}
-              {}
             </>
           )}
           <div className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/report.svg')]" onClick={handleReportButtonClick} />
@@ -452,7 +452,6 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
           <div className="flex flex-col w-full h-[150px] overflow-hidden">
             <div className="flex justify-between min-w-full min-h-[30px] bg-[url('/tool_bkg.svg')] bg-no-repeat bg-position-[0_0] bg-size-[100%] border-y border-border">
               <div className="flex items-center ml-[5px]">
-                {}
                 <div className="min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/FaceButton.svg')]" onMouseDown={handleEmojiPickerClick} />
                 <div className="min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/ScreenShot.svg')]" onClick={handleScreenShotButtonClick} />
                 <div
