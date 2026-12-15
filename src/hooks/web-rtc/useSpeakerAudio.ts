@@ -9,8 +9,6 @@ import Logger from '@/utils/logger';
 import type { SharedRefs } from './useSharedRefs';
 import { detectSpeaking } from './detect-speaking';
 
-const BASE_VOLUME = 4;
-
 interface UseSpeakerAudioDependencies {
   initAudioContext: () => Promise<void>;
 }
@@ -23,6 +21,8 @@ export type UseSpeakerAudioResult = {
   subtractSpeakerVolume: (value?: number) => void;
   toggleSpeakerMuted: () => void;
 };
+
+const BASE_VOLUME = 4;
 
 export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeakerAudioDependencies): UseSpeakerAudioResult => {
   const { audioContextRef, outputDestinationRef, masterGainNodeRef, speakerNodesRef, animationFrameIdsRef, speakerRef, audioProducerRef } = refs;

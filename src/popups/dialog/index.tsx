@@ -9,7 +9,7 @@ import MarkdownContent from '@/components/markdown-content';
 
 import { fromTags } from '@/utils/tag-converter';
 
-enum DIALOG_ICON {
+enum DialogIcon {
   ALERT = 'alert',
   ALERT2 = 'alert2',
   ERROR = 'error',
@@ -18,7 +18,7 @@ enum DIALOG_ICON {
   SUCCESS = 'success',
 }
 
-type DialogPopupProps = Types.PopupProps<'dialogInfo'> & { iconType: keyof typeof DIALOG_ICON };
+type DialogPopupProps = Types.PopupProps<'dialogInfo'> & { iconType: keyof typeof DialogIcon };
 
 const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, message, parameter, error }) => {
   const { t } = useTranslation();
@@ -46,7 +46,7 @@ const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, mess
     <div className="popup-wrapper" tabIndex={0}>
       <div className="popup-body">
         <div className="dialog-content">
-          <div className={`dialog-icon ${DIALOG_ICON[iconType]}`} />
+          <div className={`dialog-icon ${DialogIcon[iconType]}`} />
           <div className="dialog-message">
             <MarkdownContent markdownText={`${error ? `(${errorId}) ` : ''}${formattedMessageContents}`} />
           </div>

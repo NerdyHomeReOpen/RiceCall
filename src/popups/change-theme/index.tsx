@@ -36,10 +36,52 @@ const PRESET_THEMES = [
   'bg-black bg-[linear-gradient(to_bottom,#ae6b73,#ab6a72)] [--header-image:linear-gradient(to_bottom,#ae6b73,#ab6a72)] [--main-color:#ae6b73] [--secondary-color:#fff]',
 ];
 
+interface CustomThemeItemProps {
+  index: number;
+  customTheme: Types.Theme;
+  onThemeSelect: (event: React.MouseEvent<HTMLDivElement>) => void;
+  onThemeRemove: (index: number) => void;
+}
+
+const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, customTheme, onThemeSelect, onThemeRemove }) => {
+  const { t } = useTranslation();
+  const { showContextMenu } = useContextMenu();
+
+  const handleThemeSelect = (e: React.MouseEvent<HTMLDivElement>) => {
+    onThemeSelect(e);
+  };
+
+  const handleThemeContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const { clientX: x, clientY: y } = e;
+    showContextMenu(x, y, 'right-bottom', (() => [{ id: 'delete', label: t('delete'), onClick: () => onThemeRemove(index) }])());
+  };
+
+  return customTheme ? (
+    <div
+      className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight"
+      style={
+        {
+          'backgroundColor': customTheme.mainColor,
+          'backgroundImage': customTheme.headerImage,
+          '--main-color': customTheme.mainColor,
+          '--secondary-color': customTheme.secondaryColor,
+          '--header-image': customTheme.headerImage,
+        } as React.CSSProperties
+      }
+      onClick={handleThemeSelect}
+      onContextMenu={handleThemeContextMenu}
+    />
+  ) : null;
+});
+
+CustomThemeItem.displayName = 'CustomThemeItem';
+
 const ChangeThemePopup: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const isSelectingColorRef = useRef<boolean>(false);
-  const ImageInputRef = useRef<HTMLInputElement>(null);
+  const imageInputRef = useRef<HTMLInputElement>(null);
   const colorSelectorRef = useRef<HTMLDivElement>(null);
   const [isColorPickerVisible, setIsColorPickerVisible] = useState<boolean>(false);
   const [pickedColor, setPickedColor] = useState<RGB>({ r: 0, g: 0, b: 0 });
@@ -101,7 +143,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
   };
 
   const handleUploadImageButtonClick = () => {
-    ImageInputRef.current?.click();
+    imageInputRef.current?.click();
   };
 
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -209,7 +251,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
                     className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight min-w-[60px] min-h-[60px] bg-[url('/user_defined.svg')] hover:bg-position-[-58px_0] active:bg-position-[-116px_0]"
                     onClick={handleUploadImageButtonClick}
                   />
-                  <input type="file" ref={ImageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
+                  <input type="file" ref={imageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
                 </div>
                 {isColorPickerVisible && (
                   <div className="absolute top-[100px] left-[100px] p-[5px] bg-background shadow-box-shadow">
@@ -246,45 +288,3 @@ const ChangeThemePopup: React.FC = React.memo(() => {
 ChangeThemePopup.displayName = 'ChangeThemePopup';
 
 export default ChangeThemePopup;
-
-interface CustomThemeItemProps {
-  index: number;
-  customTheme: Types.Theme;
-  onThemeSelect: (event: React.MouseEvent<HTMLDivElement>) => void;
-  onThemeRemove: (index: number) => void;
-}
-
-const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, customTheme, onThemeSelect, onThemeRemove }) => {
-  const { t } = useTranslation();
-  const { showContextMenu } = useContextMenu();
-
-  const handleThemeSelect = (e: React.MouseEvent<HTMLDivElement>) => {
-    onThemeSelect(e);
-  };
-
-  const handleThemeContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const { clientX: x, clientY: y } = e;
-    showContextMenu(x, y, 'right-bottom', (() => [{ id: 'delete', label: t('delete'), onClick: () => onThemeRemove(index) }])());
-  };
-
-  return customTheme ? (
-    <div
-      className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight"
-      style={
-        {
-          'backgroundColor': customTheme.mainColor,
-          'backgroundImage': customTheme.headerImage,
-          '--main-color': customTheme.mainColor,
-          '--secondary-color': customTheme.secondaryColor,
-          '--header-image': customTheme.headerImage,
-        } as React.CSSProperties
-      }
-      onClick={handleThemeSelect}
-      onContextMenu={handleThemeContextMenu}
-    />
-  ) : null;
-});
-
-CustomThemeItem.displayName = 'CustomThemeItem';

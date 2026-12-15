@@ -2,7 +2,7 @@ import type { EnvType } from '@/utils/env';
 
 import type * as Types from './index';
 
-export type eventEmitterHandlers = {
+export type EventEmitterHandlers = {
   removeAllListeners: (channel: string) => void;
 };
 
@@ -13,7 +13,7 @@ export type ElectronLogHandlers = {
 };
 
 export type IpcRendererHandlers = {
-  eventEmitter: eventEmitterHandlers;
+  eventEmitter: EventEmitterHandlers;
   listen: <A extends unknown[]>(channel: string, listener: (...args: A) => void) => () => void;
   socketSend: <T extends keyof Types.ClientToServerEvents>(event: T, ...args: Parameters<Types.ClientToServerEvents[T]>) => void;
   socketEmit: <T extends keyof Types.ClientToServerEventsWithAck>(

@@ -3,6 +3,14 @@ import React, { useLayoutEffect, useRef, useState } from 'react';
 import Logger from '@/utils/logger';
 import { addRecentColor, getPaletteColor, toHexString } from '@/utils/color';
 
+interface ColorPickerProps {
+  x: number;
+  y: number;
+  direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
+  onColorSelect: (color: string) => void;
+  onClose: () => void;
+}
+
 const RECENT_COLORS_KEY = 'recent-text-colors';
 const RECENT_COLOR_SLOTS = 8;
 
@@ -13,14 +21,6 @@ function loadRecentColors(): string[] {
   } catch {
     return [];
   }
-}
-
-interface ColorPickerProps {
-  x: number;
-  y: number;
-  direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
-  onColorSelect: (color: string) => void;
-  onClose: () => void;
 }
 
 const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, onColorSelect, onClose }) => {

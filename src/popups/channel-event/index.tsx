@@ -11,88 +11,6 @@ import { useChannelEventContextMenu } from '@/hooks/context-menus/useChannelEven
 
 import { getFormatDate } from '@/utils/language';
 
-const ChannelEventPopup: React.FC = React.memo(() => {
-  const { t } = useTranslation();
-  const [selectTab, setSelectTab] = useState<'current' | 'all'>('current');
-  const [query, setQuery] = useState<string>('');
-
-  const currentChannel = useAppSelector(
-    (state) => ({
-      channelId: state.currentChannel.data.channelId,
-      isLobby: state.currentChannel.data.isLobby,
-      name: state.currentChannel.data.name,
-    }),
-    shallowEqual,
-  );
-
-  const channelEvents = useAppSelector((state) => state.channelEvents.data, shallowEqual);
-  const isCurrentChannelTab = selectTab === 'current';
-  const isAllChannelTab = selectTab === 'all';
-  const filteredChannelEvents = channelEvents.filter((e) => e.name.toLowerCase().includes(query.toLowerCase()) || e.nickname?.toLowerCase().includes(query.toLowerCase()));
-  const sortedChannelEvents = filteredChannelEvents.sort((a, b) => b.timestamp - a.timestamp);
-
-  const sortedCurrentChannelEvents = filteredChannelEvents
-    .filter((e) => e.previousChannelId === currentChannel.channelId || e.nextChannelId === currentChannel.channelId)
-    .sort((a, b) => b.timestamp - a.timestamp);
-
-  const handleCurrentChannelTabClick = () => {
-    setSelectTab('current');
-  };
-
-  const handleAllChannelTabClick = () => {
-    setSelectTab('all');
-  };
-
-  const handleQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setQuery(e.target.value);
-  };
-
-  return (
-    <div className="popup-wrapper">
-      <div className="flex flex-1 items-center justify-center w-full max-h-[45px] border-b border-border">
-        <div
-          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-[transform] duration-200 ease-[ease] ${isCurrentChannelTab ? "text-text-color-quaternary [transform:translateY(-1px)] after:absolute after:top-[24px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.svg')] after:bg-no-repeat after:bg-position-[0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary'}`}
-          onClick={handleCurrentChannelTabClick}
-        >
-          {t('current-channel')}
-        </div>
-        <div className="min-w-[2px] min-h-[16px] bg-[url('/icon_v_split.svg')] bg-no-repeat bg-position-[0_0] bg-auto" />
-        <div
-          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-[transform] duration-200 ease-[ease] ${isAllChannelTab ? "text-text-color-quaternary [transform:translateY(-1px)] after:absolute after:top-[24px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.svg')] after:bg-no-repeat after:bg-position-[0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary'}`}
-          onClick={handleAllChannelTabClick}
-        >
-          {t('all-channel')}
-        </div>
-      </div>
-      <div className="popup-body">
-        <div className="flex flex-col w-full overflow-y-auto" style={isCurrentChannelTab ? {} : { display: 'none' }}>
-          <div className="sticky top-0 flex items-center justify-start py-[5px] px-[15px] text-text-color-quaternary bg-popup-background border-b border-text-color-octonary before:inline-block before:w-[16px] before:min-w-[16px] before:h-[16px] before:min-h-[16px] before:mr-[4px] before:content-[''] before:bg-[url('/mylocation.svg')] before:bg-no-repeat before:bg-auto">
-            {currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name}
-          </div>
-          {sortedCurrentChannelEvents.map((event, index) => (
-            <EventTab key={index} event={event} section="current" />
-          ))}
-        </div>
-        <div className="flex flex-col w-full overflow-y-auto" style={isAllChannelTab ? {} : { display: 'none' }}>
-          {sortedChannelEvents.map((event, index) => (
-            <EventTab key={index} event={event} section="all" />
-          ))}
-        </div>
-      </div>
-      <div className="popup-footer">
-        <div className="search-box">
-          <div className="search-icon" />
-          <input name="search-query" type="text" className="search-input" placeholder={t('search-placeholder')} value={query} onChange={handleQueryChange} />
-        </div>
-      </div>
-    </div>
-  );
-});
-
-ChannelEventPopup.displayName = 'ChannelEventPopup';
-
-export default ChannelEventPopup;
-
 interface EventTabProps {
   event: Types.ChannelEvent;
   section: 'current' | 'all';
@@ -205,3 +123,85 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
 });
 
 EventTab.displayName = 'EventTab';
+
+const ChannelEventPopup: React.FC = React.memo(() => {
+  const { t } = useTranslation();
+  const [selectTab, setSelectTab] = useState<'current' | 'all'>('current');
+  const [query, setQuery] = useState<string>('');
+
+  const currentChannel = useAppSelector(
+    (state) => ({
+      channelId: state.currentChannel.data.channelId,
+      isLobby: state.currentChannel.data.isLobby,
+      name: state.currentChannel.data.name,
+    }),
+    shallowEqual,
+  );
+
+  const channelEvents = useAppSelector((state) => state.channelEvents.data, shallowEqual);
+  const isCurrentChannelTab = selectTab === 'current';
+  const isAllChannelTab = selectTab === 'all';
+  const filteredChannelEvents = channelEvents.filter((e) => e.name.toLowerCase().includes(query.toLowerCase()) || e.nickname?.toLowerCase().includes(query.toLowerCase()));
+  const sortedChannelEvents = filteredChannelEvents.sort((a, b) => b.timestamp - a.timestamp);
+
+  const sortedCurrentChannelEvents = filteredChannelEvents
+    .filter((e) => e.previousChannelId === currentChannel.channelId || e.nextChannelId === currentChannel.channelId)
+    .sort((a, b) => b.timestamp - a.timestamp);
+
+  const handleCurrentChannelTabClick = () => {
+    setSelectTab('current');
+  };
+
+  const handleAllChannelTabClick = () => {
+    setSelectTab('all');
+  };
+
+  const handleQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setQuery(e.target.value);
+  };
+
+  return (
+    <div className="popup-wrapper">
+      <div className="flex flex-1 items-center justify-center w-full max-h-[45px] border-b border-border">
+        <div
+          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-[transform] duration-200 ease-[ease] ${isCurrentChannelTab ? "text-text-color-quaternary [transform:translateY(-1px)] after:absolute after:top-[24px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.svg')] after:bg-no-repeat after:bg-position-[0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary'}`}
+          onClick={handleCurrentChannelTabClick}
+        >
+          {t('current-channel')}
+        </div>
+        <div className="min-w-[2px] min-h-[16px] bg-[url('/icon_v_split.svg')] bg-no-repeat bg-position-[0_0] bg-auto" />
+        <div
+          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-[transform] duration-200 ease-[ease] ${isAllChannelTab ? "text-text-color-quaternary [transform:translateY(-1px)] after:absolute after:top-[24px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.svg')] after:bg-no-repeat after:bg-position-[0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary'}`}
+          onClick={handleAllChannelTabClick}
+        >
+          {t('all-channel')}
+        </div>
+      </div>
+      <div className="popup-body">
+        <div className="flex flex-col w-full overflow-y-auto" style={isCurrentChannelTab ? {} : { display: 'none' }}>
+          <div className="sticky top-0 flex items-center justify-start py-[5px] px-[15px] text-text-color-quaternary bg-popup-background border-b border-text-color-octonary before:inline-block before:w-[16px] before:min-w-[16px] before:h-[16px] before:min-h-[16px] before:mr-[4px] before:content-[''] before:bg-[url('/mylocation.svg')] before:bg-no-repeat before:bg-auto">
+            {currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name}
+          </div>
+          {sortedCurrentChannelEvents.map((event, index) => (
+            <EventTab key={index} event={event} section="current" />
+          ))}
+        </div>
+        <div className="flex flex-col w-full overflow-y-auto" style={isAllChannelTab ? {} : { display: 'none' }}>
+          {sortedChannelEvents.map((event, index) => (
+            <EventTab key={index} event={event} section="all" />
+          ))}
+        </div>
+      </div>
+      <div className="popup-footer">
+        <div className="search-box">
+          <div className="search-icon" />
+          <input name="search-query" type="text" className="search-input" placeholder={t('search-placeholder')} value={query} onChange={handleQueryChange} />
+        </div>
+      </div>
+    </div>
+  );
+});
+
+ChannelEventPopup.displayName = 'ChannelEventPopup';
+
+export default ChannelEventPopup;

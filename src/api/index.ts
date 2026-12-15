@@ -8,33 +8,14 @@ type RequestOptions = {
 
 type ApiRequestData = Record<string, unknown>;
 
-let _token: string | null = null;
-
-export function setToken(token: string): void {
-  _token = token;
-}
-
-export function getToken(): string | null {
-  return _token;
-}
-
-export function removeToken(): void {
-  _token = null;
-}
-
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
-  }
-}
-
 const MAX_RETRIES = 3;
 const RETRY_BASE_DELAY_MS = 500;
 const GET_TIMEOUT_MS = 15_000;
 const GET_RETRY_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524]);
+
+let _token: string | null = null;
+let renewToken: (() => Promise<boolean>) | null = null;
+let pendingRenewal: Promise<boolean> | null = null;
 
 // A POST may already have been applied when the gateway or connection failed; 503 means the service never took it.
 function shouldRetry(error: unknown, method: 'GET' | 'POST'): boolean {
@@ -54,26 +35,8 @@ async function withRetry<T>(method: 'GET' | 'POST', send: () => Promise<T>): Pro
   }
 }
 
-export function isInvalidTokenError(error: Error): boolean {
-  return error.message === 'message:invalid-token';
-}
-
 function isRejectedToken(error: unknown): boolean {
   return error instanceof Error && isInvalidTokenError(error);
-}
-
-let renewToken: (() => Promise<boolean>) | null = null;
-let pendingRenewal: Promise<boolean> | null = null;
-
-export function setTokenRenewer(renewer: () => Promise<boolean>): void {
-  renewToken = renewer;
-}
-
-// Concurrent renewals would each issue a new token and invalidate the others, so they share one.
-export async function renewRejectedToken(): Promise<boolean> {
-  if (!renewToken) return false;
-  pendingRenewal ??= renewToken().finally(() => (pendingRenewal = null));
-  return await pendingRenewal;
 }
 
 // The token check is how a token gets renewed, so its own rejection is final.
@@ -85,6 +48,42 @@ async function withTokenRenewal<T>(endpoint: string, send: () => Promise<T>): Pr
     if (!shouldAttemptRenewal || !(await renewRejectedToken())) throw e;
     return await send();
   }
+}
+
+export class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number,
+  ) {
+    super(message);
+  }
+}
+
+export function setToken(token: string): void {
+  _token = token;
+}
+
+export function getToken(): string | null {
+  return _token;
+}
+
+export function removeToken(): void {
+  _token = null;
+}
+
+export function isInvalidTokenError(error: Error): boolean {
+  return error.message === 'message:invalid-token';
+}
+
+export function setTokenRenewer(renewer: () => Promise<boolean>): void {
+  renewToken = renewer;
+}
+
+// Concurrent renewals would each issue a new token and invalidate the others, so they share one.
+export async function renewRejectedToken(): Promise<boolean> {
+  if (!renewToken) return false;
+  pendingRenewal ??= renewToken().finally(() => (pendingRenewal = null));
+  return await pendingRenewal;
 }
 
 export async function handleResponse<T>(response: Response, method: 'GET' | 'POST'): Promise<T | null> {

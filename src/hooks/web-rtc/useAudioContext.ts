@@ -6,7 +6,9 @@ import Logger from '@/utils/logger';
 
 import type { SharedRefs } from './useSharedRefs';
 
-const workletCode = `
+export type UseAudioContextResult = { initAudioContext: () => Promise<void> };
+
+const WORKLET_CODE = `
 class RecorderProcessor extends AudioWorkletProcessor {
   constructor() {
     super();
@@ -25,8 +27,6 @@ class RecorderProcessor extends AudioWorkletProcessor {
 
 registerProcessor('recorder-processor', RecorderProcessor);
 `;
-
-export type UseAudioContextResult = { initAudioContext: () => Promise<void> };
 
 export const useAudioContext = (refs: SharedRefs): UseAudioContextResult => {
   const { audioContextRef, inputDestinationRef, outputDestinationRef, recorderDestinationRef, inputAnalyserRef, masterGainNodeRef, speakerRef } = refs;
@@ -50,7 +50,7 @@ export const useAudioContext = (refs: SharedRefs): UseAudioContextResult => {
       }
 
       const audioContext = new AudioContext();
-      await audioContext.audioWorklet.addModule(URL.createObjectURL(new Blob([workletCode], { type: 'text/javascript' })));
+      await audioContext.audioWorklet.addModule(URL.createObjectURL(new Blob([WORKLET_CODE], { type: 'text/javascript' })));
       audioContextRef.current = audioContext;
       inputDestinationRef.current = audioContext.createMediaStreamDestination();
       outputDestinationRef.current = audioContext.createMediaStreamDestination();

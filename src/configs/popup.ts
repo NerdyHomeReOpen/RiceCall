@@ -5,6 +5,27 @@ export interface PopupSizeConfig {
   height: number;
 }
 
+export interface PopupHeaderConfig {
+  buttons: ('minimize' | 'maximize' | 'close')[];
+  hideHeader: boolean;
+}
+
+export interface PopupBehaviorConfig {
+  resizable: boolean;
+  maximizable: boolean;
+  fullscreenable: boolean;
+}
+
+interface PopupConfig {
+  size: PopupSizeConfig;
+  title: string;
+  buttons: ('close' | 'minimize' | 'maximize')[];
+  hideHeader: boolean;
+  resizable: boolean;
+  maximizable: boolean;
+  fullscreenable: boolean;
+}
+
 export const POPUP_SIZES: Record<Types.PopupType, PopupSizeConfig> = {
   aboutUs: { width: 500, height: 750 },
   applyFriend: { width: 490, height: 375 },
@@ -51,11 +72,6 @@ export const POPUP_SIZES: Record<Types.PopupType, PopupSizeConfig> = {
   userInfo: { width: 440, height: 630 },
   userSetting: { width: 500, height: 700 },
 };
-
-export interface PopupHeaderConfig {
-  buttons: ('minimize' | 'maximize' | 'close')[];
-  hideHeader: boolean;
-}
 
 export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
   aboutUs: { buttons: ['close'], hideHeader: false },
@@ -151,12 +167,6 @@ export const POPUP_TITLE_KEYS: Record<Types.PopupType, string> = {
   userSetting: 'user-setting',
 };
 
-export interface PopupBehaviorConfig {
-  resizable: boolean;
-  maximizable: boolean;
-  fullscreenable: boolean;
-}
-
 export const POPUP_BEHAVIORS: Record<Types.PopupType, PopupBehaviorConfig> = {
   aboutUs: { resizable: false, maximizable: false, fullscreenable: false },
   applyFriend: { resizable: false, maximizable: false, fullscreenable: false },
@@ -203,16 +213,6 @@ export const POPUP_BEHAVIORS: Record<Types.PopupType, PopupBehaviorConfig> = {
   userInfo: { resizable: false, maximizable: false, fullscreenable: false },
   userSetting: { resizable: false, maximizable: false, fullscreenable: false },
 };
-
-interface PopupConfig {
-  size: PopupSizeConfig;
-  title: string;
-  buttons: ('close' | 'minimize' | 'maximize')[];
-  hideHeader: boolean;
-  resizable: boolean;
-  maximizable: boolean;
-  fullscreenable: boolean;
-}
 
 export const POPUP_CONFIGS: Record<Types.PopupType, PopupConfig> = {
   aboutUs: {

@@ -2,10 +2,6 @@ import { post } from '@/api';
 
 import packageJson from '../../../package.json' with { type: 'json' };
 
-function hasStringProperty<K extends string>(value: unknown, key: K): value is Record<K, string> {
-  return Boolean(value && typeof value === 'object' && key in value && typeof (value as Record<K, unknown>)[key] === 'string');
-}
-
 type RegisterForm = {
   account: string;
   password: string;
@@ -18,6 +14,10 @@ type LoginForm = {
   account: string;
   password: string;
 };
+
+function hasStringProperty<K extends string>(value: unknown, key: K): value is Record<K, string> {
+  return Boolean(value && typeof value === 'object' && key in value && typeof (value as Record<K, unknown>)[key] === 'string');
+}
 
 export async function register(formData: RegisterForm): Promise<{ success: true; message: string } | { success: false }> {
   const response = await post('/account/register', formData);

@@ -23,17 +23,17 @@ type DiagnosisToolInstance = { run: (onProgress: (progress: Types.ProgressData) 
 
 type DiagnosisToolConstructor = new (domains: string[], duration: number) => DiagnosisToolInstance;
 
-let DiagnosisTool: DiagnosisToolConstructor | null = null;
+let diagnosisTool: DiagnosisToolConstructor | null = null;
 let activeTool: DiagnosisToolInstance | null = null;
 
 async function loadTool() {
-  if (DiagnosisTool) return DiagnosisTool;
+  if (diagnosisTool) return diagnosisTool;
 
   try {
     const createdRequire = await import(/* webpackIgnore: true */ 'module').then((module) => module.createRequire).then((createRequire) => createRequire(import.meta.url));
     const loaded = createdRequire('networkdiagnosistool') as DiagnosisToolConstructor | { default: DiagnosisToolConstructor };
-    DiagnosisTool = 'default' in loaded ? loaded.default : loaded;
-    return DiagnosisTool;
+    diagnosisTool = 'default' in loaded ? loaded.default : loaded;
+    return diagnosisTool;
   } catch (e1) {
     const errorMessage = e1 instanceof Error ? e1.message : String(e1);
     new Logger('NETWORK_DIAGNOSIS_TOOL').warn(`Loading networkdiagnosistool via createRequire failed, trying dynamic import: ${errorMessage}`);
@@ -42,8 +42,8 @@ async function loadTool() {
       // @ts-expect-error - No types for networkdiagnosistool
       const { default: module } = await import('networkdiagnosistool');
 
-      DiagnosisTool = (module.default || module) as DiagnosisToolConstructor;
-      return DiagnosisTool;
+      diagnosisTool = (module.default || module) as DiagnosisToolConstructor;
+      return diagnosisTool;
     } catch (e2) {
       const errorMessage = e2 instanceof Error ? e2.message : String(e2);
       new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Failed to load networkdiagnosistool via all methods: ${errorMessage}`);

@@ -19,6 +19,90 @@ import { Env } from '@/utils/env';
 
 type InviteFriendPopupProps = Types.PopupProps<'inviteFriend'>;
 
+interface FriendTabProps {
+  friend: Types.Friend;
+  selectedUserIdSet: Set<Types.User['userId']>;
+  onSelect: (id: Types.User['userId']) => void;
+}
+
+interface FriendGroupTabProps {
+  friends: Types.Friend[];
+  friendGroup: Types.FriendGroup;
+  selectedUserIdSet: Set<Types.User['userId']>;
+  onSelect: (id: Types.User['userId']) => void;
+}
+
+const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend, selectedUserIdSet, onSelect }) => {
+  const isSelected = selectedUserIdSet.has(friend.targetId);
+  const hasVip = friend.vip > 0;
+  const hasNote = !!friend.note;
+
+  const handleTabClick = () => {
+    onSelect(friend.targetId);
+  };
+
+  return (
+    <div className={`relative flex gap-[5px] items-center justify-start p-[5px] pl-[20px] ${isSelected ? 'bg-selected' : 'hover:bg-hover'}`} onClick={handleTabClick}>
+      <input type="checkbox" checked={isSelected} readOnly />
+      <div className="relative w-[25px] h-[25px]">
+        <Image src={friend.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="friend_avatar" width={25} height={25} loading="lazy" draggable="false" />
+      </div>
+      <div className="flex flex-row items-center">
+        {hasVip && <div className={`vip-icon vip-${friend.vip}`} />}
+        <div className="overflow-hidden text-ellipsis font-bold whitespace-nowrap">
+          {friend.note || friend.name} {hasNote ? `(${friend.name})` : ''}
+        </div>
+      </div>
+    </div>
+  );
+});
+
+FriendTab.displayName = 'FriendTab';
+
+const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friends, friendGroup, selectedUserIdSet, onSelect }) => {
+  const [isExpanded, setIsExpanded] = useState<boolean>(true);
+
+  const friendGroupFriends = useMemo(() => {
+    if (friendGroup.friendGroupId) return friends.filter((f) => f.friendGroupId === friendGroup.friendGroupId);
+    else return friends.filter((f) => !f.friendGroupId);
+  }, [friendGroup.friendGroupId, friends]);
+
+  const isAllSelected = useMemo(() => friendGroupFriends.every((f) => selectedUserIdSet.has(f.targetId)), [friendGroupFriends, selectedUserIdSet]);
+
+  const handleSelectAllChange = () => {
+    if (isAllSelected) friendGroupFriends.map((f) => f.targetId).forEach((userId) => (selectedUserIdSet.has(userId) ? onSelect(userId) : null));
+    else friendGroupFriends.map((f) => f.targetId).forEach((userId) => (selectedUserIdSet.has(userId) ? null : onSelect(userId)));
+  };
+
+  const handleTabClick = () => {
+    setIsExpanded((prev) => !prev);
+  };
+
+  const handleSelect = (userId: Types.User['userId']) => {
+    onSelect(userId);
+  };
+
+  return (
+    <>
+      <div className="flex gap-[2px] items-center h-[25px] p-[5px]">
+        <input type="checkbox" checked={isAllSelected} onChange={handleSelectAllChange} />
+        <div className="flex flex-row gap-[5px] items-center" onClick={handleTabClick}>
+          <div className={`inline-block min-w-[14px] min-h-[14px] bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`} />
+          <div>{friendGroup.name}</div>
+          <div>{`(${friendGroupFriends.length})`}</div>
+        </div>
+      </div>
+      <div style={isExpanded ? {} : { display: 'none' }}>
+        {friendGroupFriends.map((friend) => (
+          <FriendTab key={friend.targetId} friend={friend} selectedUserIdSet={selectedUserIdSet} onSelect={handleSelect} />
+        ))}
+      </div>
+    </>
+  );
+});
+
+FriendGroupTab.displayName = 'FriendGroupTab';
+
 const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, server }) => {
   const { t } = useTranslation();
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
@@ -95,87 +179,3 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
 InviteFriendPopup.displayName = 'InviteFriendPopup';
 
 export default InviteFriendPopup;
-
-interface FriendGroupTabProps {
-  friends: Types.Friend[];
-  friendGroup: Types.FriendGroup;
-  selectedUserIdSet: Set<Types.User['userId']>;
-  onSelect: (id: Types.User['userId']) => void;
-}
-
-const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friends, friendGroup, selectedUserIdSet, onSelect }) => {
-  const [isExpanded, setIsExpanded] = useState<boolean>(true);
-
-  const friendGroupFriends = useMemo(() => {
-    if (friendGroup.friendGroupId) return friends.filter((f) => f.friendGroupId === friendGroup.friendGroupId);
-    else return friends.filter((f) => !f.friendGroupId);
-  }, [friendGroup.friendGroupId, friends]);
-
-  const isAllSelected = useMemo(() => friendGroupFriends.every((f) => selectedUserIdSet.has(f.targetId)), [friendGroupFriends, selectedUserIdSet]);
-
-  const handleSelectAllChange = () => {
-    if (isAllSelected) friendGroupFriends.map((f) => f.targetId).forEach((userId) => (selectedUserIdSet.has(userId) ? onSelect(userId) : null));
-    else friendGroupFriends.map((f) => f.targetId).forEach((userId) => (selectedUserIdSet.has(userId) ? null : onSelect(userId)));
-  };
-
-  const handleTabClick = () => {
-    setIsExpanded((prev) => !prev);
-  };
-
-  const handleSelect = (userId: Types.User['userId']) => {
-    onSelect(userId);
-  };
-
-  return (
-    <>
-      <div className="flex gap-[2px] items-center h-[25px] p-[5px]">
-        <input type="checkbox" checked={isAllSelected} onChange={handleSelectAllChange} />
-        <div className="flex flex-row gap-[5px] items-center" onClick={handleTabClick}>
-          <div className={`inline-block min-w-[14px] min-h-[14px] bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`} />
-          <div>{friendGroup.name}</div>
-          <div>{`(${friendGroupFriends.length})`}</div>
-        </div>
-      </div>
-      <div style={isExpanded ? {} : { display: 'none' }}>
-        {friendGroupFriends.map((friend) => (
-          <FriendTab key={friend.targetId} friend={friend} selectedUserIdSet={selectedUserIdSet} onSelect={handleSelect} />
-        ))}
-      </div>
-    </>
-  );
-});
-
-FriendGroupTab.displayName = 'FriendGroupTab';
-
-interface FriendTabProps {
-  friend: Types.Friend;
-  selectedUserIdSet: Set<Types.User['userId']>;
-  onSelect: (id: Types.User['userId']) => void;
-}
-
-const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend, selectedUserIdSet, onSelect }) => {
-  const isSelected = selectedUserIdSet.has(friend.targetId);
-  const hasVip = friend.vip > 0;
-  const hasNote = !!friend.note;
-
-  const handleTabClick = () => {
-    onSelect(friend.targetId);
-  };
-
-  return (
-    <div className={`relative flex gap-[5px] items-center justify-start p-[5px] pl-[20px] ${isSelected ? 'bg-selected' : 'hover:bg-hover'}`} onClick={handleTabClick}>
-      <input type="checkbox" checked={isSelected} readOnly />
-      <div className="relative w-[25px] h-[25px]">
-        <Image src={friend.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="friend_avatar" width={25} height={25} loading="lazy" draggable="false" />
-      </div>
-      <div className="flex flex-row items-center">
-        {hasVip && <div className={`vip-icon vip-${friend.vip}`} />}
-        <div className="overflow-hidden text-ellipsis font-bold whitespace-nowrap">
-          {friend.note || friend.name} {hasNote ? `(${friend.name})` : ''}
-        </div>
-      </div>
-    </div>
-  );
-});
-
-FriendTab.displayName = 'FriendTab';

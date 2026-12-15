@@ -29,6 +29,84 @@ import { Env } from '@/utils/env';
 
 type ServerSettingPopupProps = Types.PopupProps<'serverSetting'>;
 
+interface ServerSettingMemberRowProps {
+  user: { userId: string };
+  server: Pick<Types.Server, 'serverId'>;
+  member: Types.Member;
+  permissionLevel: Types.Permission;
+  columnWidths: number[];
+}
+
+interface ServerSettingBlockedMemberRowProps {
+  server: Pick<Types.Server, 'serverId'>;
+  member: Types.Member;
+  columnWidths: number[];
+}
+
+const ServerSettingMemberRow: React.FC<ServerSettingMemberRowProps> = React.memo(({ user, server, member, permissionLevel, columnWidths }) => {
+  const { showContextMenu } = useContextMenu();
+  const dispatch = useAppDispatch();
+  const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
+  const isSelected = selectedItemId === `member-${member.userId}`;
+  const { buildContextMenu } = useServerSettingMemberContextMenu({ user, server, member, permissionLevel });
+
+  const handleClick = () => {
+    if (isSelected) dispatch(Store.setSelectedItemId(null));
+    else dispatch(Store.setSelectedItemId(`member-${member.userId}`));
+  };
+
+  const handleContextMenu = (e: React.MouseEvent<HTMLTableRowElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const { clientX: x, clientY: y } = e;
+    showContextMenu(x, y, 'right-bottom', buildContextMenu());
+  };
+
+  return (
+    <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
+      <td title={member.nickname || member.name} style={{ width: `${columnWidths[0]}px` }}>
+        <div className={`permission-${member.gender} permission-lv-${member.permissionLevel}`} />
+        <div className={`name ${member.nickname ? 'highlight' : ''}`}>{member.nickname || member.name}</div>
+      </td>
+      <td style={{ width: `${columnWidths[1]}px` }}>{getPermissionText(member.permissionLevel)}</td>
+      <td style={{ width: `${columnWidths[2]}px` }}>{member.contribution}</td>
+      <td style={{ width: `${columnWidths[3]}px` }}>{new Date(member.joinedAt).toLocaleDateString()}</td>
+    </tr>
+  );
+});
+
+ServerSettingMemberRow.displayName = 'ServerSettingMemberRow';
+
+const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps> = React.memo(({ server, member, columnWidths }) => {
+  const { t } = useTranslation();
+  const { showContextMenu } = useContextMenu();
+  const dispatch = useAppDispatch();
+  const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
+  const isSelected = selectedItemId === `blocked-${member.userId}`;
+  const { buildContextMenu } = useServerSettingBlockedMemberContextMenu({ server, member });
+
+  const handleClick = () => {
+    if (isSelected) dispatch(Store.setSelectedItemId(null));
+    else dispatch(Store.setSelectedItemId(`blocked-${member.userId}`));
+  };
+
+  const handleContextMenu = (e: React.MouseEvent<HTMLTableRowElement>) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const { clientX: x, clientY: y } = e;
+    showContextMenu(x, y, 'right-bottom', buildContextMenu());
+  };
+
+  return (
+    <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
+      <td style={{ width: `${columnWidths[0]}px` }}>{member.nickname || member.name}</td>
+      <td style={{ width: `${columnWidths[1]}px` }}>{member.blockedUntil === -1 ? t('permanent') : `${t('until')} ${new Date(member.blockedUntil).toLocaleString()}`}</td>
+    </tr>
+  );
+});
+
+ServerSettingBlockedMemberRow.displayName = 'ServerSettingBlockedMemberRow';
+
 const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, server: serverData, serverMembers: serverMembersData, memberApplications: memberApplicationsData }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
@@ -609,81 +687,3 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
 ServerSettingPopup.displayName = 'ServerSettingPopup';
 
 export default ServerSettingPopup;
-
-interface ServerSettingMemberRowProps {
-  user: { userId: string };
-  server: Pick<Types.Server, 'serverId'>;
-  member: Types.Member;
-  permissionLevel: Types.Permission;
-  columnWidths: number[];
-}
-
-const ServerSettingMemberRow: React.FC<ServerSettingMemberRowProps> = React.memo(({ user, server, member, permissionLevel, columnWidths }) => {
-  const { showContextMenu } = useContextMenu();
-  const dispatch = useAppDispatch();
-  const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
-  const isSelected = selectedItemId === `member-${member.userId}`;
-  const { buildContextMenu } = useServerSettingMemberContextMenu({ user, server, member, permissionLevel });
-
-  const handleClick = () => {
-    if (isSelected) dispatch(Store.setSelectedItemId(null));
-    else dispatch(Store.setSelectedItemId(`member-${member.userId}`));
-  };
-
-  const handleContextMenu = (e: React.MouseEvent<HTMLTableRowElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const { clientX: x, clientY: y } = e;
-    showContextMenu(x, y, 'right-bottom', buildContextMenu());
-  };
-
-  return (
-    <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td title={member.nickname || member.name} style={{ width: `${columnWidths[0]}px` }}>
-        <div className={`permission-${member.gender} permission-lv-${member.permissionLevel}`} />
-        <div className={`name ${member.nickname ? 'highlight' : ''}`}>{member.nickname || member.name}</div>
-      </td>
-      <td style={{ width: `${columnWidths[1]}px` }}>{getPermissionText(member.permissionLevel)}</td>
-      <td style={{ width: `${columnWidths[2]}px` }}>{member.contribution}</td>
-      <td style={{ width: `${columnWidths[3]}px` }}>{new Date(member.joinedAt).toLocaleDateString()}</td>
-    </tr>
-  );
-});
-
-ServerSettingMemberRow.displayName = 'ServerSettingMemberRow';
-
-interface ServerSettingBlockedMemberRowProps {
-  server: Pick<Types.Server, 'serverId'>;
-  member: Types.Member;
-  columnWidths: number[];
-}
-
-const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps> = React.memo(({ server, member, columnWidths }) => {
-  const { t } = useTranslation();
-  const { showContextMenu } = useContextMenu();
-  const dispatch = useAppDispatch();
-  const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
-  const isSelected = selectedItemId === `blocked-${member.userId}`;
-  const { buildContextMenu } = useServerSettingBlockedMemberContextMenu({ server, member });
-
-  const handleClick = () => {
-    if (isSelected) dispatch(Store.setSelectedItemId(null));
-    else dispatch(Store.setSelectedItemId(`blocked-${member.userId}`));
-  };
-
-  const handleContextMenu = (e: React.MouseEvent<HTMLTableRowElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const { clientX: x, clientY: y } = e;
-    showContextMenu(x, y, 'right-bottom', buildContextMenu());
-  };
-
-  return (
-    <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td style={{ width: `${columnWidths[0]}px` }}>{member.nickname || member.name}</td>
-      <td style={{ width: `${columnWidths[1]}px` }}>{member.blockedUntil === -1 ? t('permanent') : `${t('until')} ${new Date(member.blockedUntil).toLocaleString()}`}</td>
-    </tr>
-  );
-});
-
-ServerSettingBlockedMemberRow.displayName = 'ServerSettingBlockedMemberRow';

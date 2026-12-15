@@ -170,6 +170,7 @@ export * from '@/main/system-settings/web';
 export * from '@/main/store-state/web';
 export * from '@/main/tray/web';
 export * from '@/main/window/web';
+export { eventEmitter };
 
 async function onReady() {
   setTokenRenewer(renewToken);
@@ -186,5 +187,3 @@ async function onReady() {
 }
 
 onReady();
-
-export { eventEmitter };

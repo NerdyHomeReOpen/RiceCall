@@ -16,6 +16,12 @@ import { INVITE_LINK_REGEX } from '@/constants';
 
 import 'highlight.js/styles/github.css';
 
+interface MarkdownContentProps {
+  markdownText: string;
+  isSelectable?: boolean;
+  imageSize?: 'small' | 'medium' | 'big';
+}
+
 const ALLOWED_TAGS = [
   'span',
   'img',
@@ -68,12 +74,6 @@ const ALLOWED_ATTR: string[] = [
   'data-timestamp',
   'customlink',
 ];
-
-interface MarkdownContentProps {
-  markdownText: string;
-  isSelectable?: boolean;
-  imageSize?: 'small' | 'medium' | 'big';
-}
 
 const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownText, isSelectable = true, imageSize = 'small' }) => {
   const { selectImage } = useImageViewer();

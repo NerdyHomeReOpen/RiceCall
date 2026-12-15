@@ -1,7 +1,7 @@
 export type SecondInstanceDecision = { kind: 'deep-link'; url: string } | { kind: 'open'; profile: string } | { kind: 'focus' };
 
-export const AUTO_INSTANCE_FLAG = '--auto-instance';
 const MAX_PROFILE_NUMBER = 10;
+export const AUTO_INSTANCE_FLAG = '--auto-instance';
 
 export function nextProfile(profile: string): string | null {
   if (profile === 'default') return '2';
