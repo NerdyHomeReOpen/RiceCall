@@ -138,6 +138,12 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
     setCurrentUserRef(userTabRef.current);
   }, [isSelf, setCurrentUserRef]);
 
+  const getNameClass = () => {
+    if (hasVip) return 'text-text-vip-name';
+    if (member.nickname) return 'text-text-nickname';
+    return 'text-text-color-quaternary';
+  };
+
   return (
     <div
       ref={userTabRef}
@@ -154,7 +160,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
       <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
       <div className={`permission-${member.gender} permission-lv-${member.permissionLevel}`} />
       {hasVip && <div className={`vip-icon vip-${member.vip}`} />}
-      <div className={`truncate ${hasVip ? 'text-text-vip-name' : member.nickname ? 'text-text-nickname' : 'text-text-color-quaternary'}`}>{member.nickname || member.name}</div>
+      <div className={`truncate ${getNameClass()}`}>{member.nickname || member.name}</div>
       <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} showTooltip={false} />
       <BadgeList badges={JSON.parse(member.badges)} position="left-bottom" direction="right-bottom" maxDisplay={5} />
       {isSelf && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.svg')] bg-no-repeat bg-cover" />}

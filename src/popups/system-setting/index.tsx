@@ -517,7 +517,6 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
             <div className="label-header">
               <div className="label">{t('mix-setting')}</div>
             </div>
-            {}
             <div className="input-box row">
               <input name="echo-cancellation" type="checkbox" checked={systemSettings.isEchoCancellationEnabled} onChange={handleIsEchoCancellationEnabledChange} />
               <div className="label">{t('echo-cancellation-label')}</div>
@@ -530,7 +529,6 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
               <input name="microphone-amplification" type="checkbox" checked={systemSettings.isMicrophoneAmplificationEnabled} onChange={handleIsMicrophoneAmplificationEnabledChange} />
               <div className="label">{t('microphone-amplification-label')}</div>
             </div>
-            {}
           </div>
         </div>
         <div className="popup-content" style={activeTabIndex === 2 ? {} : { display: 'none' }}>
@@ -542,7 +540,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
               <input name="default-speaking-auto" type="radio" checked={systemSettings.speakingMode === 'key'} onChange={handleDefaultSpeakingModeKeyChange} />
               <div className="label">{t('default-speaking-mode-key-label')}</div>
             </div>
-            {systemSettings.speakingMode == 'key' && (
+            {systemSettings.speakingMode === 'key' && (
               <>
                 <div key={'speakingKey'} className="input-box">
                   <input

@@ -10,6 +10,17 @@ import { Env } from '@/utils/env';
 
 type ShowMessage = { type: 'ricecall-show:gift'; channelId: string; action: 'heart' | 'flower'; requestId: string };
 
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+function isValidGiftMessage(data: unknown): data is ShowMessage {
+  if (!data || typeof data !== 'object') return false;
+  const candidate = data as Partial<ShowMessage>;
+  const isGiftType = candidate.type === 'ricecall-show:gift';
+  const isSupportedAction = candidate.action === 'heart' || candidate.action === 'flower';
+  const hasValidRequestId = typeof candidate.requestId === 'string' && UUID_PATTERN.test(candidate.requestId);
+  return isGiftType && isSupportedAction && hasValidRequestId;
+}
+
 const ShowFrame: React.FC = React.memo(() => {
   const { i18n } = useTranslation();
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -57,21 +68,11 @@ const ShowFrame: React.FC = React.memo(() => {
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
       if (event.origin !== showOrigin || event.source !== frameRef.current?.contentWindow) return;
-      const message = event.data as Partial<ShowMessage>;
-      if (!message || typeof message !== 'object') return;
-
-      if (
-        message.type !== 'ricecall-show:gift' ||
-        (message.action !== 'heart' && message.action !== 'flower') ||
-        typeof message.requestId !== 'string' ||
-        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(message.requestId)
-      )
-        return;
-
+      if (!isValidGiftMessage(event.data)) return;
+      const message = event.data;
       const activeChannelId = channelIdRef.current;
       if (!activeChannelId || message.channelId !== activeChannelId) return;
-      const action = message.action;
-      const requestId = message.requestId;
+      const { action, requestId } = message;
 
       void ipc.socket.emit('showGift', { channelId: activeChannelId, action, requestId }).then(
         ({ viewer }) => {

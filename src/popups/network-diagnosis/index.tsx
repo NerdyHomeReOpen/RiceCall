@@ -48,9 +48,10 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
 
       try {
         const report = await ipc.networkDiagnosis.run({ domains, duration });
+        const reportError = report && 'error' in report ? (report as Types.ReportError).error : null;
 
-        if (report && 'error' in report && (report as Types.ReportError).error) {
-          addLog(`Diagnosis error: ${(report as Types.ReportError).error}`);
+        if (reportError) {
+          addLog(`Diagnosis error: ${reportError}`);
           return null;
         }
 
@@ -244,19 +245,17 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
   useEffect(() => {
     const unsubscribe = ipc.networkDiagnosis.onProgress((progress: Types.ProgressData) => {
       const { step, cycle, totalCycles, hops, domain } = progress;
+      if (step !== 'mtr_ping_progress' || cycle === undefined || totalCycles === undefined) return;
+      const percentage = Math.round((cycle / totalCycles) * 100);
+      setProgress({ current: percentage, cycle, totalCycles });
 
-      if (step === 'mtr_ping_progress' && cycle !== undefined && totalCycles !== undefined) {
-        const percentage = Math.round((cycle / totalCycles) * 100);
-        setProgress({ current: percentage, cycle, totalCycles });
-
-        if (hops && domain) {
-          setReports((prev) => {
-            const isSfu = prev.sfu?.some((r) => r.domain === domain);
-            const updateTarget = (list?: Types.DiagnosisResult[]) => list?.map((r) => (r.domain === domain ? { ...r, mtr: { ...r.mtr, isExecuted: true, hops } } : r));
-            if (isSfu) return { ...prev, sfu: updateTarget(prev.sfu) };
-            return { ...prev, domain: updateTarget(prev.domain) };
-          });
-        }
+      if (hops && domain) {
+        setReports((prev) => {
+          const isSfu = prev.sfu?.some((r) => r.domain === domain);
+          const updateTarget = (list?: Types.DiagnosisResult[]) => list?.map((r) => (r.domain === domain ? { ...r, mtr: { ...r.mtr, isExecuted: true, hops } } : r));
+          if (isSfu) return { ...prev, sfu: updateTarget(prev.sfu) };
+          return { ...prev, domain: updateTarget(prev.domain) };
+        });
       }
     });
 
@@ -272,7 +271,9 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
           >
             <div className="flex flex-row gap-[8px] items-center justify-center w-full min-h-[40px]">
               <div
-                className={`flex shrink-0 items-center justify-center w-[40px] h-[40px] text-[20px] transition-[color] duration-200 ease-[ease] ${stage.status === 'active' ? 'text-text-link' : stage.status === 'completed' ? 'text-status-success' : 'text-text-color-quaternary'}`}
+                className={`flex shrink-0 items-center justify-center w-[40px] h-[40px] text-[20px] transition-[color] duration-200 ease-[ease] ${
+                  { active: 'text-text-link', completed: 'text-status-success', failed: 'text-text-warning', pending: 'text-text-color-quaternary' }[stage.status]
+                }`}
               >
                 {stage.status === 'active' ? <FaSpinner className="animate-spin" /> : stage.icon}
               </div>

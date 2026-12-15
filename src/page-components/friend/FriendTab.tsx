@@ -58,7 +58,8 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
   const { buildContextMenu: buildFriendTabContextMenu } = useFriendTabContextMenu({ user, friend, friendGroups, defaultFriendGroup });
 
   const handleServerNameClick = () => {
-    if (getIsLoading() || !friendCurrentServer || user.currentServerId === friendCurrentServer.serverId) return;
+    const isSameServer = user.currentServerId === friendCurrentServer?.serverId;
+    if (getIsLoading() || !friendCurrentServer || isSameServer) return;
     loadServer(friendCurrentServer.specialId || friendCurrentServer.displayId);
     ipc.socket.send('connectServer', { serverId: friendCurrentServer.serverId });
   };
@@ -80,7 +81,9 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
   };
 
   useEffect(() => {
-    if (!friend.targetId || friend.isBlocked || !friend.shareCurrentServer || !friend.currentServerId || !isFriend) {
+    const isFriendHiddenOrBlocked = friend.isBlocked || !friend.shareCurrentServer || !isFriend;
+
+    if (!friend.targetId || !friend.currentServerId || isFriendHiddenOrBlocked) {
       setFriendCurrentServer(null);
       return;
     }

@@ -56,12 +56,17 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   const targetFriend = friends.find((f) => f.targetId === targetId) ?? null;
   const totalPages = history ? Math.max(1, Math.ceil(history.total / history.pageSize)) : 1;
 
-  const title =
-    source === 'direct'
-      ? targetId
-        ? t('chat-history-with', { 0: targetFriend?.note || targetFriend?.name || targetName })
-        : ''
-      : t('chat-history-channel', { 0: currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name });
+  const getTitle = () => {
+    if (source === 'direct') {
+      if (!targetId) return '';
+      return t('chat-history-with', { 0: targetFriend?.note || targetFriend?.name || targetName });
+    }
+
+    const channelLabel = currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name;
+    return t('chat-history-channel', { 0: channelLabel });
+  };
+
+  const title = getTitle();
 
   // Messages arrive oldest first within a page; a date heading starts each day.
   const messageDays = useMemo(() => {
@@ -72,8 +77,9 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
       if (days.at(-1)?.date !== date) days.push({ date, groups: [] });
       const groups = days[days.length - 1].groups;
       const lastGroup = groups.at(-1);
+      const canGroupWithPrevious = Boolean(lastGroup && lastGroup.sender.userId === message.sender.userId && message.createdAt - lastGroup.createdAt <= MESSAGE_GROUP_MILLISECONDS);
 
-      if (lastGroup && lastGroup.sender.userId === message.sender.userId && message.createdAt - lastGroup.createdAt <= MESSAGE_GROUP_MILLISECONDS) {
+      if (canGroupWithPrevious && lastGroup) {
         lastGroup.contents.push(message.content);
       } else {
         groups.push({ messageId: message.messageId, createdAt: message.createdAt, sender: message.sender, contents: [message.content] });

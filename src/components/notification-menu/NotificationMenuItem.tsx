@@ -22,7 +22,7 @@ const NotificationMenuItem: React.FC<NotificationMenuItemProps> = React.memo(({ 
         data-type={item.icon || ''}
         onClick={handleClick}
       >
-        {item.showContentLength ? `${item.label} (${item.contents ? item.contents.length : 0})` : item.label}
+        {item.showContentLength ? `${item.label} (${item.contents?.length ?? 0})` : item.label}
       </div>
       {item.showContent && item.contents && (
         <div className="flex flex-row gap-[5px] items-center justify-start w-full px-[30px] py-[3px]">

@@ -270,8 +270,9 @@ const ServerPageContent: React.FC = React.memo(() => {
     if (!messageAreaRef.current || channelMessages.length === 0) return;
     const lastMessage = channelMessages[channelMessages.length - 1];
     const isBottom = messageAreaRef.current.scrollHeight - messageAreaRef.current.scrollTop - messageAreaRef.current.clientHeight <= MESSAGE_VIEWER_DEVIATION;
+    const isSelfOrNonGeneralMessage = lastMessage.type !== 'general' || lastMessage.userId === user.userId;
 
-    if (isBottom || lastMessage.type !== 'general' || lastMessage.userId === user.userId) {
+    if (isBottom || isSelfOrNonGeneralMessage) {
       setTimeout(() => scrollToBottom(), 50);
     } else {
       setUnreadMessageCount((prev) => prev + 1);

@@ -14,6 +14,7 @@ const eslintConfig = [
   {
     rules: {
       '@typescript-eslint/explicit-module-boundary-types': 'error',
+      'eqeqeq': ['error', 'always'],
     },
   },
 ];

@@ -165,13 +165,16 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
   };
 
   const getCurrentActionContent = (channelEvent: Types.ChannelEvent) => {
-    if (channelEvent.type === 'join' || (channelEvent.type === 'move' && channelEvent.nextChannelId === currentChannel.channelId)) {
+    const isEnteringCurrentChannel = channelEvent.type === 'join' || (channelEvent.type === 'move' && channelEvent.nextChannelId === currentChannel.channelId);
+    const isLeavingCurrentChannel = channelEvent.type === 'leave' || (channelEvent.type === 'move' && channelEvent.previousChannelId === currentChannel.channelId);
+
+    if (isEnteringCurrentChannel) {
       return (
         <div className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-status-join" title={t('join-current-channel')}>
           {t('join-current-channel')}
         </div>
       );
-    } else if (channelEvent.type === 'leave' || (channelEvent.type === 'move' && channelEvent.previousChannelId === currentChannel.channelId)) {
+    } else if (isLeavingCurrentChannel) {
       return (
         <div className="flex-1 overflow-hidden text-ellipsis text-left whitespace-nowrap [&::-webkit-scrollbar]:h-[2px] text-status-leave" title={t('leave-current-channel')}>
           {t('leave-current-channel')}

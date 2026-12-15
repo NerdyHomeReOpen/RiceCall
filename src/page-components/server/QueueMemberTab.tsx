@@ -73,11 +73,18 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
   const hasVip = queueMember.vip > 0;
   const isOnMic = queueMember.position === 0;
   const isControlled = isOnMic && queueMember.isQueueControlled && permissionLevel < Permission.ChannelMod;
+  const isMemberSilenced = isMuted || queueMember.isVoiceMuted || (permissionLevel < Permission.ChannelMod && isControlled);
 
   const getStatusIconPosition = () => {
-    if (isMuted || queueMember.isVoiceMuted || (permissionLevel < Permission.ChannelMod && isControlled)) return 'bg-[position:-12px_0]';
+    if (isMemberSilenced) return 'bg-[position:-12px_0]';
     if (isSpeaking) return 'bg-[position:-24px_0]';
     return 'bg-[position:-36px_0]';
+  };
+
+  const getNameClass = () => {
+    if (hasVip) return 'text-text-vip-name';
+    if (queueMember.nickname) return 'text-text-nickname';
+    return 'text-text-color-quaternary';
   };
 
   const { buildContextMenu: buildTabContextMenu } = useQueueMemberContextMenu({
@@ -136,7 +143,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
       <div className={`permission-${queueMember.gender} permission-lv-${queueMember.permissionLevel}`} />
       <div className="text-text-color-quaternary">{queueMember.position + 1}.</div>
       {hasVip && <div className={`vip-icon vip-${queueMember.vip}`} />}
-      <div className={`truncate ${hasVip ? 'text-text-vip-name' : queueMember.nickname ? 'text-text-nickname' : 'text-text-color-quaternary'}`}>{queueMember.nickname || queueMember.name}</div>
+      <div className={`truncate ${getNameClass()}`}>{queueMember.nickname || queueMember.name}</div>
       <BadgeList badges={JSON.parse(queueMember.badges)} position="left-bottom" direction="right-bottom" maxDisplay={5} />
       {isOnMic && (
         <div className="flex items-center px-[3px] ml-auto text-text-color-quaternary bg-notification-toaster-background border border-notification-toaster-border rounded-[3px]">
