@@ -735,6 +735,87 @@
     @apply max-w-[min(90%,1024px)];
   }
 
+  /* Official announcements only: chat messages and the announcement editor also use .markdown-content and keep its denser look. */
+  .announcement-content {
+    @apply leading-[1.5] wrap-anywhere;
+  }
+
+  /* `.markdown-content` sets break-word here, which keeps a long URL's full width as the minimum and misaligns table columns. */
+  .announcement-content p,
+  .announcement-content a {
+    @apply wrap-anywhere;
+  }
+
+  .announcement-content > :first-child {
+    @apply mt-0;
+  }
+
+  .announcement-content > :last-child {
+    @apply mb-0;
+  }
+
+  .announcement-content h3 {
+    @apply text-[14px];
+  }
+
+  .announcement-content p,
+  .announcement-content ul,
+  .announcement-content ol,
+  .announcement-content blockquote,
+  .announcement-content pre,
+  .announcement-content table {
+    @apply my-[10px];
+  }
+
+  .announcement-content ul,
+  .announcement-content ol {
+    @apply ml-0 pl-[24px];
+  }
+
+  .announcement-content ul {
+    @apply list-disc;
+  }
+
+  .announcement-content :is(ul, ol) ul {
+    @apply list-[circle];
+  }
+
+  .announcement-content :is(ul, ol) :is(ul, ol) ul {
+    @apply list-[square];
+  }
+
+  .announcement-content ol {
+    @apply list-decimal;
+  }
+
+  .announcement-content li > :is(ul, ol) {
+    @apply mt-[4px] mb-0;
+  }
+
+  /* The unlayered `.markdown-content code` rule sets the padding, so only !important beats it from a layer. */
+  .announcement-content pre code {
+    @apply block overflow-x-auto p-[8px]!;
+  }
+
+  .announcement-content table {
+    @apply max-w-full overflow-x-auto;
+  }
+
+  /* Cells keep a minimum width so a table with many columns scrolls instead of squeezing its text. */
+  .announcement-content table tr {
+    @apply min-w-fit;
+  }
+
+  .announcement-content table tr th,
+  .announcement-content table tr td {
+    @apply min-w-[96px];
+  }
+
+  /* Both classes are needed to outrank `.markdown-content img:not(.markdown-emoji)`. */
+  .markdown-content.announcement-content img {
+    @apply max-w-full;
+  }
+
   .markdown-container {
     @apply flex-1 overflow-x-hidden;
   }
