@@ -7,7 +7,7 @@ import { openDirectMessage, openUserInfo, openKickMemberFromChannel, openKickMem
 
 import { ContextMenu } from '@/utils/context-menu';
 
-import { useMemberManagementContextMenu } from '@/hooks/context-menus/useMemberManagementContextMenu';
+import { useMemberManagementContextMenu } from './useMemberManagementContextMenu';
 
 interface UseMessageContextMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;

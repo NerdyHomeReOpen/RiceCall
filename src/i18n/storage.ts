@@ -1,3 +1,6 @@
+import type * as Fs from 'fs';
+import type * as Path from 'path';
+
 import Logger from '@/utils/logger';
 import { isMain, isRenderer, isWebsite } from '@/utils/platform';
 
@@ -36,8 +39,8 @@ class LocalStorageAdapter implements I18nStorageType {
 class FsAdapter implements I18nStorageType {
   constructor(
     private dir: string,
-    private fs: typeof import('fs'),
-    private path: typeof import('path'),
+    private fs: typeof Fs,
+    private path: typeof Path,
   ) {}
 
   private filePath(key: string): string {

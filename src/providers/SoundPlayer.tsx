@@ -1,4 +1,5 @@
-import React, { createContext, ReactNode, useContext, useEffect, useRef, useCallback, useMemo } from 'react';
+import type { ReactNode } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useCallback, useMemo } from 'react';
 
 import * as ipc from '@/main/ipc';
 

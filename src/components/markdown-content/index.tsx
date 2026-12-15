@@ -1,7 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- Markdown HTML uses arbitrary remote or blob image URLs that next/image cannot optimize */
 import React, { useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
-import { Components } from 'react-markdown';
+import type { Components } from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
 import DOMPurify from 'dompurify';

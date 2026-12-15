@@ -21,17 +21,17 @@ import { useAnnouncementAreaContextMenu } from '@/hooks/context-menus/useAnnounc
 import { useMessageAreaContextMenu } from '@/hooks/context-menus/useMessageAreaContextMenu';
 import { useVoiceModeContextMenu } from '@/hooks/context-menus/useVoiceModeContextMenu';
 
-import MicButton from './MicButton';
-import MessageInputBox from './MessageInputBox';
-import MicVolumeSlider from './MicVolumeSlider';
-import SpeakerVolumeSlider from './SpeakerVolumeSlider';
-import ShowFrame from './ShowFrame';
-
 import MarkdownContent from '@/components/markdown-content';
 import MessageContent from '@/components/message-content';
 import UnreadMessageAlert from '@/components/unread-message-alert';
 
 import { getFormatTimeFromSecond } from '@/utils/language';
+
+import MicButton from './MicButton';
+import MessageInputBox from './MessageInputBox';
+import MicVolumeSlider from './MicVolumeSlider';
+import SpeakerVolumeSlider from './SpeakerVolumeSlider';
+import ShowFrame from './ShowFrame';
 
 const VOICE_MODE_TEXT_KEYS: Record<Types.Channel['voiceMode'], string> = { free: 'free-speech', admin: 'admin-speech', queue: 'queue-speech' };
 

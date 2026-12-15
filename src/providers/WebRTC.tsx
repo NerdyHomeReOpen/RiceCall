@@ -6,9 +6,6 @@ import * as Store from '@/store';
 
 import Logger from '@/utils/logger';
 
-import { useSoundPlayer } from '@/providers/SoundPlayer';
-import { useLoading } from '@/providers/Loading';
-
 import { useSharedRefs } from '@/hooks/web-rtc/useSharedRefs';
 import { useAudioContext } from '@/hooks/web-rtc/useAudioContext';
 import { useMicAudio } from '@/hooks/web-rtc/useMicAudio';
@@ -16,6 +13,9 @@ import { useSpeakerAudio } from '@/hooks/web-rtc/useSpeakerAudio';
 import { useMixAudio } from '@/hooks/web-rtc/useMixAudio';
 import { useRecording } from '@/hooks/web-rtc/useRecording';
 import { useSFUTransport } from '@/hooks/web-rtc/useSFUTransport';
+
+import { useSoundPlayer } from './SoundPlayer';
+import { useLoading } from './Loading';
 
 interface WebRTCContextType {
   startSpeaking: () => void;

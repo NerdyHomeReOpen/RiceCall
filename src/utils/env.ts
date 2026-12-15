@@ -1,7 +1,7 @@
 import { modules } from '@/main/modules';
 
-import { isMain, isRenderer } from '@/utils/platform';
-import Logger from '@/utils/logger';
+import { isMain, isRenderer } from './platform';
+import Logger from './logger';
 
 export type EnvType = {
   MAIN_SERVICE_URL: string;

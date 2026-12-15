@@ -1,6 +1,3 @@
-import packageJson from '../../package.json';
-import { WebStore } from './web-store';
-
 import type * as Types from '@/types';
 import { pickLocale } from '@/types/locales';
 
@@ -10,8 +7,11 @@ import { setTokenRenewer } from '@/api';
 
 import { i18nReady } from '@/i18n';
 
-import { eventEmitter } from '@/main/event';
 import { autoLogin, renewToken } from '@/main/auth/web';
+
+import packageJson from '../../package.json';
+import { WebStore } from './web-store';
+import { eventEmitter } from './event';
 
 export const START_TIMESTAMP = Date.now();
 export const MAIN_TITLE = 'RiceCall';

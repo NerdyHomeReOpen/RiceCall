@@ -13,7 +13,7 @@ import type {
   SystemSettings,
   User,
   UserSetting,
-} from '@/types';
+} from './index';
 
 type NoData = Record<never, never>;
 type DialogData = { message?: string; parameter?: Record<string, string>; error?: Error };

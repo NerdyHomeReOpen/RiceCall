@@ -14,7 +14,15 @@ const eslintConfig = [
   {
     rules: {
       '@typescript-eslint/explicit-module-boundary-types': 'error',
+      '@typescript-eslint/consistent-type-imports': ['error', { prefer: 'type-imports' }],
       'eqeqeq': ['error', 'always'],
+    },
+  },
+  {
+    // Synced from RiceCallBlueprint/shared/ by scripts/sync-shared.mjs.
+    files: ['src/types/database/**'],
+    rules: {
+      '@typescript-eslint/consistent-type-imports': 'off',
     },
   },
 ];

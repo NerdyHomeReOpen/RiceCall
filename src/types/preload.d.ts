@@ -1,6 +1,6 @@
-import type * as Types from '@/types';
-
 import type { EnvType } from '@/utils/env';
+
+import type * as Types from './index';
 
 export type eventEmitterHandlers = {
   removeAllListeners: (channel: string) => void;

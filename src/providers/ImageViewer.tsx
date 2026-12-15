@@ -1,4 +1,5 @@
-import React, { useContext, createContext, ReactNode, useState, useMemo, useCallback } from 'react';
+import type { ReactNode } from 'react';
+import React, { useContext, createContext, useState, useMemo, useCallback } from 'react';
 
 import ImageViewer from '@/components/image-viewer';
 

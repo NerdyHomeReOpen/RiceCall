@@ -2,9 +2,9 @@ import { useCallback, useEffect, useRef } from 'react';
 
 import * as Store from '@/store';
 
-import type { SharedRefs } from './useSharedRefs';
-
 import Logger from '@/utils/logger';
+
+import type { SharedRefs } from './useSharedRefs';
 
 const workletCode = `
 class RecorderProcessor extends AudioWorkletProcessor {

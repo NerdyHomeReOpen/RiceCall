@@ -17,14 +17,14 @@ import { useContextMenu } from '@/providers/ContextMenu';
 import { useAppSelector } from '@/hooks/useStore';
 import { useCountries } from '@/hooks/useCountries';
 
-import RecentServerCard from './RecentServerCard';
-import JoinedServerCard from './JoinedServerCard';
-import FavoriteServerCard from './FavoriteServerCard';
-
 import LevelIcon from '@/components/level-icon';
 import BadgeItem from '@/components/badge-item';
 
 import { objectDiff } from '@/utils';
+
+import RecentServerCard from './RecentServerCard';
+import JoinedServerCard from './JoinedServerCard';
+import FavoriteServerCard from './FavoriteServerCard';
 
 type UserInfoPopupProps = Types.PopupProps<'userInfo'>;
 
