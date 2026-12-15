@@ -43,7 +43,7 @@ const AnnouncementContent: React.FC<AnnouncementContentProps> = React.memo(({ co
     });
   };
 
-  return <div className="markdown-content [&_table]:max-w-full [&_table]:overflow-x-auto" onClick={handleContentClick} dangerouslySetInnerHTML={{ __html: html }} />;
+  return <div className="markdown-content announcement-content" onClick={handleContentClick} dangerouslySetInnerHTML={{ __html: html }} />;
 });
 
 AnnouncementContent.displayName = 'AnnouncementContent';
