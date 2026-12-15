@@ -16,8 +16,8 @@ export async function login(formData: { account: string; password: string }): Pr
 
       return response as { success: true; token: string };
     })
-    .catch((e) => {
-      const error = e instanceof Error ? e : new Error('Unknown error');
+    .catch((e: unknown) => {
+      const error = e instanceof Error ? e : new Error(String(e));
       createPopup('dialogError', 'dialogError', { error }, true);
       return { success: false };
     });
@@ -31,8 +31,8 @@ export async function logout(): Promise<void> {
 }
 
 export async function register(formData: { account: string; password: string; email: string; username: string; locale: string }): Promise<{ success: true; message: string } | { success: false }> {
-  return await _register(formData).catch((e) => {
-    const error = e instanceof Error ? e : new Error('Unknown error');
+  return await _register(formData).catch((e: unknown) => {
+    const error = e instanceof Error ? e : new Error(String(e));
     createPopup('dialogError', 'dialogError', { error }, true);
     return { success: false };
   });
@@ -74,11 +74,11 @@ export async function autoLogin(token: string): Promise<{ success: true; token: 
 
       return response;
     })
-    .catch((e) => {
+    .catch((e: unknown) => {
       store.set('token', '');
       removeToken();
       window.location.href = '/auth';
-      const error = e instanceof Error ? e : new Error('Unknown error');
+      const error = e instanceof Error ? e : new Error(String(e));
 
       // The login screen is already showing, so a stale token needs no error on top of it.
       if (!isInvalidTokenError(error)) createPopup('dialogError', 'dialogError', { error }, true);

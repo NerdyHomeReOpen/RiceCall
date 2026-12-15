@@ -60,8 +60,8 @@ export function registerCustomThemesHandlers(): void {
       fs.writeFileSync(filePath, Buffer.from(buffer));
       return `local-resource://${directory}/${fileName}`;
     } catch (e) {
-      const error = e instanceof Error ? e : new Error('Unknown error');
-      new Logger('FILE_STORAGE').error(`Electron Storage Error: ${error.message}`);
+      const errorMessage = e instanceof Error ? e.message : String(e);
+      new Logger('FILE_STORAGE').error(`Electron Storage Error: ${errorMessage}`);
       return null;
     }
   });

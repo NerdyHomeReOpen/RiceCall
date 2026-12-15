@@ -59,7 +59,7 @@ export function getDominantColor(url: string): Promise<RGB> {
       canvas.width = img.width;
       canvas.height = img.height;
       const ctx = canvas.getContext('2d');
-      if (!ctx) return reject('No canvas context');
+      if (!ctx) return reject(new Error('No canvas context'));
       ctx.drawImage(img, 0, 0);
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const data = imageData.data;

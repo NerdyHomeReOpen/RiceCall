@@ -65,7 +65,7 @@ async function checkCacheVersion(): Promise<void> {
       I18nStorage.get().setItem(I18N_VERSION_KEY, remoteVersion);
     }
   } catch (e) {
-    new Logger('I18N').warn(`manifest.json fetch failed, using existing cache: ${e}`);
+    new Logger('I18N').warn(`manifest.json fetch failed, using existing cache: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -96,7 +96,7 @@ class HttpBackend {
         writeCache(lng, ns, data);
         callback(null, data);
       })
-      .catch((error: Error) => callback(error, null));
+      .catch((error: unknown) => callback(error instanceof Error ? error : new Error(String(error)), null));
   }
 }
 

@@ -11,8 +11,8 @@ export function registerPopupHandlers(): void {
   ipcMain.on('open-popup', async (_, type: Types.PopupType, id: string, initialData: Types.PopupOpenData<Types.PopupType>, shouldForce = true) => {
     new Logger('SYSTEM').info(`Opening ${type} (${id})...`);
 
-    const popupData = await loadPopupData(type, initialData ?? {}, getSettings()).catch(() => {
-      new Logger('SYSTEM').error(`Cannot load ${type} data, aborting...`);
+    const popupData = await loadPopupData(type, initialData ?? {}, getSettings()).catch((e: unknown) => {
+      new Logger('SYSTEM').error(`Cannot load ${type} data: ${e instanceof Error ? e.message : String(e)}, aborting...`);
       return null;
     });
 

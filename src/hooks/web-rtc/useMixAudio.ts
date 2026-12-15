@@ -89,9 +89,9 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
 
         initMixAudio(stream);
       })
-      .catch((e) => {
-        const error = e instanceof Error ? e : new Error('Unknown error');
-        new Logger('WEB_RTC').error(`Error capturing audio from system: ${error.message}`);
+      .catch((e: unknown) => {
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        new Logger('WEB_RTC').error(`Error capturing audio from system: ${errorMessage}`);
       });
 
     Store.store.dispatch(Store.setWebRTC({ isMixModeActive: true }));

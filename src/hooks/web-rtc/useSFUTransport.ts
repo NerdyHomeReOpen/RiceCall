@@ -56,8 +56,8 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
           rtpCapabilities: deviceRef.current.rtpCapabilities,
           channelId,
         })
-        .catch((e) => {
-          new Logger('WEB_RTC').error(`Error creating consumer: ${e}`);
+        .catch((e: unknown) => {
+          new Logger('WEB_RTC').error(`Error creating consumer: ${e instanceof Error ? e.message : String(e)}`);
           return null;
         });
 
@@ -122,8 +122,8 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         } catch {}
       }
 
-      const transport = await ipc.socket.emit('sfuCreateTransport', { direction: 'send', channelId }).catch((e) => {
-        new Logger('WEB_RTC').error(`Error creating send transport: ${e}`);
+      const transport = await ipc.socket.emit('sfuCreateTransport', { direction: 'send', channelId }).catch((e: unknown) => {
+        new Logger('WEB_RTC').error(`Error creating send transport: ${e instanceof Error ? e.message : String(e)}`);
         return null;
       });
 
@@ -276,8 +276,8 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       consumersRef.current = {};
 
-      const transport = await ipc.socket.emit('sfuCreateTransport', { direction: 'recv', channelId }).catch((e) => {
-        new Logger('WEB_RTC').error(`Error creating recv transport: ${e}`);
+      const transport = await ipc.socket.emit('sfuCreateTransport', { direction: 'recv', channelId }).catch((e: unknown) => {
+        new Logger('WEB_RTC').error(`Error creating recv transport: ${e instanceof Error ? e.message : String(e)}`);
         return null;
       });
 
@@ -336,8 +336,8 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       receiveTransportRef.current = receiveTransport;
 
       for (const producer of transport.producers ?? []) {
-        consumeOne(producer.id, channelId).catch((e) => {
-          new Logger('WEB_RTC').error(`Error consuming producer: ${e}`);
+        consumeOne(producer.id, channelId).catch((e: unknown) => {
+          new Logger('WEB_RTC').error(`Error consuming producer: ${e instanceof Error ? e.message : String(e)}`);
         });
       }
     },
@@ -509,8 +509,8 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
     const unsubscribe = ipc.socket.on('sfuProducerAdd', ({ userId, producerId, channelId }: { userId: string; producerId: string; channelId: string }) => {
       new Logger('WEB_RTC').info(`New producer: ${userId}`);
 
-      consumeOne(producerId, channelId).catch((e) => {
-        new Logger('WEB_RTC').error(`Error consuming producer: ${e}`);
+      consumeOne(producerId, channelId).catch((e: unknown) => {
+        new Logger('WEB_RTC').error(`Error consuming producer: ${e instanceof Error ? e.message : String(e)}`);
       });
     });
 
@@ -521,8 +521,8 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
     const unsubscribe = ipc.socket.on('sfuProducerRemove', ({ userId, producerId }: { userId: string; producerId: string }) => {
       new Logger('WEB_RTC').info(`Producer closed: ${userId}`);
 
-      unconsumeOne(producerId).catch((e) => {
-        new Logger('WEB_RTC').error(`Error unconsuming producer: ${e}`);
+      unconsumeOne(producerId).catch((e: unknown) => {
+        new Logger('WEB_RTC').error(`Error unconsuming producer: ${e instanceof Error ? e.message : String(e)}`);
       });
     });
 

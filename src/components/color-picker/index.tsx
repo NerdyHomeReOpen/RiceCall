@@ -47,7 +47,7 @@ const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, o
 
     getPaletteColor(px, py, rect.width, rect.height)
       .then((rgb) => onColor(px, py, toHexString(rgb)))
-      .catch(() => new Logger('COLOR_PICKER').error('Error loading the colour palette image'));
+      .catch((e: unknown) => new Logger('COLOR_PICKER').error(`Error loading the colour palette image: ${e instanceof Error ? e.message : String(e)}`));
   };
 
   // Only the newest lookup moves the marker, so a slow earlier one cannot jump it back.

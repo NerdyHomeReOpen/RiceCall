@@ -16,6 +16,7 @@ import { useAppSelector } from '@/hooks/useStore';
 
 import MarkdownContent from '@/components/markdown-content';
 
+import Logger from '@/utils/logger';
 import { getDefaultFriendGroup } from '@/utils/default';
 import { getFormatDate } from '@/utils/language';
 
@@ -126,7 +127,11 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
       .then((target) => {
         if (!isCancelled) setTargetName(target?.name ?? '');
       })
-      .catch(() => {});
+      .catch((e: unknown) => {
+        if (!isCancelled) {
+          new Logger('CHAT_HISTORY').warn(`Failed to fetch user(${targetId}): ${e instanceof Error ? e.message : String(e)}`);
+        }
+      });
 
     return () => {
       isCancelled = true;
@@ -157,8 +162,11 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
       .then((result) => {
         if (!isCancelled) setHistory(result);
       })
-      .catch(() => {
-        if (!isCancelled) setHistory(null);
+      .catch((e: unknown) => {
+        if (!isCancelled) {
+          new Logger('CHAT_HISTORY').error(`Failed to fetch chat history: ${e instanceof Error ? e.message : String(e)}`);
+          setHistory(null);
+        }
       });
 
     return () => {
