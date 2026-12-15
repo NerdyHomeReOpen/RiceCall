@@ -35,8 +35,8 @@ async function loadTool() {
     DiagnosisTool = 'default' in loaded ? loaded.default : loaded;
     return DiagnosisTool;
   } catch (e1) {
-    const error = e1 instanceof Error ? e1 : new Error('Unknown error');
-    new Logger('NETWORK_DIAGNOSIS_TOOL').warn(`createRequire failed, trying dynamic import: ${error.message}`);
+    const errorMessage = e1 instanceof Error ? e1.message : String(e1);
+    new Logger('NETWORK_DIAGNOSIS_TOOL').warn(`createRequire failed, trying dynamic import: ${errorMessage}`);
 
     try {
       // @ts-expect-error - No types for networkdiagnosistool
@@ -45,9 +45,9 @@ async function loadTool() {
       DiagnosisTool = (module.default || module) as DiagnosisToolConstructor;
       return DiagnosisTool;
     } catch (e2) {
-      const error = e2 instanceof Error ? e2 : new Error('Unknown error');
-      new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Failed to load networkdiagnosistool via all methods: ${error.message}`);
-      throw new Error(`Tool loading failed: ${error.message}`);
+      const errorMessage = e2 instanceof Error ? e2.message : String(e2);
+      new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Failed to load networkdiagnosistool via all methods: ${errorMessage}`);
+      throw new Error(`Tool loading failed: ${errorMessage}`);
     }
   }
 }
@@ -98,20 +98,20 @@ export function registerNetworkHandlers(): void {
             })
             .catch((e: unknown) => {
               activeTool = null;
-              const error = e instanceof Error ? e : new Error('Unknown error');
-              new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Diagnosis execution error: ${error.message}`);
-              resolve({ error: error.message });
+              const errorMessage = e instanceof Error ? e.message : String(e);
+              new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Diagnosis execution error: ${errorMessage}`);
+              resolve({ error: errorMessage });
             });
         } catch (e) {
           activeTool = null;
-          const error = e instanceof Error ? e : new Error('Unknown error');
-          new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Tool instantiation error: ${error.message}`);
-          resolve({ error: error.message });
+          const errorMessage = e instanceof Error ? e.message : String(e);
+          new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Tool instantiation error: ${errorMessage}`);
+          resolve({ error: errorMessage });
         }
       });
     } catch (e) {
-      const error = e instanceof Error ? e : new Error('Unknown error');
-      return { error: error.message };
+      const errorMessage = e instanceof Error ? e.message : String(e);
+      return { error: errorMessage };
     }
   });
 

@@ -63,7 +63,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
 
     getPaletteColor(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height)
       .then(setPickedColor)
-      .catch(() => new Logger('COLOR_SELECTOR').error('Error loading the colour palette image'));
+      .catch((e: unknown) => new Logger('COLOR_SELECTOR').error(`Error loading the colour palette image: ${e instanceof Error ? e.message : String(e)}`));
   };
 
   const handleColorSaveButtonClick = () => {
@@ -111,9 +111,9 @@ const ChangeThemePopup: React.FC = React.memo(() => {
       openImageCropper(new Uint8Array(arrayBuffer), async (imageUint8Array) => {
         const buffer = imageUint8Array.buffer;
 
-        const imageUrl = await ipc.customThemes.saveImage(buffer as ArrayBuffer, 'custom_themes', 'theme', 'webp').catch((e) => {
-          const error = e instanceof Error ? e : new Error('Unknown error');
-          new Logger('CHANGE_THEME').error(`Error saving image: ${error.message}`);
+        const imageUrl = await ipc.customThemes.saveImage(buffer as ArrayBuffer, 'custom_themes', 'theme', 'webp').catch((e: unknown) => {
+          const errorMessage = e instanceof Error ? e.message : String(e);
+          new Logger('CHANGE_THEME').error(`Error saving image: ${errorMessage}`);
           return null;
         });
 

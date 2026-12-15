@@ -109,9 +109,9 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
       .then((stream) => {
         initMicAudio(stream);
       })
-      .catch((e) => {
-        const error = e instanceof Error ? e : new Error('Unknown error');
-        new Logger('WEB_RTC').error(`Access input device failed: ${error.message}`);
+      .catch((e: unknown) => {
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        new Logger('WEB_RTC').error(`Access input device failed: ${errorMessage}`);
       });
 
     Store.store.dispatch(Store.setWebRTC({ isMicTaken: true }));

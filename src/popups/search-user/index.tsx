@@ -11,6 +11,8 @@ import { openApplyFriend } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
 
+import Logger from '@/utils/logger';
+
 type SearchUserPopupProps = Types.PopupProps<'searchUser'>;
 
 const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
@@ -48,7 +50,8 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
           }
         });
       })
-      .catch(() => {
+      .catch((e: unknown) => {
+        new Logger('SEARCH_USER').warn(`Failed to search user: ${e instanceof Error ? e.message : String(e)}`);
         setError(t('user-not-found'));
       });
   };

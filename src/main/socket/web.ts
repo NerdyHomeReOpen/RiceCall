@@ -93,8 +93,8 @@ export function connectSocket(token: string): void {
     eventEmitter.emit('disconnect', reason);
   });
 
-  socket.on('connect_error', (e) => {
-    const error = e instanceof Error ? e : new Error('Unknown error');
+  socket.on('connect_error', (e: unknown) => {
+    const error = e instanceof Error ? e : new Error(String(e));
     new Logger('SOCKET').error(`Socket connect error: ${error.message}`);
     eventEmitter.emit('connect_error', e);
 
@@ -111,9 +111,9 @@ export function connectSocket(token: string): void {
     eventEmitter.emit('reconnect', attemptNumber);
   });
 
-  socket.on('reconnect_error', (e) => {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SOCKET').error(`Socket reconnect error: ${error.message}`);
+  socket.on('reconnect_error', (e: unknown) => {
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SOCKET').error(`Socket reconnect error: ${errorMessage}`);
     eventEmitter.emit('reconnect_error', e);
   });
 
@@ -144,10 +144,10 @@ export async function socketEmit<T extends keyof Types.ClientToServerEventsWithA
         new Logger('SOCKET').info(`socket.onAck ${event}`);
         resolve(ack);
       })
-      .catch((e) => {
-        const error = e instanceof Error ? e : new Error('Unknown error');
-        new Logger('SOCKET').error(`socket.emit ${event} error: ${error.message}`);
-        resolve({ ok: false, error: error.message });
+      .catch((e: unknown) => {
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        new Logger('SOCKET').error(`socket.emit ${event} error: ${errorMessage}`);
+        resolve({ ok: false, error: errorMessage });
       });
   });
 }

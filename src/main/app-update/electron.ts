@@ -67,7 +67,7 @@ function downloadAndInstall(version: string, isMajor: boolean): void {
   });
 
   setState({ status: 'downloading', version, percent: 0 });
-  autoUpdater.downloadUpdate().catch((error: Error) => fail(version, isMajor, error.message));
+  autoUpdater.downloadUpdate().catch((error: unknown) => fail(version, isMajor, error instanceof Error ? error.message : String(error)));
 }
 
 export async function runStartupUpdate(open: () => void): Promise<void> {

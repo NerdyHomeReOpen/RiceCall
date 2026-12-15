@@ -115,8 +115,8 @@ async function openDeepLink(url: string) {
         break;
     }
   } catch (e) {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SYSTEM').error(`Error parsing deep link: ${error.message}`);
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SYSTEM').error(`Error parsing deep link: ${errorMessage}`);
   }
 }
 
@@ -195,9 +195,9 @@ export async function checkForUpdates(shouldForce = false): Promise<ElectronUpda
 
     autoUpdater.allowDowngrade = true;
 
-    const result = await autoUpdater.checkForUpdates().catch((e) => {
-      const error = e instanceof Error ? e : new Error('Unknown error');
-      new Logger('SYSTEM').error(`Cannot check for updates in dev channel: ${error.message}`);
+    const result = await autoUpdater.checkForUpdates().catch((e: unknown) => {
+      const errorMessage = e instanceof Error ? e.message : String(e);
+      new Logger('SYSTEM').error(`Cannot check for updates in dev channel: ${errorMessage}`);
     });
 
     if (result?.isUpdateAvailable) return result;
@@ -214,9 +214,9 @@ export async function checkForUpdates(shouldForce = false): Promise<ElectronUpda
 
   autoUpdater.allowDowngrade = false;
 
-  const result = await autoUpdater.checkForUpdates().catch((e) => {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SYSTEM').error(`Cannot check for updates in latest channel: ${error.message}`);
+  const result = await autoUpdater.checkForUpdates().catch((e: unknown) => {
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SYSTEM').error(`Cannot check for updates in latest channel: ${errorMessage}`);
   });
 
   if (result?.isUpdateAvailable) return result;
@@ -328,8 +328,8 @@ export function setIsAutoLaunchEnabled(isEnabled: boolean): void {
       openAsHidden: false,
     });
   } catch (e) {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SYSTEM').error(`Set auto launch error: ${error.message}`);
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SYSTEM').error(`Set auto launch error: ${errorMessage}`);
   }
 }
 
@@ -338,8 +338,8 @@ export function isAutoLaunchEnabled(): boolean {
     const settings = app.getLoginItemSettings();
     return settings.openAtLogin;
   } catch (e) {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SYSTEM').error(`Get auto launch error: ${error.message}`);
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SYSTEM').error(`Get auto launch error: ${errorMessage}`);
     return false;
   }
 }
@@ -719,12 +719,12 @@ app.on('open-url', (event, url) => {
   openDeepLink(url);
 });
 
-process.on('uncaughtException', (e) => {
-  const error = e instanceof Error ? e : new Error('Unknown error');
-  new Logger('SYSTEM').error(`Uncaught exception: ${error.message}`);
+process.on('uncaughtException', (e: unknown) => {
+  const errorMessage = e instanceof Error ? e.message : String(e);
+  new Logger('SYSTEM').error(`Uncaught exception: ${errorMessage}`);
 });
 
-process.on('unhandledRejection', (e) => {
-  const error = e instanceof Error ? e : new Error('Unknown error');
-  new Logger('SYSTEM').error(`Unhandled rejection: ${error.message}`);
+process.on('unhandledRejection', (e: unknown) => {
+  const errorMessage = e instanceof Error ? e.message : String(e);
+  new Logger('SYSTEM').error(`Unhandled rejection: ${errorMessage}`);
 });

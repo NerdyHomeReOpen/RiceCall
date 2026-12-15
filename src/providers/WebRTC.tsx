@@ -137,7 +137,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
                 if (unsubscribeSfuJoined) unsubscribeSfuJoined();
                 resolve();
               });
-            }).catch((e) => new Logger('WEB_RTC').error(e.message));
+            }).catch((e: unknown) => new Logger('WEB_RTC').error(e instanceof Error ? e.message : String(e)));
 
             for (let i = 0; i < 5; i++) {
               if (refs.receiveTransportRef.current) break;
@@ -175,7 +175,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
           }
         }
       } catch (e) {
-        new Logger('WEB_RTC').error(`Error getting stats or joining channel: ${e}`);
+        new Logger('WEB_RTC').error(`Error getting stats or joining channel: ${e instanceof Error ? e.message : String(e)}`);
       }
 
       ipc.sfuDiagnosis.response(info);

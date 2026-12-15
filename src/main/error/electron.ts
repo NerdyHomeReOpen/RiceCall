@@ -42,9 +42,9 @@ export function registerErrorHandlers(): void {
           new Logger('ERROR').error(`(${errorId}), Failed to submit error: ${response.statusText}`);
         }
       })
-      .catch((e) => {
-        const error = e instanceof Error ? e : new Error('Unknown error');
-        new Logger('ERROR').error(`(${errorId}), Failed to submit error: ${error.message}`);
+      .catch((e: unknown) => {
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        new Logger('ERROR').error(`(${errorId}), Failed to submit error: ${errorMessage}`);
       });
   });
 
@@ -93,8 +93,8 @@ export function registerErrorHandlers(): void {
             new Logger('SYSTEM').error(`Failed to send WebRTC signal log to Discord: ${response.statusText}`);
           }
         })
-        .catch((error) => {
-          new Logger('SYSTEM').error(`Failed to send WebRTC signal log to Discord: ${error.message}`);
+        .catch((error: unknown) => {
+          new Logger('SYSTEM').error(`Failed to send WebRTC signal log to Discord: ${error instanceof Error ? error.message : String(error)}`);
         });
 
       resolve(true);

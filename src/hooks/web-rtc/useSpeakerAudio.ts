@@ -125,9 +125,9 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
       const element = speakerRef.current;
 
       if (element && typeof element.setSinkId === 'function') {
-        element.setSinkId(outputAudioDevice).catch((e) => {
-          const error = e instanceof Error ? e : new Error('Unknown error');
-          new Logger('WEB_RTC').warn(`Set output device failed: ${error.message}`);
+        element.setSinkId(outputAudioDevice).catch((e: unknown) => {
+          const errorMessage = e instanceof Error ? e.message : String(e);
+          new Logger('WEB_RTC').warn(`Set output device failed: ${errorMessage}`);
         });
       }
     };

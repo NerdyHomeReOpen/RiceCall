@@ -56,8 +56,8 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
 
         return report as Types.FullReport;
       } catch (e) {
-        const error = e instanceof Error ? e : new Error('Unknown error');
-        addLog(`IPC Error: ${error.message}`);
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        addLog(`IPC Error: ${errorMessage}`);
         return null;
       }
     },
@@ -160,8 +160,8 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
 
       ipc.sfuDiagnosis.request();
     } catch (e) {
-      const error = e instanceof Error ? e : new Error('Unknown error');
-      addLog(`Error requesting SFU info: ${error.message}`);
+      const errorMessage = e instanceof Error ? e.message : String(e);
+      addLog(`Error requesting SFU info: ${errorMessage}`);
       updateStage('sfuInfo', 'failed');
       setIsTesting(false);
     }
