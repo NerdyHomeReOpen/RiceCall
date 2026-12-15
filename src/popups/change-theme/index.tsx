@@ -6,7 +6,8 @@ import type * as Types from '@/types';
 import * as ipc from '@/main/ipc';
 
 import Logger from '@/utils/logger';
-import { getDominantColor, getVisibleColor, getContrastColor, getPaletteColor, toRGBString, RGB } from '@/utils/color';
+import type { RGB } from '@/utils/color';
+import { getDominantColor, getVisibleColor, getContrastColor, getPaletteColor, toRGBString } from '@/utils/color';
 
 import { openImageCropper } from '@/actions';
 

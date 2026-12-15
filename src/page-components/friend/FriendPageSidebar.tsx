@@ -6,9 +6,9 @@ import { openCreateFriendGroup, openSearchUser } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
 
-import FriendGroupTab from './FriendGroupTab';
-
 import { getDefaultFriendGroup } from '@/utils/default';
+
+import FriendGroupTab from './FriendGroupTab';
 
 const FriendPageSidebar: React.FC = React.memo(() => {
   const { t } = useTranslation();

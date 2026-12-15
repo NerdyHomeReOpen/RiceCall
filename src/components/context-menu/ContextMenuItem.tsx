@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
-import ContextMenu from '@/components/context-menu';
+import ContextMenu from './index';
 
 interface ContextMenuItemProps {
   direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';

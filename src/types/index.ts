@@ -1,6 +1,6 @@
-import * as mediasoupClient from 'mediasoup-client';
+import type * as mediasoupClient from 'mediasoup-client';
 
-import {
+import type {
   table_badges,
   table_channels,
   table_friend_applications,

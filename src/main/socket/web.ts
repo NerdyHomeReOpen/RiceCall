@@ -1,4 +1,5 @@
-import { io, Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
+import { io } from 'socket.io-client';
 
 import { setToken, isInvalidTokenError, renewRejectedToken } from '@/api';
 

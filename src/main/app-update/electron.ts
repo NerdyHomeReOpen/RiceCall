@@ -3,13 +3,14 @@ import ElectronUpdater from 'electron-updater';
 
 import type * as Types from '@/types';
 
-import { decideStartup, shouldQuitOnWindowClosed } from '@/main/app-update/decide';
-import { watchDownload } from '@/main/app-update/download';
-import { isInstallFailed } from '@/main/app-update/version';
 import { broadcast, checkForUpdates, createPopup, popups, store } from '@/main/electron';
 
 import { Env } from '@/utils/env';
 import Logger from '@/utils/logger';
+
+import { decideStartup, shouldQuitOnWindowClosed } from './decide';
+import { watchDownload } from './download';
+import { isInstallFailed } from './version';
 
 const { autoUpdater } = ElectronUpdater;
 const POPUP_ID = 'appUpdate';

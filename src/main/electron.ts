@@ -2,7 +2,8 @@ import path from 'path';
 import { spawn } from 'child_process';
 import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net } from 'electron';
 import { pathToFileURL } from 'url';
-import ElectronUpdater, { ProgressInfo, UpdateInfo } from 'electron-updater';
+import type { ProgressInfo, UpdateInfo } from 'electron-updater';
+import ElectronUpdater from 'electron-updater';
 
 const { autoUpdater } = ElectronUpdater;
 

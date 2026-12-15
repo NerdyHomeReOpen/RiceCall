@@ -14,9 +14,9 @@ import { useActionScanner } from '@/providers/ActionScanner';
 import { useAppSelector } from '@/hooks/useStore';
 import { useHeaderContextMenu } from '@/hooks/context-menus/useHeaderContextMenu';
 
-import MainTabItem from './MainTabItem';
-
 import { DEFAULT_SERVER_AVATAR_URL, DEFAULT_USER_AVATAR_URL } from '@/constants';
+
+import MainTabItem from './MainTabItem';
 
 interface HeaderProps {
   selectedTab: 'home' | 'friends' | 'server';

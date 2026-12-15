@@ -4,8 +4,9 @@ import type * as Types from '@/types';
 
 import Logger from '@/utils/logger';
 
-import { loadPopupData } from '@/main/popup/initial-data-loader';
 import { broadcast, closeAllPopups, createPopup, getSettings, popups } from '@/main/electron';
+
+import { loadPopupData } from './initial-data-loader';
 
 export function registerPopupHandlers(): void {
   ipcMain.on('open-popup', async (_, type: Types.PopupType, id: string, initialData: Types.PopupOpenData<Types.PopupType>, shouldForce = true) => {

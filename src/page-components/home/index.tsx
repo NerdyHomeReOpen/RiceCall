@@ -7,14 +7,14 @@ import type * as Types from '@/types';
 
 import { openCreateServer } from '@/actions';
 
+import AnnouncementContent from '@/components/announcement-content';
+
+import { getFormatDate } from '@/utils/language';
+
 import HomePageHeader from './HomePageHeader';
 import HomePageContent from './HomePageContent';
 import HomePagePersonalExclusive from './HomePagePersonalExclusive';
 import HomePageNotAvailable from './HomePageNotAvailable';
-
-import AnnouncementContent from '@/components/announcement-content';
-
-import { getFormatDate } from '@/utils/language';
 
 interface HomePageProps {
   isVisible: boolean;

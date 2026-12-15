@@ -17,11 +17,11 @@ import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useChannelListContextMenu } from '@/hooks/context-menus/useChannelListContextMenu';
 import { useServerSettingContextMenu } from '@/hooks/context-menus/useServerSettingContextMenu';
 
+import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
+
 import ChannelTab from './ChannelTab';
 import CategoryTab from './CategoryTab';
 import QueueMemberTab from './QueueMemberTab';
-
-import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
 const CONNECT_STATUS_POSITIONS: Record<number, string> = {
   1: 'bg-[position:-20px_0]',

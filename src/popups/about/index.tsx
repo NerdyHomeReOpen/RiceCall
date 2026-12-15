@@ -3,9 +3,6 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
-import packageJson from '../../../package.json';
-import StaffCard from './StaffCard';
-
 import * as ipc from '@/main/ipc';
 
 import { useStaffList } from '@/hooks/useStaffList';
@@ -13,6 +10,9 @@ import { useStaffList } from '@/hooks/useStaffList';
 import MarkdownContent from '@/components/markdown-content';
 
 import { Env } from '@/utils/env';
+
+import packageJson from '../../../package.json';
+import StaffCard from './StaffCard';
 
 type AboutPopupProps = Types.PopupProps<'aboutUs'>;
 

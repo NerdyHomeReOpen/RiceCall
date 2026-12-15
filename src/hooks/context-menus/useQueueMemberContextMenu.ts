@@ -25,7 +25,7 @@ import {
 
 import { ContextMenu } from '@/utils/context-menu';
 
-import { useMemberManagementContextMenu } from '@/hooks/context-menus/useMemberManagementContextMenu';
+import { useMemberManagementContextMenu } from './useMemberManagementContextMenu';
 
 interface UseQueueMemberContextMenuProps {
   user: Pick<Types.User, 'userId' | 'permissionLevel'>;

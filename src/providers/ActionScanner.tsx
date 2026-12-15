@@ -1,10 +1,11 @@
-import React, { useContext, createContext, ReactNode, useRef, useEffect, useCallback, useState, useMemo } from 'react';
+import type { ReactNode } from 'react';
+import React, { useContext, createContext, useRef, useEffect, useCallback, useState, useMemo } from 'react';
 
 import * as ipc from '@/main/ipc';
 
 import Logger from '@/utils/logger';
 
-import { useWebRTC } from '@/providers/WebRTC';
+import { useWebRTC } from './WebRTC';
 
 type ActionScannerContextType = {
   isIdling: boolean;
