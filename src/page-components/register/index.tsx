@@ -6,6 +6,18 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog } from '@/actions';
 
+import {
+  ACCOUNT_MAX_LENGTH,
+  ACCOUNT_MIN_LENGTH,
+  ACCOUNT_PATTERN,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  PASSWORD_PATTERN,
+  USER_NAME_MAX_LENGTH,
+  USER_NAME_MIN_LENGTH,
+  USER_NAME_PATTERN,
+} from '@/constants/limits';
+
 interface RegisterPageProps {
   isVisible: boolean;
   onBackToLoginButtonClick: () => void;
@@ -38,20 +50,20 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
     !emailError;
 
   function validateAccount(value: string): string {
-    value = value.trim();
-    if (!value) return t('account-required');
-    if (value.length < 4) return t('account-min-length');
-    if (value.length > 16) return t('account-max-length');
-    if (!/^[A-Za-z0-9_\.]+$/.test(value)) return t('account-invalid-format');
+    const trimmed = value.trim();
+    if (!trimmed) return t('account-required');
+    if (trimmed.length < ACCOUNT_MIN_LENGTH) return t('account-min-length');
+    if (trimmed.length > ACCOUNT_MAX_LENGTH) return t('account-max-length');
+    if (!ACCOUNT_PATTERN.test(trimmed)) return t('account-invalid-format');
     return '';
   }
 
+  // Not trimmed: the password is submitted as typed, and Main Service rejects surrounding spaces.
   function validatePassword(value: string): string {
-    value = value.trim();
     if (!value) return t('password-required');
-    if (value.length < 8) return t('password-min-length');
-    if (value.length > 20) return t('password-max-length');
-    if (!/^[A-Za-z0-9@$!%*#?&]{8,20}$/.test(value)) return t('password-invalid-format');
+    if (value.length < PASSWORD_MIN_LENGTH) return t('password-min-length');
+    if (value.length > PASSWORD_MAX_LENGTH) return t('password-max-length');
+    if (!PASSWORD_PATTERN.test(value)) return t('password-invalid-format');
     return '';
   }
 
@@ -67,11 +79,11 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
   }
 
   function validateUsername(value: string): string {
-    value = value.trim();
-    if (!value) return t('username-required');
-    if (value.length < 1) return t('username-min-length');
-    if (value.length > 32) return t('username-max-length');
-    if (!/^[A-Za-z0-9\u4e00-\u9fa5]+$/.test(value)) return t('username-invalid-format');
+    const trimmed = value.trim();
+    if (!trimmed) return t('username-required');
+    if (trimmed.length < USER_NAME_MIN_LENGTH) return t('username-min-length');
+    if (trimmed.length > USER_NAME_MAX_LENGTH) return t('username-max-length');
+    if (!USER_NAME_PATTERN.test(trimmed)) return t('username-invalid-format');
     return '';
   }
 
