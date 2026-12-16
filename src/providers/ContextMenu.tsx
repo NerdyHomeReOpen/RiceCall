@@ -3,15 +3,15 @@ import React, { useEffect, useContext, createContext, useCallback, useMemo } fro
 
 import type * as Types from '@/types';
 
-import ContextMenu from '@/components/context-menu';
-import MicContextMenu from '@/components/mic-context-menu';
-import NotificationMenu from '@/components/notification-menu';
-import UserInfoCard from '@/components/user-info-card';
-import BadgeInfoCard from '@/components/badge-info-card';
-import EmojiPicker from '@/components/emoji-picker';
-import ColorPicker from '@/components/color-picker';
-import StatusDropdown from '@/components/status-dropdown';
-import EmbedLinkInput from '@/components/embed-link-input';
+import ContextMenu from '@/components/ui/context-menu';
+import MicContextMenu from '@/components/features/mic-context-menu';
+import NotificationMenu from '@/components/features/notification-menu';
+import UserInfoCard from '@/components/features/user-info-card';
+import BadgeInfoCard from '@/components/features/badge-info-card';
+import EmojiPicker from '@/components/ui/emoji-picker';
+import ColorPicker from '@/components/ui/color-picker';
+import StatusDropdown from '@/components/features/status-dropdown';
+import EmbedLinkInput from '@/components/ui/embed-link-input';
 
 interface ContextMenuContextType {
   showContextMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => void;
