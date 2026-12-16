@@ -26,10 +26,10 @@ function checkDirectory(directory) {
     const parts = entryPath.split(path.sep);
 
     const isComponent =
-      ['components', 'page-components', 'popups', 'providers'].includes(parts[1]) &&
+      ['components', 'providers'].includes(parts[1]) &&
       ['.tsx', '.jsx'].includes(extension) &&
       stem !== 'index' &&
-      entryPath !== path.join('src', 'popups', 'popup-registry.tsx');
+      entryPath !== path.join('src', 'components', 'views', 'popups', 'popup-registry.tsx');
 
     const isHook = parts[1] === 'hooks' && ['.ts', '.tsx'].includes(extension) && HOOK_NAME.test(stem);
     const isValid = isComponent ? COMPONENT_NAME.test(stem) : isHook || KEBAB_CASE.test(stem);

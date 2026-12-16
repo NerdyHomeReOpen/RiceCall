@@ -6,11 +6,10 @@ import { useTranslation } from 'react-i18next';
 
 import * as ipc from '@/main/ipc';
 
-import AuthHeader from '@/components/auth-header';
-
-import LoginPage from '@/page-components/login';
-import RegisterPage from '@/page-components/register';
-import ChangeEnvironmentPage from '@/page-components/change-environment';
+import AuthHeader from '@/components/layout/auth-header';
+import LoginPage from '@/components/views/pages/login';
+import RegisterPage from '@/components/views/pages/register';
+import ChangeEnvironmentPage from '@/components/views/pages/change-environment';
 
 const AuthPageComponent: React.FC = React.memo(() => {
   const { t } = useTranslation();

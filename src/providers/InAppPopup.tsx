@@ -5,12 +5,11 @@ import type * as Types from '@/types';
 
 import Logger from '@/utils/logger';
 
-import { buildPopup } from '@/popups/popup-registry';
-
 import { eventEmitter } from '@/main/event';
 
-import PopupHeader from '@/components/popup-header';
-import MaximizedPopup from '@/components/maximized-popup';
+import PopupHeader from '@/components/layout/popup-header';
+import MaximizedPopup from '@/components/features/maximized-popup';
+import { buildPopup } from '@/components/views/popups/popup-registry';
 
 interface InAppPopupProviderProps {
   children: ReactNode;

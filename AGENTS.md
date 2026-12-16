@@ -24,10 +24,19 @@ The Blueprint has no module specification for the App; its shared rules apply (c
 - Use `Logger` from `@/utils/logger`.
 - Account, password, username, and channel text limits come from `src/constants/limits.ts` (synced from `RiceCallBlueprint/shared/limits.ts`). Register validation and `MessageInputBox` use them for instant UI hints; Main Service enforces the authoritative rules.
 
+Component layout (`src/components/` & `src/providers/`):
+
+- `src/components/layout/`: Shell frames shared across pages and popups (`auth-header`, `header`, `popup-header`).
+- `src/components/ui/`: Domain-agnostic reusable UI components (`color-picker`, `context-menu`, `embed-link-input`, `emoji-picker`, `image-viewer`, `loading-spinner`). Must not import from `features/` or domain-specific `ipc`/`store`.
+- `src/components/features/`: Business-coupled components (`action-link`, `announcement-*`, `badge-*`, `level-icon`, `loading-overlay`, `markdown-content`, `maximized-popup`, `message-content`, `mic-context-menu`, `notification-*`, `status-dropdown`, `unread-message-alert`, `user-info-card`).
+- `src/components/views/pages/`: Page view components (`change-environment`, `friend`, `home`, `login`, `register`, `server`).
+- `src/components/views/popups/`: Electron/in-app popup view components and `popup-registry.tsx`.
+- `src/providers/`: Renderless lifecycle/context providers and runtime managers (`ActionScanner`, `ContextMenu`, `ImageViewer`, `InAppPopup`, `Loading`, `LocateMe`, `SocketManager`, `SoundPlayer`, `StoreSyncer`, `WebRTC`).
+
 File names (`yarn check-names`):
 
 - Directories and ordinary files in `src/`, `scripts/` and `build-deb/` use `kebab-case`; exported classes and types may still use PascalCase identifiers.
-- React components under `components/`, `page-components/`, `popups/` and `providers/` use `PascalCase.tsx`; existing `index.tsx` entry points keep their name.
+- React components under `components/` (`layout/`, `ui/`, `features/`, `views/pages/`, `views/popups/`) and `providers/` use `PascalCase.tsx`; existing `index.tsx` entry points keep their name. `views/popups/popup-registry.tsx` keeps its registry file name.
 - Hooks use `usePascalCase.ts` or `usePascalCase.tsx`; other hook support files use `kebab-case`.
 - Next.js route files (`page.tsx`, `layout.tsx`, `[parameterName]`) keep their framework names. Files in `public/` and Electron resources are not renamed, since their paths can be referenced from outside.
 

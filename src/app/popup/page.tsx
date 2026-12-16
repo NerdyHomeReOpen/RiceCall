@@ -7,10 +7,10 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { buildPopup } from '@/popups/popup-registry';
+import StoreSyncer from '@/providers/StoreSyncer';
 
-import StoreSyncer from '@/components/store-syncer';
-import PopupHeader from '@/components/popup-header';
+import PopupHeader from '@/components/layout/popup-header';
+import { buildPopup } from '@/components/views/popups/popup-registry';
 
 const PopupPageComponent: React.FC = React.memo(() => {
   const [popup, setPopup] = useState<Types.Popup | null>(null);
