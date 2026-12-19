@@ -6,6 +6,7 @@ This repository follows the RiceCall Blueprint (`RiceCallBlueprint/`, next to th
 
 1. Read `RiceCallBlueprint/AGENTS.md` and the documents in its reading order.
 2. Read `RiceCallBlueprint/docs/services/app.md`: what this repository owns and the contracts it keeps with other repositories.
+3. Rules this repository deliberately does not follow are the rows for it in the `### 例外` tables of `RiceCallBlueprint/docs/`; every other rule applies here.
 
 ## Before you finish
 
