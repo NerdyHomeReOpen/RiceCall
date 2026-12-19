@@ -148,10 +148,10 @@ export async function uploadImage(params: {
   return await _uploadImage(params);
 }
 
-export async function searchServer(params: { query: string }): Promise<Types.Server[]> {
+export async function searchServer(params: { query: string }): Promise<Types.HttpData<'/server/search'>> {
   return await _searchServer(params);
 }
 
-export async function searchUser(params: { query: string }): Promise<Types.User[]> {
+export async function searchUser(params: { query: string }): Promise<Types.HttpData<'/user/search'>> {
   return await _searchUser(params);
 }

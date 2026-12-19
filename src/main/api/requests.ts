@@ -2,120 +2,6 @@ import type * as Types from '@/types';
 
 import { post, get } from '@/api';
 
-type FetchUserParams = {
-  userId: string;
-};
-
-type FetchUserSettingsParams = {
-  userId: string;
-};
-
-type FetchFriendParams = {
-  userId: string;
-  targetId: string;
-};
-
-type FetchFriendsParams = {
-  userId: string;
-};
-
-type FetchFriendActivitiesParams = {
-  userId: string;
-};
-
-type FetchFriendGroupParams = {
-  userId: string;
-  friendGroupId: string;
-};
-
-type FetchFriendGroupsParams = {
-  userId: string;
-};
-
-type FetchFriendApplicationParams = {
-  receiverId: string;
-  senderId: string;
-};
-
-type FetchFriendApplicationsParams = {
-  receiverId: string;
-};
-
-type FetchServerParams = {
-  userId: string;
-  serverId: string;
-};
-
-type FetchServersParams = {
-  userId: string;
-};
-
-type FetchServerMembersParams = {
-  serverId: string;
-};
-
-type FetchServerOnlineMembersParams = {
-  serverId: string;
-};
-
-type FetchChannelParams = {
-  userId: string;
-  serverId: string;
-  channelId: string;
-};
-
-type FetchChannelsParams = {
-  userId: string;
-  serverId: string;
-};
-
-type FetchChannelMembersParams = {
-  serverId: string;
-  channelId: string;
-};
-
-type FetchMemberParams = {
-  userId: string;
-  serverId: string;
-  channelId?: string;
-};
-
-type FetchMemberApplicationParams = {
-  userId: string;
-  serverId: string;
-};
-
-type FetchMemberApplicationsParams = {
-  serverId: string;
-};
-
-type FetchMemberInvitationParams = {
-  receiverId: string;
-  serverId: string;
-};
-
-type FetchMemberInvitationsParams = {
-  receiverId: string;
-};
-
-type FetchNotificationsParams = {
-  region: string;
-};
-
-type FetchAnnouncementsParams = {
-  region: string;
-};
-
-type FetchRecommendServersParams = {
-  region: string;
-};
-
-// page 1 is the newest.
-type HistoryFilter = { page: number; sinceMs?: number; keyword?: string };
-
-type FetchDirectMessagesParams = HistoryFilter & { targetId: string };
-type FetchChannelMessagesParams = HistoryFilter & { serverId: string; channelId: string };
-
 type UploadImageParams = {
   folder: string;
   imageName: string;
@@ -124,125 +10,111 @@ type UploadImageParams = {
   targetChannelId?: string;
 };
 
-type SearchServerParams = {
-  query: string;
-};
-
-type SearchUserParams = {
-  query: string;
-};
-
-function historySearch(params: Record<string, string | number | undefined>): string {
-  const search = new URLSearchParams();
-  for (const [key, value] of Object.entries(params)) if (value !== undefined && value !== '') search.set(key, String(value));
-  return search.toString();
+export async function fetchUser(params: Types.HttpQuery<'/user'>): Promise<Types.HttpData<'/user'> | null> {
+  return await get('/user', params);
 }
 
-export async function fetchUser(params: FetchUserParams): Promise<Types.User | null> {
-  return await get(`/user?${new URLSearchParams(params).toString()}`);
+export async function fetchUserSettings(params: Types.HttpQuery<'/user'>): Promise<Types.HttpData<'/user'> | null> {
+  return await get('/user', params);
 }
 
-export async function fetchUserSettings(params: FetchUserSettingsParams): Promise<Types.UserSetting | null> {
-  return await get(`/user?${new URLSearchParams(params).toString()}`);
+export async function fetchFriend(params: Types.HttpQuery<'/friend'>): Promise<Types.HttpData<'/friend'> | null> {
+  return await get('/friend', params);
 }
 
-export async function fetchFriend(params: FetchFriendParams): Promise<Types.Friend | null> {
-  return await get(`/friend?${new URLSearchParams(params).toString()}`);
+export async function fetchFriends(params: Types.HttpQuery<'/friends'>): Promise<Types.HttpData<'/friends'>> {
+  return (await get('/friends', params)) ?? [];
 }
 
-export async function fetchFriends(params: FetchFriendsParams): Promise<Types.Friend[]> {
-  return (await get(`/friends?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchFriendActivities(params: Types.HttpQuery<'/friend-activities'>): Promise<Types.HttpData<'/friend-activities'>> {
+  return (await get('/friend-activities', params)) ?? [];
 }
 
-export async function fetchFriendActivities(params: FetchFriendActivitiesParams): Promise<Types.FriendActivity[]> {
-  return (await get(`/friend-activities?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchFriendGroup(params: Types.HttpQuery<'/friend-group'>): Promise<Types.HttpData<'/friend-group'> | null> {
+  return await get('/friend-group', params);
 }
 
-export async function fetchFriendGroup(params: FetchFriendGroupParams): Promise<Types.FriendGroup | null> {
-  return await get(`/friend-group?${new URLSearchParams(params).toString()}`);
+export async function fetchFriendGroups(params: Types.HttpQuery<'/friend-groups'>): Promise<Types.HttpData<'/friend-groups'>> {
+  return (await get('/friend-groups', params)) ?? [];
 }
 
-export async function fetchFriendGroups(params: FetchFriendGroupsParams): Promise<Types.FriendGroup[]> {
-  return (await get(`/friend-groups?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchFriendApplication(params: Types.HttpQuery<'/friend-application'>): Promise<Types.HttpData<'/friend-application'> | null> {
+  return await get('/friend-application', params);
 }
 
-export async function fetchFriendApplication(params: FetchFriendApplicationParams): Promise<Types.FriendApplication | null> {
-  return await get(`/friend-application?${new URLSearchParams(params).toString()}`);
+export async function fetchFriendApplications(params: Types.HttpQuery<'/friend-applications'>): Promise<Types.HttpData<'/friend-applications'>> {
+  return (await get('/friend-applications', params)) ?? [];
 }
 
-export async function fetchFriendApplications(params: FetchFriendApplicationsParams): Promise<Types.FriendApplication[]> {
-  return (await get(`/friend-applications?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchServer(params: Types.HttpQuery<'/server'>): Promise<Types.HttpData<'/server'> | null> {
+  return await get('/server', params);
 }
 
-export async function fetchServer(params: FetchServerParams): Promise<Types.Server | null> {
-  return await get(`/server?${new URLSearchParams(params).toString()}`);
+export async function fetchServers(params: Types.HttpQuery<'/servers'>): Promise<Types.HttpData<'/servers'>> {
+  return (await get('/servers', params)) ?? [];
 }
 
-export async function fetchServers(params: FetchServersParams): Promise<Types.Server[]> {
-  return (await get(`/servers?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchServerMembers(params: Types.HttpQuery<'/server-members'>): Promise<Types.HttpData<'/server-members'>> {
+  return (await get('/server-members', params)) ?? [];
 }
 
-export async function fetchServerMembers(params: FetchServerMembersParams): Promise<Types.Member[]> {
-  return (await get(`/server-members?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchServerOnlineMembers(params: Types.HttpQuery<'/server-online-members'>): Promise<Types.HttpData<'/server-online-members'>> {
+  return (await get('/server-online-members', params)) ?? [];
 }
 
-export async function fetchServerOnlineMembers(params: FetchServerOnlineMembersParams): Promise<Types.OnlineMember[]> {
-  return (await get(`/server-online-members?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchChannel(params: Types.HttpQuery<'/channel'>): Promise<Types.HttpData<'/channel'> | null> {
+  return await get('/channel', params);
 }
 
-export async function fetchChannel(params: FetchChannelParams): Promise<Types.Channel | null> {
-  return await get(`/channel?${new URLSearchParams(params).toString()}`);
+export async function fetchChannels(params: Types.HttpQuery<'/channels'>): Promise<Types.HttpData<'/channels'>> {
+  return (await get('/channels', params)) ?? [];
 }
 
-export async function fetchChannels(params: FetchChannelsParams): Promise<Types.Channel[]> {
-  return (await get(`/channels?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchChannelMembers(params: Types.HttpQuery<'/channel-members'>): Promise<Types.HttpData<'/channel-members'>> {
+  return (await get('/channel-members', params)) ?? [];
 }
 
-export async function fetchChannelMembers(params: FetchChannelMembersParams): Promise<Types.Member[]> {
-  return (await get(`/channel-members?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchMember(params: Types.HttpQuery<'/member'>): Promise<Types.HttpData<'/member'> | null> {
+  return await get('/member', params);
 }
 
-export async function fetchMember(params: FetchMemberParams): Promise<Types.Member | null> {
-  return await get(`/member?${new URLSearchParams(params).toString()}`);
+export async function fetchMemberApplication(params: Types.HttpQuery<'/member-application'>): Promise<Types.HttpData<'/member-application'> | null> {
+  return await get('/member-application', params);
 }
 
-export async function fetchMemberApplication(params: FetchMemberApplicationParams): Promise<Types.MemberApplication | null> {
-  return await get(`/member-application?${new URLSearchParams(params).toString()}`);
+export async function fetchMemberApplications(params: Types.HttpQuery<'/member-applications'>): Promise<Types.HttpData<'/member-applications'>> {
+  return (await get('/member-applications', params)) ?? [];
 }
 
-export async function fetchMemberApplications(params: FetchMemberApplicationsParams): Promise<Types.MemberApplication[]> {
-  return (await get(`/member-applications?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchMemberInvitation(params: Types.HttpQuery<'/member-invitation'>): Promise<Types.HttpData<'/member-invitation'> | null> {
+  return await get('/member-invitation', params);
 }
 
-export async function fetchMemberInvitation(params: FetchMemberInvitationParams): Promise<Types.MemberInvitation | null> {
-  return await get(`/member-invitation?${new URLSearchParams(params).toString()}`);
+export async function fetchMemberInvitations(params: Types.HttpQuery<'/member-invitations'>): Promise<Types.HttpData<'/member-invitations'>> {
+  return (await get('/member-invitations', params)) ?? [];
 }
 
-export async function fetchMemberInvitations(params: FetchMemberInvitationsParams): Promise<Types.MemberInvitation[]> {
-  return (await get(`/member-invitations?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchNotifications(params: Types.HttpQuery<'/notifications'>): Promise<Types.HttpData<'/notifications'>> {
+  return (await get('/notifications', params)) ?? [];
 }
 
-export async function fetchNotifications(params: FetchNotificationsParams): Promise<Types.Notification[]> {
-  return (await get(`/notifications?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchAnnouncements(params: Types.HttpQuery<'/announcements'>): Promise<Types.HttpData<'/announcements'>> {
+  return (await get('/announcements', params)) ?? [];
 }
 
-export async function fetchAnnouncements(params: FetchAnnouncementsParams): Promise<Types.Announcement[]> {
-  return (await get(`/announcements?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchRecommendServers(params: Types.HttpQuery<'/recommend-servers'>): Promise<Types.HttpData<'/recommend-servers'>> {
+  return (await get('/recommend-servers', params)) ?? [];
 }
 
-export async function fetchRecommendServers(params: FetchRecommendServersParams): Promise<Types.RecommendServer[]> {
-  return (await get(`/recommend-servers?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function fetchDirectMessages(params: Types.HttpQuery<'/direct-messages'>): Promise<Types.HttpData<'/direct-messages'> | null> {
+  return await get('/direct-messages', params);
 }
 
-export async function fetchDirectMessages(params: FetchDirectMessagesParams): Promise<Types.HistoryPage | null> {
-  return await get(`/direct-messages?${historySearch(params)}`);
+export async function fetchChannelMessages(params: Types.HttpQuery<'/channel-messages'>): Promise<Types.HttpData<'/channel-messages'> | null> {
+  return await get('/channel-messages', params);
 }
 
-export async function fetchChannelMessages(params: FetchChannelMessagesParams): Promise<Types.HistoryPage | null> {
-  return await get(`/channel-messages?${historySearch(params)}`);
-}
-
-export async function uploadImage(params: UploadImageParams): Promise<{ imageName: string; imageUrl: string } | null> {
+export async function uploadImage(params: UploadImageParams): Promise<Types.HttpData<'/upload/image'> | null> {
   const form = new FormData();
   form.append('folder', params.folder);
   form.append('imageName', params.imageName);
@@ -252,10 +124,10 @@ export async function uploadImage(params: UploadImageParams): Promise<{ imageNam
   return await post('/upload/image', form);
 }
 
-export async function searchServer(params: SearchServerParams): Promise<Types.Server[]> {
-  return (await get(`/server/search?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function searchServer(params: Types.HttpQuery<'/server/search'>): Promise<Types.HttpData<'/server/search'>> {
+  return (await get('/server/search', params)) ?? [];
 }
 
-export async function searchUser(params: SearchUserParams): Promise<Types.User[]> {
-  return (await get(`/user/search?${new URLSearchParams(params).toString()}`)) ?? [];
+export async function searchUser(params: Types.HttpQuery<'/user/search'>): Promise<Types.HttpData<'/user/search'>> {
+  return (await get('/user/search', params)) ?? [];
 }

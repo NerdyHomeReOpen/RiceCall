@@ -392,4 +392,5 @@ export * from '@/shared/database';
 export * from '@/shared/entities';
 export * from '@/shared/socket-events';
 export * from '@/shared/show-events';
+export * from '@/shared/http-api';
 export * from './popup';

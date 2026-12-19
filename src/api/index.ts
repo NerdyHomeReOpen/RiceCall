@@ -1,12 +1,12 @@
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
+import type * as Types from '@/types';
+
 type RequestOptions = {
   headers?: Record<string, string>;
   credentials?: RequestCredentials;
 };
-
-type ApiRequestData = Record<string, unknown>;
 
 const MAX_RETRIES = 3;
 const RETRY_BASE_DELAY_MS = 500;
@@ -101,7 +101,16 @@ export async function handleResponse<T>(response: Response, method: 'GET' | 'POS
   }
 }
 
-export async function get<T>(endpoint: string, options?: RequestOptions): Promise<T | null> {
+// Main Service reads every query value as a string and parses it back, so an unset value is left out.
+function toSearch(query: Partial<Record<string, string | number>>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== '') search.set(key, String(value));
+  return search.toString();
+}
+
+export async function get<P extends Types.HttpGetPath>(path: P, query: Types.HttpQuery<P>, options?: RequestOptions): Promise<Types.HttpData<P> | null> {
+  const endpoint = `${path}?${toSearch(query)}`;
+
   return await withRetry('GET', () =>
     withTokenRenewal(endpoint, async () => {
       const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
@@ -112,12 +121,12 @@ export async function get<T>(endpoint: string, options?: RequestOptions): Promis
         signal: AbortSignal.timeout(GET_TIMEOUT_MS),
       });
 
-      return await handleResponse<T>(response, 'GET');
+      return await handleResponse<Types.HttpData<P>>(response, 'GET');
     }),
   );
 }
 
-export async function post<T>(endpoint: string, data: ApiRequestData | FormData, options?: RequestOptions): Promise<T | null> {
+export async function post<P extends Types.HttpPostPath>(endpoint: P, data: Types.HttpBody<P>, options?: RequestOptions): Promise<Types.HttpData<P> | null> {
   return await withRetry('POST', () =>
     withTokenRenewal(endpoint, async () => {
       const isFormData = data instanceof FormData;
@@ -135,7 +144,7 @@ export async function post<T>(endpoint: string, data: ApiRequestData | FormData,
         body: isFormData ? data : JSON.stringify(data),
       });
 
-      return await handleResponse<T>(response, 'POST');
+      return await handleResponse<Types.HttpData<P>>(response, 'POST');
     }),
   );
 }
