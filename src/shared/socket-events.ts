@@ -31,17 +31,18 @@ import type {
   PromptMessage,
   QueueMemberEntry,
   Server,
+  ShowAction,
+  ShowViewer,
   User,
 } from './entities';
-import type { ShowAction, ShowViewer } from './show-events';
 
 export type ACK<T = unknown> = { ok: true; data: T } | { ok: false; error: string };
 export type DialogPopupData = { message?: string; parameter?: Message['parameter'] };
-export type ServerDialogRequest = { type: 'dialogAlert' | 'dialogSuccess'; id: string; initialData: DialogPopupData };
-export type ServerApplyMemberRequest = { type: 'applyMember'; id: string; initialData: { userId: string; serverId: string } };
 
 // Limited to these because the data of every other popup are App-only types.
-export type ServerPopupRequest = ServerDialogRequest | ServerApplyMemberRequest;
+export type ServerPopupRequest =
+  | { type: 'dialogAlert' | 'dialogSuccess'; id: string; initialData: DialogPopupData }
+  | { type: 'applyMember'; id: string; initialData: { userId: string; serverId: string } };
 
 // initialData rides only on the copy sent to the receiver, who opens the conversation with targetId (backlog#2 removes it).
 export type DirectMessageEvent = (DirectMessage | DirectMessageNotice) & { initialData?: { targetId: string } & Record<string, unknown> };
