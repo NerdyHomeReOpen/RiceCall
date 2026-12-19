@@ -68,6 +68,13 @@ export type table_admin_roles = {
   createdAt: number;
 };
 
+export type table_admin_sessions = {
+  token: string;
+  adminAccount: string;
+  createdAt: number;
+  updatedAt: number;
+};
+
 export type table_announcements = {
   announcementId: number;
   title: string;
@@ -319,6 +326,18 @@ export type table_servers = {
   createdAt: number;
 };
 
+export type table_shop_items = {
+  itemId: string;
+  itemType: number;
+  itemName: string;
+  priceCoin: number;
+  priceDiamond: number;
+  stock: number | null;
+  isEnabled: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
 export type table_tokens = {
   token: string;
   userId: string;
@@ -342,6 +361,16 @@ export type table_user_badges = {
   order: number;
   showEndsAt: number;
   obtainedAt: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_items = {
+  userId: string;
+  itemId: string;
+  quantity: number;
+  isEquipped: number | null;
+  expireAt: number | null;
   updatedAt: number;
   createdAt: number;
 };
@@ -380,6 +409,15 @@ export type table_user_settings = {
   createdAt: number;
 };
 
+export type table_user_show_daily_record = {
+  userId: string;
+  date: number;
+  totalFlower: number;
+  dailyTotalFlower: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
 export type table_user_show_flower_states = {
   userId: string;
   restoreQueue: string;
@@ -410,6 +448,27 @@ export type table_user_suspensions = {
   suspendedUntil: number;
   reason: string;
   suspendedBy: string;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_tasks = {
+  userId: string;
+  taskType: number;
+  progress: number;
+  target: number;
+  rewardCoin: number;
+  rewardDiamond: number;
+  status: number;
+  resetDate: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
+export type table_user_wallets = {
+  userId: string;
+  coin: number;
+  diamond: number;
   updatedAt: number;
   createdAt: number;
 };
