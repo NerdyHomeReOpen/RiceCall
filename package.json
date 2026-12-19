@@ -94,7 +94,7 @@
     "eslint-config-next": "15.3.2",
     "postcss": "^8",
     "potrace": "^2.1.8",
-    "prettier": "^3.6.2",
+    "prettier": "3.10.3",
     "resolve-tspaths": "^0.8.23",
     "sharp": "^0.34.5",
     "stylelint": "^16.26.1",
