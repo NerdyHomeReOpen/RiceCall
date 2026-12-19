@@ -1,5 +1,5 @@
 // Copied from RiceCallBlueprint/shared/database.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
-import { Permission, RelationStatus } from './enums';
+import type { Permission, RelationStatus } from './enums';
 
 export * from './enums';
 
