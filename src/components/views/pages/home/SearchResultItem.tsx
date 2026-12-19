@@ -6,8 +6,8 @@ import type * as Types from '@/types';
 import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
 interface SearchResultItemProps {
-  server: Types.Server;
-  onServerSelect: (server: Types.Server) => void;
+  server: Types.table_servers;
+  onServerSelect: (server: Types.table_servers) => void;
 }
 
 const SearchResultItem: React.FC<SearchResultItemProps> = React.memo(({ server, onServerSelect }) => {

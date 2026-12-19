@@ -46,31 +46,31 @@ test('a wrong password is sent once', async (t) => {
 
 test('rate limiting is not retried', async (t) => {
   const calls = stubFetch(t, [() => json(429, 'message:too-many-failed-attempts')]);
-  await assert.rejects(settle(t, api.get('/user')), (e) => e instanceof api.ApiError && e.status === 429);
+  await assert.rejects(settle(t, api.get('/user', { userId: 'u1' })), (e) => e instanceof api.ApiError && e.status === 429);
   assert.equal(calls.length, 1);
 });
 
 test('a server error is not retried', async (t) => {
   const calls = stubFetch(t, [() => json(500, 'message:server-error')]);
-  await assert.rejects(settle(t, api.get('/user')));
+  await assert.rejects(settle(t, api.get('/user', { userId: 'u1' })));
   assert.equal(calls.length, 1);
 });
 
 test('a GET is retried after an unavailable service and returns the later response', async (t) => {
   const calls = stubFetch(t, [() => json(503, 'Service unavailable'), () => json(200, 'success', { userId: 'u1' })]);
-  assert.deepEqual(await settle(t, api.get('/user')), { userId: 'u1', message: 'success' });
+  assert.deepEqual(await settle(t, api.get('/user', { userId: 'u1' })), { data: { userId: 'u1' }, message: 'success' });
   assert.equal(calls.length, 2);
 });
 
 test('a gateway error page keeps its status and is retried three times', async (t) => {
   const calls = stubFetch(t, [() => html(502)]);
-  await assert.rejects(settle(t, api.get('/user')), (e) => e instanceof api.ApiError && e.status === 502);
+  await assert.rejects(settle(t, api.get('/user', { userId: 'u1' })), (e) => e instanceof api.ApiError && e.status === 502);
   assert.equal(calls.length, 4);
 });
 
 test('a GET is retried when the network fails', async (t) => {
   const calls = stubFetch(t, [new TypeError('fetch failed'), () => json(200, 'success', { userId: 'u1' })]);
-  assert.deepEqual(await settle(t, api.get('/user')), { userId: 'u1', message: 'success' });
+  assert.deepEqual(await settle(t, api.get('/user', { userId: 'u1' })), { data: { userId: 'u1' }, message: 'success' });
   assert.equal(calls.length, 2);
 });
 
@@ -92,7 +92,7 @@ test('a POST is resent after an unavailable service but not after a gateway time
 
 test('retries wait before sending again', async (t) => {
   const calls = stubFetch(t, [() => json(503, 'Service unavailable'), () => json(200, 'success', {})]);
-  const request = api.get('/user');
+  const request = api.get('/user', { userId: 'u1' });
   for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
   assert.equal(calls.length, 1);
   await settle(t, request);

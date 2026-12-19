@@ -1,4 +1,4 @@
-// Copied from RiceCallBlueprint/shared/socket-events.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
+// Copied from RiceCallBlueprint/shared/main-service-socket.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
 import type {
   table_channel_muted_users,
   table_channel_permissions,

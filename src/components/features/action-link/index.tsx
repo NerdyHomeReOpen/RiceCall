@@ -13,7 +13,7 @@ interface ActionLinkProps {
 
 const ActionLink: React.FC<ActionLinkProps> = React.memo(({ href }) => {
   const { t } = useTranslation();
-  const [server, setServer] = useState<Types.Server>(getDefaultServer());
+  const [server, setServer] = useState<Types.table_servers>(getDefaultServer());
   const displayId = new URL(href).searchParams.get('serverDisplayId') || '';
 
   const handleLinkClick = () => {

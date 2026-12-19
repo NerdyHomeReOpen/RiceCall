@@ -31,7 +31,7 @@ test('a rejected token is renewed once and the request is sent again with the ne
     return true;
   });
 
-  assert.deepEqual(await api.get('/user'), { userId: 'u1', message: 'success' });
+  assert.deepEqual(await api.get('/user', { userId: 'u1' }), { data: { userId: 'u1' }, message: 'success' });
   assert.equal(renewals, 1);
 
   assert.deepEqual(
@@ -50,7 +50,7 @@ test('when the token cannot be renewed the request fails without retrying', asyn
     return false;
   });
 
-  await assert.rejects(api.get('/user'), (e) => api.isInvalidTokenError(e));
+  await assert.rejects(api.get('/user', { userId: 'u1' }), (e) => api.isInvalidTokenError(e));
   assert.equal(renewals, 1);
   assert.equal(calls.length, 1);
 });
@@ -67,7 +67,7 @@ test('requests rejected at the same time share one renewal', async (t) => {
     return true;
   });
 
-  await Promise.all([api.get('/user'), api.get('/friends'), api.post('/user/edit', {})]);
+  await Promise.all([api.get('/user', { userId: 'u1' }), api.get('/friends', { userId: 'u1' }), api.post('/user/edit', {})]);
   assert.equal(renewals, 1);
 });
 
