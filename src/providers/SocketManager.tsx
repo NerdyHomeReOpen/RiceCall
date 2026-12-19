@@ -427,7 +427,10 @@ const SocketManager: React.FC = React.memo(() => {
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('channelUpdate', (...args) => {
-      const currentChannelUpdate = args.filter((item) => item.channelId === channelRef.current.channelId).reduce<Partial<Types.Channel>>((update, item) => ({ ...update, ...item.update }), {});
+      const currentChannelUpdate = args
+        .filter((item) => item.channelId === channelRef.current.channelId)
+        .reduce<Partial<Types.Channel | Types.Category>>((update, item) => ({ ...update, ...item.update }), {});
+
       dispatch(Store.updateCurrentChannel(currentChannelUpdate));
       dispatch(Store.updateChannels(args));
     });

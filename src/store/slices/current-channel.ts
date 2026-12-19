@@ -20,8 +20,9 @@ export const currentChannelSlice = createSlice({
     setCurrentChannel: (state, action: PayloadAction<Types.Channel>) => {
       state.data = action.payload;
     },
-    updateCurrentChannel: (state, action: PayloadAction<Partial<Types.Channel>>) => {
-      state.data = { ...state.data, ...action.payload };
+    // Kept a channel because a user stays in it after sub-channels turn it into a category.
+    updateCurrentChannel: (state, action: PayloadAction<Partial<Types.Channel | Types.Category>>) => {
+      state.data = { ...state.data, ...action.payload, type: 'channel' };
     },
     clearCurrentChannel: (state) => {
       state.data = getDefaultChannel();

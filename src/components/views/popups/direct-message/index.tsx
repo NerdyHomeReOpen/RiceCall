@@ -312,7 +312,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   }, [isAtBottom]);
 
   useEffect(() => {
-    const onDirectMessage = (...args: Types.DirectMessage[]) => {
+    const onDirectMessage = (...args: (Types.DirectMessage | Types.DirectMessageNotice)[]) => {
       args.forEach((item) => {
         if (!item) return;
         const user1Id = user.userId.localeCompare(target.userId) < 0 ? user.userId : target.userId;
@@ -328,7 +328,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   }, [event, message, user.userId, target.userId]);
 
   useEffect(() => {
-    const onShakeWindow = (...args: Types.DirectMessage[]) => {
+    const onShakeWindow = (...args: (Types.DirectMessage | Types.DirectMessageNotice)[]) => {
       args.forEach((item) => {
         if (!item) return;
         const user1Id = user.userId.localeCompare(target.userId) < 0 ? user.userId : target.userId;
