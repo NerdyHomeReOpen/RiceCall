@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
 
 import type * as Types from '@/types';
-import { LOCALES } from '@/types/locales';
+
+import { LOCALES } from '@/shared/locales';
 
 import { openSystemSetting, openChangeTheme, openAboutUs, openNetworkDiagnosis } from '@/actions';
 

@@ -15,7 +15,9 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog, sendChannelMessage } from '@/actions';
 
-import { MAX_FILE_SIZE, MEMBER_TEXT_MAX_LENGTH } from '@/constants';
+import { MAX_FILE_SIZE } from '@/constants';
+
+import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 

@@ -1,5 +1,6 @@
 import type * as Types from '@/types';
-import { pickLocale } from '@/types/locales';
+
+import { pickLocale } from '@/shared/locales';
 
 import { Env } from '@/utils/env';
 

@@ -23,9 +23,10 @@ import type {
   table_channel_muted_users,
   table_announcements,
   table_notifications,
-} from './database';
+} from '@/shared/database';
+import type { Locale } from '@/shared/locales';
+
 import type { PopupOpenRequest } from './popup';
-import type { Locale } from './locales';
 
 export type Announcement = table_announcements;
 export type Notification = table_notifications;
@@ -173,7 +174,7 @@ export type RTCStatus = 'disconnected' | 'connecting' | 'connected' | 'failed';
 export type ChannelUIMode = 'classic' | 'three-line' | 'auto';
 export type RecordFormat = 'wav' | 'mp3';
 
-export type { Locale } from './locales';
+export type { Locale } from '@/shared/locales';
 
 export type RegionKey = 'zh-TW' | 'zh-CN' | 'en-US';
 
@@ -541,5 +542,5 @@ export type StoreStateSnapshot = {
   recommendServers: RecommendServer[];
 };
 
-export * from './database';
+export * from '@/shared/database';
 export * from './popup';

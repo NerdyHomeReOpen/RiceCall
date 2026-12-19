@@ -16,7 +16,7 @@ import {
   USER_NAME_MAX_LENGTH,
   USER_NAME_MIN_LENGTH,
   USER_NAME_PATTERN,
-} from '@/constants/limits';
+} from '@/shared/limits';
 
 interface RegisterPageProps {
   isVisible: boolean;

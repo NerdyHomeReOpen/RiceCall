@@ -20,7 +20,7 @@ const eslintConfig = [
   },
   {
     // Synced from RiceCallBlueprint/shared/ by scripts/sync-shared.mjs.
-    files: ['src/types/database/**'],
+    files: ['src/shared/**'],
     rules: {
       '@typescript-eslint/consistent-type-imports': 'off',
     },
