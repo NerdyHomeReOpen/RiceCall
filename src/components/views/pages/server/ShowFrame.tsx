@@ -8,13 +8,13 @@ import { useAppSelector } from '@/hooks/useStore';
 
 import { Env } from '@/utils/env';
 
-type ShowMessage = { type: 'ricecall-show:gift'; channelId: string; action: 'heart' | 'flower'; requestId: string };
+import type * as Types from '@/types';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-function isValidGiftMessage(data: unknown): data is ShowMessage {
+function isValidGiftMessage(data: unknown): data is Types.ShowFrameMessage {
   if (!data || typeof data !== 'object') return false;
-  const candidate = data as Partial<ShowMessage>;
+  const candidate = data as Partial<Types.ShowFrameMessage>;
   const isGiftType = candidate.type === 'ricecall-show:gift';
   const isSupportedAction = candidate.action === 'heart' || candidate.action === 'flower';
   const hasValidRequestId = typeof candidate.requestId === 'string' && UUID_PATTERN.test(candidate.requestId);
@@ -31,7 +31,7 @@ const ShowFrame: React.FC = React.memo(() => {
   const showOrigin = new URL(showUrl).origin;
 
   const postToShow = useCallback(
-    (message: unknown) => {
+    (message: Types.ShowParentMessage) => {
       frameRef.current?.contentWindow?.postMessage(message, showOrigin);
     },
     [showOrigin],
@@ -78,7 +78,6 @@ const ShowFrame: React.FC = React.memo(() => {
         ({ viewer }) => {
           if (activeChannelId !== channelIdRef.current) return;
           postToShow({ type: 'ricecall-show:viewer', channelId: activeChannelId, viewer });
-          postToShow({ type: 'ricecall-show:gift-result', channelId: activeChannelId, requestId, ok: true });
         },
         (error: unknown) => {
           if (activeChannelId !== channelIdRef.current) return;
