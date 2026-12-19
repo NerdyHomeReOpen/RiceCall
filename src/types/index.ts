@@ -361,10 +361,7 @@ export type ClientToServerEventsWithAck = {
 };
 
 export type AppUpdateState =
-  | { status: 'checking' }
-  | { status: 'downloading'; version: string; percent: number }
-  | { status: 'installing'; version: string }
-  | { status: 'failed'; version: string; isMajor: boolean };
+  { status: 'checking' } | { status: 'downloading'; version: string; percent: number } | { status: 'installing'; version: string } | { status: 'failed'; version: string; isMajor: boolean };
 
 export type StoreType = {
   accounts: Record<string, { isAutoLoginEnabled: boolean; rememberAccount: boolean; password: string }>;
