@@ -4,7 +4,17 @@ export type ShowAction = 'heart' | 'flower';
 // nickname is the anchor's or sender's nickname in the channel's server; Show displays nickname ?? name.
 export type ShowProfile = { userId: string; name: string; nickname: string | null; avatarUrl: string | null; hearts: number; flowers: number };
 
-export type ShowViewer = { userId: string; isHeartUsed: boolean; availableFlowers: number; nextRestoreAt: number | null; totalSentFlowers: number; maxFlowers: number };
+export type ShowViewer = {
+  userId: string;
+  isHeartUsed: boolean;
+  heartRestoreAt: number | null;
+  availableFlowers: number;
+  nextRestoreAt: number | null;
+  flowerCooldownMs: number;
+  totalSentFlowers: number;
+  maxFlowers: number;
+};
+
 export type ShowSnapshotEvent = { type: 'snapshot'; channelId: string; voiceMode: string; anchor: ShowProfile | null };
 export type ShowGiftEvent = { type: 'gift'; channelId: string; action: ShowAction; sender: ShowProfile | null; receiverId: string; receiver: ShowProfile | null; quantity: number };
 
