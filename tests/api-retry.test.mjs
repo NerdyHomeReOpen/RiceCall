@@ -58,7 +58,7 @@ test('a server error is not retried', async (t) => {
 
 test('a GET is retried after an unavailable service and returns the later response', async (t) => {
   const calls = stubFetch(t, [() => json(503, 'Service unavailable'), () => json(200, 'success', { userId: 'u1' })]);
-  assert.deepEqual(await settle(t, api.get('/user', { userId: 'u1' })), { userId: 'u1', message: 'success' });
+  assert.deepEqual(await settle(t, api.get('/user', { userId: 'u1' })), { data: { userId: 'u1' }, message: 'success' });
   assert.equal(calls.length, 2);
 });
 
@@ -70,7 +70,7 @@ test('a gateway error page keeps its status and is retried three times', async (
 
 test('a GET is retried when the network fails', async (t) => {
   const calls = stubFetch(t, [new TypeError('fetch failed'), () => json(200, 'success', { userId: 'u1' })]);
-  assert.deepEqual(await settle(t, api.get('/user', { userId: 'u1' })), { userId: 'u1', message: 'success' });
+  assert.deepEqual(await settle(t, api.get('/user', { userId: 'u1' })), { data: { userId: 'u1' }, message: 'success' });
   assert.equal(calls.length, 2);
 });
 

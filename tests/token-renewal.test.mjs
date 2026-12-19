@@ -31,7 +31,7 @@ test('a rejected token is renewed once and the request is sent again with the ne
     return true;
   });
 
-  assert.deepEqual(await api.get('/user', { userId: 'u1' }), { userId: 'u1', message: 'success' });
+  assert.deepEqual(await api.get('/user', { userId: 'u1' }), { data: { userId: 'u1' }, message: 'success' });
   assert.equal(renewals, 1);
 
   assert.deepEqual(

@@ -16,7 +16,7 @@ import type {
   Server,
   User,
 } from '@/shared/entities';
-import type { ClientToServerEventsWithAck as SharedClientToServerEventsWithAck, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/socket-events';
+import type { ClientToServerEventsWithAck as SharedClientToServerEventsWithAck, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/main-service-socket';
 import type { Locale } from '@/shared/locales';
 
 export type ChannelEvent = OnlineMember & { type: 'join' | 'move' | 'leave'; previousChannelId: string | null; nextChannelId: string | null; timestamp: number };
@@ -390,7 +390,8 @@ export type StoreStateSnapshot = {
 
 export * from '@/shared/database';
 export * from '@/shared/entities';
-export * from '@/shared/socket-events';
+export * from '@/shared/main-service-socket';
 export * from '@/shared/show-events';
-export * from '@/shared/http-api';
+export * from '@/shared/http';
+export * from '@/shared/main-service-http';
 export * from './popup';

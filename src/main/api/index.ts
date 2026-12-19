@@ -90,10 +90,10 @@ export const api = {
   }): Promise<{ imageName: string; imageUrl: string } | null> => {
     return await modules.default.uploadImage(params);
   },
-  searchServer: async (params: { query: string }): Promise<Types.HttpData<'/server/search'>> => {
+  searchServer: async (params: { query: string }): Promise<Types.MainServiceData<'/server/search'>> => {
     return await modules.default.searchServer(params);
   },
-  searchUser: async (params: { query: string }): Promise<Types.HttpData<'/user/search'>> => {
+  searchUser: async (params: { query: string }): Promise<Types.MainServiceData<'/user/search'>> => {
     return await modules.default.searchUser(params);
   },
 };

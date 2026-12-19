@@ -15,24 +15,17 @@ type LoginForm = {
   password: string;
 };
 
-function hasStringProperty<K extends string>(value: unknown, key: K): value is Record<K, string> {
-  return Boolean(value && typeof value === 'object' && key in value && typeof (value as Record<K, unknown>)[key] === 'string');
-}
-
 export async function register(formData: RegisterForm): Promise<{ success: true; message: string } | { success: false }> {
-  const response = await post('/account/register', formData);
-  if (!hasStringProperty(response, 'message')) return { success: false };
-  return { success: true, message: response.message };
+  const { message } = await post('/account/register', formData);
+  return { success: true, message };
 }
 
 export async function login(formData: LoginForm): Promise<{ success: true; token: string } | { success: false }> {
-  const response = await post('/account/login', { ...formData, version: packageJson.version });
-  if (!hasStringProperty(response, 'token')) return { success: false };
-  return { success: true, token: response.token };
+  const { data } = await post('/account/login', { ...formData, version: packageJson.version });
+  return { success: true, token: data.token };
 }
 
 export async function autoLogin(token: string): Promise<{ success: true; token: string } | { success: false }> {
-  const response = await post('/token/verify', { token, version: packageJson.version });
-  if (!hasStringProperty(response, 'token')) return { success: false };
-  return { success: true, token: response.token };
+  const { data } = await post('/token/verify', { token, version: packageJson.version });
+  return { success: true, token: data.token };
 }

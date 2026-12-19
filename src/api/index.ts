@@ -86,7 +86,7 @@ export async function renewRejectedToken(): Promise<boolean> {
   return await pendingRenewal;
 }
 
-export async function handleResponse<T>(response: Response, method: 'GET' | 'POST'): Promise<T | null> {
+export async function handleResponse<Data>(response: Response, method: 'GET' | 'POST'): Promise<Types.HttpSuccess<Data>> {
   // Gateway errors from Cloudflare arrive as HTML pages; the status is what tells them apart.
   const result = await response.json().catch(() => null);
 
@@ -96,8 +96,7 @@ export async function handleResponse<T>(response: Response, method: 'GET' | 'POS
     throw new ApiError(message, response.status);
   } else {
     new Logger('API').info(`HTTP ${method} ${response.url} [${response.status}]: ${result.message}`);
-    if (result.data) result.data.message = result.message || '';
-    return result.data ?? null;
+    return { data: result.data, message: result.message ?? '' };
   }
 }
 
@@ -108,7 +107,7 @@ function toSearch(query: Partial<Record<string, string | number>>): string {
   return search.toString();
 }
 
-export async function get<P extends Types.HttpGetPath>(path: P, query: Types.HttpQuery<P>, options?: RequestOptions): Promise<Types.HttpData<P> | null> {
+export async function get<P extends Types.MainServiceGetPath>(path: P, query: Types.MainServiceQuery<P>, options?: RequestOptions): Promise<Types.HttpSuccess<Types.MainServiceData<P>>> {
   const endpoint = `${path}?${toSearch(query)}`;
 
   return await withRetry('GET', () =>
@@ -121,12 +120,12 @@ export async function get<P extends Types.HttpGetPath>(path: P, query: Types.Htt
         signal: AbortSignal.timeout(GET_TIMEOUT_MS),
       });
 
-      return await handleResponse<Types.HttpData<P>>(response, 'GET');
+      return await handleResponse<Types.MainServiceData<P>>(response, 'GET');
     }),
   );
 }
 
-export async function post<P extends Types.HttpPostPath>(endpoint: P, data: Types.HttpBody<P>, options?: RequestOptions): Promise<Types.HttpData<P> | null> {
+export async function post<P extends Types.MainServicePostPath>(endpoint: P, data: Types.MainServiceBody<P>, options?: RequestOptions): Promise<Types.HttpSuccess<Types.MainServiceData<P>>> {
   return await withRetry('POST', () =>
     withTokenRenewal(endpoint, async () => {
       const isFormData = data instanceof FormData;
@@ -144,7 +143,7 @@ export async function post<P extends Types.HttpPostPath>(endpoint: P, data: Type
         body: isFormData ? data : JSON.stringify(data),
       });
 
-      return await handleResponse<Types.HttpData<P>>(response, 'POST');
+      return await handleResponse<Types.MainServiceData<P>>(response, 'POST');
     }),
   );
 }

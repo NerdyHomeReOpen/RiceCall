@@ -1,4 +1,4 @@
-// Copied from RiceCallBlueprint/shared/http-api.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
+// Copied from RiceCallBlueprint/shared/main-service-http.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
 import type { table_channel_blocked_users, table_server_blocked_users, table_servers, table_user_suspensions, table_users } from './database';
 import type {
   Announcement,
@@ -17,14 +17,10 @@ import type {
   Server,
   User,
 } from './entities';
-
-// query holds the values after Main Service parses them; callers turn them into a query string.
-type Get<Query, Data> = { method: 'GET'; query: Query; data: Data };
-
-type Post<Body, Data> = { method: 'POST'; body: Body; data: Data };
+import type { Get, HttpBody, HttpData, HttpGetPath, HttpPostPath, HttpQuery, Post } from './http';
 
 // Uploads are multipart, so their body is the form the caller builds.
-type Upload<Data> = { method: 'POST'; body: FormData; data: Data };
+type Upload<Data> = Post<FormData, Data>;
 
 export type HistoryFilter = { page?: number; sinceMs?: number; keyword?: string };
 
@@ -43,7 +39,7 @@ export type UserProfileUpdate = {
 
 export type LoginResult = { token: string; userId: string };
 
-export type HttpApi = {
+export type MainServiceHttp = {
   '/account/login': Post<{ account: string; password: string; version?: string }, LoginResult>;
   '/account/web-login': Post<{ account: string; password: string }, LoginResult>;
   '/account/register': Post<{ account: string; password: string; username: string; email: string; locale?: string }, { account: string }>;
@@ -94,9 +90,8 @@ export type HttpApi = {
   '/ip-data-by-user-id': Get<{ userId?: string }, Record<string, unknown[]>>;
 };
 
-export type HttpPath = keyof HttpApi;
-export type HttpGetPath = { [P in HttpPath]: HttpApi[P]['method'] extends 'GET' ? P : never }[HttpPath];
-export type HttpPostPath = { [P in HttpPath]: HttpApi[P]['method'] extends 'POST' ? P : never }[HttpPath];
-export type HttpData<P extends HttpPath> = HttpApi[P]['data'];
-export type HttpQuery<P extends HttpGetPath> = HttpApi[P] extends { query: infer Query extends Partial<Record<string, string | number>> } ? Query : never;
-export type HttpBody<P extends HttpPostPath> = HttpApi[P] extends { body: infer Body } ? Body : never;
+export type MainServiceGetPath = HttpGetPath<MainServiceHttp>;
+export type MainServicePostPath = HttpPostPath<MainServiceHttp>;
+export type MainServiceData<P extends keyof MainServiceHttp> = HttpData<MainServiceHttp, P>;
+export type MainServiceQuery<P extends MainServiceGetPath> = HttpQuery<MainServiceHttp, P>;
+export type MainServiceBody<P extends MainServicePostPath> = HttpBody<MainServiceHttp, P>;

@@ -129,8 +129,8 @@ export type IpcRendererHandlers = {
     targetServerId?: string;
     targetChannelId?: string;
   }) => Promise<{ imageName: string; imageUrl: string } | null>;
-  searchServer: (params: { query: string }) => Promise<Types.HttpData<'/server/search'>>;
-  searchUser: (params: { query: string }) => Promise<Types.HttpData<'/user/search'>>;
+  searchServer: (params: { query: string }) => Promise<Types.MainServiceData<'/server/search'>>;
+  searchUser: (params: { query: string }) => Promise<Types.MainServiceData<'/user/search'>>;
   saveImage: (buffer: ArrayBuffer, directory: string, filenamePrefix: string, extension: string) => Promise<string | null>;
   selectRecordSavePath: () => Promise<string | null>;
   enableLoopbackAudio: () => Promise<void>;
