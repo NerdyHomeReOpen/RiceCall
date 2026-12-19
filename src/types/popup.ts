@@ -1,7 +1,9 @@
 import type {
   AppUpdateState,
   Channel,
+  DialogPopupData,
   DirectMessage,
+  DirectMessageNotice,
   Friend,
   FriendApplication,
   FriendGroup,
@@ -16,7 +18,7 @@ import type {
 } from './index';
 
 type NoData = Record<never, never>;
-type DialogData = { message?: string; parameter?: Record<string, string>; error?: Error };
+type DialogData = DialogPopupData & { error?: Error };
 
 export type PopupInitialData = {
   aboutUs: NoData;
@@ -39,7 +41,7 @@ export type PopupInitialData = {
   dialogInfo: DialogData;
   dialogSuccess: DialogData;
   dialogWarning: DialogData;
-  directMessage: { target: User; event?: 'directMessage' | 'shakeWindow'; message?: DirectMessage };
+  directMessage: { target: User; event?: 'directMessage' | 'shakeWindow'; message?: DirectMessage | DirectMessageNotice };
   editChannelName: { serverId: Server['serverId']; channel: Channel };
   editChannelOrder: { serverId: Server['serverId'] };
   editFriendNote: { friend: Friend };
@@ -71,7 +73,7 @@ export type PopupRequestData = {
   blockMember: { userId: User['userId']; serverId: Server['serverId'] };
   channelSetting: { userId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
   createChannel: { userId: User['userId']; serverId: Server['serverId']; channelId?: Channel['channelId'] };
-  directMessage: { targetId: User['userId']; event?: 'directMessage' | 'shakeWindow'; message?: DirectMessage };
+  directMessage: { targetId: User['userId']; event?: 'directMessage' | 'shakeWindow'; message?: DirectMessage | DirectMessageNotice };
   editChannelOrder: { userId: User['userId']; serverId: Server['serverId'] };
   editChannelName: { userId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
   editFriendNote: { userId: User['userId']; targetId: User['userId'] };

@@ -40,11 +40,11 @@ export function blockMemberFromServer(userId: Types.User['userId'], serverId: Ty
   ipc.socket.send('terminateMember', { userId, serverId });
 }
 
-export function broadcastChannel(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], preset: Partial<Types.PromptMessage>): void {
+export function broadcastChannel(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], preset: { type: 'alert'; content: string }): void {
   ipc.socket.send('actionMessage', { serverId, channelId, preset });
 }
 
-export function broadcastServer(serverId: Types.Server['serverId'], preset: Partial<Types.PromptMessage>): void {
+export function broadcastServer(serverId: Types.Server['serverId'], preset: { type: 'alert'; content: string }): void {
   ipc.socket.send('actionMessage', { serverId, preset });
 }
 
@@ -221,7 +221,7 @@ export function removeMemberFromQueue(userId: Types.User['userId'], serverId: Ty
   openAlertDialog(t('confirm-remove-from-queue', { '0': userName }), () => ipc.socket.send('removeUserFromQueue', { serverId, channelId, userId }));
 }
 
-export function sendChannelMessage(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], preset: Partial<Types.ChannelMessage>): void {
+export function sendChannelMessage(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], preset: Pick<Types.ChannelMessage, 'type' | 'content'>): void {
   ipc.socket.send('channelMessage', { serverId, channelId, preset });
 }
 
@@ -237,7 +237,7 @@ export function sendMemberInvitation(receiverId: Types.Member['userId'], serverI
   ipc.socket.send('sendMemberInvitation', { receiverId, serverId, preset });
 }
 
-export function sendMessage(targetId: Types.User['userId'], preset: Partial<Types.DirectMessage>): void {
+export function sendMessage(targetId: Types.User['userId'], preset: Pick<Types.DirectMessage, 'type' | 'content'>): void {
   ipc.socket.send('directMessage', { targetId, preset });
 }
 
