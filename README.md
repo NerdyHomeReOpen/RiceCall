@@ -1,4 +1,4 @@
-<!-- Generated from RiceCallBlueprint/docs/operations/repos/app.md by scripts/sync-readmes.mjs. Do not edit; change the source and run the script. -->
+<!-- Generated from RiceCallBlueprint/docs/readmes/app.md by scripts/sync-readmes.mjs. Do not edit; change the source and run the script. -->
 # RiceCall
 
 [官方網站](https://ricecall.com) · [版本下載](https://github.com/NerdyHomeReOpen/RiceCall/releases/tag/latest)
@@ -52,7 +52,7 @@ yarn verify         # lint、check-names、typecheck、build:ci、test；CI 跑�
 
 功能分支 PR 到 `dev`；發版時開 PR `dev` → `main`，用 merge commit 合併，不要勾刪除分支，否則 `dev` 會被刪掉。
 
-- 正式版：在 `main` 的 commit 打 `X.Y.Z` tag 並推送，`release-main.yml` 建出五個平台並建立 draft release，驗收後以 `gh release edit X.Y.Z --draft=false` 公開。測試版：推 `X.Y.Z-dev.*` tag，`release-dev.yml` 直接建出公開的 prerelease。完整步驟與發版前檢查見 RiceCallBlueprint 的 [`docs/operations/app-and-staticjson.md`](https://github.com/NerdyHomeReOpen/RiceCallBlueprint/blob/main/docs/operations/app-and-staticjson.md)。
+- 正式版：在 `main` 的 commit 打 `X.Y.Z` tag 並推送，`release-main.yml` 建出五個平台並建立 draft release，驗收後以 `gh release edit X.Y.Z --draft=false` 公開。測試版：推 `X.Y.Z-dev.*` tag，`release-dev.yml` 直接建出公開的 prerelease。完整步驟與發版前檢查見 RiceCallBlueprint 的 [`docs/operations/app-release.md`](https://github.com/NerdyHomeReOpen/RiceCallBlueprint/blob/main/docs/operations/app-release.md)。
 - 打包用的網址來自 GitHub Environment `dev` 與 `prod` 的 secrets，兩邊都要設；workflow 用的是 tag 那個 commit 上的版本與設定。
 - 某個平台建置失敗時用 `gh run rerun <run-id> --failed` 重跑，不用移動或重推 tag。
 - web 版由 Cloudflare Pages 從 `main` 建置；正式網址與上面五個 `*_DEV_URL` 都設在 Cloudflare Pages 專案的環境變數，少了 `*_DEV_URL` 時 web 版切到測試伺服器會連不上。`.node-version` 是給 Cloudflare Pages 用的，刪掉或降版會讓建置失敗。
