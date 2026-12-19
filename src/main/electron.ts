@@ -10,7 +10,8 @@ import log from 'electron-log';
 import { initMain } from 'electron-audio-loopback-josh';
 
 import type * as Types from '@/types';
-import { pickLocale } from '@/types/locales';
+
+import { pickLocale } from '@/shared/locales';
 
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';

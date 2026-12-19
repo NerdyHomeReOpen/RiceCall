@@ -11,7 +11,9 @@ import * as Store from '@/store';
 
 import { editChannel } from '@/actions';
 
-import { MEMBER_MANAGEMENT_TABLE_FIELDS, BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS, MEMBER_TEXT_MAX_LENGTH } from '@/constants';
+import { MEMBER_MANAGEMENT_TABLE_FIELDS, BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS } from '@/constants';
+
+import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 

@@ -6,7 +6,8 @@ import * as ipc from '@/main/ipc';
 
 import { useImageViewer } from '@/providers/ImageViewer';
 
-import { renderAnnouncementHtml } from '@/utils/announcement-markdown';
+import { renderAnnouncementHtml } from '@/shared/announcement-markdown';
+
 import { getDefaultServer } from '@/utils/default';
 
 import { INVITE_LINK_REGEX } from '@/constants';

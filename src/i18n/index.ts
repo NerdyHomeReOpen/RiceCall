@@ -2,7 +2,8 @@ import i18next from 'i18next';
 import { initReactI18next } from 'react-i18next';
 
 import type * as Types from '@/types';
-import { DEFAULT_LOCALE, LOCALE_CODES } from '@/types/locales';
+
+import { DEFAULT_LOCALE, LOCALE_CODES } from '@/shared/locales';
 
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
