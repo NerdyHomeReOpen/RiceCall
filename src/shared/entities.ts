@@ -64,10 +64,3 @@ export type HistoryMessage = { messageId: number; content: string; createdAt: nu
 
 // Page 1 holds the newest messages; total counts every message that matches the filter.
 export type HistoryPage = { messages: HistoryMessage[]; total: number; page: number; pageSize: number };
-
-export type ShowAction = 'heart' | 'flower';
-
-// nickname is the anchor's or sender's nickname in the channel's server; Show displays nickname ?? name.
-export type ShowProfile = { userId: string; name: string; nickname: string | null; avatarUrl: string | null; hearts: number; flowers: number };
-
-export type ShowViewer = { userId: string; isHeartUsed: boolean; availableFlowers: number; nextRestoreAt: number | null; totalSentFlowers: number; maxFlowers: number };

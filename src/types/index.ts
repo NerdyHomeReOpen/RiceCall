@@ -394,4 +394,5 @@ export type StoreStateSnapshot = {
 export * from '@/shared/database';
 export * from '@/shared/entities';
 export * from '@/shared/socket-events';
+export * from '@/shared/show-events';
 export * from './popup';
