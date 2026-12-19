@@ -1,3 +1,4 @@
+<!-- Generated from RiceCallBlueprint/docs/operations/repos/app.md by scripts/sync-readmes.mjs. Do not edit; change the source and run the script. -->
 # RiceCall
 
 [官方網站](https://ricecall.com) · [版本下載](https://github.com/NerdyHomeReOpen/RiceCall/releases/tag/latest)
