@@ -96,7 +96,7 @@ export function editChannelPermission(userId: Types.User['userId'], serverId: Ty
 }
 
 export function editChannels(serverId: Types.Server['serverId'], updates: Partial<Types.Channel>[]): void {
-  ipc.socket.send('editChannel', ...updates.map((update) => ({ serverId, channelId: update.channelId!, update })));
+  ipc.socket.send('editChannel', ...updates.map(({ channelId, ...update }) => ({ serverId, channelId: channelId!, update })));
 }
 
 export function editFriend(targetId: Types.User['userId'], update: Partial<Types.Friend>): void {
