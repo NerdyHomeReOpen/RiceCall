@@ -13,3 +13,4 @@ export const USER_NAME_MIN_LENGTH = 1;
 export const USER_NAME_MAX_LENGTH = 32;
 export const USER_NAME_PATTERN = /^[A-Za-z0-9\u4e00-\u9fa5]+$/;
 export const FRIEND_GROUP_MAX_COUNT = 20;
+export const SOCKET_BATCH_MAX_COUNT = 100;
