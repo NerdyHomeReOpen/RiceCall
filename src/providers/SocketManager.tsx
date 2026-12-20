@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import { shallowEqual } from 'react-redux';
 
 import type * as Types from '@/types';
-import { RelationStatus } from '@/types';
+import { Permission, RelationStatus } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
@@ -149,7 +149,15 @@ const SocketManager: React.FC = React.memo(() => {
       if (!user.currentServerId) return;
 
       ipc.api.fetchServer({ userId: user.userId, serverId: user.currentServerId }).then((server) => {
-        if (server) dispatch(Store.setCurrentServer(server));
+        if (!server) return;
+        dispatch(Store.setCurrentServer(server));
+
+        // Main Service shows a server's member applications to its admins only.
+        if (server.permissionLevel < Permission.ServerAdmin) return;
+
+        ipc.api.fetchMemberApplications({ serverId: server.serverId }).then((serverMemberApplications) => {
+          if (serverMemberApplications) dispatch(Store.setMemberApplications(serverMemberApplications));
+        });
       });
 
       ipc.api.fetchChannels({ userId: user.userId, serverId: user.currentServerId }).then((channels) => {
@@ -158,10 +166,6 @@ const SocketManager: React.FC = React.memo(() => {
 
       ipc.api.fetchServerOnlineMembers({ serverId: user.currentServerId }).then((serverOnlineMembers) => {
         if (serverOnlineMembers) dispatch(Store.setOnlineMembers(serverOnlineMembers));
-      });
-
-      ipc.api.fetchMemberApplications({ serverId: user.currentServerId }).then((serverMemberApplications) => {
-        if (serverMemberApplications) dispatch(Store.setMemberApplications(serverMemberApplications));
       });
     };
 

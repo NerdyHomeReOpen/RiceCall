@@ -1,4 +1,5 @@
 import type * as Types from '@/types';
+import { Permission } from '@/types';
 
 import {
   fetchUser,
@@ -120,9 +121,13 @@ const initialDataLoader: Types.PopupLoaders = {
   serverSetting: async ({ userId, serverId }: { userId: string; serverId: string }) => {
     const serverPromise = fetchServer({ userId, serverId });
     const serverMembersPromise = fetchServerMembers({ serverId });
-    const memberApplicationsPromise = fetchMemberApplications({ serverId });
-    const [server, serverMembers, memberApplications] = await Promise.all([serverPromise, serverMembersPromise, memberApplicationsPromise]);
-    return { server: required(server, 'server'), serverMembers, memberApplications };
+    const [server, serverMembers] = await Promise.all([serverPromise, serverMembersPromise]);
+    const currentServer = required(server, 'server');
+
+    // Main Service shows a server's member applications to its admins only; anyone else views the server info without them.
+    const memberApplications = currentServer.permissionLevel >= Permission.ServerAdmin ? await fetchMemberApplications({ serverId }) : [];
+
+    return { server: currentServer, serverMembers, memberApplications };
   },
   systemSetting: async ({ userId }: { userId: string }) => {
     const userSettingsPromise = fetchUserSettings({ userId });
