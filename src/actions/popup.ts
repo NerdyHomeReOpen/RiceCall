@@ -112,8 +112,8 @@ export function openInviteMember(userId: Types.User['userId'], serverId: Types.S
   ipc.popup.open('inviteMember', `inviteMember`, { receiverId: userId, serverId });
 }
 
-export function openKickMemberFromChannel(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {
-  ipc.popup.open('kickMemberFromChannel', `kickMemberFromChannel`, { userId, serverId, channelId });
+export function openKickMemberFromChannel(userId: Types.User['userId'], targetId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {
+  ipc.popup.open('kickMemberFromChannel', `kickMemberFromChannel`, { userId, targetId, serverId, channelId });
 }
 
 export function openKickMemberFromServer(userId: Types.User['userId'], serverId: Types.Server['serverId']): void {

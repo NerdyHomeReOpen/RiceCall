@@ -87,7 +87,7 @@ export type PopupRequestData = {
   inviteFriend: { userId: User['userId']; serverId: Server['serverId'] };
   inviteMember: { receiverId: User['userId']; serverId: Server['serverId'] };
   kickMemberFromServer: { userId: User['userId']; serverId: Server['serverId'] };
-  kickMemberFromChannel: { userId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
+  kickMemberFromChannel: { userId: User['userId']; targetId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
   memberApplicationSetting: { userId: User['userId']; serverId: Server['serverId'] };
   serverApp: { userId: User['userId']; serverId: Server['serverId'] };
   serverSetting: { userId: User['userId']; serverId: Server['serverId'] };

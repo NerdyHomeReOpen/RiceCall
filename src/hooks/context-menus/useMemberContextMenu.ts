@@ -100,7 +100,7 @@ export const useMemberContextMenu = ({
       .addForbidTextOption({ isShown: canMuteInChannel, isTextMuted: member.properties.isTextMuted }, () =>
         forbidMemberTextInChannel(member.userId, currentServer.serverId, channel.channelId, !member.properties.isTextMuted),
       )
-      .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () => openKickMemberFromChannel(member.userId, currentServer.serverId, channel.channelId))
+      .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () => openKickMemberFromChannel(user.userId, member.userId, currentServer.serverId, channel.channelId))
       .addKickMemberFromServerOption({ isShown: canKickFromServer }, () => openKickMemberFromServer(member.userId, currentServer.serverId))
       .addBlockMemberFromServerOption({ isShown: canBlockFromServer }, () => openBlockMember(member.userId, currentServer.serverId))
       .addSeparator()
