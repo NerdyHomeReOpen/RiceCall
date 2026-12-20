@@ -41,11 +41,11 @@ export function blockMemberFromServer(userId: Types.User['userId'], serverId: Ty
 }
 
 export function broadcastChannel(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], preset: { type: 'alert'; content: string }): void {
-  ipc.socket.send('actionMessage', { serverId, channelId, preset });
+  ipc.socket.send('sendActionMessage', { serverId, channelId, preset });
 }
 
 export function broadcastServer(serverId: Types.Server['serverId'], preset: { type: 'alert'; content: string }): void {
-  ipc.socket.send('actionMessage', { serverId, preset });
+  ipc.socket.send('sendActionMessage', { serverId, preset });
 }
 
 export function clearQueue(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {
@@ -222,7 +222,7 @@ export function removeMemberFromQueue(userId: Types.User['userId'], serverId: Ty
 }
 
 export function sendChannelMessage(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], preset: Pick<Types.ChannelMessage, 'type' | 'content'>): void {
-  ipc.socket.send('channelMessage', { serverId, channelId, preset });
+  ipc.socket.send('sendChannelMessage', { serverId, channelId, preset });
 }
 
 export function sendFriendApplication(receiverId: Types.User['userId'], preset: Partial<Types.table_friend_applications>, friendGroupId: Types.MyFriendGroup['friendGroupId'] | null): void {
@@ -238,7 +238,7 @@ export function sendMemberInvitation(receiverId: Types.Member['userId'], serverI
 }
 
 export function sendMessage(targetId: Types.User['userId'], preset: Pick<Types.DirectMessage, 'type' | 'content'>): void {
-  ipc.socket.send('directMessage', { targetId, preset });
+  ipc.socket.send('sendDirectMessage', { targetId, preset });
 }
 
 export function terminateMember(userId: Types.User['userId'], serverId: Types.Server['serverId'], userName: Types.User['name']): void {

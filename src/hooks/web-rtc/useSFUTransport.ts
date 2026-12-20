@@ -50,7 +50,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       }
 
       const consumerInfo = await ipc.socket
-        .emit('sfuCreateConsumer', {
+        .emit('createSfuConsumer', {
           transportId: receiveTransportRef.current.id,
           producerId,
           rtpCapabilities: deviceRef.current.rtpCapabilities,
@@ -122,7 +122,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         } catch {}
       }
 
-      const transport = await ipc.socket.emit('sfuCreateTransport', { direction: 'send', channelId }).catch((e: unknown) => {
+      const transport = await ipc.socket.emit('createSfuTransport', { direction: 'send', channelId }).catch((e: unknown) => {
         new Logger('WEB_RTC').error(`Error creating send transport: ${e instanceof Error ? e.message : String(e)}`);
         return null;
       });
@@ -137,7 +137,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       sendTransport.on('connect', ({ dtlsParameters }, callback, errorCallback) => {
         ipc.socket
-          .emit('sfuConnectTransport', { transportId: sendTransport.id, dtlsParameters })
+          .emit('connectSfuTransport', { transportId: sendTransport.id, dtlsParameters })
           .then(() => {
             new Logger('WEB_RTC').info('SendTransport connected to SFU');
             callback();
@@ -147,7 +147,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       sendTransport.on('produce', ({ kind, rtpParameters }, callback, errorCallback) => {
         ipc.socket
-          .emit('sfuCreateProducer', { transportId: sendTransport.id, kind, rtpParameters, channelId })
+          .emit('createSfuProducer', { transportId: sendTransport.id, kind, rtpParameters, channelId })
           .then(({ id }) => {
             new Logger('WEB_RTC').info('SendTransport produced to SFU');
             callback({ id });
@@ -276,7 +276,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       consumersRef.current = {};
 
-      const transport = await ipc.socket.emit('sfuCreateTransport', { direction: 'recv', channelId }).catch((e: unknown) => {
+      const transport = await ipc.socket.emit('createSfuTransport', { direction: 'recv', channelId }).catch((e: unknown) => {
         new Logger('WEB_RTC').error(`Error creating recv transport: ${e instanceof Error ? e.message : String(e)}`);
         return null;
       });
@@ -291,7 +291,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       receiveTransport.on('connect', ({ dtlsParameters }, callback, errorCallback) => {
         ipc.socket
-          .emit('sfuConnectTransport', { transportId: receiveTransport.id, dtlsParameters })
+          .emit('connectSfuTransport', { transportId: receiveTransport.id, dtlsParameters })
           .then(() => {
             new Logger('WEB_RTC').info('RecvTransport connected to SFU');
             callback();
@@ -461,14 +461,14 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
   );
 
   useEffect(() => {
-    const unsubscribe = ipc.socket.on('sfuJoined', async ({ channelId }: { channelId: string }) => {
+    const unsubscribe = ipc.socket.on('joinSfuChannel', async ({ channelId }: { channelId: string }) => {
       const receiveTransport = receiveTransportRef.current;
       const send = sendTransportRef.current;
       const isReceiveHealthy = !!receiveTransport && !receiveTransport.closed && receiveTransport.connectionState === 'connected';
       const isSendHealthy = !Store.store.getState().webrtc.isMicTaken || (!!send && !send.closed && send.connectionState === 'connected');
 
       if (currentChannelIdRef.current === channelId && isReceiveHealthy && isSendHealthy) {
-        new Logger('WEB_RTC').info(`Deduped sfuJoined on Channel(${channelId}): transport already healthy`);
+        new Logger('WEB_RTC').info(`Deduped joinSfuChannel on Channel(${channelId}): transport already healthy`);
         return;
       }
 
@@ -497,7 +497,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
   }, [setupReceive, setupSend, receiveTransportRef, sendTransportRef]);
 
   useEffect(() => {
-    const unsubscribe = ipc.socket.on('sfuLeft', () => {
+    const unsubscribe = ipc.socket.on('leaveSfuChannel', () => {
       closeSend();
       closeReceive();
     });

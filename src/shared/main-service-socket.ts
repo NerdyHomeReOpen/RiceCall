@@ -59,7 +59,7 @@ export type ClientToServerEvents = {
   deleteFriend: (...args: { targetId: string }[]) => void;
   blockUser: (...args: { targetId: string }[]) => void;
   unblockUser: (...args: { targetId: string }[]) => void;
-  stranger: (...args: { targetId: string }[]) => void;
+  markStranger: (...args: { targetId: string }[]) => void;
   createFriendGroup: (...args: { preset: Partial<table_friend_groups> }[]) => void;
   editFriendGroup: (...args: { friendGroupId: string; update: Partial<table_friend_groups> }[]) => void;
   deleteFriendGroup: (...args: { friendGroupId: string }[]) => void;
@@ -105,16 +105,16 @@ export type ClientToServerEvents = {
   increaseUserQueueTime: (...args: { serverId: string; channelId: string; userId: string }[]) => void;
   moveUserQueuePosition: (...args: { serverId: string; channelId: string; userId: string; position: number }[]) => void;
   controlQueue: (...args: { serverId: string; channelId: string }[]) => void;
-  channelMessage: (...args: { serverId: string; channelId: string; preset: Pick<ChannelMessage, 'type' | 'content'> }[]) => void;
-  actionMessage: (...args: { serverId: string; channelId?: string; preset: { type: 'alert'; content: string } }[]) => void;
-  directMessage: (...args: { targetId: string; preset: Pick<DirectMessage, 'type' | 'content'> }[]) => void;
+  sendChannelMessage: (...args: { serverId: string; channelId: string; preset: Pick<ChannelMessage, 'type' | 'content'> }[]) => void;
+  sendActionMessage: (...args: { serverId: string; channelId?: string; preset: { type: 'alert'; content: string } }[]) => void;
+  sendDirectMessage: (...args: { targetId: string; preset: Pick<DirectMessage, 'type' | 'content'> }[]) => void;
   shakeWindow: (...args: { targetId: string }[]) => void;
 };
 
 // Return types are the ACK data so each side wraps them in ACK<T> the same way.
 export type ClientToServerEventsWithAck = {
-  showViewer: (payload: { channelId: string }) => { viewer: ShowViewer };
-  showGift: (payload: { channelId: string; action: ShowAction; requestId: string }) => { isDuplicate: boolean; viewer: ShowViewer };
+  getShowViewer: (payload: { channelId: string }) => { viewer: ShowViewer };
+  sendShowGift: (payload: { channelId: string; action: ShowAction; requestId: string }) => { isDuplicate: boolean; viewer: ShowViewer };
 };
 
 // Each <entity>Update carries the changed fields in the shape of the full type: outer keys replace, properties merge key by key.
@@ -150,8 +150,8 @@ export type ServerToClientEvents = {
   actionMessage: (...args: PromptMessage[]) => void;
   directMessage: (...args: (DirectMessage | DirectMessageNotice)[]) => void;
   shakeWindow: (...args: (DirectMessage | DirectMessageNotice)[]) => void;
-  sfuJoined: (...args: { channelId: string }[]) => void;
-  sfuLeft: () => void;
+  joinSfuChannel: (...args: { channelId: string }[]) => void;
+  leaveSfuChannel: () => void;
   sfuProducerAdd: (...args: { userId: string; producerId: string; channelId: string }[]) => void;
   sfuProducerRemove: (...args: { userId: string; producerId: string }[]) => void;
   playSound: (...args: ('enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage' | 'startSpeaking' | 'stopSpeaking')[]) => void;

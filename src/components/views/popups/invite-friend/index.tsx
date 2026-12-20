@@ -137,7 +137,7 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
       const formattedMessage = `<a href='${invitationLink}' type='invitation' customLink='true' >${invitationLink}</a>`;
 
       for (const userId of selectedUserIds) {
-        ipc.socket.send('directMessage', { targetId: userId, preset: { type: 'dm', content: formattedMessage } });
+        ipc.socket.send('sendDirectMessage', { targetId: userId, preset: { type: 'dm', content: formattedMessage } });
       }
 
       ipc.popup.close(id);
