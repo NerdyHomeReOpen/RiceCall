@@ -48,7 +48,9 @@ export async function fetchFriendApplications(params: Types.MainServiceQuery<'/f
 
 // With the operator's own userId Main Service answers MyServer; without userId it answers Server.
 export async function fetchServer(params: { userId: string; serverId: string }): Promise<Types.MyServer | null>;
+
 export async function fetchServer(params: { serverId: string }): Promise<Types.Server | null>;
+
 export async function fetchServer(params: Types.MainServiceQuery<'/server'>): Promise<Types.MainServiceData<'/server'>> {
   return (await get('/server', params)).data;
 }

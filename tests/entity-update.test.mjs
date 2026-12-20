@@ -6,14 +6,12 @@ const { applyEntityUpdate } = await import('@/utils/entity-update');
 test('outer keys replace the whole value and properties merge key by key', () => {
   const server = { serverId: 's1', name: 'old', tags: ['a', 'b'], properties: { serverPermissionLevel: 2, isFavorite: true } };
   const updated = applyEntityUpdate(server, { name: 'new', tags: ['c'], properties: { serverPermissionLevel: 5 } });
-
   assert.deepEqual(updated, { serverId: 's1', name: 'new', tags: ['c'], properties: { serverPermissionLevel: 5, isFavorite: true } });
 });
 
 test('an update without properties keeps the current properties', () => {
   const channel = { channelId: 'c1', name: 'old', properties: { isTextMuted: true } };
   const updated = applyEntityUpdate(channel, { name: 'new' });
-
   assert.equal(updated.name, 'new');
   assert.equal(updated.properties, channel.properties);
 });

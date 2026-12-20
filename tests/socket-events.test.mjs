@@ -3,13 +3,11 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const { EMIT_EVENTS, ON_EVENTS, SEND_EVENTS } = await import('@/configs/socket');
-
 const contract = readFileSync(new URL('../src/shared/main-service-socket.ts', import.meta.url), 'utf8');
 const SFU_REQUESTS = ['connectSfuTransport', 'createSfuTransport', 'createSfuProducer', 'createSfuConsumer'];
 
 function contractEvents(typeName) {
   const body = contract.match(new RegExp(`export type ${typeName} = \\{\\n([\\s\\S]*?)\\n\\};`))[1];
-
   return [...body.matchAll(/^ {2}(\w+):/gm)].map((match) => match[1]);
 }
 

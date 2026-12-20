@@ -79,6 +79,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
 
   // Main Service filters another user's lists by their share settings; the signed-in user sees all of their own servers.
   const { recentServers, joinedServers, favoriteServers } = useMemo(() => (isSelf ? getOwnServerLists(servers) : targetServers), [isSelf, servers, targetServers]);
+
   const isRecentServersHidden = recentServers === null;
   const isJoinedServersHidden = joinedServers === null;
   const isFavoriteServersHidden = favoriteServers === null;

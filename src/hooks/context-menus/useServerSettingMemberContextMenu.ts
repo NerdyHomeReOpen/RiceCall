@@ -21,12 +21,14 @@ export const useServerSettingMemberContextMenu = ({ user, server, member, permis
   const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && member.properties.serverPermissionLevel >= Permission.Member;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
   const canManageMember = !isSelf && isLowerLevel && member.properties.serverPermissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;
+
   const canTerminateMember =
     !isSelf &&
     isLowerLevel &&
     member.properties.serverPermissionLevel >= Permission.Member &&
     member.properties.serverPermissionLevel < Permission.ServerOwner &&
     permissionLevel >= Permission.ServerAdmin;
+
   const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.properties.serverPermissionLevel < Permission.ServerOwner;
 
   const buildContextMenu = useCallback(() => {

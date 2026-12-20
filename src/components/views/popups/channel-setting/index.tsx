@@ -325,6 +325,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
       channel.channelId,
       objectDiff<Types.Channel & { password: string }>({ ...channel, password: channel.password ?? '' }, { ...channelData, password: channelData.password ?? '' }),
     );
+
     ipc.popup.close(id);
   };
 
