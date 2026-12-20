@@ -102,8 +102,9 @@ const initialDataLoader: Types.PopupLoaders = {
     const [member] = await Promise.all([memberPromise]);
     return { member: required(member, 'member') };
   },
-  kickMemberFromChannel: async ({ userId, serverId, channelId }: { userId: string; serverId: string; channelId: string }) => {
-    const memberPromise = fetchMember({ userId, serverId });
+  // GET /channel only answers for the caller, so the channel is read as the operator and the member as the target.
+  kickMemberFromChannel: async ({ userId, targetId, serverId, channelId }: { userId: string; targetId: string; serverId: string; channelId: string }) => {
+    const memberPromise = fetchMember({ userId: targetId, serverId });
     const channelPromise = fetchChannel({ userId, serverId, channelId });
     const [member, channel] = await Promise.all([memberPromise, channelPromise]);
     return { channel: required(channel, 'channel'), member: required(member, 'member') };
