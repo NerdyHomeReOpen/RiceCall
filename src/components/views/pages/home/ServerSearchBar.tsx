@@ -30,9 +30,9 @@ const ServerSearchBar: React.FC = React.memo(() => {
   );
 
   const servers = useAppSelector((state) => state.servers.data, shallowEqual);
-  const [exactMatch, setExactMatch] = useState<Types.table_servers | null>(null);
-  const [personalResults, setPersonalResults] = useState<Types.table_servers[]>([]);
-  const [relatedResults, setRelatedResults] = useState<Types.table_servers[]>([]);
+  const [exactMatch, setExactMatch] = useState<Types.Server | null>(null);
+  const [personalResults, setPersonalResults] = useState<Types.Server[]>([]);
+  const [relatedResults, setRelatedResults] = useState<Types.Server[]>([]);
   const hasResults = !!exactMatch || !!personalResults.length || !!relatedResults.length;
   const hasInput = !!inputRef.current?.value.trim();
 
@@ -53,7 +53,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
         return Number(bHasId) - Number(aHasId);
       });
 
-      const { exact, personal, related } = sorted.reduce<{ exact: Types.table_servers | null; personal: Types.table_servers[]; related: Types.table_servers[] }>(
+      const { exact, personal, related } = sorted.reduce<{ exact: Types.Server | null; personal: Types.Server[]; related: Types.Server[] }>(
         (grouped, server) => {
           if (server.specialId === currentQuery || server.displayId === currentQuery) grouped.exact = server;
           else if (servers.some((personalServer) => personalServer.serverId === server.serverId)) grouped.personal.push(server);
@@ -90,7 +90,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
   };
 
   const selectServer = useCallback(
-    (server: Types.table_servers) => {
+    (server: Types.Server) => {
       if (getIsLoading() || user.currentServerId === server.serverId) return;
       loadServer(server.specialId || server.displayId);
       ipc.socket.send('connectServer', { serverId: server.serverId });
@@ -116,7 +116,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
     clearSearchState(true);
   };
 
-  const handleServerSelect = (server: Types.table_servers) => {
+  const handleServerSelect = (server: Types.Server) => {
     selectServer(server);
   };
 

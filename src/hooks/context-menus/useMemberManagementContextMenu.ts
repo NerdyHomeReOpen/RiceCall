@@ -8,25 +8,30 @@ import { ContextMenu } from '@/utils/context-menu';
 import { terminateMember, editChannelPermission, editServerPermission } from '@/actions';
 
 interface UseMemberManagementContextMenuProps {
-  user: Pick<Types.User, 'userId' | 'permissionLevel'>;
-  currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel'>;
-  channel: Pick<Types.Channel | Types.Category, 'channelId' | 'categoryId' | 'permissionLevel'>;
-  member: Pick<Types.OnlineMember | Types.ChannelMessage, 'userId' | 'permissionLevel' | 'name'>;
+  user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
+  currentServer: Pick<Types.MyServer, 'serverId' | 'properties'>;
+  channel: Pick<Types.MyChannel, 'channelId' | 'categoryId' | 'properties'>;
+  member: Pick<Types.User, 'userId' | 'name'> & { properties: Pick<Types.ServerOnlineMember, 'effectivePermissionLevel'> };
 }
 
 export type UseMemberManagementContextMenuResult = { buildMemberManagementContextMenu: () => Types.ContextMenuItem[] };
 
 export const useMemberManagementContextMenu = ({ user, currentServer, channel, member }: UseMemberManagementContextMenuProps): UseMemberManagementContextMenuResult => {
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, channel.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
   const isSelf = user.userId === member.userId;
-  const isLowerLevel = member.permissionLevel < permissionLevel;
-  const isMemberChannelMod = member.permissionLevel >= Permission.ChannelMod;
-  const isMemberChannelAdmin = member.permissionLevel >= Permission.ChannelAdmin;
-  const isMemberServerAdmin = member.permissionLevel >= Permission.ServerAdmin;
-  const canTerminateMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Member && member.permissionLevel < Permission.ServerOwner && permissionLevel >= Permission.ServerAdmin;
-  const canSetChannelMod = !!channel.categoryId && permissionLevel >= Permission.ChannelAdmin && member.permissionLevel < Permission.ChannelAdmin;
-  const canSetChannelAdmin = permissionLevel >= Permission.ServerAdmin && member.permissionLevel < Permission.ServerAdmin;
-  const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.permissionLevel < Permission.ServerOwner;
+  const isLowerLevel = member.properties.effectivePermissionLevel < permissionLevel;
+  const isMemberChannelMod = member.properties.effectivePermissionLevel >= Permission.ChannelMod;
+  const isMemberChannelAdmin = member.properties.effectivePermissionLevel >= Permission.ChannelAdmin;
+  const isMemberServerAdmin = member.properties.effectivePermissionLevel >= Permission.ServerAdmin;
+  const canTerminateMember =
+    !isSelf &&
+    isLowerLevel &&
+    member.properties.effectivePermissionLevel >= Permission.Member &&
+    member.properties.effectivePermissionLevel < Permission.ServerOwner &&
+    permissionLevel >= Permission.ServerAdmin;
+  const canSetChannelMod = !!channel.categoryId && permissionLevel >= Permission.ChannelAdmin && member.properties.effectivePermissionLevel < Permission.ChannelAdmin;
+  const canSetChannelAdmin = permissionLevel >= Permission.ServerAdmin && member.properties.effectivePermissionLevel < Permission.ServerAdmin;
+  const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.properties.effectivePermissionLevel < Permission.ServerOwner;
 
   const buildMemberManagementContextMenu = useCallback(
     () =>

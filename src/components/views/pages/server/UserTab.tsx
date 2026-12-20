@@ -20,7 +20,7 @@ import LevelIcon from '@/components/features/level-icon';
 
 interface UserTabProps {
   member: Types.OnlineMember;
-  channel: Types.Channel | Types.Category;
+  channel: Types.MyChannel;
   isPasswordNeeded: boolean;
   canJoin: boolean;
 }
@@ -36,7 +36,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   const user = useAppSelector(
     (state) => ({
       userId: state.user.data.userId,
-      permissionLevel: state.user.data.permissionLevel,
+      globalPermissionLevel: state.user.data.globalPermissionLevel,
     }),
     shallowEqual,
   );
@@ -44,7 +44,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   const currentServer = useAppSelector(
     (state) => ({
       serverId: state.currentServer.data.serverId,
-      permissionLevel: state.currentServer.data.permissionLevel,
+      properties: state.currentServer.data.properties,
       lobbyId: state.currentServer.data.lobbyId,
     }),
     shallowEqual,
@@ -53,7 +53,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   const currentChannel = useAppSelector(
     (state) => ({
       channelId: state.currentChannel.data.channelId,
-      permissionLevel: state.currentChannel.data.permissionLevel,
+      properties: state.currentChannel.data.properties,
     }),
     shallowEqual,
   );
@@ -63,10 +63,10 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `user-${member.userId}`, shallowEqual);
   const isSpeaking = useAppSelector((state) => (member.userId === user.userId ? !!state.webrtc.speakingById['user'] : !!state.webrtc.speakingById[member.userId]), shallowEqual);
   const isMuted = useAppSelector((state) => !!state.webrtc.mutedById[member.userId], shallowEqual);
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, channel.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
   const isSelf = member.userId === user.userId;
-  const isFriend = useMemo(() => friends.some((f) => f.targetId === member.userId && f.relationStatus === RelationStatus.Friend), [friends, member.userId]);
-  const isLowerLevel = member.permissionLevel < permissionLevel;
+  const isFriend = useMemo(() => friends.some((f) => f.userId === member.userId && f.properties.relationStatus === RelationStatus.Friend), [friends, member.userId]);
+  const isLowerLevel = member.properties.effectivePermissionLevel < permissionLevel;
   const isChannelQueueMode = channel.voiceMode === 'queue';
   const isDraggable = !isSelf && isLowerLevel && permissionLevel >= Permission.ChannelMod;
   const hasVip = member.vip > 0;
@@ -88,7 +88,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   });
 
   const getStatusIconPosition = () => {
-    if (isMuted || member.isVoiceMuted) return 'bg-[position:-12px_0]';
+    if (isMuted || member.properties.isVoiceMuted) return 'bg-[position:-12px_0]';
     if (isSpeaking) return 'bg-[position:-24px_0]';
     return 'bg-[position:-36px_0]';
   };
@@ -140,7 +140,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
 
   const getNameClass = () => {
     if (hasVip) return 'text-text-vip-name';
-    if (member.nickname) return 'text-text-nickname';
+    if (member.properties.nickname) return 'text-text-nickname';
     return 'text-text-color-quaternary';
   };
 
@@ -156,13 +156,13 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
       onDragStart={handleTabDragStart}
       onContextMenu={handleTabContextMenu}
     >
-      <div className={`min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${member.isTextMuted ? 'bg-[position:0_0]' : 'bg-[position:-36px_0]'}`} />
+      <div className={`min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${member.properties.isTextMuted ? 'bg-[position:0_0]' : 'bg-[position:-36px_0]'}`} />
       <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
-      <div className={`permission-${member.gender} permission-lv-${member.permissionLevel}`} />
+      <div className={`permission-${member.gender} permission-lv-${member.properties.effectivePermissionLevel}`} />
       {hasVip && <div className={`vip-icon vip-${member.vip}`} />}
-      <div className={`truncate ${getNameClass()}`}>{member.nickname || member.name}</div>
+      <div className={`truncate ${getNameClass()}`}>{member.properties.nickname || member.name}</div>
       <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} showTooltip={false} />
-      <BadgeList badges={JSON.parse(member.badges)} position="left-bottom" direction="right-bottom" maxDisplay={5} />
+      <BadgeList badges={member.badges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
       {isSelf && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.svg')] bg-no-repeat bg-cover" />}
     </div>
   );

@@ -23,7 +23,7 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
   const user = useAppSelector(
     (state) => ({
       userId: state.user.data.userId,
-      permissionLevel: state.user.data.permissionLevel,
+      globalPermissionLevel: state.user.data.globalPermissionLevel,
     }),
     shallowEqual,
   );
@@ -31,7 +31,7 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
   const currentServer = useAppSelector(
     (state) => ({
       serverId: state.currentServer.data.serverId,
-      permissionLevel: state.currentServer.data.permissionLevel,
+      properties: state.currentServer.data.properties,
     }),
     shallowEqual,
   );
@@ -39,13 +39,13 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
   const currentChannel = useAppSelector(
     (state) => ({
       channelId: state.currentChannel.data.channelId,
-      permissionLevel: state.currentChannel.data.permissionLevel,
+      properties: state.currentChannel.data.properties,
     }),
     shallowEqual,
   );
 
   const channels = useAppSelector((state) => state.channels.data, shallowEqual);
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const { buildContextMenu } = useChannelEventContextMenu({ user, currentServer, event, permissionLevel });
 
   const getChannelName = (channelId: string | null) => {
@@ -111,8 +111,10 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
   return (
     <div className="flex flex-row gap-[5px] items-center justify-between py-[5px] px-[15px] cursor-pointer border-b border-text-color-octonary hover:bg-hover" onContextMenu={handleContextMenu}>
       <div className="flex flex-row items-center min-w-[200px] overflow-hidden text-ellipsis whitespace-nowrap">
-        <div className={`permission-${event.gender} permission-lv-${event.permissionLevel}`} />
-        <div className={`pl-[5px] overflow-hidden text-ellipsis whitespace-nowrap ${event.nickname ? 'text-text-nickname' : 'text-text-color-quaternary'}`}>{event.nickname || event.name}</div>
+        <div className={`permission-${event.gender} permission-lv-${event.properties.effectivePermissionLevel}`} />
+        <div className={`pl-[5px] overflow-hidden text-ellipsis whitespace-nowrap ${event.properties.nickname ? 'text-text-nickname' : 'text-text-color-quaternary'}`}>
+          {event.properties.nickname || event.name}
+        </div>
       </div>
       {section === 'current' ? getCurrentActionContent(event) : getActionContent(event)}
       <div className="text-text-color-quaternary" title={getFormatDate(event.timestamp, 'all')}>
@@ -141,7 +143,7 @@ const ChannelEventPopup: React.FC = React.memo(() => {
   const channelEvents = useAppSelector((state) => state.channelEvents.data, shallowEqual);
   const isCurrentChannelTab = selectTab === 'current';
   const isAllChannelTab = selectTab === 'all';
-  const filteredChannelEvents = channelEvents.filter((e) => e.name.toLowerCase().includes(query.toLowerCase()) || e.nickname?.toLowerCase().includes(query.toLowerCase()));
+  const filteredChannelEvents = channelEvents.filter((e) => e.name.toLowerCase().includes(query.toLowerCase()) || e.properties.nickname?.toLowerCase().includes(query.toLowerCase()));
   const sortedChannelEvents = filteredChannelEvents.sort((a, b) => b.timestamp - a.timestamp);
 
   const sortedCurrentChannelEvents = filteredChannelEvents

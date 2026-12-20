@@ -7,7 +7,7 @@ import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/e
 
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 
-async function register(formData: { account: string; password: string; email: string; username: string; locale: string }) {
+async function register(formData: { account: string; password: string; email: string; name: string; locale: string }) {
   return await _register(formData).catch((e: unknown) => {
     const error = e instanceof Error ? e : new Error(String(e));
     createPopup('dialogError', 'dialogError', { error }, true);
@@ -107,7 +107,7 @@ export function registerAuthHandlers(): void {
     return await logout();
   });
 
-  ipcMain.handle('auth-register', async (_, formData: { account: string; password: string; email: string; username: string; locale: string }) => {
+  ipcMain.handle('auth-register', async (_, formData: { account: string; password: string; email: string; name: string; locale: string }) => {
     return await register(formData);
   });
 

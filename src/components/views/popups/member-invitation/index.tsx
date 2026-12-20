@@ -30,7 +30,7 @@ const MemberInvitationPopup: React.FC = React.memo(() => {
         </div>
         <div className="flex flex-col gap-[5px] items-center justify-start w-full h-auto p-[15px] overflow-y-scroll">
           {memberInvitations.map((invitation) => (
-            <MemberInvitationItem key={invitation.serverId} invitation={invitation} />
+            <MemberInvitationItem key={invitation.server.serverId} invitation={invitation} />
           ))}
         </div>
       </div>

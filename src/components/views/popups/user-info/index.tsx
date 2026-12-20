@@ -28,6 +28,19 @@ import FavoriteServerCard from './FavoriteServerCard';
 
 type UserInfoPopupProps = Types.PopupProps<'userInfo'>;
 
+function getOwnServerLists(servers: Types.MyServer[]): Types.SharedServerLists {
+  const byPermission = (a: Types.MyServer, b: Types.MyServer) => b.properties.serverPermissionLevel - a.properties.serverPermissionLevel;
+
+  return {
+    recentServers: servers
+      .filter((s) => s.properties.isRecent)
+      .sort((a, b) => b.properties.lastConnectedAt - a.properties.lastConnectedAt)
+      .slice(0, 4),
+    joinedServers: servers.filter((s) => s.properties.serverPermissionLevel >= Permission.Member && s.properties.serverPermissionLevel < Permission.ServerAdmin).sort(byPermission),
+    favoriteServers: servers.filter((s) => s.properties.isFavorite && s.properties.serverPermissionLevel < Permission.ServerAdmin).sort(byPermission),
+  };
+}
+
 const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: targetData, targetServers }) => {
   const { t } = useTranslation();
   const { showEmojiPicker } = useContextMenu();
@@ -35,6 +48,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const signatureInputRef = useRef<HTMLInputElement>(null);
   const isUploadingRef = useRef<boolean>(false);
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
+  const servers = useAppSelector((state) => state.servers.data, shallowEqual);
 
   const user = useAppSelector(
     (state) => ({
@@ -54,32 +68,20 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1);
   const dayOptions = Array.from({ length: new Date(target.birthYear, target.birthMonth, 0).getDate() }, (_, i) => i + 1);
   const isSelf = user.userId === target.userId;
-  const isRecentServersHidden = !isSelf && !target.shareRecentServers;
-  const isJoinedServersHidden = !isSelf && !target.shareJoinedServers;
-  const isFavoriteServersHidden = !isSelf && !target.shareFavoriteServers;
-  const isFriend = friends.find((f) => f.targetId === target.userId && f.relationStatus === RelationStatus.Friend) !== undefined;
+  const isFriend = friends.find((f) => f.userId === target.userId && f.properties.relationStatus === RelationStatus.Friend) !== undefined;
   const isAboutTab = selectedTabId === 'about';
   const isServersTab = selectedTabId === 'servers';
   const isEditTab = selectedTabId === 'edit';
   const isJoinedServersView = serversView === 'joined';
   const isFavoriteServersView = serversView === 'favorite';
   const canSubmit = target.name.trim().length > 0 && target.gender.trim().length > 0 && target.country.trim().length > 0 && target.birthYear > 0 && target.birthMonth > 0 && target.birthDay > 0;
-  const badges = typeof target.badges === 'string' ? JSON.parse(target.badges) : target.badges;
+  const badges = target.badges;
 
-  const joinedServers = useMemo(() => {
-    return targetServers.filter((s) => s.permissionLevel >= Permission.Member && s.permissionLevel < Permission.ServerAdmin).sort((a, b) => b.permissionLevel - a.permissionLevel);
-  }, [targetServers]);
-
-  const favoriteServers = useMemo(() => {
-    return targetServers.filter((s) => s.isFavorite && s.permissionLevel < Permission.ServerAdmin).sort((a, b) => b.permissionLevel - a.permissionLevel);
-  }, [targetServers]);
-
-  const recentServers = useMemo(() => {
-    return targetServers
-      .filter((s) => s.isRecent)
-      .sort((a, b) => b.lastConnectedAt - a.lastConnectedAt)
-      .slice(0, 4);
-  }, [targetServers]);
+  // Main Service filters another user's lists by their share settings; the signed-in user sees all of their own servers.
+  const { recentServers, joinedServers, favoriteServers } = useMemo(() => (isSelf ? getOwnServerLists(servers) : targetServers), [isSelf, servers, targetServers]);
+  const isRecentServersHidden = recentServers === null;
+  const isJoinedServersHidden = joinedServers === null;
+  const isFavoriteServersHidden = favoriteServers === null;
 
   const getUserAge = () => {
     const birthDate = new Date(target.birthYear, target.birthMonth - 1, target.birthDay);
@@ -102,7 +104,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   );
 
   const handleServerSelect = (server: Types.Server) => {
-    ipc.server.select({ serverDisplayId: server.specialId || server.displayId, serverId: server.serverId, timestamp: Date.now() });
+    ipc.server.select({ serverDisplayId: server.specialId || server.displayId, serverId: server.serverId, sentAt: Date.now() });
   };
 
   const handleAvatarClick = () => {
@@ -353,12 +355,12 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
               isRecentServersHidden,
               'not-public-recent-servers',
               'no-recent-servers',
-              recentServers.map((server) => <RecentServerCard key={server.serverId} target={target} server={server} onServerSelect={handleServerSelect} />),
+              (recentServers ?? []).map((server) => <RecentServerCard key={server.serverId} target={target} server={server} onServerSelect={handleServerSelect} />),
             )}
           </div>
           <div className="label">{t('recent-earned')}</div>
           <div className="flex gap-[2px] items-center min-h-[30px] p-[2px] bg-background-secondary border border-border">
-            {badges.map((badge: Types.Badge) => (
+            {badges.map((badge) => (
               <div key={badge.badgeId} className="flex p-[2px] border border-transparent hover:bg-hover hover:border-border hover:rounded-[2px]">
                 <BadgeItem key={badge.badgeId} badge={badge} position="left-top" direction="right-top" />
               </div>
@@ -377,7 +379,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
               isJoinedServersHidden,
               'not-public-joined-servers',
               'no-joined-servers',
-              joinedServers.map((server) => <JoinedServerCard key={server.serverId} target={target} server={server} onServerSelect={handleServerSelect} />),
+              (joinedServers ?? []).map((server) => <JoinedServerCard key={server.serverId} target={target} server={server} onServerSelect={handleServerSelect} />),
             )}
           </div>
           <div className="flex flex-row flex-wrap gap-[5px] items-center justify-start py-[5px] px-0" style={isFavoriteServersView ? {} : { display: 'none' }}>
@@ -385,7 +387,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
               isFavoriteServersHidden,
               'not-public-favorite-servers',
               'no-favorite-servers',
-              favoriteServers.map((server) => <FavoriteServerCard key={server.serverId} target={target} server={server} onServerSelect={handleServerSelect} />),
+              (favoriteServers ?? []).map((server) => <FavoriteServerCard key={server.serverId} target={target} server={server} onServerSelect={handleServerSelect} />),
             )}
           </div>
         </div>

@@ -31,6 +31,7 @@ import BadgeList from '@/components/features/badge-list';
 import LevelIcon from '@/components/features/level-icon';
 import UnreadMessageAlert from '@/components/features/unread-message-alert';
 
+import { isDirectMessageBetween } from '@/utils/direct-message';
 import { toTags } from '@/utils/tag-converter';
 import { Env } from '@/utils/env';
 
@@ -72,12 +73,15 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   const [unreadMessageCount, setUnreadMessageCount] = useState<number>(0);
   const textLength = editor?.getText().length || 0;
   const isWarning = textLength > MAX_INPUT_LENGTH;
-  const isFriend = friends.find((f) => f.targetId === target.userId && f.relationStatus === RelationStatus.Friend) !== undefined;
-  const isBlocked = friends.find((f) => f.targetId === target.userId && f.isBlocked) !== undefined;
+  const friend = friends.find((f) => f.userId === target.userId);
+  const isFriend = friend?.properties.relationStatus === RelationStatus.Friend;
+  const isBlocked = friend?.properties.isBlocked === true;
+  // Main Service leaves it null unless the friend shares it, so the App does not filter it again.
+  const targetCurrentServerId = friend?.currentServerId ?? null;
   const isOffline = target.status === 'offline';
   const isOnlineFriend = isFriend && !isOffline;
   const hasVip = target.vip > 0;
-  const badges = typeof target.badges === 'string' ? JSON.parse(target.badges) : target.badges;
+  const badges = target.badges;
   const hasBadges = badges.length > 0;
 
   const syncStyles = useCallback(() => {
@@ -169,7 +173,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     if (isFriend) {
       ipc.socket.send('shakeWindow', { targetId: target.userId });
     } else {
-      setDirectMessages((prev) => [...prev, { type: 'warn', content: t('non-friend-warning-message'), timestamp: Date.now(), parameter: {}, contentMetadata: {} }]);
+      setDirectMessages((prev) => [...prev, { type: 'warn', content: t('non-friend-warning-message'), sentAt: Date.now(), parameter: {}, contentMetadata: {} }]);
     }
 
     setCanShakeWindow(false);
@@ -181,7 +185,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   };
 
   const handleServerSelect = (server: Types.Server) => {
-    ipc.server.select({ serverDisplayId: server.specialId || server.displayId, serverId: server.serverId, timestamp: Date.now() });
+    ipc.server.select({ serverDisplayId: server.specialId || server.displayId, serverId: server.serverId, sentAt: Date.now() });
   };
 
   const handleScroll = () => {
@@ -268,17 +272,15 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   }, [editor, syncStyles]);
 
   useEffect(() => {
-    const canFetchTargetServer = Boolean(target.userId && target.shareCurrentServer && !isBlocked && isFriend && targetCurrentServer);
-
-    if (!canFetchTargetServer || !targetCurrentServer) {
+    if (!targetCurrentServerId) {
       setTargetCurrentServer(null);
       return;
     }
 
-    ipc.api.fetchServer({ userId: target.userId, serverId: targetCurrentServer.serverId }).then((server) => {
+    ipc.api.fetchServer({ serverId: targetCurrentServerId }).then((server) => {
       if (server) setTargetCurrentServer(server);
     });
-  }, [target.userId, target.shareCurrentServer, targetCurrentServer, isBlocked, isFriend]);
+  }, [targetCurrentServerId]);
 
   useEffect(() => {
     if (!isFriend) ipc.socket.send('stranger', { targetId: target.userId });
@@ -289,7 +291,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     const lastMessage = directMessages[directMessages.length - 1];
     const isBottom = messageAreaRef.current.scrollHeight - messageAreaRef.current.scrollTop - messageAreaRef.current.clientHeight <= 100;
 
-    if (lastMessage.type !== 'dm' || lastMessage.userId === user.userId) {
+    if (lastMessage.type !== 'dm' || lastMessage.sender.userId === user.userId) {
       setTimeout(() => scrollToBottom(), 50);
     } else if (isBottom) {
       setTimeout(() => scrollToBottom(), 50);
@@ -315,10 +317,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     const onDirectMessage = (...args: (Types.DirectMessage | Types.DirectMessageNotice)[]) => {
       args.forEach((item) => {
         if (!item) return;
-        const user1Id = user.userId.localeCompare(target.userId) < 0 ? user.userId : target.userId;
-        const user2Id = user.userId.localeCompare(target.userId) < 0 ? target.userId : user.userId;
-        const isCurrentConversation = item.user1Id === user1Id && item.user2Id === user2Id;
-        if (isCurrentConversation) setDirectMessages((prev) => [...prev, item]);
+        if (isDirectMessageBetween(item, user.userId, target.userId)) setDirectMessages((prev) => [...prev, item]);
       });
     };
 
@@ -331,11 +330,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     const onShakeWindow = (...args: (Types.DirectMessage | Types.DirectMessageNotice)[]) => {
       args.forEach((item) => {
         if (!item) return;
-        const user1Id = user.userId.localeCompare(target.userId) < 0 ? user.userId : target.userId;
-        const user2Id = user.userId.localeCompare(target.userId) < 0 ? target.userId : user.userId;
-        const isCurrentConversation = item.user1Id === user1Id && item.user2Id === user2Id;
 
-        if (isCurrentConversation) {
+        if (isDirectMessageBetween(item, user.userId, target.userId)) {
           setDirectMessages((prev) => [...prev, item]);
           const start = performance.now();
 
@@ -405,7 +401,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
             <div className="flex flex-nowrap">
               <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={false} />
               {hasBadges ? <div className="w-[2px] h-[15px] mx-[10px] bg-[url('/mf_spliter.svg')] bg-cover" /> : ''}
-              <BadgeList badges={JSON.parse(target.badges)} position="left-bottom" direction="right-bottom" maxDisplay={13} isGridLayout={true} />
+              <BadgeList badges={target.badges} position="left-bottom" direction="right-bottom" maxDisplay={13} isGridLayout={true} />
             </div>
           </div>
           <div>

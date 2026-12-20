@@ -8,7 +8,7 @@ import { ContextMenu } from '@/utils/context-menu';
 
 interface UseFriendGroupContextMenuProps {
   user: Pick<Types.User, 'userId'>;
-  friendGroup: Pick<Types.FriendGroup, 'friendGroupId' | 'name'>;
+  friendGroup: Pick<Types.MyFriendGroup, 'friendGroupId' | 'name'>;
 }
 
 export const useFriendGroupContextMenu = ({ user, friendGroup }: UseFriendGroupContextMenuProps): Types.ContextMenuBuilder => {

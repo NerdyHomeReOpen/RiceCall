@@ -2,26 +2,33 @@ import type * as Types from '@/types';
 
 import { modules } from '@/main/modules';
 
+// With the operator's own userId Main Service answers MyServer; without userId it answers Server.
+function fetchServer(params: { userId: string; serverId: string }): Promise<Types.MyServer | null>;
+function fetchServer(params: { serverId: string }): Promise<Types.Server | null>;
+async function fetchServer(params: { userId?: string; serverId: string }): Promise<Types.MyServer | Types.Server | null> {
+  return await modules.default.fetchServer(params);
+}
+
 export const api = {
   fetchUser: async (params: { userId: string }): Promise<Types.User | null> => {
     return await modules.default.fetchUser(params);
   },
-  fetchUserHotReload: async (params: { userId: string }): Promise<Types.User | null> => {
+  fetchUserHotReload: async (params: { userId: string }): Promise<Types.MyUser | null> => {
     return await modules.default.fetchUserHotReload(params);
   },
-  fetchFriend: async (params: { userId: string; targetId: string }): Promise<Types.Friend | null> => {
+  fetchFriend: async (params: { userId: string; targetId: string }): Promise<Types.MyFriend | null> => {
     return await modules.default.fetchFriend(params);
   },
-  fetchFriends: async (params: { userId: string }): Promise<Types.Friend[]> => {
+  fetchFriends: async (params: { userId: string }): Promise<Types.MyFriend[]> => {
     return await modules.default.fetchFriends(params);
   },
-  fetchFriendActivities: async (params: { userId: string }): Promise<Types.FriendActivity[]> => {
+  fetchFriendActivities: async (params: { userId: string }): Promise<Types.MyFriendActivity[]> => {
     return await modules.default.fetchFriendActivities(params);
   },
-  fetchFriendGroup: async (params: { userId: string; friendGroupId: string }): Promise<Types.FriendGroup | null> => {
+  fetchFriendGroup: async (params: { userId: string; friendGroupId: string }): Promise<Types.MyFriendGroup | null> => {
     return await modules.default.fetchFriendGroup(params);
   },
-  fetchFriendGroups: async (params: { userId: string }): Promise<Types.FriendGroup[]> => {
+  fetchFriendGroups: async (params: { userId: string }): Promise<Types.MyFriendGroup[]> => {
     return await modules.default.fetchFriendGroups(params);
   },
   fetchFriendApplication: async (params: { receiverId: string; senderId: string }): Promise<Types.FriendApplication | null> => {
@@ -30,10 +37,8 @@ export const api = {
   fetchFriendApplications: async (params: { receiverId: string }): Promise<Types.FriendApplication[]> => {
     return await modules.default.fetchFriendApplications(params);
   },
-  fetchServer: async (params: { userId: string; serverId: string }): Promise<Types.Server | null> => {
-    return await modules.default.fetchServer(params);
-  },
-  fetchServers: async (params: { userId: string }): Promise<Types.Server[]> => {
+  fetchServer,
+  fetchServers: async (params: { userId: string }): Promise<Types.MyServer[]> => {
     return await modules.default.fetchServers(params);
   },
   fetchServerMembers: async (params: { serverId: string }): Promise<Types.Member[]> => {
@@ -42,16 +47,16 @@ export const api = {
   fetchServerOnlineMembers: async (params: { serverId: string }): Promise<Types.OnlineMember[]> => {
     return await modules.default.fetchServerOnlineMembers(params);
   },
-  fetchChannel: async (params: { userId: string; serverId: string; channelId: string }): Promise<Types.Channel | null> => {
+  fetchChannel: async (params: { userId: string; serverId: string; channelId: string }): Promise<Types.MyChannel | null> => {
     return await modules.default.fetchChannel(params);
   },
-  fetchChannels: async (params: { userId: string; serverId: string }): Promise<Types.Channel[]> => {
+  fetchChannels: async (params: { userId: string; serverId: string }): Promise<Types.MyChannel[]> => {
     return await modules.default.fetchChannels(params);
   },
-  fetchChannelMembers: async (params: { serverId: string; channelId: string }): Promise<Types.Member[]> => {
+  fetchChannelMembers: async (params: { serverId: string; channelId: string }): Promise<Types.Member<Types.ServerMember & Types.ChannelMember>[]> => {
     return await modules.default.fetchChannelMembers(params);
   },
-  fetchMember: async (params: { userId: string; serverId: string; channelId?: string }): Promise<Types.Member | null> => {
+  fetchMember: async (params: { userId: string; serverId: string }): Promise<Types.Member | null> => {
     return await modules.default.fetchMember(params);
   },
   fetchMemberApplication: async (params: { userId: string; serverId: string }): Promise<Types.MemberApplication | null> => {

@@ -3,10 +3,10 @@ import type * as Types from '@/types';
 import { modules } from '@/main/modules';
 
 export const server = {
-  select: (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; timestamp: number }): void => {
+  select: (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; sentAt: number }): void => {
     modules.default.serverSelect(data);
   },
-  onSelect: (callback: (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; timestamp: number }) => void): (() => void) => {
+  onSelect: (callback: (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; sentAt: number }) => void): (() => void) => {
     return modules.default.listen('server-select', callback);
   },
 };

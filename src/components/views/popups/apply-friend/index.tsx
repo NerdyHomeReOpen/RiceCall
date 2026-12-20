@@ -18,7 +18,7 @@ type ApplyFriendPopupProps = Types.PopupProps<'applyFriend'>;
 const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, receiver, friendApplication }) => {
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
   const [section, setSection] = useState<number>(friendApplication ? 1 : 0);
-  const [friendGroupId, setFriendGroupId] = useState<Types.FriendGroup['friendGroupId']>('');
+  const [friendGroupId, setFriendGroupId] = useState<Types.MyFriendGroup['friendGroupId']>('');
   const [applicationDescription, setApplicationDescription] = useState<Types.FriendApplication['description']>(friendApplication?.description || '');
   const isSendSection = section === 0;
   const isSentSection = section === 1;

@@ -2,6 +2,8 @@ import { ipcMain } from 'electron';
 
 import { getToken } from '@/api';
 
+import type * as Types from '@/types';
+
 import {
   fetchUser,
   fetchFriend,
@@ -38,9 +40,10 @@ export function registerApiHandlers(): void {
     return await fetchUser(params);
   });
 
+  // Reloads the signed-in user, so Main Service answers MyUser.
   ipcMain.handle('fetch-user-hot-reload', async (_, params: { userId: string }) => {
     if (!getToken()) return null;
-    return await fetchUser(params);
+    return (await fetchUser(params)) as Types.MyUser | null;
   });
 
   ipcMain.handle('fetch-friend', async (_, params: { userId: string; targetId: string }) => {
@@ -71,7 +74,7 @@ export function registerApiHandlers(): void {
     return await fetchFriendApplications(params);
   });
 
-  ipcMain.handle('fetch-server', async (_, params: { userId: string; serverId: string }) => {
+  ipcMain.handle('fetch-server', async (_, params: { userId?: string; serverId: string }) => {
     return await fetchServer(params);
   });
 
@@ -99,7 +102,7 @@ export function registerApiHandlers(): void {
     return await fetchChannelMembers(params);
   });
 
-  ipcMain.handle('fetch-member', async (_, params: { userId: string; serverId: string; channelId?: string }) => {
+  ipcMain.handle('fetch-member', async (_, params: { userId: string; serverId: string }) => {
     return await fetchMember(params);
   });
 

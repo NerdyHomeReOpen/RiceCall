@@ -20,25 +20,25 @@ import { Env } from '@/utils/env';
 type InviteFriendPopupProps = Types.PopupProps<'inviteFriend'>;
 
 interface FriendTabProps {
-  friend: Types.Friend;
+  friend: Types.MyFriend;
   selectedUserIdSet: Set<Types.User['userId']>;
   onSelect: (id: Types.User['userId']) => void;
 }
 
 interface FriendGroupTabProps {
-  friends: Types.Friend[];
-  friendGroup: Types.FriendGroup;
+  friends: Types.MyFriend[];
+  friendGroup: Types.MyFriendGroup;
   selectedUserIdSet: Set<Types.User['userId']>;
   onSelect: (id: Types.User['userId']) => void;
 }
 
 const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend, selectedUserIdSet, onSelect }) => {
-  const isSelected = selectedUserIdSet.has(friend.targetId);
+  const isSelected = selectedUserIdSet.has(friend.userId);
   const hasVip = friend.vip > 0;
-  const hasNote = !!friend.note;
+  const hasNote = !!friend.properties.note;
 
   const handleTabClick = () => {
-    onSelect(friend.targetId);
+    onSelect(friend.userId);
   };
 
   return (
@@ -50,7 +50,7 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend, selectedUserId
       <div className="flex flex-row items-center">
         {hasVip && <div className={`vip-icon vip-${friend.vip}`} />}
         <div className="overflow-hidden text-ellipsis font-bold whitespace-nowrap">
-          {friend.note || friend.name} {hasNote ? `(${friend.name})` : ''}
+          {friend.properties.note || friend.name} {hasNote ? `(${friend.name})` : ''}
         </div>
       </div>
     </div>
@@ -63,15 +63,15 @@ const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friends, fri
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
 
   const friendGroupFriends = useMemo(() => {
-    if (friendGroup.friendGroupId) return friends.filter((f) => f.friendGroupId === friendGroup.friendGroupId);
-    else return friends.filter((f) => !f.friendGroupId);
+    if (friendGroup.friendGroupId) return friends.filter((f) => f.properties.friendGroupId === friendGroup.friendGroupId);
+    else return friends.filter((f) => !f.properties.friendGroupId);
   }, [friendGroup.friendGroupId, friends]);
 
-  const isAllSelected = useMemo(() => friendGroupFriends.every((f) => selectedUserIdSet.has(f.targetId)), [friendGroupFriends, selectedUserIdSet]);
+  const isAllSelected = useMemo(() => friendGroupFriends.every((f) => selectedUserIdSet.has(f.userId)), [friendGroupFriends, selectedUserIdSet]);
 
   const handleSelectAllChange = () => {
-    if (isAllSelected) friendGroupFriends.map((f) => f.targetId).forEach((userId) => (selectedUserIdSet.has(userId) ? onSelect(userId) : null));
-    else friendGroupFriends.map((f) => f.targetId).forEach((userId) => (selectedUserIdSet.has(userId) ? null : onSelect(userId)));
+    if (isAllSelected) friendGroupFriends.map((f) => f.userId).forEach((userId) => (selectedUserIdSet.has(userId) ? onSelect(userId) : null));
+    else friendGroupFriends.map((f) => f.userId).forEach((userId) => (selectedUserIdSet.has(userId) ? null : onSelect(userId)));
   };
 
   const handleTabClick = () => {
@@ -94,7 +94,7 @@ const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friends, fri
       </div>
       <div style={isExpanded ? {} : { display: 'none' }}>
         {friendGroupFriends.map((friend) => (
-          <FriendTab key={friend.targetId} friend={friend} selectedUserIdSet={selectedUserIdSet} onSelect={handleSelect} />
+          <FriendTab key={friend.userId} friend={friend} selectedUserIdSet={selectedUserIdSet} onSelect={handleSelect} />
         ))}
       </div>
     </>
@@ -111,9 +111,9 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
   const [selectedUserIds, setSelectedUserIds] = useState<string[]>([]);
   const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: 0 }), [t]);
   const selectedUserIdSet = new Set(selectedUserIds);
-  const sortedFriends = friends.filter((f) => !f.isBlocked && f.relationStatus === RelationStatus.Friend && f.name.includes(query)).sort((a, b) => a.name.localeCompare(b.name));
+  const sortedFriends = friends.filter((f) => !f.properties.isBlocked && f.properties.relationStatus === RelationStatus.Friend && f.name.includes(query)).sort((a, b) => a.name.localeCompare(b.name));
   const sortedFriendGroups = [defaultFriendGroup, ...friendGroups].sort((a, b) => a.order - b.order);
-  const isAllSelected = sortedFriends.every((f) => selectedUserIdSet.has(f.targetId));
+  const isAllSelected = sortedFriends.every((f) => selectedUserIdSet.has(f.userId));
 
   const handleSelect = (userId: Types.User['userId']) => {
     if (selectedUserIdSet.has(userId)) setSelectedUserIds((prev) => prev.filter((selectedUserId) => selectedUserId !== userId));
@@ -125,7 +125,7 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
   };
 
   const handleSelectAllChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (e.target.checked) setSelectedUserIds(sortedFriends.map((f) => f.targetId));
+    if (e.target.checked) setSelectedUserIds(sortedFriends.map((f) => f.userId));
     else setSelectedUserIds([]);
   };
 

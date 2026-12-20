@@ -30,7 +30,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
   const user = useAppSelector(
     (state) => ({
       userId: state.user.data.userId,
-      permissionLevel: state.user.data.permissionLevel,
+      globalPermissionLevel: state.user.data.globalPermissionLevel,
     }),
     shallowEqual,
   );
@@ -38,7 +38,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
   const currentServer = useAppSelector(
     (state) => ({
       serverId: state.currentServer.data.serverId,
-      permissionLevel: state.currentServer.data.permissionLevel,
+      properties: state.currentServer.data.properties,
       lobbyId: state.currentServer.data.lobbyId,
     }),
     shallowEqual,
@@ -47,7 +47,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
   const currentChannel = useAppSelector(
     (state) => ({
       channelId: state.currentChannel.data.channelId,
-      permissionLevel: state.currentChannel.data.permissionLevel,
+      properties: state.currentChannel.data.properties,
       categoryId: state.currentChannel.data.categoryId,
     }),
     shallowEqual,
@@ -60,7 +60,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `queue-${queueMemberId}`, shallowEqual);
   const isSpeaking = useAppSelector((state) => (queueMemberId === user.userId ? !!state.webrtc.speakingById['user'] : !!state.webrtc.speakingById[queueMemberId]), shallowEqual);
   const isMuted = useAppSelector((state) => !!state.webrtc.mutedById[queueMemberId], shallowEqual);
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
 
   const queueMember = useMemo(() => {
     const onlineMember = onlineMembers.find((om) => om.userId === queueMemberId);
@@ -68,12 +68,12 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
     return { ...queueEntry, ...onlineMember };
   }, [onlineMembers, queueEntry, queueMemberId]);
 
-  const isFriend = useMemo(() => friends.some((f) => f.targetId === queueMember.userId && f.relationStatus === RelationStatus.Friend), [friends, queueMember.userId]);
+  const isFriend = useMemo(() => friends.some((f) => f.userId === queueMember.userId && f.properties.relationStatus === RelationStatus.Friend), [friends, queueMember.userId]);
   const isSelf = queueMember.userId === user.userId;
   const hasVip = queueMember.vip > 0;
   const isOnMic = queueMember.position === 0;
   const isControlled = isOnMic && queueMember.isQueueControlled && permissionLevel < Permission.ChannelMod;
-  const isMemberSilenced = isMuted || queueMember.isVoiceMuted || (permissionLevel < Permission.ChannelMod && isControlled);
+  const isMemberSilenced = isMuted || queueMember.properties.isVoiceMuted || (permissionLevel < Permission.ChannelMod && isControlled);
 
   const getStatusIconPosition = () => {
     if (isMemberSilenced) return 'bg-[position:-12px_0]';
@@ -83,7 +83,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
 
   const getNameClass = () => {
     if (hasVip) return 'text-text-vip-name';
-    if (queueMember.nickname) return 'text-text-nickname';
+    if (queueMember.properties.nickname) return 'text-text-nickname';
     return 'text-text-color-quaternary';
   };
 
@@ -140,11 +140,11 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
       onContextMenu={handleTabContextMenu}
     >
       <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
-      <div className={`permission-${queueMember.gender} permission-lv-${queueMember.permissionLevel}`} />
+      <div className={`permission-${queueMember.gender} permission-lv-${queueMember.properties.effectivePermissionLevel}`} />
       <div className="text-text-color-quaternary">{queueMember.position + 1}.</div>
       {hasVip && <div className={`vip-icon vip-${queueMember.vip}`} />}
-      <div className={`truncate ${getNameClass()}`}>{queueMember.nickname || queueMember.name}</div>
-      <BadgeList badges={JSON.parse(queueMember.badges)} position="left-bottom" direction="right-bottom" maxDisplay={5} />
+      <div className={`truncate ${getNameClass()}`}>{queueMember.properties.nickname || queueMember.name}</div>
+      <BadgeList badges={queueMember.badges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
       {isOnMic && (
         <div className="flex items-center px-[3px] ml-auto text-text-color-quaternary bg-notification-toaster-background border border-notification-toaster-border rounded-[3px]">
           {queueMember.leftTime}s

@@ -11,14 +11,14 @@ type EditFriendNotePopupProps = Types.PopupProps<'editFriendNote'>;
 
 const EditFriendNotePopup: React.FC<EditFriendNotePopupProps> = React.memo(({ id, friend }) => {
   const { t } = useTranslation();
-  const [friendNote, setFriendNote] = useState<string>(friend.note);
+  const [friendNote, setFriendNote] = useState<string>(friend.properties.note);
 
   const handleFriendNoteChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFriendNote(e.target.value);
   };
 
   const handleSaveButtonClick = () => {
-    editFriend(friend.targetId, { note: friendNote });
+    editFriend(friend.userId, { note: friendNote });
     handleCloseButtonClick();
   };
 

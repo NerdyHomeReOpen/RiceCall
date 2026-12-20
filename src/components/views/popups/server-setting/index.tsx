@@ -23,11 +23,40 @@ import { useServerSettingBlockedMemberContextMenu } from '@/hooks/context-menus/
 import AnnouncementEditor from '@/components/features/announcement-editor';
 
 import { getPermissionText } from '@/utils/language';
-import { sorter, getNextSortDirection, getSortIndicator } from '@/utils/sorter';
+import { sorterBy, getNextSortDirection, getSortIndicator } from '@/utils/sorter';
+import { applyEntityUpdate } from '@/utils/entity-update';
 import { objectDiff } from '@/utils';
 import { Env } from '@/utils/env';
 
 type ServerSettingPopupProps = Types.PopupProps<'serverSetting'>;
+
+// Column keys of MEMBER_MANAGEMENT_TABLE_FIELDS and BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS; the server member list carries server-level permission and block.
+function getMemberSortValue(member: Types.Member, key: string): unknown {
+  switch (key) {
+    case 'permission':
+      return member.properties.serverPermissionLevel;
+    case 'contribution':
+      return member.properties.contribution;
+    case 'joinedAt':
+      return member.properties.joinedAt;
+    case 'blockedUntil':
+      return member.properties.serverBlockedUntil;
+    default:
+      return member.name;
+  }
+}
+
+// Column keys of MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS.
+function getApplicationSortValue(application: Types.MemberApplication, key: string): unknown {
+  switch (key) {
+    case 'description':
+      return application.description;
+    case 'sentAt':
+      return application.sentAt;
+    default:
+      return application.sender.name;
+  }
+}
 
 interface ServerSettingMemberRowProps {
   user: { userId: string };
@@ -64,13 +93,13 @@ const ServerSettingMemberRow: React.FC<ServerSettingMemberRowProps> = React.memo
 
   return (
     <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td title={member.nickname || member.name} style={{ width: `${columnWidths[0]}px` }}>
-        <div className={`permission-${member.gender} permission-lv-${member.permissionLevel}`} />
-        <div className={`name ${member.nickname ? 'highlight' : ''}`}>{member.nickname || member.name}</div>
+      <td title={member.properties.nickname || member.name} style={{ width: `${columnWidths[0]}px` }}>
+        <div className={`permission-${member.gender} permission-lv-${member.properties.serverPermissionLevel}`} />
+        <div className={`name ${member.properties.nickname ? 'highlight' : ''}`}>{member.properties.nickname || member.name}</div>
       </td>
-      <td style={{ width: `${columnWidths[1]}px` }}>{getPermissionText(member.permissionLevel)}</td>
-      <td style={{ width: `${columnWidths[2]}px` }}>{member.contribution}</td>
-      <td style={{ width: `${columnWidths[3]}px` }}>{new Date(member.joinedAt).toLocaleDateString()}</td>
+      <td style={{ width: `${columnWidths[1]}px` }}>{getPermissionText(member.properties.serverPermissionLevel)}</td>
+      <td style={{ width: `${columnWidths[2]}px` }}>{member.properties.contribution}</td>
+      <td style={{ width: `${columnWidths[3]}px` }}>{new Date(member.properties.joinedAt).toLocaleDateString()}</td>
     </tr>
   );
 });
@@ -99,8 +128,10 @@ const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps
 
   return (
     <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td style={{ width: `${columnWidths[0]}px` }}>{member.nickname || member.name}</td>
-      <td style={{ width: `${columnWidths[1]}px` }}>{member.blockedUntil === -1 ? t('permanent') : `${t('until')} ${new Date(member.blockedUntil).toLocaleString()}`}</td>
+      <td style={{ width: `${columnWidths[0]}px` }}>{member.properties.nickname || member.name}</td>
+      <td style={{ width: `${columnWidths[1]}px` }}>
+        {member.properties.serverBlockedUntil === -1 ? t('permanent') : `${t('until')} ${new Date(member.properties.serverBlockedUntil).toLocaleString()}`}
+      </td>
     </tr>
   );
 });
@@ -121,7 +152,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   const user = useAppSelector(
     (state) => ({
       userId: state.user.data.userId,
-      permissionLevel: state.user.data.permissionLevel,
+      globalPermissionLevel: state.user.data.globalPermissionLevel,
     }),
     shallowEqual,
   );
@@ -135,37 +166,37 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   const [memberSortDirection, setMemberSortDirection] = useState<1 | -1>(-1);
   const [applicationSortDirection, setApplicationSortDirection] = useState<1 | -1>(-1);
   const [blockMemberSortDirection, setBlockMemberSortDirection] = useState<1 | -1>(-1);
-  const [memberSortField, setMemberSortField] = useState<keyof Types.Member>('permissionLevel');
-  const [applicationSortField, setApplicationSortField] = useState<keyof Types.MemberApplication>('name');
-  const [blockMemberSortField, setBlockMemberSortField] = useState<keyof Types.Member>('name');
+  const [memberSortField, setMemberSortField] = useState<string>('permission');
+  const [applicationSortField, setApplicationSortField] = useState<string>('name');
+  const [blockMemberSortField, setBlockMemberSortField] = useState<string>('name');
   const [memberQuery, setMemberQuery] = useState('');
   const [applicationQuery, setApplicationQuery] = useState('');
   const [blockMemberQuery, setBlockMemberQuery] = useState('');
   const [memberColumnWidths, setMemberColumnWidths] = useState<number[]>(MEMBER_MANAGEMENT_TABLE_FIELDS.map((field) => field.minWidth ?? 0));
   const [applicationColumnWidths, setApplicationColumnWidths] = useState<number[]>(MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS.map((field) => field.minWidth ?? 0));
   const [blockMemberColumnWidths, setBlockMemberColumnWidths] = useState<number[]>(BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS.map((field) => field.minWidth ?? 0));
-  const permissionLevel = Math.max(user.permissionLevel, server.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, serverData.properties.serverPermissionLevel);
   const isReadOnly = permissionLevel < Permission.ServerAdmin;
   const canSubmit = server.name.trim().length > 0;
 
   const { totalMembersCount, sortedMembers } = useMemo(() => {
-    const total = serverMembers.filter((m) => m.permissionLevel >= Permission.Member && m.permissionLevel <= Permission.ServerOwner);
-    const filtered = total.filter((m) => m.nickname?.toLowerCase().includes(memberQuery.toLowerCase()) || m.name.toLowerCase().includes(memberQuery.toLowerCase()));
-    const sorted = filtered.sort(sorter(memberSortField, memberSortDirection));
+    const total = serverMembers.filter((m) => m.properties.serverPermissionLevel >= Permission.Member && m.properties.serverPermissionLevel <= Permission.ServerOwner);
+    const filtered = total.filter((m) => m.properties.nickname?.toLowerCase().includes(memberQuery.toLowerCase()) || m.name.toLowerCase().includes(memberQuery.toLowerCase()));
+    const sorted = filtered.sort(sorterBy((m: Types.Member) => getMemberSortValue(m, memberSortField), memberSortDirection));
     return { totalMembersCount: total.length, filteredMembers: filtered, sortedMembers: sorted };
   }, [serverMembers, memberQuery, memberSortField, memberSortDirection]);
 
   const { totalApplicationsCount, sortedApplications } = useMemo(() => {
     const total = memberApplications;
-    const filtered = total.filter((a) => a.name.toLowerCase().includes(applicationQuery.toLowerCase()) || a.description.toLowerCase().includes(applicationQuery.toLowerCase()));
-    const sorted = filtered.sort(sorter(applicationSortField, applicationSortDirection));
+    const filtered = total.filter((a) => a.sender.name.toLowerCase().includes(applicationQuery.toLowerCase()) || a.description.toLowerCase().includes(applicationQuery.toLowerCase()));
+    const sorted = filtered.sort(sorterBy((a: Types.MemberApplication) => getApplicationSortValue(a, applicationSortField), applicationSortDirection));
     return { totalApplicationsCount: total.length, filteredApplications: filtered, sortedApplications: sorted };
   }, [memberApplications, applicationQuery, applicationSortField, applicationSortDirection]);
 
   const { totalBlockMembersCount, sortedBlockMembers } = useMemo(() => {
-    const total = serverMembers.filter((m) => m.blockedUntil === -1 || m.blockedUntil > Date.now());
-    const filtered = total.filter((m) => m.nickname?.toLowerCase().includes(blockMemberQuery.toLowerCase()) || m.name.toLowerCase().includes(blockMemberQuery.toLowerCase()));
-    const sorted = filtered.sort(sorter(blockMemberSortField, blockMemberSortDirection));
+    const total = serverMembers.filter((m) => m.properties.serverBlockedUntil === -1 || m.properties.serverBlockedUntil > Date.now());
+    const filtered = total.filter((m) => m.properties.nickname?.toLowerCase().includes(blockMemberQuery.toLowerCase()) || m.name.toLowerCase().includes(blockMemberQuery.toLowerCase()));
+    const sorted = filtered.sort(sorterBy((m: Types.Member) => getMemberSortValue(m, blockMemberSortField), blockMemberSortDirection));
     return { totalBlockMembersCount: total.length, filteredBlockMembers: filtered, sortedBlockMembers: sorted };
   }, [serverMembers, blockMemberQuery, blockMemberSortField, blockMemberSortDirection]);
 
@@ -187,17 +218,17 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
 
   const settingPages = getSettingPages();
 
-  const handleMemberSort = (field: keyof Types.Member) => {
+  const handleMemberSort = (field: string) => {
     setMemberSortField(field);
     setMemberSortDirection((d) => getNextSortDirection(field === memberSortField, d));
   };
 
-  const handleApplicationSort = (field: keyof Types.MemberApplication) => {
+  const handleApplicationSort = (field: string) => {
     setApplicationSortField(field);
     setApplicationSortDirection((d) => getNextSortDirection(field === applicationSortField, d));
   };
 
-  const handleBlockMemberSort = (field: keyof Types.Member) => {
+  const handleBlockMemberSort = (field: string) => {
     setBlockMemberSortField(field);
     setBlockMemberSortDirection((d) => getNextSortDirection(field === blockMemberSortField, d));
   };
@@ -361,9 +392,13 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   }, []);
 
   useEffect(() => {
-    const unsubscribe = ipc.socket.on('serverMemberUpdate', (...args: { userId: string; serverId: string; update: Partial<Types.Member> }[]) => {
-      const update = new Map(args.map((item) => [`${item.userId}#${item.serverId}`, item.update] as const));
-      setServerMembers((prev) => prev.map((member) => (update.has(`${member.userId}#${member.serverId}`) ? { ...member, ...update.get(`${member.userId}#${member.serverId}`) } : member)));
+    const unsubscribe = ipc.socket.on('serverMemberUpdate', (...args) => {
+      setServerMembers((prev) =>
+        args.reduce(
+          (members, item) => members.map((member) => (member.userId === item.userId && member.properties.serverId === item.serverId ? applyEntityUpdate(member, item.update) : member)),
+          prev,
+        ),
+      );
     });
 
     return () => unsubscribe();
@@ -378,11 +413,13 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   }, []);
 
   useEffect(() => {
-    const unsubscribe = ipc.socket.on('serverMemberApplicationUpdate', (...args: { userId: string; serverId: string; update: Partial<Types.MemberApplication> }[]) => {
-      const update = new Map(args.map((item) => [`${item.userId}#${item.serverId}`, item.update] as const));
-
+    const unsubscribe = ipc.socket.on('serverMemberApplicationUpdate', (...args) => {
       setMemberApplications((prev) =>
-        prev.map((application) => (update.has(`${application.userId}#${application.serverId}`) ? { ...application, ...update.get(`${application.userId}#${application.serverId}`) } : application)),
+        args.reduce(
+          (applications, item) =>
+            applications.map((application) => (application.sender.userId === item.userId && application.serverId === item.serverId ? applyEntityUpdate(application, item.update) : application)),
+          prev,
+        ),
       );
     });
 
@@ -392,7 +429,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverMemberApplicationRemove', (...args: { userId: string; serverId: string }[]) => {
       const remove = new Set(args.map((item) => `${item.userId}#${item.serverId}`));
-      setMemberApplications((prev) => prev.filter((application) => !remove.has(`${application.userId}#${application.serverId}`)));
+      setMemberApplications((prev) => prev.filter((application) => !remove.has(`${application.sender.userId}#${application.serverId}`)));
     });
 
     return () => unsubscribe();
@@ -461,7 +498,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 </div>
                 <div className="input-box col">
                   <div className="label">{t('create-at')}</div>
-                  <input name="created-at" type="text" value={new Date(server.createdAt).toLocaleString()} readOnly />
+                  <input name="created-at" type="text" value={new Date(server.foundedAt).toLocaleString()} readOnly />
                 </div>
                 <div className="input-box col">
                   <div className="flex items-center">
@@ -509,7 +546,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 <thead>
                   <tr>
                     {MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
-                      <th key={field.key} style={{ width: `${memberColumnWidths[index]}px` }} onClick={() => handleMemberSort(field.key as keyof Types.Member)}>
+                      <th key={field.key} style={{ width: `${memberColumnWidths[index]}px` }} onClick={() => handleMemberSort(field.key)}>
                         {`${t(field.translationKey)} ${getSortIndicator(memberSortField === field.key, memberSortDirection)}`}
                         <div className="resizer" onPointerDown={(e) => handleMemberColumnHandleDown(e, index)} onPointerMove={(e) => handleMemberColumnHandleMove(e, index)} />
                       </th>
@@ -572,7 +609,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 <thead>
                   <tr>
                     {MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
-                      <th key={field.key} style={{ width: `${applicationColumnWidths[index]}px` }} onClick={() => handleApplicationSort(field.key as keyof Types.MemberApplication)}>
+                      <th key={field.key} style={{ width: `${applicationColumnWidths[index]}px` }} onClick={() => handleApplicationSort(field.key)}>
                         {`${t(field.translationKey)} ${getSortIndicator(applicationSortField === field.key, applicationSortDirection)}`}
                         <div className="resizer" onPointerDown={(e) => handleApplicationColumnHandleDown(e, index)} onPointerMove={(e) => handleApplicationColumnHandleMove(e, index)} />
                       </th>
@@ -581,22 +618,22 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 </thead>
                 <tbody className="table">
                   {sortedApplications.map((application) => {
-                    const isSelf = application.userId === user.userId;
-                    const isSelected = selectedItemId === `application-${application.userId}`;
+                    const isSelf = application.sender.userId === user.userId;
+                    const isSelected = selectedItemId === `application-${application.sender.userId}`;
 
                     const getContextMenuItems = () => [
                       {
                         id: 'view-profile',
                         label: t('view-profile'),
                         isShown: !isSelf,
-                        onClick: () => openUserInfo(application.userId),
+                        onClick: () => openUserInfo(application.sender.userId),
                       },
                       {
                         id: 'accept-application',
                         label: t('accept-application'),
                         isShown: !isSelf && permissionLevel >= Permission.ServerAdmin,
                         onClick: () => {
-                          approveMemberApplication(application.userId, server.serverId);
+                          approveMemberApplication(application.sender.userId, server.serverId);
                         },
                       },
                       {
@@ -604,14 +641,14 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                         label: t('deny-application'),
                         isShown: !isSelf && permissionLevel >= Permission.ServerAdmin,
                         onClick: () => {
-                          rejectMemberApplication(application.userId, server.serverId);
+                          rejectMemberApplication(application.sender.userId, server.serverId);
                         },
                       },
                     ];
 
                     const handleClick = () => {
                       if (isSelected) dispatch(Store.setSelectedItemId(null));
-                      else dispatch(Store.setSelectedItemId(`application-${application.userId}`));
+                      else dispatch(Store.setSelectedItemId(`application-${application.sender.userId}`));
                     };
 
                     const handleContextMenu = (e: React.MouseEvent<HTMLTableRowElement>) => {
@@ -622,10 +659,10 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                     };
 
                     return (
-                      <tr key={application.userId} className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-                        <td style={{ width: `${applicationColumnWidths[0]}px` }}>{application.name}</td>
+                      <tr key={application.sender.userId} className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
+                        <td style={{ width: `${applicationColumnWidths[0]}px` }}>{application.sender.name}</td>
                         <td style={{ width: `${applicationColumnWidths[1]}px` }}>{application.description}</td>
-                        <td style={{ width: `${applicationColumnWidths[2]}px` }}>{new Date(application.createdAt).toLocaleDateString()}</td>
+                        <td style={{ width: `${applicationColumnWidths[2]}px` }}>{new Date(application.sentAt).toLocaleDateString()}</td>
                       </tr>
                     );
                   })}
@@ -649,7 +686,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 <thead>
                   <tr>
                     {BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
-                      <th key={field.key} style={{ width: `${blockMemberColumnWidths[index]}px` }} onClick={() => handleBlockMemberSort(field.key as keyof Types.Member)}>
+                      <th key={field.key} style={{ width: `${blockMemberColumnWidths[index]}px` }} onClick={() => handleBlockMemberSort(field.key)}>
                         {`${t(field.translationKey)} ${getSortIndicator(blockMemberSortField === field.key, blockMemberSortDirection)}`}
                         <div className="resizer" onPointerDown={(e) => handleBlockMemberColumnHandleDown(e, index)} onPointerMove={(e) => handleBlockMemberColumnHandleMove(e, index)} />
                       </th>

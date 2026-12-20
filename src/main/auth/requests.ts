@@ -6,7 +6,7 @@ type RegisterForm = {
   account: string;
   password: string;
   email: string;
-  username: string;
+  name: string;
   locale: string;
 };
 

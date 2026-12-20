@@ -2,9 +2,14 @@ type SortDirection = 1 | -1;
 type SortField<T> = keyof T;
 
 export function sorter<T extends object>(field: SortField<T>, direction: SortDirection = 1): (a: T, b: T) => number {
+  return sorterBy((item: T) => item[field], direction);
+}
+
+// For values that are not a top-level field, such as the properties of a member.
+export function sorterBy<T>(getValue: (item: T) => unknown, direction: SortDirection = 1): (a: T, b: T) => number {
   return (a: T, b: T) => {
-    const valueA = a[field];
-    const valueB = b[field];
+    const valueA = getValue(a);
+    const valueB = getValue(b);
 
     if (typeof valueA === 'number' && typeof valueB === 'number') {
       return direction * (valueA - valueB);

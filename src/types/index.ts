@@ -2,22 +2,25 @@ import type * as mediasoupClient from 'mediasoup-client';
 
 import type {
   Announcement,
-  Category,
-  Channel,
-  Friend,
-  FriendActivity,
-  FriendGroup,
   FriendApplication,
   MemberApplication,
   MemberInvitation,
+  MyChannel,
+  MyFriend,
+  MyFriendActivity,
+  MyFriendGroup,
+  MyServer,
+  MyUser,
   Notification,
   OnlineMember,
+  QueueMemberEntry,
   RecommendServer,
-  Server,
-  User,
 } from '@/shared/entities';
 import type { ClientToServerEventsWithAck as SharedClientToServerEventsWithAck, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/main-service-socket';
 import type { Locale } from '@/shared/locales';
+
+// A queue slot joined with the online member in it; the App builds it, Main Service sends only the slots.
+export type QueueMember = QueueMemberEntry & OnlineMember;
 
 export type ChannelEvent = OnlineMember & { type: 'join' | 'move' | 'leave'; previousChannelId: string | null; nextChannelId: string | null; timestamp: number };
 
@@ -370,19 +373,19 @@ export type SfuDiagnosisInfo = {
 };
 
 export type StoreStateSnapshot = {
-  user: User;
-  friends: Friend[];
-  friendActivities: FriendActivity[];
-  friendGroups: FriendGroup[];
+  user: MyUser;
+  friends: MyFriend[];
+  friendActivities: MyFriendActivity[];
+  friendGroups: MyFriendGroup[];
   friendApplications: FriendApplication[];
   memberInvitations: MemberInvitation[];
-  servers: Server[];
-  currentServer: Server;
-  channels: (Channel | Category)[];
+  servers: MyServer[];
+  currentServer: MyServer;
+  channels: MyChannel[];
   channelEvents: ChannelEvent[];
   onlineMembers: OnlineMember[];
   memberApplications: MemberApplication[];
-  currentChannel: Channel;
+  currentChannel: MyChannel;
   announcements: Announcement[];
   notifications: Notification[];
   recommendServers: RecommendServer[];

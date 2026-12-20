@@ -16,7 +16,7 @@ const ApproveFriendPopup: React.FC<ApproveFriendPopupProps> = React.memo(({ id, 
   const { t } = useTranslation();
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
   const [friendNotes, setFriendNotes] = useState<string>('');
-  const [friendGroupId, setFriendGroupId] = useState<Types.FriendGroup['friendGroupId']>('');
+  const [friendGroupId, setFriendGroupId] = useState<Types.MyFriendGroup['friendGroupId']>('');
 
   const handleCreateFriendGroupButtonClick = () => {
     openCreateFriendGroup();

@@ -9,13 +9,13 @@ import { ContextMenu } from '@/utils/context-menu';
 import { Env } from '@/utils/env';
 
 interface UseServerSettingContextMenuProps {
-  user: Pick<Types.User, 'userId' | 'permissionLevel'>;
-  currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'isFavorite' | 'receiveApply'>;
+  user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
+  currentServer: Pick<Types.MyServer, 'serverId' | 'properties' | 'receiveApply'>;
   onLocateMe: () => void;
 }
 
 export const useServerSettingContextMenu = ({ user, currentServer, onLocateMe }: UseServerSettingContextMenuProps): Types.ContextMenuBuilder => {
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
 
   const buildContextMenu = useCallback(
     () =>
@@ -27,7 +27,7 @@ export const useServerSettingContextMenu = ({ user, currentServer, onLocateMe }:
         .addLocateMeOption(() => onLocateMe())
         .addSeparator()
         .addReportOption(() => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/report?type=server&id=${encodeURIComponent(currentServer.serverId)}`, '_blank'))
-        .addFavoriteServerOption({ isFavorite: currentServer.isFavorite }, () => favoriteServer(currentServer.serverId))
+        .addFavoriteServerOption({ isFavorite: currentServer.properties.isFavorite }, () => favoriteServer(currentServer.serverId))
         .build(),
     [user, currentServer, permissionLevel, onLocateMe],
   );

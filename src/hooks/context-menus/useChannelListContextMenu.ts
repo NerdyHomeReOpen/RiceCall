@@ -8,14 +8,14 @@ import { openCreateChannel, kickMembersFromServer, openServerBroadcast, openEdit
 import { ContextMenu } from '@/utils/context-menu';
 
 interface UseChannelListContextMenuProps {
-  user: Pick<Types.User, 'userId' | 'permissionLevel'>;
-  currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel'>;
-  currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel'>;
+  user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
+  currentServer: Pick<Types.MyServer, 'serverId' | 'properties'>;
+  currentChannel: Pick<Types.MyChannel, 'channelId' | 'properties'>;
   movableServerMemberIds: string[];
 }
 
 export const useChannelListContextMenu = ({ user, currentServer, currentChannel, movableServerMemberIds }: UseChannelListContextMenuProps): Types.ContextMenuBuilder => {
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
   const canCreateChannel = permissionLevel >= Permission.ServerAdmin;
   const canKickAllMembersFromServer = movableServerMemberIds.length > 0 && permissionLevel >= Permission.Staff;
   const canBroadcast = permissionLevel >= Permission.ServerAdmin;

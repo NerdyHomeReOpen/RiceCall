@@ -5,7 +5,7 @@ import type * as Types from '@/types';
 import BadgeItem from '@/components/features/badge-item';
 
 interface BadgeListProps {
-  badges: Types.Badge[];
+  badges: Types.User['badges'];
   position?: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
   direction?: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
   maxDisplay?: number;
@@ -14,8 +14,8 @@ interface BadgeListProps {
 
 const BadgeList: React.FC<BadgeListProps> = React.memo(({ badges, position = 'left-top', direction = 'right-bottom', maxDisplay = 21, isGridLayout = false }) => {
   const sortedBadges = badges
-    .filter((b) => b.showEndsAt <= 0 || b.showEndsAt >= Date.now())
-    .sort((a, b) => a.order - b.order)
+    .filter((b) => b.properties.showEndsAt <= 0 || b.properties.showEndsAt >= Date.now())
+    .sort((a, b) => a.properties.order - b.properties.order)
     .slice(0, maxDisplay);
 
   return (

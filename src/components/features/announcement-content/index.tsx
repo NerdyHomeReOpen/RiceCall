@@ -40,7 +40,7 @@ const AnnouncementContent: React.FC<AnnouncementContentProps> = React.memo(({ co
 
     ipc.api.searchServer({ query: serverDisplayId }).then((servers) => {
       const server = servers?.[0] ?? getDefaultServer();
-      ipc.server.select({ serverDisplayId, serverId: server.serverId, timestamp: Date.now() });
+      ipc.server.select({ serverDisplayId, serverId: server.serverId, sentAt: Date.now() });
     });
   };
 

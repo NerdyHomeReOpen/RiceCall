@@ -17,8 +17,8 @@ interface DirectMessageProps {
 
 const DirectMessage: React.FC<DirectMessageProps> = React.memo(({ messageGroup }) => {
   const { t } = useTranslation();
-  const hasVip = messageGroup.vip > 0;
-  const formattedTimestamp = getFormatTimestamp(messageGroup.timestamp);
+  const hasVip = messageGroup.sender.vip > 0;
+  const formattedTimestamp = getFormatTimestamp(messageGroup.sentAt);
 
   const formattedMessageContents = useMemo(
     () =>
@@ -32,7 +32,7 @@ const DirectMessage: React.FC<DirectMessageProps> = React.memo(({ messageGroup }
   );
 
   const handleUsernameClick = () => {
-    openUserInfo(messageGroup.userId);
+    openUserInfo(messageGroup.sender.userId);
   };
 
   return (
@@ -42,7 +42,7 @@ const DirectMessage: React.FC<DirectMessageProps> = React.memo(({ messageGroup }
           className={`overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline ${hasVip ? 'text-text-vip-name hover:text-text-vip-name-hover' : 'text-text-username'}`}
           onClick={handleUsernameClick}
         >
-          {messageGroup.name}
+          {messageGroup.sender.name}
         </div>
         <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{formattedTimestamp}</div>
       </div>

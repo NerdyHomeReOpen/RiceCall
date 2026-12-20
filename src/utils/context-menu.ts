@@ -527,7 +527,7 @@ export class ContextMenu {
     return this;
   }
 
-  addFriendGroupOption(params: { friendGroup: Types.FriendGroup; isShown: boolean }, onClick: () => void): this {
+  addFriendGroupOption(params: { friendGroup: Types.MyFriendGroup; isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: `friend-group-${params.friendGroup.friendGroupId}`,
       label: params.friendGroup.name,

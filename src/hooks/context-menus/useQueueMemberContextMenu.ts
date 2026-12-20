@@ -28,10 +28,10 @@ import { ContextMenu } from '@/utils/context-menu';
 import { useMemberManagementContextMenu } from './useMemberManagementContextMenu';
 
 interface UseQueueMemberContextMenuProps {
-  user: Pick<Types.User, 'userId' | 'permissionLevel'>;
-  currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'lobbyId'>;
-  currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel' | 'categoryId'>;
-  queueMember: Pick<Types.QueueMember, 'userId' | 'permissionLevel' | 'name' | 'currentServerId' | 'currentChannelId' | 'isVoiceMuted' | 'isTextMuted' | 'position'>;
+  user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
+  currentServer: Pick<Types.MyServer, 'serverId' | 'properties' | 'lobbyId'>;
+  currentChannel: Pick<Types.MyChannel, 'channelId' | 'properties' | 'categoryId'>;
+  queueMember: Pick<Types.QueueMember, 'userId' | 'name' | 'currentChannelId' | 'properties' | 'position'>;
   queueLength: number;
   isMuted: boolean;
   isFriend: boolean;
@@ -51,24 +51,24 @@ export const useQueueMemberContextMenu = ({
   onUnmuteUser,
 }: UseQueueMemberContextMenuProps): Types.ContextMenuBuilder => {
   const { t } = useTranslation();
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isSelf = queueMember.userId === user.userId;
-  const isLowerLevel = queueMember.permissionLevel < permissionLevel;
-  const isInSameServer = queueMember.currentServerId === currentServer.serverId;
+  const isLowerLevel = queueMember.properties.effectivePermissionLevel < permissionLevel;
+  const isInSameServer = queueMember.properties.serverId === currentServer.serverId;
   const isInLobby = queueMember.currentChannelId === currentServer.lobbyId;
   const isChannelMod = permissionLevel >= Permission.ChannelMod;
   const canIncreaseQueueTime = queueMember.position === 0 && isChannelMod;
   const canMoveUpQueue = queueMember.position > 1 && isChannelMod;
   const canMoveDownQueue = queueMember.position > 0 && queueMember.position < queueLength - 1 && isChannelMod;
   const canAddFriend = !isSelf && !isFriend;
-  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && queueMember.permissionLevel >= Permission.Member;
+  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && queueMember.properties.effectivePermissionLevel >= Permission.Member;
   const canMuteInChannel = !isSelf && isLowerLevel && isChannelMod;
   const canKickFromChannel = !isSelf && isLowerLevel && !isInLobby && isChannelMod;
   const canKickFromServer = !isSelf && isLowerLevel && isInSameServer && permissionLevel >= Permission.ServerAdmin;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
   const canTerminateSelfMembership = isSelf && permissionLevel >= Permission.Member && permissionLevel < Permission.ServerOwner;
-  const canInviteToBeMember = !isSelf && queueMember.permissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;
-  const canManageMember = !isSelf && isLowerLevel && queueMember.permissionLevel >= Permission.Member && isChannelMod;
+  const canInviteToBeMember = !isSelf && queueMember.properties.effectivePermissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;
+  const canManageMember = !isSelf && isLowerLevel && queueMember.properties.effectivePermissionLevel >= Permission.Member && isChannelMod;
   const { buildMemberManagementContextMenu } = useMemberManagementContextMenu({ user, currentServer, channel: currentChannel, member: queueMember });
 
   const buildContextMenu = useCallback(() => {
@@ -88,11 +88,11 @@ export const useQueueMemberContextMenu = ({
       .addSetMuteOption({ isShown: !isSelf, isMuted }, () => (isMuted ? onUnmuteUser(queueMember.userId) : onMuteUser(queueMember.userId)))
       .addEditNicknameOptionWithNoIcon({ isShown: canEditNickname }, () => openEditNickname(queueMember.userId, currentServer.serverId))
       .addSeparator()
-      .addForbidVoiceOption({ isShown: canMuteInChannel, isVoiceMuted: queueMember.isVoiceMuted }, () =>
-        forbidMemberVoiceInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.isVoiceMuted),
+      .addForbidVoiceOption({ isShown: canMuteInChannel, isVoiceMuted: queueMember.properties.isVoiceMuted }, () =>
+        forbidMemberVoiceInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.properties.isVoiceMuted),
       )
-      .addForbidTextOption({ isShown: canMuteInChannel, isTextMuted: queueMember.isTextMuted }, () =>
-        forbidMemberTextInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.isTextMuted),
+      .addForbidTextOption({ isShown: canMuteInChannel, isTextMuted: queueMember.properties.isTextMuted }, () =>
+        forbidMemberTextInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.properties.isTextMuted),
       )
       .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () => openKickMemberFromChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId))
       .addKickMemberFromServerOption({ isShown: canKickFromServer }, () => openKickMemberFromServer(queueMember.userId, currentServer.serverId))

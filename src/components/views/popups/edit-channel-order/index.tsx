@@ -37,9 +37,9 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
     ),
   );
 
-  const [channels, setChannels] = useState<(Types.Channel | Types.Category)[]>(channelsData);
-  const [selectedChannel, setSelectedChannel] = useState<Types.Channel | Types.Category | null>(null);
-  const [categoryChildren, setCategoryChildren] = useState<(Types.Channel | Types.Category)[]>([]);
+  const [channels, setChannels] = useState<Types.MyChannel[]>(channelsData);
+  const [selectedChannel, setSelectedChannel] = useState<Types.MyChannel | null>(null);
+  const [categoryChildren, setCategoryChildren] = useState<Types.MyChannel[]>([]);
 
   const editedChannels = useMemo(() => {
     return channels
@@ -150,7 +150,7 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
     changeOrder(currentIndex, categoryChildren.length - 1);
   };
 
-  const handleSelect = (channel: Types.Channel | Types.Category) => {
+  const handleSelect = (channel: Types.MyChannel) => {
     setSelectedChannel(channel);
     setCategoryChildren(channels.filter((c) => c.categoryId === channel.categoryId && !c.isLobby).sort((a, b) => a.order - b.order));
   };

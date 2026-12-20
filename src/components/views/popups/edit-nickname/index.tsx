@@ -11,7 +11,7 @@ type EditNicknamePopupProps = Types.PopupProps<'editNickname'>;
 
 const EditNicknamePopup: React.FC<EditNicknamePopupProps> = React.memo(({ id, serverId, member }) => {
   const { t } = useTranslation();
-  const [memberNickname, setMemberNickname] = useState<string>(member.nickname || '');
+  const [memberNickname, setMemberNickname] = useState<string>(member.properties.nickname || '');
 
   const handleConfirmButtonClick = () => {
     editMember(member.userId, serverId, { nickname: memberNickname || null });

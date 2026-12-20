@@ -44,7 +44,7 @@ const ServerPageContent: React.FC = React.memo(() => {
   const user = useAppSelector(
     (state) => ({
       userId: state.user.data.userId,
-      permissionLevel: state.user.data.permissionLevel,
+      globalPermissionLevel: state.user.data.globalPermissionLevel,
     }),
     shallowEqual,
   );
@@ -52,7 +52,7 @@ const ServerPageContent: React.FC = React.memo(() => {
   const currentServer = useAppSelector(
     (state) => ({
       serverId: state.currentServer.data.serverId,
-      permissionLevel: state.currentServer.data.permissionLevel,
+      properties: state.currentServer.data.properties,
       announcement: state.currentServer.data.announcement,
     }),
     shallowEqual,
@@ -61,7 +61,7 @@ const ServerPageContent: React.FC = React.memo(() => {
   const currentChannel = useAppSelector(
     (state) => ({
       channelId: state.currentChannel.data.channelId,
-      permissionLevel: state.currentChannel.data.permissionLevel,
+      properties: state.currentChannel.data.properties,
       announcement: state.currentChannel.data.announcement,
       voiceMode: state.currentChannel.data.voiceMode,
       bitrate: state.currentChannel.data.bitrate,
@@ -103,11 +103,11 @@ const ServerPageContent: React.FC = React.memo(() => {
   const { buildContextMenu: buildVoiceModeContextMenu } = useVoiceModeContextMenu({
     currentServer,
     currentChannel,
-    permissionLevel: Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel),
+    permissionLevel: Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel),
     isQueueControlled,
   });
 
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isChannelMod = permissionLevel >= Permission.ChannelMod;
   const isCentralAreaNoneMode = centralAreaMode === 'none';
   const isCentralAreaAnnouncementMode = centralAreaMode === 'announcement';
@@ -270,7 +270,7 @@ const ServerPageContent: React.FC = React.memo(() => {
     if (!messageAreaRef.current || channelMessages.length === 0) return;
     const lastMessage = channelMessages[channelMessages.length - 1];
     const isBottom = messageAreaRef.current.scrollHeight - messageAreaRef.current.scrollTop - messageAreaRef.current.clientHeight <= MESSAGE_VIEWER_DEVIATION;
-    const isSelfOrNonGeneralMessage = lastMessage.type !== 'general' || lastMessage.userId === user.userId;
+    const isSelfOrNonGeneralMessage = lastMessage.type !== 'general' || lastMessage.sender.userId === user.userId;
 
     if (isBottom || isSelfOrNonGeneralMessage) {
       setTimeout(() => scrollToBottom(), 50);

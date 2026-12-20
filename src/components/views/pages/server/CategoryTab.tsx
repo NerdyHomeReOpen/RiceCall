@@ -18,7 +18,7 @@ import ChannelTab from './ChannelTab';
 import UserTab from './UserTab';
 
 interface CategoryTabProps {
-  category: Types.Category;
+  category: Types.MyChannel;
 }
 
 const ICON_POSITIONS: Record<string, [string, string]> = {
@@ -38,7 +38,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const user = useAppSelector(
     (state) => ({
       userId: state.user.data.userId,
-      permissionLevel: state.user.data.permissionLevel,
+      globalPermissionLevel: state.user.data.globalPermissionLevel,
     }),
     shallowEqual,
   );
@@ -46,7 +46,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const currentServer = useAppSelector(
     (state) => ({
       serverId: state.currentServer.data.serverId,
-      permissionLevel: state.currentServer.data.permissionLevel,
+      properties: state.currentServer.data.properties,
       receptionLobbyId: state.currentServer.data.receptionLobbyId,
       lobbyId: state.currentServer.data.lobbyId,
     }),
@@ -56,7 +56,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const currentChannel = useAppSelector(
     (state) => ({
       channelId: state.currentChannel.data.channelId,
-      permissionLevel: state.currentChannel.data.permissionLevel,
+      properties: state.currentChannel.data.properties,
     }),
     shallowEqual,
   );
@@ -65,13 +65,13 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const onlineMembers = useAppSelector((state) => state.onlineMembers.data, shallowEqual);
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `category-${category.channelId}`, shallowEqual);
   const [isExpanded, setIsExpanded] = useState(true);
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, category.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, category.properties.channelPermissionLevel);
   const categoryChannels = channels.filter((c) => c.type === 'channel').filter((c) => c.categoryId === category.channelId);
   const categoryMembers = onlineMembers.filter((om) => om.currentChannelId === category.channelId);
-  const movableServerMemberIds = onlineMembers.filter((om) => om.userId !== user.userId && om.permissionLevel <= permissionLevel).map((om) => om.userId);
-  const movableCategoryMemberIds = categoryMembers.filter((cm) => cm.userId !== user.userId && cm.permissionLevel <= permissionLevel).map((cm) => cm.userId);
+  const movableServerMemberIds = onlineMembers.filter((om) => om.userId !== user.userId && om.properties.effectivePermissionLevel <= permissionLevel).map((om) => om.userId);
+  const movableCategoryMemberIds = categoryMembers.filter((cm) => cm.userId !== user.userId && cm.properties.effectivePermissionLevel <= permissionLevel).map((cm) => cm.userId);
   const sortedCategoryChannels = [...categoryChannels].sort((a, b) => a.order - b.order);
-  const sortedCategoryMembers = [...categoryMembers].sort((a, b) => b.lastJoinChannelAt - a.lastJoinChannelAt);
+  const sortedCategoryMembers = [...categoryMembers].sort((a, b) => b.properties.lastJoinChannelAt - a.properties.lastJoinChannelAt);
   const isInChannel = currentChannel.channelId === category.channelId;
   const isInCategory = categoryMembers.some((m) => m.currentChannelId === currentChannel.channelId);
   const isReceptionLobby = currentServer.receptionLobbyId === category.channelId;

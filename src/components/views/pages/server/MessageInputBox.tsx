@@ -66,7 +66,7 @@ const MessageInputBox: React.FC = React.memo(() => {
   const user = useAppSelector(
     (state) => ({
       userId: state.user.data.userId,
-      permissionLevel: state.user.data.permissionLevel,
+      globalPermissionLevel: state.user.data.globalPermissionLevel,
     }),
     shallowEqual,
   );
@@ -74,7 +74,7 @@ const MessageInputBox: React.FC = React.memo(() => {
   const currentServer = useAppSelector(
     (state) => ({
       serverId: state.currentServer.data.serverId,
-      permissionLevel: state.currentServer.data.permissionLevel,
+      properties: state.currentServer.data.properties,
     }),
     shallowEqual,
   );
@@ -82,11 +82,10 @@ const MessageInputBox: React.FC = React.memo(() => {
   const currentChannel = useAppSelector(
     (state) => ({
       channelId: state.currentChannel.data.channelId,
-      permissionLevel: state.currentChannel.data.permissionLevel,
+      properties: state.currentChannel.data.properties,
       guestTextMaxLength: state.currentChannel.data.guestTextMaxLength,
       guestTextGapSeconds: state.currentChannel.data.guestTextGapSeconds,
       guestTextWaitSeconds: state.currentChannel.data.guestTextWaitSeconds,
-      isTextMuted: state.currentChannel.data.isTextMuted,
       forbidText: state.currentChannel.data.forbidText,
       forbidGuestText: state.currentChannel.data.forbidGuestText,
     }),
@@ -101,11 +100,11 @@ const MessageInputBox: React.FC = React.memo(() => {
   const [lastJoinChannelTime, setLastJoinChannelTime] = useState<number>(0);
   const [lastMessageTime, setLastMessageTime] = useState<number>(0);
   const [textLength, setTextLength] = useState<number>(0);
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const maxLength = permissionLevel < Permission.Member ? currentChannel.guestTextMaxLength : MEMBER_TEXT_MAX_LENGTH;
   const isCloseToMaxLength = textLength >= maxLength - 100;
   const isWarning = textLength > maxLength;
-  const isForbidByMutedText = currentChannel.isTextMuted;
+  const isForbidByMutedText = currentChannel.properties.isTextMuted;
   const isForbidByForbidText = permissionLevel < Permission.ChannelMod && currentChannel.forbidText;
   const isForbidByForbidGuestText = permissionLevel < Permission.Member && currentChannel.forbidGuestText;
   const isDisabled = isForbidByMutedText || isForbidByForbidText || isForbidByForbidGuestText;

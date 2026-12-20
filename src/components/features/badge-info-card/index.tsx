@@ -8,7 +8,7 @@ interface BadgeInfoCardProps {
   x: number;
   y: number;
   direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
-  badge: Types.Badge;
+  badge: Types.User['badges'][number];
 }
 
 const BadgeInfoCard: React.FC<BadgeInfoCardProps> = React.memo(({ x, y, direction, badge }) => {
@@ -17,7 +17,7 @@ const BadgeInfoCard: React.FC<BadgeInfoCardProps> = React.memo(({ x, y, directio
   const [isVisible, setIsVisible] = useState(false);
   const [cardX, setCardX] = useState(x);
   const [cardY, setCardY] = useState(y);
-  const isPermanent = badge.showEndsAt <= 0;
+  const isPermanent = badge.properties.showEndsAt <= 0;
 
   useLayoutEffect(() => {
     if (!cardRef.current) return;
@@ -69,10 +69,10 @@ const BadgeInfoCard: React.FC<BadgeInfoCardProps> = React.memo(({ x, y, directio
         </div>
         <div className="flex flex-col gap-[10px] items-start justify-start w-full h-full ml-[10px]">
           <div className="text-[14px] font-bold text-text-color-quaternary">{t(badge.name)}</div>
-          <div className="text-text-color-quaternary">{t(badge.description, { nickname: badge.displayNickname })}</div>
+          <div className="text-text-color-quaternary">{t(badge.description, { nickname: badge.properties.displayNickname })}</div>
         </div>
       </div>
-      <div className="w-full text-text-color-quaternary">{t('show-to', { '0': isPermanent ? t('permanent') : new Date(badge.showEndsAt).toLocaleDateString() })}</div>
+      <div className="w-full text-text-color-quaternary">{t('show-to', { '0': isPermanent ? t('permanent') : new Date(badge.properties.showEndsAt).toLocaleDateString() })}</div>
     </div>
   );
 });

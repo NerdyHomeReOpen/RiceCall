@@ -18,7 +18,7 @@ interface ContextMenuContextType {
   showMicContextMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => void;
   showNotificationMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.NotificationMenuItem[]) => void;
   showUserInfoBlock: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', member: Types.OnlineMember) => void;
-  showBadgeInfoCard: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', badge: Types.Badge) => void;
+  showBadgeInfoCard: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', badge: Types.User['badges'][number]) => void;
   showEmojiPicker: (
     x: number,
     y: number,
@@ -113,7 +113,7 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
     setBadgeInfo(null);
   }, []);
 
-  const showBadgeInfoCard = useCallback((x: number, y: number, direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', badge: Types.Badge) => {
+  const showBadgeInfoCard = useCallback((x: number, y: number, direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', badge: Types.User['badges'][number]) => {
     setBadgeInfo(<BadgeInfoCard x={x} y={y} direction={direction} badge={badge} />);
   }, []);
 

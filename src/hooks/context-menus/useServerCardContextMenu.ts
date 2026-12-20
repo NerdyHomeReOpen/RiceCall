@@ -10,20 +10,20 @@ import { ContextMenu } from '@/utils/context-menu';
 
 interface UseServerCardContextMenuProps {
   user: Pick<Types.User, 'userId'>;
-  server: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'isFavorite'>;
+  server: Pick<Types.MyServer, 'serverId' | 'properties'>;
   onJoinServer: () => void;
 }
 
 export const useServerCardContextMenu = ({ user, server, onJoinServer }: UseServerCardContextMenuProps): Types.ContextMenuBuilder => {
   const { t } = useTranslation();
-  const canTerminateSelfMembership = server.permissionLevel >= Permission.Member && server.permissionLevel < Permission.ServerOwner;
+  const canTerminateSelfMembership = server.properties.serverPermissionLevel >= Permission.Member && server.properties.serverPermissionLevel < Permission.ServerOwner;
 
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
         .addJoinServerOption(onJoinServer)
         .addViewServerInfoOption(() => openServerSetting(user.userId, server.serverId))
-        .addFavoriteServerOption({ isFavorite: server.isFavorite }, () => favoriteServer(server.serverId))
+        .addFavoriteServerOption({ isFavorite: server.properties.isFavorite }, () => favoriteServer(server.serverId))
         .addTerminateSelfMembershipOption({ isShown: canTerminateSelfMembership }, () => terminateMember(user.userId, server.serverId, t('self')))
         .build(),
     [user, server, onJoinServer, canTerminateSelfMembership, t],

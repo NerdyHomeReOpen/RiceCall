@@ -29,7 +29,7 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
   const user = useAppSelector(
     (state) => ({
       userId: state.user.data.userId,
-      permissionLevel: state.user.data.permissionLevel,
+      globalPermissionLevel: state.user.data.globalPermissionLevel,
     }),
     shallowEqual,
   );
@@ -37,8 +37,8 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
   const currentServer = useAppSelector(
     (state) => ({
       serverId: state.currentServer.data.serverId,
-      permissionLevel: state.currentServer.data.permissionLevel,
       lobbyId: state.currentServer.data.lobbyId,
+      properties: state.currentServer.data.properties,
     }),
     shallowEqual,
   );
@@ -46,14 +46,16 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
   const currentChannel = useAppSelector(
     (state) => ({
       channelId: state.currentChannel.data.channelId,
-      permissionLevel: state.currentChannel.data.permissionLevel,
       categoryId: state.currentChannel.data.categoryId,
+      properties: state.currentChannel.data.properties,
     }),
     shallowEqual,
   );
 
-  const hasVip = messageGroup.vip > 0;
-  const formattedTimestamp = getFormatTimestamp(messageGroup.timestamp);
+  const sender = messageGroup.sender;
+  const senderOnlineMember = useAppSelector((state) => state.onlineMembers.data.find((onlineMember) => onlineMember.userId === sender.userId), shallowEqual);
+  const hasVip = sender.vip > 0;
+  const formattedTimestamp = getFormatTimestamp(messageGroup.sentAt);
 
   const formattedMessageContents = useMemo(
     () =>
@@ -70,7 +72,8 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
     user,
     currentServer,
     currentChannel,
-    member: messageGroup,
+    member: sender,
+    onlineMember: senderOnlineMember,
   });
 
   const handleMessageContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -81,19 +84,19 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
   };
 
   const handleUsernameClick = () => {
-    openUserInfo(messageGroup.userId);
+    openUserInfo(sender.userId);
   };
 
   return (
     <div className="flex flex-col gap-[3px] items-start justify-start min-w-0 [&_.markdown-content_*]:wrap-anywhere">
       <div className="flex flex-row gap-[3px] items-center overflow-hidden" onContextMenu={handleMessageContextMenu}>
-        {messageGroup.permissionLevel >= Permission.ChannelMod && <div className={`permission-${messageGroup.gender} permission-lv-${messageGroup.permissionLevel}`} />}
-        {hasVip && <div className={`vip-icon vip-${messageGroup.vip}`} />}
+        {sender.properties.effectivePermissionLevel >= Permission.ChannelMod && <div className={`permission-${sender.gender} permission-lv-${sender.properties.effectivePermissionLevel}`} />}
+        {hasVip && <div className={`vip-icon vip-${sender.vip}`} />}
         <div
           className={`overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline ${hasVip ? 'text-text-vip-name hover:text-text-vip-name-hover' : 'text-text-username'}`}
           onClick={handleUsernameClick}
         >
-          {messageGroup.nickname || messageGroup.name}
+          {sender.properties.nickname || sender.name}
         </div>
         <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{formattedTimestamp}</div>
       </div>

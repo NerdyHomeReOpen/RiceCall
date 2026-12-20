@@ -15,15 +15,9 @@ import { REFRESH_REGION_INFO_INTERVAL } from '@/constants';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 
 import { getRegion, getDefaultFriendActivity } from '@/utils';
+import { getDirectMessageTargetId } from '@/utils/direct-message';
 
 import { useSoundPlayer } from './SoundPlayer';
-
-// Direct messages carry the other user in initialData.targetId.
-function getTargetId(initialData: unknown): string | null {
-  const hasTargetId = initialData && typeof initialData === 'object' && 'targetId' in initialData;
-  if (!hasTargetId) return null;
-  return typeof initialData.targetId === 'string' ? initialData.targetId : null;
-}
 
 const SocketManager: React.FC = React.memo(() => {
   const { playSound } = useSoundPlayer();
@@ -153,7 +147,7 @@ const SocketManager: React.FC = React.memo(() => {
         dispatch(Store.setCurrentServer(server));
 
         // Main Service shows a server's member applications to its admins only.
-        if (server.permissionLevel < Permission.ServerAdmin) return;
+        if (server.properties.serverPermissionLevel < Permission.ServerAdmin) return;
 
         ipc.api.fetchMemberApplications({ serverId: server.serverId }).then((serverMemberApplications) => {
           if (serverMemberApplications) dispatch(Store.setMemberApplications(serverMemberApplications));
@@ -220,9 +214,9 @@ const SocketManager: React.FC = React.memo(() => {
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('userUpdate', (...args) => {
-      const newActivities = args.reduce<Types.FriendActivity[]>((activities, item) => {
+      const newActivities = args.reduce<Types.MyFriendActivity[]>((activities, item) => {
         if (item.update.signature && userRef.current.signature !== item.update.signature) {
-          activities.push(getDefaultFriendActivity({ ...userRef.current, content: item.update.signature, occurredAt: Date.now() }));
+          activities.push(getDefaultFriendActivity({ user: userRef.current, content: item.update.signature, occurredAt: Date.now() }));
         }
 
         return activities;
@@ -258,12 +252,12 @@ const SocketManager: React.FC = React.memo(() => {
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('friendUpdate', (...args) => {
-      const newActivities = args.reduce<Types.FriendActivity[]>((activities, item) => {
-        const targetFriend = friendsRef.current.find((friend) => friend.targetId === item.targetId && friend.relationStatus === RelationStatus.Friend);
+      const newActivities = args.reduce<Types.MyFriendActivity[]>((activities, item) => {
+        const targetFriend = friendsRef.current.find((friend) => friend.userId === item.targetId && friend.properties.relationStatus === RelationStatus.Friend);
         const hasSignatureUpdate = Boolean(item.update.signature && targetFriend?.signature !== item.update.signature);
 
         if (targetFriend && hasSignatureUpdate) {
-          activities.push(getDefaultFriendActivity({ ...targetFriend, content: item.update.signature, occurredAt: Date.now() }));
+          activities.push(getDefaultFriendActivity({ user: targetFriend, content: item.update.signature, occurredAt: Date.now() }));
         }
 
         return activities;
@@ -334,8 +328,7 @@ const SocketManager: React.FC = React.memo(() => {
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverUpdate', (...args) => {
-      const currentServerUpdate = args.filter((item) => item.serverId === serverRef.current.serverId).reduce<Partial<Types.Server>>((update, item) => ({ ...update, ...item.update }), {});
-      dispatch(Store.updateCurrentServer(currentServerUpdate));
+      args.filter((item) => item.serverId === serverRef.current.serverId).forEach((item) => dispatch(Store.updateCurrentServer(item.update)));
       dispatch(Store.updateServers(args));
     });
 
@@ -345,7 +338,7 @@ const SocketManager: React.FC = React.memo(() => {
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverOnlineMemberAdd', (...args) => {
       const newChannelEvents = args.reduce<Types.ChannelEvent[]>((events, item) => {
-        const originMember = onlineMembersRef.current.find((onlineMember) => onlineMember.userId === item.data.userId && onlineMember.serverId === item.data.serverId);
+        const originMember = onlineMembersRef.current.find((onlineMember) => onlineMember.userId === item.data.userId && onlineMember.properties.serverId === item.data.properties.serverId);
 
         if (!originMember) {
           events.push({ ...item.data, type: 'join' as Types.ChannelEvent['type'], previousChannelId: null, nextChannelId: item.data.currentChannelId, timestamp: Date.now() });
@@ -364,7 +357,7 @@ const SocketManager: React.FC = React.memo(() => {
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverOnlineMemberUpdate', (...args) => {
       const newChannelEvents = args.reduce<Types.ChannelEvent[]>((events, item) => {
-        const originMember = onlineMembersRef.current.find((onlineMember) => onlineMember.userId === item.userId && onlineMember.serverId === item.serverId);
+        const originMember = onlineMembersRef.current.find((onlineMember) => onlineMember.userId === item.userId && onlineMember.properties.serverId === item.serverId);
 
         if (originMember && item.update.currentChannelId) {
           events.push({
@@ -389,7 +382,7 @@ const SocketManager: React.FC = React.memo(() => {
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverOnlineMemberRemove', (...args) => {
       const newChannelEvents = args.reduce<Types.ChannelEvent[]>((events, item) => {
-        const originMember = onlineMembersRef.current.find((onlineMember) => onlineMember.userId === item.userId && onlineMember.serverId === item.serverId);
+        const originMember = onlineMembersRef.current.find((onlineMember) => onlineMember.userId === item.userId && onlineMember.properties.serverId === item.serverId);
 
         if (originMember) {
           events.push({ ...originMember, type: 'leave' as Types.ChannelEvent['type'], previousChannelId: originMember.currentChannelId, nextChannelId: null, timestamp: Date.now() });
@@ -431,11 +424,7 @@ const SocketManager: React.FC = React.memo(() => {
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('channelUpdate', (...args) => {
-      const currentChannelUpdate = args
-        .filter((item) => item.channelId === channelRef.current.channelId)
-        .reduce<Partial<Types.Channel | Types.Category>>((update, item) => ({ ...update, ...item.update }), {});
-
-      dispatch(Store.updateCurrentChannel(currentChannelUpdate));
+      args.filter((item) => item.channelId === channelRef.current.channelId).forEach((item) => dispatch(Store.updateCurrentChannel(item.update)));
       dispatch(Store.updateChannels(args));
     });
 
@@ -535,8 +524,7 @@ const SocketManager: React.FC = React.memo(() => {
     const unsubscribe = ipc.socket.on('shakeWindow', (...args) => {
       args.forEach((item) => {
         if (!item) return;
-        const targetId = getTargetId(item.initialData);
-        if (!targetId) return;
+        const targetId = getDirectMessageTargetId(item, userRef.current.userId);
         ipc.popup.open('directMessage', `directMessage-${targetId}`, { targetId, event: 'shakeWindow', message: item }, false);
       });
     });
@@ -546,8 +534,7 @@ const SocketManager: React.FC = React.memo(() => {
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('directMessage', (...args) => {
-      const targetId = getTargetId(args[0].initialData);
-      if (!targetId) return;
+      const targetId = getDirectMessageTargetId(args[0], userRef.current.userId);
       ipc.popup.open('directMessage', `directMessage-${targetId}`, { targetId, event: 'directMessage', message: args[0] }, false);
     });
 

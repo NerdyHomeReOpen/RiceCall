@@ -14,8 +14,8 @@ import { useFriendGroupContextMenu } from '@/hooks/context-menus/useFriendGroupC
 import FriendTab from './FriendTab';
 
 interface FriendGroupTabProps {
-  friendGroup: Types.FriendGroup;
-  friends: Types.Friend[];
+  friendGroup: Types.MyFriendGroup;
+  friends: Types.MyFriend[];
 }
 
 const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friendGroup, friends }) => {
@@ -36,13 +36,13 @@ const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friendGroup,
 
   const friendGroupFriends = useMemo(() => {
     if (friendGroup.friendGroupId === 'default') {
-      return friends.filter((f) => !f.isBlocked && !f.friendGroupId && f.relationStatus !== RelationStatus.Stranger);
+      return friends.filter((f) => !f.properties.isBlocked && !f.properties.friendGroupId && f.properties.relationStatus !== RelationStatus.Stranger);
     } else if (friendGroup.friendGroupId === 'blacklist') {
-      return friends.filter((f) => f.isBlocked);
+      return friends.filter((f) => f.properties.isBlocked);
     } else if (friendGroup.friendGroupId === 'stranger') {
-      return friends.filter((f) => !f.isBlocked && f.relationStatus === RelationStatus.Stranger);
+      return friends.filter((f) => !f.properties.isBlocked && f.properties.relationStatus === RelationStatus.Stranger);
     } else {
-      return friends.filter((f) => !f.isBlocked && f.friendGroupId === friendGroup.friendGroupId && f.relationStatus !== RelationStatus.Stranger);
+      return friends.filter((f) => !f.properties.isBlocked && f.properties.friendGroupId === friendGroup.friendGroupId && f.properties.relationStatus !== RelationStatus.Stranger);
     }
   }, [friendGroup.friendGroupId, friends]);
 
@@ -75,7 +75,7 @@ const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friendGroup,
       </div>
       <div className="ml-[20px]" style={isExpanded ? {} : { display: 'none' }}>
         {sortedFriendGroupFriends.map((friend) => (
-          <FriendTab key={friend.targetId} friend={friend} />
+          <FriendTab key={friend.userId} friend={friend} />
         ))}
       </div>
     </>

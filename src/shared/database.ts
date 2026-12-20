@@ -174,6 +174,7 @@ export type table_friend_applications = {
   senderId: string;
   receiverId: string;
   description: string;
+  sentAt: number;
   updatedAt: number;
   createdAt: number;
 };
@@ -209,6 +210,7 @@ export type table_member_applications = {
   userId: string;
   serverId: string;
   description: string;
+  sentAt: number;
   updatedAt: number;
   createdAt: number;
 };
@@ -217,6 +219,7 @@ export type table_member_invitations = {
   receiverId: string;
   serverId: string;
   description: string;
+  sentAt: number;
   updatedAt: number;
   createdAt: number;
 };
@@ -237,6 +240,7 @@ export type table_messages = {
   roomId: string;
   senderId: string;
   content: string;
+  sentAt: number;
   updatedAt: number;
   createdAt: number;
 };
@@ -334,6 +338,7 @@ export type table_servers = {
   lobbyId: string | null;
   receptionLobbyId: string | null;
   ownerId: string | null;
+  foundedAt: number;
   updatedAt: number;
   createdAt: number;
 };
