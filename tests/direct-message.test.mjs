@@ -6,6 +6,7 @@ const { getDirectMessagePair, isDirectMessageBetween, getDirectMessageTargetId }
 test('the pair orders user IDs by code unit like Main Service, not by locale', () => {
   // localeCompare puts 'a' before 'B'; code unit order puts 'B' (0x42) before 'a' (0x61).
   assert.deepEqual(getDirectMessagePair('a', 'B'), { userId1: 'B', userId2: 'a' });
+
   assert.deepEqual(getDirectMessagePair('B', 'a'), { userId1: 'B', userId2: 'a' });
 });
 

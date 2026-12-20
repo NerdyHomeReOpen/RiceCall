@@ -76,8 +76,10 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   const friend = friends.find((f) => f.userId === target.userId);
   const isFriend = friend?.properties.relationStatus === RelationStatus.Friend;
   const isBlocked = friend?.properties.isBlocked === true;
+
   // Main Service leaves it null unless the friend shares it, so the App does not filter it again.
   const targetCurrentServerId = friend?.currentServerId ?? null;
+
   const isOffline = target.status === 'offline';
   const isOnlineFriend = isFriend && !isOffline;
   const hasVip = target.vip > 0;

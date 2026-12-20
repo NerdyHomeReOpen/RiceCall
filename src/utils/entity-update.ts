@@ -7,7 +7,6 @@ export function applyEntityUpdate<T extends object>(entity: T, update: NoInfer<E
   const { properties, ...outer } = update as { properties?: object };
   const merged = { ...entity, ...outer };
   if (!properties) return merged;
-
   const currentProperties = (entity as { properties?: object }).properties;
   return { ...merged, properties: { ...currentProperties, ...properties } };
 }

@@ -23,12 +23,14 @@ export const useMemberManagementContextMenu = ({ user, currentServer, channel, m
   const isMemberChannelMod = member.properties.effectivePermissionLevel >= Permission.ChannelMod;
   const isMemberChannelAdmin = member.properties.effectivePermissionLevel >= Permission.ChannelAdmin;
   const isMemberServerAdmin = member.properties.effectivePermissionLevel >= Permission.ServerAdmin;
+
   const canTerminateMember =
     !isSelf &&
     isLowerLevel &&
     member.properties.effectivePermissionLevel >= Permission.Member &&
     member.properties.effectivePermissionLevel < Permission.ServerOwner &&
     permissionLevel >= Permission.ServerAdmin;
+
   const canSetChannelMod = !!channel.categoryId && permissionLevel >= Permission.ChannelAdmin && member.properties.effectivePermissionLevel < Permission.ChannelAdmin;
   const canSetChannelAdmin = permissionLevel >= Permission.ServerAdmin && member.properties.effectivePermissionLevel < Permission.ServerAdmin;
   const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.properties.effectivePermissionLevel < Permission.ServerOwner;

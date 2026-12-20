@@ -4,7 +4,9 @@ import { modules } from '@/main/modules';
 
 // With the operator's own userId Main Service answers MyServer; without userId it answers Server.
 function fetchServer(params: { userId: string; serverId: string }): Promise<Types.MyServer | null>;
+
 function fetchServer(params: { serverId: string }): Promise<Types.Server | null>;
+
 async function fetchServer(params: { userId?: string; serverId: string }): Promise<Types.MyServer | Types.Server | null> {
   return await modules.default.fetchServer(params);
 }
