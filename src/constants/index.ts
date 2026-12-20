@@ -93,7 +93,7 @@ export const MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: stri
   },
   {
     translationKey: 'permission',
-    key: 'permissionLevel',
+    key: 'permission',
     minWidth: 120,
   },
   {
@@ -121,7 +121,7 @@ export const MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS: { translationKey: strin
   },
   {
     translationKey: 'create-at',
-    key: 'createdAt',
+    key: 'sentAt',
     minWidth: 90,
   },
 ];

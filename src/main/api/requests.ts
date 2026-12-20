@@ -14,8 +14,8 @@ export async function fetchUser(params: Types.MainServiceQuery<'/user'>): Promis
   return (await get('/user', params)).data;
 }
 
-export async function fetchUserSettings(params: Types.MainServiceQuery<'/user'>): Promise<Types.MainServiceData<'/user'>> {
-  return (await get('/user', params)).data;
+export async function fetchUserSetting(params: Types.MainServiceQuery<'/user-setting'>): Promise<Types.MainServiceData<'/user-setting'>> {
+  return (await get('/user-setting', params)).data;
 }
 
 export async function fetchFriend(params: Types.MainServiceQuery<'/friend'>): Promise<Types.MainServiceData<'/friend'>> {
@@ -46,12 +46,19 @@ export async function fetchFriendApplications(params: Types.MainServiceQuery<'/f
   return (await get('/friend-applications', params)).data;
 }
 
+// With the operator's own userId Main Service answers MyServer; without userId it answers Server.
+export async function fetchServer(params: { userId: string; serverId: string }): Promise<Types.MyServer | null>;
+export async function fetchServer(params: { serverId: string }): Promise<Types.Server | null>;
 export async function fetchServer(params: Types.MainServiceQuery<'/server'>): Promise<Types.MainServiceData<'/server'>> {
   return (await get('/server', params)).data;
 }
 
 export async function fetchServers(params: Types.MainServiceQuery<'/servers'>): Promise<Types.MainServiceData<'/servers'>> {
   return (await get('/servers', params)).data;
+}
+
+export async function fetchSharedServers(params: Types.MainServiceQuery<'/shared-servers'>): Promise<Types.MainServiceData<'/shared-servers'>> {
+  return (await get('/shared-servers', params)).data;
 }
 
 export async function fetchServerMembers(params: Types.MainServiceQuery<'/server-members'>): Promise<Types.MainServiceData<'/server-members'>> {

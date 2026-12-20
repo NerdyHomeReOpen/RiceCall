@@ -34,7 +34,7 @@ const MicButton: React.FC = React.memo(() => {
   const user = useAppSelector(
     (state) => ({
       userId: state.user.data.userId,
-      permissionLevel: state.user.data.permissionLevel,
+      globalPermissionLevel: state.user.data.globalPermissionLevel,
     }),
     shallowEqual,
   );
@@ -42,7 +42,7 @@ const MicButton: React.FC = React.memo(() => {
   const currentServer = useAppSelector(
     (state) => ({
       serverId: state.currentServer.data.serverId,
-      permissionLevel: state.currentServer.data.permissionLevel,
+      properties: state.currentServer.data.properties,
     }),
     shallowEqual,
   );
@@ -50,9 +50,8 @@ const MicButton: React.FC = React.memo(() => {
   const currentChannel = useAppSelector(
     (state) => ({
       channelId: state.currentChannel.data.channelId,
-      permissionLevel: state.currentChannel.data.permissionLevel,
+      properties: state.currentChannel.data.properties,
       voiceMode: state.currentChannel.data.voiceMode,
-      isVoiceMuted: state.currentChannel.data.isVoiceMuted,
     }),
     shallowEqual,
   );
@@ -65,7 +64,7 @@ const MicButton: React.FC = React.memo(() => {
   const volumeLevel = useAppSelector((state) => state.webrtc.volumeLevel, shallowEqual);
   const [speakingMode, setSpeakingMode] = useState<Types.SpeakingMode>('key');
   const [speakingKey, setSpeakingKey] = useState<string>('');
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isCurrentChannelQueueMode = currentChannel.voiceMode === 'queue';
   const isControlled = permissionLevel < Permission.ChannelMod && isQueueControlled;
   const isQueuing = queuePosition !== undefined && queuePosition > 0;
@@ -81,7 +80,7 @@ const MicButton: React.FC = React.memo(() => {
   const getMicSubText = () => {
     if (isIdling) return '';
     if (isQueuing) return t('in-queue-position', { '0': queuePosition });
-    if (currentChannel.isVoiceMuted) return t('mic-forbidden');
+    if (currentChannel.properties.isVoiceMuted) return t('mic-forbidden');
     if (isControlled) return t('mic-controlled');
 
     if (speakingMode === 'key' && !isSpeakKeyPressed) {
@@ -93,7 +92,7 @@ const MicButton: React.FC = React.memo(() => {
     return t('speaking');
   };
 
-  const isMicMutedByChannel = currentChannel.isVoiceMuted || isControlled;
+  const isMicMutedByChannel = currentChannel.properties.isVoiceMuted || isControlled;
   const isSelectionHidden = !isCurrentChannelQueueMode || (permissionLevel < Permission.ChannelMod && isIdling);
 
   const getMicButtonClass = () => {

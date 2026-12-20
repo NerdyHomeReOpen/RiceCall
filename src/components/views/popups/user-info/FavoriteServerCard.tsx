@@ -7,7 +7,7 @@ import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
 interface FavoriteServerCardProps {
   target: Types.User;
-  server: Types.Server;
+  server: Types.SharedServer;
   onServerSelect: (server: Types.Server) => void;
 }
 
@@ -22,9 +22,9 @@ const FavoriteServerCard: React.FC<FavoriteServerCardProps> = React.memo(({ targ
       <div className="flex flex-1 flex-col justify-between min-h-[33px] overflow-hidden">
         <div className="flex items-center min-h-[1lh] overflow-hidden text-ellipsis text-text-color-quaternary whitespace-nowrap">{server.name}</div>
         <div className="flex flex-row items-center justify-between">
-          <div className={`permission-${target.gender} permission-lv-${server.permissionLevel}`} />
+          <div className={`permission-${target.gender} permission-lv-${server.properties.serverPermissionLevel}`} />
           <div className="flex items-center min-w-[30px] min-h-[1lh] text-text-color-quaternary before:block before:min-w-[12px] before:min-h-[12px] before:mr-[2px] before:content-[''] before:bg-[url('/card/icon_contribu.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-auto">
-            {server.contribution}
+            {server.properties.contribution}
           </div>
         </div>
       </div>

@@ -3,12 +3,12 @@ import { Permission } from '@/types';
 
 import {
   fetchUser,
-  fetchUserSettings,
+  fetchUserSetting,
   fetchFriend,
   fetchFriendGroup,
   fetchFriendApplication,
   fetchServer,
-  fetchServers,
+  fetchSharedServers,
   fetchServerMembers,
   fetchChannel,
   fetchChannels,
@@ -103,7 +103,7 @@ const initialDataLoader: Types.PopupLoaders = {
     return { member: required(member, 'member') };
   },
   kickMemberFromChannel: async ({ userId, serverId, channelId }: { userId: string; serverId: string; channelId: string }) => {
-    const memberPromise = fetchMember({ userId, serverId, channelId });
+    const memberPromise = fetchMember({ userId, serverId });
     const channelPromise = fetchChannel({ userId, serverId, channelId });
     const [member, channel] = await Promise.all([memberPromise, channelPromise]);
     return { channel: required(channel, 'channel'), member: required(member, 'member') };
@@ -125,20 +125,20 @@ const initialDataLoader: Types.PopupLoaders = {
     const currentServer = required(server, 'server');
 
     // Main Service shows a server's member applications to its admins only; anyone else views the server info without them.
-    const memberApplications = currentServer.permissionLevel >= Permission.ServerAdmin ? await fetchMemberApplications({ serverId }) : [];
+    const memberApplications = currentServer.properties.serverPermissionLevel >= Permission.ServerAdmin ? await fetchMemberApplications({ serverId }) : [];
 
     return { server: currentServer, serverMembers, memberApplications };
   },
   systemSetting: async ({ userId }: { userId: string }) => {
-    const userSettingsPromise = fetchUserSettings({ userId });
+    const userSettingsPromise = fetchUserSetting({ userId });
     const [userSettings] = await Promise.all([userSettingsPromise]);
     return { userSettings: required(userSettings, 'userSettings') };
   },
   userInfo: async ({ targetId }: { targetId: string }) => {
     const targetPromise = fetchUser({ userId: targetId });
-    const targetServersPromise = fetchServers({ userId: targetId });
+    const targetServersPromise = fetchSharedServers({ userId: targetId });
     const [target, targetServers] = await Promise.all([targetPromise, targetServersPromise]);
-    return { target: required(target, 'target'), targetServers };
+    return { target: required(target, 'target'), targetServers: required(targetServers, 'targetServers') };
   },
 };
 

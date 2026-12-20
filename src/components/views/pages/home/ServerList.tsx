@@ -8,7 +8,7 @@ import RecommendServerCard from './RecommendServerCard';
 
 interface ServerListProps {
   title: string;
-  servers: (Types.Server | Types.RecommendServer)[];
+  servers: (Types.MyServer | Types.RecommendServer)[];
 }
 
 const ServerList: React.FC<ServerListProps> = React.memo(({ title, servers }) => {

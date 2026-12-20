@@ -19,7 +19,7 @@ export function applyMember(userId: Types.User['userId'], serverId: Types.Server
   else openApplyMember(userId, serverId);
 }
 
-export function approveFriendApplication(senderId: Types.User['userId'], friendGroupId: Types.FriendGroup['friendGroupId'] | null, friendNote: Types.Friend['note']): void {
+export function approveFriendApplication(senderId: Types.User['userId'], friendGroupId: Types.MyFriendGroup['friendGroupId'] | null, friendNote: Types.UserFriend['note']): void {
   ipc.socket.send('approveFriendApplication', { senderId, friendGroupId, note: friendNote });
 }
 
@@ -31,12 +31,12 @@ export function blockUser(targetId: Types.User['userId'], targetName: Types.User
   openAlertDialog(t('confirm-block-user', { '0': targetName }), () => ipc.socket.send('blockUser', { targetId }));
 }
 
-export function blockMemberFromChannel(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], blockUntil: number): void {
-  ipc.socket.send('blockUserFromChannel', { userId, serverId, channelId, blockUntil });
+export function blockMemberFromChannel(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], blockedUntil: number): void {
+  ipc.socket.send('blockUserFromChannel', { userId, serverId, channelId, blockedUntil });
 }
 
-export function blockMemberFromServer(userId: Types.User['userId'], serverId: Types.Server['serverId'], blockUntil: number): void {
-  ipc.socket.send('blockUserFromServer', { userId, serverId, blockUntil });
+export function blockMemberFromServer(userId: Types.User['userId'], serverId: Types.Server['serverId'], blockedUntil: number): void {
+  ipc.socket.send('blockUserFromServer', { userId, serverId, blockedUntil });
   ipc.socket.send('terminateMember', { userId, serverId });
 }
 
@@ -63,11 +63,11 @@ export function controlQueue(serverId: Types.Server['serverId'], channelId: Type
   ipc.socket.send('controlQueue', { serverId, channelId });
 }
 
-export function createChannel(serverId: Types.Server['serverId'], preset: Partial<Types.Channel>): void {
+export function createChannel(serverId: Types.Server['serverId'], preset: Partial<Types.table_channels>): void {
   ipc.socket.send('createChannel', { serverId, preset });
 }
 
-export function createServer(preset: Partial<Types.Server>): void {
+export function createServer(preset: Partial<Types.table_servers>): void {
   ipc.socket.send('createServer', { preset });
 }
 
@@ -83,55 +83,55 @@ export function deleteFriendApplication(receiverId: Types.User['userId']): void 
   openAlertDialog(t('confirm-delete-friend-application'), () => ipc.socket.send('deleteFriendApplication', { receiverId }));
 }
 
-export function deleteFriendGroup(friendGroupId: Types.FriendGroup['friendGroupId'], friendGroupName: Types.FriendGroup['name']): void {
+export function deleteFriendGroup(friendGroupId: Types.MyFriendGroup['friendGroupId'], friendGroupName: Types.MyFriendGroup['name']): void {
   openAlertDialog(t('confirm-delete-friend-group', { '0': friendGroupName }), () => ipc.socket.send('deleteFriendGroup', { friendGroupId }));
 }
 
-export function editChannel(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], update: Partial<Types.Channel>): void {
+export function editChannel(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], update: Partial<Types.table_channels>): void {
   ipc.socket.send('editChannel', { serverId, channelId, update });
 }
 
-export function editChannelPermission(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], update: Partial<Types.Channel>): void {
+export function editChannelPermission(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], update: Partial<Types.table_channel_permissions>): void {
   ipc.socket.send('editChannelPermission', { userId, serverId, channelId, update });
 }
 
-export function editChannels(serverId: Types.Server['serverId'], updates: Partial<Types.Channel>[]): void {
+export function editChannels(serverId: Types.Server['serverId'], updates: Partial<Types.table_channels>[]): void {
   ipc.socket.send('editChannel', ...updates.map(({ channelId, ...update }) => ({ serverId, channelId: channelId!, update })));
 }
 
-export function editFriend(targetId: Types.User['userId'], update: Partial<Types.Friend>): void {
+export function editFriend(targetId: Types.User['userId'], update: Partial<Types.table_friends>): void {
   ipc.socket.send('editFriend', { targetId, update });
 }
 
-export function editFriendApplication(receiverId: Types.User['userId'], update: Partial<Types.FriendApplication>): void {
+export function editFriendApplication(receiverId: Types.User['userId'], update: Partial<Types.table_friend_applications>): void {
   ipc.socket.send('editFriendApplication', { receiverId, update });
 }
 
-export function editFriendGroup(friendGroupId: Types.FriendGroup['friendGroupId'], update: Partial<Types.FriendGroup>): void {
+export function editFriendGroup(friendGroupId: Types.MyFriendGroup['friendGroupId'], update: Partial<Types.table_friend_groups>): void {
   ipc.socket.send('editFriendGroup', { friendGroupId, update });
 }
 
-export function editMember(userId: Types.User['userId'], serverId: Types.Server['serverId'], update: Partial<Types.Member>): void {
+export function editMember(userId: Types.User['userId'], serverId: Types.Server['serverId'], update: Partial<Types.table_members>): void {
   ipc.socket.send('editMember', { userId, serverId, update });
 }
 
-export function editMemberApplication(serverId: Types.Server['serverId'], update: Partial<Types.MemberApplication>): void {
+export function editMemberApplication(serverId: Types.Server['serverId'], update: Partial<Types.table_member_applications>): void {
   ipc.socket.send('editMemberApplication', { serverId, update });
 }
 
-export function editMemberInvitation(receiverId: Types.Member['userId'], serverId: Types.Server['serverId'], update: Partial<Types.MemberInvitation>): void {
+export function editMemberInvitation(receiverId: Types.Member['userId'], serverId: Types.Server['serverId'], update: Partial<Types.table_member_invitations>): void {
   ipc.socket.send('editMemberInvitation', { receiverId, serverId, update });
 }
 
-export function editServer(serverId: Types.Server['serverId'], update: Partial<Types.Server>): void {
+export function editServer(serverId: Types.Server['serverId'], update: Partial<Types.table_servers>): void {
   ipc.socket.send('editServer', { serverId, update });
 }
 
-export function editServerPermission(userId: Types.User['userId'], serverId: Types.Server['serverId'], update: Partial<Types.Server>): void {
+export function editServerPermission(userId: Types.User['userId'], serverId: Types.Server['serverId'], update: Partial<Types.table_server_permissions>): void {
   ipc.socket.send('editServerPermission', { userId, serverId, update });
 }
 
-export function editUser(update: Partial<Types.User>): void {
+export function editUser(update: Partial<Types.table_users>): void {
   ipc.socket.send('editUser', { update });
 }
 
@@ -197,15 +197,15 @@ export function moveMemberToChannel(userId: Types.User['userId'], serverId: Type
 
 export function rejectAllFriendApplication(friendApplications: Types.FriendApplication[]): void {
   if (friendApplications.length === 0) return;
-  openAlertDialog(t('confirm-reject-all-friend-application'), () => ipc.socket.send('rejectFriendApplication', ...friendApplications.map((item) => ({ senderId: item.senderId }))));
+  openAlertDialog(t('confirm-reject-all-friend-application'), () => ipc.socket.send('rejectFriendApplication', ...friendApplications.map((item) => ({ senderId: item.sender.userId }))));
 }
 
 export function rejectAllMemberInvitation(memberInvitations: Types.MemberInvitation[]): void {
   if (memberInvitations.length === 0) return;
-  openAlertDialog(t('confirm-reject-all-member-invitation'), () => ipc.socket.send('rejectMemberInvitation', ...memberInvitations.map((item) => ({ serverId: item.serverId }))));
+  openAlertDialog(t('confirm-reject-all-member-invitation'), () => ipc.socket.send('rejectMemberInvitation', ...memberInvitations.map((item) => ({ serverId: item.server.serverId }))));
 }
 
-export function rejectFriendApplication(senderId: Types.User['userId'], senderName: Types.FriendApplication['name']): void {
+export function rejectFriendApplication(senderId: Types.User['userId'], senderName: Types.User['name']): void {
   openAlertDialog(t('confirm-reject-friend-application', { 0: senderName }), () => ipc.socket.send('rejectFriendApplication', { senderId }));
 }
 
@@ -225,15 +225,15 @@ export function sendChannelMessage(serverId: Types.Server['serverId'], channelId
   ipc.socket.send('channelMessage', { serverId, channelId, preset });
 }
 
-export function sendFriendApplication(receiverId: Types.User['userId'], preset: Partial<Types.FriendApplication>, friendGroupId: Types.FriendGroup['friendGroupId'] | null): void {
+export function sendFriendApplication(receiverId: Types.User['userId'], preset: Partial<Types.table_friend_applications>, friendGroupId: Types.MyFriendGroup['friendGroupId'] | null): void {
   ipc.socket.send('sendFriendApplication', { receiverId, preset, friendGroupId });
 }
 
-export function sendMemberApplication(serverId: Types.Server['serverId'], preset: Partial<Types.MemberApplication>): void {
+export function sendMemberApplication(serverId: Types.Server['serverId'], preset: Partial<Types.table_member_applications>): void {
   ipc.socket.send('sendMemberApplication', { serverId, preset });
 }
 
-export function sendMemberInvitation(receiverId: Types.Member['userId'], serverId: Types.Server['serverId'], preset: Partial<Types.MemberInvitation>): void {
+export function sendMemberInvitation(receiverId: Types.Member['userId'], serverId: Types.Server['serverId'], preset: Partial<Types.table_member_invitations>): void {
   ipc.socket.send('sendMemberInvitation', { receiverId, serverId, preset });
 }
 

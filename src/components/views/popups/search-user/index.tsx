@@ -41,7 +41,7 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
         }
 
         ipc.api.fetchFriend({ userId: user.userId, targetId: target.userId }).then((friend) => {
-          if (friend && friend.relationStatus === RelationStatus.Friend) setError(t('user-is-friend'));
+          if (friend && friend.properties.relationStatus === RelationStatus.Friend) setError(t('user-is-friend'));
           else if (target.userId === user.userId) setError(t('cannot-add-yourself'));
           else {
             openApplyFriend(user.userId, target.userId).then(() => {

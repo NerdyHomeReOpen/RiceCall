@@ -26,7 +26,7 @@ import { getDefaultFriendGroup } from '@/utils/default';
 import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 
 interface FriendTabProps {
-  friend: Types.Friend;
+  friend: Types.MyFriend;
 }
 
 const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
@@ -44,17 +44,17 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
   );
 
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
-  const isSelected = useAppSelector((state) => state.ui.selectedItemId === `friend-${friend.targetId}`, shallowEqual);
+  const isSelected = useAppSelector((state) => state.ui.selectedItemId === `friend-${friend.userId}`, shallowEqual);
   const [friendCurrentServer, setFriendCurrentServer] = useState<Types.Server | null>(null);
-  const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: -1, userId: user.userId }), [t, user.userId]);
+  const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: -1 }), [t]);
   const isOnline = friend.status === 'online';
   const isOffline = friend.status === 'offline';
-  const isPending = friend.relationStatus === RelationStatus.Pending;
-  const isFriend = friend.relationStatus === RelationStatus.Friend;
+  const isPending = friend.properties.relationStatus === RelationStatus.Pending;
+  const isFriend = friend.properties.relationStatus === RelationStatus.Friend;
   const displayedServer = isPending ? null : friendCurrentServer;
   const isSignatureVisible = !isPending && !displayedServer;
   const hasVip = friend.vip > 0;
-  const hasNote = friend.note !== '' && friend.note !== null;
+  const hasNote = friend.properties.note !== '' && friend.properties.note !== null;
   const { buildContextMenu: buildFriendTabContextMenu } = useFriendTabContextMenu({ user, friend, friendGroups, defaultFriendGroup });
 
   const handleServerNameClick = () => {
@@ -66,11 +66,11 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
 
   const handleTabClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));
-    else dispatch(Store.setSelectedItemId(`friend-${friend.targetId}`));
+    else dispatch(Store.setSelectedItemId(`friend-${friend.userId}`));
   };
 
   const handleTabDoubleClick = () => {
-    openDirectMessage(friend.targetId);
+    openDirectMessage(friend.userId);
   };
 
   const handleTabContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
@@ -80,18 +80,17 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
     showContextMenu(x, y, 'right-bottom', buildFriendTabContextMenu());
   };
 
+  // Main Service leaves currentServerId null unless the friend shares it, so the App does not filter it again.
   useEffect(() => {
-    const isFriendHiddenOrBlocked = friend.isBlocked || !friend.shareCurrentServer || !isFriend;
-
-    if (!friend.targetId || !friend.currentServerId || isFriendHiddenOrBlocked) {
+    if (!friend.currentServerId) {
       setFriendCurrentServer(null);
       return;
     }
 
-    ipc.api.fetchServer({ userId: friend.targetId, serverId: friend.currentServerId }).then((server) => {
+    ipc.api.fetchServer({ serverId: friend.currentServerId }).then((server) => {
       if (server) setFriendCurrentServer(server);
     });
-  }, [friend.targetId, friend.isBlocked, friend.shareCurrentServer, friend.currentServerId, isFriend]);
+  }, [friend.currentServerId]);
 
   return (
     <div
@@ -102,8 +101,8 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
     >
       <div
         className="relative w-[40px] h-[40px] before:absolute before:-top-px before:-left-px before:z-1 before:content-[''] before:bg-[url('/win_border.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-cover before:w-[42px] before:h-[42px] after:w-[13px] after:h-[13px] after:absolute after:right-0 after:bottom-0 after:inline-block after:content-[''] after:bg-[url('/user_state.svg')] after:bg-no-repeat after:bg-position-[0_0] [&[datatype='']]:after:bg-none [&[datatype=dnd]]:after:bg-position-[-13px_0] [&[datatype=idle]]:after:bg-position-[-26px_0] [&[datatype=gn]]:after:bg-position-[-39px_0]"
-        style={{ filter: isFriend && !isOffline && !friend.isBlocked ? '' : 'grayscale(100%)' }}
-        datatype={isFriend && !isOnline && !isOffline && !friend.isBlocked ? friend.status : ''}
+        style={{ filter: isFriend && !isOffline && !friend.properties.isBlocked ? '' : 'grayscale(100%)' }}
+        datatype={isFriend && !isOnline && !isOffline && !friend.properties.isBlocked ? friend.status : ''}
       >
         <Image src={friend.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="friend_avatar" width={40} height={40} loading="lazy" draggable="false" />
       </div>
@@ -111,10 +110,10 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
         <div className="flex gap-[2px] items-center">
           {hasVip && <div className={`vip-icon vip-${friend.vip}`} />}
           <div className={`truncate font-bold ${hasVip ? 'text-text-vip-name' : ''}`}>
-            {friend.note || friend.name} {hasNote ? `(${friend.name})` : ''}
+            {friend.properties.note || friend.name} {hasNote ? `(${friend.name})` : ''}
           </div>
           <LevelIcon level={friend.level} xp={friend.xp} requiredXp={friend.requiredXp} showTooltip={false} />
-          <BadgeList badges={JSON.parse(friend.badges)} position="left-bottom" direction="right-bottom" maxDisplay={5} />
+          <BadgeList badges={friend.badges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
         </div>
         {isPending && <div className="max-w-full min-h-[18px] truncate text-text-color-quaternary select-none">{`(${t('pending')})`}</div>}
         {displayedServer && (

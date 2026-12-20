@@ -10,7 +10,7 @@ import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
 interface RecentServerCardProps {
   target: Types.User;
-  server: Types.Server;
+  server: Types.SharedServer;
   onServerSelect: (server: Types.Server) => void;
 }
 
@@ -23,7 +23,7 @@ const RecentServerCard: React.FC<RecentServerCardProps> = React.memo(({ target, 
   );
 
   const isSelf = user.userId === target.userId;
-  const isOwned = server.ownerId === target.userId && server.isOwned;
+  const isOwned = server.ownerId === target.userId && server.properties.isOwned;
 
   const handleServerDoubleClick = () => {
     onServerSelect(server);

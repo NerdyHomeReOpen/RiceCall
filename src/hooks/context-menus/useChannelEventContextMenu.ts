@@ -10,13 +10,13 @@ import { ContextMenu } from '@/utils/context-menu';
 interface UseChannelEventContextMenuProps {
   user: Pick<Types.User, 'userId'>;
   currentServer: Pick<Types.Server, 'serverId'>;
-  event: Pick<Types.ChannelEvent, 'userId' | 'permissionLevel'>;
+  event: Pick<Types.ChannelEvent, 'userId' | 'properties'>;
   permissionLevel: Types.Permission;
 }
 
 export const useChannelEventContextMenu = ({ user, currentServer, event, permissionLevel }: UseChannelEventContextMenuProps): Types.ContextMenuBuilder => {
   const isSelf = event.userId === user.userId;
-  const isLowerLevel = event.permissionLevel < permissionLevel;
+  const isLowerLevel = event.properties.effectivePermissionLevel < permissionLevel;
   const canKickFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
 

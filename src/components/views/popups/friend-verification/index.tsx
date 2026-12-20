@@ -21,31 +21,31 @@ const FriendApplicationItem: React.FC<FriendApplicationItemProps> = React.memo((
   const { t } = useTranslation();
 
   const handleSenderAvatarClick = () => {
-    openUserInfo(application.senderId);
+    openUserInfo(application.sender.userId);
   };
 
   const handleAcceptButtonClick = () => {
-    openApproveFriend(application.senderId);
+    openApproveFriend(application.sender.userId);
   };
 
   const handleRejectButtonClick = () => {
-    rejectFriendApplication(application.senderId, application.name);
+    rejectFriendApplication(application.sender.userId, application.sender.name);
   };
 
   const handleDirectMessageButtonClick = () => {
-    openDirectMessage(application.senderId);
+    openDirectMessage(application.sender.userId);
   };
 
   return (
     <div className="flex justify-center w-full">
       <div className="relative w-[40px] h-[40px] mr-[15px] cursor-pointer" onClick={handleSenderAvatarClick}>
-        <Image src={application.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="sender_avatar" width={40} height={40} loading="lazy" draggable="false" />
+        <Image src={application.sender.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="sender_avatar" width={40} height={40} loading="lazy" draggable="false" />
       </div>
       <div className="flex-1">
         <div className="flex items-center justify-between">
-          <div className="font-bold">{application.name}</div>
-          <div className="text-text-color-quaternary" title={getFormatTimestamp(application.createdAt)}>
-            {getFormatTimeDiff(application.createdAt)}
+          <div className="font-bold">{application.sender.name}</div>
+          <div className="text-text-color-quaternary" title={getFormatTimestamp(application.sentAt)}>
+            {getFormatTimeDiff(application.sentAt)}
           </div>
         </div>
         <div className="flex flex-row items-start justify-between h-[80px] p-[2px] bg-background-secondary border border-border">
@@ -98,7 +98,7 @@ const FriendVerificationPopup: React.FC = React.memo(() => {
         </div>
         <div className="flex flex-col gap-[5px] items-center justify-start w-full h-auto p-[15px] overflow-y-scroll">
           {friendApplications.map((application) => (
-            <FriendApplicationItem key={application.senderId} application={application} />
+            <FriendApplicationItem key={application.sender.userId} application={application} />
           ))}
         </div>
       </div>

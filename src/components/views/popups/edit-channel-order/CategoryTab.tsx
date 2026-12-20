@@ -10,9 +10,9 @@ import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import ChannelTab from './ChannelTab';
 
 interface CategoryTabProps {
-  channels: (Types.Channel | Types.Category)[];
-  category: Types.Category;
-  onSelect: (channel: Types.Channel | Types.Category) => void;
+  channels: Types.MyChannel[];
+  category: Types.MyChannel;
+  onSelect: (channel: Types.MyChannel) => void;
 }
 
 const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ channels, category, onSelect }) => {

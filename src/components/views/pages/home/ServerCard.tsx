@@ -15,7 +15,7 @@ import { useLoading } from '@/providers/Loading';
 import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
 interface ServerCardProps {
-  server: Types.Server;
+  server: Types.MyServer;
 }
 
 const ServerCard: React.FC<ServerCardProps> = React.memo(({ server }) => {
@@ -30,7 +30,7 @@ const ServerCard: React.FC<ServerCardProps> = React.memo(({ server }) => {
     shallowEqual,
   );
 
-  const isOwned = server.ownerId === user.userId && server.isOwned;
+  const isOwned = server.ownerId === user.userId && server.properties.isOwned;
 
   const joinServer = () => {
     if (getIsLoading() || user.currentServerId === server.serverId) return;

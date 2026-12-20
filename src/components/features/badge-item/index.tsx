@@ -6,7 +6,7 @@ import type * as Types from '@/types';
 import { useContextMenu } from '@/providers/ContextMenu';
 
 interface BadgeItemProps {
-  badge: Types.Badge;
+  badge: Types.User['badges'][number];
   position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
   direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
 }

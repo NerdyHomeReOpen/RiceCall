@@ -37,28 +37,29 @@ export async function fetchUser(params: { userId: string }): Promise<Types.User 
   return await _fetchUser(params);
 }
 
-export async function fetchUserHotReload(params: { userId: string }): Promise<Types.User | null> {
+// Reloads the signed-in user, so Main Service answers MyUser.
+export async function fetchUserHotReload(params: { userId: string }): Promise<Types.MyUser | null> {
   if (!getToken()) return null;
-  return await _fetchUser(params);
+  return (await _fetchUser(params)) as Types.MyUser | null;
 }
 
-export async function fetchFriend(params: { userId: string; targetId: string }): Promise<Types.Friend | null> {
+export async function fetchFriend(params: { userId: string; targetId: string }): Promise<Types.MyFriend | null> {
   return await _fetchFriend(params);
 }
 
-export async function fetchFriends(params: { userId: string }): Promise<Types.Friend[]> {
+export async function fetchFriends(params: { userId: string }): Promise<Types.MyFriend[]> {
   return await _fetchFriends(params);
 }
 
-export async function fetchFriendActivities(params: { userId: string }): Promise<Types.FriendActivity[]> {
+export async function fetchFriendActivities(params: { userId: string }): Promise<Types.MyFriendActivity[]> {
   return await _fetchFriendActivities(params);
 }
 
-export async function fetchFriendGroup(params: { userId: string; friendGroupId: string }): Promise<Types.FriendGroup | null> {
+export async function fetchFriendGroup(params: { userId: string; friendGroupId: string }): Promise<Types.MyFriendGroup | null> {
   return await _fetchFriendGroup(params);
 }
 
-export async function fetchFriendGroups(params: { userId: string }): Promise<Types.FriendGroup[]> {
+export async function fetchFriendGroups(params: { userId: string }): Promise<Types.MyFriendGroup[]> {
   return await _fetchFriendGroups(params);
 }
 
@@ -70,11 +71,11 @@ export async function fetchFriendApplications(params: { receiverId: string }): P
   return await _fetchFriendApplications(params);
 }
 
-export async function fetchServer(params: { userId: string; serverId: string }): Promise<Types.Server | null> {
+export async function fetchServer(params: { userId?: string; serverId: string }): Promise<Types.MyServer | Types.Server | null> {
   return await _fetchServer(params);
 }
 
-export async function fetchServers(params: { userId: string }): Promise<Types.Server[]> {
+export async function fetchServers(params: { userId: string }): Promise<Types.MyServer[]> {
   return await _fetchServers(params);
 }
 
@@ -86,19 +87,19 @@ export async function fetchServerOnlineMembers(params: { serverId: string }): Pr
   return await _fetchServerOnlineMembers(params);
 }
 
-export async function fetchChannel(params: { userId: string; serverId: string; channelId: string }): Promise<Types.Channel | null> {
+export async function fetchChannel(params: { userId: string; serverId: string; channelId: string }): Promise<Types.MyChannel | null> {
   return await _fetchChannel(params);
 }
 
-export async function fetchChannels(params: { userId: string; serverId: string }): Promise<Types.Channel[]> {
+export async function fetchChannels(params: { userId: string; serverId: string }): Promise<Types.MyChannel[]> {
   return await _fetchChannels(params);
 }
 
-export async function fetchChannelMembers(params: { serverId: string; channelId: string }): Promise<Types.Member[]> {
+export async function fetchChannelMembers(params: { serverId: string; channelId: string }): Promise<Types.Member<Types.ServerMember & Types.ChannelMember>[]> {
   return await _fetchChannelMembers(params);
 }
 
-export async function fetchMember(params: { userId: string; serverId: string; channelId?: string }): Promise<Types.Member | null> {
+export async function fetchMember(params: { userId: string; serverId: string }): Promise<Types.Member | null> {
   return await _fetchMember(params);
 }
 

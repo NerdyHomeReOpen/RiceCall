@@ -14,14 +14,14 @@ interface MessageContentProps {
 
 const MessageContent: React.FC<MessageContentProps> = React.memo(({ messages }) => {
   const messageGroups = useMemo(() => {
-    const sortedMessages = [...messages].sort((a, b) => a.timestamp - b.timestamp);
+    const sortedMessages = [...messages].sort((a, b) => a.sentAt - b.sentAt);
 
     return sortedMessages.reduce<MessageGroup[]>((groups, message) => {
       const lastGroup = groups[groups.length - 1];
-      const isNearTime = lastGroup && message.timestamp - lastGroup.timestamp <= 5 * 60 * 1000;
+      const isNearTime = lastGroup && message.sentAt - lastGroup.sentAt <= 5 * 60 * 1000;
       const isSameType = lastGroup && message.type === lastGroup.type;
       const isPromptMessage = message.type === 'info' || message.type === 'warn' || message.type === 'event' || message.type === 'alert';
-      const isSameSender = lastGroup && 'userId' in message && 'userId' in lastGroup && message.userId === lastGroup.userId;
+      const isSameSender = lastGroup && 'sender' in message && 'sender' in lastGroup && message.sender.userId === lastGroup.sender.userId;
 
       if (isSameSender && isNearTime && isSameType && !isPromptMessage) {
         lastGroup.contents.push(message.content);

@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import Image from 'next/image';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -38,7 +38,7 @@ const FriendPageHeader: React.FC = React.memo(() => {
   );
 
   const userHasVip = user.vip > 0;
-  const userBadges = useMemo(() => (typeof user.badges === 'string' ? JSON.parse(user.badges) : user.badges), [user.badges]);
+  const userBadges = user.badges;
   const userWealth = 0; // TODO(backlog#8): get user wealth
 
   const changeSignature = (signature: Types.User['signature']) => {

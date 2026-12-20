@@ -30,7 +30,7 @@ export async function logout(): Promise<void> {
   window.location.href = '/auth';
 }
 
-export async function register(formData: { account: string; password: string; email: string; username: string; locale: string }): Promise<{ success: true; message: string } | { success: false }> {
+export async function register(formData: { account: string; password: string; email: string; name: string; locale: string }): Promise<{ success: true; message: string } | { success: false }> {
   return await _register(formData).catch((e: unknown) => {
     const error = e instanceof Error ? e : new Error(String(e));
     createPopup('dialogError', 'dialogError', { error }, true);

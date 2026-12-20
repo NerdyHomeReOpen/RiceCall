@@ -42,7 +42,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
     if (user.level >= 16) maxServers = 5;
     else if (user.level >= 6) maxServers = 4;
 
-    return maxServers - servers.filter((s) => s.isOwned).length;
+    return maxServers - servers.filter((s) => s.properties.isOwned).length;
   }, [user.level, servers]);
 
   const canSubmit = remainingServers > 0 && serverName.trim().length > 0;

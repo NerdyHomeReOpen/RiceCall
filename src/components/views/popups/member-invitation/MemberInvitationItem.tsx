@@ -18,23 +18,23 @@ const MemberInvitationItem: React.FC<MemberInvitationItemProps> = React.memo(({ 
   const { t } = useTranslation();
 
   const handleAcceptButtonClick = () => {
-    acceptMemberInvitation(invitation.serverId);
+    acceptMemberInvitation(invitation.server.serverId);
   };
 
   const handleRejectButtonClick = () => {
-    rejectMemberInvitation(invitation.serverId);
+    rejectMemberInvitation(invitation.server.serverId);
   };
 
   return (
     <div className="flex justify-center w-full">
       <div className="w-[45px] h-[45px] mr-[15px] cursor-pointer bg-[url('/im/SecretaryLogo.svg')] bg-center bg-cover border border-border">
-        <Image src={invitation.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="sender_avatar" width={45} height={45} loading="lazy" draggable="false" />
+        <Image src={invitation.server.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="sender_avatar" width={45} height={45} loading="lazy" draggable="false" />
       </div>
       <div className="flex-1">
         <div className="flex items-center justify-between">
-          <div className="font-bold">{invitation.name}</div>
-          <div className="text-text-color-quaternary" title={getFormatTimestamp(invitation.createdAt)}>
-            {getFormatTimeDiff(invitation.createdAt)}
+          <div className="font-bold">{invitation.server.name}</div>
+          <div className="text-text-color-quaternary" title={getFormatTimestamp(invitation.sentAt)}>
+            {getFormatTimeDiff(invitation.sentAt)}
           </div>
         </div>
         <div className="flex flex-row items-start justify-between h-[80px] p-[2px] bg-background-secondary border border-border">

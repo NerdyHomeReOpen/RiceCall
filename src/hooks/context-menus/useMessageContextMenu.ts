@@ -10,24 +10,26 @@ import { ContextMenu } from '@/utils/context-menu';
 import { useMemberManagementContextMenu } from './useMemberManagementContextMenu';
 
 interface UseMessageContextMenuProps {
-  user: Pick<Types.User, 'userId' | 'permissionLevel'>;
-  currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'lobbyId'>;
-  currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel' | 'categoryId'>;
-  member: Pick<Types.ChannelMessage, 'userId' | 'permissionLevel' | 'name' | 'currentServerId' | 'currentChannelId'>;
+  user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
+  currentServer: Pick<Types.MyServer, 'serverId' | 'properties' | 'lobbyId'>;
+  currentChannel: Pick<Types.MyChannel, 'channelId' | 'properties' | 'categoryId'>;
+  member: Pick<Types.ChannelMessageSender, 'userId' | 'name' | 'properties'>;
+  // The sender's live position: messages carry no location, so it comes from the online members (undefined once the sender left the server).
+  onlineMember: Pick<Types.OnlineMember, 'currentChannelId'> | undefined;
 }
 
-export const useMessageContextMenu = ({ user, currentServer, currentChannel, member }: UseMessageContextMenuProps): Types.ContextMenuBuilder => {
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
+export const useMessageContextMenu = ({ user, currentServer, currentChannel, member, onlineMember }: UseMessageContextMenuProps): Types.ContextMenuBuilder => {
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isSelf = member.userId === user.userId;
-  const isLowerLevel = member.permissionLevel < permissionLevel;
-  const isInSameServer = member.currentServerId === currentServer.serverId;
-  const isInSameChannel = member.currentChannelId === currentChannel.channelId;
-  const isInLobby = member.currentChannelId === currentServer.lobbyId;
+  const isLowerLevel = member.properties.effectivePermissionLevel < permissionLevel;
+  const isInSameServer = onlineMember !== undefined;
+  const isInSameChannel = isInSameServer && onlineMember.currentChannelId === currentChannel.channelId;
+  const isInLobby = isInSameServer && onlineMember.currentChannelId === currentServer.lobbyId;
   const canKickFromChannel = !isSelf && isLowerLevel && isInSameChannel && !isInLobby && permissionLevel >= Permission.ChannelMod;
   const canKickFromServer = !isSelf && isLowerLevel && isInSameServer && permissionLevel >= Permission.ServerAdmin;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
-  const canInviteToBeMember = !isSelf && member.permissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;
-  const canManageMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;
+  const canInviteToBeMember = !isSelf && member.properties.effectivePermissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;
+  const canManageMember = !isSelf && isLowerLevel && member.properties.effectivePermissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;
   const { buildMemberManagementContextMenu } = useMemberManagementContextMenu({ user, currentServer, channel: currentChannel, member });
 
   const buildContextMenu = useCallback(() => {

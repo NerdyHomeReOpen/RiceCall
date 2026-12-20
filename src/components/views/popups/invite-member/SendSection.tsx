@@ -31,7 +31,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(({ receiverMember, in
                 {receiverMember.name} ({receiverMember.displayId})
               </div>
               <div className="sub-text">
-                {t('contribution')}: {receiverMember.contribution}
+                {t('contribution')}: {receiverMember.properties.contribution}
               </div>
             </div>
           </div>

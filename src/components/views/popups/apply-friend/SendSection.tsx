@@ -8,7 +8,7 @@ import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 
 interface SendSectionProps {
   receiver: Types.User;
-  friendGroups: Types.FriendGroup[];
+  friendGroups: Types.MyFriendGroup[];
   friendGroupId: string;
   applicationDescription: string;
   onReceiverNameClick: () => void;

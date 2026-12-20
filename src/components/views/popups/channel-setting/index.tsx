@@ -24,16 +24,34 @@ import { useChannelSettingBlockedMemberContextMenu } from '@/hooks/context-menus
 import AnnouncementEditor from '@/components/features/announcement-editor';
 
 import { objectDiff } from '@/utils';
-import { sorter, getNextSortDirection, getSortIndicator } from '@/utils/sorter';
+import { sorterBy, getNextSortDirection, getSortIndicator } from '@/utils/sorter';
+import { applyEntityUpdate } from '@/utils/entity-update';
 import { getPermissionText } from '@/utils/language';
 
 type ChannelSettingPopupProps = Types.PopupProps<'channelSetting'>;
+type ChannelMemberRow = Types.Member<Types.ServerMember & Types.ChannelMember>;
+
+// Column keys of MEMBER_MANAGEMENT_TABLE_FIELDS and BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS; the channel member list carries channel-level permission and block.
+function getChannelMemberSortValue(member: ChannelMemberRow, key: string): unknown {
+  switch (key) {
+    case 'permission':
+      return member.properties.channelPermissionLevel;
+    case 'contribution':
+      return member.properties.contribution;
+    case 'joinedAt':
+      return member.properties.joinedAt;
+    case 'blockedUntil':
+      return member.properties.channelBlockedUntil;
+    default:
+      return member.name;
+  }
+}
 
 interface ChannelSettingModeratorRowProps {
   user: { userId: string };
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId' | 'categoryId'>;
-  moderator: Types.Member;
+  moderator: ChannelMemberRow;
   permissionLevel: Types.Permission;
   columnWidths: number[];
 }
@@ -41,7 +59,7 @@ interface ChannelSettingModeratorRowProps {
 interface ChannelSettingBlockedMemberRowProps {
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId'>;
-  member: Types.Member;
+  member: ChannelMemberRow;
   columnWidths: number[];
 }
 
@@ -67,12 +85,12 @@ const ChannelSettingModeratorRow: React.FC<ChannelSettingModeratorRowProps> = Re
   return (
     <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
       <td style={{ width: `${columnWidths[0]}px` }}>
-        <div className={`permission-${moderator.gender} permission-lv-${moderator.permissionLevel}`} />
-        <div className={`name ${moderator.nickname ? 'highlight' : ''}`}>{moderator.nickname || moderator.name}</div>
+        <div className={`permission-${moderator.gender} permission-lv-${moderator.properties.channelPermissionLevel}`} />
+        <div className={`name ${moderator.properties.nickname ? 'highlight' : ''}`}>{moderator.properties.nickname || moderator.name}</div>
       </td>
-      <td style={{ width: `${columnWidths[1]}px` }}>{getPermissionText(moderator.permissionLevel)}</td>
-      <td style={{ width: `${columnWidths[2]}px` }}>{moderator.contribution}</td>
-      <td style={{ width: `${columnWidths[3]}px` }}>{new Date(moderator.joinedAt).toLocaleDateString()}</td>
+      <td style={{ width: `${columnWidths[1]}px` }}>{getPermissionText(moderator.properties.channelPermissionLevel)}</td>
+      <td style={{ width: `${columnWidths[2]}px` }}>{moderator.properties.contribution}</td>
+      <td style={{ width: `${columnWidths[3]}px` }}>{new Date(moderator.properties.joinedAt).toLocaleDateString()}</td>
     </tr>
   );
 });
@@ -85,7 +103,7 @@ const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowPro
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
-  const isBlockedPermanently = member.blockedUntil === -1;
+  const isBlockedPermanently = member.properties.channelBlockedUntil === -1;
   const { buildContextMenu } = useChannelSettingBlockedMemberContextMenu({ server, channel, member });
 
   const handleClick = () => {
@@ -102,8 +120,8 @@ const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowPro
 
   return (
     <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td style={{ width: `${columnWidths[0]}px` }}>{member.nickname || member.name}</td>
-      <td style={{ width: `${columnWidths[1]}px` }}>{isBlockedPermanently ? t('permanent') : `${t('until')} ${new Date(member.blockedUntil).toLocaleString()}`}</td>
+      <td style={{ width: `${columnWidths[0]}px` }}>{member.properties.nickname || member.name}</td>
+      <td style={{ width: `${columnWidths[1]}px` }}>{isBlockedPermanently ? t('permanent') : `${t('until')} ${new Date(member.properties.channelBlockedUntil).toLocaleString()}`}</td>
     </tr>
   );
 });
@@ -120,40 +138,40 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   const user = useAppSelector(
     (state) => ({
       userId: state.user.data.userId,
-      permissionLevel: state.user.data.permissionLevel,
+      globalPermissionLevel: state.user.data.globalPermissionLevel,
     }),
     shallowEqual,
   );
 
-  const [channel, setChannel] = useState<Types.Channel>(channelData);
-  const [channelMembers, setChannelMembers] = useState<Types.Member[]>(channelMembersData);
+  const [channel, setChannel] = useState<Types.MyChannel>(channelData);
+  const [channelMembers, setChannelMembers] = useState<ChannelMemberRow[]>(channelMembersData);
   const [activeTabIndex, setActiveTabIndex] = useState<number>(0);
   const [isPreviewVisible, setIsPreviewVisible] = useState<boolean>(false);
   const [moderatorSortDirection, setModeratorSortDirection] = useState<1 | -1>(-1);
   const [blockMemberSortDirection, setBlockMemberSortDirection] = useState<1 | -1>(-1);
-  const [moderatorSortField, setModeratorSortField] = useState<keyof Types.Member>('permissionLevel');
-  const [blockMemberSortField, setBlockMemberSortField] = useState<keyof Types.Member>('name');
+  const [moderatorSortField, setModeratorSortField] = useState<string>('permission');
+  const [blockMemberSortField, setBlockMemberSortField] = useState<string>('name');
   const [moderatorQuery, setModeratorQuery] = useState('');
   const [blockMemberQuery, setBlockMemberQuery] = useState('');
   const [moderatorColumnWidths, setModeratorColumnWidths] = useState<number[]>(MEMBER_MANAGEMENT_TABLE_FIELDS.map((field) => field.minWidth ?? 0));
   const [blockMemberColumnWidths, setBlockMemberColumnWidths] = useState<number[]>(BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS.map((field) => field.minWidth ?? 0));
-  const permissionLevel = Math.max(user.permissionLevel, server.permissionLevel, channel.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, server.properties.serverPermissionLevel, channelData.properties.channelPermissionLevel);
   const isReadOnly = permissionLevel < Permission.ChannelMod;
   const isLobby = server.lobbyId === channel.channelId;
   const isReceptionLobby = server.receptionLobbyId === channel.channelId;
   const canSubmit = channel.name.trim().length > 0;
 
   const { totalModeratorsCount, sortedModerators } = useMemo(() => {
-    const total = channelMembers.filter((m) => m.permissionLevel >= Permission.ChannelMod && m.permissionLevel < Permission.ServerAdmin);
-    const filtered = total.filter((m) => m.nickname?.toLowerCase().includes(moderatorQuery.toLowerCase()) || m.name.toLowerCase().includes(moderatorQuery.toLowerCase()));
-    const sorted = filtered.sort(sorter(moderatorSortField, moderatorSortDirection));
+    const total = channelMembers.filter((m) => m.properties.channelPermissionLevel >= Permission.ChannelMod && m.properties.channelPermissionLevel < Permission.ServerAdmin);
+    const filtered = total.filter((m) => m.properties.nickname?.toLowerCase().includes(moderatorQuery.toLowerCase()) || m.name.toLowerCase().includes(moderatorQuery.toLowerCase()));
+    const sorted = filtered.sort(sorterBy((m: ChannelMemberRow) => getChannelMemberSortValue(m, moderatorSortField), moderatorSortDirection));
     return { totalModeratorsCount: total.length, filteredModerators: filtered, sortedModerators: sorted };
   }, [channelMembers, moderatorQuery, moderatorSortField, moderatorSortDirection]);
 
   const { totalBlockMembersCount, sortedBlockMembers } = useMemo(() => {
-    const total = channelMembers.filter((m) => m.blockedUntil === -1 || m.blockedUntil > Date.now());
-    const filtered = total.filter((m) => m.nickname?.toLowerCase().includes(blockMemberQuery.toLowerCase()) || m.name.toLowerCase().includes(blockMemberQuery.toLowerCase()));
-    const sorted = filtered.sort(sorter(blockMemberSortField, blockMemberSortDirection));
+    const total = channelMembers.filter((m) => m.properties.channelBlockedUntil === -1 || m.properties.channelBlockedUntil > Date.now());
+    const filtered = total.filter((m) => m.properties.nickname?.toLowerCase().includes(blockMemberQuery.toLowerCase()) || m.name.toLowerCase().includes(blockMemberQuery.toLowerCase()));
+    const sorted = filtered.sort(sorterBy((m: ChannelMemberRow) => getChannelMemberSortValue(m, blockMemberSortField), blockMemberSortDirection));
     return { totalBlockMembersCount: total.length, filteredBlockMembers: filtered, sortedBlockMembers: sorted };
   }, [channelMembers, blockMemberQuery, blockMemberSortField, blockMemberSortDirection]);
 
@@ -174,12 +192,12 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
     return [t('channel-info')];
   }, [isReadOnly, permissionLevel, t, totalModeratorsCount, totalBlockMembersCount]);
 
-  const handleModeratorSort = (field: keyof Types.Member) => {
+  const handleModeratorSort = (field: string) => {
     setModeratorSortField(field);
     setModeratorSortDirection((d) => getNextSortDirection(field === moderatorSortField, d));
   };
 
-  const handleBlockMemberSort = (field: keyof Types.Member) => {
+  const handleBlockMemberSort = (field: string) => {
     setBlockMemberSortField(field);
     setBlockMemberSortDirection((d) => getNextSortDirection(field === blockMemberSortField, d));
   };
@@ -301,7 +319,12 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   };
 
   const handleConfirmButtonClick = () => {
-    editChannel(server.serverId, channel.channelId, objectDiff(channel, channelData));
+    // The password is null below ChannelMod, so compare it as text; the input shows it the same way.
+    editChannel(
+      server.serverId,
+      channel.channelId,
+      objectDiff<Types.Channel & { password: string }>({ ...channel, password: channel.password ?? '' }, { ...channelData, password: channelData.password ?? '' }),
+    );
     ipc.popup.close(id);
   };
 
@@ -320,13 +343,11 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   }, []);
 
   useEffect(() => {
-    const unsubscribe = ipc.socket.on('channelMemberUpdate', (...args: { userId: string; serverId: string; channelId: string; update: Partial<Types.Member> }[]) => {
-      const update = new Map(args.map((item) => [`${item.userId}#${item.serverId}#${item.channelId}`, item.update] as const));
-
+    const unsubscribe = ipc.socket.on('channelMemberUpdate', (...args) => {
       setChannelMembers((prev) =>
-        prev.map((member) =>
-          update.has(`${member.userId}#${member.serverId}#${channel.channelId}`) ? { ...member, ...update.get(`${member.userId}#${member.serverId}#${channel.channelId}`) } : member,
-        ),
+        args
+          .filter((item) => item.channelId === channel.channelId)
+          .reduce((members, item) => members.map((member) => (member.userId === item.userId && member.properties.serverId === item.serverId ? applyEntityUpdate(member, item.update) : member)), prev),
       );
     });
 
@@ -451,7 +472,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                   <input
                     name="channel-password"
                     type="text"
-                    value={channel.password}
+                    value={channel.password ?? ''}
                     maxLength={4}
                     placeholder={t('require-password-placeholder')}
                     onChange={handlePasswordChange}
@@ -562,7 +583,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                 <thead>
                   <tr>
                     {MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
-                      <th key={field.key} style={{ width: `${moderatorColumnWidths[index]}px` }} onClick={() => handleModeratorSort(field.key as keyof Types.Member)}>
+                      <th key={field.key} style={{ width: `${moderatorColumnWidths[index]}px` }} onClick={() => handleModeratorSort(field.key)}>
                         {`${t(field.translationKey)} ${getSortIndicator(moderatorSortField === field.key, moderatorSortDirection)}`}
                         <div className="resizer" onPointerDown={(e) => handleModeratorColumnHandleDown(e, index)} onPointerMove={(e) => handleModeratorColumnHandleMove(e, index)} />
                       </th>
@@ -601,7 +622,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                 <thead>
                   <tr>
                     {BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
-                      <th key={field.key} style={{ width: `${blockMemberColumnWidths[index]}px` }} onClick={() => handleBlockMemberSort(field.key as keyof Types.Member)}>
+                      <th key={field.key} style={{ width: `${blockMemberColumnWidths[index]}px` }} onClick={() => handleBlockMemberSort(field.key)}>
                         {`${t(field.translationKey)} ${getSortIndicator(blockMemberSortField === field.key, blockMemberSortDirection)}`}
                         <div className="resizer" onPointerDown={(e) => handleBlockMemberColumnHandleDown(e, index)} onPointerMove={(e) => handleBlockMemberColumnHandleMove(e, index)} />
                       </th>

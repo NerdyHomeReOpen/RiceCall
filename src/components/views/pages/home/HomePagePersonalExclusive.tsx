@@ -11,9 +11,9 @@ import ServerList from './ServerList';
 const HomePagePersonalExclusive: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const servers = useAppSelector((state) => state.servers.data, shallowEqual);
-  const recentServers = useMemo(() => servers.filter((s) => s.isRecent).sort((a, b) => b.lastConnectedAt - a.lastConnectedAt), [servers]);
-  const favoriteServers = useMemo(() => servers.filter((s) => s.isFavorite), [servers]);
-  const ownedServers = useMemo(() => servers.filter((s) => s.permissionLevel > Permission.Guest), [servers]);
+  const recentServers = useMemo(() => servers.filter((s) => s.properties.isRecent).sort((a, b) => b.properties.lastConnectedAt - a.properties.lastConnectedAt), [servers]);
+  const favoriteServers = useMemo(() => servers.filter((s) => s.properties.isFavorite), [servers]);
+  const ownedServers = useMemo(() => servers.filter((s) => s.properties.serverPermissionLevel > Permission.Guest), [servers]);
 
   return (
     <>

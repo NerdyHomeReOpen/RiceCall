@@ -68,7 +68,7 @@ const RootPageComponent: React.FC = React.memo(() => {
   }, [user.currentServerId, stopLoading]);
 
   useEffect(() => {
-    const onServerSelect = (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; timestamp: number }) => {
+    const onServerSelect = (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; sentAt: number }) => {
       if (getIsLoading() || user.currentServerId === data.serverId) return;
       loadServer(data.serverDisplayId);
       ipc.socket.send('connectServer', { serverId: data.serverId });

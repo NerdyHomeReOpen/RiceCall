@@ -101,7 +101,7 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
       contentType: 'image',
       showContentLength: true,
       showContent: true,
-      contents: safeFriendApplications.map((fa) => fa.avatarUrl || DEFAULT_USER_AVATAR_URL),
+      contents: safeFriendApplications.map((fa) => fa.sender.avatarUrl || DEFAULT_USER_AVATAR_URL),
       onClick: () => openFriendVerification(),
     },
     {
@@ -112,7 +112,7 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
       contentType: 'image',
       showContentLength: true,
       showContent: true,
-      contents: safeMemberInvitations.map((mi) => mi.avatarUrl || DEFAULT_SERVER_AVATAR_URL),
+      contents: safeMemberInvitations.map((mi) => mi.server.avatarUrl || DEFAULT_SERVER_AVATAR_URL),
       onClick: () => openMemberInvitation(),
     },
     {

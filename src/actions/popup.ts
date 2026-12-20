@@ -78,7 +78,7 @@ export function openEditChannelOrder(userId: Types.User['userId'], serverId: Typ
   ipc.popup.open('editChannelOrder', 'editChannelOrder', { serverId, userId });
 }
 
-export function openEditFriendGroupName(userId: Types.User['userId'], friendGroupId: Types.FriendGroup['friendGroupId']): void {
+export function openEditFriendGroupName(userId: Types.User['userId'], friendGroupId: Types.MyFriendGroup['friendGroupId']): void {
   ipc.popup.open('editFriendGroupName', 'editFriendGroupName', { userId, friendGroupId });
 }
 

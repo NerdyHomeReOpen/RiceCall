@@ -8,8 +8,8 @@ import * as Store from '@/store';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 
 interface ChannelTabProps {
-  channel: Types.Channel;
-  onSelect: (channel: Types.Channel) => void;
+  channel: Types.MyChannel;
+  onSelect: (channel: Types.MyChannel) => void;
 }
 
 const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, onSelect }) => {

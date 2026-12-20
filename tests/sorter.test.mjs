@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-const { sorter, getNextSortDirection, getSortIndicator } = await import('@/utils/sorter');
+const { sorter, sorterBy, getNextSortDirection, getSortIndicator } = await import('@/utils/sorter');
 
 test('sorter orders numbers, strings and dates in either direction', () => {
   assert.deepEqual(
@@ -26,6 +26,15 @@ test('sorter orders numbers, strings and dates in either direction', () => {
 test('sorter keeps mixed or missing values in place', () => {
   assert.equal(sorter('v')({ v: 1 }, { v: 'a' }), 0);
   assert.equal(sorter('v')({}, {}), 0);
+});
+
+test('sorterBy orders by a value that is not a top-level field', () => {
+  const members = [{ properties: { contribution: 5 } }, { properties: { contribution: 9 } }, { properties: { contribution: 1 } }];
+
+  assert.deepEqual(
+    members.sort(sorterBy((m) => m.properties.contribution, -1)).map((m) => m.properties.contribution),
+    [9, 5, 1],
+  );
 });
 
 test('clicking the sorted column again flips the direction, a new column starts descending', () => {

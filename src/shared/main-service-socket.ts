@@ -15,23 +15,31 @@ import type {
   table_users,
 } from './database';
 import type {
-  Category,
-  Channel,
+  ChannelMemberUpdate,
   ChannelMessage,
   DirectMessage,
   DirectMessageNotice,
-  Friend,
   FriendApplication,
-  FriendGroup,
-  Member,
+  FriendApplicationUpdate,
   MemberApplication,
+  MemberApplicationUpdate,
   MemberInvitation,
+  MemberInvitationUpdate,
+  MemberUpdate,
   Message,
+  MyChannel,
+  MyChannelUpdate,
+  MyFriend,
+  MyFriendGroup,
+  MyFriendGroupUpdate,
+  MyFriendUpdate,
+  MyServer,
+  MyServerUpdate,
+  MyUserUpdate,
   OnlineMember,
+  OnlineMemberUpdate,
   PromptMessage,
   QueueMemberEntry,
-  Server,
-  User,
 } from './entities';
 import type { ShowAction, ShowViewer } from './show-events';
 
@@ -42,9 +50,6 @@ export type ServerApplyMemberRequest = { type: 'applyMember'; id: string; initia
 
 // Limited to these because the data of every other popup are App-only types.
 export type ServerPopupRequest = ServerDialogRequest | ServerApplyMemberRequest;
-
-// initialData rides only on the copy sent to the receiver, who opens the conversation with targetId (backlog#2 removes it).
-export type DirectMessageEvent = (DirectMessage | DirectMessageNotice) & { initialData?: { targetId: string } & Record<string, unknown> };
 
 // Variadic because one event can batch several payloads.
 export type ClientToServerEvents = {
@@ -66,13 +71,13 @@ export type ClientToServerEvents = {
   favoriteServer: (...args: { serverId: string }[]) => void;
   connectServer: (...args: { serverId: string }[]) => void;
   disconnectServer: (...args: { serverId: string }[]) => void;
-  blockUserFromServer: (...args: { userId: string; serverId: string; blockUntil?: number }[]) => void;
+  blockUserFromServer: (...args: { userId: string; serverId: string; blockedUntil?: number }[]) => void;
   unblockUserFromServer: (...args: { userId: string; serverId: string }[]) => void;
   createServer: (...args: { preset: Partial<table_servers> }[]) => void;
   editServer: (...args: { serverId: string; update: Partial<table_servers> }[]) => void;
   connectChannel: (...args: { serverId: string; channelId: string; password?: string }[]) => void;
   moveUserToChannel: (...args: { userId: string; serverId: string; channelId: string }[]) => void;
-  blockUserFromChannel: (...args: { userId: string; serverId: string; channelId: string; blockUntil?: number }[]) => void;
+  blockUserFromChannel: (...args: { userId: string; serverId: string; channelId: string; blockedUntil?: number }[]) => void;
   unblockUserFromChannel: (...args: { userId: string; serverId: string; channelId: string }[]) => void;
   createChannel: (...args: { serverId: string; preset: Partial<table_channels> }[]) => void;
   editChannel: (...args: { serverId: string; channelId: string; update: Partial<table_channels> }[]) => void;
@@ -112,38 +117,39 @@ export type ClientToServerEventsWithAck = {
   showGift: (payload: { channelId: string; action: ShowAction; requestId: string }) => { isDuplicate: boolean; viewer: ShowViewer };
 };
 
+// Each <entity>Update carries the changed fields in the shape of the full type: outer keys replace, properties merge key by key.
 export type ServerToClientEvents = {
   tokenUpdate: (...args: { token: string }[]) => void;
-  userUpdate: (...args: { update: Partial<User> }[]) => void;
-  friendGroupAdd: (...args: { data: FriendGroup }[]) => void;
-  friendGroupUpdate: (...args: { friendGroupId: string; update: Partial<FriendGroup> }[]) => void;
+  userUpdate: (...args: { update: MyUserUpdate }[]) => void;
+  friendGroupAdd: (...args: { data: MyFriendGroup }[]) => void;
+  friendGroupUpdate: (...args: { friendGroupId: string; update: MyFriendGroupUpdate }[]) => void;
   friendGroupRemove: (...args: { friendGroupId: string }[]) => void;
-  friendAdd: (...args: { data: Friend }[]) => void;
-  friendUpdate: (...args: { targetId: string; update: Partial<Friend> }[]) => void;
+  friendAdd: (...args: { data: MyFriend }[]) => void;
+  friendUpdate: (...args: { targetId: string; update: MyFriendUpdate }[]) => void;
   friendApplicationAdd: (...args: { data: FriendApplication }[]) => void;
-  friendApplicationUpdate: (...args: { senderId: string; update: Partial<FriendApplication> }[]) => void;
+  friendApplicationUpdate: (...args: { senderId: string; update: FriendApplicationUpdate }[]) => void;
   friendApplicationRemove: (...args: { senderId: string }[]) => void;
-  serverAdd: (...args: { data: Server }[]) => void;
-  serverUpdate: (...args: { serverId: string; update: Partial<Server> }[]) => void;
-  serverMemberUpdate: (...args: { userId: string; serverId: string; update: Partial<Member> }[]) => void;
+  serverAdd: (...args: { data: MyServer }[]) => void;
+  serverUpdate: (...args: { serverId: string; update: MyServerUpdate }[]) => void;
+  serverMemberUpdate: (...args: { userId: string; serverId: string; update: MemberUpdate }[]) => void;
   serverOnlineMemberAdd: (...args: { data: OnlineMember }[]) => void;
-  serverOnlineMemberUpdate: (...args: { userId: string; serverId: string; update: Partial<OnlineMember> }[]) => void;
+  serverOnlineMemberUpdate: (...args: { userId: string; serverId: string; update: OnlineMemberUpdate }[]) => void;
   serverOnlineMemberRemove: (...args: { userId: string; serverId: string }[]) => void;
   serverMemberApplicationAdd: (...args: { data: MemberApplication }[]) => void;
-  serverMemberApplicationUpdate: (...args: { userId: string; serverId: string; update: Partial<MemberApplication> }[]) => void;
+  serverMemberApplicationUpdate: (...args: { userId: string; serverId: string; update: MemberApplicationUpdate }[]) => void;
   serverMemberApplicationRemove: (...args: { userId: string; serverId: string }[]) => void;
-  channelAdd: (...args: { data: Channel | Category }[]) => void;
-  channelUpdate: (...args: { channelId: string; update: Partial<Channel | Category> }[]) => void;
+  channelAdd: (...args: { data: MyChannel }[]) => void;
+  channelUpdate: (...args: { channelId: string; update: MyChannelUpdate }[]) => void;
   channelRemove: (...args: { channelId: string }[]) => void;
-  channelMemberUpdate: (...args: { userId: string; serverId: string; channelId: string; update: Partial<Member> }[]) => void;
+  channelMemberUpdate: (...args: { userId: string; serverId: string; channelId: string; update: ChannelMemberUpdate }[]) => void;
   queueMembersSet: (...args: QueueMemberEntry[]) => void;
   memberInvitationAdd: (...args: { data: MemberInvitation }[]) => void;
-  memberInvitationUpdate: (...args: { serverId: string; update: Partial<MemberInvitation> }[]) => void;
+  memberInvitationUpdate: (...args: { serverId: string; update: MemberInvitationUpdate }[]) => void;
   memberInvitationRemove: (...args: { serverId: string }[]) => void;
   channelMessage: (...args: (ChannelMessage | PromptMessage)[]) => void;
   actionMessage: (...args: PromptMessage[]) => void;
-  directMessage: (...args: DirectMessageEvent[]) => void;
-  shakeWindow: (...args: DirectMessageEvent[]) => void;
+  directMessage: (...args: (DirectMessage | DirectMessageNotice)[]) => void;
+  shakeWindow: (...args: (DirectMessage | DirectMessageNotice)[]) => void;
   sfuJoined: (...args: { channelId: string }[]) => void;
   sfuLeft: () => void;
   sfuProducerAdd: (...args: { userId: string; producerId: string; channelId: string }[]) => void;

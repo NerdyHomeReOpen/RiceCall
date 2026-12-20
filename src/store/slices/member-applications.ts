@@ -3,6 +3,8 @@ import { createSlice } from '@reduxjs/toolkit';
 
 import type * as Types from '@/types';
 
+import { applyEntityUpdate } from '@/utils/entity-update';
+
 interface MemberApplicationsState {
   data: Types.MemberApplication[];
 }
@@ -19,16 +21,18 @@ export const memberApplicationsSlice = createSlice({
       state.data = action.payload;
     },
     addMemberApplications: (state, action: PayloadAction<{ data: Types.MemberApplication }[]>) => {
-      const add = new Set(action.payload.map((i) => `${i.data.userId}#${i.data.serverId}`));
-      state.data = state.data.filter((ma) => !add.has(`${ma.userId}#${ma.serverId}`)).concat(action.payload.map((i) => i.data));
+      const add = new Set(action.payload.map((i) => `${i.data.sender.userId}#${i.data.serverId}`));
+      state.data = state.data.filter((ma) => !add.has(`${ma.sender.userId}#${ma.serverId}`)).concat(action.payload.map((i) => i.data));
     },
-    updateMemberApplications: (state, action: PayloadAction<{ userId: string; serverId: string; update: Partial<Types.MemberApplication> }[]>) => {
-      const update = new Map(action.payload.map((i) => [`${i.userId}#${i.serverId}`, i.update] as const));
-      state.data = state.data.map((ma) => (update.has(`${ma.userId}#${ma.serverId}`) ? { ...ma, ...update.get(`${ma.userId}#${ma.serverId}`) } : ma));
+    updateMemberApplications: (state, action: PayloadAction<{ userId: string; serverId: string; update: Types.MemberApplicationUpdate }[]>) => {
+      state.data = action.payload.reduce<Types.MemberApplication[]>(
+        (memberApplications, i) => memberApplications.map((ma) => (ma.sender.userId === i.userId && ma.serverId === i.serverId ? applyEntityUpdate(ma, i.update) : ma)),
+        state.data,
+      );
     },
     removeMemberApplications: (state, action: PayloadAction<{ userId: string; serverId: string }[]>) => {
       const remove = new Set(action.payload.map((i) => `${i.userId}#${i.serverId}`));
-      state.data = state.data.filter((ma) => !remove.has(`${ma.userId}#${ma.serverId}`));
+      state.data = state.data.filter((ma) => !remove.has(`${ma.sender.userId}#${ma.serverId}`));
     },
     clearMemberApplications: (state) => {
       state.data = [];

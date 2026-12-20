@@ -8,11 +8,11 @@ import { connectChannel, openChannelSetting, openCreateChannel, openEditChannelO
 import { ContextMenu } from '@/utils/context-menu';
 
 interface UseChannelContextMenuProps {
-  user: Pick<Types.User, 'userId' | 'permissionLevel'>;
-  currentServer: Pick<Types.Server, 'serverId' | 'permissionLevel' | 'lobbyId' | 'receptionLobbyId'>;
-  currentChannel: Pick<Types.Channel, 'channelId' | 'permissionLevel'>;
-  channel: Pick<Types.Channel | Types.Category, 'channelId' | 'permissionLevel' | 'categoryId' | 'visibility' | 'name'>;
-  category?: Pick<Types.Category, 'channelId' | 'permissionLevel'>;
+  user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
+  currentServer: Pick<Types.MyServer, 'serverId' | 'properties' | 'lobbyId' | 'receptionLobbyId'>;
+  currentChannel: Pick<Types.MyChannel, 'channelId' | 'properties'>;
+  channel: Pick<Types.MyChannel, 'channelId' | 'properties' | 'categoryId' | 'visibility' | 'name'>;
+  category?: Pick<Types.MyChannel, 'channelId' | 'properties'>;
   movableChannelMemberIds: string[];
   movableServerMemberIds: string[];
   canJoin: boolean;
@@ -29,8 +29,8 @@ export const useChannelContextMenu = ({
   canJoin,
   isPasswordNeeded,
 }: UseChannelContextMenuProps): Types.ContextMenuBuilder => {
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, channel.permissionLevel);
-  const currentPermissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel, currentChannel.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
+  const currentPermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isInChannel = currentChannel.channelId === channel.channelId;
   const isLobby = currentServer.lobbyId === channel.channelId;
   const isReceptionLobby = currentServer.receptionLobbyId === channel.channelId;

@@ -22,11 +22,11 @@ import { getFormatDate } from '@/utils/language';
 
 type ChatHistoryPopupProps = Types.PopupProps<'chatHistory'>;
 type HistorySource = 'direct' | 'channel';
-type HistoryMessageGroup = { messageId: number; createdAt: number; sender: Types.HistoryMessage['sender']; contents: string[] };
+type HistoryMessageGroup = { messageId: number; sentAt: number; sender: Types.HistoryMessage['sender']; contents: string[] };
 
 interface ContactGroupProps {
-  friendGroup: Types.FriendGroup;
-  contacts: Types.Friend[];
+  friendGroup: Types.MyFriendGroup;
+  contacts: Types.MyFriend[];
   isBlacklist: boolean;
   selectedUserId: string | null;
   onSelect: (userId: string) => void;
@@ -51,10 +51,10 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
 
   const groupContacts = useMemo(() => {
-    if (isBlacklist) return contacts.filter((f) => f.isBlocked);
-    const unblocked = contacts.filter((f) => !f.isBlocked);
-    if (friendGroup.friendGroupId) return unblocked.filter((f) => f.friendGroupId === friendGroup.friendGroupId);
-    return unblocked.filter((f) => !f.friendGroupId);
+    if (isBlacklist) return contacts.filter((f) => f.properties.isBlocked);
+    const unblocked = contacts.filter((f) => !f.properties.isBlocked);
+    if (friendGroup.friendGroupId) return unblocked.filter((f) => f.properties.friendGroupId === friendGroup.friendGroupId);
+    return unblocked.filter((f) => !f.properties.friendGroupId);
   }, [contacts, friendGroup.friendGroupId, isBlacklist]);
 
   const handleTabClick = () => {
@@ -71,9 +71,9 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
       <div className="ml-[20px]" style={isExpanded ? {} : { display: 'none' }}>
         {groupContacts.map((friend) => (
           <div
-            key={friend.targetId}
-            className={`relative flex gap-[5px] items-center justify-start p-[5px] rounded-[3px] ${selectedUserId === friend.targetId ? 'bg-selected' : 'hover:bg-hover'}`}
-            onClick={() => onSelect(friend.targetId)}
+            key={friend.userId}
+            className={`relative flex gap-[5px] items-center justify-start p-[5px] rounded-[3px] ${selectedUserId === friend.userId ? 'bg-selected' : 'hover:bg-hover'}`}
+            onClick={() => onSelect(friend.userId)}
           >
             <div className="flex">
               <div className="absolute z-1 w-[30px] h-[30px] bg-[url('/win_border.svg')] bg-no-repeat bg-center bg-cover" />
@@ -87,7 +87,7 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
                 draggable="false"
               />
             </div>
-            <div className="overflow-hidden text-ellipsis whitespace-nowrap">{friend.note || friend.name}</div>
+            <div className="overflow-hidden text-ellipsis whitespace-nowrap">{friend.properties.note || friend.name}</div>
           </div>
         ))}
       </div>
@@ -116,9 +116,9 @@ const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ grou
     <div className="flex flex-col gap-[3px] items-start justify-start min-w-0 [&_.markdown-content_*]:wrap-anywhere">
       <div className="flex flex-row gap-[3px] items-center overflow-hidden">
         <div className="overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline text-text-username" onClick={handleUsernameClick}>
-          {group.sender.nickname || group.sender.name}
+          {group.sender.properties.nickname || group.sender.name}
         </div>
-        <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{getFormatDate(group.createdAt, 'all')}</div>
+        <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{getFormatDate(group.sentAt, 'all')}</div>
       </div>
       {contents.map((content, index) => (
         <MarkdownContent key={index} markdownText={content} />
@@ -145,15 +145,15 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   const [history, setHistory] = useState<Types.HistoryPage | null>(null);
   const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: 0 }), [t]);
   const blacklistGroup = useMemo(() => getDefaultFriendGroup({ friendGroupId: 'blacklist', name: t('blacklist'), order: Number.MAX_SAFE_INTEGER }), [t]);
-  const contacts = friends.filter((f) => f.relationStatus === RelationStatus.Friend || f.isBlocked);
+  const contacts = friends.filter((f) => f.properties.relationStatus === RelationStatus.Friend || f.properties.isBlocked);
   const sortedFriendGroups = [defaultFriendGroup, ...friendGroups].sort((a, b) => a.order - b.order);
-  const targetFriend = friends.find((f) => f.targetId === targetId) ?? null;
+  const targetFriend = friends.find((f) => f.userId === targetId) ?? null;
   const totalPages = history ? Math.max(1, Math.ceil(history.total / history.pageSize)) : 1;
 
   const getTitle = () => {
     if (source === 'direct') {
       if (!targetId) return '';
-      return t('chat-history-with', { 0: targetFriend?.note || targetFriend?.name || targetName });
+      return t('chat-history-with', { 0: targetFriend?.properties.note || targetFriend?.name || targetName });
     }
 
     const channelLabel = currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name;
@@ -167,16 +167,16 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
     const days: { date: string; groups: HistoryMessageGroup[] }[] = [];
 
     for (const message of history?.messages ?? []) {
-      const date = getFormatDate(message.createdAt, 'd');
+      const date = getFormatDate(message.sentAt, 'd');
       if (days.at(-1)?.date !== date) days.push({ date, groups: [] });
       const groups = days[days.length - 1].groups;
       const lastGroup = groups.at(-1);
-      const canGroupWithPrevious = Boolean(lastGroup && lastGroup.sender.userId === message.sender.userId && message.createdAt - lastGroup.createdAt <= MESSAGE_GROUP_MILLISECONDS);
+      const canGroupWithPrevious = Boolean(lastGroup && lastGroup.sender.userId === message.sender.userId && message.sentAt - lastGroup.sentAt <= MESSAGE_GROUP_MILLISECONDS);
 
       if (canGroupWithPrevious && lastGroup) {
         lastGroup.contents.push(message.content);
       } else {
-        groups.push({ messageId: message.messageId, createdAt: message.createdAt, sender: message.sender, contents: [message.content] });
+        groups.push({ messageId: message.messageId, sentAt: message.sentAt, sender: message.sender, contents: [message.content] });
       }
     }
 
@@ -217,7 +217,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   };
 
   useEffect(() => {
-    if (!targetId || friends.some((f) => f.targetId === targetId)) return;
+    if (!targetId || friends.some((f) => f.userId === targetId)) return;
 
     // A conversation with someone who is not a friend still needs their name for the title.
     let isCancelled = false;

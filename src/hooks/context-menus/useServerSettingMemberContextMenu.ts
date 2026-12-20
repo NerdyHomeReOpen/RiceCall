@@ -10,19 +10,24 @@ import { openDirectMessage, openUserInfo, openEditNickname, openBlockMember, ter
 interface UseServerSettingMemberContextMenuProps {
   user: Pick<Types.User, 'userId'>;
   server: Pick<Types.Server, 'serverId'>;
-  member: Pick<Types.Member, 'userId' | 'name' | 'permissionLevel'>;
+  member: Pick<Types.Member, 'userId' | 'name' | 'properties'>;
   permissionLevel: Types.Permission;
 }
 
 export const useServerSettingMemberContextMenu = ({ user, server, member, permissionLevel }: UseServerSettingMemberContextMenuProps): Types.ContextMenuBuilder => {
   const isSelf = member.userId === user.userId;
-  const isLowerLevel = member.permissionLevel < permissionLevel;
-  const isMemberServerAdmin = member.permissionLevel >= Permission.ServerAdmin;
-  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && member.permissionLevel >= Permission.Member;
+  const isLowerLevel = member.properties.serverPermissionLevel < permissionLevel;
+  const isMemberServerAdmin = member.properties.serverPermissionLevel >= Permission.ServerAdmin;
+  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && member.properties.serverPermissionLevel >= Permission.Member;
   const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
-  const canManageMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;
-  const canTerminateMember = !isSelf && isLowerLevel && member.permissionLevel >= Permission.Member && member.permissionLevel < Permission.ServerOwner && permissionLevel >= Permission.ServerAdmin;
-  const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.permissionLevel < Permission.ServerOwner;
+  const canManageMember = !isSelf && isLowerLevel && member.properties.serverPermissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;
+  const canTerminateMember =
+    !isSelf &&
+    isLowerLevel &&
+    member.properties.serverPermissionLevel >= Permission.Member &&
+    member.properties.serverPermissionLevel < Permission.ServerOwner &&
+    permissionLevel >= Permission.ServerAdmin;
+  const canSetServerAdmin = permissionLevel >= Permission.ServerOwner && member.properties.serverPermissionLevel < Permission.ServerOwner;
 
   const buildContextMenu = useCallback(() => {
     const memberManagementItems = new ContextMenu()

@@ -1,4 +1,4 @@
-import React, { useState, useLayoutEffect, useRef, useMemo } from 'react';
+import React, { useState, useLayoutEffect, useRef } from 'react';
 import Image from 'next/image';
 import { useTranslation } from 'react-i18next';
 
@@ -35,7 +35,7 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
   const [cardY, setCardY] = useState(y);
   const vipBoost = Math.min(2, 1 + member.vip * 0.2);
   const hasVip = member.vip > 0;
-  const badges = useMemo(() => (typeof member.badges === 'string' ? JSON.parse(member.badges) : member.badges), [member.badges]);
+  const badges = member.badges;
 
   useLayoutEffect(() => {
     if (!cardRef.current) return;
@@ -103,17 +103,17 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
         </div>
         <div className="flex flex-col">
           <div className="flex items-center mb-[5px] not-empty:before:block not-empty:before:min-w-[16px] not-empty:before:min-h-[16px] not-empty:before:mr-[5px] not-empty:before:content-[''] not-empty:before:object-cover not-empty:before:bg-[url('/channel/groupcard.svg')] not-empty:before:bg-no-repeat not-empty:before:bg-position-[0_0] not-empty:before:bg-contain">
-            {member.nickname && <div className="truncate text-text-username">{member.nickname}</div>}
+            {member.properties.nickname && <div className="truncate text-text-username">{member.properties.nickname}</div>}
           </div>
           <div className="flex items-center">
             <div className="flex items-center">
-              <div className={`permission-${member.gender} permission-lv-${member.permissionLevel}`} />
-              <div className="text-text-permission before:content-['['] after:content-[']']">{getPermissionText(member.permissionLevel)}</div>
+              <div className={`permission-${member.gender} permission-lv-${member.properties.effectivePermissionLevel}`} />
+              <div className="text-text-permission before:content-['['] after:content-[']']">{getPermissionText(member.properties.effectivePermissionLevel)}</div>
             </div>
             <div className="min-w-[2px] min-h-[12px] mx-[5px] bg-[url('/icon_v_split.svg')] bg-no-repeat bg-position-[0_0] bg-auto" />
             <div className="flex items-center">
               <div>{t('contribution')}:</div>
-              <div className="text-text-color-quaternary">{member.contribution}</div>
+              <div className="text-text-color-quaternary">{member.properties.contribution}</div>
             </div>
           </div>
         </div>

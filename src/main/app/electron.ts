@@ -9,7 +9,7 @@ export function registerAppHandlers(): void {
     store.set('isDisclaimerHidden', true);
   });
 
-  ipcMain.on('server-select', (_, data: { serverDisplayId: string; serverId: string; timestamp: number }) => {
+  ipcMain.on('server-select', (_, data: { serverDisplayId: string; serverId: string; sentAt: number }) => {
     broadcast('server-select', data);
   });
 

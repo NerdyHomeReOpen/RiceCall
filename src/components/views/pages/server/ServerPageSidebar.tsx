@@ -4,7 +4,7 @@ import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import { Permission } from '@/types';
-import type { Category, Channel } from '@/types';
+import type { MyChannel } from '@/types';
 
 import * as Store from '@/store';
 
@@ -39,7 +39,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const user = useAppSelector(
     (state) => ({
       userId: state.user.data.userId,
-      permissionLevel: state.user.data.permissionLevel,
+      globalPermissionLevel: state.user.data.globalPermissionLevel,
     }),
     shallowEqual,
   );
@@ -47,9 +47,8 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const currentServer = useAppSelector(
     (state) => ({
       serverId: state.currentServer.data.serverId,
-      permissionLevel: state.currentServer.data.permissionLevel,
+      properties: state.currentServer.data.properties,
       receptionLobbyId: state.currentServer.data.receptionLobbyId,
-      isFavorite: state.currentServer.data.isFavorite,
       avatarUrl: state.currentServer.data.avatarUrl,
       name: state.currentServer.data.name,
       specialId: state.currentServer.data.specialId,
@@ -70,10 +69,10 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const queueListRef = useRef<HTMLDivElement>(null);
   const isResizingQueueListRef = useRef<boolean>(false);
   const [selectedTabId, setSelectedTabId] = useState<'all' | 'current'>('all');
-  const permissionLevel = Math.max(user.permissionLevel, currentServer.permissionLevel);
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
 
   const movableServerMemberIds = useMemo(
-    () => onlineMembers.filter((om) => om.userId !== user.userId && om.permissionLevel <= permissionLevel).map((om) => om.userId),
+    () => onlineMembers.filter((om) => om.userId !== user.userId && om.properties.effectivePermissionLevel <= permissionLevel).map((om) => om.userId),
     [onlineMembers, user.userId, permissionLevel],
   );
 
@@ -156,7 +155,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
     locateMe();
   }, [isCurrentTab, locateMe]);
 
-  const renderChannelListItem = (item: Category | Channel) => {
+  const renderChannelListItem = (item: MyChannel) => {
     if (item.type === 'category') return <CategoryTab key={item.channelId} category={item} />;
     return <ChannelTab key={item.channelId} channel={item} />;
   };
