@@ -49,7 +49,6 @@ export type MainServiceHttp = {
   '/account/email-verification/send': Post<{ code: string; email: string; locale?: string }, null>;
   '/account/email/change': Post<{ code: string; email: string }, null>;
   '/token/verify': Post<{ token: string; version?: string }, { token: string }>;
-  '/upload': Upload<{ avatar: string; avatarUrl: string }>;
   '/upload/image': Upload<{ imageName: string; imageUrl: string }>;
   '/user/edit': Post<{ update: UserProfileUpdate }, User | null>;
   '/user/suspend': Post<{ userId: string; suspendedUntil: number; reason?: string; suspendedBy: string }, table_user_suspensions | null>;
