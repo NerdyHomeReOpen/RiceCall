@@ -24,7 +24,6 @@ export type table_admin_account_permission_rules = {
 export type table_admin_accounts = {
   account: string;
   password: string;
-  permissionLevel: number;
   totpSecret: string;
   isTotpEnabled: boolean;
   updatedAt: number;
@@ -32,7 +31,6 @@ export type table_admin_accounts = {
   googleId: string | null;
   googleEmail: string | null;
   oauthProfile: string | null;
-  role: string;
   roleId: number | null;
 };
 
@@ -52,7 +50,6 @@ export type table_admin_role_permissions = {
   rolePermissionId: number;
   roleId: number;
   permissionId: number;
-  grantedBy: string | null;
   grantedAt: number;
   updatedAt: number;
   createdAt: number;
@@ -258,7 +255,7 @@ export type table_notifications = {
 export type table_oauth_states = {
   state: string;
   purpose: string;
-  userId: string | null;
+  account: string | null;
   redirect: string | null;
   meta: string | null;
   createdAt: number;
@@ -343,18 +340,6 @@ export type table_servers = {
   createdAt: number;
 };
 
-export type table_shop_items = {
-  itemId: string;
-  itemType: number;
-  itemName: string;
-  priceCoin: number;
-  priceDiamond: number;
-  stock: number | null;
-  isEnabled: boolean;
-  updatedAt: number;
-  createdAt: number;
-};
-
 export type table_tokens = {
   token: string;
   userId: string;
@@ -382,19 +367,9 @@ export type table_user_badges = {
   createdAt: number;
 };
 
-export type table_user_items = {
-  userId: string;
-  itemId: string;
-  quantity: number;
-  isEquipped: boolean | null;
-  expireAt: number | null;
-  updatedAt: number;
-  createdAt: number;
-};
-
 export type table_user_liked_anchors = {
   userId: string;
-  anchorUserId: string;
+  anchorId: string;
   sentAt: number;
   updatedAt: number;
   createdAt: number;
@@ -422,15 +397,6 @@ export type table_user_settings = {
   shareJoinedServers: boolean;
   shareFavoriteServers: boolean;
   disableMessageHistory: boolean;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_user_show_daily_record = {
-  userId: string;
-  date: number;
-  totalFlower: number;
-  dailyTotalFlower: number;
   updatedAt: number;
   createdAt: number;
 };
@@ -465,27 +431,6 @@ export type table_user_suspensions = {
   suspendedUntil: number;
   reason: string;
   suspendedBy: string;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_user_tasks = {
-  userId: string;
-  taskType: number;
-  progress: number;
-  target: number;
-  rewardCoin: number;
-  rewardDiamond: number;
-  status: number;
-  resetDate: number;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_user_wallets = {
-  userId: string;
-  coin: number;
-  diamond: number;
   updatedAt: number;
   createdAt: number;
 };
