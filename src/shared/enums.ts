@@ -15,3 +15,9 @@ export enum RelationStatus {
   Pending = 1,
   Friend = 2,
 }
+
+// A queue entry at Direct or below holds the mic without a time limit and survives clearQueue.
+export enum QueuePosition {
+  Direct = -1,
+  Default = 0,
+}

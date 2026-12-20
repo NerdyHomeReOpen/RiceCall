@@ -3,7 +3,7 @@ import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
-import { Permission } from '@/types';
+import { Permission, QueuePosition } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
@@ -150,7 +150,7 @@ const MicButton: React.FC = React.memo(() => {
             id: 'take-mic-directly',
             label: t('take-mic-directly'),
             isShown: isCurrentChannelQueueMode,
-            onClick: () => joinQueue(currentServer.serverId, currentChannel.channelId, -2),
+            onClick: () => joinQueue(currentServer.serverId, currentChannel.channelId, QueuePosition.Direct),
           },
         ]);
       } else {
