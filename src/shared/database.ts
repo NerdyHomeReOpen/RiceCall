@@ -26,7 +26,7 @@ export type table_admin_accounts = {
   password: string;
   permissionLevel: number;
   totpSecret: string;
-  isTotpEnabled: number;
+  isTotpEnabled: boolean;
   updatedAt: number;
   createdAt: number;
   googleId: string | null;
@@ -43,7 +43,7 @@ export type table_admin_permissions = {
   action: string;
   displayName: string;
   description: string;
-  isSystem: number;
+  isSystem: boolean;
   createdAt: number;
   updatedAt: number;
 };
@@ -63,7 +63,7 @@ export type table_admin_roles = {
   name: string;
   displayName: string;
   description: string;
-  isSystem: number;
+  isSystem: boolean;
   level: number;
   updatedAt: number;
   createdAt: number;
@@ -350,7 +350,7 @@ export type table_shop_items = {
   priceCoin: number;
   priceDiamond: number;
   stock: number | null;
-  isEnabled: number;
+  isEnabled: boolean;
   updatedAt: number;
   createdAt: number;
 };
@@ -386,7 +386,7 @@ export type table_user_items = {
   userId: string;
   itemId: string;
   quantity: number;
-  isEquipped: number | null;
+  isEquipped: boolean | null;
   expireAt: number | null;
   updatedAt: number;
   createdAt: number;
