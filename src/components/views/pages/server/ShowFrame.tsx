@@ -42,7 +42,7 @@ const ShowFrame: React.FC = React.memo(() => {
     if (!activeChannelId) return;
 
     try {
-      const { viewer } = await ipc.socket.emit('showViewer', { channelId: activeChannelId });
+      const { viewer } = await ipc.socket.emit('getShowViewer', { channelId: activeChannelId });
       if (activeChannelId === channelIdRef.current) postToShow({ type: 'ricecall-show:viewer', channelId: activeChannelId, viewer });
     } catch {
       // Show can keep displaying the public channel stream while the socket reconnects.
@@ -74,7 +74,7 @@ const ShowFrame: React.FC = React.memo(() => {
       if (!activeChannelId || message.channelId !== activeChannelId) return;
       const { action, requestId } = message;
 
-      void ipc.socket.emit('showGift', { channelId: activeChannelId, action, requestId }).then(
+      void ipc.socket.emit('sendShowGift', { channelId: activeChannelId, action, requestId }).then(
         ({ viewer }) => {
           if (activeChannelId !== channelIdRef.current) return;
           postToShow({ type: 'ricecall-show:viewer', channelId: activeChannelId, viewer });

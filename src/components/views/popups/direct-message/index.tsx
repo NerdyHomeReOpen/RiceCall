@@ -283,7 +283,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   }, [targetCurrentServerId]);
 
   useEffect(() => {
-    if (!isFriend) ipc.socket.send('stranger', { targetId: target.userId });
+    if (!isFriend) ipc.socket.send('markStranger', { targetId: target.userId });
   }, [isFriend, target.userId]);
 
   useEffect(() => {

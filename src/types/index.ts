@@ -206,10 +206,10 @@ export type ServerToClientEvents = SharedServerToClientEvents & {
 };
 
 export type ClientToServerEventsWithAck = SharedClientToServerEventsWithAck & {
-  sfuCreateTransport: (payload: SfuCreateTransportParams) => SfuCreateTransportReturnType;
-  sfuConnectTransport: (payload: SfuConnectTransportParams) => void;
-  sfuCreateProducer: (payload: SfuCreateProducerParams) => SfuCreateProducerReturnType;
-  sfuCreateConsumer: (payload: SfuCreateConsumerParams) => SfuCreateConsumerReturnType;
+  createSfuTransport: (payload: SfuCreateTransportParams) => SfuCreateTransportReturnType;
+  connectSfuTransport: (payload: SfuConnectTransportParams) => void;
+  createSfuProducer: (payload: SfuCreateProducerParams) => SfuCreateProducerReturnType;
+  createSfuConsumer: (payload: SfuCreateConsumerParams) => SfuCreateConsumerReturnType;
 };
 
 export type AppUpdateState =

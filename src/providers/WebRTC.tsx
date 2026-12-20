@@ -125,16 +125,16 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
             ipc.socket.send('connectServer', { serverId: targetServer.serverId });
 
             await new Promise<void>((resolve, reject) => {
-              let unsubscribeSfuJoined: () => void = () => {};
+              let unsubscribeJoinSfuChannel: () => void = () => {};
 
               const timeout = setTimeout(() => {
-                if (unsubscribeSfuJoined) unsubscribeSfuJoined();
-                reject(new Error('Timeout waiting for sfuJoined after standard join'));
+                if (unsubscribeJoinSfuChannel) unsubscribeJoinSfuChannel();
+                reject(new Error('Timeout waiting for joinSfuChannel after standard join'));
               }, 10000);
 
-              unsubscribeSfuJoined = ipc.socket.on('sfuJoined', () => {
+              unsubscribeJoinSfuChannel = ipc.socket.on('joinSfuChannel', () => {
                 clearTimeout(timeout);
-                if (unsubscribeSfuJoined) unsubscribeSfuJoined();
+                if (unsubscribeJoinSfuChannel) unsubscribeJoinSfuChannel();
                 resolve();
               });
             }).catch((e: unknown) => new Logger('WEB_RTC').error(e instanceof Error ? e.message : String(e)));
