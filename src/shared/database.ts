@@ -8,6 +8,7 @@ export type table_accounts = {
   password: string;
   email: string;
   userId: string;
+  tokenVersion: number;
   updatedAt: number;
   createdAt: number;
 };
