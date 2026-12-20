@@ -153,9 +153,19 @@ export type table_channels = {
   createdAt: number;
 };
 
+export type table_email_reset_requests = {
+  userId: string;
+  code: string;
+  expiresAt: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
 export type table_email_verification_requests = {
   userId: string;
   code: string;
+  email: string;
+  expiresAt: number;
   updatedAt: number;
   createdAt: number;
 };
@@ -255,6 +265,7 @@ export type table_oauth_states = {
 export type table_password_forget_requests = {
   userId: string;
   code: string;
+  expiresAt: number;
   updatedAt: number;
   createdAt: number;
 };
