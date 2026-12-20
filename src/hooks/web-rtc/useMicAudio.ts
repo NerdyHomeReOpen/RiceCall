@@ -157,7 +157,7 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
       const isMicMuted = volume === 0;
       Store.store.dispatch(Store.setWebRTC({ micVolume: volume, isMicMuted }));
       window.localStorage.setItem('mic-volume', volume.toString());
-      window.localStorage.setItem('is-mic-mute', isMicMuted.toString());
+      window.localStorage.setItem('is-mic-muted', isMicMuted.toString());
     },
     [micNodesRef, isMicrophoneAmplificationEnabledRef],
   );

@@ -69,8 +69,8 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
   const initLocalStorage = useCallback(() => {
     const localMicVolume = window.localStorage.getItem('mic-volume') ?? '100';
     const localSpeakerVolume = window.localStorage.getItem('speaker-volume') ?? '100';
-    const localIsMicMuted = window.localStorage.getItem('is-mic-mute') ?? 'false';
-    const localIsSpeakerMuted = window.localStorage.getItem('is-speaker-mute') ?? 'false';
+    const localIsMicMuted = window.localStorage.getItem('is-mic-muted') ?? 'false';
+    const localIsSpeakerMuted = window.localStorage.getItem('is-speaker-muted') ?? 'false';
     const localMutedById = window.localStorage.getItem('muted-by-id') ?? '{}';
     const localVoiceThreshold = window.localStorage.getItem('voice-threshold') ?? '1';
 

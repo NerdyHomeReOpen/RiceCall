@@ -90,7 +90,7 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
       const isSpeakerMuted = volume === 0;
       Store.store.dispatch(Store.setWebRTC({ speakerVolume: volume, isSpeakerMuted }));
       window.localStorage.setItem('speaker-volume', volume.toString());
-      window.localStorage.setItem('is-speaker-mute', isSpeakerMuted.toString());
+      window.localStorage.setItem('is-speaker-muted', isSpeakerMuted.toString());
     },
     [masterGainNodeRef],
   );
