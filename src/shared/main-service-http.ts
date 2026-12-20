@@ -85,8 +85,8 @@ export type MainServiceHttp = {
   '/user': Get<{ userId: string }, User | null>;
   '/user/search': Get<{ query: string }, table_users[]>;
   '/ip-monitor': Get<Record<string, never>, Record<string, number>>;
-  '/ip-data-by-ip': Get<{ ip?: string }, Record<string, unknown[]>>;
-  '/ip-data-by-user-id': Get<{ userId?: string }, Record<string, unknown[]>>;
+  '/ip-data-by-ip': Get<{ ip: string }, Record<string, unknown[]>>;
+  '/ip-data-by-user-id': Get<{ userId: string }, Record<string, unknown[]>>;
 };
 
 export type MainServiceGetPath = HttpGetPath<MainServiceHttp>;
