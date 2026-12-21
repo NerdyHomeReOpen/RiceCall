@@ -4,6 +4,7 @@ import { test } from 'node:test';
 const { emitWithRetry, handleConnectError } = await import('@/main/socket/failures');
 const { fromAck, listenSocketFailures } = await import('@/utils/api-failure');
 const { ApiError } = await import('@/shared/api-error');
+const { createApiFailureHandler } = await import('@/utils/api-failure-table');
 
 // What Main Service passes to next() when it refuses a handshake.
 const refusedHandshake = (failure) => Object.assign(new Error(failure.message), { data: failure });
@@ -39,6 +40,19 @@ test('a handshake refused with version-too-low is sent to the screens as its Api
   await settle();
   assert.equal(calls.renewals, 0);
   assert.deepEqual(calls.broadcasts, [['connect_error', failure]]);
+});
+
+test('a handshake whose renewal is refused neither reconnects nor rejects unhandled', async () => {
+  const { calls, actions } = fakeConnectActions();
+
+  actions.renewToken = async () => {
+    throw new ApiError({ status: 400, message: 'message:version-too-low' });
+  };
+
+  handleConnectError(refusedHandshake({ status: 401, message: 'message:login-required' }), actions);
+  await settle();
+  assert.equal(calls.reconnects, 0);
+  assert.deepEqual(calls.broadcasts, []);
 });
 
 test('a connection that never reached Main Service is a status 0 failure', async () => {
@@ -153,6 +167,23 @@ test('the socket error event goes to the central handler as a write', () => {
   listenSocketFailures(events.socket, async (...args) => void handled.push(args));
   events.emit('error', failure);
   assert.deepEqual(handled, [[failure, { method: 'POST' }]]);
+});
+
+test('a version-too-low error event opens the update and does not log out', async () => {
+  const calls = { logout: 0, update: 0, error: 0 };
+  const events = fakeSocketEvents();
+
+  const handle = createApiFailureHandler({
+    logout: async () => void calls.logout++,
+    openUpdate: () => void calls.update++,
+    openAlert: () => {},
+    openError: () => void calls.error++,
+  });
+
+  listenSocketFailures(events.socket, handle);
+  events.emit('error', { status: 400, message: 'message:version-too-low' });
+  await settle();
+  assert.deepEqual(calls, { logout: 0, update: 1, error: 0 });
 });
 
 test('a refused handshake reaches the central handler without a prompt for a lost connection', () => {

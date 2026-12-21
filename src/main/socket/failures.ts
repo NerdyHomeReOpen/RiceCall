@@ -59,15 +59,19 @@ export function toHandshakeFailure(e: unknown): ApiFailure {
 }
 
 // Socket.IO does not reconnect after Main Service refuses the handshake, so a session failure retries only with a renewed token;
-// renewal logs out by itself when the token is rejected, and every other failure goes to the screens.
+// renewal logs out by itself when the token is rejected and hands a version or account refusal to the table before throwing it,
+// and every other failure goes to the screens.
 export function handleConnectError(e: unknown, actions: ConnectErrorActions): ApiFailure {
   const failure = toHandshakeFailure(e);
   new Logger('SOCKET').error(`Socket connect error: ${failure.message} [${failure.status}]`);
 
   if (isFailureIn(failure, SESSION_FAILURES)) {
-    void actions.renewToken().then((isRenewed) => {
-      if (isRenewed) actions.reconnect();
-    });
+    void actions.renewToken().then(
+      (isRenewed) => {
+        if (isRenewed) actions.reconnect();
+      },
+      (renewalError: unknown) => new Logger('SOCKET').error(`Token renewal refused: ${renewalError instanceof Error ? renewalError.message : String(renewalError)}`),
+    );
   } else {
     actions.broadcast('connect_error', failure);
   }

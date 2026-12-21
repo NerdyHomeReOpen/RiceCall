@@ -176,6 +176,19 @@ test('when the token cannot be renewed the request fails without being sent agai
   assert.equal(calls.length, 1);
 });
 
+test('a renewal refused for the version fails the request with version-too-low instead of login-required', async (t) => {
+  const calls = stubMainService(t, { value: 'never' });
+  const failure = { status: 400, message: 'message:version-too-low' };
+  api.setToken('old-token');
+
+  api.setTokenRenewer(async () => {
+    throw new ApiError(failure);
+  });
+
+  await assert.rejects(api.get('/user', { userId: 'u1' }), failureOf(failure));
+  assert.equal(calls.length, 1);
+});
+
 test('two requests rejected with login-required at the same time share one renewal', async (t) => {
   stubMainService(t, { value: 'new-token' });
   let renewals = 0;

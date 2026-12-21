@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
 
-import { setToken, getToken, removeToken, isLoginRequired, setTokenRenewer } from '@/api';
+import { setToken, getToken, removeToken, setTokenRenewer } from '@/api';
 
 import { createApiFailureHandler, toFailure } from '@/utils/api-failure-table';
 
@@ -8,6 +8,7 @@ import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDeta
 import { runRequiredUpdate } from '@/main/app-update/electron';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/electron';
 
+import { renewSession } from './renewal';
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 
 // Login, register and auto login fail in the main process, so they use the shared table with the main process's own actions.
@@ -58,25 +59,17 @@ export async function logout(): Promise<void> {
   closeAllPopups();
 }
 
-// Only a rejected token ends the session; a network error must not log the user out.
 export async function renewToken(): Promise<boolean> {
-  const token = getToken();
-
-  try {
-    const response = token ? await _autoLogin(token) : { success: false as const };
-
-    if (response.success) {
-      store.set('token', response.token);
-      setToken(response.token);
-      setSocketToken(response.token);
-      return true;
-    }
-  } catch (e) {
-    if (!isLoginRequired(e)) return false;
-  }
-
-  await logout();
-  return false;
+  return await renewSession(getToken(), {
+    verify: _autoLogin,
+    saveToken: (token) => {
+      store.set('token', token);
+      setToken(token);
+      setSocketToken(token);
+    },
+    logout,
+    handleFailure,
+  });
 }
 
 export async function autoLogin(token: string): Promise<{ success: true; token: string } | { success: false }> {
