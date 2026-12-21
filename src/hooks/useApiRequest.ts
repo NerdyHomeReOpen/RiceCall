@@ -1,9 +1,10 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 
 import type { HttpMethod } from '@/shared/api-error';
 import type { ApiFailure } from '@/shared/http';
 
-import { handleApiFailure, toFailure } from '@/utils/api-failure';
+import { handleApiFailure } from '@/utils/api-failure';
+import { toFailure } from '@/utils/api-failure-table';
 
 export type ApiRequestOptions = { method?: HttpMethod; handles?: readonly string[] };
 
@@ -18,8 +19,10 @@ export type ApiRequest = {
 export function useApiRequest(): ApiRequest {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<ApiFailure | null>(null);
+  const inFlightRef = useRef(0);
 
   const request = useCallback(async <T>(send: () => Promise<T>, options?: ApiRequestOptions): Promise<T | null> => {
+    inFlightRef.current++;
     setIsLoading(true);
     setError(null);
 
@@ -28,10 +31,13 @@ export function useApiRequest(): ApiRequest {
     } catch (e) {
       const failure = toFailure(e);
       void handleApiFailure(failure, { method: options?.method ?? 'GET', isHandledByCaller: options?.handles?.includes(failure.message) ?? false });
+      // Overlapping requests share one error: the last failure to settle wins, and a later request clears it when it starts.
       setError(failure);
       return null;
     } finally {
-      setIsLoading(false);
+      // Loading lasts until the last overlapping request settles.
+      inFlightRef.current--;
+      if (inFlightRef.current === 0) setIsLoading(false);
     }
   }, []);
 

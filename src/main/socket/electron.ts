@@ -7,7 +7,7 @@ import { setToken, renewRejectedToken } from '@/api';
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
-import { NO_LOG_ON_EVENTS, ON_EVENTS, SEND_EVENTS, EMIT_EVENTS } from '@/configs/socket';
+import { NO_LOG_ON_EVENTS, ON_EVENTS, SEND_EVENTS, EMIT_EVENTS, EMIT_EVENT_METHODS } from '@/configs/socket';
 
 import { broadcast, store } from '@/main/electron';
 
@@ -113,7 +113,7 @@ export function registerSocketHandlers(): void {
     ipcMain.handle(event, (_, payload) => {
       new Logger('SOCKET').info(`Socket emitting ${event}`);
 
-      return emitWithRetry(() => socket, event, payload).then((ack) => {
+      return emitWithRetry(() => socket, event, payload, EMIT_EVENT_METHODS[event]).then((ack) => {
         if (ack.ok) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
         else new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
         return ack;

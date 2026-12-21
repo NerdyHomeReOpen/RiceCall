@@ -2,7 +2,8 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { handleApiFailure, toFailure } from '@/utils/api-failure';
+import { handleApiFailure } from '@/utils/api-failure';
+import { toFailure } from '@/utils/api-failure-table';
 
 export function openAboutUs(): void {
   ipc.popup.open('aboutUs', 'aboutUs');

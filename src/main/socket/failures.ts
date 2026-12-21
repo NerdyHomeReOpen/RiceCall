@@ -1,4 +1,5 @@
-import { SESSION_FAILURES, isApiFailure, isFailureIn, noResponseFailure } from '@/shared/api-error';
+import { MAX_RETRIES, SESSION_FAILURES, isApiFailure, isFailureIn, noResponseFailure, retryDelayMs, shouldRetry } from '@/shared/api-error';
+import type { HttpMethod } from '@/shared/api-error';
 import type { ApiFailure } from '@/shared/http';
 
 import type * as Types from '@/types';
@@ -17,29 +18,37 @@ export type ConnectErrorActions = {
   broadcast: (event: 'connect_error', failure: ApiFailure) => void;
 };
 
+async function emitOnce<T>(getSocket: () => AckSocket | null, event: string, payload: unknown, timeoutMs: number): Promise<Types.ACK<T>> {
+  const socket = getSocket();
+  if (!socket?.connected) return { ok: false, error: noResponseFailure(new Error('Socket is not connected')) };
+
+  try {
+    return await new Promise<Types.ACK<T>>((resolve, reject) => {
+      // Socket.IO reports a missing ACK as a plain Error; as a TimeoutError it becomes message:request-timeout.
+      socket.timeout(timeoutMs).emit(event, payload, (e: Error | null, ack: Types.ACK<T>) => {
+        if (e) reject(new DOMException(e.message, 'TimeoutError'));
+        else resolve(ack);
+      });
+    });
+  } catch (e) {
+    return { ok: false, error: noResponseFailure(e) };
+  }
+}
+
 // A send that never got an answer resolves to a failed ACK, so callers read every outcome the same way.
+// Retries follow the HTTP rules: a lost write may already have been applied, so writes are resent only on an explicit 503.
 export async function emitWithRetry<T>(
   getSocket: () => AckSocket | null,
   event: string,
   payload: unknown,
-  { retries = 10, timeoutMs = 5000 }: { retries?: number; timeoutMs?: number } = {},
+  method: HttpMethod,
+  { timeoutMs = 5000 }: { timeoutMs?: number } = {},
 ): Promise<Types.ACK<T>> {
-  for (let i = 0; ; i++) {
-    const socket = getSocket();
-    if (!socket?.connected) return { ok: false, error: noResponseFailure(new Error('Socket is not connected')) };
-
-    try {
-      return await new Promise<Types.ACK<T>>((resolve, reject) => {
-        // Socket.IO reports a missing ACK as a plain Error; as a TimeoutError it becomes message:request-timeout.
-        socket.timeout(timeoutMs).emit(event, payload, (e: Error | null, ack: Types.ACK<T>) => {
-          if (e) reject(new DOMException(e.message, 'TimeoutError'));
-          else resolve(ack);
-        });
-      });
-    } catch (e) {
-      if (i >= retries) return { ok: false, error: noResponseFailure(e) };
-      new Logger('SOCKET').warn(`Retrying(#${i}) socket.emit ${event}`);
-    }
+  for (let attempt = 0; ; attempt++) {
+    const ack = await emitOnce<T>(getSocket, event, payload, timeoutMs);
+    if (ack.ok || attempt >= MAX_RETRIES || !shouldRetry(ack.error, method)) return ack;
+    new Logger('SOCKET').warn(`Retrying(#${attempt}) socket.emit ${event}: ${ack.error.message}`);
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt)));
   }
 }
 

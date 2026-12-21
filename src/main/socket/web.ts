@@ -8,7 +8,7 @@ import type * as Types from '@/types';
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
-import { NO_LOG_ON_EVENTS, SEND_EVENTS } from '@/configs/socket';
+import { EMIT_EVENT_METHODS, NO_LOG_ON_EVENTS, SEND_EVENTS } from '@/configs/socket';
 
 import { eventEmitter } from '@/main/event';
 import { store } from '@/main/web';
@@ -116,7 +116,7 @@ export async function socketEmit<T extends keyof Types.ClientToServerEventsWithA
 ): Promise<Types.ACK<ReturnType<Types.ClientToServerEventsWithAck[T]>>> {
   new Logger('SOCKET').info(`Socket emitting ${event}`);
 
-  const ack = await emitWithRetry<ReturnType<Types.ClientToServerEventsWithAck[T]>>(() => socket, event, payload);
+  const ack = await emitWithRetry<ReturnType<Types.ClientToServerEventsWithAck[T]>>(() => socket, event, payload, EMIT_EVENT_METHODS[event]);
   if (ack.ok) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
   else new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
   return ack;

@@ -2,7 +2,7 @@ import { ipcMain } from 'electron';
 
 import { setToken, getToken, removeToken, isLoginRequired, setTokenRenewer } from '@/api';
 
-import { createApiFailureHandler, toFailure } from '@/utils/api-failure';
+import { createApiFailureHandler, toFailure } from '@/utils/api-failure-table';
 
 import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail } from '@/main/electron';
 import { runRequiredUpdate } from '@/main/app-update/electron';
@@ -12,10 +12,7 @@ import { login as _login, register as _register, autoLogin as _autoLogin } from 
 
 // Login, register and auto login fail in the main process, so they use the shared table with the main process's own actions.
 const handleFailure = createApiFailureHandler({
-  // Before a session exists there is nothing to log out of, and logging out would close the popups the login screen shows.
-  logout: async () => {
-    if (getToken()) await logout();
-  },
+  logout,
   openUpdate: () => void runRequiredUpdate(),
   openAlert: (message, parameter) => void createPopup('dialogAlert', 'dialogAlert', { message, parameter }, true),
   openError: (message, parameter) => void createPopup('dialogError', 'dialogError', { message, parameter }, true),
@@ -48,7 +45,9 @@ export async function login(formData: { account: string; password: string }): Pr
     });
 }
 
+// Without a session there is nothing to end: renewal and the screens' handler may both log out, and before login it would close the login screen's popups.
 export async function logout(): Promise<void> {
+  if (!getToken()) return;
   store.set('token', '');
   removeToken();
   disconnectSocket();

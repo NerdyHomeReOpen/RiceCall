@@ -64,22 +64,70 @@ function fakeSocket(answer) {
   };
 }
 
-test('an emit that times out answers a request-timeout ACK', async () => {
-  const { socket, emits } = fakeSocket((callback) => callback(new Error('operation has timed out')));
-  const ack = await emitWithRetry(() => socket, 'sendShowGift', {}, { retries: 2, timeoutMs: 10 });
+const timedOut = (callback) => callback(new Error('operation has timed out'));
+
+test('a write that times out is sent once and answers a request-timeout ACK', async () => {
+  const { socket, emits } = fakeSocket(timedOut);
+  const ack = await emitWithRetry(() => socket, 'sendShowGift', {}, 'POST');
   assert.deepEqual(ack, { ok: false, error: { status: 0, message: 'message:request-timeout' } });
-  assert.equal(emits.length, 3);
+  assert.equal(emits.length, 1);
+});
+
+test('a read that times out is retried three times, waiting before each retry', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { socket, emits } = fakeSocket(timedOut);
+  let ack = null;
+  const sending = emitWithRetry(() => socket, 'getShowViewer', {}, 'GET').then((result) => (ack = result));
+  const flush = async () => {
+    for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
+  };
+
+  await flush();
+  assert.equal(emits.length, 1);
+
+  // retryDelayMs(0) is at least 500 ms, so nothing is resent before it.
+  t.mock.timers.tick(499);
+  await flush();
+  assert.equal(emits.length, 1);
+
+  for (let i = 0; i < 5; i++) {
+    t.mock.timers.tick(10_000);
+    await flush();
+  }
+
+  await sending;
+  assert.equal(emits.length, 4);
+  assert.deepEqual(ack, { ok: false, error: { status: 0, message: 'message:request-timeout' } });
+});
+
+test('a write is resent only after an explicit 503 ACK', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const unavailable = { status: 503, message: 'message:service-unavailable' };
+  let answers = 0;
+  const { socket, emits } = fakeSocket((callback) => (answers++ === 0 ? callback(null, { ok: false, error: unavailable }) : callback(null, { ok: true, data: {} })));
+  const sending = emitWithRetry(() => socket, 'sendShowGift', {}, 'POST');
+  for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
+  t.mock.timers.tick(10_000);
+  assert.deepEqual(await sending, { ok: true, data: {} });
+  assert.equal(emits.length, 2);
+});
+
+test('every ack event is classified as a read or a write', async () => {
+  const { EMIT_EVENTS, EMIT_EVENT_METHODS } = await import('@/configs/socket');
+  assert.deepEqual(Object.keys(EMIT_EVENT_METHODS).sort(), [...EMIT_EVENTS].sort());
+  assert.equal(EMIT_EVENT_METHODS.getShowViewer, 'GET');
+  for (const event of ['sendShowGift', 'createSfuTransport', 'connectSfuTransport', 'createSfuProducer', 'createSfuConsumer']) assert.equal(EMIT_EVENT_METHODS[event], 'POST', event);
 });
 
 test('an emit without a connection answers a service-unavailable ACK', async () => {
-  const ack = await emitWithRetry(() => null, 'sendShowGift', {});
+  const ack = await emitWithRetry(() => null, 'sendShowGift', {}, 'POST');
   assert.deepEqual(ack, { ok: false, error: { status: 0, message: 'message:service-unavailable' } });
 });
 
 test('an emit passes Main Service ACK through unchanged', async () => {
   const failure = { status: 429, message: 'message:too-many-requests', data: { retryAfterSeconds: 5 } };
   const { socket } = fakeSocket((callback) => callback(null, { ok: false, error: failure }));
-  assert.deepEqual(await emitWithRetry(() => socket, 'sendShowGift', {}), { ok: false, error: failure });
+  assert.deepEqual(await emitWithRetry(() => socket, 'sendShowGift', {}, 'POST'), { ok: false, error: failure });
 });
 
 function fakeSocketEvents() {

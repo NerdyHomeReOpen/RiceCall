@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-const { createApiFailureHandler, toFailure } = await import('@/utils/api-failure');
+const { createApiFailureHandler, toFailure } = await import('@/utils/api-failure-table');
 const { ApiError } = await import('@/shared/api-error');
 
 function fakeActions() {
@@ -117,4 +117,28 @@ test('an ApiError gives its failure and anything else counts as no response', ()
   const failure = { status: 404, message: 'message:user-not-found' };
   assert.deepEqual(toFailure(new ApiError(failure)), failure);
   assert.deepEqual(toFailure(new TypeError('Failed to fetch')), { status: 0, message: 'message:service-unavailable' });
+});
+
+test('a logout that fails does not reject the handler, and the next session failure logs out again', async () => {
+  let logouts = 0;
+
+  const handle = createApiFailureHandler({
+    logout: async () => {
+      logouts++;
+      throw new Error('window gone');
+    },
+    openUpdate: () => {},
+    openAlert: () => {},
+    openError: () => {},
+  });
+
+  await handle({ status: 401, message: 'message:login-required' }, { method: 'GET' });
+  await handle({ status: 403, message: 'message:account-suspended' }, { method: 'POST' });
+  assert.equal(logouts, 2);
+});
+
+test("the main process loads the table without the screens' ipc modules", async () => {
+  const { readFile } = await import('node:fs/promises');
+  const source = await readFile(new URL('../src/utils/api-failure-table.ts', import.meta.url), 'utf8');
+  assert.doesNotMatch(source, /from '@\/main/);
 });

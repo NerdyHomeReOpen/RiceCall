@@ -1,6 +1,6 @@
 import { setToken, getToken, removeToken, isLoginRequired } from '@/api';
 
-import { createApiFailureHandler, toFailure } from '@/utils/api-failure';
+import { createApiFailureHandler, toFailure } from '@/utils/api-failure-table';
 
 import { createPopup, store } from '@/main/web';
 import { appUpdateStartRequired } from '@/main/app-update/web';
@@ -8,11 +8,9 @@ import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/w
 
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 
-// Same table as the screens use, with this module's own logout, which leaves the login page alone when no session exists.
+// Same table as the screens use, with this module's own actions.
 const handleFailure = createApiFailureHandler({
-  logout: async () => {
-    if (getToken()) await logout();
-  },
+  logout,
   openUpdate: appUpdateStartRequired,
   openAlert: (message, parameter) => createPopup('dialogAlert', 'dialogAlert', { message, parameter }, true),
   openError: (message, parameter) => createPopup('dialogError', 'dialogError', { message, parameter }, true),
@@ -35,7 +33,9 @@ export async function login(formData: { account: string; password: string }): Pr
     });
 }
 
+// Without a session there is nothing to end: renewal and the screens' handler may both log out, and before login it would close the login screen's popups.
 export async function logout(): Promise<void> {
+  if (!getToken()) return;
   store.set('token', '');
   removeToken();
   disconnectSocket();
