@@ -1,6 +1,7 @@
 import { ACCOUNT_FAILURES, ApiError, SESSION_FAILURES, VERSION_FAILURES, isFailureIn, noResponseFailure } from '@/shared/api-error';
 import type { HttpMethod } from '@/shared/api-error';
 import type { ApiFailure } from '@/shared/http';
+import type { ACK } from '@/shared/main-service-socket';
 
 import { appUpdate } from '@/main/app-update';
 import { auth } from '@/main/auth';
@@ -72,3 +73,25 @@ export const handleApiFailure = createApiFailureHandler({
   openAlert: (message, parameter) => void popup.open('dialogAlert', 'dialogAlert', { message, parameter }),
   openError: (message, parameter) => void popup.open('dialogError', 'dialogError', { message, parameter }),
 });
+
+type ApiFailureHandler = (failure: ApiFailure, context: ApiFailureContext) => Promise<void>;
+
+type FailureEvents = { on: (event: 'error' | 'connect_error', callback: (failure: ApiFailure) => void) => () => void };
+
+// The error event reports a refused write; a refused handshake is treated like a read, so losing the connection opens no dialog.
+export function listenSocketFailures(socket: FailureEvents, handle: ApiFailureHandler = handleApiFailure): () => void {
+  const offError = socket.on('error', (failure) => void handle(failure, { method: 'POST' }));
+  const offConnectError = socket.on('connect_error', (failure) => void handle(failure, { method: 'GET' }));
+
+  return () => {
+    offError();
+    offConnectError();
+  };
+}
+
+// Every caller of ipc.socket.emit handles its own failure (and getShowViewer polls), so only the rows that apply to every caller run here.
+export function fromAck<T>(ack: ACK<T>, handle: ApiFailureHandler = handleApiFailure): T {
+  if (ack.ok) return ack.data;
+  void handle(ack.error, { method: 'POST', isHandledByCaller: true });
+  throw new ApiError(ack.error);
+}

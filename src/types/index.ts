@@ -195,7 +195,7 @@ export type PopupType =
 // Extended here because socket.io's connection events and the main process's own events never come from Main Service.
 export type ServerToClientEvents = SharedServerToClientEvents & {
   connect: () => void;
-  connect_error: (e: unknown) => void;
+  connect_error: (failure: ApiFailure) => void;
   connect_timeout: () => void;
   reconnect: () => void;
   reconnect_attempt: (attemptNumbers: number) => void;

@@ -1,5 +1,7 @@
 import type * as Types from '@/types';
 
+import { fromAck } from '@/utils/api-failure';
+
 import { modules } from '@/main/modules';
 
 export const socket = {
@@ -13,8 +15,6 @@ export const socket = {
     event: T,
     payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
   ): Promise<ReturnType<Types.ClientToServerEventsWithAck[T]>> => {
-    const ack = await modules.default.socketEmit(event, payload);
-    if (ack?.ok) return ack.data;
-    throw new Error(ack?.error || 'Unknown error');
+    return fromAck(await modules.default.socketEmit(event, payload));
   },
 };

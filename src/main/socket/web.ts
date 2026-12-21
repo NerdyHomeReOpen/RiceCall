@@ -1,7 +1,7 @@
 import type { Socket } from 'socket.io-client';
 import { io } from 'socket.io-client';
 
-import { setToken, isLoginRequired, renewRejectedToken } from '@/api';
+import { setToken, renewRejectedToken } from '@/api';
 
 import type * as Types from '@/types';
 
@@ -13,29 +13,11 @@ import { NO_LOG_ON_EVENTS, SEND_EVENTS } from '@/configs/socket';
 import { eventEmitter } from '@/main/event';
 import { store } from '@/main/web';
 
+import { emitWithRetry, handleConnectError } from './failures';
+
 export let socket: Socket | null = null;
 export let seq: number = 0;
 export let interval: NodeJS.Timeout | null = null;
-
-async function emitWithRetry<T>(event: string, payload: unknown, retries = 10): Promise<Types.ACK<T>> {
-  for (let i = 0; i <= retries; i++) {
-    if (!socket?.connected) throw new Error('Socket is not connected');
-
-    try {
-      return await new Promise<Types.ACK<T>>((resolve, reject) => {
-        socket?.timeout(5000).emit(event, payload, (e: unknown, ack: Types.ACK<T>) => {
-          if (e) reject(e);
-          else resolve(ack);
-        });
-      });
-    } catch (e) {
-      if (i === retries) throw e;
-      new Logger('SOCKET').warn(`Retrying(#${i}) socket.emit ${event}`);
-    }
-  }
-
-  throw new Error('Failed to emit event with retry');
-}
 
 function sendHeartbeat() {
   const start = Date.now();
@@ -95,16 +77,11 @@ export function connectSocket(token: string): void {
   });
 
   socket.on('connect_error', (e: unknown) => {
-    const error = e instanceof Error ? e : new Error(String(e));
-    new Logger('SOCKET').error(`Socket connect error: ${error.message}`);
-    eventEmitter.emit('connect_error', e);
-
-    // Socket.IO does not reconnect after Main Service refuses the handshake, so it retries only with a renewed token.
-    if (isLoginRequired(error)) {
-      void renewRejectedToken().then((isRenewed) => {
-        if (isRenewed) socket?.connect();
-      });
-    }
+    handleConnectError(e, {
+      renewToken: renewRejectedToken,
+      reconnect: () => socket?.connect(),
+      broadcast: (event, failure) => eventEmitter.emit(event, failure),
+    });
   });
 
   socket.on('reconnect', (attemptNumber) => {
@@ -139,18 +116,10 @@ export async function socketEmit<T extends keyof Types.ClientToServerEventsWithA
 ): Promise<Types.ACK<ReturnType<Types.ClientToServerEventsWithAck[T]>>> {
   new Logger('SOCKET').info(`Socket emitting ${event}`);
 
-  return new Promise<Types.ACK<ReturnType<Types.ClientToServerEventsWithAck[T]>>>((resolve) => {
-    emitWithRetry<ReturnType<Types.ClientToServerEventsWithAck[T]>>(event, payload)
-      .then((ack) => {
-        new Logger('SOCKET').info(`Socket acknowledged ${event}`);
-        resolve(ack);
-      })
-      .catch((e: unknown) => {
-        const errorMessage = e instanceof Error ? e.message : String(e);
-        new Logger('SOCKET').error(`Socket emit ${event} failed: ${errorMessage}`);
-        resolve({ ok: false, error: errorMessage });
-      });
-  });
+  const ack = await emitWithRetry<ReturnType<Types.ClientToServerEventsWithAck[T]>>(() => socket, event, payload);
+  if (ack.ok) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
+  else new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
+  return ack;
 }
 
 export function socketSend(event: string, ...args: unknown[]): void {

@@ -8,14 +8,13 @@ import * as ipc from '@/main/ipc';
 
 import * as Store from '@/store';
 
-import { openErrorDialog } from '@/actions';
-
 import { REFRESH_REGION_INFO_INTERVAL } from '@/constants';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 
 import { getRegion, getDefaultFriendActivity } from '@/utils';
 import { getDirectMessageTargetId } from '@/utils/direct-message';
+import { listenSocketFailures } from '@/utils/api-failure';
 
 import { useSoundPlayer } from './SoundPlayer';
 
@@ -513,11 +512,7 @@ const SocketManager: React.FC = React.memo(() => {
   }, []);
 
   useEffect(() => {
-    const unsubscribe = ipc.socket.on('error', (error) => {
-      openErrorDialog(new Error(error.message), () => {});
-    });
-
-    return () => unsubscribe();
+    return listenSocketFailures(ipc.socket);
   }, []);
 
   useEffect(() => {
