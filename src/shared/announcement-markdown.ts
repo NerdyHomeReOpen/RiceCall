@@ -1,5 +1,5 @@
 // Copied from RiceCallBlueprint/shared/announcement-markdown.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
-// Official announcements (the announcements table), see docs/architecture.md#官方公告格式. Admin Panel, Website and App render them only through this file, so all three show the same result.
+// Official announcements (the announcements table), see docs/shared/announcements.md. Admin Panel, Website and App render them only through this file, so all three show the same result.
 
 import { Marked, Renderer, type Token, type Tokens, type TokenizerAndRendererExtension } from 'marked';
 

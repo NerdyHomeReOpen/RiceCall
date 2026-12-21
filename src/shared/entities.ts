@@ -1,5 +1,5 @@
 // Copied from RiceCallBlueprint/shared/entities.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
-// Rules (docs/shared.md#實體型別): an outer type lists the whole object by name, leaving out only private fields, duplicated data and fields with no meaning to the reader;
+// Rules (docs/shared/entities.md#實體型別): an outer type lists the whole object by name, leaving out only private fields, duplicated data and fields with no meaning to the reader;
 // a properties type lists only the fields a caller reads; no type carries the database record columns createdAt and updatedAt.
 import type {
   table_announcements,
