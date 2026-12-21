@@ -27,3 +27,14 @@ export const shouldRetryCases = [
   { name: 'PUT 503', input: [{ status: 503, message: 'message:service-unavailable' }, 'PUT'], expected: true },
   { name: 'DELETE 504', input: [{ status: 504, message: 'message:service-unavailable' }, 'DELETE'], expected: false },
 ];
+
+export const readFetchFailureCases = [
+  {
+    name: 'FetchError with a JSON answer keeps the key and data',
+    input: { response: { status: 429 }, data: { message: 'message:too-many-requests', data: { retryAfterSeconds: 5 } } },
+    expected: { status: 429, message: 'message:too-many-requests', data: { retryAfterSeconds: 5 } },
+  },
+  { name: 'FetchError with an HTML answer keeps the status', input: { response: { status: 502 }, data: '<html>' }, expected: { status: 502, message: 'message:service-unavailable' } },
+  { name: 'FetchError without a response is no response', input: { cause: new TypeError('fetch failed') }, expected: { status: 0, message: 'message:service-unavailable' } },
+  { name: 'FetchError caused by a timeout signal is a timeout', input: { cause: new DOMException('timed out', 'TimeoutError') }, expected: { status: 0, message: 'message:request-timeout' } },
+];

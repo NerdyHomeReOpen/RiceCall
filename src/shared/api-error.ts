@@ -58,3 +58,24 @@ export function shouldRetry(failure: ApiFailure, method: HttpMethod): boolean {
 export function retryDelayMs(attempt: number): number {
   return 500 * 2 ** attempt + Math.random() * 500;
 }
+
+type FetchErrorParts = { response?: { status: number }; data?: unknown; cause?: unknown };
+
+// Reads what ofetch's $fetch throws: a FetchError with a response when the server answered, otherwise with the network or abort error as its cause.
+export function readFetchFailure(caught: unknown): ApiFailure {
+  const { response, data, cause } = (typeof caught === 'object' && caught !== null ? caught : {}) as FetchErrorParts;
+  if (response) return toApiFailure(response.status, data);
+  return noResponseFailure(cause ?? caught);
+}
+
+// Calls send until it succeeds or shouldRetry says stop, then throws ApiError; send is called afresh each attempt so every attempt gets its own timeout.
+export async function sendWithRetry<T>(send: () => Promise<T>, method: HttpMethod, readFailure: (caught: unknown) => ApiFailure, attempt = 0): Promise<T> {
+  try {
+    return await send();
+  } catch (caught: unknown) {
+    const failure = caught instanceof ApiError ? caught.failure : readFailure(caught);
+    if (attempt >= MAX_RETRIES || !shouldRetry(failure, method)) throw new ApiError(failure);
+    await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt)));
+    return await sendWithRetry(send, method, readFailure, attempt + 1);
+  }
+}
