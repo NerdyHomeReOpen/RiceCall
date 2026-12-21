@@ -20,6 +20,7 @@ import { MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN, DEFAULT_USER_AVATAR_UR
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
+import { useApiRequest } from '@/hooks/useApiRequest';
 
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
@@ -39,6 +40,7 @@ type DirectMessagePopupProps = Types.PopupInitialData['directMessage'];
 
 const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ target, event, message }) => {
   const { t } = useTranslation();
+  const { request } = useApiRequest();
   const { showEmojiPicker } = useContextMenu();
 
   const editor = useEditor({
@@ -115,7 +117,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
             return;
           }
 
-          ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }).then((response) => {
+          request(() => ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }), { method: 'POST' }).then((response) => {
             if (response) {
               editor?.chain().insertImage({ src: response.imageUrl, alt: image.name }).focus().run();
               syncStyles();
@@ -251,7 +253,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
         return;
       }
 
-      ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }).then((response) => {
+      request(() => ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }), { method: 'POST' }).then((response) => {
         if (response) {
           editor?.chain().insertImage({ src: response.imageUrl, alt: file.name }).focus().run();
           syncStyles();
@@ -279,10 +281,10 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
       return;
     }
 
-    ipc.api.fetchServer({ serverId: targetCurrentServerId }).then((server) => {
+    request(() => ipc.api.fetchServer({ serverId: targetCurrentServerId })).then((server) => {
       if (server) setTargetCurrentServer(server);
     });
-  }, [targetCurrentServerId]);
+  }, [targetCurrentServerId, request]);
 
   useEffect(() => {
     if (!isFriend) ipc.socket.send('markStranger', { targetId: target.userId });

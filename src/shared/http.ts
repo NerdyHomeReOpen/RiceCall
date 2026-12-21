@@ -14,4 +14,10 @@ export type HttpData<Api extends HttpApi, P extends keyof Api> = Api[P]['data'];
 export type HttpQuery<Api extends HttpApi, P extends HttpGetPath<Api>> = Api[P] extends { query: infer Query extends HttpQueryValues } ? Query : never;
 export type HttpBody<Api extends HttpApi, P extends HttpPostPath<Api>> = Api[P] extends { body: infer Body } ? Body : never;
 export type HttpSuccess<Data> = { data: Data; message: string };
-export type HttpFailure = { message: string };
+export type HttpFailure = { message: string; data?: ApiFailureData };
+
+// A failure as every caller sees it, whatever carried it (HTTP, socket ack, socket error event, handshake); message is the i18n key that identifies it.
+export type ApiFailure = { status: number; message: string; data?: ApiFailureData };
+
+// Extra values a failure carries for the caller to show (seconds to wait, suspension end).
+export type ApiFailureData = { retryAfterSeconds?: number; suspendedUntil?: number };

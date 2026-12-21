@@ -18,6 +18,7 @@ import type {
 } from '@/shared/entities';
 import type { ClientToServerEventsWithAck as SharedClientToServerEventsWithAck, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/main-service-socket';
 import type { Locale } from '@/shared/locales';
+import type { ApiFailure } from '@/shared/http';
 
 // A queue slot joined with the online member in it; the App builds it, Main Service sends only the slots.
 export type QueueMember = QueueMemberEntry & OnlineMember;
@@ -194,7 +195,7 @@ export type PopupType =
 // Extended here because socket.io's connection events and the main process's own events never come from Main Service.
 export type ServerToClientEvents = SharedServerToClientEvents & {
   connect: () => void;
-  connect_error: (e: unknown) => void;
+  connect_error: (failure: ApiFailure) => void;
   connect_timeout: () => void;
   reconnect: () => void;
   reconnect_attempt: (attemptNumbers: number) => void;
@@ -211,6 +212,9 @@ export type ClientToServerEventsWithAck = SharedClientToServerEventsWithAck & {
   createSfuProducer: (payload: SfuCreateProducerParams) => SfuCreateProducerReturnType;
   createSfuConsumer: (payload: SfuCreateConsumerParams) => SfuCreateConsumerReturnType;
 };
+
+// A Main Service call's answer as it crosses IPC; the same shape as a socket ACK, since an Error loses its fields there.
+export type IpcResult<T> = { ok: true; data: T } | { ok: false; error: ApiFailure };
 
 export type AppUpdateState =
   { status: 'checking' } | { status: 'downloading'; version: string; percent: number } | { status: 'installing'; version: string } | { status: 'failed'; version: string; isMajor: boolean };

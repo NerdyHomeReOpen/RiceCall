@@ -5,6 +5,8 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { useApiRequest } from '@/hooks/useApiRequest';
+
 import { getDefaultServer } from '@/utils/default';
 
 interface ActionLinkProps {
@@ -13,6 +15,7 @@ interface ActionLinkProps {
 
 const ActionLink: React.FC<ActionLinkProps> = React.memo(({ href }) => {
   const { t } = useTranslation();
+  const { request } = useApiRequest();
   const [server, setServer] = useState<Types.Server>(getDefaultServer());
   const displayId = new URL(href).searchParams.get('serverDisplayId') || '';
 
@@ -24,13 +27,13 @@ const ActionLink: React.FC<ActionLinkProps> = React.memo(({ href }) => {
     if (!displayId) return;
 
     const refresh = async () => {
-      ipc.api.searchServer({ query: displayId }).then((server) => {
+      request(() => ipc.api.searchServer({ query: displayId })).then((server) => {
         if (server) setServer(server[0]);
       });
     };
 
     refresh();
-  }, [displayId]);
+  }, [displayId, request]);
 
   if (!displayId) return <span>{href}</span>;
 

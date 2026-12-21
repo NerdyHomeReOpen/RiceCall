@@ -9,11 +9,13 @@ import * as ipc from '@/main/ipc';
 import { useLoading } from '@/providers/Loading';
 
 import { useAppSelector } from '@/hooks/useStore';
+import { useApiRequest } from '@/hooks/useApiRequest';
 
 import SearchResultItem from './SearchResultItem';
 
 const ServerSearchBar: React.FC = React.memo(() => {
   const { t } = useTranslation();
+  const { request } = useApiRequest();
   const { getIsLoading, loadServer } = useLoading();
   const searchRef = useRef<HTMLDivElement>(null);
   const canSearchRef = useRef<boolean>(true);
@@ -42,10 +44,10 @@ const ServerSearchBar: React.FC = React.memo(() => {
       return;
     }
 
-    ipc.api.searchServer({ query }).then((serverResults) => {
+    request(() => ipc.api.searchServer({ query })).then((serverResults) => {
       const currentQuery = queryRef.current;
       clearSearchState();
-      if (!serverResults.length) return;
+      if (!serverResults?.length) return;
 
       const sorted = [...serverResults].sort((a, b) => {
         const aHasId = a.displayId.toString().includes(currentQuery);
@@ -135,15 +137,15 @@ const ServerSearchBar: React.FC = React.memo(() => {
     const unsubscribe = ipc.deepLink.onDeepLink((serverDisplayId: string) => {
       if (!user.userId || !serverDisplayId) return;
 
-      ipc.api.searchServer({ query: serverDisplayId }).then((servers) => {
-        const target = servers.find((s) => s.specialId === serverDisplayId || s.displayId === serverDisplayId);
+      request(() => ipc.api.searchServer({ query: serverDisplayId })).then((servers) => {
+        const target = servers?.find((s) => s.specialId === serverDisplayId || s.displayId === serverDisplayId);
         if (!target) return;
         selectServer(target);
       });
     });
 
     return () => unsubscribe();
-  }, [user.userId, selectServer]);
+  }, [user.userId, selectServer, request]);
 
   return (
     <div className="relative flex items-center min-w-[180px] mr-[15px] bg-background" ref={searchRef}>

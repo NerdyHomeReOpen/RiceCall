@@ -41,9 +41,10 @@ import type {
   PromptMessage,
   QueueMemberEntry,
 } from './entities';
+import type { ApiFailure } from './http';
 import type { ShowAction, ShowViewer } from './show-events';
 
-export type ACK<T = unknown> = { ok: true; data: T } | { ok: false; error: string };
+export type ACK<T = unknown> = { ok: true; data: T } | { ok: false; error: ApiFailure };
 export type DialogPopupData = { message?: string; parameter?: Message['parameter'] };
 export type ServerDialogRequest = { type: 'dialogAlert' | 'dialogSuccess'; id: string; initialData: DialogPopupData };
 export type ServerApplyMemberRequest = { type: 'applyMember'; id: string; initialData: { userId: string; serverId: string } };
@@ -156,5 +157,5 @@ export type ServerToClientEvents = {
   sfuProducerRemove: (...args: { userId: string; producerId: string }[]) => void;
   playSound: (...args: ('enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage' | 'startSpeaking' | 'stopSpeaking')[]) => void;
   openPopup: (...args: ServerPopupRequest[]) => void;
-  error: (error: { code: number; message: string }) => void;
+  error: (error: ApiFailure) => void;
 };

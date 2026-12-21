@@ -2,40 +2,20 @@ import { ipcMain } from 'electron';
 import type { Socket } from 'socket.io-client';
 import { io } from 'socket.io-client';
 
-import { setToken, isInvalidTokenError, renewRejectedToken } from '@/api';
-
-import type * as Types from '@/types';
+import { setToken, renewRejectedToken } from '@/api';
 
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
-import { NO_LOG_ON_EVENTS, ON_EVENTS, SEND_EVENTS, EMIT_EVENTS } from '@/configs/socket';
+import { NO_LOG_ON_EVENTS, ON_EVENTS, SEND_EVENTS, EMIT_EVENTS, EMIT_EVENT_METHODS } from '@/configs/socket';
 
 import { broadcast, store } from '@/main/electron';
+
+import { emitWithRetry, handleConnectError } from './failures';
 
 export let socket: Socket | null = null;
 export let seq: number = 0;
 export let interval: NodeJS.Timeout | null = null;
-
-async function emitWithRetry<T>(event: string, payload: unknown, retries = 10): Promise<Types.ACK<T>> {
-  for (let i = 0; i <= retries; i++) {
-    if (!socket?.connected) throw new Error('Socket is not connected');
-
-    try {
-      return await new Promise<Types.ACK<T>>((resolve, reject) => {
-        socket?.timeout(5000).emit(event, payload, (e: unknown, ack: Types.ACK<T>) => {
-          if (e) reject(e);
-          else resolve(ack);
-        });
-      });
-    } catch (e) {
-      if (i === retries) throw e;
-      new Logger('SOCKET').warn(`Retrying(#${i}) socket.emit ${event}`);
-    }
-  }
-
-  throw new Error('Failed to emit event with retry');
-}
 
 function sendHeartbeat() {
   const start = Date.now();
@@ -95,16 +75,11 @@ export function connectSocket(token: string): void {
   });
 
   socket.on('connect_error', (e: unknown) => {
-    const error = e instanceof Error ? e : new Error(String(e));
-    new Logger('SOCKET').error(`Socket connect error: ${error.message}`);
-    broadcast('connect_error', e);
-
-    // Socket.IO does not reconnect after Main Service refuses the handshake, so it retries only with a renewed token.
-    if (isInvalidTokenError(error)) {
-      void renewRejectedToken().then((isRenewed) => {
-        if (isRenewed) socket?.connect();
-      });
-    }
+    handleConnectError(e, {
+      renewToken: renewRejectedToken,
+      reconnect: () => socket?.connect(),
+      broadcast: (event, failure) => broadcast(event, failure),
+    });
   });
 
   socket.on('reconnect', (attemptNumber) => {
@@ -138,17 +113,10 @@ export function registerSocketHandlers(): void {
     ipcMain.handle(event, (_, payload) => {
       new Logger('SOCKET').info(`Socket emitting ${event}`);
 
-      return new Promise((resolve) => {
-        emitWithRetry(event, payload)
-          .then((ack) => {
-            new Logger('SOCKET').info(`Socket acknowledged ${event}`);
-            resolve(ack);
-          })
-          .catch((e: unknown) => {
-            const errorMessage = e instanceof Error ? e.message : String(e);
-            new Logger('SOCKET').error(`Socket emit ${event} failed: ${errorMessage}`);
-            resolve({ ok: false, error: errorMessage });
-          });
+      return emitWithRetry(() => socket, event, payload, EMIT_EVENT_METHODS[event]).then((ack) => {
+        if (ack.ok) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
+        else new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
+        return ack;
       });
     });
   });

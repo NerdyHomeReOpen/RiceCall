@@ -1,6 +1,18 @@
+import type { HttpMethod } from '@/shared/api-error';
+
 import type * as Types from '@/types';
 
 export const EMIT_EVENTS: (keyof Types.ClientToServerEventsWithAck)[] = ['createSfuTransport', 'connectSfuTransport', 'createSfuProducer', 'createSfuConsumer', 'getShowViewer', 'sendShowGift'];
+
+// Decides retries as for HTTP: getShowViewer only reads; the SFU requests create or connect mediasoup objects and sendShowGift spends, so they are writes.
+export const EMIT_EVENT_METHODS: Record<keyof Types.ClientToServerEventsWithAck, HttpMethod> = {
+  getShowViewer: 'GET',
+  sendShowGift: 'POST',
+  createSfuTransport: 'POST',
+  connectSfuTransport: 'POST',
+  createSfuProducer: 'POST',
+  createSfuConsumer: 'POST',
+};
 
 export const ON_EVENTS: (keyof Types.ClientToServerEvents)[] = [
   'acceptMemberInvitation',

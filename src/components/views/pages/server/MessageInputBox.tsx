@@ -22,6 +22,7 @@ import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
+import { useApiRequest } from '@/hooks/useApiRequest';
 
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
@@ -37,6 +38,7 @@ function getTextLength(editor: Editor): number {
 
 const MessageInputBox: React.FC = React.memo(() => {
   const { t } = useTranslation();
+  const { request } = useApiRequest();
   const { showEmojiPicker } = useContextMenu();
 
   const editor = useEditor({
@@ -153,7 +155,7 @@ const MessageInputBox: React.FC = React.memo(() => {
             return;
           }
 
-          ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }).then((response) => {
+          request(() => ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }), { method: 'POST' }).then((response) => {
             if (response) {
               editor?.chain().insertImage({ src: response.imageUrl, alt: image.name }).focus().run();
               setStyles();

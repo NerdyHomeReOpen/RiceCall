@@ -16,6 +16,7 @@ import { useContextMenu } from '@/providers/ContextMenu';
 import { useLoading } from '@/providers/Loading';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
+import { useApiRequest } from '@/hooks/useApiRequest';
 import { useFriendTabContextMenu } from '@/hooks/context-menus/useFriendTabContextMenu';
 
 import BadgeList from '@/components/features/badge-list';
@@ -31,6 +32,7 @@ interface FriendTabProps {
 
 const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
   const { t } = useTranslation();
+  const { request } = useApiRequest();
   const { showContextMenu } = useContextMenu();
   const { getIsLoading, loadServer } = useLoading();
   const dispatch = useAppDispatch();
@@ -82,15 +84,17 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
 
   // Main Service leaves currentServerId null unless the friend shares it, so the App does not filter it again.
   useEffect(() => {
-    if (!friend.currentServerId) {
+    const serverId = friend.currentServerId;
+
+    if (!serverId) {
       setFriendCurrentServer(null);
       return;
     }
 
-    ipc.api.fetchServer({ serverId: friend.currentServerId }).then((server) => {
+    request(() => ipc.api.fetchServer({ serverId })).then((server) => {
       if (server) setFriendCurrentServer(server);
     });
-  }, [friend.currentServerId]);
+  }, [friend.currentServerId, request]);
 
   return (
     <div
