@@ -6,7 +6,7 @@ import Logger from '@/utils/logger';
 
 // The shared handling table without any ipc facade, so the main process can load it without the renderer's modules.
 
-export type ApiFailureContext = { method: HttpMethod; isHandledByCaller?: boolean };
+export type ApiFailureContext = { method: HttpMethod; isHandledByScreen?: boolean };
 
 export type DialogParameter = Record<string, string | number>;
 
@@ -63,7 +63,7 @@ export function createApiFailureHandler(actions: ApiFailureActions): (failure: A
       return await loggingOut;
     }
 
-    if (context.isHandledByCaller) return;
+    if (context.isHandledByScreen) return;
     if (isRateLimitFailure(failure)) return actions.openError(failure.message, waitParameter(failure));
     if (context.method === 'GET') return;
     actions.openError(failure.message, {});

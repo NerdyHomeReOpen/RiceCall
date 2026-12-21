@@ -98,16 +98,16 @@ test('rate limiting shows the message with the seconds to wait, even on a read',
 
 test('a failure the caller handles opens no error dialog', async () => {
   const { calls, handle } = fakeActions();
-  await handle({ status: 401, message: 'message:invalid-account-or-password' }, { method: 'POST', isHandledByCaller: true });
-  await handle({ status: 429, message: 'message:too-many-requests' }, { method: 'POST', isHandledByCaller: true });
+  await handle({ status: 401, message: 'message:invalid-account-or-password' }, { method: 'POST', isHandledByScreen: true });
+  await handle({ status: 429, message: 'message:too-many-requests' }, { method: 'POST', isHandledByScreen: true });
   assert.deepEqual(calls.error, []);
 });
 
 test('a failure the caller handles still logs out, updates or explains an unusable account', async () => {
   const { calls, handle } = fakeActions();
-  await handle({ status: 401, message: 'message:login-required' }, { method: 'GET', isHandledByCaller: true });
-  await handle({ status: 400, message: 'message:version-too-low' }, { method: 'POST', isHandledByCaller: true });
-  await handle({ status: 403, message: 'message:account-suspended' }, { method: 'POST', isHandledByCaller: true });
+  await handle({ status: 401, message: 'message:login-required' }, { method: 'GET', isHandledByScreen: true });
+  await handle({ status: 400, message: 'message:version-too-low' }, { method: 'POST', isHandledByScreen: true });
+  await handle({ status: 403, message: 'message:account-suspended' }, { method: 'POST', isHandledByScreen: true });
   assert.equal(calls.logout, 2);
   assert.equal(calls.update, 1);
   assert.deepEqual(calls.alert, [['message:account-suspended', {}]]);
