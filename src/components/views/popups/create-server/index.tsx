@@ -12,6 +12,7 @@ import { createServer, openImageCropper, openAlertDialog } from '@/actions';
 import { MAX_FILE_SIZE, SERVER_TYPES, DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
 import { useAppSelector } from '@/hooks/useStore';
+import { useApiRequest } from '@/hooks/useApiRequest';
 
 import { getDefaultServer } from '@/utils/default';
 
@@ -19,6 +20,7 @@ type CreateServerPopupProps = Types.PopupProps<'createServer'>;
 
 const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) => {
   const { t } = useTranslation();
+  const { request } = useApiRequest();
 
   const user = useAppSelector(
     (state) => ({
@@ -61,7 +63,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
           return;
         }
 
-        ipc.api.uploadImage({ folder: 'server', imageName: serverAvatar, imageUint8Array }).then((response) => {
+        request(() => ipc.api.uploadImage({ folder: 'server', imageName: serverAvatar, imageUint8Array }), { method: 'POST' }).then((response) => {
           if (response) {
             setServerAvatar(response.imageName);
             setServerAvatarUrl(response.imageUrl);

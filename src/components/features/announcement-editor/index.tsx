@@ -8,6 +8,8 @@ import { TextStyle, FontSize, FontFamily } from '@tiptap/extension-text-style';
 
 import * as ipc from '@/main/ipc';
 
+import { useApiRequest } from '@/hooks/useApiRequest';
+
 import { openAlertDialog } from '@/actions';
 
 import { FONT_LIST, MAX_FILE_SIZE } from '@/constants';
@@ -32,6 +34,7 @@ interface AnnouncementEditorProps {
 
 const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ announcement, showPreview = false, onChange, targetServerId, targetChannelId }) => {
   const { t } = useTranslation();
+  const { request } = useApiRequest();
   const { showColorPicker, showEmojiPicker, showEmbedLinkInput } = useContextMenu();
 
   const editor = useEditor({
@@ -202,7 +205,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
             return;
           }
 
-          ipc.api.uploadImage({ folder: 'announcement', imageName: `${Date.now()}`, imageUint8Array, targetServerId, targetChannelId }).then((response) => {
+          request(() => ipc.api.uploadImage({ folder: 'announcement', imageName: `${Date.now()}`, imageUint8Array, targetServerId, targetChannelId }), { method: 'POST' }).then((response) => {
             if (response) {
               editor?.chain().insertImage({ src: response.imageUrl, alt: image.name }).focus().run();
               syncStyles();

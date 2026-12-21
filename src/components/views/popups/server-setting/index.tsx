@@ -17,6 +17,7 @@ import { DEFAULT_SERVER_AVATAR_URL, MAX_FILE_SIZE, MEMBER_MANAGEMENT_TABLE_FIELD
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
+import { useApiRequest } from '@/hooks/useApiRequest';
 import { useServerSettingMemberContextMenu } from '@/hooks/context-menus/useServerSettingMemberContextMenu';
 import { useServerSettingBlockedMemberContextMenu } from '@/hooks/context-menus/useServerSettingBlockedMemberContextMenu';
 
@@ -140,6 +141,7 @@ ServerSettingBlockedMemberRow.displayName = 'ServerSettingBlockedMemberRow';
 
 const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, server: serverData, serverMembers: serverMembersData, memberApplications: memberApplicationsData }) => {
   const { t } = useTranslation();
+  const { request } = useApiRequest();
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const startXRef = useRef<number>(0);
@@ -307,7 +309,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
           return;
         }
 
-        ipc.api.uploadImage({ folder: 'server', imageName: server.serverId, imageUint8Array }).then((response) => {
+        request(() => ipc.api.uploadImage({ folder: 'server', imageName: server.serverId, imageUint8Array }), { method: 'POST' }).then((response) => {
           if (response) {
             setServer((prev) => ({ ...prev, avatar: response.imageName, avatarUrl: response.imageUrl }));
           }

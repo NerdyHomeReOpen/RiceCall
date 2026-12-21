@@ -10,6 +10,7 @@ import * as ipc from '@/main/ipc';
 import { openApplyFriend } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
+import { useApiRequest } from '@/hooks/useApiRequest';
 
 import Logger from '@/utils/logger';
 
@@ -17,6 +18,7 @@ type SearchUserPopupProps = Types.PopupProps<'searchUser'>;
 
 const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
   const { t } = useTranslation();
+  const { request } = useApiRequest();
 
   const user = useAppSelector(
     (state) => ({
@@ -40,7 +42,10 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
           return;
         }
 
-        ipc.api.fetchFriend({ userId: user.userId, targetId: target.userId }).then((friend) => {
+        // Wrapped because null already means "not a friend"; a failed check must not go on to the friend request.
+        request(async () => ({ friend: await ipc.api.fetchFriend({ userId: user.userId, targetId: target.userId }) })).then((result) => {
+          if (!result) return;
+          const { friend } = result;
           if (friend && friend.properties.relationStatus === RelationStatus.Friend) setError(t('user-is-friend'));
           else if (target.userId === user.userId) setError(t('cannot-add-yourself'));
           else {
