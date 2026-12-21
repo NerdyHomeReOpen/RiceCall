@@ -98,6 +98,7 @@ export async function autoLogin(token: string): Promise<{ success: true; token: 
     })
     .catch((e: unknown) => {
       store.set('token', '');
+
       // No session exists yet, so a stale token opens nothing; the login screen is already showing.
       void handleFailure(toFailure(e), { method: 'POST' });
 

@@ -115,10 +115,11 @@ export async function socketEmit<T extends keyof Types.ClientToServerEventsWithA
   payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
 ): Promise<Types.ACK<ReturnType<Types.ClientToServerEventsWithAck[T]>>> {
   new Logger('SOCKET').info(`Socket emitting ${event}`);
-
   const ack = await emitWithRetry<ReturnType<Types.ClientToServerEventsWithAck[T]>>(() => socket, event, payload, EMIT_EVENT_METHODS[event]);
+
   if (ack.ok) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
   else new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
+
   return ack;
 }
 

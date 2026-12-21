@@ -16,11 +16,10 @@ export class ApiError extends Error {
 
 // Keys of the shared handling table; every platform's central handler branches on these, never on the status.
 export const SESSION_FAILURES = ['message:login-required'] as const;
+
 export const ACCOUNT_FAILURES = ['message:account-suspended', 'message:unactivated-account'] as const;
 export const VERSION_FAILURES = ['message:version-too-low'] as const;
-
 export const MAX_RETRIES = 3;
-
 const GATEWAY_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524]);
 
 export function isApiFailure(value: unknown): value is ApiFailure {

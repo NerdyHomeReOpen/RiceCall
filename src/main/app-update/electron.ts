@@ -117,6 +117,7 @@ export async function runRequiredUpdate(): Promise<void> {
 
   // Without a version to download, the message itself links to the website.
   popups[POPUP_ID]?.destroy();
+
   createPopup('dialogAlert', 'dialogAlert', { message: 'message:version-too-low' }, true);
 }
 
