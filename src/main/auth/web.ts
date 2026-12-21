@@ -1,4 +1,4 @@
-import { setToken, getToken, removeToken, isLoginRequired } from '@/api';
+import { setToken, getToken, removeToken } from '@/api';
 
 import { createApiFailureHandler, toFailure } from '@/utils/api-failure-table';
 
@@ -6,6 +6,7 @@ import { createPopup, store } from '@/main/web';
 import { appUpdateStartRequired } from '@/main/app-update/web';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/web';
 
+import { renewSession } from './renewal';
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 
 // Same table as the screens use, with this module's own actions.
@@ -49,25 +50,17 @@ export async function register(formData: { account: string; password: string; em
   });
 }
 
-// Only a rejected token ends the session; a network error must not log the user out.
 export async function renewToken(): Promise<boolean> {
-  const token = getToken();
-
-  try {
-    const response = token ? await _autoLogin(token) : { success: false as const };
-
-    if (response.success) {
-      store.set('token', response.token);
-      setToken(response.token);
-      setSocketToken(response.token);
-      return true;
-    }
-  } catch (e) {
-    if (!isLoginRequired(e)) return false;
-  }
-
-  await logout();
-  return false;
+  return await renewSession(getToken(), {
+    verify: _autoLogin,
+    saveToken: (token) => {
+      store.set('token', token);
+      setToken(token);
+      setSocketToken(token);
+    },
+    logout,
+    handleFailure,
+  });
 }
 
 export async function autoLogin(token: string): Promise<{ success: true; token: string } | { success: false }> {

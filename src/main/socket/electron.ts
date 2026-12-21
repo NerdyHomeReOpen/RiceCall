@@ -12,6 +12,7 @@ import { NO_LOG_ON_EVENTS, ON_EVENTS, SEND_EVENTS, EMIT_EVENTS, EMIT_EVENT_METHO
 import { broadcast, store } from '@/main/electron';
 
 import { emitWithRetry, handleConnectError } from './failures';
+import { handshakeQuery } from './handshake';
 
 export let socket: Socket | null = null;
 export let seq: number = 0;
@@ -43,7 +44,7 @@ export function connectSocket(token: string): void {
     reconnectionDelayMax: 20000,
     timeout: 10000,
     autoConnect: false,
-    query: { token: token },
+    query: handshakeQuery(token),
   });
 
   SEND_EVENTS.forEach((event) => {
@@ -98,7 +99,7 @@ export function connectSocket(token: string): void {
 
 // Reconnects use the query of the first connection, so a renewed token must replace it.
 export function setSocketToken(token: string): void {
-  if (socket) socket.io.opts.query = { token };
+  if (socket) socket.io.opts.query = handshakeQuery(token);
 }
 
 export function disconnectSocket(): void {
