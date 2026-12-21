@@ -101,6 +101,25 @@ export async function runStartupUpdate(open: () => void): Promise<void> {
   else downloadAndInstall(decision.version, decision.isMajor);
 }
 
+// Main Service refused this version (row 3 of the shared handling table): the startup window opens over the App and downloads the newest version.
+export async function runRequiredUpdate(): Promise<void> {
+  const isWindowOpen = !!popups[POPUP_ID] && !popups[POPUP_ID].isDestroyed();
+  if (isWindowOpen || state.status === 'downloading' || state.status === 'installing') return;
+  setState({ status: 'checking' });
+  await createPopup('appUpdate', POPUP_ID, { state });
+  autoUpdater.autoDownload = false;
+  const result = await checkForUpdates(true);
+
+  if (result?.isUpdateAvailable) {
+    downloadAndInstall(result.updateInfo.version, true);
+    return;
+  }
+
+  // Without a version to download, the message itself links to the website.
+  popups[POPUP_ID]?.destroy();
+  createPopup('dialogAlert', 'dialogAlert', { message: 'message:version-too-low' }, true);
+}
+
 export function registerAppUpdateHandlers(): void {
   ipcMain.on('app-update-get-state', (event) => {
     event.returnValue = state;
@@ -117,5 +136,9 @@ export function registerAppUpdateHandlers(): void {
 
   ipcMain.on('app-update-quit', () => {
     app.exit();
+  });
+
+  ipcMain.on('app-update-start-required', () => {
+    void runRequiredUpdate();
   });
 }

@@ -1,3 +1,6 @@
+import { ApiError, MAX_RETRIES, SESSION_FAILURES, isFailureIn, noResponseFailure, retryDelayMs, shouldRetry, toApiFailure } from '@/shared/api-error';
+import type { HttpMethod } from '@/shared/api-error';
+
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
@@ -8,35 +11,21 @@ type RequestOptions = {
   credentials?: RequestCredentials;
 };
 
-const MAX_RETRIES = 3;
-const RETRY_BASE_DELAY_MS = 500;
 const GET_TIMEOUT_MS = 15_000;
-const GET_RETRY_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524]);
 
 let _token: string | null = null;
 let renewToken: (() => Promise<boolean>) | null = null;
 let pendingRenewal: Promise<boolean> | null = null;
 
-// A POST may already have been applied when the gateway or connection failed; 503 means the service never took it.
-function shouldRetry(error: unknown, method: 'GET' | 'POST'): boolean {
-  if (error instanceof ApiError) return method === 'GET' ? GET_RETRY_STATUSES.has(error.status) : error.status === 503;
-  const isNetworkFailure = error instanceof TypeError || (error instanceof DOMException && error.name === 'TimeoutError');
-  return method === 'GET' && isNetworkFailure;
-}
-
-async function withRetry<T>(method: 'GET' | 'POST', send: () => Promise<T>): Promise<T> {
+async function withRetry<T>(method: HttpMethod, send: () => Promise<T>): Promise<T> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await send();
     } catch (e) {
-      if (attempt >= MAX_RETRIES || !shouldRetry(e, method)) throw e;
-      await new Promise((resolve) => setTimeout(resolve, RETRY_BASE_DELAY_MS * 2 ** attempt + Math.random() * RETRY_BASE_DELAY_MS));
+      if (attempt >= MAX_RETRIES || !(e instanceof ApiError) || !shouldRetry(e.failure, method)) throw e;
+      await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt)));
     }
   }
-}
-
-function isRejectedToken(error: unknown): boolean {
-  return error instanceof Error && isInvalidTokenError(error);
 }
 
 // The token check is how a token gets renewed, so its own rejection is final.
@@ -44,18 +33,18 @@ async function withTokenRenewal<T>(endpoint: string, send: () => Promise<T>): Pr
   try {
     return await send();
   } catch (e) {
-    const shouldAttemptRenewal = endpoint !== '/token/verify' && isRejectedToken(e);
+    const shouldAttemptRenewal = endpoint !== '/token/verify' && isLoginRequired(e);
     if (!shouldAttemptRenewal || !(await renewRejectedToken())) throw e;
     return await send();
   }
 }
 
-export class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number,
-  ) {
-    super(message);
+// Without a response there is no status to read, so the failure says whether the request timed out or never arrived.
+async function fetchResponse(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (e) {
+    throw new ApiError(noResponseFailure(e));
   }
 }
 
@@ -71,8 +60,8 @@ export function removeToken(): void {
   _token = null;
 }
 
-export function isInvalidTokenError(error: Error): boolean {
-  return error.message === 'message:invalid-token';
+export function isLoginRequired(error: unknown): boolean {
+  return error instanceof ApiError && isFailureIn(error.failure, SESSION_FAILURES);
 }
 
 export function setTokenRenewer(renewer: () => Promise<boolean>): void {
@@ -86,14 +75,14 @@ export async function renewRejectedToken(): Promise<boolean> {
   return await pendingRenewal;
 }
 
-export async function handleResponse<Data>(response: Response, method: 'GET' | 'POST'): Promise<Types.HttpSuccess<Data>> {
-  // Gateway errors from Cloudflare arrive as HTML pages; the status is what tells them apart.
+export async function handleResponse<Data>(response: Response, method: HttpMethod): Promise<Types.HttpSuccess<Data>> {
+  // Gateway errors from Cloudflare arrive as HTML pages, which toApiFailure turns into service-unavailable with the status kept.
   const result = await response.json().catch(() => null);
 
   if (!response.ok || !result) {
-    const message = result?.message ?? `HTTP ${response.status}`;
-    new Logger('API').error(`HTTP ${method} ${response.url} [${response.status}]: ${message}`);
-    throw new ApiError(message, response.status);
+    const failure = toApiFailure(response.status, result);
+    new Logger('API').error(`HTTP ${method} ${response.url} [${failure.status}]: ${failure.message}`);
+    throw new ApiError(failure);
   } else {
     new Logger('API').info(`HTTP ${method} ${response.url} [${response.status}]: ${result.message}`);
     return { data: result.data, message: result.message ?? '' };
@@ -112,7 +101,7 @@ export async function get<P extends Types.MainServiceGetPath>(path: P, query: Ty
 
   return await withRetry('GET', () =>
     withTokenRenewal(endpoint, async () => {
-      const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
+      const response = await fetchResponse(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
         headers: {
           ...(options?.headers || {}),
           Authorization: `Bearer ${_token}`,
@@ -136,7 +125,7 @@ export async function post<P extends Types.MainServicePostPath>(endpoint: P, dat
         Authorization: `Bearer ${_token}`,
       });
 
-      const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
+      const response = await fetchResponse(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
         method: 'POST',
         headers: headers,
         credentials: options?.credentials || 'omit',

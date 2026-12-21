@@ -1,7 +1,7 @@
 import type { Socket } from 'socket.io-client';
 import { io } from 'socket.io-client';
 
-import { setToken, isInvalidTokenError, renewRejectedToken } from '@/api';
+import { setToken, isLoginRequired, renewRejectedToken } from '@/api';
 
 import type * as Types from '@/types';
 
@@ -100,7 +100,7 @@ export function connectSocket(token: string): void {
     eventEmitter.emit('connect_error', e);
 
     // Socket.IO does not reconnect after Main Service refuses the handshake, so it retries only with a renewed token.
-    if (isInvalidTokenError(error)) {
+    if (isLoginRequired(error)) {
       void renewRejectedToken().then((isRenewed) => {
         if (isRenewed) socket?.connect();
       });

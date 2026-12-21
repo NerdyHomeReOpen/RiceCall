@@ -1,9 +1,22 @@
-import { setToken, getToken, removeToken, isInvalidTokenError } from '@/api';
+import { setToken, getToken, removeToken, isLoginRequired } from '@/api';
+
+import { createApiFailureHandler, toFailure } from '@/utils/api-failure';
 
 import { createPopup, store } from '@/main/web';
+import { appUpdateStartRequired } from '@/main/app-update/web';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/web';
 
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
+
+// Same table as the screens use, with this module's own logout, which leaves the login page alone when no session exists.
+const handleFailure = createApiFailureHandler({
+  logout: async () => {
+    if (getToken()) await logout();
+  },
+  openUpdate: appUpdateStartRequired,
+  openAlert: (message, parameter) => createPopup('dialogAlert', 'dialogAlert', { message, parameter }, true),
+  openError: (message, parameter) => createPopup('dialogError', 'dialogError', { message, parameter }, true),
+});
 
 export async function login(formData: { account: string; password: string }): Promise<{ success: true; token: string } | { success: false }> {
   return await _login(formData)
@@ -17,8 +30,7 @@ export async function login(formData: { account: string; password: string }): Pr
       return response as { success: true; token: string };
     })
     .catch((e: unknown) => {
-      const error = e instanceof Error ? e : new Error(String(e));
-      createPopup('dialogError', 'dialogError', { error }, true);
+      void handleFailure(toFailure(e), { method: 'POST' });
       return { success: false };
     });
 }
@@ -32,8 +44,7 @@ export async function logout(): Promise<void> {
 
 export async function register(formData: { account: string; password: string; email: string; name: string; locale: string }): Promise<{ success: true; message: string } | { success: false }> {
   return await _register(formData).catch((e: unknown) => {
-    const error = e instanceof Error ? e : new Error(String(e));
-    createPopup('dialogError', 'dialogError', { error }, true);
+    void handleFailure(toFailure(e), { method: 'POST' });
     return { success: false };
   });
 }
@@ -52,7 +63,7 @@ export async function renewToken(): Promise<boolean> {
       return true;
     }
   } catch (e) {
-    if (!(e instanceof Error && isInvalidTokenError(e))) return false;
+    if (!isLoginRequired(e)) return false;
   }
 
   await logout();
@@ -78,10 +89,8 @@ export async function autoLogin(token: string): Promise<{ success: true; token: 
       store.set('token', '');
       removeToken();
       window.location.href = '/auth';
-      const error = e instanceof Error ? e : new Error(String(e));
-
-      // The login screen is already showing, so a stale token needs no error on top of it.
-      if (!isInvalidTokenError(error)) createPopup('dialogError', 'dialogError', { error }, true);
+      // No session exists yet, so a stale token opens nothing; the login screen is already showing.
+      void handleFailure(toFailure(e), { method: 'POST' });
 
       return { success: false };
     });

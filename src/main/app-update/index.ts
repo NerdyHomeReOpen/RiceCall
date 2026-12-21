@@ -18,4 +18,8 @@ export const appUpdate = {
   quit: (): void => {
     modules.default.appUpdateQuit();
   },
+  // Main Service refused this version, so the update window opens over the App and the newest version downloads.
+  startRequired: (): void => {
+    modules.default.appUpdateStartRequired();
+  },
 };

@@ -46,6 +46,7 @@ const ipcRendererHandlers: IpcRendererHandlers = {
   appUpdateOpenWebsite: () => ipcRenderer.send('app-update-open-website'),
   appUpdateContinue: () => ipcRenderer.send('app-update-continue'),
   appUpdateQuit: () => ipcRenderer.send('app-update-quit'),
+  appUpdateStartRequired: () => ipcRenderer.send('app-update-start-required'),
   changeEnvironment: (...args) => ipcRenderer.send('change-environment', ...args),
   getEnv: () => ipcRenderer.sendSync('get-env'),
   setIsAutoLoginEnabled: (...args) => ipcRenderer.send('set-is-auto-login-enabled', ...args),

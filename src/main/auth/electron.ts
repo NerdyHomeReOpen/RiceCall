@@ -1,16 +1,29 @@
 import { ipcMain } from 'electron';
 
-import { setToken, getToken, removeToken, isInvalidTokenError, setTokenRenewer } from '@/api';
+import { setToken, getToken, removeToken, isLoginRequired, setTokenRenewer } from '@/api';
+
+import { createApiFailureHandler, toFailure } from '@/utils/api-failure';
 
 import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail } from '@/main/electron';
+import { runRequiredUpdate } from '@/main/app-update/electron';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/electron';
 
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 
+// Login, register and auto login fail in the main process, so they use the shared table with the main process's own actions.
+const handleFailure = createApiFailureHandler({
+  // Before a session exists there is nothing to log out of, and logging out would close the popups the login screen shows.
+  logout: async () => {
+    if (getToken()) await logout();
+  },
+  openUpdate: () => void runRequiredUpdate(),
+  openAlert: (message, parameter) => void createPopup('dialogAlert', 'dialogAlert', { message, parameter }, true),
+  openError: (message, parameter) => void createPopup('dialogError', 'dialogError', { message, parameter }, true),
+});
+
 async function register(formData: { account: string; password: string; email: string; name: string; locale: string }) {
   return await _register(formData).catch((e: unknown) => {
-    const error = e instanceof Error ? e : new Error(String(e));
-    createPopup('dialogError', 'dialogError', { error }, true);
+    void handleFailure(toFailure(e), { method: 'POST' });
     return { success: false };
   });
 }
@@ -30,8 +43,7 @@ export async function login(formData: { account: string; password: string }): Pr
       return response;
     })
     .catch((e: unknown) => {
-      const error = e instanceof Error ? e : new Error(String(e));
-      createPopup('dialogError', 'dialogError', { error }, true);
+      void handleFailure(toFailure(e), { method: 'POST' });
       return { success: false };
     });
 }
@@ -61,7 +73,7 @@ export async function renewToken(): Promise<boolean> {
       return true;
     }
   } catch (e) {
-    if (!(e instanceof Error && isInvalidTokenError(e))) return false;
+    if (!isLoginRequired(e)) return false;
   }
 
   await logout();
@@ -87,10 +99,8 @@ export async function autoLogin(token: string): Promise<{ success: true; token: 
     })
     .catch((e: unknown) => {
       store.set('token', '');
-      const error = e instanceof Error ? e : new Error(String(e));
-
-      // The login screen is already showing, so a stale token needs no error on top of it.
-      if (!isInvalidTokenError(error)) createPopup('dialogError', 'dialogError', { error }, true);
+      // No session exists yet, so a stale token opens nothing; the login screen is already showing.
+      void handleFailure(toFailure(e), { method: 'POST' });
 
       return { success: false };
     });
