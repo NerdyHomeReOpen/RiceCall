@@ -116,6 +116,7 @@ export function registerSocketHandlers(): void {
       return emitWithRetry(() => socket, event, payload, EMIT_EVENT_METHODS[event]).then((ack) => {
         if (ack.ok) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
         else new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
+
         return ack;
       });
     });

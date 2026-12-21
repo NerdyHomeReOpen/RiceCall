@@ -49,6 +49,7 @@ export function createApiFailureHandler(actions: ApiFailureActions): (failure: A
       .logout()
       .catch((e: unknown) => new Logger('API').error(`Logout failed: ${e instanceof Error ? e.message : String(e)}`))
       .finally(() => (pendingLogout = null));
+
     return pendingLogout;
   };
 
@@ -59,6 +60,7 @@ export function createApiFailureHandler(actions: ApiFailureActions): (failure: A
     if (isFailureIn(failure, ACCOUNT_FAILURES)) {
       // Logging out closes every popup, so the alert opens once logout has started and not before.
       const loggingOut = logoutOnce();
+
       actions.openAlert(failure.message, suspensionParameter(failure));
       return await loggingOut;
     }

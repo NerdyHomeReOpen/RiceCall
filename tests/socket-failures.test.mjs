@@ -78,6 +78,7 @@ test('a read that times out is retried three times, waiting before each retry', 
   const { socket, emits } = fakeSocket(timedOut);
   let ack = null;
   const sending = emitWithRetry(() => socket, 'getShowViewer', {}, 'GET').then((result) => (ack = result));
+
   const flush = async () => {
     for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
   };
@@ -87,6 +88,7 @@ test('a read that times out is retried three times, waiting before each retry', 
 
   // retryDelayMs(0) is at least 500 ms, so nothing is resent before it.
   t.mock.timers.tick(499);
+
   await flush();
   assert.equal(emits.length, 1);
 

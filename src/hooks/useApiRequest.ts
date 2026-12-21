@@ -31,12 +31,15 @@ export function useApiRequest(): ApiRequest {
     } catch (e) {
       const failure = toFailure(e);
       void handleApiFailure(failure, { method: options?.method ?? 'GET', isHandledByScreen: options?.handles?.includes(failure.message) ?? false });
+
       // Overlapping requests share one error: the last failure to settle wins, and a later request clears it when it starts.
       setError(failure);
+
       return null;
     } finally {
       // Loading lasts until the last overlapping request settles.
       inFlightRef.current--;
+
       if (inFlightRef.current === 0) setIsLoading(false);
     }
   }, []);

@@ -17,7 +17,6 @@ export const handleApiFailure = createApiFailureHandler({
 });
 
 type ApiFailureHandler = (failure: ApiFailure, context: ApiFailureContext) => Promise<void>;
-
 type FailureEvents = { on: (event: 'error' | 'connect_error', callback: (failure: ApiFailure) => void) => () => void };
 
 // The error event reports a refused write; a refused handshake is treated like a read, so losing the connection opens no dialog.
