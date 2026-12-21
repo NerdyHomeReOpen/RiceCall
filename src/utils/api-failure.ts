@@ -34,6 +34,6 @@ export function listenSocketFailures(socket: FailureEvents, handle: ApiFailureHa
 // Every caller of ipc.socket.emit handles its own failure (and getShowViewer polls), so only the rows that apply to every caller run here.
 export function fromAck<T>(ack: ACK<T>, handle: ApiFailureHandler = handleApiFailure): T {
   if (ack.ok) return ack.data;
-  void handle(ack.error, { method: 'POST', isHandledByCaller: true });
+  void handle(ack.error, { method: 'POST', isHandledByScreen: true });
   throw new ApiError(ack.error);
 }

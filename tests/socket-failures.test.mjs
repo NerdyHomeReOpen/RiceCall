@@ -171,6 +171,6 @@ test('a failed ACK goes to the central handler and is thrown to the caller as Ap
     (e) => e instanceof ApiError && e.failure === failure,
   );
 
-  assert.deepEqual(handled, [[failure, { method: 'POST', isHandledByCaller: true }]]);
+  assert.deepEqual(handled, [[failure, { method: 'POST', isHandledByScreen: true }]]);
   assert.deepEqual(fromAck({ ok: true, data: { viewer: null } }), { viewer: null });
 });

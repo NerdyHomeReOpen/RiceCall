@@ -30,7 +30,7 @@ export function useApiRequest(): ApiRequest {
       return await send();
     } catch (e) {
       const failure = toFailure(e);
-      void handleApiFailure(failure, { method: options?.method ?? 'GET', isHandledByCaller: options?.handles?.includes(failure.message) ?? false });
+      void handleApiFailure(failure, { method: options?.method ?? 'GET', isHandledByScreen: options?.handles?.includes(failure.message) ?? false });
       // Overlapping requests share one error: the last failure to settle wins, and a later request clears it when it starts.
       setError(failure);
       return null;
