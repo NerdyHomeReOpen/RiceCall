@@ -282,17 +282,8 @@ export type table_queued_emails = {
   createdAt: number;
 };
 
-export type table_recommend_server_categories = {
-  categoryId: string;
-  name: string;
-  order: number;
-  updatedAt: number;
-  createdAt: number;
-};
-
 export type table_recommend_servers = {
   serverId: string;
-  categoryId: string | null;
   tags: string;
   updatedAt: number;
   createdAt: number;
