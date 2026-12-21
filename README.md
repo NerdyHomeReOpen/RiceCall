@@ -53,7 +53,7 @@ yarn verify         # lint、check-names、typecheck、build:ci、test；CI 跑�
 功能分支 PR 到 `dev`；發版時開 PR `dev` → `main`，用 merge commit 合併，不要勾刪除分支，否則 `dev` 會被刪掉。
 
 - 正式版：在 `main` 的 commit 打 `X.Y.Z` tag 並推送，`release-main.yml` 建出五個平台並建立 draft release，驗收後以 `gh release edit X.Y.Z --draft=false` 公開。測試版：推 `X.Y.Z-dev.*` tag，`release-dev.yml` 直接建出公開的 prerelease。完整步驟與發版前檢查見 RiceCallBlueprint 的 [`docs/operations/app-release.md`](https://github.com/NerdyHomeReOpen/RiceCallBlueprint/blob/main/docs/operations/app-release.md)。
-- 打包用的網址來自 GitHub Environment `dev` 與 `prod` 的 secrets，兩邊都要設；workflow 用的是 tag 那個 commit 上的版本與設定。
+- 打包用的網址來自 GitHub Environment `dev` 與 `prod` 的 secrets，兩邊都要設；執行的是 tag 指向的 commit 上的 workflow 與設定。
 - 某個平台建置失敗時用 `gh run rerun <run-id> --failed` 重跑，不用移動或重推 tag。
-- web 版由 Cloudflare Pages 從 `main` 建置；正式網址與上面五個 `*_DEV_URL` 都設在 Cloudflare Pages 專案的環境變數，少了 `*_DEV_URL` 時 web 版切到測試伺服器會連不上。`.node-version` 是給 Cloudflare Pages 用的，刪掉或降版會讓建置失敗。
+- web 版由 Cloudflare Pages 建置：`main` 部署到 `https://app.ricecall.com`，`dev` 部署到 `https://app-dev.ricecall.com`；正式網址與上面五個 `*_DEV_URL` 都設在 Cloudflare Pages 專案的環境變數，少了 `*_DEV_URL` 時 web 版切到測試伺服器會連不上。`.node-version` 是給 Cloudflare Pages 用的，刪掉或降版會讓建置失敗。
 - 兩個 release workflow 的建置設定（寫環境檔用 `shell: bash`、`windows-2022`、`macos-15`、`npm install -g --force corepack`、不打 rpm、`fail-fast: false`）都是修過的問題，原因見上面的 Blueprint 文件，不要改回去。
