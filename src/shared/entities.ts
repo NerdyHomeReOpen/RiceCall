@@ -162,9 +162,9 @@ export type SharedServerLists = {
   favoriteServers: SharedServer[] | null;
 };
 
-// A server on the home page recommendation list with its recommendation category, tags and online count; public, no sign-in needed.
+// A server on the home page recommendation list with its tags and online count; public, no sign-in needed.
 export type RecommendServer = Server &
-  Pick<table_recommend_servers, 'categoryId' | 'tags'> & {
+  Pick<table_recommend_servers, 'tags'> & {
     online: number;
   };
 
