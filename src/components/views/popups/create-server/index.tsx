@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
@@ -10,6 +10,8 @@ import * as ipc from '@/main/ipc';
 import { createServer, openImageCropper, openAlertDialog } from '@/actions';
 
 import { MAX_FILE_SIZE, SERVER_TYPES, DEFAULT_SERVER_AVATAR_URL } from '@/constants';
+
+import { SERVER_SLOGAN_MAX_LENGTH, getOwnedServerMaxCount } from '@/shared/limits';
 
 import { useAppSelector } from '@/hooks/useStore';
 
@@ -36,16 +38,8 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
   const [serverSlogan, setServerSlogan] = useState<Types.Server['slogan']>(getDefaultServer().slogan);
   const [serverAvatar, setServerAvatar] = useState<Types.Server['avatar']>(getDefaultServer().avatar);
   const [serverAvatarUrl, setServerAvatarUrl] = useState<Types.Server['avatarUrl']>(getDefaultServer().avatarUrl);
-
-  const remainingServers = useMemo(() => {
-    let maxServers = 3;
-
-    if (user.level >= 16) maxServers = 5;
-    else if (user.level >= 6) maxServers = 4;
-
-    return maxServers - servers.filter((s) => s.properties.isOwned).length;
-  }, [user.level, servers]);
-
+  const ownedServerCount = servers.filter((s) => s.properties.isOwned).length;
+  const remainingServers = Math.max(0, getOwnedServerMaxCount(user.level) - ownedServerCount);
   const canSubmit = remainingServers > 0 && serverName.trim().length > 0;
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -160,7 +154,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
               </div>
               <div className="input-box row">
                 <div className="label w-[100px]">{t('server-slogan')}</div>
-                <input name="server-slogan" type="text" placeholder={t('server-slogan-placeholder')} maxLength={32} onChange={handleServerSloganChange} />
+                <input name="server-slogan" type="text" placeholder={t('server-slogan-placeholder')} maxLength={SERVER_SLOGAN_MAX_LENGTH} onChange={handleServerSloganChange} />
               </div>
             </div>
           </div>

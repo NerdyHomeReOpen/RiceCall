@@ -7,6 +7,8 @@ import type * as Types from '@/types';
 
 import { editServer } from '@/actions';
 
+import { SERVER_APPLY_NOTICE_MAX_LENGTH } from '@/shared/limits';
+
 type MemberApplicationSettingPopupProps = Types.PopupProps<'memberApplicationSetting'>;
 
 const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps> = React.memo(({ id, server }) => {
@@ -41,7 +43,7 @@ const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps
           </div>
           <div className="input-box col">
             <div className="label">{t('apply-member-note')}</div>
-            <textarea name="apply-note" value={serverApplyNote} maxLength={100} onChange={handleApplyNoteChange} />
+            <textarea name="apply-note" value={serverApplyNote} maxLength={SERVER_APPLY_NOTICE_MAX_LENGTH} onChange={handleApplyNoteChange} />
           </div>
         </div>
       </div>

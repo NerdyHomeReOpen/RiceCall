@@ -14,6 +14,8 @@ import { openImageCropper, openAlertDialog, editServer, openMemberApplicationSet
 
 import { DEFAULT_SERVER_AVATAR_URL, MAX_FILE_SIZE, MEMBER_MANAGEMENT_TABLE_FIELDS, MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS, BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS } from '@/constants';
 
+import { SERVER_SLOGAN_MAX_LENGTH } from '@/shared/limits';
+
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
@@ -467,7 +469,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 </div>
                 <div className="input-box col">
                   <div className="label">{t('slogan')}</div>
-                  <input name="slogan" type="text" value={server.slogan} maxLength={100} onChange={handleSloganChange} readOnly={isReadOnly} />
+                  <input name="slogan" type="text" value={server.slogan} maxLength={SERVER_SLOGAN_MAX_LENGTH} onChange={handleSloganChange} readOnly={isReadOnly} />
                 </div>
                 <div className="input-box col">
                   <div className="label">{t('type')}</div>
