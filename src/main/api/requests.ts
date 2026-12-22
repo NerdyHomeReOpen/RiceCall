@@ -3,6 +3,7 @@ import type { ApiResult } from '@/shared/http';
 import type * as Types from '@/types';
 
 import { post, get } from '@/api';
+import { getCountries, getLocale, getManifest, getStaffList } from '@/api/static-json';
 
 type UploadImageParams = {
   folder: string;
@@ -141,4 +142,20 @@ export async function searchServer(params: Types.MainServiceQuery<'/server/searc
 
 export async function searchUser(params: Types.MainServiceQuery<'/user/search'>): Promise<ApiResult<Types.MainServiceData<'/user/search'>>> {
   return await get('/user/search', params);
+}
+
+export async function fetchManifest(): Promise<ApiResult<{ version?: string }>> {
+  return await getManifest();
+}
+
+export async function fetchLocale(params: { locale: string; namespace: string }): Promise<ApiResult<Record<string, unknown>>> {
+  return await getLocale(params.locale, params.namespace);
+}
+
+export async function fetchCountries(): Promise<ApiResult<string[]>> {
+  return await getCountries();
+}
+
+export async function fetchStaffList(): Promise<ApiResult<Types.Staff[]>> {
+  return await getStaffList();
 }

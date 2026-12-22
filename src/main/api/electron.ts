@@ -35,6 +35,10 @@ import {
   uploadImage,
   searchServer,
   searchUser,
+  fetchManifest,
+  fetchLocale,
+  fetchCountries,
+  fetchStaffList,
 } from './requests';
 
 export function registerApiHandlers(): void {
@@ -153,5 +157,21 @@ export function registerApiHandlers(): void {
 
   ipcMain.handle('search-user', async (_, params: { query: string }) => {
     return await searchUser(params);
+  });
+
+  ipcMain.handle('fetch-manifest', async () => {
+    return await fetchManifest();
+  });
+
+  ipcMain.handle('fetch-locale', async (_, params: { locale: string; namespace: string }) => {
+    return await fetchLocale(params);
+  });
+
+  ipcMain.handle('fetch-countries', async () => {
+    return await fetchCountries();
+  });
+
+  ipcMain.handle('fetch-staff-list', async () => {
+    return await fetchStaffList();
   });
 }

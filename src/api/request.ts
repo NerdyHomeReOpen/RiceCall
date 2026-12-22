@@ -10,6 +10,8 @@ export type ApiRequest<T> = {
   // What the log calls this request; a url may be a secret, so it never goes into the log.
   label: string;
   init?: RequestInit;
+  // Reads give up after this long; the default is GET_TIMEOUT_MS. Writes have no timeout.
+  timeoutMs?: number;
   // The body is null when it is not JSON; returning null marks the answer as unusable.
   toData: (body: unknown) => { data: T; message?: string } | null;
 };
@@ -18,11 +20,11 @@ const GET_TIMEOUT_MS = 15_000;
 
 // One attempt. Every outcome resolves to an ApiResult, so a caller never has to catch.
 export async function sendRequest<T>(request: ApiRequest<T>): Promise<ApiResult<T>> {
-  const { method, url, label, init, toData } = request;
+  const { method, url, label, init, timeoutMs = GET_TIMEOUT_MS, toData } = request;
   const logger = new Logger('API');
 
   // Each attempt gets its own timeout; writes have none since a lost answer may still mean the write happened.
-  const timeout = method === 'GET' ? { signal: AbortSignal.timeout(GET_TIMEOUT_MS) } : {};
+  const timeout = method === 'GET' ? { signal: AbortSignal.timeout(timeoutMs) } : {};
 
   let response: Response;
   let body: unknown;

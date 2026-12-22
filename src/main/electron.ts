@@ -17,8 +17,9 @@ import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
 import { onApiFailure } from '@/api/failure-events';
+import { getLocale, getManifest } from '@/api/static-json';
 
-import { i18nReady, t } from '@/i18n';
+import { initI18n, t } from '@/i18n';
 
 import { registerAccountHandlers } from '@/main/accounts/electron';
 import { registerApiHandlers } from '@/main/api/electron';
@@ -652,7 +653,7 @@ export function openApp(): void {
 
 app.on('ready', async () => {
   await Env.load(store.get('env', 'prod'));
-  await i18nReady;
+  await initI18n({ getManifest, getLocale });
 
   protocol.handle('local-resource', (request) => {
     const url = request.url.replace('local-resource://', '');

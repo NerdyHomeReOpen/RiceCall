@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { setTimeout as sleep } from 'node:timers/promises';
 
 import { json, html, settle, stubFetch } from './api-stubs.mjs';
 
@@ -61,6 +62,14 @@ test('a read times out after 15 seconds and a write has no timeout', async (t) =
   assert.ok(calls[0].signal instanceof AbortSignal);
   assert.equal(calls[1].signal, undefined);
   assert.equal(calls[1].method, 'POST');
+});
+
+test('a read can set its own timeout', async (t) => {
+  const calls = stubFetch(t, [() => json(200, { ok: 1 })]);
+  await read({ timeoutMs: 20 });
+  assert.equal(calls[0].signal.aborted, false);
+  await sleep(60);
+  assert.equal(calls[0].signal.aborted, true);
 });
 
 test('withRetry sends a read 4 times and a write once when the connection is lost', async (t) => {

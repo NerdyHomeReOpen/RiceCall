@@ -6,8 +6,9 @@ import { Env } from '@/utils/env';
 
 import { onApiFailure } from '@/api/failure-events';
 import { setTokenRenewer } from '@/api';
+import { getLocale, getManifest } from '@/api/static-json';
 
-import { i18nReady } from '@/i18n';
+import { initI18n } from '@/i18n';
 
 import { createApiFailureListener } from '@/main/api/failures';
 import { appUpdateStartRequired } from '@/main/app-update/web';
@@ -187,7 +188,7 @@ async function onReady() {
 
   setTokenRenewer(renewToken);
   await Env.load(store.get('env'));
-  await i18nReady;
+  await initI18n({ getManifest, getLocale });
   const token = store.get('token');
 
   if (!token) {

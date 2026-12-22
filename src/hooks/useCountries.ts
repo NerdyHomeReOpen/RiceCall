@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { Env } from '@/utils/env';
+import * as ipc from '@/main/ipc';
 
 export type UseCountriesResult = { countries: string[] };
 
@@ -11,12 +11,8 @@ export const useCountries = (): UseCountriesResult => {
     let isCancelled = false;
 
     const load = async () => {
-      try {
-        const response = await fetch(`${Env.get().DOCS_BASE_URL}/country.json`);
-        if (!response.ok) return;
-        const json: unknown = await response.json();
-        if (!isCancelled && Array.isArray(json)) setCountries(json as string[]);
-      } catch {}
+      const result = await ipc.api.fetchCountries();
+      if (!isCancelled && result.ok) setCountries(result.data);
     };
 
     void load();
