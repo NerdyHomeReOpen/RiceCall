@@ -147,12 +147,6 @@ export const RECOMMEND_SERVER_CATEGORY_TABS = [
   { key: 'community', translationKey: 'community' },
 ];
 
-export const REGIONS: { code: Types.RegionKey; label: string }[] = [
-  { code: 'zh-TW', label: '繁體中文' },
-  { code: 'zh-CN', label: '简体中文' },
-  { code: 'en-US', label: 'English' },
-];
-
 export const ANNOUNCEMENT_SLIDE_INTERVAL = 8000;
 export const REFRESH_REGION_INFO_INTERVAL = 1000 * 60 * 10;
 export const MESSAGE_VIEWER_DEVIATION = 100;

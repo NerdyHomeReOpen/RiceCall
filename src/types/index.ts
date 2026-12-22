@@ -132,8 +132,6 @@ export type RecordFormat = 'wav' | 'mp3';
 
 export type { Locale } from '@/shared/locales';
 
-export type RegionKey = 'zh-TW' | 'zh-CN' | 'en-US';
-
 export type Popup = {
   id: string;
   type: PopupType;
