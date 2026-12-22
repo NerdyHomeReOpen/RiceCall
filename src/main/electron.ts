@@ -30,6 +30,7 @@ import { findUpdate } from '@/main/app-update/find';
 import { AUTO_INSTANCE_FLAG, decideSecondInstance } from '@/main/instance/decide';
 import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
 import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
+import { findThemeImage } from '@/main/custom-themes/images';
 import { registerDiscordRPCHandlers, configureDiscordRPC, clearDiscordPresence } from '@/main/discord/electron';
 import { registerEnvHandlers } from '@/main/env/electron';
 import { registerErrorHandlers } from '@/main/error/electron';
@@ -132,7 +133,7 @@ if (process.platform === 'linux') {
   app.commandLine.appendSwitch('--no-sandbox');
 }
 
-protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, supportFetchAPI: true, standard: true, bypassCSP: true, corsEnabled: true } }]);
+protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, standard: true } }]);
 
 const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
 
@@ -640,9 +641,8 @@ app.on('ready', async () => {
   await initI18n({ getManifest, getLocale });
 
   protocol.handle('local-resource', (request) => {
-    const url = request.url.replace('local-resource://', '');
-    const filePath = path.join(app.getPath('userData'), decodeURIComponent(url));
-    return net.fetch(pathToFileURL(filePath).toString());
+    const filePath = findThemeImage(app.getPath('userData'), request.url);
+    return filePath ? net.fetch(pathToFileURL(filePath).toString()) : new Response(null, { status: 404 });
   });
 
   const protocolClient = process.execPath;
