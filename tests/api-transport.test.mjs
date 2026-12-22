@@ -1,43 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { html, json as jsonBody, settle, stubFetch } from './api-stubs.mjs';
+
 process.env.MAIN_SERVICE_URL = 'https://api.example';
 
 const api = await import('@/api');
 const { ApiError } = await import('@/shared/api-error');
-const json = (status, message, data) => new Response(JSON.stringify({ message, data }), { status });
-const html = (status) => new Response('<html>Bad gateway</html>', { status, headers: { 'Content-Type': 'text/html' } });
-
-// Retries wait with backoff; fake timers let each test step through the waits instantly.
-function stubFetch(t, responses) {
-  const calls = [];
-  t.mock.timers.enable({ apis: ['setTimeout'] });
-
-  t.mock.method(globalThis, 'fetch', async (url, init) => {
-    calls.push({ path: new URL(url).pathname, method: init?.method ?? 'GET' });
-    const next = responses[Math.min(calls.length, responses.length) - 1];
-    if (next instanceof Error) throw next;
-    return next();
-  });
-
-  return calls;
-}
-
-async function settle(t, promise) {
-  let isDone = false;
-
-  promise.then(
-    () => (isDone = true),
-    () => (isDone = true),
-  );
-
-  while (!isDone) {
-    await new Promise((resolve) => setImmediate(resolve));
-    t.mock.timers.tick(10_000);
-  }
-
-  return promise;
-}
+const json = (status, message, data) => jsonBody(status, { message, data });
 
 const failureOf = (expected) => (e) => {
   assert.ok(e instanceof ApiError, `expected ApiError, got ${e}`);
