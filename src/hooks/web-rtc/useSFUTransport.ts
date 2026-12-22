@@ -49,19 +49,19 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         return;
       }
 
-      const consumerInfo = await ipc.socket
-        .emit('createSfuConsumer', {
-          transportId: receiveTransportRef.current.id,
-          producerId,
-          rtpCapabilities: deviceRef.current.rtpCapabilities,
-          channelId,
-        })
-        .catch((e: unknown) => {
-          new Logger('WEB_RTC').error(`Error creating consumer: ${e instanceof Error ? e.message : String(e)}`);
-          return null;
-        });
+      const result = await ipc.socket.emit('createSfuConsumer', {
+        transportId: receiveTransportRef.current.id,
+        producerId,
+        rtpCapabilities: deviceRef.current.rtpCapabilities,
+        channelId,
+      });
 
-      if (!consumerInfo) return;
+      if (!result.ok) {
+        new Logger('WEB_RTC').error(`Error creating consumer: ${result.error.message}`);
+        return;
+      }
+
+      const consumerInfo = result.data;
 
       const consumer = await receiveTransportRef.current.consume({
         id: consumerInfo.id,
@@ -122,12 +122,14 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         } catch {}
       }
 
-      const transport = await ipc.socket.emit('createSfuTransport', { direction: 'send', channelId }).catch((e: unknown) => {
-        new Logger('WEB_RTC').error(`Error creating send transport: ${e instanceof Error ? e.message : String(e)}`);
-        return null;
-      });
+      const transportResult = await ipc.socket.emit('createSfuTransport', { direction: 'send', channelId });
 
-      if (!transport) return;
+      if (!transportResult.ok) {
+        new Logger('WEB_RTC').error(`Error creating send transport: ${transportResult.error.message}`);
+        return;
+      }
+
+      const transport = transportResult.data;
 
       if (!deviceRef.current.loaded) {
         await deviceRef.current.load({ routerRtpCapabilities: transport.routerRtpCapabilities });
@@ -136,23 +138,21 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       const sendTransport = deviceRef.current.createSendTransport(transport);
 
       sendTransport.on('connect', ({ dtlsParameters }, callback, errorCallback) => {
-        ipc.socket
-          .emit('connectSfuTransport', { transportId: sendTransport.id, dtlsParameters })
-          .then(() => {
-            new Logger('WEB_RTC').info('SendTransport connected to SFU');
-            callback();
-          })
-          .catch(errorCallback);
+        ipc.socket.emit('connectSfuTransport', { transportId: sendTransport.id, dtlsParameters }).then((result) => {
+          if (!result.ok) return errorCallback(new Error(result.error.message));
+
+          new Logger('WEB_RTC').info('SendTransport connected to SFU');
+          callback();
+        });
       });
 
       sendTransport.on('produce', ({ kind, rtpParameters }, callback, errorCallback) => {
-        ipc.socket
-          .emit('createSfuProducer', { transportId: sendTransport.id, kind, rtpParameters, channelId })
-          .then(({ id }) => {
-            new Logger('WEB_RTC').info('SendTransport produced to SFU');
-            callback({ id });
-          })
-          .catch(errorCallback);
+        ipc.socket.emit('createSfuProducer', { transportId: sendTransport.id, kind, rtpParameters, channelId }).then((result) => {
+          if (!result.ok) return errorCallback(new Error(result.error.message));
+
+          new Logger('WEB_RTC').info('SendTransport produced to SFU');
+          callback({ id: result.data.id });
+        });
       });
 
       sendTransport.on('connectionstatechange', async (s) => {
@@ -276,12 +276,14 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       consumersRef.current = {};
 
-      const transport = await ipc.socket.emit('createSfuTransport', { direction: 'recv', channelId }).catch((e: unknown) => {
-        new Logger('WEB_RTC').error(`Error creating recv transport: ${e instanceof Error ? e.message : String(e)}`);
-        return null;
-      });
+      const transportResult = await ipc.socket.emit('createSfuTransport', { direction: 'recv', channelId });
 
-      if (!transport) return;
+      if (!transportResult.ok) {
+        new Logger('WEB_RTC').error(`Error creating recv transport: ${transportResult.error.message}`);
+        return;
+      }
+
+      const transport = transportResult.data;
 
       if (!deviceRef.current.loaded) {
         await deviceRef.current.load({ routerRtpCapabilities: transport.routerRtpCapabilities });
@@ -290,13 +292,12 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       const receiveTransport = deviceRef.current.createRecvTransport(transport);
 
       receiveTransport.on('connect', ({ dtlsParameters }, callback, errorCallback) => {
-        ipc.socket
-          .emit('connectSfuTransport', { transportId: receiveTransport.id, dtlsParameters })
-          .then(() => {
-            new Logger('WEB_RTC').info('RecvTransport connected to SFU');
-            callback();
-          })
-          .catch(errorCallback);
+        ipc.socket.emit('connectSfuTransport', { transportId: receiveTransport.id, dtlsParameters }).then((result) => {
+          if (!result.ok) return errorCallback(new Error(result.error.message));
+
+          new Logger('WEB_RTC').info('RecvTransport connected to SFU');
+          callback();
+        });
       });
 
       receiveTransport.on('connectionstatechange', (s) => {

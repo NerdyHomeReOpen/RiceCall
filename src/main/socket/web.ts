@@ -1,20 +1,25 @@
 import type { Socket } from 'socket.io-client';
 import { io } from 'socket.io-client';
 
+import type { ApiResult } from '@/shared/http';
+
 import { setToken, renewRejectedToken } from '@/api';
 
 import type * as Types from '@/types';
 
+import type { FailureDialog } from '@/utils/failure-message';
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
-import { EMIT_EVENT_METHODS, NO_LOG_ON_EVENTS, SEND_EVENTS } from '@/configs/socket';
+import { EMIT_EVENT_METHODS, NO_LOG_ON_EVENTS, RECONNECT_DELAY_MAX_MS, SEND_EVENTS } from '@/configs/socket';
 
 import { eventEmitter } from '@/main/event';
-import { store } from '@/main/web';
+import { createPopup, store } from '@/main/web';
 
-import { emitWithRetry, handleConnectError } from './failures';
+import { emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
 import { handshakeQuery } from './handshake';
+
+const openError = (dialog: FailureDialog): void => void createPopup('dialogError', 'dialogError', dialog, true);
 
 export let socket: Socket | null = null;
 export let seq: number = 0;
@@ -43,11 +48,13 @@ export function connectSocket(token: string): void {
     transports: ['websocket'],
     reconnection: true,
     reconnectionDelay: 1000,
-    reconnectionDelayMax: 20000,
+    reconnectionDelayMax: RECONNECT_DELAY_MAX_MS,
     timeout: 10000,
     autoConnect: false,
     query: handshakeQuery(token),
   });
+
+  const current = socket;
 
   SEND_EVENTS.forEach((event) => {
     socket?.on(event, (...args: unknown[]) => {
@@ -80,9 +87,12 @@ export function connectSocket(token: string): void {
   socket.on('connect_error', (e: unknown) => {
     handleConnectError(e, {
       renewToken: renewRejectedToken,
-      reconnect: () => socket?.connect(),
+      reconnect: () => reconnectUnlessReplaced(() => socket, current),
+      openError,
     });
   });
+
+  socket.on('error', (payload: unknown) => handleSocketError(payload, openError));
 
   socket.on('reconnect', (attemptNumber) => {
     new Logger('SOCKET').info(`Socket reconnected, attempt number: ${attemptNumber}`);
@@ -113,7 +123,7 @@ export function disconnectSocket(): void {
 export async function socketEmit<T extends keyof Types.ClientToServerEventsWithAck>(
   event: T,
   payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
-): Promise<Types.ACK<ReturnType<Types.ClientToServerEventsWithAck[T]>>> {
+): Promise<ApiResult<ReturnType<Types.ClientToServerEventsWithAck[T]>>> {
   new Logger('SOCKET').info(`Socket emitting ${event}`);
   const ack = await emitWithRetry<ReturnType<Types.ClientToServerEventsWithAck[T]>>(() => socket, event, payload, EMIT_EVENT_METHODS[event]);
 

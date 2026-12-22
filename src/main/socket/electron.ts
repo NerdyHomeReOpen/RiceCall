@@ -4,15 +4,18 @@ import { io } from 'socket.io-client';
 
 import { setToken, renewRejectedToken } from '@/api';
 
+import type { FailureDialog } from '@/utils/failure-message';
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
-import { NO_LOG_ON_EVENTS, ON_EVENTS, SEND_EVENTS, EMIT_EVENTS, EMIT_EVENT_METHODS } from '@/configs/socket';
+import { NO_LOG_ON_EVENTS, ON_EVENTS, RECONNECT_DELAY_MAX_MS, SEND_EVENTS, EMIT_EVENTS, EMIT_EVENT_METHODS } from '@/configs/socket';
 
-import { broadcast, store } from '@/main/electron';
+import { broadcast, createPopup, store } from '@/main/electron';
 
-import { emitWithRetry, handleConnectError } from './failures';
+import { emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
 import { handshakeQuery } from './handshake';
+
+const openError = (dialog: FailureDialog): void => void createPopup('dialogError', 'dialogError', dialog, true);
 
 export let socket: Socket | null = null;
 export let seq: number = 0;
@@ -41,11 +44,13 @@ export function connectSocket(token: string): void {
     transports: ['websocket'],
     reconnection: true,
     reconnectionDelay: 1000,
-    reconnectionDelayMax: 20000,
+    reconnectionDelayMax: RECONNECT_DELAY_MAX_MS,
     timeout: 10000,
     autoConnect: false,
     query: handshakeQuery(token),
   });
+
+  const current = socket;
 
   SEND_EVENTS.forEach((event) => {
     socket!.on(event, (...args: unknown[]) => {
@@ -78,9 +83,12 @@ export function connectSocket(token: string): void {
   socket.on('connect_error', (e: unknown) => {
     handleConnectError(e, {
       renewToken: renewRejectedToken,
-      reconnect: () => socket?.connect(),
+      reconnect: () => reconnectUnlessReplaced(() => socket, current),
+      openError,
     });
   });
+
+  socket.on('error', (payload: unknown) => handleSocketError(payload, openError));
 
   socket.on('reconnect', (attemptNumber) => {
     new Logger('SOCKET').info(`Socket reconnected, attempt number: ${attemptNumber}`);

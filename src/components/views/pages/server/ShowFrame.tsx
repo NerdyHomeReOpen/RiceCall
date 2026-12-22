@@ -41,12 +41,10 @@ const ShowFrame: React.FC = React.memo(() => {
     const activeChannelId = channelIdRef.current;
     if (!activeChannelId) return;
 
-    try {
-      const { viewer } = await ipc.socket.emit('getShowViewer', { channelId: activeChannelId });
-      if (activeChannelId === channelIdRef.current) postToShow({ type: 'ricecall-show:viewer', channelId: activeChannelId, viewer });
-    } catch {
-      // Show can keep displaying the public channel stream while the socket reconnects.
-    }
+    const result = await ipc.socket.emit('getShowViewer', { channelId: activeChannelId });
+    // Show can keep displaying the public channel stream while the socket reconnects.
+    if (!result.ok) return;
+    if (activeChannelId === channelIdRef.current) postToShow({ type: 'ricecall-show:viewer', channelId: activeChannelId, viewer: result.data.viewer });
   }, [postToShow]);
 
   useEffect(() => {
@@ -74,17 +72,16 @@ const ShowFrame: React.FC = React.memo(() => {
       if (!activeChannelId || message.channelId !== activeChannelId) return;
       const { action, requestId } = message;
 
-      void ipc.socket.emit('sendShowGift', { channelId: activeChannelId, action, requestId }).then(
-        ({ viewer }) => {
-          if (activeChannelId !== channelIdRef.current) return;
-          postToShow({ type: 'ricecall-show:viewer', channelId: activeChannelId, viewer });
-        },
-        (error: unknown) => {
-          if (activeChannelId !== channelIdRef.current) return;
-          postToShow({ type: 'ricecall-show:gift-result', channelId: activeChannelId, requestId, ok: false, error: error instanceof Error ? error.message : 'SHOW_GIFT_FAILED' });
+      void ipc.socket.emit('sendShowGift', { channelId: activeChannelId, action, requestId }).then((result) => {
+        if (activeChannelId !== channelIdRef.current) return;
+
+        if (result.ok) {
+          postToShow({ type: 'ricecall-show:viewer', channelId: activeChannelId, viewer: result.data.viewer });
+        } else {
+          postToShow({ type: 'ricecall-show:gift-result', channelId: activeChannelId, requestId, ok: false, error: result.error.message });
           void sendViewer();
-        },
-      );
+        }
+      });
     };
 
     window.addEventListener('message', handleMessage);

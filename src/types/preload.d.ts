@@ -1,3 +1,5 @@
+import type { ApiResult } from '@/shared/http';
+
 import type { EnvType } from '@/utils/env';
 
 import type * as Types from './index';
@@ -19,7 +21,7 @@ export type IpcRendererHandlers = {
   socketEmit: <T extends keyof Types.ClientToServerEventsWithAck>(
     event: T,
     payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
-  ) => Promise<Types.ACK<ReturnType<Types.ClientToServerEventsWithAck[T]>>>;
+  ) => Promise<ApiResult<ReturnType<Types.ClientToServerEventsWithAck[T]>>>;
   getInitialData: (id: string) => unknown | null;
   errorSubmit: (errorId: string, error: Error) => void;
   exit: () => void;

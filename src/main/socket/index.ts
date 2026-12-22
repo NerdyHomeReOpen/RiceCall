@@ -1,6 +1,6 @@
-import type * as Types from '@/types';
+import type { ApiResult } from '@/shared/http';
 
-import { fromAck } from '@/utils/api-failure';
+import type * as Types from '@/types';
 
 import { modules } from '@/main/modules';
 
@@ -14,7 +14,7 @@ export const socket = {
   emit: async <T extends keyof Types.ClientToServerEventsWithAck>(
     event: T,
     payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
-  ): Promise<ReturnType<Types.ClientToServerEventsWithAck[T]>> => {
-    return fromAck(await modules.default.socketEmit(event, payload));
+  ): Promise<ApiResult<ReturnType<Types.ClientToServerEventsWithAck[T]>>> => {
+    return await modules.default.socketEmit(event, payload);
   },
 };

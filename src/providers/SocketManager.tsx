@@ -15,7 +15,6 @@ import { useApiRequest } from '@/hooks/useApiRequest';
 
 import { getRegion, getDefaultFriendActivity } from '@/utils';
 import { getDirectMessageTargetId } from '@/utils/direct-message';
-import { listenSocketFailures } from '@/utils/api-failure';
 
 import { useSoundPlayer } from './SoundPlayer';
 
@@ -516,10 +515,6 @@ const SocketManager: React.FC = React.memo(() => {
     });
 
     return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    return listenSocketFailures(ipc.socket);
   }, []);
 
   useEffect(() => {
