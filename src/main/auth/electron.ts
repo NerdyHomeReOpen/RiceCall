@@ -1,7 +1,7 @@
 import { ipcMain } from 'electron';
 
 import { SESSION_FAILURES, isFailureIn } from '@/shared/api-error';
-import type { ApiResult } from '@/shared/http';
+import type { ApiFailure, ApiResult } from '@/shared/http';
 
 import { setToken, getToken, removeToken, setTokenRenewer } from '@/api';
 import { emitApiFailure } from '@/api/failure-events';
@@ -34,7 +34,7 @@ export async function login(formData: { account: string; password: string }): Pr
 }
 
 // Without a session there is nothing to end: the failure listener also runs for a refused login, and logging out then would close the login screen's popups.
-export async function logout(): Promise<void> {
+export async function logout(reason?: ApiFailure): Promise<void> {
   if (!getToken()) return;
   store.set('token', '');
   removeToken();
@@ -44,6 +44,8 @@ export async function logout(): Promise<void> {
   mainWindow?.hide();
   authWindow?.showInactive();
   closeAllPopups();
+  const dialog = reason && toFailureDialog(reason);
+  if (dialog) void createPopup('dialogError', 'dialogError', dialog, true);
 }
 
 export async function renewToken(): Promise<ApiResult<null>> {
@@ -91,8 +93,8 @@ export function registerAuthHandlers(): void {
     return await login(formData);
   });
 
-  ipcMain.handle('auth-logout', async () => {
-    return await logout();
+  ipcMain.handle('auth-logout', async (_, reason?: ApiFailure) => {
+    return await logout(reason);
   });
 
   ipcMain.handle('auth-register', async (_, formData: { account: string; password: string; email: string; name: string; locale: string }) => {

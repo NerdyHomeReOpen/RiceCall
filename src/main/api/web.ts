@@ -1,11 +1,10 @@
 import type { ApiResult } from '@/shared/http';
 
-import { getToken } from '@/api';
-
 import type * as Types from '@/types';
 
 import {
   fetchUser as _fetchUser,
+  fetchMyUser as _fetchMyUser,
   fetchFriend as _fetchFriend,
   fetchFriends as _fetchFriends,
   fetchFriendActivities as _fetchFriendActivities,
@@ -43,9 +42,8 @@ export async function fetchUser(params: { userId: string }): Promise<ApiResult<T
   return await _fetchUser(params);
 }
 
-// Reloads the signed-in user, so Main Service answers MyUser.
-export async function fetchUserHotReload(params: { userId: string }): Promise<ApiResult<Types.MyUser | null>> {
-  return getToken() ? ((await _fetchUser(params)) as ApiResult<Types.MyUser | null>) : { ok: true, data: null };
+export async function fetchMyUser(): Promise<ApiResult<Types.MyUser | null>> {
+  return await _fetchMyUser();
 }
 
 export async function fetchFriend(params: { userId: string; targetId: string }): Promise<ApiResult<Types.MyFriend | null>> {

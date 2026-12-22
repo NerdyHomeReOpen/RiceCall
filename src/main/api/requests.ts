@@ -2,8 +2,10 @@ import type { ApiResult } from '@/shared/http';
 
 import type * as Types from '@/types';
 
-import { post, get } from '@/api';
+import { getToken, post, get } from '@/api';
 import { getCountries, getLocale, getManifest, getStaffList } from '@/api/static-json';
+
+import { getTokenUserId } from '@/utils/token';
 
 type UploadImageParams = {
   folder: string;
@@ -15,6 +17,17 @@ type UploadImageParams = {
 
 export async function fetchUser(params: Types.MainServiceQuery<'/user'>): Promise<ApiResult<Types.MainServiceData<'/user'>>> {
   return await get('/user', params);
+}
+
+// The signed-in user, whom Main Service answers with MyUser; null when nobody is logged in.
+export async function fetchMyUser(): Promise<ApiResult<Types.MyUser | null>> {
+  const token = getToken();
+  if (!token) return { ok: true, data: null };
+  const userId = getTokenUserId(token);
+  if (!userId) return { ok: false, error: { status: 401, message: 'message:login-required' } };
+  const result = (await fetchUser({ userId })) as ApiResult<Types.MyUser | null>;
+  if (result.ok && !result.data) return { ok: false, error: { status: 404, message: 'message:data-not-found' } };
+  return result;
 }
 
 export async function fetchUserSetting(params: Types.MainServiceQuery<'/user-setting'>): Promise<ApiResult<Types.MainServiceData<'/user-setting'>>> {
