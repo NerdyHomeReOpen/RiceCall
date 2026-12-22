@@ -14,12 +14,12 @@ export function registerAppHandlers(): void {
   });
 
   ipcMain.on('check-for-updates', async () => {
-    const result = await checkForUpdates(true);
-
-    if (result?.isUpdateAvailable) {
-      createPopup('dialogInfo', 'dialogInfo', { message: t('app-update-downloaded-in-background', { version: result.updateInfo.version }), timestamp: Date.now() }, true);
-    } else {
-      createPopup('dialogInfo', 'dialogInfo', { message: t('is-latest-version'), timestamp: Date.now() }, true);
+    try {
+      const result = await checkForUpdates(true);
+      const message = result ? t('app-update-downloaded-in-background', { version: result.updateInfo.version }) : t('system:is-latest-version');
+      createPopup('dialogInfo', 'dialogInfo', { message, timestamp: Date.now() }, true);
+    } catch {
+      createPopup('dialogError', 'dialogError', { message: 'message:service-unavailable', parameter: {} }, true);
     }
   });
 }

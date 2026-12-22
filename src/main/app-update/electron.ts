@@ -90,7 +90,7 @@ export async function runStartupUpdate(open: () => void): Promise<void> {
     pending: store.get('pendingUpdateVersion'),
     check: async () => {
       const result = await checkForUpdates(true);
-      return result?.isUpdateAvailable ? { version: result.updateInfo.version } : null;
+      return result && { version: result.updateInfo.version };
     },
   });
 
@@ -108,9 +108,9 @@ export async function runRequiredUpdate(): Promise<void> {
   setState({ status: 'checking' });
   await createPopup('appUpdate', POPUP_ID, { state });
   autoUpdater.autoDownload = false;
-  const result = await checkForUpdates(true);
+  const result = await checkForUpdates(true).catch(() => null);
 
-  if (result?.isUpdateAvailable) {
+  if (result) {
     downloadAndInstall(result.updateInfo.version, true);
     return;
   }

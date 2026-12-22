@@ -26,6 +26,7 @@ import { registerApiHandlers } from '@/main/api/electron';
 import { createApiFailureListener } from '@/main/api/failures';
 import { registerAppHandlers } from '@/main/app/electron';
 import { registerAppUpdateHandlers, runRequiredUpdate, runStartupUpdate } from '@/main/app-update/electron';
+import { findUpdate } from '@/main/app-update/find';
 import { AUTO_INSTANCE_FLAG, decideSecondInstance } from '@/main/instance/decide';
 import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
 import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
@@ -176,6 +177,22 @@ export function configureTray(): void {
   setTrayDetail();
 }
 
+async function checkChannel(channel: string): Promise<ElectronUpdater.UpdateCheckResult | null> {
+  const isDevChannel = channel === 'dev';
+  autoUpdater.allowPrerelease = isDevChannel;
+  autoUpdater.setFeedURL({ provider: 'github', owner: 'NerdyHomeReOpen', repo: 'RiceCall', channel });
+  autoUpdater.allowDowngrade = isDevChannel;
+
+  try {
+    return await autoUpdater.checkForUpdates();
+  } catch (e) {
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SYSTEM').error(`Cannot check for updates in ${channel} channel: ${errorMessage}`);
+    throw e;
+  }
+}
+
+// Rejects when the check itself failed, so a caller can tell that from being up to date.
 export async function checkForUpdates(shouldForce = false): Promise<ElectronUpdater.UpdateCheckResult | null> {
   if (_isUpdateNotified && !shouldForce) return null;
 
@@ -186,51 +203,18 @@ export async function checkForUpdates(shouldForce = false): Promise<ElectronUpda
 
   const channel = store.get('updateChannel');
   new Logger('SYSTEM').info(`Checking for updates, channel: ${channel}`);
+  return await findUpdate(channel, checkChannel);
+}
 
-  if (channel === 'dev') {
-    autoUpdater.allowPrerelease = true;
-
-    autoUpdater.setFeedURL({
-      provider: 'github',
-      owner: 'NerdyHomeReOpen',
-      repo: 'RiceCall',
-      channel: 'dev',
-    });
-
-    autoUpdater.allowDowngrade = true;
-
-    const result = await autoUpdater.checkForUpdates().catch((e: unknown) => {
-      const errorMessage = e instanceof Error ? e.message : String(e);
-      new Logger('SYSTEM').error(`Cannot check for updates in dev channel: ${errorMessage}`);
-    });
-
-    if (result?.isUpdateAvailable) return result;
-  }
-
-  autoUpdater.allowPrerelease = false;
-
-  autoUpdater.setFeedURL({
-    provider: 'github',
-    owner: 'NerdyHomeReOpen',
-    repo: 'RiceCall',
-    channel: 'latest',
-  });
-
-  autoUpdater.allowDowngrade = false;
-
-  const result = await autoUpdater.checkForUpdates().catch((e: unknown) => {
-    const errorMessage = e instanceof Error ? e.message : String(e);
-    new Logger('SYSTEM').error(`Cannot check for updates in latest channel: ${errorMessage}`);
-  });
-
-  if (result?.isUpdateAvailable) return result;
-  return null;
+// The next interval tries again, and checkChannel already logged the reason.
+function checkForUpdatesInBackground(): void {
+  checkForUpdates().catch(() => null);
 }
 
 export function startCheckForUpdates(): void {
   if (_updateCheckInterval) clearInterval(_updateCheckInterval);
-  _updateCheckInterval = setInterval(checkForUpdates, store.get('updateCheckInterval'));
-  checkForUpdates();
+  _updateCheckInterval = setInterval(checkForUpdatesInBackground, store.get('updateCheckInterval'));
+  checkForUpdatesInBackground();
 }
 
 export function stopCheckForUpdates(): void {
