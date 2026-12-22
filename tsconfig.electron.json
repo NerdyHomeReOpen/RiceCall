@@ -6,6 +6,7 @@
     "esModuleInterop": true,
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true,
+    "allowJs": true,
     "strict": true,
     "sourceMap": true,
     "outDir": "build",
@@ -16,6 +17,6 @@
       "@": ["./src"]
     }
   },
-  "include": ["src/main/electron.ts", "src/main/preload.ts", "src/types/preload.d.ts"],
+  "include": ["src/main/electron.ts", "src/main/preload.js", "src/types/preload.d.ts"],
   "exclude": ["node_modules"]
 }

@@ -1,18 +1,20 @@
-import type { IpcRendererEvent } from 'electron';
-
-import type { ElectronLogHandlers, IpcRendererHandlers, EventEmitterHandlers } from '@/types/preload';
-
+// @ts-check
+// Electron runs this file as a classic script, so it stays JavaScript without import or export; the types come from JSDoc.
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- Sandboxed Electron preload scripts load electron via CommonJS require
 const { contextBridge, ipcRenderer } = require('electron');
 
-const eventEmitterHandlers: EventEmitterHandlers = {
+/** @type {import('@/types/preload').EventEmitterHandlers} */
+const eventEmitterHandlers = {
   removeAllListeners: (channel) => ipcRenderer.removeAllListeners(channel),
 };
 
-const ipcRendererHandlers: IpcRendererHandlers = {
+/** @type {import('@/types/preload').IpcRendererHandlers} */
+const ipcRendererHandlers = {
   eventEmitter: eventEmitterHandlers,
-  listen: <A extends unknown[]>(channel: string, listener: (...args: A) => void) => {
-    const wrappedListener = (_: IpcRendererEvent, ...args: unknown[]) => listener(...(args as A));
+  listen: (channel, listener) => {
+    /** @type {(event: import('electron').IpcRendererEvent, ...args: any[]) => void} */
+    const wrappedListener = (_, ...args) => listener(.../** @type {Parameters<typeof listener>} */ (args));
+
     ipcRenderer.on(channel, wrappedListener);
     return () => ipcRenderer.removeListener(channel, wrappedListener);
   },
@@ -184,7 +186,8 @@ const ipcRendererHandlers: IpcRendererHandlers = {
   webRTCSignalStateChange: (...args) => ipcRenderer.send('webRTC-signal-state-change', ...args),
 };
 
-const electronLogHandlers: ElectronLogHandlers = {
+/** @type {import('@/types/preload').ElectronLogHandlers} */
+const electronLogHandlers = {
   info: (...messages) => ipcRenderer.send('electron-log-info', messages),
   warn: (...messages) => ipcRenderer.send('electron-log-warn', messages),
   error: (...messages) => ipcRenderer.send('electron-log-error', messages),
