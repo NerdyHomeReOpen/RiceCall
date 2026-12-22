@@ -1,46 +1,36 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-const { ApiError } = await import('@/shared/api-error');
-const { fromIpcResult, toIpcResult } = await import('@/utils/ipc-result');
+// The facade picks the Electron bridge from the user agent when the modules load.
+Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Electron' }, configurable: true });
 
-// Electron copies an invoke reply with the structured clone algorithm, which drops an Error's class and fields.
-const acrossIpc = (value) => structuredClone(value);
+globalThis.window = { ipcRenderer: {} };
 
-test('a failure crosses IPC with its status, key and data intact', async () => {
-  const failure = { status: 429, message: 'message:too-many-requests', data: { retryAfterSeconds: 5 } };
+const { api } = await import('@/main/api');
+const { auth } = await import('@/main/auth');
 
-  const result = acrossIpc(
-    await toIpcResult(async () => {
-      throw new ApiError(failure);
-    }),
-  );
+// Electron copies an invoke reply with the structured clone algorithm.
+function stubReply(result) {
+  window.ipcRenderer.searchUser = async () => structuredClone(result);
+}
 
-  assert.deepEqual(result, { ok: false, error: failure });
-
-  const thrown = (() => {
-    try {
-      fromIpcResult(result);
-    } catch (e) {
-      return e;
-    }
-  })();
-
-  assert.ok(thrown instanceof ApiError);
-  assert.deepEqual(thrown.failure, failure);
+test('a failure reaches the screen with its status, key and data intact', async () => {
+  const result = { ok: false, error: { status: 429, message: 'message:too-many-requests', data: { retryAfterSeconds: 5 } } };
+  stubReply(result);
+  assert.deepEqual(await api.searchUser({ query: 'u1' }), result);
 });
 
-test('a success crosses IPC as its data', async () => {
-  const result = acrossIpc(await toIpcResult(async () => ({ userId: 'u1' })));
-  assert.deepEqual(result, { ok: true, data: { userId: 'u1' } });
-  assert.deepEqual(fromIpcResult(result), { userId: 'u1' });
+test('a success reaches the screen with its data and message intact', async () => {
+  const result = { ok: true, data: [{ userId: 'u1' }], message: 'success' };
+  stubReply(result);
+  assert.deepEqual(await api.searchUser({ query: 'u1' }), result);
 });
 
-test('an error that is not an ApiError is not mistaken for a Main Service answer', async () => {
-  await assert.rejects(
-    toIpcResult(async () => {
-      throw new RangeError('bug');
-    }),
-    RangeError,
-  );
-});
+for (const method of ['login', 'register']) {
+  test(`a ${method} call that rejects reaches the screen as a failure`, async (t) => {
+    t.mock.method(console, 'error', () => {});
+    window.ipcRenderer[method] = async () => Promise.reject(new Error('EPERM: operation not permitted'));
+    assert.deepEqual(await auth[method]({ account: 'tester', password: 'secret' }), { ok: false, error: { status: 0, message: 'message:service-unavailable' } });
+    assert.equal(console.error.mock.callCount(), 1);
+  });
+}

@@ -1,8 +1,8 @@
 import { ipcMain } from 'electron';
 
-import { getToken } from '@/api';
+import type { ApiResult } from '@/shared/http';
 
-import { toIpcResult } from '@/utils/ipc-result';
+import { getToken } from '@/api';
 
 import type * as Types from '@/types';
 
@@ -35,123 +35,143 @@ import {
   uploadImage,
   searchServer,
   searchUser,
+  fetchManifest,
+  fetchLocale,
+  fetchCountries,
+  fetchStaffList,
 } from './requests';
 
 export function registerApiHandlers(): void {
   ipcMain.handle('fetch-user', async (_, params: { userId: string }) => {
-    return await toIpcResult(() => fetchUser(params));
+    return await fetchUser(params);
   });
 
   // Reloads the signed-in user, so Main Service answers MyUser.
   ipcMain.handle('fetch-user-hot-reload', async (_, params: { userId: string }) => {
-    return await toIpcResult(async () => (getToken() ? ((await fetchUser(params)) as Types.MyUser | null) : null));
+    return getToken() ? ((await fetchUser(params)) as ApiResult<Types.MyUser | null>) : { ok: true, data: null };
   });
 
   ipcMain.handle('fetch-friend', async (_, params: { userId: string; targetId: string }) => {
-    return await toIpcResult(() => fetchFriend(params));
+    return await fetchFriend(params);
   });
 
   ipcMain.handle('fetch-friends', async (_, params: { userId: string }) => {
-    return await toIpcResult(() => fetchFriends(params));
+    return await fetchFriends(params);
   });
 
   ipcMain.handle('fetch-friend-activities', async (_, params: { userId: string }) => {
-    return await toIpcResult(() => fetchFriendActivities(params));
+    return await fetchFriendActivities(params);
   });
 
   ipcMain.handle('fetch-friend-group', async (_, params: { userId: string; friendGroupId: string }) => {
-    return await toIpcResult(() => fetchFriendGroup(params));
+    return await fetchFriendGroup(params);
   });
 
   ipcMain.handle('fetch-friend-groups', async (_, params: { userId: string }) => {
-    return await toIpcResult(() => fetchFriendGroups(params));
+    return await fetchFriendGroups(params);
   });
 
   ipcMain.handle('fetch-friend-application', async (_, params: { receiverId: string; senderId: string }) => {
-    return await toIpcResult(() => fetchFriendApplication(params));
+    return await fetchFriendApplication(params);
   });
 
   ipcMain.handle('fetch-friend-applications', async (_, params: { receiverId: string }) => {
-    return await toIpcResult(() => fetchFriendApplications(params));
+    return await fetchFriendApplications(params);
   });
 
   ipcMain.handle('fetch-server', async (_, params: { userId?: string; serverId: string }) => {
-    return await toIpcResult(() => fetchServer(params));
+    return await fetchServer(params);
   });
 
   ipcMain.handle('fetch-servers', async (_, params: { userId: string }) => {
-    return await toIpcResult(() => fetchServers(params));
+    return await fetchServers(params);
   });
 
   ipcMain.handle('fetch-server-members', async (_, params: { serverId: string }) => {
-    return await toIpcResult(() => fetchServerMembers(params));
+    return await fetchServerMembers(params);
   });
 
   ipcMain.handle('fetch-server-online-members', async (_, params: { serverId: string }) => {
-    return await toIpcResult(() => fetchServerOnlineMembers(params));
+    return await fetchServerOnlineMembers(params);
   });
 
   ipcMain.handle('fetch-channel', async (_, params: { userId: string; serverId: string; channelId: string }) => {
-    return await toIpcResult(() => fetchChannel(params));
+    return await fetchChannel(params);
   });
 
   ipcMain.handle('fetch-channels', async (_, params: { userId: string; serverId: string }) => {
-    return await toIpcResult(() => fetchChannels(params));
+    return await fetchChannels(params);
   });
 
   ipcMain.handle('fetch-channel-members', async (_, params: { serverId: string; channelId: string }) => {
-    return await toIpcResult(() => fetchChannelMembers(params));
+    return await fetchChannelMembers(params);
   });
 
   ipcMain.handle('fetch-member', async (_, params: { userId: string; serverId: string }) => {
-    return await toIpcResult(() => fetchMember(params));
+    return await fetchMember(params);
   });
 
   ipcMain.handle('fetch-member-application', async (_, params: { userId: string; serverId: string }) => {
-    return await toIpcResult(() => fetchMemberApplication(params));
+    return await fetchMemberApplication(params);
   });
 
   ipcMain.handle('fetch-member-applications', async (_, params: { serverId: string }) => {
-    return await toIpcResult(() => fetchMemberApplications(params));
+    return await fetchMemberApplications(params);
   });
 
   ipcMain.handle('fetch-member-invitation', async (_, params: { receiverId: string; serverId: string }) => {
-    return await toIpcResult(() => fetchMemberInvitation(params));
+    return await fetchMemberInvitation(params);
   });
 
   ipcMain.handle('fetch-member-invitations', async (_, params: { receiverId: string }) => {
-    return await toIpcResult(() => fetchMemberInvitations(params));
+    return await fetchMemberInvitations(params);
   });
 
   ipcMain.handle('fetch-notifications', async (_, params: { region: string }) => {
-    return await toIpcResult(() => fetchNotifications(params));
+    return await fetchNotifications(params);
   });
 
   ipcMain.handle('fetch-announcements', async (_, params: { region: string }) => {
-    return await toIpcResult(() => fetchAnnouncements(params));
+    return await fetchAnnouncements(params);
   });
 
   ipcMain.handle('fetch-recommend-servers', async (_, params: { region: string }) => {
-    return await toIpcResult(() => fetchRecommendServers(params));
+    return await fetchRecommendServers(params);
   });
 
   ipcMain.handle('fetch-direct-messages', async (_, params: { targetId: string; page: number; sinceMs?: number; keyword?: string }) => {
-    return await toIpcResult(() => fetchDirectMessages(params));
+    return await fetchDirectMessages(params);
   });
 
   ipcMain.handle('fetch-channel-messages', async (_, params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }) => {
-    return await toIpcResult(() => fetchChannelMessages(params));
+    return await fetchChannelMessages(params);
   });
 
   ipcMain.handle('upload-image', async (_, params: { folder: string; imageName: string; imageUint8Array: Uint8Array; targetServerId?: string; targetChannelId?: string }) => {
-    return await toIpcResult(() => uploadImage(params));
+    return await uploadImage(params);
   });
 
   ipcMain.handle('search-server', async (_, params: { query: string }) => {
-    return await toIpcResult(() => searchServer(params));
+    return await searchServer(params);
   });
 
   ipcMain.handle('search-user', async (_, params: { query: string }) => {
-    return await toIpcResult(() => searchUser(params));
+    return await searchUser(params);
+  });
+
+  ipcMain.handle('fetch-manifest', async () => {
+    return await fetchManifest();
+  });
+
+  ipcMain.handle('fetch-locale', async (_, params: { locale: string; namespace: string }) => {
+    return await fetchLocale(params);
+  });
+
+  ipcMain.handle('fetch-countries', async () => {
+    return await fetchCountries();
+  });
+
+  ipcMain.handle('fetch-staff-list', async () => {
+    return await fetchStaffList();
   });
 }

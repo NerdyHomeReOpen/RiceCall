@@ -18,6 +18,8 @@ import {
   USER_NAME_PATTERN,
 } from '@/shared/limits';
 
+import { showFailure } from '@/utils/show-failure';
+
 interface RegisterPageProps {
   isVisible: boolean;
   onBackToLoginButtonClick: () => void;
@@ -149,12 +151,10 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
 
     if (!canSubmit) return;
     setIsLoading(true);
+    const result = await ipc.auth.register({ account, password, email, name: username, locale: ipc.systemSettings.locale.get() });
 
-    await ipc.auth.register({ account, password, email, name: username, locale: ipc.systemSettings.locale.get() }).then((response) => {
-      if (response.success) {
-        openAlertDialog(t(response.message, { '0': email }), onBackToLoginButtonClick);
-      }
-    });
+    if (result.ok) openAlertDialog(t(result.message ?? '', { '0': email }), onBackToLoginButtonClick);
+    else showFailure(result.error);
 
     setIsLoading(false);
   };

@@ -8,8 +8,6 @@ import { TextStyle, FontSize, FontFamily } from '@tiptap/extension-text-style';
 
 import * as ipc from '@/main/ipc';
 
-import { useApiRequest } from '@/hooks/useApiRequest';
-
 import { openAlertDialog } from '@/actions';
 
 import { FONT_LIST, MAX_FILE_SIZE } from '@/constants';
@@ -23,6 +21,7 @@ import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
 import { ImageNode } from '@/extensions/image-node';
 
 import { fromTags, toTags } from '@/utils/tag-converter';
+import { showFailure } from '@/utils/show-failure';
 
 interface AnnouncementEditorProps {
   announcement: string;
@@ -34,7 +33,6 @@ interface AnnouncementEditorProps {
 
 const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ announcement, showPreview = false, onChange, targetServerId, targetChannelId }) => {
   const { t } = useTranslation();
-  const { request } = useApiRequest();
   const { showColorPicker, showEmojiPicker, showEmbedLinkInput } = useContextMenu();
 
   const editor = useEditor({
@@ -205,9 +203,11 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
             return;
           }
 
-          request(() => ipc.api.uploadImage({ folder: 'announcement', imageName: `${Date.now()}`, imageUint8Array, targetServerId, targetChannelId }), { method: 'POST' }).then((response) => {
-            if (response) {
-              editor?.chain().insertImage({ src: response.imageUrl, alt: image.name }).focus().run();
+          ipc.api.uploadImage({ folder: 'announcement', imageName: `${Date.now()}`, imageUint8Array, targetServerId, targetChannelId }).then((result) => {
+            if (!result.ok) {
+              showFailure(result.error);
+            } else if (result.data) {
+              editor?.chain().insertImage({ src: result.data.imageUrl, alt: image.name }).focus().run();
               syncStyles();
             }
 

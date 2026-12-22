@@ -4,14 +4,18 @@ import { pickLocale } from '@/shared/locales';
 
 import { Env } from '@/utils/env';
 
+import { onApiFailure } from '@/api/failure-events';
 import { setTokenRenewer } from '@/api';
+import { getLocale, getManifest } from '@/api/static-json';
 
-import { i18nReady } from '@/i18n';
+import { initI18n } from '@/i18n';
 
-import { autoLogin, renewToken } from '@/main/auth/web';
+import { createApiFailureListener } from '@/main/api/failures';
+import { appUpdateStartRequired } from '@/main/app-update/web';
+import { autoLogin, logout, renewToken } from '@/main/auth/web';
 
 import packageJson from '../../package.json';
-import { WebStore } from './web-store';
+import { type LoginPageDialogData, WebStore, loginPageDialog } from './web-store';
 import { eventEmitter } from './event';
 
 export const START_TIMESTAMP = Date.now();
@@ -138,6 +142,16 @@ export function createPopup(type: Types.PopupType, id: string, initialData: unkn
   eventEmitter.emit('open-popup', type, id, initialData, shouldForce);
 }
 
+// Only for failures that can end the session; any other dialog belongs to the page being left.
+export function openFailureDialog(dialog: LoginPageDialogData): void {
+  if (!loginPageDialog.keep(dialog)) createPopup(dialog.type, dialog.type, dialog.data, true);
+}
+
+export function goToLoginPage(): void {
+  loginPageDialog.isLeaving = true;
+  window.location.href = '/auth';
+}
+
 export function closeAllPopups(): void {
   eventEmitter.emit('close-all-popups');
 }
@@ -174,9 +188,22 @@ export * from '@/main/window/web';
 export { eventEmitter };
 
 async function onReady() {
+  // Back can restore the page that was left for the login page, with its state intact.
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) loginPageDialog.isLeaving = false;
+  });
+
+  onApiFailure(
+    createApiFailureListener({
+      logout,
+      openUpdate: appUpdateStartRequired,
+      openAlert: (data) => openFailureDialog({ type: 'dialogAlert', data }),
+    }),
+  );
+
   setTokenRenewer(renewToken);
   await Env.load(store.get('env'));
-  await i18nReady;
+  await initI18n({ getManifest, getLocale });
   const token = store.get('token');
 
   if (!token) {

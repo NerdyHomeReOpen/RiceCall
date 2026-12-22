@@ -15,13 +15,13 @@ import { MAX_FILE_SIZE, DEFAULT_USER_AVATAR_URL } from '@/constants';
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
-import { useApiRequest } from '@/hooks/useApiRequest';
 import { useCountries } from '@/hooks/useCountries';
 
 import LevelIcon from '@/components/features/level-icon';
 import BadgeItem from '@/components/features/badge-item';
 
 import { objectDiff } from '@/utils';
+import { showFailure } from '@/utils/show-failure';
 
 import RecentServerCard from './RecentServerCard';
 import JoinedServerCard from './JoinedServerCard';
@@ -44,7 +44,6 @@ function getOwnServerLists(servers: Types.MyServer[]): Types.SharedServerLists {
 
 const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: targetData, targetServers }) => {
   const { t } = useTranslation();
-  const { request } = useApiRequest();
   const { showEmojiPicker } = useContextMenu();
   const { countries } = useCountries();
   const signatureInputRef = useRef<HTMLInputElement>(null);
@@ -130,10 +129,13 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
             return;
           }
 
-          request(() => ipc.api.uploadImage({ folder: 'user', imageName: target.userId, imageUint8Array }), { method: 'POST' }).then((response) => {
-            if (response) {
-              setTarget((prev) => ({ ...prev, avatar: response.imageName, avatarUrl: response.imageUrl }));
-              editUser({ avatar: response.imageName, avatarUrl: response.imageUrl });
+          ipc.api.uploadImage({ folder: 'user', imageName: target.userId, imageUint8Array }).then((result) => {
+            if (!result.ok) {
+              showFailure(result.error);
+            } else if (result.data) {
+              const { imageName, imageUrl } = result.data;
+              setTarget((prev) => ({ ...prev, avatar: imageName, avatarUrl: imageUrl }));
+              editUser({ avatar: imageName, avatarUrl: imageUrl });
             }
 
             isUploadingRef.current = false;

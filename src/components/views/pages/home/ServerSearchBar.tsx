@@ -9,13 +9,13 @@ import * as ipc from '@/main/ipc';
 import { useLoading } from '@/providers/Loading';
 
 import { useAppSelector } from '@/hooks/useStore';
-import { useApiRequest } from '@/hooks/useApiRequest';
+
+import { showFailure } from '@/utils/show-failure';
 
 import SearchResultItem from './SearchResultItem';
 
 const ServerSearchBar: React.FC = React.memo(() => {
   const { t } = useTranslation();
-  const { request } = useApiRequest();
   const { getIsLoading, loadServer } = useLoading();
   const searchRef = useRef<HTMLDivElement>(null);
   const canSearchRef = useRef<boolean>(true);
@@ -32,32 +32,40 @@ const ServerSearchBar: React.FC = React.memo(() => {
   );
 
   const servers = useAppSelector((state) => state.servers.data, shallowEqual);
+  const [hasInput, setHasInput] = useState<boolean>(false);
   const [exactMatch, setExactMatch] = useState<Types.Server | null>(null);
   const [personalResults, setPersonalResults] = useState<Types.Server[]>([]);
   const [relatedResults, setRelatedResults] = useState<Types.Server[]>([]);
   const hasResults = !!exactMatch || !!personalResults.length || !!relatedResults.length;
-  const hasInput = !!inputRef.current?.value.trim();
 
-  const searchServers = (query: string) => {
+  const searchServers = (query: string, isSilent: boolean = false) => {
     if (!query) {
       clearSearchState(true);
       return;
     }
 
-    request(() => ipc.api.searchServer({ query })).then((serverResults) => {
-      const currentQuery = queryRef.current;
-      clearSearchState();
-      if (!serverResults?.length) return;
+    ipc.api.searchServer({ query }).then((result) => {
+      // The user has since typed something else, cleared the box or clicked away, which clears it.
+      if (inputRef.current?.value !== query) return;
 
-      const sorted = [...serverResults].sort((a, b) => {
-        const aHasId = a.displayId.toString().includes(currentQuery);
-        const bHasId = b.displayId.toString().includes(currentQuery);
+      clearSearchState();
+
+      if (!result.ok) {
+        if (!isSilent) showFailure(result.error);
+        return;
+      }
+
+      if (!result.data.length) return;
+
+      const sorted = [...result.data].sort((a, b) => {
+        const aHasId = a.displayId.toString().includes(query);
+        const bHasId = b.displayId.toString().includes(query);
         return Number(bHasId) - Number(aHasId);
       });
 
       const { exact, personal, related } = sorted.reduce<{ exact: Types.Server | null; personal: Types.Server[]; related: Types.Server[] }>(
         (grouped, server) => {
-          if (server.specialId === currentQuery || server.displayId === currentQuery) grouped.exact = server;
+          if (server.specialId === query || server.displayId === query) grouped.exact = server;
           else if (servers.some((personalServer) => personalServer.serverId === server.serverId)) grouped.personal.push(server);
           else grouped.related.push(server);
 
@@ -85,7 +93,11 @@ const ServerSearchBar: React.FC = React.memo(() => {
   };
 
   const clearSearchState = (clearQuery: boolean = false) => {
-    if (clearQuery && inputRef.current) inputRef.current.value = '';
+    if (clearQuery) {
+      if (inputRef.current) inputRef.current.value = '';
+      setHasInput(false);
+    }
+
     setExactMatch((prev) => (prev ? null : prev));
     setPersonalResults((prev) => (prev.length ? [] : prev));
     setRelatedResults((prev) => (prev.length ? [] : prev));
@@ -102,11 +114,13 @@ const ServerSearchBar: React.FC = React.memo(() => {
   );
 
   const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setHasInput(!!e.target.value.trim());
     if (canSearchRef.current) searchServers(e.target.value);
   };
 
   const handleSearchInputFocus = (e: React.FocusEvent<HTMLInputElement>) => {
-    if (canSearchRef.current) searchServers(e.target.value);
+    // Silent, because closing the error dialog can focus the input again and would reopen the dialog.
+    if (canSearchRef.current) searchServers(e.target.value, true);
   };
 
   const handleSearchInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -137,15 +151,16 @@ const ServerSearchBar: React.FC = React.memo(() => {
     const unsubscribe = ipc.deepLink.onDeepLink((serverDisplayId: string) => {
       if (!user.userId || !serverDisplayId) return;
 
-      request(() => ipc.api.searchServer({ query: serverDisplayId })).then((servers) => {
-        const target = servers?.find((s) => s.specialId === serverDisplayId || s.displayId === serverDisplayId);
+      ipc.api.searchServer({ query: serverDisplayId }).then((result) => {
+        if (!result.ok) return showFailure(result.error);
+        const target = result.data.find((s) => s.specialId === serverDisplayId || s.displayId === serverDisplayId);
         if (!target) return;
         selectServer(target);
       });
     });
 
     return () => unsubscribe();
-  }, [user.userId, selectServer, request]);
+  }, [user.userId, selectServer]);
 
   return (
     <div className="relative flex items-center min-w-[180px] mr-[15px] bg-background" ref={searchRef}>

@@ -2,8 +2,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { handleApiFailure } from '@/utils/api-failure';
-import { toFailure } from '@/utils/api-failure-table';
+import { showFailure } from '@/utils/show-failure';
 
 export function openAboutUs(): void {
   ipc.popup.open('aboutUs', 'aboutUs');
@@ -14,18 +13,12 @@ export function openAlertDialog(message: string, callback: () => void): void {
   ipc.popup.onSubmit('dialogAlert', callback);
 }
 
-// Not a component, so a failed check goes straight to the central handler and no popup opens.
 export async function openApplyFriend(senderId: Types.User['userId'], receiverId: Types.User['userId']): Promise<void> {
-  await ipc.api.fetchFriendApplication({ receiverId, senderId }).then(
-    (receivedFriendApplication) => {
-      if (receivedFriendApplication) {
-        ipc.popup.open('approveFriend', 'approveFriend', { senderId });
-      } else {
-        ipc.popup.open('applyFriend', 'applyFriend', { senderId, receiverId });
-      }
-    },
-    (e: unknown) => handleApiFailure(toFailure(e), { method: 'GET' }),
-  );
+  const result = await ipc.api.fetchFriendApplication({ receiverId, senderId });
+  if (!result.ok) return showFailure(result.error);
+
+  if (result.data) ipc.popup.open('approveFriend', 'approveFriend', { senderId });
+  else ipc.popup.open('applyFriend', 'applyFriend', { senderId, receiverId });
 }
 
 export function openApplyMember(userId: Types.User['userId'], serverId: Types.Server['serverId']): void {

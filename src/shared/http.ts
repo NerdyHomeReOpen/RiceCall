@@ -21,3 +21,6 @@ export type ApiFailure = { status: number; message: string; data?: ApiFailureDat
 
 // Extra values a failure carries for the caller to show (seconds to wait, suspension end).
 export type ApiFailureData = { retryAfterSeconds?: number; suspendedUntil?: number };
+
+// What every api function returns; message is the i18n key of a success message, when the service sends one.
+export type ApiResult<T> = { ok: true; data: T; message?: string } | { ok: false; error: ApiFailure };

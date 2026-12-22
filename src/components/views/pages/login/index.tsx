@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import * as ipc from '@/main/ipc';
 
 import { Env } from '@/utils/env';
+import { showFailure } from '@/utils/show-failure';
 
 interface LoginPageProps {
   isVisible: boolean;
@@ -63,13 +64,14 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
     e.preventDefault();
     if (!account || !password) return;
     setIsLoading(true);
+    const result = await ipc.auth.login({ account, password });
 
-    await ipc.auth.login({ account, password }).then((response) => {
-      if (response.success) {
-        if (rememberAccount) ipc.accounts.add(account, { isAutoLoginEnabled, rememberAccount, password });
-        localStorage.setItem('login-account', account);
-      }
-    });
+    if (result.ok) {
+      if (rememberAccount) ipc.accounts.add(account, { isAutoLoginEnabled, rememberAccount, password });
+      localStorage.setItem('login-account', account);
+    } else {
+      showFailure(result.error);
+    }
 
     setIsLoading(false);
   };

@@ -20,7 +20,6 @@ import { MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN, DEFAULT_USER_AVATAR_UR
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
-import { useApiRequest } from '@/hooks/useApiRequest';
 
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
@@ -35,12 +34,12 @@ import UnreadMessageAlert from '@/components/features/unread-message-alert';
 import { isDirectMessageBetween } from '@/utils/direct-message';
 import { toTags } from '@/utils/tag-converter';
 import { Env } from '@/utils/env';
+import { showFailure } from '@/utils/show-failure';
 
 type DirectMessagePopupProps = Types.PopupInitialData['directMessage'];
 
 const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ target, event, message }) => {
   const { t } = useTranslation();
-  const { request } = useApiRequest();
   const { showEmojiPicker } = useContextMenu();
 
   const editor = useEditor({
@@ -117,9 +116,11 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
             return;
           }
 
-          request(() => ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }), { method: 'POST' }).then((response) => {
-            if (response) {
-              editor?.chain().insertImage({ src: response.imageUrl, alt: image.name }).focus().run();
+          ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }).then((result) => {
+            if (!result.ok) {
+              showFailure(result.error);
+            } else if (result.data) {
+              editor?.chain().insertImage({ src: result.data.imageUrl, alt: image.name }).focus().run();
               syncStyles();
             }
 
@@ -253,9 +254,11 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
         return;
       }
 
-      request(() => ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }), { method: 'POST' }).then((response) => {
-        if (response) {
-          editor?.chain().insertImage({ src: response.imageUrl, alt: file.name }).focus().run();
+      ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }).then((result) => {
+        if (!result.ok) {
+          showFailure(result.error);
+        } else if (result.data) {
+          editor?.chain().insertImage({ src: result.data.imageUrl, alt: file.name }).focus().run();
           syncStyles();
         }
 
@@ -281,10 +284,10 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
       return;
     }
 
-    request(() => ipc.api.fetchServer({ serverId: targetCurrentServerId })).then((server) => {
-      if (server) setTargetCurrentServer(server);
+    ipc.api.fetchServer({ serverId: targetCurrentServerId }).then((result) => {
+      if (result.ok && result.data) setTargetCurrentServer(result.data);
     });
-  }, [targetCurrentServerId, request]);
+  }, [targetCurrentServerId]);
 
   useEffect(() => {
     if (!isFriend) ipc.socket.send('markStranger', { targetId: target.userId });

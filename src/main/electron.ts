@@ -16,12 +16,16 @@ import { pickLocale } from '@/shared/locales';
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
-import { i18nReady, t } from '@/i18n';
+import { onApiFailure } from '@/api/failure-events';
+import { getLocale, getManifest } from '@/api/static-json';
+
+import { initI18n, t } from '@/i18n';
 
 import { registerAccountHandlers } from '@/main/accounts/electron';
 import { registerApiHandlers } from '@/main/api/electron';
+import { createApiFailureListener } from '@/main/api/failures';
 import { registerAppHandlers } from '@/main/app/electron';
-import { registerAppUpdateHandlers, runStartupUpdate } from '@/main/app-update/electron';
+import { registerAppUpdateHandlers, runRequiredUpdate, runStartupUpdate } from '@/main/app-update/electron';
 import { AUTO_INSTANCE_FLAG, decideSecondInstance } from '@/main/instance/decide';
 import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
 import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
@@ -649,7 +653,7 @@ export function openApp(): void {
 
 app.on('ready', async () => {
   await Env.load(store.get('env', 'prod'));
-  await i18nReady;
+  await initI18n({ getManifest, getLocale });
 
   protocol.handle('local-resource', (request) => {
     const url = request.url.replace('local-resource://', '');
@@ -685,6 +689,14 @@ app.on('ready', async () => {
   registerTrayHandlers();
   registerWindowHandlers();
   registerAppUpdateHandlers();
+
+  onApiFailure(
+    createApiFailureListener({
+      logout,
+      openUpdate: () => void runRequiredUpdate(),
+      openAlert: (dialog) => void createPopup('dialogAlert', 'dialogAlert', dialog, true),
+    }),
+  );
 
   // --check-update forces the startup check, so it can be tried in dev and with extra profiles.
   const isStartupUpdateSkipped = !process.argv.includes('--check-update') && (PROFILE !== 'default' || IS_DEVELOPMENT);

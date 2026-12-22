@@ -21,9 +21,9 @@ test('the main process forwards every ack request of the shared contract and the
   assert.deepEqual(sorted(EMIT_EVENTS), sorted([...contractEvents('ClientToServerEventsWithAck'), ...SFU_REQUESTS]));
 });
 
-// tokenUpdate stays in the main process (src/main/socket/electron.ts), which keeps the token.
-test('the main process relays every server event of the shared contract to the screens except tokenUpdate', () => {
-  assert.deepEqual(sorted(SEND_EVENTS), sorted(contractEvents('ServerToClientEvents').filter((name) => name !== 'tokenUpdate')));
+// tokenUpdate and error stay in the main process (src/main/socket/{electron,web}.ts): it keeps the token and shows the failures.
+test('the main process relays every server event of the shared contract to the screens except tokenUpdate and error', () => {
+  assert.deepEqual(sorted(SEND_EVENTS), sorted(contractEvents('ServerToClientEvents').filter((name) => !['tokenUpdate', 'error'].includes(name))));
 });
 
 test('the App uses the 0.5.0 socket event names', () => {

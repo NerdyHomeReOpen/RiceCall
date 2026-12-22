@@ -8,7 +8,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { changeLocale, i18nReady } from '@/i18n';
+import { changeLocale, initI18n } from '@/i18n';
 
 import Logger from '@/utils/logger';
 
@@ -28,7 +28,7 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
   const [isI18nLoaded, setIsI18nLoaded] = useState(false);
 
   useEffect(() => {
-    i18nReady.then(() => setIsI18nLoaded(true));
+    void initI18n({ getManifest: ipc.api.fetchManifest, getLocale: (locale, namespace) => ipc.api.fetchLocale({ locale, namespace }) }).then(() => setIsI18nLoaded(true));
   }, []);
 
   useEffect(() => {

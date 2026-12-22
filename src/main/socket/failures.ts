@@ -1,9 +1,15 @@
-import { MAX_RETRIES, SESSION_FAILURES, isApiFailure, isFailureIn, noResponseFailure, retryDelayMs, shouldRetry } from '@/shared/api-error';
+import { CENTRAL_FAILURES, MAX_RETRIES, SESSION_FAILURES, isApiFailure, isFailureIn, noResponseFailure, retryDelayMs, shouldRetry } from '@/shared/api-error';
 import type { HttpMethod } from '@/shared/api-error';
-import type { ApiFailure } from '@/shared/http';
+import type { ApiFailure, ApiResult } from '@/shared/http';
+
+import { emitApiFailure } from '@/api/failure-events';
+
+import { RECONNECT_DELAY_MAX_MS } from '@/configs/socket';
 
 import type * as Types from '@/types';
 
+import { toFailureDialog } from '@/utils/failure-message';
+import type { FailureDialog } from '@/utils/failure-message';
 import Logger from '@/utils/logger';
 
 // The part of a Socket.IO client that an acknowledged emit uses.
@@ -13,9 +19,9 @@ export type AckSocket = {
 };
 
 export type ConnectErrorActions = {
-  renewToken: () => Promise<boolean>;
+  renewToken: () => Promise<ApiResult<null>>;
   reconnect: () => void;
-  broadcast: (event: 'connect_error', failure: ApiFailure) => void;
+  openError: (dialog: FailureDialog) => void;
 };
 
 async function emitOnce<T>(getSocket: () => AckSocket | null, event: string, payload: unknown, timeoutMs: number): Promise<Types.ACK<T>> {
@@ -37,6 +43,7 @@ async function emitOnce<T>(getSocket: () => AckSocket | null, event: string, pay
 
 // A send that never got an answer resolves to a failed ACK, so callers read every outcome the same way.
 // Retries follow the HTTP rules: a lost write may already have been applied, so writes are resent only on an explicit 503.
+// Only the final failure is announced.
 export async function emitWithRetry<T>(
   getSocket: () => AckSocket | null,
   event: string,
@@ -46,7 +53,13 @@ export async function emitWithRetry<T>(
 ): Promise<Types.ACK<T>> {
   for (let attempt = 0; ; attempt++) {
     const ack = await emitOnce<T>(getSocket, event, payload, timeoutMs);
-    if (ack.ok || attempt >= MAX_RETRIES || !shouldRetry(ack.error, method)) return ack;
+    if (ack.ok) return ack;
+
+    if (attempt >= MAX_RETRIES || !shouldRetry(ack.error, method)) {
+      emitApiFailure(ack.error);
+      return ack;
+    }
+
     new Logger('SOCKET').warn(`Retrying(#${attempt}) socket.emit ${event}: ${ack.error.message}`);
     await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt)));
   }
@@ -58,23 +71,44 @@ export function toHandshakeFailure(e: unknown): ApiFailure {
   return isApiFailure(data) ? data : noResponseFailure(e);
 }
 
-// Socket.IO does not reconnect after Main Service refuses the handshake, so a session failure retries only with a renewed token;
-// renewal logs out by itself when the token is rejected and hands a version or account refusal to the table before throwing it,
-// and every other failure goes to the screens.
+// Socket.IO does not reconnect after Main Service refuses the handshake, so a session failure reconnects only with a renewed token.
 export function handleConnectError(e: unknown, actions: ConnectErrorActions): ApiFailure {
   const failure = toHandshakeFailure(e);
   new Logger('SOCKET').error(`Socket connect error: ${failure.message} [${failure.status}]`);
 
   if (isFailureIn(failure, SESSION_FAILURES)) {
-    void actions.renewToken().then(
-      (isRenewed) => {
-        if (isRenewed) actions.reconnect();
-      },
-      (renewalError: unknown) => new Logger('SOCKET').error(`Token renewal refused: ${renewalError instanceof Error ? renewalError.message : String(renewalError)}`),
-    );
+    void actions.renewToken().then((result) => {
+      if (result.ok) return actions.reconnect();
+      emitApiFailure(result.error);
+
+      // Socket.IO does not retry a refusal, so a renewal lost to the network is retried later; a central failure ends the session instead.
+      if (!isFailureIn(result.error, CENTRAL_FAILURES)) setTimeout(actions.reconnect, RECONNECT_DELAY_MAX_MS);
+    });
   } else {
-    actions.broadcast('connect_error', failure);
+    emitApiFailure(failure);
+
+    // A lost connection is retried by Socket.IO itself; any other refusal is final, so the user is told.
+    const dialog = failure.status === 0 ? null : toFailureDialog(failure);
+
+    if (dialog) actions.openError(dialog);
   }
 
   return failure;
+}
+
+// The refused socket may have been closed by logout or replaced by a login since, and connect() would reopen it.
+export function reconnectUnlessReplaced<S extends { connect: () => unknown }>(getSocket: () => S | null, refused: S): void {
+  if (getSocket() === refused) refused.connect();
+}
+
+// The error event reports a refused write: no caller is waiting for it, so a failure that has no central handling is shown here.
+export function handleSocketError(payload: unknown, openError: (dialog: FailureDialog) => void): void {
+  if (!isApiFailure(payload)) {
+    new Logger('SOCKET').error('Socket error event dropped: the payload is not an ApiFailure');
+    return;
+  }
+
+  emitApiFailure(payload);
+  const dialog = toFailureDialog(payload);
+  if (dialog) openError(dialog);
 }
