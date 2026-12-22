@@ -3,23 +3,199 @@
 // eslint-disable-next-line @typescript-eslint/no-require-imports -- Sandboxed Electron preload scripts load electron via CommonJS require
 const { contextBridge, ipcRenderer } = require('electron');
 
+// Electron lets a sandboxed preload load no other files, so the lists repeat src/configs/socket.ts and the listen calls of src/; tests/preload-channels.test.mjs compares them.
+const SOCKET_SEND_CHANNELS = new Set([
+  'acceptMemberInvitation',
+  'addUserToQueue',
+  'approveFriendApplication',
+  'approveMemberApplication',
+  'blockUser',
+  'blockUserFromChannel',
+  'blockUserFromServer',
+  'clearQueue',
+  'connectChannel',
+  'connectServer',
+  'controlQueue',
+  'createChannel',
+  'createFriendGroup',
+  'createServer',
+  'deleteChannel',
+  'deleteFriend',
+  'deleteFriendApplication',
+  'deleteFriendGroup',
+  'deleteMemberApplication',
+  'deleteMemberInvitation',
+  'disconnectServer',
+  'editChannel',
+  'editChannelPermission',
+  'editFriend',
+  'editFriendApplication',
+  'editFriendGroup',
+  'editMember',
+  'editMemberApplication',
+  'editMemberInvitation',
+  'editServer',
+  'editServerPermission',
+  'editUser',
+  'editUserSetting',
+  'favoriteServer',
+  'increaseUserQueueTime',
+  'joinQueue',
+  'leaveQueue',
+  'markStranger',
+  'moveUserQueuePosition',
+  'moveUserToChannel',
+  'muteUserInChannel',
+  'rejectFriendApplication',
+  'rejectMemberApplication',
+  'rejectMemberInvitation',
+  'removeUserFromQueue',
+  'sendActionMessage',
+  'sendChannelMessage',
+  'sendDirectMessage',
+  'sendFriendApplication',
+  'sendMemberApplication',
+  'sendMemberInvitation',
+  'shakeWindow',
+  'terminateMember',
+  'unblockUser',
+  'unblockUserFromChannel',
+  'unblockUserFromServer',
+]);
+
+const SOCKET_EMIT_CHANNELS = new Set(['connectSfuTransport', 'createSfuConsumer', 'createSfuProducer', 'createSfuTransport', 'getShowViewer', 'sendShowGift']);
+
+const LISTEN_CHANNELS = new Set([
+  'accounts',
+  'actionMessage',
+  'app-update-state',
+  'channel-ui-mode',
+  'channelAdd',
+  'channelMemberUpdate',
+  'channelMessage',
+  'channelRemove',
+  'channelUpdate',
+  'close-to-tray',
+  'connect',
+  'current-theme',
+  'custom-themes',
+  'deepLink',
+  'default-speaking-key',
+  'directMessage',
+  'disable-all-sound-effect',
+  'disable-message-history',
+  'disconnect',
+  'font',
+  'font-size',
+  'friendAdd',
+  'friendApplicationAdd',
+  'friendApplicationRemove',
+  'friendApplicationUpdate',
+  'friendGroupAdd',
+  'friendGroupRemove',
+  'friendGroupUpdate',
+  'friendUpdate',
+  'heartbeat',
+  'hot-key-decrease-volume',
+  'hot-key-increase-volume',
+  'hot-key-open-main-window',
+  'hot-key-toggle-microphone',
+  'hot-key-toggle-speaker',
+  'input-audio-device',
+  'is-always-on-top',
+  'is-auto-check-for-updates-enabled',
+  'is-auto-launch-enabled',
+  'is-auto-login-enabled',
+  'is-auto-mix-setting-enabled',
+  'is-echo-cancellation-enabled',
+  'is-enter-voice-channel-sound-enabled',
+  'is-leave-voice-channel-sound-enabled',
+  'is-manual-mix-mode',
+  'is-microphone-amplification-enabled',
+  'is-mix-effect-enabled',
+  'is-noise-cancellation-enabled',
+  'is-receive-channel-message-sound-enabled',
+  'is-receive-direct-message-sound-enabled',
+  'is-start-speaking-sound-enabled',
+  'is-status-auto-dnd-enabled',
+  'is-status-auto-idle-enabled',
+  'is-stop-speaking-sound-enabled',
+  'joinSfuChannel',
+  'leaveSfuChannel',
+  'locale',
+  'maximize',
+  'memberInvitationAdd',
+  'memberInvitationRemove',
+  'memberInvitationUpdate',
+  'mix-effect-type',
+  'mix-mode',
+  'network-diagnosis-progress',
+  'openPopup',
+  'output-audio-device',
+  'playSound',
+  'queueMembersSet',
+  'record-format',
+  'record-save-path',
+  'request-sfu-diagnosis',
+  'server-select',
+  'serverAdd',
+  'serverMemberApplicationAdd',
+  'serverMemberApplicationRemove',
+  'serverMemberApplicationUpdate',
+  'serverMemberUpdate',
+  'serverOnlineMemberAdd',
+  'serverOnlineMemberRemove',
+  'serverOnlineMemberUpdate',
+  'serverUpdate',
+  'sfu-diagnosis-response',
+  'sfuProducerAdd',
+  'sfuProducerRemove',
+  'shakeWindow',
+  'speaking-mode',
+  'status-auto-idle-minutes',
+  'store-state',
+  'unmaximize',
+  'update-channel',
+  'update-check-interval',
+  'userUpdate',
+]);
+
+// Every popup answers on a channel of its own, named after its id.
+const POPUP_SUBMIT_PREFIX = 'popup-submit-';
+
+/** @type {(channel: string, isAllowed: boolean) => void} */
+function assertAllowed(channel, isAllowed) {
+  if (!isAllowed) throw new Error(`Channel is not allowed: ${channel}`);
+}
+
 /** @type {import('@/types/preload').EventEmitterHandlers} */
 const eventEmitterHandlers = {
-  removeAllListeners: (channel) => ipcRenderer.removeAllListeners(channel),
+  removeAllListeners: (channel) => {
+    assertAllowed(channel, channel.startsWith(POPUP_SUBMIT_PREFIX));
+    ipcRenderer.removeAllListeners(channel);
+  },
 };
 
 /** @type {import('@/types/preload').IpcRendererHandlers} */
 const ipcRendererHandlers = {
   eventEmitter: eventEmitterHandlers,
   listen: (channel, listener) => {
+    assertAllowed(channel, LISTEN_CHANNELS.has(channel) || channel.startsWith(POPUP_SUBMIT_PREFIX));
+
     /** @type {(event: import('electron').IpcRendererEvent, ...args: any[]) => void} */
     const wrappedListener = (_, ...args) => listener(.../** @type {Parameters<typeof listener>} */ (args));
 
     ipcRenderer.on(channel, wrappedListener);
     return () => ipcRenderer.removeListener(channel, wrappedListener);
   },
-  socketSend: (event, ...args) => ipcRenderer.send(event, ...args),
-  socketEmit: (...args) => ipcRenderer.invoke(...args),
+  socketSend: (event, ...args) => {
+    assertAllowed(event, SOCKET_SEND_CHANNELS.has(event));
+    ipcRenderer.send(event, ...args);
+  },
+  socketEmit: (event, ...args) => {
+    assertAllowed(event, SOCKET_EMIT_CHANNELS.has(event));
+    return ipcRenderer.invoke(event, ...args);
+  },
   getInitialData: (id) => ipcRenderer.sendSync(`get-initial-data?id=${id}`),
   syncStoreState: (state) => ipcRenderer.send('sync-store-state', state),
   getStoreState: () => ipcRenderer.sendSync('get-store-state'),

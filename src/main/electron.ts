@@ -30,6 +30,7 @@ import { findUpdate } from '@/main/app-update/find';
 import { AUTO_INSTANCE_FLAG, decideSecondInstance } from '@/main/instance/decide';
 import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
 import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
+import { findThemeImage } from '@/main/custom-themes/images';
 import { registerDiscordRPCHandlers, configureDiscordRPC, clearDiscordPresence } from '@/main/discord/electron';
 import { registerEnvHandlers } from '@/main/env/electron';
 import { registerErrorHandlers } from '@/main/error/electron';
@@ -42,6 +43,7 @@ import { registerStoreStateHandlers } from '@/main/store-state/electron';
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
 import { registerWindowHandlers } from '@/main/window/electron';
+import { createWindowOpenHandler } from '@/main/window/open-handler';
 
 import { POPUP_SIZES, POPUP_BEHAVIORS } from '@/configs/popup';
 
@@ -132,8 +134,9 @@ if (process.platform === 'linux') {
   app.commandLine.appendSwitch('--no-sandbox');
 }
 
-protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, supportFetchAPI: true, standard: true, bypassCSP: true, corsEnabled: true } }]);
+protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, standard: true } }]);
 
+const handleWindowOpen = createWindowOpenHandler((url) => shell.openExternal(url));
 const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
 
 export function setTrayDetail(isLogin?: boolean): void {
@@ -406,7 +409,6 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     show: false,
     webPreferences: {
       devTools: IS_DEVELOPMENT,
-      webviewTag: true,
       webSecurity: true,
       nodeIntegration: false,
       contextIsolation: true,
@@ -446,11 +448,7 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     mainWindow?.webContents.navigationHistory.clear();
   });
 
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
+  mainWindow.webContents.setWindowOpenHandler(handleWindowOpen);
   return mainWindow;
 }
 
@@ -476,7 +474,6 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     show: false,
     webPreferences: {
       devTools: IS_DEVELOPMENT,
-      webviewTag: true,
       nodeIntegration: false,
       contextIsolation: true,
       preload: PRELOAD_PATH,
@@ -506,11 +503,7 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     authWindow?.webContents.navigationHistory.clear();
   });
 
-  authWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
+  authWindow.webContents.setWindowOpenHandler(handleWindowOpen);
   return authWindow;
 }
 
@@ -548,7 +541,6 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     show: false,
     webPreferences: {
       devTools: IS_DEVELOPMENT,
-      webviewTag: true,
       nodeIntegration: false,
       contextIsolation: true,
       preload: PRELOAD_PATH,
@@ -598,11 +590,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     popups[id]?.webContents.navigationHistory.clear();
   });
 
-  popups[id].webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
+  popups[id].webContents.setWindowOpenHandler(handleWindowOpen);
   return popups[id];
 }
 
@@ -640,9 +628,8 @@ app.on('ready', async () => {
   await initI18n({ getManifest, getLocale });
 
   protocol.handle('local-resource', (request) => {
-    const url = request.url.replace('local-resource://', '');
-    const filePath = path.join(app.getPath('userData'), decodeURIComponent(url));
-    return net.fetch(pathToFileURL(filePath).toString());
+    const filePath = findThemeImage(app.getPath('userData'), request.url);
+    return filePath ? net.fetch(pathToFileURL(filePath).toString()) : new Response(null, { status: 404 });
   });
 
   const protocolClient = process.execPath;

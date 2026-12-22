@@ -14,6 +14,14 @@ const YT_BACK_REGEX = /<iframe[^>]+data-yt=['"]([^'"]+)['"][^>]*><\/iframe>/g;
 const TWITCH_BACK_REGEX = /<iframe[^>]+data-tw=['"]([^'"]+)['"][^>]*><\/iframe>/g;
 const KICK_BACK_REGEX = /<iframe[^>]+data-kick=['"]([^'"]+)['"][^>]*><\/iframe>/g;
 const P_TAG_REGEX = /<p><\/p>/g;
+const EMBED_ID_REGEX = /^[\w-]+$/;
+const EMBED_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+
+const EMBED_URLS = {
+  yt: (videoId: string) => `https://www.youtube.com/embed/${videoId}?autoplay=1`,
+  tw: (channel: string) => `https://player.twitch.tv/?channel=${channel}&autoplay=true&parent=localhost`,
+  kick: (username: string) => `https://player.kick.com/${username}`,
+};
 
 export function escapeHtml(value: unknown): string {
   if (typeof value !== 'string') return value as string;
@@ -23,6 +31,20 @@ export function escapeHtml(value: unknown): string {
     .replace(/</g, '&lt;')
     .replace(/>/g, '&gt;')
     .replace(/(^|\n)&gt;\s/g, '$1> ');
+}
+
+// The value comes from an attribute, where & is escaped already.
+function escapeAttributeValue(value: string): string {
+  return value.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+export function getEmbedUrl(site: keyof typeof EMBED_URLS, id: unknown): string | null {
+  return typeof id === 'string' && EMBED_ID_REGEX.test(id) ? EMBED_URLS[site](id) : null;
+}
+
+function createEmbed(site: keyof typeof EMBED_URLS, id: string): string {
+  const url = getEmbedUrl(site, id);
+  return url ? `<iframe data-${site}='${id}' class='markdown-embed-video' allow="${EMBED_ALLOW}" src="${url}"></iframe>` : '';
 }
 
 export function fromTags(raw: string): string {
@@ -37,17 +59,12 @@ export function fromTags(raw: string): string {
       return date.toLocaleString();
     })
     .replace(USER_TAG_REGEX, (_, name, _level, level = String(Permission.Member), _gender, gender = 'male') => {
-      return `<span data-name='${name}'><span class='markdown-user-icon permission-${gender} permission-lv-${level}'></span><span class='markdown-user-name'>${name}</span></span>`;
+      const safeName = escapeAttributeValue(name);
+      return `<span data-name='${safeName}'><span class='markdown-user-icon permission-${gender} permission-lv-${level}'></span><span class='markdown-user-name'>${safeName}</span></span>`;
     })
-    .replace(YT_REGEX, (_, videoId) => {
-      return `<iframe data-yt='${videoId}' class='markdown-embed-video' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" src="https://www.youtube.com/embed/${videoId}?autoplay=1"></iframe>`;
-    })
-    .replace(TWITCH_REGEX, (_, channel) => {
-      return `<iframe data-tw='${channel}' class='markdown-embed-video' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" src="https://player.twitch.tv/?channel=${channel}&autoplay=true&parent=localhost"></iframe>`;
-    })
-    .replace(KICK_REGEX, (_, username) => {
-      return `<iframe data-kick='${username}' class='markdown-embed-video' allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" src="https://player.kick.com/${username}"></iframe>`;
-    });
+    .replace(YT_REGEX, (_, videoId) => createEmbed('yt', videoId))
+    .replace(TWITCH_REGEX, (_, channel) => createEmbed('tw', channel))
+    .replace(KICK_REGEX, (_, username) => createEmbed('kick', username));
 }
 
 export function toTags(raw: string): string {

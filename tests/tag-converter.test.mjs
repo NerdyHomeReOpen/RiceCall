@@ -32,3 +32,17 @@ test('embedded videos convert to tags and back', () => {
 test('empty paragraphs from the editor are dropped', () => {
   assert.equal(toTags('<p>hi</p><p></p>'), '<p>hi</p>');
 });
+
+test('an embed id has only the characters the editor accepts', () => {
+  for (const tag of ["<yt data-yt='abc/def'></yt>", "<tw data-tw='a b'></tw>", "<kick data-kick='a?b=c'></kick>"]) assert.equal(fromTags(tag), '');
+});
+
+test('a user name is inserted as text', () => {
+  const html = fromTags('<tag data-tag="a<b>c-2-male"></tag>');
+  assert.ok(html.startsWith("<span data-name='a&lt;b&gt;c'>"), html);
+  assert.ok(html.includes("<span class='markdown-user-name'>a&lt;b&gt;c</span>"), html);
+});
+
+test('a user name that is escaped already is not escaped again', () => {
+  assert.ok(fromTags('<tag data-tag="a&amp;b-2-male"></tag>').includes('>a&amp;b</span>'));
+});

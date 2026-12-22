@@ -2,8 +2,6 @@
 import React, { useMemo } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { Components } from 'react-markdown';
-import rehypeHighlight from 'rehype-highlight';
-import rehypeRaw from 'rehype-raw';
 import DOMPurify from 'dompurify';
 
 import { useImageViewer } from '@/providers/ImageViewer';
@@ -11,6 +9,7 @@ import { useImageViewer } from '@/providers/ImageViewer';
 import ActionLink from '@/components/features/action-link';
 
 import { isInviteLink } from '@/utils/invite-link';
+import { ALLOWED_ATTR, ALLOWED_TAGS, REHYPE_PLUGINS } from '@/utils/markdown-allowlist';
 import { fromTags } from '@/utils/tag-converter';
 
 import 'highlight.js/styles/github.css';
@@ -20,59 +19,6 @@ interface MarkdownContentProps {
   isSelectable?: boolean;
   imageSize?: 'small' | 'medium' | 'big';
 }
-
-const ALLOWED_TAGS = [
-  'span',
-  'img',
-  'p',
-  'br',
-  'h1',
-  'h2',
-  'h3',
-  'ul',
-  'ol',
-  'li',
-  'blockquote',
-  'a',
-  'u',
-  'table',
-  'thead',
-  'tbody',
-  'tr',
-  'th',
-  'td',
-  'hr',
-  'strong',
-  'em',
-  'code',
-  'pre',
-  'yt',
-  'tw',
-  'kick',
-  'tag',
-  'time',
-];
-
-const ALLOWED_ATTR: string[] = [
-  'id',
-  'src',
-  'alt',
-  'class',
-  'href',
-  'controls',
-  'width',
-  'height',
-  'allowfullscreen',
-  'loading',
-  'type',
-  'style',
-  'data-yt',
-  'data-tw',
-  'data-kick',
-  'data-tag',
-  'data-timestamp',
-  'customlink',
-];
 
 const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownText, isSelectable = true, imageSize = 'small' }) => {
   const { selectImage } = useImageViewer();
@@ -119,7 +65,7 @@ const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownTe
 
   return (
     <div className={`markdown-content image-size-${imageSize}`} style={{ userSelect: isSelectable ? 'text' : 'none' }}>
-      <ReactMarkdown remarkPlugins={[]} rehypePlugins={[rehypeRaw, rehypeHighlight]} components={components} skipHtml={false} unwrapDisallowed={false}>
+      <ReactMarkdown remarkPlugins={[]} rehypePlugins={REHYPE_PLUGINS} components={components} skipHtml={false} unwrapDisallowed={false}>
         {converted}
       </ReactMarkdown>
     </div>

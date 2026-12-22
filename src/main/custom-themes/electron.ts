@@ -1,5 +1,3 @@
-import fs from 'fs';
-import path from 'path';
 import { app, ipcMain } from 'electron';
 
 import type * as Types from '@/types';
@@ -7,6 +5,8 @@ import type * as Types from '@/types';
 import Logger from '@/utils/logger';
 
 import { broadcast, store } from '@/main/electron';
+
+import { saveThemeImage } from './images';
 
 export function registerCustomThemesHandlers(): void {
   ipcMain.on('get-custom-themes', (event) => {
@@ -45,20 +45,9 @@ export function registerCustomThemesHandlers(): void {
     broadcast('current-theme', theme);
   });
 
-  ipcMain.handle('save-image', async (_, buffer: ArrayBuffer, directory: string, filenamePrefix: string, extension: string): Promise<string | null> => {
+  ipcMain.handle('save-image', async (_, image: Uint8Array): Promise<string | null> => {
     try {
-      const userDataPath = app.getPath('userData');
-      const directoryPath = path.join(userDataPath, directory);
-
-      if (!fs.existsSync(directoryPath)) {
-        fs.mkdirSync(directoryPath, { recursive: true });
-      }
-
-      const timestamp = Date.now();
-      const fileName = `${filenamePrefix}-${timestamp}.${extension}`;
-      const filePath = path.join(directoryPath, fileName);
-      fs.writeFileSync(filePath, Buffer.from(buffer));
-      return `local-resource://${directory}/${fileName}`;
+      return saveThemeImage(app.getPath('userData'), image);
     } catch (e) {
       const errorMessage = e instanceof Error ? e.message : String(e);
       new Logger('FILE_STORAGE').error(`Electron Storage Error: ${errorMessage}`);
