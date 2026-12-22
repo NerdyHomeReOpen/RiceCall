@@ -40,14 +40,14 @@ export function setCurrentTheme(theme: Types.Theme | null): void {
   eventEmitter.emit('current-theme', theme);
 }
 
-export async function saveImage(buffer: ArrayBuffer): Promise<string | null> {
+export async function saveImage(image: Uint8Array): Promise<string | null> {
   return new Promise<string | null>((resolve) => {
     try {
-      const blob = new Blob([buffer]);
+      const blob = new Blob([image as unknown as ArrayBuffer]);
       const reader = new FileReader();
 
       reader.onloadend = () => {
-        new Logger('SYSTEM').info(`Saved image (${buffer.byteLength} bytes)`);
+        new Logger('SYSTEM').info(`Saved image (${image.byteLength} bytes)`);
         resolve(reader.result as string);
       };
 

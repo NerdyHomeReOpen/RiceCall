@@ -152,9 +152,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
 
     image.arrayBuffer().then((arrayBuffer) => {
       openImageCropper(new Uint8Array(arrayBuffer), async (imageUint8Array) => {
-        const buffer = imageUint8Array.buffer;
-
-        const imageUrl = await ipc.customThemes.saveImage(buffer as ArrayBuffer).catch((e: unknown) => {
+        const imageUrl = await ipc.customThemes.saveImage(imageUint8Array).catch((e: unknown) => {
           const errorMessage = e instanceof Error ? e.message : String(e);
           new Logger('CHANGE_THEME').error(`Error saving image: ${errorMessage}`);
           return null;

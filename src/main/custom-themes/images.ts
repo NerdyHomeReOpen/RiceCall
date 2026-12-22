@@ -5,7 +5,7 @@ const THEME_IMAGE_DIRECTORY = 'custom_themes';
 const THEME_IMAGE_URL_PATTERN = new RegExp(`^local-resource://${THEME_IMAGE_DIRECTORY}/(theme-\\d+\\.webp)$`);
 
 // Returns the address the stored theme keeps, so the directory and file name cannot change without migrating the saved themes.
-export function saveThemeImage(userDataPath: string, image: ArrayBuffer): string {
+export function saveThemeImage(userDataPath: string, image: Uint8Array): string {
   const directoryPath = path.join(userDataPath, THEME_IMAGE_DIRECTORY);
   const fileName = `theme-${Date.now()}.webp`;
   fs.mkdirSync(directoryPath, { recursive: true });

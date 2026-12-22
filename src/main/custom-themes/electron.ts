@@ -45,7 +45,7 @@ export function registerCustomThemesHandlers(): void {
     broadcast('current-theme', theme);
   });
 
-  ipcMain.handle('save-image', async (_, image: ArrayBuffer): Promise<string | null> => {
+  ipcMain.handle('save-image', async (_, image: Uint8Array): Promise<string | null> => {
     try {
       return saveThemeImage(app.getPath('userData'), image);
     } catch (e) {

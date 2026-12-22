@@ -15,7 +15,7 @@ export const customThemes = {
   onUpdate: (callback: (themes: Types.Theme[]) => void): (() => void) => {
     return modules.default.listen('custom-themes', callback);
   },
-  saveImage: async (image: ArrayBuffer): Promise<string | null> => {
+  saveImage: async (image: Uint8Array): Promise<string | null> => {
     return await modules.default.saveImage(image);
   },
   current: {
