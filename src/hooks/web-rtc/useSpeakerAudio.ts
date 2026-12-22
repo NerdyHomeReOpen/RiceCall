@@ -6,6 +6,7 @@ import * as Store from '@/store';
 
 import Logger from '@/utils/logger';
 
+import { logFailure } from './log-failure';
 import type { SharedRefs } from './useSharedRefs';
 import { detectSpeaking } from './detect-speaking';
 
@@ -51,7 +52,10 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
   const initSpeakerAudio = useCallback(
     (userId: string, stream: MediaStream) => {
       if (!audioContextRef.current || !outputDestinationRef.current || !masterGainNodeRef.current) {
-        initAudioContext().then(() => initSpeakerAudio(userId, stream));
+        initAudioContext()
+          .then(() => initSpeakerAudio(userId, stream))
+          .catch(logFailure('Initialize speaker audio'));
+
         return;
       }
 
@@ -77,7 +81,7 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
       speaker.volume = 0;
       speaker.autoplay = true;
       speaker.style.display = 'none';
-      speaker.play().catch(() => {});
+      speaker.play().catch(logFailure('Play speaker audio'));
       speaker.remove();
     },
     [removeSpeakerAudio, initAudioContext, audioContextRef, outputDestinationRef, masterGainNodeRef, speakerNodesRef, animationFrameIdsRef, audioProducerRef],

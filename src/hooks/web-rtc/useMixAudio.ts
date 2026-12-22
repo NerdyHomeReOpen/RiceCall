@@ -6,6 +6,7 @@ import * as Store from '@/store';
 
 import Logger from '@/utils/logger';
 
+import { logFailure } from './log-failure';
 import type { SharedRefs } from './useSharedRefs';
 import { detectSpeaking } from './detect-speaking';
 
@@ -43,7 +44,10 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
   const initMixAudio = useCallback(
     (systemStream: MediaStream) => {
       if (!audioContextRef.current || !inputDestinationRef.current || !inputAnalyserRef.current) {
-        initAudioContext().then(() => initMixAudio(systemStream));
+        initAudioContext()
+          .then(() => initMixAudio(systemStream))
+          .catch(logFailure('Initialize mix audio'));
+
         return;
       }
 
@@ -69,7 +73,7 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
 
   const startMixing = useCallback(() => {
     if (!Store.store.getState().webrtc.isMicTaken) return;
-    ipc.loopbackAudio.enable();
+    ipc.loopbackAudio.enable().catch(logFailure('Enable loopback audio'));
 
     navigator.mediaDevices
       .getDisplayMedia({
@@ -98,7 +102,7 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
   }, [initMixAudio]);
 
   const stopMixing = useCallback(() => {
-    ipc.loopbackAudio.disable();
+    ipc.loopbackAudio.disable().catch(logFailure('Disable loopback audio'));
     removeMixAudio();
     Store.store.dispatch(Store.setWebRTC({ isMixModeActive: false }));
   }, [removeMixAudio]);

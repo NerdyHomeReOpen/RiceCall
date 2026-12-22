@@ -13,6 +13,7 @@ import { useWebRTC } from '@/providers/WebRTC';
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
+import { logFailure } from '@/hooks/web-rtc/log-failure';
 
 const VOLUME_LEVEL_POSITIONS: Record<number, string> = {
   1: 'bg-[position:-24px_0]',
@@ -165,7 +166,7 @@ const MicButton: React.FC = React.memo(() => {
   };
 
   useEffect(() => {
-    if (isMicTaken && !isControlled) takeMic(currentChannel.channelId);
+    if (isMicTaken && !isControlled) takeMic(currentChannel.channelId).catch(logFailure('Take mic'));
     else releaseMic();
 
     stopMixing();

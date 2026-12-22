@@ -61,8 +61,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
   const initMicAudio = useCallback(
     async (stream: MediaStream) => {
       if (!audioContextRef.current || !inputDestinationRef.current || !inputAnalyserRef.current) {
-        initAudioContext().then(() => initMicAudio(stream));
-        return;
+        await initAudioContext();
+        return await initMicAudio(stream);
       }
 
       removeMicAudio();
@@ -106,12 +106,10 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
           ...(inputAudioDeviceRef.current ? { deviceId: { exact: inputAudioDeviceRef.current } } : {}),
         },
       })
-      .then((stream) => {
-        initMicAudio(stream);
-      })
+      .then((stream) => initMicAudio(stream))
       .catch((e: unknown) => {
         const errorMessage = e instanceof Error ? e.message : String(e);
-        new Logger('WEB_RTC').error(`Access input device failed: ${errorMessage}`);
+        new Logger('WEB_RTC').error(`Start microphone failed: ${errorMessage}`);
       });
 
     Store.store.dispatch(Store.setWebRTC({ isMicTaken: true }));

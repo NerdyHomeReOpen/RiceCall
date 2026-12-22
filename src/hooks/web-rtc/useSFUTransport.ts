@@ -6,6 +6,7 @@ import * as Store from '@/store';
 
 import Logger from '@/utils/logger';
 
+import { logFailure } from './log-failure';
 import type { SharedRefs } from './useSharedRefs';
 
 type CandidatePairInfo = Pick<RTCIceCandidatePairStats, 'state' | 'currentRoundTripTime' | 'requestsSent' | 'responsesReceived' | 'localCandidateId' | 'remoteCandidateId'>;
@@ -102,8 +103,8 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
   const setupSend = useCallback(
     async (channelId: string) => {
       if (!inputDestinationRef.current) {
-        initAudioContext().then(() => setupSend(channelId));
-        return;
+        await initAudioContext();
+        return await setupSend(channelId);
       }
 
       const track = inputDestinationRef.current.stream.getAudioTracks()[0];
@@ -210,7 +211,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
               sendRetryTimerRef.current = null;
               const channelId = currentChannelIdRef.current;
               if (!channelId) return;
-              setupSend(channelId);
+              setupSend(channelId).catch(logFailure('Retry send transport'));
             }, delay);
 
             new Logger('WEB_RTC').info(`Retrying send transport in ${delay}ms (attempt ${sendRetryCountRef.current})`);
@@ -331,7 +332,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
               receiveRetryTimerRef.current = null;
               const channelId = currentChannelIdRef.current;
               if (!channelId) return;
-              setupReceive(channelId);
+              setupReceive(channelId).catch(logFailure('Retry recv transport'));
             }, delay);
 
             new Logger('WEB_RTC').info(`Retrying recv transport in ${delay}ms (attempt ${receiveRetryCountRef.current})`);
@@ -492,10 +493,10 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         receiveRetryTimerRef.current = null;
       }
 
-      await setupReceive(channelId);
+      await setupReceive(channelId).catch(logFailure('Set up recv transport'));
 
       if (Store.store.getState().webrtc.isMicTaken) {
-        await setupSend(channelId);
+        await setupSend(channelId).catch(logFailure('Set up send transport'));
       }
     });
 
@@ -552,9 +553,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         const activeTransport = [sendTransport, receiveTransport].find((t) => t?.connectionState === 'connected') ?? null;
 
         if (activeTransport) {
-          const stats = await activeTransport.getStats();
+          const stats = await activeTransport.getStats().catch(() => null);
 
-          stats.forEach((report) => {
+          stats?.forEach((report) => {
             if (report.type === 'candidate-pair' && report.state === 'succeeded') {
               if (report.currentRoundTripTime) {
                 Store.store.dispatch(Store.setWebRTC({ latency: Math.round(report.currentRoundTripTime * 1000) }));

@@ -6,6 +6,7 @@ import * as Store from '@/store';
 
 import Logger from '@/utils/logger';
 
+import { logFailure } from '@/hooks/web-rtc/log-failure';
 import { useSharedRefs } from '@/hooks/web-rtc/useSharedRefs';
 import { useAudioContext } from '@/hooks/web-rtc/useAudioContext';
 import { useMicAudio } from '@/hooks/web-rtc/useMicAudio';
@@ -28,7 +29,7 @@ interface WebRTCContextType {
   unmuteUser: (userId: string) => void;
   pressSpeakKey: () => void;
   releaseSpeakKey: () => void;
-  takeMic: (channelId: string) => void;
+  takeMic: (channelId: string) => Promise<void>;
   releaseMic: () => void;
   toggleMixMode: () => void;
   toggleRecording: () => void;
@@ -93,7 +94,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
 
   useEffect(() => {
     initLocalStorage();
-    initAudioContext();
+    initAudioContext().catch(logFailure('Initialize audio context'));
   }, [initLocalStorage, initAudioContext]);
 
   useEffect(() => {
