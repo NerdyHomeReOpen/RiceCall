@@ -6,7 +6,7 @@ import { emitApiFailure } from '@/api/failure-events';
 
 import { toFailureDialog } from '@/utils/failure-message';
 
-import { createPopup, store } from '@/main/web';
+import { goToLoginPage, openFailureDialog, store } from '@/main/web';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/web';
 
 import { renewSession } from './renewal';
@@ -30,7 +30,7 @@ export async function logout(): Promise<void> {
   store.set('token', '');
   removeToken();
   disconnectSocket();
-  window.location.href = '/auth';
+  goToLoginPage();
 }
 
 export async function register(formData: { account: string; password: string; email: string; name: string; locale: string }): Promise<ApiResult<null>> {
@@ -63,11 +63,11 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
 
   store.set('token', '');
   removeToken();
-  window.location.href = '/auth';
+  goToLoginPage();
   const dialog = toFailureDialog(result.error);
 
   // The login screen is already showing, so a stale token opens nothing.
-  if (dialog) createPopup('dialogError', 'dialogError', dialog, true);
+  if (dialog) openFailureDialog({ type: 'dialogError', data: dialog });
   else if (!isFailureIn(result.error, SESSION_FAILURES)) emitApiFailure(result.error);
 
   return result;

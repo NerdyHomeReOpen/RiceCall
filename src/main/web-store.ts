@@ -1,8 +1,11 @@
 import type * as Types from '@/types';
 
+import type { FailureDialog } from '@/utils/failure-message';
+
 export interface KeyValueStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem(key: string): void;
 }
 
 export function toStorageKey(key: keyof Types.StoreType): string {
@@ -39,3 +42,27 @@ export class WebStore {
     this.storage.setItem(toStorageKey(key), JSON.stringify(value));
   }
 }
+
+const LOGIN_PAGE_DIALOG_KEY = 'login-page-dialog';
+
+export type LoginPageDialogData = { type: 'dialogAlert' | 'dialogError'; data: FailureDialog };
+
+// Loading the login page discards every popup, so a dialog opened on the way there is kept for the new page.
+export class LoginPageDialog {
+  public isLeaving = false;
+
+  // False on a page that stays: the caller opens the dialog there.
+  public keep(dialog: LoginPageDialogData, storage: KeyValueStorage = sessionStorage): boolean {
+    if (this.isLeaving) storage.setItem(LOGIN_PAGE_DIALOG_KEY, JSON.stringify(dialog));
+    return this.isLeaving;
+  }
+
+  // The page being left can still mount its popups, and would take the dialog with it.
+  public take(storage: KeyValueStorage = sessionStorage): LoginPageDialogData | null {
+    const value = this.isLeaving ? null : storage.getItem(LOGIN_PAGE_DIALOG_KEY);
+    if (value !== null) storage.removeItem(LOGIN_PAGE_DIALOG_KEY);
+    return value === null ? null : (JSON.parse(value) as LoginPageDialogData);
+  }
+}
+
+export const loginPageDialog = new LoginPageDialog();

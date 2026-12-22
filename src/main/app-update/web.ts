@@ -1,6 +1,6 @@
 import type * as Types from '@/types';
 
-import { createPopup } from '@/main/web';
+import { openFailureDialog } from '@/main/web';
 
 // The web build has no installer, so the update window never opens there.
 export function getAppUpdateState(): Types.AppUpdateState {
@@ -13,5 +13,5 @@ export function appUpdateQuit(): void {}
 
 // Reloading the page loads the newest web build, so a refused version only needs the message.
 export function appUpdateStartRequired(): void {
-  createPopup('dialogAlert', 'dialogAlert', { message: 'message:version-too-low' }, true);
+  openFailureDialog({ type: 'dialogAlert', data: { message: 'message:version-too-low', parameter: {} } });
 }

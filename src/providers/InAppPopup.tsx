@@ -6,6 +6,7 @@ import type * as Types from '@/types';
 import Logger from '@/utils/logger';
 
 import { eventEmitter } from '@/main/event';
+import { loginPageDialog } from '@/main/web-store';
 
 import PopupHeader from '@/components/layout/popup-header';
 import MaximizedPopup from '@/components/features/maximized-popup';
@@ -82,6 +83,8 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
 
   useEffect(() => {
     eventEmitter.on('open-popup', open);
+    const kept = loginPageDialog.take();
+    if (kept) void open(kept.type, kept.type, kept.data);
 
     return () => {
       eventEmitter.off('open-popup', open);

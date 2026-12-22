@@ -15,7 +15,7 @@ import { appUpdateStartRequired } from '@/main/app-update/web';
 import { autoLogin, logout, renewToken } from '@/main/auth/web';
 
 import packageJson from '../../package.json';
-import { WebStore } from './web-store';
+import { type LoginPageDialogData, WebStore, loginPageDialog } from './web-store';
 import { eventEmitter } from './event';
 
 export const START_TIMESTAMP = Date.now();
@@ -142,6 +142,16 @@ export function createPopup(type: Types.PopupType, id: string, initialData: unkn
   eventEmitter.emit('open-popup', type, id, initialData, shouldForce);
 }
 
+// Only for failures that can end the session; any other dialog belongs to the page being left.
+export function openFailureDialog(dialog: LoginPageDialogData): void {
+  if (!loginPageDialog.keep(dialog)) createPopup(dialog.type, dialog.type, dialog.data, true);
+}
+
+export function goToLoginPage(): void {
+  loginPageDialog.isLeaving = true;
+  window.location.href = '/auth';
+}
+
 export function closeAllPopups(): void {
   eventEmitter.emit('close-all-popups');
 }
@@ -182,7 +192,7 @@ async function onReady() {
     createApiFailureListener({
       logout,
       openUpdate: appUpdateStartRequired,
-      openAlert: (dialog) => createPopup('dialogAlert', 'dialogAlert', dialog, true),
+      openAlert: (data) => openFailureDialog({ type: 'dialogAlert', data }),
     }),
   );
 
