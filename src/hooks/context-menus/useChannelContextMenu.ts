@@ -50,7 +50,7 @@ export const useChannelContextMenu = ({
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addJoinChannelOption({ isShown: !isInChannel, isDisabled: !canJoin }, () => connectChannel(currentServer.serverId, channel.channelId, canJoin, isPasswordNeeded))
+        .addJoinChannelOption({ isShown: !isInChannel, isDisabled: !canJoin }, () => connectChannel(currentServer.serverId, channel.channelId, isPasswordNeeded))
         .addViewOrEditOption(() => openChannelSetting(user.userId, currentServer.serverId, channel.channelId))
         .addSeparator()
         .addCreateChannelOption({ isShown: canCreateChannel }, () => openCreateChannel(user.userId, currentServer.serverId))

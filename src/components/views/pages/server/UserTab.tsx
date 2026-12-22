@@ -22,10 +22,9 @@ interface UserTabProps {
   member: Types.OnlineMember;
   channel: Types.MyChannel;
   isPasswordNeeded: boolean;
-  canJoin: boolean;
 }
 
-const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswordNeeded, canJoin }) => {
+const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswordNeeded }) => {
   const { showContextMenu, showUserInfoBlock } = useContextMenu();
   const { muteUser, unmuteUser } = useWebRTC();
   const { setCurrentUserRef } = useLocateMeContext();
@@ -81,7 +80,6 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
     isFriend,
     isInQueue,
     isChannelQueueMode,
-    canJoin,
     isPasswordNeeded,
     onMuteUser: muteUser,
     onUnmuteUser: unmuteUser,

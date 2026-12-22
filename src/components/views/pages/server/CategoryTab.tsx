@@ -101,7 +101,8 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   };
 
   const handleTabDoubleClick = () => {
-    connectChannel(currentServer.serverId, category.channelId, canJoin, isPasswordNeeded);
+    if (isInChannel || isReadonlyChannel) return;
+    connectChannel(currentServer.serverId, category.channelId, isPasswordNeeded);
   };
 
   const handleTabDragStart = (e: React.DragEvent) => {
@@ -176,7 +177,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
       </div>
       <div style={isExpanded ? {} : { display: 'none' }}>
         {sortedCategoryMembers.map((member) => (
-          <UserTab key={member.userId} member={member} channel={category} canJoin={canJoin} isPasswordNeeded={isPasswordNeeded} />
+          <UserTab key={member.userId} member={member} channel={category} isPasswordNeeded={isPasswordNeeded} />
         ))}
       </div>
       <div className="flex flex-col [&>*]:pl-[25px]" style={isExpanded ? {} : { display: 'none' }}>

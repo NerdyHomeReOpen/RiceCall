@@ -35,7 +35,6 @@ interface UseMemberContextMenuProps {
   isFriend: boolean;
   isInQueue: boolean;
   isChannelQueueMode: boolean;
-  canJoin: boolean;
   isPasswordNeeded: boolean;
   onMuteUser: (userId: string) => void;
   onUnmuteUser: (userId: string) => void;
@@ -51,7 +50,6 @@ export const useMemberContextMenu = ({
   isFriend,
   isInQueue,
   isChannelQueueMode,
-  canJoin,
   isPasswordNeeded,
   onMuteUser,
   onUnmuteUser,
@@ -84,7 +82,7 @@ export const useMemberContextMenu = ({
     const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.isShown);
 
     return new ContextMenu()
-      .addJoinMemberChannelOption({ isShown: canJoinMemberChannel }, () => connectChannel(currentServer.serverId, channel.channelId, canJoin, isPasswordNeeded))
+      .addJoinMemberChannelOption({ isShown: canJoinMemberChannel }, () => connectChannel(currentServer.serverId, channel.channelId, isPasswordNeeded))
       .addAddToQueueOption({ isShown: canAddToQueue, isDisabled: isInQueue }, () => addMemberToQueue(member.userId, currentServer.serverId, channel.channelId))
       .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(member.userId))
       .addViewProfileOption({ isShown: true }, () => openUserInfo(member.userId))
@@ -116,7 +114,6 @@ export const useMemberContextMenu = ({
     currentChannel,
     isMuted,
     isInQueue,
-    canJoin,
     isPasswordNeeded,
     isSelf,
     canJoinMemberChannel,

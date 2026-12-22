@@ -52,9 +52,7 @@ export function clearQueue(serverId: Types.Server['serverId'], channelId: Types.
   openAlertDialog(t('confirm-clear-queue'), () => ipc.socket.send('clearQueue', { serverId, channelId }));
 }
 
-export function connectChannel(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], canJoin: boolean, isPasswordNeeded: boolean): void {
-  if (!canJoin) return;
-
+export function connectChannel(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], isPasswordNeeded: boolean): void {
   if (isPasswordNeeded) openChannelPassword((password) => ipc.socket.send('connectChannel', { serverId, channelId, password }));
   else ipc.socket.send('connectChannel', { serverId, channelId });
 }
