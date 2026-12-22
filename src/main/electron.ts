@@ -56,7 +56,7 @@ export const MAIN_TITLE = `RiceCall${PROFILE_SUFFIX}`;
 export const VERSION_TITLE = `RiceCall v${app.getVersion()}${PROFILE_SUFFIX}`;
 export const IS_DEVELOPMENT = process.argv.includes('--dev');
 export const PORT = 3000;
-export const PRELOAD_PATH = IS_DEVELOPMENT ? path.join(app.getAppPath(), 'preload.ts') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
+export const PRELOAD_PATH = IS_DEVELOPMENT ? path.join(app.getAppPath(), 'preload.js') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
 export const BASE_URI = IS_DEVELOPMENT ? `http://localhost:${PORT}` : 'app://-';
 export const APP_ICON = getIconPath('icon');
 
