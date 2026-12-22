@@ -19,6 +19,10 @@ export const SESSION_FAILURES = ['message:login-required'] as const;
 
 export const ACCOUNT_FAILURES = ['message:account-suspended', 'message:unactivated-account'] as const;
 export const VERSION_FAILURES = ['message:version-too-low'] as const;
+
+// Failures the one listener of each runtime handles, so a caller never shows them itself.
+export const CENTRAL_FAILURES: readonly string[] = [...SESSION_FAILURES, ...ACCOUNT_FAILURES, ...VERSION_FAILURES];
+
 export const MAX_RETRIES = 3;
 const GATEWAY_STATUSES = new Set([502, 503, 504, 520, 521, 522, 523, 524]);
 
