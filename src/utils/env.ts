@@ -37,7 +37,16 @@ function pickEnv(source: Record<string, string | null | undefined>, fallback: En
 
 async function loadEnv(environment: 'dev' | 'prod' = 'prod') {
   const load = ++latestLoad;
-  let loadedEnvironment = pickEnv(process.env);
+
+  // Next.js puts a value into the web build only where process.env.NAME is written out, so these are not read through pickEnv.
+  let loadedEnvironment: EnvType = {
+    ...pickEnv(process.env),
+    MAIN_SERVICE_URL: process.env.MAIN_SERVICE_URL || '',
+    MAIN_SERVICE_WS_URL: process.env.MAIN_SERVICE_WS_URL || '',
+    DOCS_BASE_URL: process.env.DOCS_BASE_URL || '',
+    WEBSITE_PUBLIC_URL: process.env.WEBSITE_PUBLIC_URL || '',
+    SHOW_PUBLIC_URL: process.env.SHOW_PUBLIC_URL || '',
+  };
 
   // The web build has no .env.dev to read, so its test environment endpoints are built in under the *_DEV_URL names.
   if (!isMain() && environment === 'dev') {
