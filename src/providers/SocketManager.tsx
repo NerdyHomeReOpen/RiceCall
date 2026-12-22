@@ -227,9 +227,9 @@ const SocketManager: React.FC = React.memo(() => {
       }, []);
 
       dispatch(Store.addFriendActivities(newActivities));
-      const newCurrentServerId = args[0].update.currentServerId;
+      const hasServerChanged = args.some(({ update }) => update.currentServerId !== undefined && update.currentServerId !== userRef.current.currentServerId);
 
-      if (newCurrentServerId !== undefined && newCurrentServerId !== userRef.current.currentServerId) {
+      if (hasServerChanged) {
         dispatch(Store.clearChannels());
         dispatch(Store.clearOnlineMembers());
         dispatch(Store.clearMemberApplications());
@@ -239,8 +239,10 @@ const SocketManager: React.FC = React.memo(() => {
         dispatch(Store.clearChannelEvents());
       }
 
-      dispatch(Store.updateUser(args[0].update));
-      if (args[0].update.userId) localStorage.setItem('user-id', args[0].update.userId);
+      args.forEach(({ update }) => {
+        dispatch(Store.updateUser(update));
+        if (update.userId) localStorage.setItem('user-id', update.userId);
+      });
     });
 
     return () => unsubscribe();
@@ -411,6 +413,14 @@ const SocketManager: React.FC = React.memo(() => {
   }, [dispatch]);
 
   useEffect(() => {
+    const unsubscribe = ipc.socket.on('serverMemberApplicationUpdate', (...args) => {
+      dispatch(Store.updateMemberApplications(args));
+    });
+
+    return () => unsubscribe();
+  }, [dispatch]);
+
+  useEffect(() => {
     const unsubscribe = ipc.socket.on('serverMemberApplicationRemove', (...args) => {
       dispatch(Store.removeMemberApplications(args));
     });
@@ -530,8 +540,10 @@ const SocketManager: React.FC = React.memo(() => {
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('directMessage', (...args) => {
-      const targetId = getDirectMessageTargetId(args[0], userRef.current.userId);
-      ipc.popup.open('directMessage', `directMessage-${targetId}`, { targetId, event: 'directMessage', message: args[0] }, false);
+      args.forEach((item) => {
+        const targetId = getDirectMessageTargetId(item, userRef.current.userId);
+        ipc.popup.open('directMessage', `directMessage-${targetId}`, { targetId, event: 'directMessage', message: item }, false);
+      });
     });
 
     return () => unsubscribe();
