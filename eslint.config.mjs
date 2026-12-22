@@ -25,6 +25,26 @@ const eslintConfig = [
       '@typescript-eslint/consistent-type-imports': 'off',
     },
   },
+  {
+    files: ['src/**'],
+    ignores: ['src/api/**'],
+    rules: {
+      'no-restricted-globals': ['error', { name: 'fetch', message: 'Send requests from src/api/.' }],
+      'no-restricted-properties': [
+        'error',
+        { object: 'window', property: 'fetch', message: 'Send requests from src/api/.' },
+        { object: 'globalThis', property: 'fetch', message: 'Send requests from src/api/.' },
+      ],
+    },
+  },
+  {
+    // The Electron renderer has no login token, so screens go through ipc.
+    files: ['src/**'],
+    ignores: ['src/api/**', 'src/main/**'],
+    rules: {
+      'no-restricted-imports': ['error', { patterns: [{ group: ['@/api', '@/api/*'], message: 'Only src/main/ imports the api layer; screens call ipc.*.' }] }],
+    },
+  },
 ];
 
 export default eslintConfig;
