@@ -45,7 +45,8 @@ const ServerSearchBar: React.FC = React.memo(() => {
     }
 
     ipc.api.searchServer({ query }).then((result) => {
-      const currentQuery = queryRef.current;
+      // The user has since typed something else, cleared the box or clicked away, which clears it.
+      if (inputRef.current?.value !== query) return;
       clearSearchState();
 
       if (!result.ok) {
@@ -56,14 +57,14 @@ const ServerSearchBar: React.FC = React.memo(() => {
       if (!result.data.length) return;
 
       const sorted = [...result.data].sort((a, b) => {
-        const aHasId = a.displayId.toString().includes(currentQuery);
-        const bHasId = b.displayId.toString().includes(currentQuery);
+        const aHasId = a.displayId.toString().includes(query);
+        const bHasId = b.displayId.toString().includes(query);
         return Number(bHasId) - Number(aHasId);
       });
 
       const { exact, personal, related } = sorted.reduce<{ exact: Types.Server | null; personal: Types.Server[]; related: Types.Server[] }>(
         (grouped, server) => {
-          if (server.specialId === currentQuery || server.displayId === currentQuery) grouped.exact = server;
+          if (server.specialId === query || server.displayId === query) grouped.exact = server;
           else if (servers.some((personalServer) => personalServer.serverId === server.serverId)) grouped.personal.push(server);
           else grouped.related.push(server);
 
