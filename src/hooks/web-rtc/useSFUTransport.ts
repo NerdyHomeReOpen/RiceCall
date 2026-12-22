@@ -138,19 +138,25 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       const sendTransport = deviceRef.current.createSendTransport(transport);
 
       sendTransport.on('connect', ({ dtlsParameters }, callback, errorCallback) => {
-        ipc.socket.emit('connectSfuTransport', { transportId: sendTransport.id, dtlsParameters }).then((result) => {
-          if (!result.ok) return errorCallback(new Error(result.error.message));
-          new Logger('WEB_RTC').info('SendTransport connected to SFU');
-          callback();
-        });
+        ipc.socket
+          .emit('connectSfuTransport', { transportId: sendTransport.id, dtlsParameters })
+          .then((result) => {
+            if (!result.ok) return errorCallback(new Error(result.error.message));
+            new Logger('WEB_RTC').info('SendTransport connected to SFU');
+            callback();
+          })
+          .catch(errorCallback);
       });
 
       sendTransport.on('produce', ({ kind, rtpParameters }, callback, errorCallback) => {
-        ipc.socket.emit('createSfuProducer', { transportId: sendTransport.id, kind, rtpParameters, channelId }).then((result) => {
-          if (!result.ok) return errorCallback(new Error(result.error.message));
-          new Logger('WEB_RTC').info('SendTransport produced to SFU');
-          callback({ id: result.data.id });
-        });
+        ipc.socket
+          .emit('createSfuProducer', { transportId: sendTransport.id, kind, rtpParameters, channelId })
+          .then((result) => {
+            if (!result.ok) return errorCallback(new Error(result.error.message));
+            new Logger('WEB_RTC').info('SendTransport produced to SFU');
+            callback({ id: result.data.id });
+          })
+          .catch(errorCallback);
       });
 
       sendTransport.on('connectionstatechange', async (s) => {
@@ -289,11 +295,14 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       const receiveTransport = deviceRef.current.createRecvTransport(transport);
 
       receiveTransport.on('connect', ({ dtlsParameters }, callback, errorCallback) => {
-        ipc.socket.emit('connectSfuTransport', { transportId: receiveTransport.id, dtlsParameters }).then((result) => {
-          if (!result.ok) return errorCallback(new Error(result.error.message));
-          new Logger('WEB_RTC').info('RecvTransport connected to SFU');
-          callback();
-        });
+        ipc.socket
+          .emit('connectSfuTransport', { transportId: receiveTransport.id, dtlsParameters })
+          .then((result) => {
+            if (!result.ok) return errorCallback(new Error(result.error.message));
+            new Logger('WEB_RTC').info('RecvTransport connected to SFU');
+            callback();
+          })
+          .catch(errorCallback);
       });
 
       receiveTransport.on('connectionstatechange', (s) => {
