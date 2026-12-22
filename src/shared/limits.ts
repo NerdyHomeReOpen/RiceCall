@@ -12,5 +12,16 @@ export const PASSWORD_PATTERN = /^[A-Za-z0-9@$!%*#?&]+$/;
 export const USER_NAME_MIN_LENGTH = 1;
 export const USER_NAME_MAX_LENGTH = 32;
 export const USER_NAME_PATTERN = /^[A-Za-z0-9\u4e00-\u9fa5]+$/;
+export const SERVER_SLOGAN_MAX_LENGTH = 100;
+export const SERVER_APPLY_NOTICE_MAX_LENGTH = 200;
+export const GUEST_TEXT_WAIT_MAX_SECONDS = 9999;
+export const GUEST_TEXT_GAP_MAX_SECONDS = 9999;
 export const FRIEND_GROUP_MAX_COUNT = 20;
 export const SOCKET_BATCH_MAX_COUNT = 100;
+const OWNED_SERVER_BASE_COUNT = 3;
+const OWNED_SERVER_MAX_COUNT = 10;
+const LEVELS_PER_EXTRA_OWNED_SERVER = 5;
+
+export function getOwnedServerMaxCount(level: number): number {
+  return Math.min(OWNED_SERVER_BASE_COUNT + Math.floor(level / LEVELS_PER_EXTRA_OWNED_SERVER), OWNED_SERVER_MAX_COUNT);
+}

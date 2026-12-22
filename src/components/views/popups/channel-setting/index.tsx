@@ -13,7 +13,7 @@ import { editChannel } from '@/actions';
 
 import { MEMBER_MANAGEMENT_TABLE_FIELDS, BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS } from '@/constants';
 
-import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
+import { GUEST_TEXT_GAP_MAX_SECONDS, GUEST_TEXT_WAIT_MAX_SECONDS, MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -303,11 +303,11 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   };
 
   const handleGuestTextWaitTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setChannel((prev) => ({ ...prev, guestTextWaitSeconds: Math.max(0, Math.min(1000, parseInt(e.target.value) || 0)) }));
+    setChannel((prev) => ({ ...prev, guestTextWaitSeconds: Math.max(0, Math.min(GUEST_TEXT_WAIT_MAX_SECONDS, parseInt(e.target.value) || 0)) }));
   };
 
   const handleGuestTextGapTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setChannel((prev) => ({ ...prev, guestTextGapSeconds: Math.max(0, Math.min(1000, parseInt(e.target.value) || 0)) }));
+    setChannel((prev) => ({ ...prev, guestTextGapSeconds: Math.max(0, Math.min(GUEST_TEXT_GAP_MAX_SECONDS, parseInt(e.target.value) || 0)) }));
   };
 
   const handleModeratorQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -543,7 +543,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                     type="number"
                     value={channel.guestTextWaitSeconds}
                     min={0}
-                    max={1000}
+                    max={GUEST_TEXT_WAIT_MAX_SECONDS}
                     onChange={handleGuestTextWaitTimeChange}
                     className="w-[60px]"
                     readOnly={isReadOnly}
@@ -559,7 +559,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                     type="number"
                     value={channel.guestTextGapSeconds}
                     min={0}
-                    max={1000}
+                    max={GUEST_TEXT_GAP_MAX_SECONDS}
                     onChange={handleGuestTextGapTimeChange}
                     className="w-[60px]"
                     readOnly={isReadOnly}
