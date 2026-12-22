@@ -48,7 +48,6 @@ test('the web build has the addresses of both environments', async () => {
 
   for (const environment of ['prod', 'dev', 'prod']) {
     await Env.load(environment);
-    const { ERROR_SUBMISSION_URL: _, ...urls } = Env.get();
-    assert.deepEqual({ ...urls }, URLS[environment], environment);
+    assert.deepEqual({ ...Env.get() }, URLS[environment], environment);
   }
 });

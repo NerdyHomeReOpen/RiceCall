@@ -9,7 +9,6 @@ export type EnvType = {
   DOCS_BASE_URL: string;
   WEBSITE_PUBLIC_URL: string;
   SHOW_PUBLIC_URL: string;
-  ERROR_SUBMISSION_URL: string | null;
 };
 
 const DEFAULT_ENV: EnvType = {
@@ -18,20 +17,18 @@ const DEFAULT_ENV: EnvType = {
   DOCS_BASE_URL: '',
   WEBSITE_PUBLIC_URL: '',
   SHOW_PUBLIC_URL: '',
-  ERROR_SUBMISSION_URL: null,
 };
 
 let currentEnvironment: EnvType | null = null;
 let latestLoad = 0;
 
-function pickEnv(source: Record<string, string | null | undefined>, fallback: EnvType = DEFAULT_ENV): EnvType {
+function pickEnv(source: Record<string, string | undefined>, fallback: EnvType): EnvType {
   return {
     MAIN_SERVICE_URL: (source.MAIN_SERVICE_URL ?? fallback.MAIN_SERVICE_URL) || '',
     MAIN_SERVICE_WS_URL: (source.MAIN_SERVICE_WS_URL ?? fallback.MAIN_SERVICE_WS_URL) || '',
     DOCS_BASE_URL: (source.DOCS_BASE_URL ?? fallback.DOCS_BASE_URL) || '',
     WEBSITE_PUBLIC_URL: (source.WEBSITE_PUBLIC_URL ?? fallback.WEBSITE_PUBLIC_URL) || '',
     SHOW_PUBLIC_URL: (source.SHOW_PUBLIC_URL ?? fallback.SHOW_PUBLIC_URL) || '',
-    ERROR_SUBMISSION_URL: (source.ERROR_SUBMISSION_URL ?? fallback.ERROR_SUBMISSION_URL) || null,
   };
 }
 
@@ -40,7 +37,6 @@ async function loadEnv(environment: 'dev' | 'prod' = 'prod') {
 
   // Next.js puts a value into the web build only where process.env.NAME is written out, so these are not read through pickEnv.
   let loadedEnvironment: EnvType = {
-    ...pickEnv(process.env),
     MAIN_SERVICE_URL: process.env.MAIN_SERVICE_URL || '',
     MAIN_SERVICE_WS_URL: process.env.MAIN_SERVICE_WS_URL || '',
     DOCS_BASE_URL: process.env.DOCS_BASE_URL || '',

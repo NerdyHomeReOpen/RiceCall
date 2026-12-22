@@ -194,7 +194,6 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
             signalState: s,
             userId: localStorage.getItem('user-id') || 'unknown-user',
             channelId,
-            info,
           });
 
           new Logger('WEB_RTC').error(`SendTransport connection stats: ${JSON.stringify(info)}`);

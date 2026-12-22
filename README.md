@@ -32,7 +32,6 @@ cp .env.example .env
 | `DOCS_BASE_URL` | StaticJson 網址（語系、國家、工作人員清單） | 是 |
 | `WEBSITE_PUBLIC_URL` | 網站網址，結尾不加 `/` | 是 |
 | `SHOW_PUBLIC_URL` | Show 網址，結尾不加 `/` | 是 |
-| `ERROR_SUBMISSION_URL` | 錯誤回報網址 | 否 |
 
 要連測試伺服器時，另建 `.env.dev`，只寫要覆蓋的 key。在登入頁選「切換伺服器」→ 測試伺服器，Main Service、StaticJson、Website、Show 的網址就改用 `.env.dev` 的值（StaticJson 的 Dev 站是 `https://docs-dev.ricecall.com`）；選擇會保存。web 版讀不到 `.env.dev`，測試伺服器的網址在建置時從 `MAIN_SERVICE_DEV_URL`、`MAIN_SERVICE_WS_DEV_URL`、`DOCS_BASE_DEV_URL`、`WEBSITE_PUBLIC_DEV_URL`、`SHOW_PUBLIC_DEV_URL` 寫入。
 

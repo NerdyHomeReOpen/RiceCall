@@ -23,7 +23,6 @@ export type IpcRendererHandlers = {
     payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
   ) => Promise<ApiResult<ReturnType<Types.ClientToServerEventsWithAck[T]>>>;
   getInitialData: (id: string) => unknown | null;
-  errorSubmit: (errorId: string, error: Error) => void;
   exit: () => void;
   windowMinimize: (popupId?: string) => void;
   windowMaximize: () => void;
@@ -189,7 +188,7 @@ export type IpcRendererHandlers = {
   getUpdateCheckInterval: () => number;
   getUpdateChannel: () => string;
   serverSelect: (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; sentAt: number }) => void;
-  webRTCSignalStateChange: (formData: { signalState: string; userId: string; channelId: string; info?: unknown }) => void;
+  webRTCSignalStateChange: (formData: { signalState: string; userId: string; channelId: string }) => void;
   syncStoreState: (state: Types.StoreStateSnapshot) => void;
   getStoreState: () => Types.StoreStateSnapshot | null;
 };
