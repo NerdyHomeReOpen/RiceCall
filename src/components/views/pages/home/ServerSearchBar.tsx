@@ -47,6 +47,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
     ipc.api.searchServer({ query }).then((result) => {
       // The user has since typed something else, cleared the box or clicked away, which clears it.
       if (inputRef.current?.value !== query) return;
+
       clearSearchState();
 
       if (!result.ok) {
