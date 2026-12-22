@@ -24,7 +24,7 @@ export async function login(formData: { account: string; password: string }): Pr
   return result;
 }
 
-// Without a session there is nothing to end: the failure listener and the screens' handler may both log out, and before login it would close the login screen's popups.
+// Without a session there is nothing to end: the failure listener also runs for a refused login, and logging out then would close the login screen's popups.
 export async function logout(): Promise<void> {
   if (!getToken()) return;
   store.set('token', '');
