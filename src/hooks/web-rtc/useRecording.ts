@@ -6,6 +6,7 @@ import * as Store from '@/store';
 
 import { encodeAudio } from '@/utils/encode-audio';
 
+import { logFailure } from './log-failure';
 import type { SharedRefs } from './useSharedRefs';
 
 interface UseRecordingDependencies {
@@ -19,7 +20,10 @@ export const useRecording = (refs: SharedRefs, { initAudioContext }: UseRecordin
 
   const startRecording = useCallback(() => {
     if (!audioContextRef.current || !recorderDestinationRef.current) {
-      initAudioContext().then(() => startRecording());
+      initAudioContext()
+        .then(() => startRecording())
+        .catch(logFailure('Start recording'));
+
       return;
     }
 
@@ -46,7 +50,10 @@ export const useRecording = (refs: SharedRefs, { initAudioContext }: UseRecordin
 
   const stopRecording = useCallback(() => {
     if (!audioContextRef.current) {
-      initAudioContext().then(() => stopRecording());
+      initAudioContext()
+        .then(() => stopRecording())
+        .catch(logFailure('Stop recording'));
+
       return;
     }
 

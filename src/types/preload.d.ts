@@ -120,9 +120,9 @@ export type IpcRendererHandlers = {
   fetchMemberApplications: (params: { serverId: string }) => Promise<ApiResult<Types.MemberApplication[]>>;
   fetchMemberInvitation: (params: { receiverId: string; serverId: string }) => Promise<ApiResult<Types.MemberInvitation | null>>;
   fetchMemberInvitations: (params: { receiverId: string }) => Promise<ApiResult<Types.MemberInvitation[]>>;
-  fetchNotifications: (params: { region: Types.RegionKey }) => Promise<ApiResult<Types.Notification[]>>;
-  fetchAnnouncements: (params: { region: Types.RegionKey }) => Promise<ApiResult<Types.Announcement[]>>;
-  fetchRecommendServers: (params: { region: Types.RegionKey }) => Promise<ApiResult<Types.RecommendServer[]>>;
+  fetchNotifications: (params: { region: Types.Locale }) => Promise<ApiResult<Types.Notification[]>>;
+  fetchAnnouncements: (params: { region: Types.Locale }) => Promise<ApiResult<Types.Announcement[]>>;
+  fetchRecommendServers: (params: { region: Types.Locale }) => Promise<ApiResult<Types.RecommendServer[]>>;
   fetchDirectMessages: (params: { targetId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<ApiResult<Types.HistoryPage | null>>;
   fetchChannelMessages: (params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<ApiResult<Types.HistoryPage | null>>;
   uploadImage: (params: {

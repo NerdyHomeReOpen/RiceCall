@@ -5,6 +5,10 @@ import type * as Types from '@/types';
 
 import { changeLocale } from '@/i18n';
 
+import Logger from '@/utils/logger';
+
+import { SYSTEM_FONT_LIST } from '@/constants';
+
 import { store, getSettings, broadcast, isAutoLaunchEnabled, setIsAutoLaunchEnabled, mainWindow, getSystemLocale, setTrayDetail, startCheckForUpdates, stopCheckForUpdates } from '@/main/electron';
 
 export function registerSystemHandlers(): void {
@@ -53,8 +57,13 @@ export function registerSystemHandlers(): void {
   });
 
   ipcMain.on('get-font-list', async (event) => {
-    const fonts = await fontList.getFonts();
-    event.returnValue = fonts;
+    // The renderer blocks on this synchronous call until returnValue is set, so a failure has to answer too.
+    try {
+      event.returnValue = await fontList.getFonts();
+    } catch (e) {
+      new Logger('SYSTEM').error(`Get font list failed: ${e instanceof Error ? e.message : String(e)}`);
+      event.returnValue = SYSTEM_FONT_LIST;
+    }
   });
 
   ipcMain.on('get-input-audio-device', (event) => {

@@ -4,6 +4,7 @@ import * as Store from '@/store';
 
 import Logger from '@/utils/logger';
 
+import { logFailure } from './log-failure';
 import type { SharedRefs } from './useSharedRefs';
 
 export type UseAudioContextResult = { initAudioContext: () => Promise<void> };
@@ -65,7 +66,7 @@ export const useAudioContext = (refs: SharedRefs): UseAudioContextResult => {
       speakerRef.current.volume = 1;
       speakerRef.current.autoplay = true;
       speakerRef.current.style.display = 'none';
-      speakerRef.current.play().catch(() => {});
+      speakerRef.current.play().catch(logFailure('Play speaker output'));
       document.body.appendChild(speakerRef.current);
       new Logger('WEB_RTC').info('Initialized audio context');
     };
@@ -79,10 +80,10 @@ export const useAudioContext = (refs: SharedRefs): UseAudioContextResult => {
 
   useEffect(() => {
     const initAudioOnInteraction = () => {
-      if (!audioContextRef.current || !speakerRef.current) initAudioContext();
+      if (!audioContextRef.current || !speakerRef.current) initAudioContext().catch(logFailure('Initialize audio context'));
       else {
-        if (audioContextRef.current.state === 'suspended') audioContextRef.current.resume();
-        speakerRef.current.play();
+        if (audioContextRef.current.state === 'suspended') audioContextRef.current.resume().catch(logFailure('Resume audio context'));
+        speakerRef.current.play().catch(logFailure('Play speaker output'));
       }
     };
 

@@ -94,12 +94,13 @@ export function connectSocket(token: string): void {
 
   socket.on('error', (payload: unknown) => handleSocketError(payload, openError));
 
-  socket.on('reconnect', (attemptNumber) => {
+  // The Manager emits these two, not the socket.
+  socket.io.on('reconnect', (attemptNumber) => {
     new Logger('SOCKET').info(`Socket reconnected, attempt number: ${attemptNumber}`);
     eventEmitter.emit('reconnect', attemptNumber);
   });
 
-  socket.on('reconnect_error', (e: unknown) => {
+  socket.io.on('reconnect_error', (e: unknown) => {
     const errorMessage = e instanceof Error ? e.message : String(e);
     new Logger('SOCKET').error(`Socket reconnect error: ${errorMessage}`);
     eventEmitter.emit('reconnect_error', e);
