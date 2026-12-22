@@ -43,6 +43,7 @@ import { registerStoreStateHandlers } from '@/main/store-state/electron';
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
 import { registerWindowHandlers } from '@/main/window/electron';
+import { createWindowOpenHandler } from '@/main/window/open-handler';
 
 import { POPUP_SIZES, POPUP_BEHAVIORS } from '@/configs/popup';
 
@@ -135,6 +136,7 @@ if (process.platform === 'linux') {
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, standard: true } }]);
 
+const handleWindowOpen = createWindowOpenHandler((url) => shell.openExternal(url));
 const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
 
 export function setTrayDetail(isLogin?: boolean): void {
@@ -447,11 +449,7 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     mainWindow?.webContents.navigationHistory.clear();
   });
 
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
+  mainWindow.webContents.setWindowOpenHandler(handleWindowOpen);
   return mainWindow;
 }
 
@@ -507,11 +505,7 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     authWindow?.webContents.navigationHistory.clear();
   });
 
-  authWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
+  authWindow.webContents.setWindowOpenHandler(handleWindowOpen);
   return authWindow;
 }
 
@@ -599,11 +593,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     popups[id]?.webContents.navigationHistory.clear();
   });
 
-  popups[id].webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
+  popups[id].webContents.setWindowOpenHandler(handleWindowOpen);
   return popups[id];
 }
 
