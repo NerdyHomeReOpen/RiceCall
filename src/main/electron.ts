@@ -409,7 +409,6 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     show: false,
     webPreferences: {
       devTools: IS_DEVELOPMENT,
-      webviewTag: true,
       webSecurity: true,
       nodeIntegration: false,
       contextIsolation: true,
@@ -475,7 +474,6 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     show: false,
     webPreferences: {
       devTools: IS_DEVELOPMENT,
-      webviewTag: true,
       nodeIntegration: false,
       contextIsolation: true,
       preload: PRELOAD_PATH,
@@ -543,7 +541,6 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     show: false,
     webPreferences: {
       devTools: IS_DEVELOPMENT,
-      webviewTag: true,
       nodeIntegration: false,
       contextIsolation: true,
       preload: PRELOAD_PATH,
