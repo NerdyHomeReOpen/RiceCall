@@ -6,7 +6,6 @@ export * from '@/main/store-state';
 export * from '@/main/auth';
 export * from '@/main/discord';
 export * from '@/main/env';
-export * from '@/main/error';
 export * from '@/main/misc';
 export * from '@/main/network';
 export * from '@/main/popup';

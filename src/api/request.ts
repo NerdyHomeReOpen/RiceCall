@@ -7,7 +7,7 @@ import Logger from '@/utils/logger';
 export type ApiRequest<T> = {
   method: HttpMethod;
   url: string;
-  // What the log calls this request; a url may be a secret, so it never goes into the log.
+  // What the log calls this request.
   label: string;
   init?: RequestInit;
   // Reads give up after this long; the default is GET_TIMEOUT_MS. Writes have no timeout.

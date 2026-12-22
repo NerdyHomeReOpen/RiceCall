@@ -6,13 +6,9 @@ import { json, html, settle, stubFetch } from './api-stubs.mjs';
 
 process.env.MAIN_SERVICE_URL = 'https://api.example';
 
-const { setToken } = await import('@/api');
 const { sendRequest, withRetry } = await import('@/api/request');
-const { postErrorReport } = await import('@/api/error-report');
-const { Env } = await import('@/utils/env');
 const SERVICE_UNAVAILABLE = 'message:service-unavailable';
 const read = (overrides) => sendRequest({ method: 'GET', url: 'https://x.example/a', label: 'a', toData: (body) => (body ? { data: body } : null), ...overrides });
-const withWebhook = (t, url) => t.mock.method(Env, 'get', () => ({ ERROR_SUBMISSION_URL: url }));
 
 test('a refused request resolves with its status, key and data', async (t) => {
   stubFetch(t, [() => json(429, { message: 'message:too-many-requests', data: { retryAfterSeconds: 5 } })]);
@@ -108,49 +104,4 @@ test('withRetry returns the later answer once a retry succeeds', async (t) => {
 
   assert.equal(result.ok, true);
   assert.equal(calls.length, 2);
-});
-
-test('an error report succeeds on an empty 204, once, without a token', async (t) => {
-  setToken('t1');
-  withWebhook(t, 'https://hook.example/secret');
-  const calls = stubFetch(t, [() => new Response(null, { status: 204 })]);
-  const result = await postErrorReport({ content: 'x' });
-  assert.deepEqual(result, { ok: true, data: null });
-  assert.equal(calls.length, 1);
-  assert.equal(calls[0].url, 'https://hook.example/secret');
-  assert.equal(calls[0].method, 'POST');
-  assert.equal(calls[0].headers.get('Content-Type'), 'application/json');
-  assert.equal(calls[0].headers.has('Authorization'), false);
-});
-
-test('an error report is not resent after a failure', async (t) => {
-  withWebhook(t, 'https://hook.example/secret');
-  const calls = stubFetch(t, [() => json(503, { message: SERVICE_UNAVAILABLE })]);
-  const result = await settle(t, postErrorReport({ content: 'x' }));
-  assert.equal(result.ok, false);
-  assert.equal(calls.length, 1);
-});
-
-test('an error report never logs the webhook url', async (t) => {
-  withWebhook(t, 'https://hook.example/secret');
-  stubFetch(t, [() => json(500, { message: 'message:server-error' })]);
-  const logged = [];
-  t.mock.method(console, 'error', (...lines) => logged.push(lines.join(' ')));
-  t.mock.method(console, 'info', (...lines) => logged.push(lines.join(' ')));
-  const result = await postErrorReport({ content: 'x' });
-  assert.deepEqual(result, { ok: false, error: { status: 500, message: 'message:server-error' } });
-  assert.ok(logged.length > 0);
-
-  assert.equal(
-    logged.some((line) => line.includes('secret')),
-    false,
-  );
-});
-
-test('an error report without a configured url sends nothing', async (t) => {
-  withWebhook(t, null);
-  const calls = stubFetch(t, [() => new Response(null, { status: 204 })]);
-  const result = await postErrorReport({ content: 'x' });
-  assert.equal(calls.length, 0);
-  assert.equal(result.ok, false);
 });

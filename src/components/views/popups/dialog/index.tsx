@@ -7,6 +7,7 @@ import * as ipc from '@/main/ipc';
 
 import MarkdownContent from '@/components/features/markdown-content';
 
+import Logger from '@/utils/logger';
 import { fromTags } from '@/utils/tag-converter';
 
 enum DialogIcon {
@@ -38,7 +39,7 @@ const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, mess
 
   useEffect(() => {
     if (errorId && error) {
-      ipc.error.submit(errorId, error);
+      new Logger('ERROR').error(`Error(${errorId}) shown: ${error.message}`);
     }
   }, [errorId, error]);
 

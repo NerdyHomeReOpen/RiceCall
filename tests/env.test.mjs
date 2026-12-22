@@ -20,9 +20,7 @@ Object.assign(process.env, {
   AWS_SECRET_ACCESS_KEY: 'process-aws-secret',
 });
 
-delete process.env.ERROR_SUBMISSION_URL;
-
-const ENV_KEYS = ['DOCS_BASE_URL', 'ERROR_SUBMISSION_URL', 'MAIN_SERVICE_URL', 'MAIN_SERVICE_WS_URL', 'SHOW_PUBLIC_URL', 'WEBSITE_PUBLIC_URL'];
+const ENV_KEYS = ['DOCS_BASE_URL', 'MAIN_SERVICE_URL', 'MAIN_SERVICE_WS_URL', 'SHOW_PUBLIC_URL', 'WEBSITE_PUBLIC_URL'];
 const { Env } = await import('@/utils/env');
 
 async function withElectronMainEnv(files, fn) {
@@ -33,7 +31,7 @@ async function withElectronMainEnv(files, fn) {
   const originalCwd = process.cwd();
   const originalElectronVersion = process.versions.electron;
   const originalProcessType = process.type;
-  const trackedKeys = ['MAIN_SERVICE_URL', 'MAIN_SERVICE_WS_URL', 'DOCS_BASE_URL', 'WEBSITE_PUBLIC_URL', 'SHOW_PUBLIC_URL', 'ERROR_SUBMISSION_URL', 'SECRET_TOKEN', 'AWS_SECRET_ACCESS_KEY', 'HOST'];
+  const trackedKeys = ['MAIN_SERVICE_URL', 'MAIN_SERVICE_WS_URL', 'DOCS_BASE_URL', 'WEBSITE_PUBLIC_URL', 'SHOW_PUBLIC_URL', 'SECRET_TOKEN', 'AWS_SECRET_ACCESS_KEY', 'HOST'];
   const originalEnv = Object.fromEntries(trackedKeys.map((key) => [key, process.env[key]]));
   const tempDir = mkdtempSync(join(tmpdir(), 'ricecall-env-test-'));
 
@@ -98,28 +96,7 @@ test('unlisted process.env variables are not exposed by Env.get()', async () => 
   assert.equal('MAIN_SERVICE_DEV_URL' in currentEnv, false);
 });
 
-test('ERROR_SUBMISSION_URL is null when unset or empty and preserves a non-empty URL outside Electron', async () => {
-  const original = process.env.ERROR_SUBMISSION_URL;
-
-  try {
-    delete process.env.ERROR_SUBMISSION_URL;
-    await Env.load('prod');
-    assert.strictEqual(Env.get().ERROR_SUBMISSION_URL, null);
-    process.env.ERROR_SUBMISSION_URL = '';
-    await Env.load('prod');
-    assert.strictEqual(Env.get().ERROR_SUBMISSION_URL, null);
-    process.env.ERROR_SUBMISSION_URL = 'https://errors.example/submit';
-    await Env.load('prod');
-    assert.equal(Env.get().ERROR_SUBMISSION_URL, 'https://errors.example/submit');
-    await Env.load('dev');
-    assert.equal(Env.get().ERROR_SUBMISSION_URL, 'https://errors.example/submit');
-  } finally {
-    if (original === undefined) delete process.env.ERROR_SUBMISSION_URL;
-    else process.env.ERROR_SUBMISSION_URL = original;
-  }
-});
-
-test('Electron dotenv loading whitelists only EnvType keys and normalizes empty ERROR_SUBMISSION_URL to null', async () => {
+test('Electron dotenv loading whitelists only EnvType keys and lets the test environment file override', async () => {
   await withElectronMainEnv(
     {
       '.env': [
@@ -129,19 +106,16 @@ test('Electron dotenv loading whitelists only EnvType keys and normalizes empty 
         'DOCS_BASE_URL=https://docs.${HOST}',
         'WEBSITE_PUBLIC_URL=https://www.${HOST}',
         'SHOW_PUBLIC_URL=https://show.${HOST}',
-        'ERROR_SUBMISSION_URL=',
         'SECRET_TOKEN=dotenv-secret-token',
         'AWS_SECRET_ACCESS_KEY=dotenv-aws-secret',
       ].join('\n'),
-      '.env.dev': ['MAIN_SERVICE_URL=https://dev-api.electron.example', 'ERROR_SUBMISSION_URL=https://errors.electron.example'].join('\n'),
+      '.env.dev': 'MAIN_SERVICE_URL=https://dev-api.electron.example',
     },
     async () => {
-      process.env.ERROR_SUBMISSION_URL = 'https://stale-process-error.example';
       await Env.load('prod');
       const prodEnv = Env.get();
       assert.deepEqual(Object.keys(prodEnv).sort(), ENV_KEYS);
       assert.equal(prodEnv.MAIN_SERVICE_URL, 'https://api.electron.example');
-      assert.strictEqual(prodEnv.ERROR_SUBMISSION_URL, null);
       assert.equal('SECRET_TOKEN' in prodEnv, false);
       assert.equal('AWS_SECRET_ACCESS_KEY' in prodEnv, false);
       assert.equal('HOST' in prodEnv, false);
@@ -149,18 +123,18 @@ test('Electron dotenv loading whitelists only EnvType keys and normalizes empty 
       const devEnv = Env.get();
       assert.deepEqual(Object.keys(devEnv).sort(), ENV_KEYS);
       assert.equal(devEnv.MAIN_SERVICE_URL, 'https://dev-api.electron.example');
-      assert.equal(devEnv.ERROR_SUBMISSION_URL, 'https://errors.electron.example');
+      assert.equal(devEnv.DOCS_BASE_URL, 'https://docs.electron.example');
       assert.equal('SECRET_TOKEN' in devEnv, false);
     },
   );
 });
 
-test('Env.get() fallback before loadEnv finishes returns ERROR_SUBMISSION_URL as null', async () => {
+test('Env.get() before loadEnv finishes returns empty addresses', async () => {
   await withElectronMainEnv({ '.env': 'MAIN_SERVICE_URL=https://fallback.example\n' }, async () => {
     const freshEnvModule = await import(`@/utils/env?fallback-test=${Date.now()}`);
     const fallbackEnv = freshEnvModule.Env.get();
     assert.deepEqual(Object.keys(fallbackEnv).sort(), ENV_KEYS);
-    assert.strictEqual(fallbackEnv.ERROR_SUBMISSION_URL, null);
+    assert.equal(fallbackEnv.MAIN_SERVICE_URL, '');
     await freshEnvModule.Env.load('prod');
   });
 });

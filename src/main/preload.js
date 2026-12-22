@@ -199,7 +199,6 @@ const ipcRendererHandlers = {
   getInitialData: (id) => ipcRenderer.sendSync(`get-initial-data?id=${id}`),
   syncStoreState: (state) => ipcRenderer.send('sync-store-state', state),
   getStoreState: () => ipcRenderer.sendSync('get-store-state'),
-  errorSubmit: (...args) => ipcRenderer.send('error-submit', ...args),
   exit: () => ipcRenderer.send('exit'),
   windowMinimize: () => ipcRenderer.send('window-control-minimize'),
   windowMaximize: () => ipcRenderer.send('window-control-maximize'),
