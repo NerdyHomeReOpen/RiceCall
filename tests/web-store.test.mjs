@@ -188,3 +188,53 @@ test('a dialog on a page that stays is not kept', () => {
   assert.equal(openPage().keep(SUSPENDED, storage), false);
   assert.equal(openPage().take(storage), null);
 });
+
+const STORED_KEY = 'login-page-dialog';
+
+function captureErrors(t) {
+  const logged = [];
+  t.mock.method(console, 'error', (...lines) => logged.push(lines.join(' ')));
+  return logged;
+}
+
+for (const value of [
+  'private-text',
+  '"private-text"',
+  'null',
+  '[]',
+  '{"type":"private-text","data":{"message":"m","parameter":{}}}',
+  '{"type":"dialogError"}',
+  '{"type":"dialogError","data":{"message":1}}',
+]) {
+  test(`a stored value that is not a dialog is dropped: ${value}`, (t) => {
+    const logged = captureErrors(t);
+    const storage = createMemoryStorage({ [STORED_KEY]: value });
+    assert.equal(openPage().take(storage), null);
+    assert.equal(storage.getItem(STORED_KEY), null);
+    assert.equal(logged.length, 1);
+    assert.doesNotMatch(logged[0], /private/);
+  });
+}
+
+const throwBlocked = () => {
+  throw new DOMException('Access is denied', 'SecurityError');
+};
+
+test('storage that throws neither breaks the page being left nor the login page', (t) => {
+  const logged = captureErrors(t);
+  const storage = { getItem: throwBlocked, setItem: throwBlocked, removeItem: throwBlocked };
+  assert.equal(openPage({ isLeaving: true }).keep(SUSPENDED, storage), true);
+  assert.equal(openPage().take(storage), null);
+  assert.equal(logged.length, 2);
+});
+
+// A browser that blocks site data throws as soon as sessionStorage is read.
+test('sessionStorage that cannot be read breaks neither page', (t) => {
+  const logged = captureErrors(t);
+  const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
+  Object.defineProperty(globalThis, 'sessionStorage', { get: throwBlocked, configurable: true });
+  t.after(() => (original ? Object.defineProperty(globalThis, 'sessionStorage', original) : delete globalThis.sessionStorage));
+  assert.equal(openPage({ isLeaving: true }).keep(SUSPENDED), true);
+  assert.equal(openPage().take(), null);
+  assert.equal(logged.length, 2);
+});

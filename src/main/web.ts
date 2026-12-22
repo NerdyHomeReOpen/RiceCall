@@ -188,6 +188,11 @@ export * from '@/main/window/web';
 export { eventEmitter };
 
 async function onReady() {
+  // Back can restore the page that was left for the login page, with its state intact.
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) loginPageDialog.isLeaving = false;
+  });
+
   onApiFailure(
     createApiFailureListener({
       logout,
