@@ -18,7 +18,7 @@ import type {
 } from '@/shared/entities';
 import type { ClientToServerEventsWithAck as SharedClientToServerEventsWithAck, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/main-service-socket';
 import type { Locale } from '@/shared/locales';
-import type { ApiFailure, ApiResult } from '@/shared/http';
+import type { ApiResult } from '@/shared/http';
 
 // A queue slot joined with the online member in it; the App builds it, Main Service sends only the slots.
 export type QueueMember = QueueMemberEntry & OnlineMember;
@@ -195,7 +195,6 @@ export type PopupType =
 // Extended here because socket.io's connection events and the main process's own events never come from Main Service.
 export type ServerToClientEvents = SharedServerToClientEvents & {
   connect: () => void;
-  connect_error: (failure: ApiFailure) => void;
   connect_timeout: () => void;
   reconnect: () => void;
   reconnect_attempt: (attemptNumbers: number) => void;

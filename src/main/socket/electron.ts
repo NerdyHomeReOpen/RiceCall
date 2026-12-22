@@ -79,7 +79,6 @@ export function connectSocket(token: string): void {
     handleConnectError(e, {
       renewToken: renewRejectedToken,
       reconnect: () => socket?.connect(),
-      broadcast: (event, failure) => broadcast(event, failure),
     });
   });
 

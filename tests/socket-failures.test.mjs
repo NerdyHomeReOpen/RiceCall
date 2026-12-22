@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+const { onApiFailure } = await import('@/api/failure-events');
 const { emitWithRetry, handleConnectError } = await import('@/main/socket/failures');
 const { fromAck, listenSocketFailures } = await import('@/utils/api-failure');
 const { ApiError } = await import('@/shared/api-error');
@@ -9,56 +10,42 @@ const { createApiFailureHandler } = await import('@/utils/api-failure-table');
 // What Main Service passes to next() when it refuses a handshake.
 const refusedHandshake = (failure) => Object.assign(new Error(failure.message), { data: failure });
 
-function fakeConnectActions() {
-  const calls = { renewals: 0, reconnects: 0, broadcasts: [] };
-
-  return {
-    calls,
-    actions: {
-      renewToken: async () => (calls.renewals++, true),
-      reconnect: () => calls.reconnects++,
-      broadcast: (...args) => calls.broadcasts.push(args),
-    },
-  };
+function fakeConnectActions(t, renewal) {
+  const calls = { renewals: 0, reconnects: 0, events: [] };
+  t.after(onApiFailure((failure) => calls.events.push(failure)));
+  const actions = { renewToken: async () => (calls.renewals++, renewal), reconnect: () => void calls.reconnects++ };
+  return { calls, actions };
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve));
 
-test('a handshake refused with login-required renews the token and reconnects', async () => {
-  const { calls, actions } = fakeConnectActions();
+test('a renewed token reconnects', async (t) => {
+  const { calls, actions } = fakeConnectActions(t, { ok: true, data: null });
   handleConnectError(refusedHandshake({ status: 401, message: 'message:login-required' }), actions);
   await settle();
-  assert.equal(calls.renewals, 1);
-  assert.equal(calls.reconnects, 1);
-  assert.deepEqual(calls.broadcasts, []);
+  assert.deepEqual(calls, { renewals: 1, reconnects: 1, events: [] });
 });
 
-test('a handshake refused with version-too-low is sent to the screens as its ApiFailure', async () => {
-  const { calls, actions } = fakeConnectActions();
-  const failure = { status: 400, message: 'message:version-too-low' };
+test('a refused renewal announces its own failure', async (t) => {
+  const renewalFailure = { status: 403, message: 'message:account-suspended', data: { suspendedUntil: -1 } };
+  const { calls, actions } = fakeConnectActions(t, { ok: false, error: renewalFailure });
+  handleConnectError(refusedHandshake({ status: 401, message: 'message:login-required' }), actions);
+  await settle();
+  assert.deepEqual(calls, { renewals: 1, reconnects: 0, events: [renewalFailure] });
+});
+
+test('any other refusal is announced without renewing', async (t) => {
+  const { calls, actions } = fakeConnectActions(t, { ok: true, data: null });
+  const failure = { status: 403, message: 'message:account-suspended' };
   handleConnectError(refusedHandshake(failure), actions);
   await settle();
-  assert.equal(calls.renewals, 0);
-  assert.deepEqual(calls.broadcasts, [['connect_error', failure]]);
+  assert.deepEqual(calls, { renewals: 0, reconnects: 0, events: [failure] });
 });
 
-test('a handshake whose renewal is refused neither reconnects nor rejects unhandled', async () => {
-  const { calls, actions } = fakeConnectActions();
-
-  actions.renewToken = async () => {
-    throw new ApiError({ status: 400, message: 'message:version-too-low' });
-  };
-
-  handleConnectError(refusedHandshake({ status: 401, message: 'message:login-required' }), actions);
-  await settle();
-  assert.equal(calls.reconnects, 0);
-  assert.deepEqual(calls.broadcasts, []);
-});
-
-test('a connection that never reached Main Service is a status 0 failure', async () => {
-  const { calls, actions } = fakeConnectActions();
+test('a connection that never reached Main Service is a status 0 failure', async (t) => {
+  const { calls, actions } = fakeConnectActions(t, { ok: true, data: null });
   handleConnectError(new Error('websocket error'), actions);
-  assert.deepEqual(calls.broadcasts, [['connect_error', { status: 0, message: 'message:service-unavailable' }]]);
+  assert.deepEqual(calls.events, [{ status: 0, message: 'message:service-unavailable' }]);
 });
 
 function fakeSocket(answer) {
@@ -184,15 +171,6 @@ test('a version-too-low error event opens the update and does not log out', asyn
   events.emit('error', { status: 400, message: 'message:version-too-low' });
   await settle();
   assert.deepEqual(calls, { logout: 0, update: 1, error: 0 });
-});
-
-test('a refused handshake reaches the central handler without a prompt for a lost connection', () => {
-  const handled = [];
-  const events = fakeSocketEvents();
-  const failure = { status: 400, message: 'message:version-too-low' };
-  listenSocketFailures(events.socket, async (...args) => void handled.push(args));
-  events.emit('connect_error', failure);
-  assert.deepEqual(handled, [[failure, { method: 'GET' }]]);
 });
 
 test('a failed ACK goes to the central handler and is thrown to the caller as ApiError', () => {

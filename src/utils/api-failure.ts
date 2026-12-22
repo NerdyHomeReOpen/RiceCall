@@ -17,17 +17,11 @@ export const handleApiFailure = createApiFailureHandler({
 });
 
 type ApiFailureHandler = (failure: ApiFailure, context: ApiFailureContext) => Promise<void>;
-type FailureEvents = { on: (event: 'error' | 'connect_error', callback: (failure: ApiFailure) => void) => () => void };
+type FailureEvents = { on: (event: 'error', callback: (failure: ApiFailure) => void) => () => void };
 
-// The error event reports a refused write; a refused handshake is treated like a read, so losing the connection opens no dialog.
+// The error event reports a refused write.
 export function listenSocketFailures(socket: FailureEvents, handle: ApiFailureHandler = handleApiFailure): () => void {
-  const offError = socket.on('error', (failure) => void handle(failure, { method: 'POST' }));
-  const offConnectError = socket.on('connect_error', (failure) => void handle(failure, { method: 'GET' }));
-
-  return () => {
-    offError();
-    offConnectError();
-  };
+  return socket.on('error', (failure) => void handle(failure, { method: 'POST' }));
 }
 
 // Every caller of ipc.socket.emit handles its own failure (and getShowViewer polls), so only the rows that apply to every caller run here.

@@ -1,6 +1,8 @@
 import { MAX_RETRIES, SESSION_FAILURES, isApiFailure, isFailureIn, noResponseFailure, retryDelayMs, shouldRetry } from '@/shared/api-error';
 import type { HttpMethod } from '@/shared/api-error';
-import type { ApiFailure } from '@/shared/http';
+import type { ApiFailure, ApiResult } from '@/shared/http';
+
+import { emitApiFailure } from '@/api/failure-events';
 
 import type * as Types from '@/types';
 
@@ -13,9 +15,8 @@ export type AckSocket = {
 };
 
 export type ConnectErrorActions = {
-  renewToken: () => Promise<boolean>;
+  renewToken: () => Promise<ApiResult<null>>;
   reconnect: () => void;
-  broadcast: (event: 'connect_error', failure: ApiFailure) => void;
 };
 
 async function emitOnce<T>(getSocket: () => AckSocket | null, event: string, payload: unknown, timeoutMs: number): Promise<Types.ACK<T>> {
@@ -58,22 +59,18 @@ export function toHandshakeFailure(e: unknown): ApiFailure {
   return isApiFailure(data) ? data : noResponseFailure(e);
 }
 
-// Socket.IO does not reconnect after Main Service refuses the handshake, so a session failure retries only with a renewed token;
-// renewal logs out by itself when the token is rejected and hands a version or account refusal to the table before throwing it,
-// and every other failure goes to the screens.
+// Socket.IO does not reconnect after Main Service refuses the handshake, so a session failure reconnects only with a renewed token.
 export function handleConnectError(e: unknown, actions: ConnectErrorActions): ApiFailure {
   const failure = toHandshakeFailure(e);
   new Logger('SOCKET').error(`Socket connect error: ${failure.message} [${failure.status}]`);
 
   if (isFailureIn(failure, SESSION_FAILURES)) {
-    void actions.renewToken().then(
-      (isRenewed) => {
-        if (isRenewed) actions.reconnect();
-      },
-      (renewalError: unknown) => new Logger('SOCKET').error(`Token renewal refused: ${renewalError instanceof Error ? renewalError.message : String(renewalError)}`),
-    );
+    void actions.renewToken().then((result) => {
+      if (result.ok) actions.reconnect();
+      else emitApiFailure(result.error);
+    });
   } else {
-    actions.broadcast('connect_error', failure);
+    emitApiFailure(failure);
   }
 
   return failure;
