@@ -17,8 +17,8 @@ export const api = {
   fetchUser: async (params: { userId: string }): Promise<ApiResult<Types.User | null>> => {
     return await modules.default.fetchUser(params);
   },
-  fetchUserHotReload: async (params: { userId: string }): Promise<ApiResult<Types.MyUser | null>> => {
-    return await modules.default.fetchUserHotReload(params);
+  fetchMyUser: async (): Promise<ApiResult<Types.MyUser | null>> => {
+    return await modules.default.fetchMyUser();
   },
   fetchFriend: async (params: { userId: string; targetId: string }): Promise<ApiResult<Types.MyFriend | null>> => {
     return await modules.default.fetchFriend(params);

@@ -14,6 +14,8 @@ import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 
 import { getRegion, getDefaultFriendActivity } from '@/utils';
 import { getDirectMessageTargetId } from '@/utils/direct-message';
+import { startMyUserSync } from '@/utils/my-user-sync';
+import { showFailure } from '@/utils/show-failure';
 
 import { useSoundPlayer } from './SoundPlayer';
 
@@ -54,17 +56,24 @@ const SocketManager: React.FC = React.memo(() => {
   }, [channel]);
 
   useEffect(() => {
-    if (user.userId) return;
-    const userId = localStorage.getItem('user-id');
-    if (!userId) return;
+    return startMyUserSync({
+      fetchMyUser: () => ipc.api.fetchMyUser(),
+      onConnect: (callback) => ipc.socket.on('connect', callback),
+      onUserUpdate: (callback) => ipc.socket.on('userUpdate', callback),
+      onLoad: (user) => {
+        localStorage.setItem('user-id', user.userId);
+        dispatch(Store.setUser(user));
 
-    ipc.api.fetchUserHotReload({ userId }).then((result) => {
-      if (result.ok && result.data) {
-        dispatch(Store.setUser(result.data));
+        // A window that opened after the socket connected never heard it connect.
         dispatch(Store.setIsSocketConnected(true));
-      }
+      },
+      onFailure: (failure) => {
+        // Without a user there is nothing to show but the loading screen, so the login screen shows the reason instead.
+        if (userRef.current.userId) showFailure(failure);
+        else void ipc.auth.logout(failure);
+      },
     });
-  }, [user.userId, dispatch]);
+  }, [dispatch]);
 
   useEffect(() => {
     if (!user.userId) return;
@@ -239,10 +248,7 @@ const SocketManager: React.FC = React.memo(() => {
         dispatch(Store.clearChannelEvents());
       }
 
-      args.forEach(({ update }) => {
-        dispatch(Store.updateUser(update));
-        if (update.userId) localStorage.setItem('user-id', update.userId);
-      });
+      args.forEach(({ update }) => dispatch(Store.updateUser(update)));
     });
 
     return () => unsubscribe();

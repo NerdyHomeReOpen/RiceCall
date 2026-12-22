@@ -1,5 +1,5 @@
 import { SESSION_FAILURES, isFailureIn } from '@/shared/api-error';
-import type { ApiResult } from '@/shared/http';
+import type { ApiFailure, ApiResult } from '@/shared/http';
 
 import { setToken, getToken, removeToken } from '@/api';
 import { emitApiFailure } from '@/api/failure-events';
@@ -25,12 +25,14 @@ export async function login(formData: { account: string; password: string }): Pr
 }
 
 // Without a session there is nothing to end: the failure listener also runs for a refused login, and logging out then would close the login screen's popups.
-export async function logout(): Promise<void> {
+export async function logout(reason?: ApiFailure): Promise<void> {
   if (!getToken()) return;
   store.set('token', '');
   removeToken();
   disconnectSocket();
   goToLoginPage();
+  const dialog = reason && toFailureDialog(reason);
+  if (dialog) openFailureDialog({ type: 'dialogError', data: dialog });
 }
 
 export async function register(formData: { account: string; password: string; email: string; name: string; locale: string }): Promise<ApiResult<null>> {

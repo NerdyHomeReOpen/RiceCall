@@ -1,4 +1,4 @@
-import type { ApiResult } from '@/shared/http';
+import type { ApiFailure, ApiResult } from '@/shared/http';
 
 import type { EnvType } from '@/utils/env';
 
@@ -96,11 +96,11 @@ export type IpcRendererHandlers = {
   requestSfuDiagnosis: () => void;
   sfuDiagnosisResponse: (info: Types.SfuDiagnosisInfo | null) => void;
   login: (formData: { account: string; password: string }) => Promise<ApiResult<{ token: string }>>;
-  logout: () => Promise<void>;
+  logout: (reason?: ApiFailure) => Promise<void>;
   register: (formData: { account: string; password: string; email: string; name: string; locale: string }) => Promise<ApiResult<null>>;
   autoLogin: (token: string) => Promise<ApiResult<{ token: string }>>;
   fetchUser: (params: { userId: string }) => Promise<ApiResult<Types.User | null>>;
-  fetchUserHotReload: (params: { userId: string }) => Promise<ApiResult<Types.MyUser | null>>;
+  fetchMyUser: () => Promise<ApiResult<Types.MyUser | null>>;
   fetchFriend: (params: { userId: string; targetId: string }) => Promise<ApiResult<Types.MyFriend | null>>;
   fetchFriends: (params: { userId: string }) => Promise<ApiResult<Types.MyFriend[]>>;
   fetchFriendActivities: (params: { userId: string }) => Promise<ApiResult<Types.MyFriendActivity[]>>;

@@ -1,5 +1,5 @@
 import { noResponseFailure } from '@/shared/api-error';
-import type { ApiResult } from '@/shared/http';
+import type { ApiFailure, ApiResult } from '@/shared/http';
 
 import Logger from '@/utils/logger';
 
@@ -15,8 +15,9 @@ export const auth = {
   login: async (formData: { account: string; password: string }): Promise<ApiResult<{ token: string }>> => {
     return await modules.default.login(formData).catch(toFailedResult);
   },
-  logout: async (): Promise<void> => {
-    return await modules.default.logout();
+  // The reason is for a logout the user did not ask for, and is shown on the login screen.
+  logout: async (reason?: ApiFailure): Promise<void> => {
+    return await modules.default.logout(reason);
   },
   register: async (formData: { account: string; password: string; email: string; name: string; locale: string }): Promise<ApiResult<null>> => {
     return await modules.default.register(formData).catch(toFailedResult);
