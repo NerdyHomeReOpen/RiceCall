@@ -10,7 +10,6 @@ const { onApiFailure } = await import('@/api/failure-events');
 const { renewSession } = await import('@/main/auth/renewal');
 const { autoLogin } = await import('@/main/auth/requests');
 const json = (status, message, data) => jsonBody(status, { message, data });
-
 const failed = (status, message, data) => ({ ok: false, error: data === undefined ? { status, message } : { status, message, data } });
 
 // Every failure announced while the test runs.

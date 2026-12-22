@@ -67,7 +67,6 @@ test('a renewal lost to the network reconnects after the longest reconnection de
   handleConnectError(refusedHandshake({ status: 401, message: 'message:login-required' }), actions);
   await settle();
   assert.deepEqual(calls, { renewals: 1, reconnects: 0, events: [renewalFailure], dialogs: [] });
-
   t.mock.timers.tick(RECONNECT_DELAY_MAX_MS - 1);
   assert.equal(calls.reconnects, 0);
   t.mock.timers.tick(1);
@@ -90,18 +89,20 @@ test('only the socket that was refused reconnects', () => {
       this.connects++;
     },
   });
+
   const refused = fakeSocket();
   const next = fakeSocket();
-
   reconnectUnlessReplaced(() => refused, refused);
   assert.equal(refused.connects, 1);
 
   // Logout closed it.
   reconnectUnlessReplaced(() => null, refused);
+
   assert.equal(refused.connects, 1);
 
   // A new login opened another one meanwhile.
   reconnectUnlessReplaced(() => next, refused);
+
   assert.deepEqual([refused.connects, next.connects], [1, 0]);
 });
 

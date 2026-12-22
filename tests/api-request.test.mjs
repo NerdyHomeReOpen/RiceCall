@@ -9,7 +9,6 @@ const { setToken } = await import('@/api');
 const { sendRequest, withRetry } = await import('@/api/request');
 const { postErrorReport } = await import('@/api/error-report');
 const { Env } = await import('@/utils/env');
-
 const SERVICE_UNAVAILABLE = 'message:service-unavailable';
 const read = (overrides) => sendRequest({ method: 'GET', url: 'https://x.example/a', label: 'a', toData: (body) => (body ? { data: body } : null), ...overrides });
 const withWebhook = (t, url) => t.mock.method(Env, 'get', () => ({ ERROR_SUBMISSION_URL: url }));
@@ -67,6 +66,7 @@ test('a read times out after 15 seconds and a write has no timeout', async (t) =
 test('withRetry sends a read 4 times and a write once when the connection is lost', async (t) => {
   const calls = stubFetch(t, [new TypeError('fetch failed')]);
   const expected = { ok: false, error: { status: 0, message: SERVICE_UNAVAILABLE } };
+
   assert.deepEqual(
     await settle(
       t,
@@ -74,8 +74,10 @@ test('withRetry sends a read 4 times and a write once when the connection is los
     ),
     expected,
   );
+
   assert.equal(calls.length, 4);
   calls.length = 0;
+
   assert.deepEqual(
     await settle(
       t,
@@ -83,15 +85,18 @@ test('withRetry sends a read 4 times and a write once when the connection is los
     ),
     expected,
   );
+
   assert.equal(calls.length, 1);
 });
 
 test('withRetry returns the later answer once a retry succeeds', async (t) => {
   const calls = stubFetch(t, [() => json(503, { message: SERVICE_UNAVAILABLE }), () => json(200, { message: 'success' })]);
+
   const result = await settle(
     t,
     withRetry('GET', () => read()),
   );
+
   assert.equal(result.ok, true);
   assert.equal(calls.length, 2);
 });
@@ -126,6 +131,7 @@ test('an error report never logs the webhook url', async (t) => {
   const result = await postErrorReport({ content: 'x' });
   assert.deepEqual(result, { ok: false, error: { status: 500, message: 'message:server-error' } });
   assert.ok(logged.length > 0);
+
   assert.equal(
     logged.some((line) => line.includes('secret')),
     false,

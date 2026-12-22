@@ -64,7 +64,6 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
     e.preventDefault();
     if (!account || !password) return;
     setIsLoading(true);
-
     const result = await ipc.auth.login({ account, password });
 
     if (result.ok) {

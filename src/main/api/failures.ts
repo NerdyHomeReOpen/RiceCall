@@ -31,6 +31,7 @@ export function createApiFailureListener(actions: ApiFailureActions): ApiFailure
     if (isFailureIn(failure, ACCOUNT_FAILURES)) {
       // Logging out closes every popup, so the alert opens once logout has started and not before.
       logoutOnce();
+
       actions.openAlert(toAccountDialog(failure));
     }
   };

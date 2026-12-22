@@ -5,6 +5,7 @@ import Logger from '@/utils/logger';
 export type ApiFailureListener = (failure: ApiFailure) => void;
 
 const listeners = new Set<ApiFailureListener>();
+
 // Requests that waited on the same token renewal share one failure object, so it is announced once.
 const announced = new WeakSet<ApiFailure>();
 
@@ -26,6 +27,7 @@ export function emitApiFailure(failure: ApiFailure): void {
     try {
       // An async listener returns a promise even though the type says void.
       const result: unknown = listener(failure);
+
       void Promise.resolve(result).catch(logListenerFailure);
     } catch (e) {
       logListenerFailure(e);

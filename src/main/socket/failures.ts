@@ -79,15 +79,17 @@ export function handleConnectError(e: unknown, actions: ConnectErrorActions): Ap
   if (isFailureIn(failure, SESSION_FAILURES)) {
     void actions.renewToken().then((result) => {
       if (result.ok) return actions.reconnect();
-
       emitApiFailure(result.error);
+
       // Socket.IO does not retry a refusal, so a renewal lost to the network is retried later; a central failure ends the session instead.
       if (!isFailureIn(result.error, CENTRAL_FAILURES)) setTimeout(actions.reconnect, RECONNECT_DELAY_MAX_MS);
     });
   } else {
     emitApiFailure(failure);
+
     // A lost connection is retried by Socket.IO itself; any other refusal is final, so the user is told.
     const dialog = failure.status === 0 ? null : toFailureDialog(failure);
+
     if (dialog) actions.openError(dialog);
   }
 

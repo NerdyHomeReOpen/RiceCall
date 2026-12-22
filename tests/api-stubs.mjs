@@ -1,5 +1,6 @@
 // Shared fetch stubs for the api tests.
 export const json = (status, body) => new Response(JSON.stringify(body), { status });
+
 export const html = (status) => new Response('<html>Bad gateway</html>', { status, headers: { 'Content-Type': 'text/html' } });
 
 // Retries wait with backoff; fake timers let each test step through the waits instantly.

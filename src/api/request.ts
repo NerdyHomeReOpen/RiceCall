@@ -23,11 +23,13 @@ export async function sendRequest<T>(request: ApiRequest<T>): Promise<ApiResult<
 
   // Each attempt gets its own timeout; writes have none since a lost answer may still mean the write happened.
   const timeout = method === 'GET' ? { signal: AbortSignal.timeout(GET_TIMEOUT_MS) } : {};
+
   let response: Response;
   let body: unknown;
 
   try {
     response = await fetch(url, { ...init, method, ...timeout });
+
     // A body that is empty, not JSON or cut off reads the same: there is nothing to use.
     body = await response.json().catch(() => null);
   } catch (e) {
@@ -41,6 +43,7 @@ export async function sendRequest<T>(request: ApiRequest<T>): Promise<ApiResult<
   if (!parsed) {
     // Gateway errors from Cloudflare arrive as HTML pages, which toApiFailure turns into service-unavailable with the status kept.
     const error = toApiFailure(response.status, response.ok ? null : body);
+
     logger.error(`HTTP ${method} ${label} [${error.status}]: ${error.message}`);
     return { ok: false, error };
   }

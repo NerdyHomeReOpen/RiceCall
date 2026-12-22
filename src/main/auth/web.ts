@@ -64,7 +64,6 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
   store.set('token', '');
   removeToken();
   window.location.href = '/auth';
-
   const dialog = toFailureDialog(result.error);
 
   // The login screen is already showing, so a stale token opens nothing.

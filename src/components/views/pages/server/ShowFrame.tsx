@@ -40,10 +40,11 @@ const ShowFrame: React.FC = React.memo(() => {
   const sendViewer = useCallback(async () => {
     const activeChannelId = channelIdRef.current;
     if (!activeChannelId) return;
-
     const result = await ipc.socket.emit('getShowViewer', { channelId: activeChannelId });
+
     // Show can keep displaying the public channel stream while the socket reconnects.
     if (!result.ok) return;
+
     if (activeChannelId === channelIdRef.current) postToShow({ type: 'ricecall-show:viewer', channelId: activeChannelId, viewer: result.data.viewer });
   }, [postToShow]);
 
