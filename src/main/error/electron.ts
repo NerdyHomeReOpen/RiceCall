@@ -7,6 +7,8 @@ import { postErrorReport } from '@/api/error-report';
 
 import { createPopup } from '@/main/electron';
 
+let rtcDisconnectCount = 0;
+
 export function registerErrorHandlers(): void {
   ipcMain.on('error-submit', (_, errorId: string, error: Error) => {
     const errorSubmissionUrl = Env.get().ERROR_SUBMISSION_URL;
@@ -39,46 +41,42 @@ export function registerErrorHandlers(): void {
     });
   });
 
-  ipcMain.handle('webRTC-error', async (_, formData: { signalState: string; userId: string; channelId: string; info?: unknown }) => {
-    return new Promise((resolve) => {
-      const errorSubmissionUrl = Env.get().ERROR_SUBMISSION_URL;
-      if (!errorSubmissionUrl) return;
+  ipcMain.on('webRTC-signal-state-change', (_, formData: { signalState: string; userId: string; channelId: string; info?: unknown }) => {
+    if (formData.signalState === 'disconnected') {
+      rtcDisconnectCount++;
+      createPopup('rtcDisconnect', 'rtcDisconnect', { count: rtcDisconnectCount });
+    }
 
-      if (formData.signalState === 'disconnected') {
-        createPopup('rtcDisconnect', `rtcDisconnect-${Date.now()}`, formData);
-      }
+    if (!Env.get().ERROR_SUBMISSION_URL) return;
 
-      const fields = [
-        { name: 'user-id', value: formData.userId },
-        { name: 'channel-id', value: formData.channelId },
-        { name: 'webrtc-signal', value: formData.signalState },
-      ];
+    const fields = [
+      { name: 'user-id', value: formData.userId },
+      { name: 'channel-id', value: formData.channelId },
+      { name: 'webrtc-signal', value: formData.signalState },
+    ];
 
-      if (formData.info) {
-        fields.push({
-          name: 'webrtc-info',
-          value: JSON.stringify(formData.info, null, 2).substring(0, 1024),
-        });
-      }
-
-      void postErrorReport({
-        content: null,
-        embeds: [
-          {
-            color: 0xffd089,
-            timestamp: new Date().toISOString(),
-            fields: fields,
-          },
-        ],
-      }).then((result) => {
-        if (result.ok) {
-          new Logger('SYSTEM').info(`WebRTC signal log sent to Discord: User(${formData.userId}) Channel(${formData.channelId}) state=${formData.signalState}`);
-        } else {
-          new Logger('SYSTEM').error(`Failed to send WebRTC signal log to Discord: ${result.error.message}`);
-        }
+    if (formData.info) {
+      fields.push({
+        name: 'webrtc-info',
+        value: JSON.stringify(formData.info, null, 2).substring(0, 1024),
       });
+    }
 
-      resolve(true);
+    void postErrorReport({
+      content: null,
+      embeds: [
+        {
+          color: 0xffd089,
+          timestamp: new Date().toISOString(),
+          fields: fields,
+        },
+      ],
+    }).then((result) => {
+      if (result.ok) {
+        new Logger('SYSTEM').info(`WebRTC signal log sent to Discord: User(${formData.userId}) Channel(${formData.channelId}) state=${formData.signalState}`);
+      } else {
+        new Logger('SYSTEM').error(`Failed to send WebRTC signal log to Discord: ${result.error.message}`);
+      }
     });
   });
 }

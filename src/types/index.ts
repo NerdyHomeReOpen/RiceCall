@@ -201,7 +201,6 @@ export type ServerToClientEvents = SharedServerToClientEvents & {
   reconnect_failed: () => void;
   disconnect: () => void;
   heartbeat: (...args: { seq: number; latency: number }[]) => void;
-  webrtcDisconnectCountUpdate: (count: number) => void;
 };
 
 export type ClientToServerEventsWithAck = SharedClientToServerEventsWithAck & {
