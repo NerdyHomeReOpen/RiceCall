@@ -22,7 +22,6 @@ import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
-import { useApiRequest } from '@/hooks/useApiRequest';
 
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
@@ -30,6 +29,7 @@ import { ImageNode } from '@/extensions/image-node';
 import { ChatEnter } from '@/extensions/chat-enter';
 
 import { toTags } from '@/utils/tag-converter';
+import { showFailure } from '@/utils/show-failure';
 
 // Main Service counts the sent HTML without its tags and emoji codes, so line breaks, emoji and embeds add nothing.
 function getTextLength(editor: Editor): number {
@@ -38,7 +38,6 @@ function getTextLength(editor: Editor): number {
 
 const MessageInputBox: React.FC = React.memo(() => {
   const { t } = useTranslation();
-  const { request } = useApiRequest();
   const { showEmojiPicker } = useContextMenu();
 
   const editor = useEditor({
@@ -155,9 +154,11 @@ const MessageInputBox: React.FC = React.memo(() => {
             return;
           }
 
-          request(() => ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }), { method: 'POST' }).then((response) => {
-            if (response) {
-              editor?.chain().insertImage({ src: response.imageUrl, alt: image.name }).focus().run();
+          ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }).then((result) => {
+            if (!result.ok) {
+              showFailure(result.error);
+            } else if (result.data) {
+              editor?.chain().insertImage({ src: result.data.imageUrl, alt: image.name }).focus().run();
               setStyles();
             }
 

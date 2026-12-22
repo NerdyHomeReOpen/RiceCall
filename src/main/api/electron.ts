@@ -1,5 +1,7 @@
 import { ipcMain } from 'electron';
 
+import type { ApiResult } from '@/shared/http';
+
 import { getToken } from '@/api';
 
 import type * as Types from '@/types';
@@ -42,7 +44,7 @@ export function registerApiHandlers(): void {
 
   // Reloads the signed-in user, so Main Service answers MyUser.
   ipcMain.handle('fetch-user-hot-reload', async (_, params: { userId: string }) => {
-    return getToken() ? ((await fetchUser(params)) as Types.IpcResult<Types.MyUser | null>) : { ok: true, data: null };
+    return getToken() ? ((await fetchUser(params)) as ApiResult<Types.MyUser | null>) : { ok: true, data: null };
   });
 
   ipcMain.handle('fetch-friend', async (_, params: { userId: string; targetId: string }) => {

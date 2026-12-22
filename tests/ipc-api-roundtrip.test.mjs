@@ -1,29 +1,26 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-const { ApiError } = await import('@/shared/api-error');
-const { fromIpcResult } = await import('@/utils/ipc-result');
+// The facade picks the Electron bridge from the user agent when the modules load.
+Object.defineProperty(globalThis, 'navigator', { value: { userAgent: 'Electron' }, configurable: true });
 
-// Electron copies an invoke reply with the structured clone algorithm, which drops an Error's class and fields.
-const acrossIpc = (value) => structuredClone(value);
+globalThis.window = { ipcRenderer: {} };
 
-test('a failure crosses IPC with its status, key and data intact', () => {
-  const failure = { status: 429, message: 'message:too-many-requests', data: { retryAfterSeconds: 5 } };
-  const result = acrossIpc({ ok: false, error: failure });
-  assert.deepEqual(result, { ok: false, error: failure });
+const { api } = await import('@/main/api');
 
-  assert.throws(
-    () => fromIpcResult(result),
-    (e) => {
-      assert.ok(e instanceof ApiError);
-      assert.deepEqual(e.failure, failure);
-      return true;
-    },
-  );
+// Electron copies an invoke reply with the structured clone algorithm.
+function stubReply(result) {
+  window.ipcRenderer.searchUser = async () => structuredClone(result);
+}
+
+test('a failure reaches the screen with its status, key and data intact', async () => {
+  const result = { ok: false, error: { status: 429, message: 'message:too-many-requests', data: { retryAfterSeconds: 5 } } };
+  stubReply(result);
+  assert.deepEqual(await api.searchUser({ query: 'u1' }), result);
 });
 
-test('a success crosses IPC as its data', () => {
-  const result = acrossIpc({ ok: true, data: { userId: 'u1' }, message: 'success' });
-  assert.deepEqual(result, { ok: true, data: { userId: 'u1' }, message: 'success' });
-  assert.deepEqual(fromIpcResult(result), { userId: 'u1' });
+test('a success reaches the screen with its data and message intact', async () => {
+  const result = { ok: true, data: [{ userId: 'u1' }], message: 'success' };
+  stubReply(result);
+  assert.deepEqual(await api.searchUser({ query: 'u1' }), result);
 });

@@ -104,17 +104,19 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
         if (!refs.receiveTransportRef.current) {
           new Logger('WEB_RTC').info('Not in a channel, attempting to join one for diagnosis using standard logic...');
           let targetServer = null;
-          const searchResults = await ipc.api.searchServer({ query: '10' });
-          targetServer = searchResults.find((s) => s.displayId === '10' || s.serverId === '10');
+          const searchResult = await ipc.api.searchServer({ query: '10' });
+          if (!searchResult.ok) throw new Error(searchResult.error.message);
+          targetServer = searchResult.data.find((s) => s.displayId === '10' || s.serverId === '10');
 
           if (!targetServer) {
             const userId = window.localStorage.getItem('user-id');
 
             if (userId) {
-              const servers = await ipc.api.fetchServers({ userId });
+              const serversResult = await ipc.api.fetchServers({ userId });
+              if (!serversResult.ok) throw new Error(serversResult.error.message);
 
-              if (servers && servers.length > 0) {
-                targetServer = servers[0];
+              if (serversResult.data.length > 0) {
+                targetServer = serversResult.data[0];
               }
             }
           }

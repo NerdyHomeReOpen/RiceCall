@@ -12,15 +12,14 @@ import { createServer, openImageCropper, openAlertDialog } from '@/actions';
 import { MAX_FILE_SIZE, SERVER_TYPES, DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
 import { useAppSelector } from '@/hooks/useStore';
-import { useApiRequest } from '@/hooks/useApiRequest';
 
 import { getDefaultServer } from '@/utils/default';
+import { showFailure } from '@/utils/show-failure';
 
 type CreateServerPopupProps = Types.PopupProps<'createServer'>;
 
 const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) => {
   const { t } = useTranslation();
-  const { request } = useApiRequest();
 
   const user = useAppSelector(
     (state) => ({
@@ -63,10 +62,12 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
           return;
         }
 
-        request(() => ipc.api.uploadImage({ folder: 'server', imageName: serverAvatar, imageUint8Array }), { method: 'POST' }).then((response) => {
-          if (response) {
-            setServerAvatar(response.imageName);
-            setServerAvatarUrl(response.imageUrl);
+        ipc.api.uploadImage({ folder: 'server', imageName: serverAvatar, imageUint8Array }).then((result) => {
+          if (!result.ok) {
+            showFailure(result.error);
+          } else if (result.data) {
+            setServerAvatar(result.data.imageName);
+            setServerAvatarUrl(result.data.imageUrl);
           }
 
           isUploadingRef.current = false;

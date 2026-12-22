@@ -16,7 +16,6 @@ import { useContextMenu } from '@/providers/ContextMenu';
 import { useLoading } from '@/providers/Loading';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-import { useApiRequest } from '@/hooks/useApiRequest';
 import { useFriendTabContextMenu } from '@/hooks/context-menus/useFriendTabContextMenu';
 
 import BadgeList from '@/components/features/badge-list';
@@ -32,7 +31,6 @@ interface FriendTabProps {
 
 const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
   const { t } = useTranslation();
-  const { request } = useApiRequest();
   const { showContextMenu } = useContextMenu();
   const { getIsLoading, loadServer } = useLoading();
   const dispatch = useAppDispatch();
@@ -91,10 +89,10 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
       return;
     }
 
-    request(() => ipc.api.fetchServer({ serverId })).then((server) => {
-      if (server) setFriendCurrentServer(server);
+    ipc.api.fetchServer({ serverId }).then((result) => {
+      if (result.ok && result.data) setFriendCurrentServer(result.data);
     });
-  }, [friend.currentServerId, request]);
+  }, [friend.currentServerId]);
 
   return (
     <div

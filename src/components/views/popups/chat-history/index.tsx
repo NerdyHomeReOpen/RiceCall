@@ -3,6 +3,8 @@ import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 
+import type { ApiResult } from '@/shared/http';
+
 import type * as Types from '@/types';
 import { RelationStatus } from '@/types';
 
@@ -222,16 +224,12 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
     // A conversation with someone who is not a friend still needs their name for the title.
     let isCancelled = false;
 
-    ipc.api
-      .fetchUser({ userId: targetId })
-      .then((target) => {
-        if (!isCancelled) setTargetName(target?.name ?? '');
-      })
-      .catch((e: unknown) => {
-        if (!isCancelled) {
-          new Logger('CHAT_HISTORY').warn(`Failed to fetch User(${targetId}): ${e instanceof Error ? e.message : String(e)}`);
-        }
-      });
+    ipc.api.fetchUser({ userId: targetId }).then((result) => {
+      if (isCancelled) return;
+
+      if (result.ok) setTargetName(result.data?.name ?? '');
+      else new Logger('CHAT_HISTORY').warn(`Failed to fetch User(${targetId}): ${result.error.message}`);
+    });
 
     return () => {
       isCancelled = true;
@@ -243,7 +241,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
     const currentServerId = user.currentServerId;
     const currentChannelId = user.currentChannelId;
     const isInChannel = !!currentServerId && !!currentChannelId;
-    let request: Promise<Types.HistoryPage | null> | null = null;
+    let request: Promise<ApiResult<Types.HistoryPage | null>> | null = null;
 
     if (source === 'direct') {
       if (targetId) request = ipc.api.fetchDirectMessages({ targetId, ...filter });
@@ -258,16 +256,11 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
 
     let isCancelled = false;
 
-    request
-      .then((result) => {
-        if (!isCancelled) setHistory(result);
-      })
-      .catch((e: unknown) => {
-        if (!isCancelled) {
-          new Logger('CHAT_HISTORY').error(`Failed to fetch chat history: ${e instanceof Error ? e.message : String(e)}`);
-          setHistory(null);
-        }
-      });
+    request.then((result) => {
+      if (isCancelled) return;
+      if (!result.ok) new Logger('CHAT_HISTORY').error(`Failed to fetch chat history: ${result.error.message}`);
+      setHistory(result.ok ? result.data : null);
+    });
 
     return () => {
       isCancelled = true;

@@ -11,7 +11,6 @@ import * as Store from '@/store';
 import { REFRESH_REGION_INFO_INTERVAL } from '@/constants';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-import { useApiRequest } from '@/hooks/useApiRequest';
 
 import { getRegion, getDefaultFriendActivity } from '@/utils';
 import { getDirectMessageTargetId } from '@/utils/direct-message';
@@ -19,7 +18,6 @@ import { getDirectMessageTargetId } from '@/utils/direct-message';
 import { useSoundPlayer } from './SoundPlayer';
 
 const SocketManager: React.FC = React.memo(() => {
-  const { request } = useApiRequest();
   const { playSound } = useSoundPlayer();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.user.data, shallowEqual);
@@ -60,45 +58,45 @@ const SocketManager: React.FC = React.memo(() => {
     const userId = localStorage.getItem('user-id');
     if (!userId) return;
 
-    request(() => ipc.api.fetchUserHotReload({ userId })).then((user) => {
-      if (user) {
-        dispatch(Store.setUser(user));
+    ipc.api.fetchUserHotReload({ userId }).then((result) => {
+      if (result.ok && result.data) {
+        dispatch(Store.setUser(result.data));
         dispatch(Store.setIsSocketConnected(true));
       }
     });
-  }, [user.userId, dispatch, request]);
+  }, [user.userId, dispatch]);
 
   useEffect(() => {
     if (!user.userId) return;
 
     const refresh = async () => {
-      request(() => ipc.api.fetchServers({ userId: user.userId })).then((servers) => {
-        if (servers) dispatch(Store.setServers(servers));
+      ipc.api.fetchServers({ userId: user.userId }).then((result) => {
+        if (result.ok) dispatch(Store.setServers(result.data));
       });
 
-      request(() => ipc.api.fetchFriends({ userId: user.userId })).then((friends) => {
-        if (friends) dispatch(Store.setFriends(friends));
+      ipc.api.fetchFriends({ userId: user.userId }).then((result) => {
+        if (result.ok) dispatch(Store.setFriends(result.data));
       });
 
-      request(() => ipc.api.fetchFriendActivities({ userId: user.userId })).then((friendActivities) => {
-        if (friendActivities) dispatch(Store.setFriendActivities(friendActivities));
+      ipc.api.fetchFriendActivities({ userId: user.userId }).then((result) => {
+        if (result.ok) dispatch(Store.setFriendActivities(result.data));
       });
 
-      request(() => ipc.api.fetchFriendGroups({ userId: user.userId })).then((friendGroups) => {
-        if (friendGroups) dispatch(Store.setFriendGroups(friendGroups));
+      ipc.api.fetchFriendGroups({ userId: user.userId }).then((result) => {
+        if (result.ok) dispatch(Store.setFriendGroups(result.data));
       });
 
-      request(() => ipc.api.fetchFriendApplications({ receiverId: user.userId })).then((friendApplications) => {
-        if (friendApplications) dispatch(Store.setFriendApplications(friendApplications));
+      ipc.api.fetchFriendApplications({ receiverId: user.userId }).then((result) => {
+        if (result.ok) dispatch(Store.setFriendApplications(result.data));
       });
 
-      request(() => ipc.api.fetchMemberInvitations({ receiverId: user.userId })).then((memberInvitations) => {
-        if (memberInvitations) dispatch(Store.setMemberInvitations(memberInvitations));
+      ipc.api.fetchMemberInvitations({ receiverId: user.userId }).then((result) => {
+        if (result.ok) dispatch(Store.setMemberInvitations(result.data));
       });
     };
 
     refresh();
-  }, [user.userId, dispatch, request]);
+  }, [user.userId, dispatch]);
 
   useEffect(() => {
     if (!user.userId) return;
@@ -106,23 +104,23 @@ const SocketManager: React.FC = React.memo(() => {
     const refresh = async () => {
       const region = getRegion();
 
-      request(() => ipc.api.fetchAnnouncements({ region })).then((announcements) => {
-        if (announcements) dispatch(Store.setAnnouncements(announcements));
+      ipc.api.fetchAnnouncements({ region }).then((result) => {
+        if (result.ok) dispatch(Store.setAnnouncements(result.data));
       });
 
-      request(() => ipc.api.fetchNotifications({ region })).then((notifications) => {
-        if (notifications) dispatch(Store.setNotifications(notifications));
+      ipc.api.fetchNotifications({ region }).then((result) => {
+        if (result.ok) dispatch(Store.setNotifications(result.data));
       });
 
-      request(() => ipc.api.fetchRecommendServers({ region })).then((recommendServerList) => {
-        if (recommendServerList) dispatch(Store.setRecommendServers(recommendServerList));
+      ipc.api.fetchRecommendServers({ region }).then((result) => {
+        if (result.ok) dispatch(Store.setRecommendServers(result.data));
       });
     };
 
     refresh();
     const interval = setInterval(() => refresh(), REFRESH_REGION_INFO_INTERVAL);
     return () => clearInterval(interval);
-  }, [user.userId, dispatch, request]);
+  }, [user.userId, dispatch]);
 
   useEffect(() => {
     if (!user.userId) return;
@@ -144,29 +142,30 @@ const SocketManager: React.FC = React.memo(() => {
       const serverId = user.currentServerId;
       if (!serverId) return;
 
-      request(() => ipc.api.fetchServer({ userId, serverId })).then((server) => {
-        if (!server) return;
+      ipc.api.fetchServer({ userId, serverId }).then((result) => {
+        if (!result.ok || !result.data) return;
+        const server = result.data;
         dispatch(Store.setCurrentServer(server));
 
         // Main Service shows a server's member applications to its admins only.
         if (server.properties.serverPermissionLevel < Permission.ServerAdmin) return;
 
-        request(() => ipc.api.fetchMemberApplications({ serverId: server.serverId })).then((serverMemberApplications) => {
-          if (serverMemberApplications) dispatch(Store.setMemberApplications(serverMemberApplications));
+        ipc.api.fetchMemberApplications({ serverId: server.serverId }).then((applicationsResult) => {
+          if (applicationsResult.ok) dispatch(Store.setMemberApplications(applicationsResult.data));
         });
       });
 
-      request(() => ipc.api.fetchChannels({ userId, serverId })).then((channels) => {
-        if (channels) dispatch(Store.setChannels(channels));
+      ipc.api.fetchChannels({ userId, serverId }).then((result) => {
+        if (result.ok) dispatch(Store.setChannels(result.data));
       });
 
-      request(() => ipc.api.fetchServerOnlineMembers({ serverId })).then((serverOnlineMembers) => {
-        if (serverOnlineMembers) dispatch(Store.setOnlineMembers(serverOnlineMembers));
+      ipc.api.fetchServerOnlineMembers({ serverId }).then((result) => {
+        if (result.ok) dispatch(Store.setOnlineMembers(result.data));
       });
     };
 
     refresh();
-  }, [user.userId, user.currentServerId, dispatch, request]);
+  }, [user.userId, user.currentServerId, dispatch]);
 
   useEffect(() => {
     if (!user.userId) return;
@@ -182,13 +181,13 @@ const SocketManager: React.FC = React.memo(() => {
       const channelId = user.currentChannelId;
       if (!serverId || !channelId) return;
 
-      request(() => ipc.api.fetchChannel({ userId, serverId, channelId })).then((channel) => {
-        if (channel) dispatch(Store.setCurrentChannel(channel));
+      ipc.api.fetchChannel({ userId, serverId, channelId }).then((result) => {
+        if (result.ok && result.data) dispatch(Store.setCurrentChannel(result.data));
       });
     };
 
     refresh();
-  }, [user.userId, user.currentServerId, user.currentChannelId, dispatch, request]);
+  }, [user.userId, user.currentServerId, user.currentChannelId, dispatch]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('connect', () => {

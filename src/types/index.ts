@@ -18,7 +18,6 @@ import type {
 } from '@/shared/entities';
 import type { ClientToServerEventsWithAck as SharedClientToServerEventsWithAck, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/main-service-socket';
 import type { Locale } from '@/shared/locales';
-import type { ApiResult } from '@/shared/http';
 
 // A queue slot joined with the online member in it; the App builds it, Main Service sends only the slots.
 export type QueueMember = QueueMemberEntry & OnlineMember;
@@ -211,9 +210,6 @@ export type ClientToServerEventsWithAck = SharedClientToServerEventsWithAck & {
   createSfuProducer: (payload: SfuCreateProducerParams) => SfuCreateProducerReturnType;
   createSfuConsumer: (payload: SfuCreateConsumerParams) => SfuCreateConsumerReturnType;
 };
-
-// The former name of ApiResult, kept until every caller uses the shared type.
-export type IpcResult<T> = ApiResult<T>;
 
 export type AppUpdateState =
   { status: 'checking' } | { status: 'downloading'; version: string; percent: number } | { status: 'installing'; version: string } | { status: 'failed'; version: string; isMajor: boolean };

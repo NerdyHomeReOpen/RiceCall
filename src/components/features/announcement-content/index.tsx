@@ -4,13 +4,12 @@ import DOMPurify from 'dompurify';
 
 import * as ipc from '@/main/ipc';
 
-import { useApiRequest } from '@/hooks/useApiRequest';
-
 import { useImageViewer } from '@/providers/ImageViewer';
 
 import { renderAnnouncementHtml } from '@/shared/announcement-markdown';
 
 import { getDefaultServer } from '@/utils/default';
+import { showFailure } from '@/utils/show-failure';
 
 import { INVITE_LINK_REGEX } from '@/constants';
 
@@ -21,7 +20,6 @@ interface AnnouncementContentProps {
 // Official announcements only; server and channel announcements are editor HTML and use MarkdownContent.
 const AnnouncementContent: React.FC<AnnouncementContentProps> = React.memo(({ content }) => {
   const { i18n } = useTranslation();
-  const { request } = useApiRequest();
   const { selectImage } = useImageViewer();
 
   // DOMPurify drops target by default, and external links must open outside the App.
@@ -41,8 +39,9 @@ const AnnouncementContent: React.FC<AnnouncementContentProps> = React.memo(({ co
     const serverDisplayId = new URL(href).searchParams.get('serverDisplayId');
     if (!serverDisplayId) return;
 
-    request(() => ipc.api.searchServer({ query: serverDisplayId })).then((servers) => {
-      const server = servers?.[0] ?? getDefaultServer();
+    ipc.api.searchServer({ query: serverDisplayId }).then((result) => {
+      if (!result.ok) return showFailure(result.error);
+      const server = result.data[0] ?? getDefaultServer();
       ipc.server.select({ serverDisplayId, serverId: server.serverId, sentAt: Date.now() });
     });
   };

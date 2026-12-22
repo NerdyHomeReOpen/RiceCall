@@ -10,15 +10,13 @@ import * as ipc from '@/main/ipc';
 import { openApplyFriend } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
-import { useApiRequest } from '@/hooks/useApiRequest';
 
-import Logger from '@/utils/logger';
+import { showFailure } from '@/utils/show-failure';
 
 type SearchUserPopupProps = Types.PopupProps<'searchUser'>;
 
 const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
   const { t } = useTranslation();
-  const { request } = useApiRequest();
 
   const user = useAppSelector(
     (state) => ({
@@ -31,35 +29,17 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
   const [error, setError] = useState<string | null>(null);
   const canSubmit = query.trim().length > 0;
 
-  const searchUser = (query: string) => {
-    ipc.api
-      .searchUser({ query })
-      .then((users) => {
-        const target = users[0];
-
-        if (!target) {
-          setError(t('user-not-found'));
-          return;
-        }
-
-        // Wrapped because null already means "not a friend"; a failed check must not go on to the friend request.
-        request(async () => ({ friend: await ipc.api.fetchFriend({ userId: user.userId, targetId: target.userId }) })).then((result) => {
-          if (!result) return;
-          const { friend } = result;
-
-          if (friend && friend.properties.relationStatus === RelationStatus.Friend) setError(t('user-is-friend'));
-          else if (target.userId === user.userId) setError(t('cannot-add-yourself'));
-          else {
-            openApplyFriend(user.userId, target.userId).then(() => {
-              ipc.popup.close(id);
-            });
-          }
-        });
-      })
-      .catch((e: unknown) => {
-        new Logger('SEARCH_USER').warn(`Failed to search user: ${e instanceof Error ? e.message : String(e)}`);
-        setError(t('user-not-found'));
-      });
+  const searchUser = async (query: string) => {
+    const searchResult = await ipc.api.searchUser({ query });
+    if (!searchResult.ok) return showFailure(searchResult.error);
+    const target = searchResult.data[0];
+    if (!target) return setError(t('user-not-found'));
+    const friendResult = await ipc.api.fetchFriend({ userId: user.userId, targetId: target.userId });
+    if (!friendResult.ok) return showFailure(friendResult.error);
+    if (friendResult.data?.properties.relationStatus === RelationStatus.Friend) return setError(t('user-is-friend'));
+    if (target.userId === user.userId) return setError(t('cannot-add-yourself'));
+    await openApplyFriend(user.userId, target.userId);
+    ipc.popup.close(id);
   };
 
   const handleQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
