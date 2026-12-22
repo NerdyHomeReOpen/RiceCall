@@ -4,11 +4,14 @@ import { pickLocale } from '@/shared/locales';
 
 import { Env } from '@/utils/env';
 
+import { onApiFailure } from '@/api/failure-events';
 import { setTokenRenewer } from '@/api';
 
 import { i18nReady } from '@/i18n';
 
-import { autoLogin, renewToken } from '@/main/auth/web';
+import { createApiFailureListener } from '@/main/api/failures';
+import { appUpdateStartRequired } from '@/main/app-update/web';
+import { autoLogin, logout, renewToken } from '@/main/auth/web';
 
 import packageJson from '../../package.json';
 import { WebStore } from './web-store';
@@ -174,6 +177,14 @@ export * from '@/main/window/web';
 export { eventEmitter };
 
 async function onReady() {
+  onApiFailure(
+    createApiFailureListener({
+      logout,
+      openUpdate: appUpdateStartRequired,
+      openAlert: (dialog) => createPopup('dialogAlert', 'dialogAlert', dialog, true),
+    }),
+  );
+
   setTokenRenewer(renewToken);
   await Env.load(store.get('env'));
   await i18nReady;

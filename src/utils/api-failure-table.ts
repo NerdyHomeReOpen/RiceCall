@@ -2,13 +2,13 @@ import { ACCOUNT_FAILURES, ApiError, SESSION_FAILURES, VERSION_FAILURES, isFailu
 import type { HttpMethod } from '@/shared/api-error';
 import type { ApiFailure } from '@/shared/http';
 
+import { suspensionParameter, waitParameter } from '@/utils/failure-message';
+import type { DialogParameter } from '@/utils/failure-message';
 import Logger from '@/utils/logger';
 
 // The shared handling table without any ipc facade, so the main process can load it without the renderer's modules.
 
 export type ApiFailureContext = { method: HttpMethod; isHandledByScreen?: boolean };
-
-export type DialogParameter = Record<string, string | number>;
 
 // What the table's rows do on one side of IPC: the screens go through ipc, the main process calls its own functions.
 export type ApiFailureActions = {
@@ -21,17 +21,6 @@ export type ApiFailureActions = {
 // Row 7 of the shared handling table: the 429 keys, told apart by key and never by status.
 function isRateLimitFailure(failure: ApiFailure): boolean {
   return failure.message.startsWith('message:too-many-') || /^message:blocked-by-guest-text-.+-seconds$/.test(failure.message);
-}
-
-function suspensionParameter(failure: ApiFailure): DialogParameter {
-  const until = failure.data?.suspendedUntil;
-  if (until === undefined) return {};
-  return { suspendedUntil: until > 0 ? new Date(until).toLocaleString() : until };
-}
-
-function waitParameter(failure: ApiFailure): DialogParameter {
-  const seconds = failure.data?.retryAfterSeconds;
-  return seconds === undefined ? {} : { seconds };
 }
 
 export function toFailure(error: unknown): ApiFailure {
