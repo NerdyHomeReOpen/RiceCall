@@ -25,7 +25,7 @@ const ActionLink: React.FC<ActionLinkProps> = React.memo(({ href }) => {
 
     const refresh = async () => {
       ipc.api.searchServer({ query: displayId }).then((result) => {
-        if (result.ok) setServer(result.data[0]);
+        if (result.ok) setServer(result.data[0] ?? getDefaultServer());
       });
     };
 

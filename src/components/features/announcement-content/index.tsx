@@ -9,9 +9,8 @@ import { useImageViewer } from '@/providers/ImageViewer';
 import { renderAnnouncementHtml } from '@/shared/announcement-markdown';
 
 import { getDefaultServer } from '@/utils/default';
+import { isInviteLink } from '@/utils/invite-link';
 import { showFailure } from '@/utils/show-failure';
-
-import { INVITE_LINK_REGEX } from '@/constants';
 
 interface AnnouncementContentProps {
   content: string;
@@ -34,7 +33,7 @@ const AnnouncementContent: React.FC<AnnouncementContentProps> = React.memo(({ co
     }
 
     const href = target.closest('a')?.getAttribute('href') ?? '';
-    if (!INVITE_LINK_REGEX.test(href)) return;
+    if (!isInviteLink(href)) return;
     e.preventDefault();
     const serverDisplayId = new URL(href).searchParams.get('serverDisplayId');
     if (!serverDisplayId) return;

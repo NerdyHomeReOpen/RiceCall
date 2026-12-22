@@ -10,9 +10,8 @@ import { useImageViewer } from '@/providers/ImageViewer';
 
 import ActionLink from '@/components/features/action-link';
 
+import { isInviteLink } from '@/utils/invite-link';
 import { fromTags } from '@/utils/tag-converter';
-
-import { INVITE_LINK_REGEX } from '@/constants';
 
 import 'highlight.js/styles/github.css';
 
@@ -91,8 +90,7 @@ const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownTe
     blockquote: ({ ...props }: React.BlockquoteHTMLAttributes<HTMLQuoteElement>) => <blockquote {...props} />,
     a: ({ ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement>) => {
       if (!props.href) return <a {...props} target="_blank" rel="noreferrer" />;
-      const isInviteLink = INVITE_LINK_REGEX.test(props.href);
-      if (!isInviteLink) return <a {...props} target="_blank" rel="noreferrer" />;
+      if (!isInviteLink(props.href)) return <a {...props} target="_blank" rel="noreferrer" />;
       return <ActionLink href={props.href} />;
     },
     table: ({ ...props }: React.TableHTMLAttributes<HTMLTableElement>) => <table className="markdown-table-wrapper" {...props} />,
