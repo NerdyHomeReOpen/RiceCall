@@ -68,19 +68,17 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
   const { takeMic, releaseMic, muteUser, unmuteUser, changeBitrate } = useSFUTransport(refs, { initAudioContext, initSpeakerAudio, removeSpeakerAudio, startSpeaking, stopSpeaking });
 
   const initLocalStorage = useCallback(() => {
-    const localMicVolume = window.localStorage.getItem('mic-volume') ?? '100';
-    const localSpeakerVolume = window.localStorage.getItem('speaker-volume') ?? '100';
-    const localIsMicMuted = window.localStorage.getItem('is-mic-muted') ?? 'false';
-    const localIsSpeakerMuted = window.localStorage.getItem('is-speaker-muted') ?? 'false';
+    const micVolume = parseInt(window.localStorage.getItem('mic-volume') ?? '100');
+    const speakerVolume = parseInt(window.localStorage.getItem('speaker-volume') ?? '100');
     const localMutedById = window.localStorage.getItem('muted-by-id') ?? '{}';
     const localVoiceThreshold = window.localStorage.getItem('voice-threshold') ?? '1';
 
     Store.store.dispatch(
       Store.setWebRTC({
-        micVolume: parseInt(localMicVolume),
-        speakerVolume: parseInt(localSpeakerVolume),
-        isMicMuted: localIsMicMuted === 'true',
-        isSpeakerMuted: localIsSpeakerMuted === 'true',
+        micVolume,
+        speakerVolume,
+        isMicMuted: micVolume === 0,
+        isSpeakerMuted: speakerVolume === 0,
         mutedById: JSON.parse(localMutedById),
         voiceThreshold: parseInt(localVoiceThreshold),
       }),

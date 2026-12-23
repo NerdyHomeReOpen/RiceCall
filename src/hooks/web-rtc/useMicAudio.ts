@@ -10,6 +10,7 @@ import Logger from '@/utils/logger';
 
 import type { SharedRefs } from './useSharedRefs';
 import { detectSpeaking } from './detect-speaking';
+import { getPreviousVolume } from './previous-volume';
 
 interface UseMicAudioDependencies {
   initAudioContext: () => Promise<void>;
@@ -144,30 +145,31 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     Store.store.dispatch(Store.setWebRTC({ isSpeakKeyPressed: false }));
   }, [playSound, micNodesRef]);
 
-  const changeMicVolume = useCallback(
+  const applyMicGain = useCallback(
     (volume: number) => {
-      volume = Math.min(100, Math.max(0, volume));
-
-      if (micNodesRef.current.gain) {
-        micNodesRef.current.gain.gain.value = volume / (isMicrophoneAmplificationEnabledRef.current ? 20 : 100);
-      }
-
-      const isMicMuted = volume === 0;
-      Store.store.dispatch(Store.setWebRTC({ micVolume: volume, isMicMuted }));
-      window.localStorage.setItem('mic-volume', volume.toString());
-      window.localStorage.setItem('is-mic-muted', isMicMuted.toString());
+      if (!micNodesRef.current.gain) return;
+      micNodesRef.current.gain.gain.value = volume / (isMicrophoneAmplificationEnabledRef.current ? 20 : 100);
     },
     [micNodesRef, isMicrophoneAmplificationEnabledRef],
   );
 
+  const changeMicVolume = useCallback(
+    (volume: number) => {
+      volume = Math.min(100, Math.max(0, volume));
+      applyMicGain(volume);
+      Store.store.dispatch(Store.setWebRTC({ micVolume: volume, isMicMuted: volume === 0 }));
+      window.localStorage.setItem('mic-volume', volume.toString());
+    },
+    [applyMicGain],
+  );
+
   const toggleMicMuted = useCallback(() => {
-    const { isMicMuted } = Store.store.getState().webrtc;
+    const { isMicMuted, micVolume } = Store.store.getState().webrtc;
 
     if (isMicMuted) {
-      const previousVolume = parseInt(localStorage.getItem('previous-mic-volume') || '50');
-      changeMicVolume(previousVolume);
+      changeMicVolume(getPreviousVolume('previous-mic-volume'));
     } else {
-      localStorage.setItem('previous-mic-volume', Store.store.getState().webrtc.micVolume.toString() || '50');
+      localStorage.setItem('previous-mic-volume', micVolume.toString());
       changeMicVolume(0);
     }
   }, [changeMicVolume]);
@@ -212,13 +214,15 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     const changeIsMicrophoneAmplificationEnabled = (isMicrophoneAmplificationEnabled: boolean) => {
       new Logger('WEB_RTC').info(`Microphone amplification updated: ${isMicrophoneAmplificationEnabled}`);
       isMicrophoneAmplificationEnabledRef.current = isMicrophoneAmplificationEnabled;
-      changeMicVolume(Store.store.getState().webrtc.micVolume || 100);
+
+      // This also runs on start, before the saved volume is read, so it must not change or save the volume.
+      applyMicGain(Store.store.getState().webrtc.micVolume);
     };
 
     changeIsMicrophoneAmplificationEnabled(ipc.systemSettings.isMicrophoneAmplificationEnabled.get());
     const unsubscribe = ipc.systemSettings.isMicrophoneAmplificationEnabled.onUpdate(changeIsMicrophoneAmplificationEnabled);
     return () => unsubscribe();
-  }, [changeMicVolume, isMicrophoneAmplificationEnabledRef]);
+  }, [applyMicGain, isMicrophoneAmplificationEnabledRef]);
 
   useEffect(() => {
     const changeSpeakingMode = (speakingMode: Types.SpeakingMode) => {

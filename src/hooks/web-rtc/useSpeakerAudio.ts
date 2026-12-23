@@ -9,6 +9,7 @@ import Logger from '@/utils/logger';
 import { logFailure } from './log-failure';
 import type { SharedRefs } from './useSharedRefs';
 import { detectSpeaking } from './detect-speaking';
+import { getPreviousVolume } from './previous-volume';
 
 interface UseSpeakerAudioDependencies {
   initAudioContext: () => Promise<void>;
@@ -91,10 +92,8 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
     (volume: number) => {
       volume = Math.min(100, Math.max(0, volume));
       if (masterGainNodeRef.current) masterGainNodeRef.current.gain.value = volume / 100;
-      const isSpeakerMuted = volume === 0;
-      Store.store.dispatch(Store.setWebRTC({ speakerVolume: volume, isSpeakerMuted }));
+      Store.store.dispatch(Store.setWebRTC({ speakerVolume: volume, isSpeakerMuted: volume === 0 }));
       window.localStorage.setItem('speaker-volume', volume.toString());
-      window.localStorage.setItem('is-speaker-muted', isSpeakerMuted.toString());
     },
     [masterGainNodeRef],
   );
@@ -114,11 +113,12 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
   );
 
   const toggleSpeakerMuted = useCallback(() => {
-    if (Store.store.getState().webrtc.isSpeakerMuted) {
-      const previousVolume = parseInt(localStorage.getItem('previous-speaker-volume') || '50');
-      changeSpeakerVolume(previousVolume);
+    const { isSpeakerMuted, speakerVolume } = Store.store.getState().webrtc;
+
+    if (isSpeakerMuted) {
+      changeSpeakerVolume(getPreviousVolume('previous-speaker-volume'));
     } else {
-      localStorage.setItem('previous-speaker-volume', Store.store.getState().webrtc.speakerVolume.toString() || '50');
+      localStorage.setItem('previous-speaker-volume', speakerVolume.toString());
       changeSpeakerVolume(0);
     }
   }, [changeSpeakerVolume]);

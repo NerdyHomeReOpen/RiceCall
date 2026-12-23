@@ -1,0 +1,123 @@
+// Runs the real WebRTC provider in Node: the browser parts it touches are replaced, the effects and the store are the App's own.
+import { act, createElement } from 'react';
+
+const noop = () => {};
+const settings = { getInputAudioDevice: '', getOutputAudioDevice: '', getSpeakingMode: 'auto', getMixMode: 'all' };
+const listeners = new Map();
+const gains = [];
+
+let stored = {};
+
+const localStorage = {
+  getItem: (key) => stored[key] ?? null,
+  setItem: (key, value) => void (stored[key] = String(value)),
+  removeItem: (key) => void delete stored[key],
+};
+
+// Getters answer from settings, listeners can be called by a test, and every other method only has to exist.
+const ipcRenderer = new Proxy(
+  {
+    listen: (channel, callback) => {
+      listeners.set(channel, callback);
+      return () => listeners.delete(channel);
+    },
+  },
+  { get: (target, name) => target[name] ?? (() => settings[name]) },
+);
+
+class AudioNodeStub {
+  stream = { getAudioTracks: () => [] };
+  connect = noop;
+  disconnect = noop;
+  getByteTimeDomainData = noop;
+}
+
+class AudioContextStub {
+  audioWorklet = { addModule: async () => {} };
+  close = async () => {};
+  createAnalyser = () => new AudioNodeStub();
+  createMediaStreamDestination = () => new AudioNodeStub();
+  createMediaStreamSource = () => new AudioNodeStub();
+
+  createGain = () => {
+    const node = Object.assign(new AudioNodeStub(), { gain: { value: 1 } });
+    gains.push(node.gain);
+    return node;
+  };
+}
+
+class AudioStub {
+  play = async () => {};
+  pause = noop;
+  remove = noop;
+  setSinkId = async () => {};
+}
+
+const document = { nodeType: 9, addEventListener: noop, removeEventListener: noop, body: { appendChild: noop } };
+
+const window = {
+  document,
+  ipcRenderer,
+  localStorage,
+  electronLog: { info: noop, warn: noop, error: noop },
+  location: { href: 'http://localhost/' },
+  addEventListener: noop,
+  removeEventListener: noop,
+  HTMLIFrameElement: class {},
+};
+
+document.defaultView = window;
+
+const globals = {
+  window,
+  document,
+  localStorage,
+  navigator: { userAgent: 'Chrome/142.0.0.0 Electron/39.0.0', mediaDevices: { getUserMedia: async () => ({ getTracks: () => [], getAudioTracks: () => [] }) } },
+  AudioContext: AudioContextStub,
+  Audio: AudioStub,
+  requestAnimationFrame: () => 1,
+  cancelAnimationFrame: noop,
+  IS_REACT_ACT_ENVIRONMENT: true,
+};
+
+for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
+
+const { createRoot } = await import('react-dom/client');
+const { default: LoadingProvider } = await import('@/providers/Loading');
+const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
+const { default: WebRTCProvider, useWebRTC } = await import('@/providers/WebRTC');
+const { setWebRTC, store } = await import('@/store');
+const initialState = store.getState().webrtc;
+
+// Opens the App with what an earlier run left in localStorage.
+export async function openApp(t, localStorageBefore, { isMicrophoneAmplificationEnabled = false } = {}) {
+  stored = { ...localStorageBefore };
+  settings.getIsMicrophoneAmplificationEnabled = isMicrophoneAmplificationEnabled;
+  store.dispatch(setWebRTC(initialState));
+  let webRTC;
+
+  const Screen = () => {
+    webRTC = useWebRTC();
+    return null;
+  };
+
+  const root = createRoot({ nodeType: 1, tagName: 'DIV', ownerDocument: document, addEventListener: noop, removeEventListener: noop });
+  const elements = [SoundPlayerProvider, LoadingProvider, WebRTCProvider, Screen].reduceRight((children, component) => createElement(component, null, children), null);
+  await act(async () => root.render(elements));
+  t.after(() => act(async () => root.unmount()));
+
+  return {
+    webRTC,
+    stored: () => ({ ...stored }),
+    volumes: () => {
+      const { isMicMuted, isSpeakerMuted, micVolume, speakerVolume } = store.getState().webrtc;
+      return { isMicMuted, isSpeakerMuted, micVolume, speakerVolume };
+    },
+    // Takes the mic and returns its gain node's parameter.
+    takeMic: async () => {
+      await act(async () => webRTC.startSpeaking());
+      return gains.at(-1);
+    },
+    changeMicrophoneAmplification: (isEnabled) => act(async () => listeners.get('is-microphone-amplification-enabled')(isEnabled)),
+  };
+}
