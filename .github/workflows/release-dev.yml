@@ -147,6 +147,7 @@ jobs:
             </details>
           commit: ${{ github.sha }}
           prerelease: true
+          draft: true
           allowUpdates: true
           replacesArtifacts: true
           removeArtifacts: true
