@@ -117,6 +117,19 @@ export function disconnectSocket(): void {
   socket = null;
 }
 
+// Main Service closes the connection once it knows that the user left, so its close confirms that the message arrived.
+export async function leaveMainService(): Promise<void> {
+  const current = socket;
+  if (!current?.connected) return;
+
+  await new Promise<void>((resolve) => {
+    current.once('disconnect', () => resolve());
+    current.emit('disconnectUser');
+  });
+
+  socket = null;
+}
+
 export function registerSocketHandlers(): void {
   EMIT_EVENTS.forEach((event) => {
     ipcMain.handle(event, (_, payload) => {

@@ -25,7 +25,7 @@ import { convertSavedPasswords, registerAccountHandlers } from '@/main/accounts/
 import { registerApiHandlers } from '@/main/api/electron';
 import { createApiFailureListener } from '@/main/api/failures';
 import { registerAppHandlers } from '@/main/app/electron';
-import { registerAppUpdateHandlers, runRequiredUpdate, runStartupUpdate } from '@/main/app-update/electron';
+import { isInstallingUpdate, registerAppUpdateHandlers, runRequiredUpdate, runStartupUpdate } from '@/main/app-update/electron';
 import { findUpdate } from '@/main/app-update/find';
 import { AUTO_INSTANCE_FLAG, decideSecondInstance } from '@/main/instance/decide';
 import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
@@ -38,7 +38,7 @@ import { registerLogHandlers } from '@/main/log/electron';
 import { registerNetworkHandlers } from '@/main/network/electron';
 import { registerPopupHandlers } from '@/main/popup/electron';
 import { registerRecordHandlers } from '@/main/record/electron';
-import { registerSocketHandlers, disconnectSocket } from '@/main/socket/electron';
+import { registerSocketHandlers, disconnectSocket, leaveMainService } from '@/main/socket/electron';
 import { registerStoreStateHandlers } from '@/main/store-state/electron';
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
@@ -63,6 +63,7 @@ export const PORT = 3000;
 export const PRELOAD_PATH = IS_DEVELOPMENT ? path.join(app.getAppPath(), 'preload.js') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
 export const BASE_URI = IS_DEVELOPMENT ? `http://localhost:${PORT}` : 'app://-';
 export const APP_ICON = getIconPath('icon');
+const QUIT_TIMEOUT_MS = 2000;
 
 export const APP_TRAY_ICON = {
   gray: getIconPath('tray_gray'),
@@ -74,6 +75,7 @@ export let mainWindow: BrowserWindow | null = null;
 export let authWindow: BrowserWindow | null = null;
 export let popups: Record<string, BrowserWindow> = {};
 let _isLogin: boolean = false;
+let _isQuitting: boolean = false;
 let _isUpdateNotified: boolean = false;
 let _updateCheckInterval: NodeJS.Timeout | null = null;
 
@@ -112,6 +114,26 @@ function openAppWindow() {
   else authWindow?.show();
 }
 
+// Every way out ends here: Electron's exit skips before-quit, and without a goodbye the user stays online until Main Service gives up on the connection.
+export async function quitApp(): Promise<void> {
+  if (_isQuitting) return;
+  _isQuitting = true;
+
+  try {
+    // The installer is already waiting for the App to end.
+    if (isInstallingUpdate()) return;
+
+    BrowserWindow.getAllWindows().forEach((window) => window.hide());
+    tray?.destroy();
+    tray = null;
+    const limit = new Promise((resolve) => setTimeout(resolve, QUIT_TIMEOUT_MS));
+    await Promise.race([Promise.all([leaveMainService(), clearDiscordPresence()]), limit]);
+  } finally {
+    disconnectSocket();
+    app.exit();
+  }
+}
+
 initMain();
 
 if (PROFILE !== 'default') {
@@ -122,6 +144,7 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', (_, argv) => {
+    if (_isQuitting) return app.relaunch();
     const decision = decideSecondInstance(argv, PROFILE);
 
     if (decision.kind === 'deep-link') openDeepLink(decision.url);
@@ -163,7 +186,7 @@ export function setTrayDetail(isLogin?: boolean): void {
       id: 'exit',
       label: t('system:exit'),
       type: 'normal',
-      click: () => app.exit(),
+      click: () => void quitApp(),
     },
   ]);
 
@@ -496,7 +519,7 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
 
   authWindow.on('close', (e) => {
     e.preventDefault();
-    app.exit();
+    void quitApp();
   });
 
   authWindow.webContents.on('did-finish-load', () => {
@@ -678,13 +701,19 @@ app.on('ready', async () => {
   else runStartupUpdate(openApp);
 
   ipcMain.on('exit', () => {
-    app.exit();
+    void quitApp();
   });
 });
 
-app.on('before-quit', () => {
-  disconnectSocket();
-  clearDiscordPresence();
+app.on('before-quit', (event) => {
+  if (isInstallingUpdate()) {
+    disconnectSocket();
+    void clearDiscordPresence();
+    return;
+  }
+
+  event.preventDefault();
+  void quitApp();
 });
 
 app.on('window-all-closed', () => {
