@@ -2,8 +2,6 @@ import React from 'react';
 import Image from 'next/image';
 import { shallowEqual } from 'react-redux';
 
-import * as ipc from '@/main/ipc';
-
 import type * as Types from '@/types';
 
 import { useAppSelector } from '@/hooks/useStore';
@@ -34,8 +32,7 @@ const ServerCard: React.FC<ServerCardProps> = React.memo(({ server }) => {
 
   const joinServer = () => {
     if (getIsLoading() || user.currentServerId === server.serverId) return;
-    loadServer(server.specialId || server.displayId);
-    ipc.socket.send('connectServer', { serverId: server.serverId });
+    loadServer(server.serverId, server.specialId || server.displayId);
   };
 
   const { buildContextMenu: buildServerCardContextMenu } = useServerCardContextMenu({ user, server, onJoinServer: joinServer });

@@ -122,8 +122,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
 
           if (targetServer) {
             new Logger('WEB_RTC').info(`Joining Server(${targetServer.serverId}) (${targetServer.displayId}) for diagnosis`);
-            loadServer(targetServer.specialId || targetServer.displayId);
-            ipc.socket.send('connectServer', { serverId: targetServer.serverId });
+            loadServer(targetServer.serverId, targetServer.specialId || targetServer.displayId);
 
             await new Promise<void>((resolve, reject) => {
               let unsubscribeJoinSfuChannel: () => void = () => {};

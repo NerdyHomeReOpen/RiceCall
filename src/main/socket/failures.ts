@@ -24,6 +24,11 @@ export type ConnectErrorActions = {
   openError: (dialog: FailureDialog) => void;
 };
 
+export type SocketErrorActions = {
+  openError: (dialog: FailureDialog) => void;
+  notifyScreens: (failure: ApiFailure) => void;
+};
+
 async function emitOnce<T>(getSocket: () => AckSocket | null, event: string, payload: unknown, timeoutMs: number): Promise<Types.ACK<T>> {
   const socket = getSocket();
   if (!socket?.connected) return { ok: false, error: noResponseFailure(new Error('Socket is not connected')) };
@@ -102,13 +107,14 @@ export function reconnectUnlessReplaced<S extends { connect: () => unknown }>(ge
 }
 
 // The error event reports a refused write: no caller is waiting for it, so a failure that has no central handling is shown here.
-export function handleSocketError(payload: unknown, openError: (dialog: FailureDialog) => void): void {
+export function handleSocketError(payload: unknown, { openError, notifyScreens }: SocketErrorActions): void {
   if (!isApiFailure(payload)) {
     new Logger('SOCKET').error('Socket error event dropped: the payload is not an ApiFailure');
     return;
   }
 
   emitApiFailure(payload);
+  notifyScreens(payload);
   const dialog = toFailureDialog(payload);
   if (dialog) openError(dialog);
 }
