@@ -211,8 +211,11 @@ export type ClientToServerEventsWithAck = SharedClientToServerEventsWithAck & {
 export type AppUpdateState =
   { status: 'checking' } | { status: 'downloading'; version: string; percent: number } | { status: 'installing'; version: string } | { status: 'failed'; version: string; isMajor: boolean };
 
+export type RememberedAccount = { isAutoLoginEnabled: boolean; rememberAccount: boolean };
+export type SavedAccount = RememberedAccount & { encryptedPassword?: string };
+
 export type StoreType = {
-  accounts: Record<string, { isAutoLoginEnabled: boolean; rememberAccount: boolean; password: string }>;
+  accounts: Record<string, SavedAccount>;
   locale: Locale;
   customThemes: Theme[];
   currentTheme: Theme | null;

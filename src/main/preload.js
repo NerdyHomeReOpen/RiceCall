@@ -312,6 +312,7 @@ const ipcRendererHandlers = {
   enableLoopbackAudio: () => ipcRenderer.invoke('enable-loopback-audio'),
   disableLoopbackAudio: () => ipcRenderer.invoke('disable-loopback-audio'),
   getAccounts: () => ipcRenderer.sendSync('get-accounts'),
+  getAccountPassword: (...args) => ipcRenderer.sendSync('get-account-password', ...args),
   getLocale: () => ipcRenderer.sendSync('get-locale'),
   getCustomThemes: () => ipcRenderer.sendSync('get-custom-themes'),
   getCurrentTheme: () => ipcRenderer.sendSync('get-current-theme'),
