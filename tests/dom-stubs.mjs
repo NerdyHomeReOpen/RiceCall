@@ -7,6 +7,10 @@ export class Node {
   }
 
   listeners = [];
+
+  // Tells React that text fields report what is typed.
+  oninput = null;
+
   offsetWidth = 0;
   offsetHeight = 0;
   scrollTop = 0;
@@ -26,6 +30,10 @@ export class Node {
 
   get ownText() {
     return this.childNodes.length ? this.childNodes.map((child) => child.nodeValue ?? '').join('') : (this.textContent ?? '');
+  }
+
+  get options() {
+    return this.childNodes.flatMap((child) => (child.nodeName === 'OPTION' ? [child] : child.options));
   }
 
   getBoundingClientRect = () => ({ left: 0, right: 0, top: 0, bottom: 0 });

@@ -7,6 +7,7 @@ import * as ipc from '@/main/ipc';
 
 import { openUserInfo, openCreateFriendGroup, sendFriendApplication, editFriendApplication } from '@/actions';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
 import SendSection from './SendSection';
@@ -16,6 +17,7 @@ import EditSection from './EditSection';
 type ApplyFriendPopupProps = Types.PopupProps<'applyFriend'>;
 
 const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, receiver, friendApplication }) => {
+  const submitAndClose = usePopupSubmit(id);
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
   const [section, setSection] = useState<number>(friendApplication ? 1 : 0);
   const [friendGroupId, setFriendGroupId] = useState<Types.MyFriendGroup['friendGroupId']>('');
@@ -45,13 +47,11 @@ const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, rece
   };
 
   const handleSubmitClick = () => {
-    sendFriendApplication(receiver.userId, { description: applicationDescription }, friendGroupId || null);
-    ipc.popup.close(id);
+    submitAndClose(() => sendFriendApplication(receiver.userId, { description: applicationDescription }, friendGroupId || null));
   };
 
   const handleSubmitEditButtonClick = () => {
-    editFriendApplication(receiver.userId, { description: applicationDescription });
-    ipc.popup.close(id);
+    submitAndClose(() => editFriendApplication(receiver.userId, { description: applicationDescription }));
   };
 
   const handleConfirmButtonClick = () => {

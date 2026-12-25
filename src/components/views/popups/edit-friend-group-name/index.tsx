@@ -7,10 +7,13 @@ import type * as Types from '@/types';
 
 import { editFriendGroup } from '@/actions';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 type EditFriendGroupNamePopupProps = Types.PopupProps<'editFriendGroupName'>;
 
 const EditFriendGroupNamePopup: React.FC<EditFriendGroupNamePopupProps> = React.memo(({ id, friendGroup }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const [friendGroupName, setFriendGroupName] = useState<string>(friendGroup.name);
   const canSubmit = friendGroupName.trim().length > 0;
 
@@ -20,8 +23,7 @@ const EditFriendGroupNamePopup: React.FC<EditFriendGroupNamePopupProps> = React.
 
   const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
-    editFriendGroup(friendGroup.friendGroupId, { name: friendGroupName });
-    handleCloseButtonClick();
+    submitAndClose(() => editFriendGroup(friendGroup.friendGroupId, { name: friendGroupName }));
   };
 
   const handleCloseButtonClick = () => {

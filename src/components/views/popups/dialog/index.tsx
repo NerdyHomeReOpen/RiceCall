@@ -5,6 +5,8 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 import MarkdownContent from '@/components/features/markdown-content';
 
 import Logger from '@/utils/logger';
@@ -23,14 +25,14 @@ type DialogPopupProps = Types.PopupProps<'dialogInfo'> & { iconType: keyof typeo
 
 const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, message, parameter, error }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const formattedMessageContents = fromTags(t(message ?? error?.message ?? '', parameter));
 
   // crypto.randomUUID only exists in secure contexts; getRandomValues also works on plain http.
   const errorId = error ? Array.from(crypto.getRandomValues(new Uint8Array(4)), (byte) => byte.toString(16).padStart(2, '0')).join('') : undefined;
 
   const handleSubmitButtonClick = () => {
-    ipc.popup.submit(id);
-    ipc.popup.close(id);
+    submitAndClose(() => ipc.popup.submit(id));
   };
 
   const handleCloseButtonClick = () => {
