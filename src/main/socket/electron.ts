@@ -88,7 +88,7 @@ export function connectSocket(token: string): void {
     });
   });
 
-  socket.on('error', (payload: unknown) => handleSocketError(payload, openError));
+  socket.on('error', (payload: unknown) => handleSocketError(payload, { openError, notifyScreens: (failure) => broadcast('socket-failure', failure) }));
 
   // The Manager emits these two, not the socket.
   socket.io.on('reconnect', (attemptNumber) => {

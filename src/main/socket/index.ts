@@ -1,4 +1,4 @@
-import type { ApiResult } from '@/shared/http';
+import type { ApiFailure, ApiResult } from '@/shared/http';
 
 import type * as Types from '@/types';
 
@@ -10,6 +10,9 @@ export const socket = {
   },
   on: <T extends keyof Types.ServerToClientEvents>(event: T, callback: (...args: Parameters<Types.ServerToClientEvents[T]>) => ReturnType<Types.ServerToClientEvents[T]>): (() => void) => {
     return modules.default.listen(event, callback);
+  },
+  onFailure: (callback: (failure: ApiFailure) => void): (() => void) => {
+    return modules.default.listen('socket-failure', callback);
   },
   emit: async <T extends keyof Types.ClientToServerEventsWithAck>(
     event: T,

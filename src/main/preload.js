@@ -151,6 +151,7 @@ const LISTEN_CHANNELS = new Set([
   'sfuProducerAdd',
   'sfuProducerRemove',
   'shakeWindow',
+  'socket-failure',
   'speaking-mode',
   'status-auto-idle-minutes',
   'store-state',

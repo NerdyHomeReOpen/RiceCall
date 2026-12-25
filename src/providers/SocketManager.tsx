@@ -15,12 +15,15 @@ import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { getRegion, getDefaultFriendActivity } from '@/utils';
 import { getDirectMessageTargetId } from '@/utils/direct-message';
 import { startMyUserSync } from '@/utils/my-user-sync';
+import { CONNECT_SERVER_FAILURE } from '@/utils/server-entry';
 import { showFailure } from '@/utils/show-failure';
 
+import { useLoading } from './Loading';
 import { useSoundPlayer } from './SoundPlayer';
 
 const SocketManager: React.FC = React.memo(() => {
   const { playSound } = useSoundPlayer();
+  const { stopLoading } = useLoading();
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.user.data, shallowEqual);
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
@@ -152,9 +155,10 @@ const SocketManager: React.FC = React.memo(() => {
       if (!serverId) return;
 
       ipc.api.fetchServer({ userId, serverId }).then((result) => {
-        if (!result.ok || !result.data) return;
+        if (!result.ok || !result.data) return stopLoading(serverId, result.ok ? CONNECT_SERVER_FAILURE : result.error);
         const server = result.data;
         dispatch(Store.setCurrentServer(server));
+        stopLoading(serverId);
 
         // Main Service shows a server's member applications to its admins only.
         if (server.properties.serverPermissionLevel < Permission.ServerAdmin) return;
@@ -174,7 +178,7 @@ const SocketManager: React.FC = React.memo(() => {
     };
 
     refresh();
-  }, [user.userId, user.currentServerId, dispatch]);
+  }, [user.userId, user.currentServerId, dispatch, stopLoading]);
 
   useEffect(() => {
     if (!user.userId) return;
