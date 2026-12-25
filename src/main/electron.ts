@@ -1,6 +1,6 @@
 import path from 'path';
 import { spawn } from 'child_process';
-import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net, session } from 'electron';
 import { pathToFileURL } from 'url';
 import type { ProgressInfo, UpdateInfo } from 'electron-updater';
 import ElectronUpdater from 'electron-updater';
@@ -44,6 +44,7 @@ import { registerStoreStateHandlers } from '@/main/store-state/electron';
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
 import { registerWindowHandlers } from '@/main/window/electron';
+import { YOUTUBE_EMBED_FILTER, createEmbedRefererListener } from '@/main/window/embed-referer';
 import { createWindowOpenHandler } from '@/main/window/open-handler';
 
 import { POPUP_SIZES, POPUP_BEHAVIORS } from '@/configs/popup';
@@ -657,6 +658,11 @@ app.on('ready', async () => {
     const filePath = findThemeImage(app.getPath('userData'), request.url);
     return filePath ? net.fetch(pathToFileURL(filePath).toString()) : new Response(null, { status: 404 });
   });
+
+  session.defaultSession.webRequest.onBeforeSendHeaders(
+    YOUTUBE_EMBED_FILTER,
+    createEmbedRefererListener(() => Env.get().WEBSITE_PUBLIC_URL),
+  );
 
   const protocolClient = process.execPath;
   const args = !app.isPackaged && process.platform === 'win32' && process.argv[1] ? [path.resolve(process.argv[1])] : undefined;
