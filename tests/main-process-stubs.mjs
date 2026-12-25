@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import { registerHooks } from 'node:module';
 
 const STUBS = {
-  'electron': 'export const { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, shell, Tray } = globalThis.mainProcessStubs.electron;',
+  'electron': 'export const { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, session, shell, Tray } = globalThis.mainProcessStubs.electron;',
   'electron-updater': 'export default { autoUpdater: globalThis.mainProcessStubs.autoUpdater };',
   'electron-serve': 'export default () => async () => {};',
   'electron-store': 'export default globalThis.mainProcessStubs.Store;',
@@ -38,6 +38,7 @@ const withDefaults = (target) => new Proxy(target, { get: (object, name) => (nam
 
 function createElectron(record) {
   const windows = new Set();
+  const requestHandlers = [];
 
   class Window extends EventEmitter {
     isShown = true;
@@ -108,12 +109,14 @@ function createElectron(record) {
     BrowserWindow: Window,
     ipcMain: Object.assign(new EventEmitter(), { handle: noop }),
     Menu: { buildFromTemplate: (items) => items },
+    requestHandlers,
     Tray,
     dialog: withDefaults({}),
     nativeImage: { createFromPath: noop },
     net: withDefaults({}),
     protocol: withDefaults({}),
     safeStorage: withDefaults({}),
+    session: { defaultSession: { webRequest: { onBeforeSendHeaders: (...handler) => void requestHandlers.push(handler) } } },
     shell: withDefaults({}),
   };
 }
@@ -213,6 +216,7 @@ export async function startApp(t, { server = 'answers', discord = 'answers', isL
     events,
     app: electron.app,
     ipc: electron.ipcMain,
+    requestHandlers: electron.requestHandlers,
     windows: () => electron.BrowserWindow.getAllWindows(),
     authWindow: main.authWindow,
     quitApp: main.quitApp,
