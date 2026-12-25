@@ -36,6 +36,7 @@ import { registerEnvHandlers } from '@/main/env/electron';
 import { registerErrorHandlers } from '@/main/error/electron';
 import { registerLogHandlers } from '@/main/log/electron';
 import { registerNetworkHandlers } from '@/main/network/electron';
+import { clearDirectMessages } from '@/main/popup/direct-message-queue';
 import { registerPopupHandlers } from '@/main/popup/electron';
 import { registerRecordHandlers } from '@/main/record/electron';
 import { registerSocketHandlers, disconnectSocket, leaveMainService } from '@/main/socket/electron';
@@ -599,6 +600,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     e.preventDefault();
     popups[id].destroy();
     delete popups[id];
+    clearDirectMessages(id);
   });
 
   popups[id].on('maximize', () => {
@@ -625,6 +627,7 @@ export function closeAllPopups(): void {
   });
 
   popups = {};
+  clearDirectMessages();
 }
 
 export function broadcast(channel: string, ...args: unknown[]): void {
