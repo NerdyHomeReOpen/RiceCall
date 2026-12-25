@@ -1,16 +1,16 @@
-// Runs the desktop App's real main process in Node. Electron, the updater, Discord and the socket library are replaced; everything that decides how the App quits is its own.
+// Runs the desktop App's real main process in Node. Electron, the updater, Discord and the socket library are replaced; everything else is its own.
 import { EventEmitter } from 'node:events';
 import { registerHooks } from 'node:module';
 
 const STUBS = {
-  'electron': 'export const { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, shell, Tray } = globalThis.quitStubs.electron;',
-  'electron-updater': 'export default { autoUpdater: globalThis.quitStubs.autoUpdater };',
+  'electron': 'export const { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, shell, Tray } = globalThis.mainProcessStubs.electron;',
+  'electron-updater': 'export default { autoUpdater: globalThis.mainProcessStubs.autoUpdater };',
   'electron-serve': 'export default () => async () => {};',
-  'electron-store': 'export default globalThis.quitStubs.Store;',
+  'electron-store': 'export default globalThis.mainProcessStubs.Store;',
   'electron-log': 'export default { initialize() {}, transports: { file: {} }, functions: {} };',
   'electron-audio-loopback-josh': 'export const initMain = () => {};',
-  'discord-rpc': 'export default globalThis.quitStubs.DiscordRPC;',
-  'socket.io-client': 'export const io = () => globalThis.quitStubs.socket;',
+  'discord-rpc': 'export default globalThis.mainProcessStubs.DiscordRPC;',
+  'socket.io-client': 'export const io = () => globalThis.mainProcessStubs.socket;',
 };
 
 const SOURCE = new URL('../src/', import.meta.url).href;
@@ -121,9 +121,9 @@ function createElectron(record) {
 let starts = 0;
 
 // Starts the App with a user who is logged in. server and discord decide whether each of them answers.
-export async function startApp(t, { server = 'answers', discord = 'answers', isLoggedIn = true } = {}) {
+export async function startApp(t, { server = 'answers', discord = 'answers', isLoggedIn = true, fetch = async () => Response.json({}) } = {}) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
-  t.mock.method(globalThis, 'fetch', async () => Response.json({}));
+  t.mock.method(globalThis, 'fetch', fetch);
   const argv = process.argv;
   process.argv = [...argv.slice(0, 2), '--dev'];
   t.after(() => void (process.argv = argv));
@@ -190,16 +190,24 @@ export async function startApp(t, { server = 'answers', discord = 'answers', isL
     set = (key, value) => void (this.data[key] = value);
   }
 
-  globalThis.quitStubs = { electron, autoUpdater, Store, DiscordRPC: { register: noop, Client: DiscordClient }, socket };
+  globalThis.mainProcessStubs = { electron, autoUpdater, Store, DiscordRPC: { register: noop, Client: DiscordClient }, socket };
   const start = `start=${++starts}`;
   const main = await import(`../src/main/electron.ts?${start}`);
+  const { setToken } = await import(`../src/api/index.ts?${start}`);
+  const { logout } = await import(`../src/main/auth/electron.ts?${start}`);
   const { connectSocket } = await import(`../src/main/socket/electron.ts?${start}`);
   const { runStartupUpdate } = await import(`../src/main/app-update/electron.ts?${start}`);
   electron.app.emit('ready');
   for (let i = 0; i < 200 && !main.mainWindow; i++) await new Promise((resolve) => setTimeout(resolve, 5));
   if (!main.mainWindow) throw new Error('The App did not open');
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
-  if (isLoggedIn) connectSocket('token');
+
+  const login = () => {
+    setToken('token');
+    connectSocket('token');
+  };
+
+  if (isLoggedIn) login();
 
   return {
     events,
@@ -208,6 +216,9 @@ export async function startApp(t, { server = 'answers', discord = 'answers', isL
     windows: () => electron.BrowserWindow.getAllWindows(),
     authWindow: main.authWindow,
     quitApp: main.quitApp,
+    login,
+    logout,
+    popups: () => main.popups,
     tray: () => electron.Tray.current,
     openStartupUpdate: async () => {
       autoUpdater.checkForUpdates = () => new Promise(noop);
