@@ -71,6 +71,7 @@ function createElectron(record) {
 
   const app = Object.assign(new EventEmitter(), {
     isPackaged: false,
+    commandLine: withDefaults({}),
     getAppPath: () => '/app',
     getPath: () => '/data',
     getVersion: () => '0.5.0',
