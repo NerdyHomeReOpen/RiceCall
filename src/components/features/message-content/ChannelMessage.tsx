@@ -72,7 +72,7 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
     user,
     currentServer,
     currentChannel,
-    member: sender,
+    sender,
     onlineMember: senderOnlineMember,
   });
 
