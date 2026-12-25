@@ -17,6 +17,7 @@ import { GUEST_TEXT_GAP_MAX_SECONDS, GUEST_TEXT_WAIT_MAX_SECONDS, MEMBER_TEXT_MA
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useChannelSettingModeratorContextMenu } from '@/hooks/context-menus/useChannelSettingModeratorContextMenu';
 import { useChannelSettingBlockedMemberContextMenu } from '@/hooks/context-menus/useChannelSettingBlockedMemberContextMenu';
@@ -130,6 +131,7 @@ ChannelSettingBlockedMemberRow.displayName = 'ChannelSettingBlockedMemberRow';
 
 const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id, server, channel: channelData, channelMembers: channelMembersData }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const startXRef = useRef<number>(0);
   const startWidthRef = useRef<number>(0);
   const isResizingModeratorColumn = useRef<boolean>(false);
@@ -320,13 +322,9 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
 
   const handleConfirmButtonClick = () => {
     // The password is null below ChannelMod, so compare it as text; the input shows it the same way.
-    editChannel(
-      server.serverId,
-      channel.channelId,
-      objectDiff<Types.Channel & { password: string }>({ ...channel, password: channel.password ?? '' }, { ...channelData, password: channelData.password ?? '' }),
-    );
+    const update = objectDiff<Types.Channel & { password: string }>({ ...channel, password: channel.password ?? '' }, { ...channelData, password: channelData.password ?? '' });
 
-    ipc.popup.close(id);
+    submitAndClose(() => editChannel(server.serverId, channel.channelId, update));
   };
 
   const handleCloseButtonClick = () => {

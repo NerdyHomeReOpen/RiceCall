@@ -7,10 +7,13 @@ import type * as Types from '@/types';
 
 import { editChannel } from '@/actions';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 type EditChannelNamePopupProps = Types.PopupProps<'editChannelName'>;
 
 const EditChannelNamePopup: React.FC<EditChannelNamePopupProps> = React.memo(({ id, serverId, channel }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const [channelName, setChannelName] = useState<string>(channel.name);
   const canSubmit = channelName.trim().length > 0;
 
@@ -20,8 +23,7 @@ const EditChannelNamePopup: React.FC<EditChannelNamePopupProps> = React.memo(({ 
 
   const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
-    editChannel(serverId, channel.channelId, { name: channelName });
-    handleCloseButtonClick();
+    submitAndClose(() => editChannel(serverId, channel.channelId, { name: channelName }));
   };
 
   const handleCloseButtonClick = () => {

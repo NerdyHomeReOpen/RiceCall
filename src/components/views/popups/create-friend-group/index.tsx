@@ -5,12 +5,15 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 import { getDefaultFriendGroup } from '@/utils/default';
 
 type CreateFriendGroupPopupProps = Types.PopupProps<'createFriendGroup'>;
 
 const CreateFriendGroupPopup: React.FC<CreateFriendGroupPopupProps> = React.memo(({ id }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const [friendGroupName, setFriendGroupName] = useState<Types.MyFriendGroup['name']>(getDefaultFriendGroup({ friendGroupId: 'default' }).name);
   const canSubmit = friendGroupName.trim().length > 0;
 
@@ -20,8 +23,7 @@ const CreateFriendGroupPopup: React.FC<CreateFriendGroupPopupProps> = React.memo
 
   const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
-    ipc.socket.send('createFriendGroup', { preset: { name: friendGroupName } });
-    ipc.popup.close(id);
+    submitAndClose(() => ipc.socket.send('createFriendGroup', { preset: { name: friendGroupName } }));
   };
 
   const handleCloseButtonClick = () => {

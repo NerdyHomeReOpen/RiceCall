@@ -5,19 +5,20 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 type ServerAppPopupProps = Types.PopupProps<'serverApp'>;
 
 const ServerAppPopup: React.FC<ServerAppPopupProps> = React.memo(({ id, server }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
 
   const handleShowFrameButtonClick = () => {
-    ipc.popup.submit('serverApp', 'openShowFrame');
-    ipc.popup.close(id);
+    submitAndClose(() => ipc.popup.submit('serverApp', 'openShowFrame'));
   };
 
   const handleChannelEventButtonClick = () => {
-    ipc.popup.submit('serverApp', 'openChannelEvent');
-    ipc.popup.close(id);
+    submitAndClose(() => ipc.popup.submit('serverApp', 'openChannelEvent'));
   };
 
   return (

@@ -8,6 +8,7 @@ import * as ipc from '@/main/ipc';
 
 import { openCreateChannel, openEditChannelName, deleteChannel, editChannels } from '@/actions';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
 import CategoryTab from './CategoryTab';
@@ -17,6 +18,7 @@ type EditChannelOrderPopupProps = Types.PopupProps<'editChannelOrder'>;
 
 const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo(({ id, serverId }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
 
   const user = useAppSelector(
     (state) => ({
@@ -157,8 +159,7 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
 
   const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
-    editChannels(serverId, editedChannels);
-    ipc.popup.close(id);
+    submitAndClose(() => editChannels(serverId, editedChannels));
   };
 
   const handleCloseButtonClick = () => {
