@@ -6,14 +6,19 @@ import { emitApiFailure } from '@/api/failure-events';
 
 import { toFailureDialog } from '@/utils/failure-message';
 
-import { goToLoginPage, openFailureDialog, store } from '@/main/web';
+import { goToLoginPage, isLoginPage, openFailureDialog, store } from '@/main/web';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/web';
 
 import { renewSession } from './renewal';
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
+import { isLoginRefused } from './stored-login';
+
+let isLoggingIn = false;
 
 export async function login(formData: { account: string; password: string }): Promise<ApiResult<{ token: string }>> {
+  isLoggingIn = true;
   const result = await _login(formData);
+  isLoggingIn = false;
 
   if (result.ok) {
     store.set('token', result.data.token);
@@ -51,21 +56,36 @@ export async function renewToken(): Promise<ApiResult<null>> {
 }
 
 export async function autoLogin(token: string): Promise<ApiResult<{ token: string }>> {
+  let isPageClosing = false;
+  const handlePageClose = () => void (isPageClosing = true);
+  window.addEventListener('beforeunload', handlePageClose);
   const result = await _autoLogin(token);
+  window.removeEventListener('beforeunload', handlePageClose);
 
-  if (result.ok) {
-    store.set('token', result.data.token);
-    setToken(result.data.token);
-    connectSocket(result.data.token);
+  // Reloading the page ends the request, and in Firefox and Safari going to the login page now would replace the reload. The next page asks again.
+  if (isPageClosing && !result.ok) return result;
+
+  // The answer is about a login that is no longer stored: the user logged in by hand or changed the server, or another tab stored a newer one.
+  if (store.get('token') !== token) {
+    if (!isLoginPage()) goToLoginPage();
     return result;
   }
 
-  // The user logged in by hand while the token was still being checked, and that session stays.
-  if (getToken()) return result;
+  if (result.ok) {
+    store.set('token', result.data.token);
 
-  store.set('token', '');
-  removeToken();
-  goToLoginPage();
+    if (!isLoginPage()) {
+      setToken(result.data.token);
+      connectSocket(result.data.token);
+    } else if (!isLoggingIn) {
+      window.location.replace('/');
+    }
+
+    return result;
+  }
+
+  if (isLoginRefused(result.error)) store.set('token', '');
+  if (!isLoginPage()) goToLoginPage();
   const dialog = toFailureDialog(result.error);
 
   // The login screen is already showing, so a stale token opens nothing.
