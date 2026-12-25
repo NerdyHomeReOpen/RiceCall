@@ -3,6 +3,7 @@ import { registerHooks } from 'node:module';
 import { act, createElement } from 'react';
 
 import { json } from './api-stubs.mjs';
+import { Node, document } from './dom-stubs.mjs';
 
 const noop = () => {};
 
@@ -23,106 +24,20 @@ registerHooks({
   load: (url, context, nextLoad) => (url.startsWith('stub:') ? { format: 'module', source: STUBS[url.slice('stub:'.length)], shortCircuit: true } : nextLoad(url, context)),
 });
 
-class Node {
-  constructor(nodeType, name) {
-    Object.assign(this, { nodeType, nodeName: name, tagName: name, namespaceURI: 'http://www.w3.org/1999/xhtml', childNodes: [], attributes: {}, style: { setProperty: noop }, parentNode: null });
-  }
+const closestPopup = (node) => (!node.parentNode || node.attributes['data-popup-id'] ? node : closestPopup(node.parentNode));
 
-  get ownerDocument() {
-    return document;
-  }
-
-  get lastChild() {
-    return this.childNodes.at(-1) ?? null;
-  }
-
-  get firstChild() {
-    return this.childNodes[0] ?? null;
-  }
-
-  // Heights of a message list 100 px high in which every message takes 40 px.
-  scrollTop = 0;
-
-  clientHeight = 100;
-
-  get scrollHeight() {
-    return Math.max(100, 40 * (this.closestPopup()?.messages?.length ?? 0));
-  }
-
-  scrollTo({ top }) {
-    this.scrollTop = Math.max(0, Math.min(top, this.scrollHeight - this.clientHeight));
-    this.scrolls = (this.scrolls ?? 0) + 1;
-  }
-
-  closestPopup() {
-    return !this.parentNode || this.attributes['data-popup-id'] ? this : this.parentNode.closestPopup();
-  }
-
-  find(matches) {
-    if (matches(this)) return this;
-
-    for (const child of this.childNodes) {
-      const found = child.find(matches);
-      if (found) return found;
-    }
-
-    return null;
-  }
-
-  insertBefore(node, before) {
-    node.parentNode?.removeChild(node);
-    const index = before ? this.childNodes.indexOf(before) : this.childNodes.length;
-    this.childNodes.splice(index, 0, node);
-    node.parentNode = this;
-    return node;
-  }
-
-  appendChild(node) {
-    return this.insertBefore(node, null);
-  }
-
-  removeChild(node) {
-    this.childNodes.splice(this.childNodes.indexOf(node), 1);
-    node.parentNode = null;
-    return node;
-  }
-
-  setAttribute(name, value) {
-    this.attributes[name] = String(value);
-  }
-
-  removeAttribute(name) {
-    delete this.attributes[name];
-  }
-
-  addEventListener = noop;
-  removeEventListener = noop;
-}
-
-const document = new Node(9, '#document');
-
-Object.assign(document, {
-  documentElement: new Node(1, 'HTML'),
-  body: new Node(1, 'BODY'),
-  createElement: (name) => new Node(1, name.toUpperCase()),
-  createElementNS: (_, name) => new Node(1, name),
-  createTextNode: (text) => Object.assign(new Node(3, '#text'), { nodeValue: text }),
-  createComment: () => new Node(8, '#comment'),
-  querySelector: (selector) => document.body.find((node) => node.attributes['data-popup-id'] === selector.match(/data-popup-id="([^"]+)"/)?.[1]),
+// Heights of a message list 100 px high in which every message takes 40 px.
+Object.defineProperty(Node.prototype, 'scrollHeight', {
+  get() {
+    return Math.max(100, 40 * (closestPopup(this).messages?.length ?? 0));
+  },
 });
 
-const location = { href: 'http://localhost/', search: '', pathname: '/', replace: noop };
-const localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
-const window = { document, location, localStorage, innerWidth: 1280, innerHeight: 860, addEventListener: noop, removeEventListener: noop, HTMLIFrameElement: class {} };
+Node.prototype.scrollTo = function ({ top }) {
+  this.scrollTop = Math.max(0, Math.min(top, this.scrollHeight - this.clientHeight));
+  this.scrolls = (this.scrolls ?? 0) + 1;
+};
 
-class AudioStub {
-  play = async () => {};
-  pause = noop;
-}
-
-const globals = { window, document, location, localStorage, navigator: { userAgent: 'Chrome', language: 'zh-TW', languages: ['zh-TW'] }, Audio: AudioStub, IS_REACT_ACT_ENVIRONMENT: true };
-
-for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
 process.env.MAIN_SERVICE_URL = 'https://api.example';
 
 const { createRoot } = await import('react-dom/client');
@@ -179,7 +94,7 @@ export async function openWeb(t) {
       opened.push(id);
       return { id, type, title: '', buttons: [], hideHeader: true, size: { width: 650, height: 550 }, node: () => (type === 'directMessage' ? createElement(DirectMessage, data) : null) };
     },
-    MessageContent: ({ messages }) => createElement('list', { ref: (node) => void (node && (node.closestPopup().messages = messages.map((message) => message.content))) }),
+    MessageContent: ({ messages }) => createElement('list', { ref: (node) => void (node && (closestPopup(node).messages = messages.map((message) => message.content))) }),
   };
 
   setToken('token');
