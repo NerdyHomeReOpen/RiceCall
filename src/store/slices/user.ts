@@ -1,11 +1,13 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 import type * as Types from '@/types';
 
+import { applyEntityUpdate } from '@/utils/entity-update';
 import { getDefaultUser } from '@/utils/default';
 
 interface UserState {
-  data: Types.User;
+  data: Types.MyUser;
 }
 
 const initialState: UserState = {
@@ -16,11 +18,11 @@ export const userSlice = createSlice({
   name: 'user',
   initialState,
   reducers: {
-    setUser: (state, action: PayloadAction<Types.User>) => {
+    setUser: (state, action: PayloadAction<Types.MyUser>) => {
       state.data = action.payload;
     },
-    updateUser: (state, action: PayloadAction<Partial<Types.User>>) => {
-      state.data = { ...state.data, ...action.payload };
+    updateUser: (state, action: PayloadAction<Types.MyUserUpdate>) => {
+      state.data = applyEntityUpdate(state.data, action.payload);
     },
     clearUser: (state) => {
       state.data = getDefaultUser();

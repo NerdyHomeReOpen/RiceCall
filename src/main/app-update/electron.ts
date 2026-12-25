@@ -3,13 +3,14 @@ import ElectronUpdater from 'electron-updater';
 
 import type * as Types from '@/types';
 
-import { decideStartup, shouldQuitOnWindowClosed } from '@/main/app-update/decide';
-import { watchDownload } from '@/main/app-update/download';
-import { isInstallFailed } from '@/main/app-update/version';
 import { broadcast, checkForUpdates, createPopup, popups, store } from '@/main/electron';
 
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 import Logger from '@/utils/logger';
+
+import { decideStartup, shouldQuitOnWindowClosed } from './decide';
+import { watchDownload } from './download';
+import { isInstallFailed } from './version';
 
 const { autoUpdater } = ElectronUpdater;
 const POPUP_ID = 'appUpdate';
@@ -67,7 +68,7 @@ function downloadAndInstall(version: string, isMajor: boolean): void {
   });
 
   setState({ status: 'downloading', version, percent: 0 });
-  autoUpdater.downloadUpdate().catch((error: Error) => fail(version, isMajor, error.message));
+  autoUpdater.downloadUpdate().catch((error: unknown) => fail(version, isMajor, error instanceof Error ? error.message : String(error)));
 }
 
 export async function runStartupUpdate(open: () => void): Promise<void> {
@@ -89,7 +90,7 @@ export async function runStartupUpdate(open: () => void): Promise<void> {
     pending: store.get('pendingUpdateVersion'),
     check: async () => {
       const result = await checkForUpdates(true);
-      return result?.isUpdateAvailable ? { version: result.updateInfo.version } : null;
+      return result && { version: result.updateInfo.version };
     },
   });
 
@@ -98,6 +99,26 @@ export async function runStartupUpdate(open: () => void): Promise<void> {
   if (decision.kind === 'open') openApp();
   else if (decision.kind === 'failed') setState({ status: 'failed', version: decision.version, isMajor: decision.isMajor });
   else downloadAndInstall(decision.version, decision.isMajor);
+}
+
+// Main Service refused this version (row 3 of the shared handling table): the startup window opens over the App and downloads the newest version.
+export async function runRequiredUpdate(): Promise<void> {
+  const isWindowOpen = !!popups[POPUP_ID] && !popups[POPUP_ID].isDestroyed();
+  if (isWindowOpen || state.status === 'downloading' || state.status === 'installing') return;
+  setState({ status: 'checking' });
+  await createPopup('appUpdate', POPUP_ID, { state });
+  autoUpdater.autoDownload = false;
+  const result = await checkForUpdates(true).catch(() => null);
+
+  if (result) {
+    downloadAndInstall(result.updateInfo.version, true);
+    return;
+  }
+
+  // Without a version to download, the message itself links to the website.
+  popups[POPUP_ID]?.destroy();
+
+  createPopup('dialogAlert', 'dialogAlert', { message: 'message:version-too-low' }, true);
 }
 
 export function registerAppUpdateHandlers(): void {
@@ -116,5 +137,9 @@ export function registerAppUpdateHandlers(): void {
 
   ipcMain.on('app-update-quit', () => {
     app.exit();
+  });
+
+  ipcMain.on('app-update-start-required', () => {
+    void runRequiredUpdate();
   });
 }

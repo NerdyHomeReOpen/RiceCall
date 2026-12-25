@@ -1,9 +1,8 @@
 import { ipcMain } from 'electron';
 
-import { getToken } from '@/api';
-
 import {
   fetchUser,
+  fetchMyUser,
   fetchFriend,
   fetchFriends,
   fetchFriendActivities,
@@ -31,16 +30,19 @@ import {
   uploadImage,
   searchServer,
   searchUser,
-} from '@/services';
+  fetchManifest,
+  fetchLocale,
+  fetchCountries,
+  fetchStaffList,
+} from './requests';
 
 export function registerApiHandlers(): void {
   ipcMain.handle('fetch-user', async (_, params: { userId: string }) => {
     return await fetchUser(params);
   });
 
-  ipcMain.handle('fetch-user-hot-reload', async (_, params: { userId: string }) => {
-    if (!getToken()) return null;
-    return await fetchUser(params);
+  ipcMain.handle('fetch-my-user', async () => {
+    return await fetchMyUser();
   });
 
   ipcMain.handle('fetch-friend', async (_, params: { userId: string; targetId: string }) => {
@@ -71,7 +73,7 @@ export function registerApiHandlers(): void {
     return await fetchFriendApplications(params);
   });
 
-  ipcMain.handle('fetch-server', async (_, params: { userId: string; serverId: string }) => {
+  ipcMain.handle('fetch-server', async (_, params: { userId?: string; serverId: string }) => {
     return await fetchServer(params);
   });
 
@@ -99,7 +101,7 @@ export function registerApiHandlers(): void {
     return await fetchChannelMembers(params);
   });
 
-  ipcMain.handle('fetch-member', async (_, params: { userId: string; serverId: string; channelId?: string }) => {
+  ipcMain.handle('fetch-member', async (_, params: { userId: string; serverId: string }) => {
     return await fetchMember(params);
   });
 
@@ -139,7 +141,7 @@ export function registerApiHandlers(): void {
     return await fetchChannelMessages(params);
   });
 
-  ipcMain.handle('upload-image', async (_, params: { folder: string; imageName: string; imageUnit8Array: Uint8Array; targetServerId?: string; targetChannelId?: string }) => {
+  ipcMain.handle('upload-image', async (_, params: { folder: string; imageName: string; imageUint8Array: Uint8Array; targetServerId?: string; targetChannelId?: string }) => {
     return await uploadImage(params);
   });
 
@@ -149,5 +151,21 @@ export function registerApiHandlers(): void {
 
   ipcMain.handle('search-user', async (_, params: { query: string }) => {
     return await searchUser(params);
+  });
+
+  ipcMain.handle('fetch-manifest', async () => {
+    return await fetchManifest();
+  });
+
+  ipcMain.handle('fetch-locale', async (_, params: { locale: string; namespace: string }) => {
+    return await fetchLocale(params);
+  });
+
+  ipcMain.handle('fetch-countries', async () => {
+    return await fetchCountries();
+  });
+
+  ipcMain.handle('fetch-staff-list', async () => {
+    return await fetchStaffList();
   });
 }

@@ -9,7 +9,7 @@ export const FontFamily = Mark.create({
     return {
       fontFamily: {
         default: null,
-        parseHTML: (el) => el.style.fontFamily || null,
+        parseHTML: (element) => element.style.fontFamily || null,
         renderHTML: (attrs) => (attrs.fontFamily ? { style: `font-family: ${attrs.fontFamily}` } : {}),
       },
     };

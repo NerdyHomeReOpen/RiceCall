@@ -1,34 +1,41 @@
 import { ipcMain } from 'electron';
 
-import { setToken, getToken, removeToken, isInvalidTokenError, setTokenRenewer } from '@/api';
+import { SESSION_FAILURES, isFailureIn } from '@/shared/api-error';
+import type { ApiFailure, ApiResult } from '@/shared/http';
 
-import { login as _login, register as _register, autoLogin as _autoLogin } from '@/services';
+import { setToken, getToken, removeToken, setTokenRenewer } from '@/api';
+import { emitApiFailure } from '@/api/failure-events';
+
+import { toFailureDialog } from '@/utils/failure-message';
 
 import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail } from '@/main/electron';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/electron';
 
-export async function login(formData: { account: string; password: string }): Promise<{ success: true; token: string } | { success: false }> {
-  return await _login(formData)
-    .then((res) => {
-      if (res.success) {
-        store.set('token', res.token);
-        setToken(res.token);
-        connectSocket(res.token);
-        setTrayDetail(true);
-        mainWindow?.showInactive();
-        authWindow?.hide();
-      }
+import { renewSession } from './renewal';
+import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 
-      return res;
-    })
-    .catch((e) => {
-      const error = e instanceof Error ? e : new Error('Unknown error');
-      createPopup('dialogError', 'dialogError', { error }, true);
-      return { success: false };
-    });
+async function register(formData: { account: string; password: string; email: string; name: string; locale: string }): Promise<ApiResult<null>> {
+  return await _register(formData);
 }
 
-export async function logout(): Promise<void> {
+export async function login(formData: { account: string; password: string }): Promise<ApiResult<{ token: string }>> {
+  const result = await _login(formData);
+
+  if (result.ok) {
+    store.set('token', result.data.token);
+    setToken(result.data.token);
+    connectSocket(result.data.token);
+    setTrayDetail(true);
+    mainWindow?.showInactive();
+    authWindow?.hide();
+  }
+
+  return result;
+}
+
+// Without a session there is nothing to end: the failure listener also runs for a refused login, and logging out then would close the login screen's popups.
+export async function logout(reason?: ApiFailure): Promise<void> {
+  if (!getToken()) return;
   store.set('token', '');
   removeToken();
   disconnectSocket();
@@ -37,63 +44,46 @@ export async function logout(): Promise<void> {
   mainWindow?.hide();
   authWindow?.showInactive();
   closeAllPopups();
+  const dialog = reason && toFailureDialog(reason);
+  if (dialog) void createPopup('dialogError', 'dialogError', dialog, true);
 }
 
-async function register(formData: { account: string; password: string; email: string; username: string; locale: string }) {
-  return await _register(formData).catch((e) => {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    createPopup('dialogError', 'dialogError', { error }, true);
-    return { success: false };
+export async function renewToken(): Promise<ApiResult<null>> {
+  return await renewSession(getToken(), {
+    verify: _autoLogin,
+    saveToken: (token) => {
+      store.set('token', token);
+      setToken(token);
+      setSocketToken(token);
+    },
   });
 }
 
-// Only a rejected token ends the session; a network error must not log the user out.
-export async function renewToken(): Promise<boolean> {
-  const token = getToken();
+export async function autoLogin(token: string): Promise<ApiResult<{ token: string }>> {
+  const result = await _autoLogin(token);
 
-  try {
-    const res = token ? await _autoLogin(token) : { success: false as const };
-
-    if (res.success) {
-      store.set('token', res.token);
-      setToken(res.token);
-      setSocketToken(res.token);
-      return true;
-    }
-  } catch (e) {
-    if (!(e instanceof Error && isInvalidTokenError(e))) return false;
+  if (result.ok) {
+    store.set('token', result.data.token);
+    setToken(result.data.token);
+    connectSocket(result.data.token);
+    setTrayDetail(true);
+    mainWindow?.showInactive();
+    authWindow?.hide();
+    return result;
   }
 
-  await logout();
-  return false;
-}
+  // The user logged in by hand while the token was still being checked, and that session stays.
+  if (getToken()) return result;
 
-export async function autoLogin(token: string): Promise<{ success: true; token: string } | { success: false }> {
-  return await _autoLogin(token)
-    .then((res) => {
-      if (res.success) {
-        store.set('token', res.token);
-        setToken(res.token);
-        connectSocket(res.token);
-        setTrayDetail(true);
-        mainWindow?.showInactive();
-        authWindow?.hide();
-      } else {
-        store.set('token', '');
-        removeToken();
-      }
+  store.set('token', '');
+  removeToken();
+  const dialog = toFailureDialog(result.error);
 
-      return res;
-    })
-    .catch((e) => {
-      store.set('token', '');
-      const error = e instanceof Error ? e : new Error('Unknown error');
+  // The login screen is already showing, so a stale token opens nothing.
+  if (dialog) void createPopup('dialogError', 'dialogError', dialog, true);
+  else if (!isFailureIn(result.error, SESSION_FAILURES)) emitApiFailure(result.error);
 
-      // The login screen is already showing, so a stale token needs no error on top of it.
-      if (!isInvalidTokenError(error)) createPopup('dialogError', 'dialogError', { error }, true);
-
-      return { success: false };
-    });
+  return result;
 }
 
 export function registerAuthHandlers(): void {
@@ -103,11 +93,11 @@ export function registerAuthHandlers(): void {
     return await login(formData);
   });
 
-  ipcMain.handle('auth-logout', async () => {
-    return await logout();
+  ipcMain.handle('auth-logout', async (_, reason?: ApiFailure) => {
+    return await logout(reason);
   });
 
-  ipcMain.handle('auth-register', async (_, formData: { account: string; password: string; email: string; username: string; locale: string }) => {
+  ipcMain.handle('auth-register', async (_, formData: { account: string; password: string; email: string; name: string; locale: string }) => {
     return await register(formData);
   });
 

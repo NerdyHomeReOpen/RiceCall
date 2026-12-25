@@ -1,0 +1,216 @@
+import React, { useEffect, useRef, useState, useCallback } from 'react';
+import { shallowEqual } from 'react-redux';
+import { useTranslation } from 'react-i18next';
+
+import type * as Types from '@/types';
+
+import * as ipc from '@/main/ipc';
+
+import { useLoading } from '@/providers/Loading';
+
+import { useAppSelector } from '@/hooks/useStore';
+
+import { showFailure } from '@/utils/show-failure';
+
+import SearchResultItem from './SearchResultItem';
+
+const ServerSearchBar: React.FC = React.memo(() => {
+  const { t } = useTranslation();
+  const { getIsLoading, loadServer } = useLoading();
+  const searchRef = useRef<HTMLDivElement>(null);
+  const canSearchRef = useRef<boolean>(true);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const queryRef = useRef<string>('');
+  const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  const user = useAppSelector(
+    (state) => ({
+      userId: state.user.data.userId,
+      currentServerId: state.user.data.currentServerId,
+    }),
+    shallowEqual,
+  );
+
+  const servers = useAppSelector((state) => state.servers.data, shallowEqual);
+  const [hasInput, setHasInput] = useState<boolean>(false);
+  const [exactMatch, setExactMatch] = useState<Types.Server | null>(null);
+  const [personalResults, setPersonalResults] = useState<Types.Server[]>([]);
+  const [relatedResults, setRelatedResults] = useState<Types.Server[]>([]);
+  const hasResults = !!exactMatch || !!personalResults.length || !!relatedResults.length;
+
+  const searchServers = (query: string, isSilent: boolean = false) => {
+    if (!query) {
+      clearSearchState(true);
+      return;
+    }
+
+    ipc.api.searchServer({ query }).then((result) => {
+      // The user has since typed something else, cleared the box or clicked away, which clears it.
+      if (inputRef.current?.value !== query) return;
+
+      clearSearchState();
+
+      if (!result.ok) {
+        if (!isSilent) showFailure(result.error);
+        return;
+      }
+
+      if (!result.data.length) return;
+
+      const sorted = [...result.data].sort((a, b) => {
+        const aHasId = a.displayId.toString().includes(query);
+        const bHasId = b.displayId.toString().includes(query);
+        return Number(bHasId) - Number(aHasId);
+      });
+
+      const { exact, personal, related } = sorted.reduce<{ exact: Types.Server | null; personal: Types.Server[]; related: Types.Server[] }>(
+        (grouped, server) => {
+          if (server.specialId === query || server.displayId === query) grouped.exact = server;
+          else if (servers.some((personalServer) => personalServer.serverId === server.serverId)) grouped.personal.push(server);
+          else grouped.related.push(server);
+
+          return grouped;
+        },
+        { exact: null, personal: [], related: [] },
+      );
+
+      setExactMatch(exact);
+      setPersonalResults(personal);
+      setRelatedResults(related);
+    });
+
+    queryRef.current = query;
+    canSearchRef.current = false;
+    if (searchTimerRef.current) clearTimeout(searchTimerRef.current);
+
+    searchTimerRef.current = setTimeout(() => {
+      canSearchRef.current = true;
+
+      if (queryRef.current !== inputRef.current?.value) {
+        searchServers(inputRef.current?.value || '');
+      }
+    }, 500);
+  };
+
+  const clearSearchState = (clearQuery: boolean = false) => {
+    if (clearQuery) {
+      if (inputRef.current) inputRef.current.value = '';
+      setHasInput(false);
+    }
+
+    setExactMatch((prev) => (prev ? null : prev));
+    setPersonalResults((prev) => (prev.length ? [] : prev));
+    setRelatedResults((prev) => (prev.length ? [] : prev));
+  };
+
+  const selectServer = useCallback(
+    (server: Types.Server) => {
+      if (getIsLoading() || user.currentServerId === server.serverId) return;
+      loadServer(server.specialId || server.displayId);
+      ipc.socket.send('connectServer', { serverId: server.serverId });
+      clearSearchState();
+    },
+    [user.currentServerId, getIsLoading, loadServer],
+  );
+
+  const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setHasInput(!!e.target.value.trim());
+    if (canSearchRef.current) searchServers(e.target.value);
+  };
+
+  const handleSearchInputFocus = (e: React.FocusEvent<HTMLInputElement>) => {
+    // Silent, because closing the error dialog can focus the input again and would reopen the dialog.
+    if (canSearchRef.current) searchServers(e.target.value, true);
+  };
+
+  const handleSearchInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key !== 'Enter' || !exactMatch) return;
+    selectServer(exactMatch);
+  };
+
+  const handleClearSearchInputButtonClick = () => {
+    clearSearchState(true);
+  };
+
+  const handleServerSelect = (server: Types.Server) => {
+    selectServer(server);
+  };
+
+  useEffect(() => {
+    const onPointerDown = (event: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(event.target as Node)) {
+        clearSearchState(true);
+      }
+    };
+
+    document.addEventListener('pointerdown', onPointerDown);
+    return () => document.removeEventListener('pointerdown', onPointerDown);
+  }, []);
+
+  useEffect(() => {
+    const unsubscribe = ipc.deepLink.onDeepLink((serverDisplayId: string) => {
+      if (!user.userId || !serverDisplayId) return;
+
+      ipc.api.searchServer({ query: serverDisplayId }).then((result) => {
+        if (!result.ok) return showFailure(result.error);
+        const target = result.data.find((s) => s.specialId === serverDisplayId || s.displayId === serverDisplayId);
+        if (!target) return;
+        selectServer(target);
+      });
+    });
+
+    return () => unsubscribe();
+  }, [user.userId, selectServer]);
+
+  return (
+    <div className="relative flex items-center min-w-[180px] mr-[15px] bg-background" ref={searchRef}>
+      <input
+        ref={inputRef}
+        placeholder={t('search-server-placeholder')}
+        className="flex-1 w-auto px-[10px] py-[5px] text-text-color-quinary border border-border rounded-[5px]"
+        onFocus={handleSearchInputFocus}
+        onChange={handleSearchInputChange}
+        onKeyDown={handleSearchInputKeyDown}
+      />
+      <div
+        className="absolute right-[5px] flex w-[13px] h-[13px] cursor-pointer bg-background bg-[url('/channel/searchCancel.svg')] bg-position-[0_0] bg-auto hover:bg-position-[-13px_0] active:bg-position-[-26px_0]"
+        onClick={handleClearSearchInputButtonClick}
+        style={hasInput ? {} : { display: 'none' }}
+      />
+      <div className="absolute right-[5px] block w-[16px] h-[16px] bg-background bg-[url('/icon_search.svg')] bg-position-[0_0] bg-auto" style={hasInput ? {} : { display: 'none' }} />
+      <div
+        className="absolute top-full right-0 left-0 z-10000 w-[220px] max-h-[400px] mt-[4px] overflow-y-auto bg-background rounded-[3px] shadow-box-shadow [&::-webkit-scrollbar]:w-0"
+        style={hasResults ? {} : { display: 'none' }}
+      >
+        {exactMatch && (
+          <>
+            <div className="block items-center w-full p-[10px] truncate bg-hover" style={exactMatch ? {} : { display: 'none' }}>
+              {t('quick-enter-server', { '0': queryRef.current })}
+            </div>
+            <SearchResultItem key={exactMatch.serverId} server={exactMatch} onServerSelect={handleServerSelect} />
+          </>
+        )}
+        {personalResults.length > 0 && (
+          <>
+            <div className="block items-center w-full p-[10px] truncate">{t('personal-exclusive')}</div>
+            {personalResults.map((server) => (
+              <SearchResultItem key={server.serverId} server={server} onServerSelect={handleServerSelect} />
+            ))}
+          </>
+        )}
+        {relatedResults.length > 0 && (
+          <>
+            <div className="block items-center w-full p-[10px] truncate">{t('related-search')}</div>
+            {relatedResults.map((server) => (
+              <SearchResultItem key={server.serverId} server={server} onServerSelect={handleServerSelect} />
+            ))}
+          </>
+        )}
+      </div>
+    </div>
+  );
+});
+
+ServerSearchBar.displayName = 'ServerSearchBar';
+
+export default ServerSearchBar;

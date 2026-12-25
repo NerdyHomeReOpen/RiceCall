@@ -3,6 +3,7 @@
 
 export const HTML_CASES = [
   { name: 'GFM tables render', markdown: '| a | b |\n| - | - |\n| 1 | 2 |', includes: ['<table>', '<th>a</th>', '<td>2</td>'] },
+  { name: 'tables are wrapped in a block that can scroll', markdown: '| a | b |\n| - | - |\n| 1 | 2 |', includes: ['<div class="announcement-table"><table>', '</table>\n</div>'] },
   { name: 'GFM strikethrough renders', markdown: '~~old~~', includes: ['<del>old</del>'] },
   {
     name: 'bare URLs become external links',
@@ -21,6 +22,8 @@ export const HTML_CASES = [
   { name: 'timestamps become <time> elements', markdown: 'starts <t:1766516400:F> sharp', includes: ['<time datetime="2025-12-23T19:00:00.000Z">'], excludes: ['&lt;t:'] },
   { name: 'timestamps without a style still render', markdown: '<t:1766516400>', includes: ['<time datetime="2025-12-23T19:00:00.000Z">'] },
   { name: 'unknown timestamp styles stay as text', markdown: '<t:1766516400:X>', includes: ['&lt;t:1766516400:X&gt;'], excludes: ['<time'] },
+  { name: 'timestamps outside the date range stay as text', markdown: '<t:99999999999999999:F>', includes: ['&lt;t:99999999999999999:F&gt;'], excludes: ['<time'] },
+  { name: 'paths that leave the site keep only the text', markdown: '[x](/\\evil.com)', includes: ['x'], excludes: ['<a', 'evil.com'] },
 ];
 
 export const PLAIN_TEXT_CASES = [

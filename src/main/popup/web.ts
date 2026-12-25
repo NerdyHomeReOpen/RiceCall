@@ -2,20 +2,21 @@ import type * as Types from '@/types';
 
 import Logger from '@/utils/logger';
 
-import { loadPopupData } from '@/main/popup/initial-data-loader';
 import { createPopup, getSettings } from '@/main/web';
 import { eventEmitter } from '@/main/event';
 
-export async function openPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>, force: boolean = true): Promise<void> {
-  new Logger('SYSTEM').info(`Opening ${type} (${id})...`);
+import { loadPopupData } from './initial-data-loader';
 
-  const popupData = await loadPopupData(type, initialData ?? {}, getSettings()).catch(() => {
-    new Logger('SYSTEM').error(`Cannot load ${type} data, aborting...`);
+export async function openPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>, shouldForce: boolean = true): Promise<void> {
+  new Logger('SYSTEM').info(`Opening ${type} Popup(${id})`);
+
+  const popupData = await loadPopupData(type, initialData ?? {}, getSettings()).catch((e: unknown) => {
+    new Logger('SYSTEM').error(`Loading ${type} popup data failed: ${e instanceof Error ? e.message : String(e)}`);
     return null;
   });
 
   if (!popupData) return;
-  createPopup(type, id, popupData, force);
+  createPopup(type, id, popupData, shouldForce);
 }
 
 export function closePopup(id: string): void {

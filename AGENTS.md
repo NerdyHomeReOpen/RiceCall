@@ -4,8 +4,9 @@ This repository follows the RiceCall Blueprint (`RiceCallBlueprint/`, next to th
 
 ## Before you start
 
-1. Read `RiceCallBlueprint/AGENTS.md` and the documents in its reading order.
+1. Read `RiceCallBlueprint/README.md` and the documents in its reading order; it starts with `RiceCallBlueprint/AGENTS.md`.
 2. Read `RiceCallBlueprint/docs/services/app.md`: what this repository owns and the contracts it keeps with other repositories.
+3. Rules this repository deliberately does not follow are the rows for it in the `### 例外` tables of `RiceCallBlueprint/docs/`; every other rule applies here.
 
 ## Before you finish
 
@@ -19,15 +20,25 @@ Before a change that departs from the Blueprint or changes one of its rules, sto
 
 The Blueprint has no module specification for the App; its shared rules apply (code style, environment variables, script order, `yarn verify`). Follow the existing layout under `src/` and do not introduce the Node service or Vue web module layout.
 
-- Screens call Main Service through `ipc.api.*`, implemented in `src/main/api/electron.ts` (Electron main process) and `src/main/api/web.ts` (web version). Components do not `fetch` Main Service or import `src/api` directly: the Electron renderer has no login token, so such calls get 401.
+- Screens send every HTTP request (Main Service, StaticJson) through `ipc.*`, implemented in `src/main/` by an `electron.ts` for the Electron main process and a `web.ts` for the web version. Only `src/api/` calls `fetch` and only `src/main/` imports `@/api`; ESLint checks both, because the Electron renderer has no login token and its own calls would get 401.
+- Requests never throw: a failure comes back in the `ApiResult`, and a screen that wants to show it calls `showFailure(result.error)` from `@/utils/show-failure`. Session, account and version failures are handled once in `src/main/api/failures.ts`, and `showFailure` skips them.
 - Read environment variables only through `src/utils/env.ts` and the `env` block of `next.config.ts`; the renderer gets them from the main process. Add new keys to `.env.example`, README and both release workflows.
 - Use `Logger` from `@/utils/logger`.
-- The channel text rules in `src/page-components/server/MessageInputBox.tsx` duplicate Main Service's until they are unified (`RiceCallBlueprint/docs/migration.md`). A rule change needs both.
+- Account, password, username, and channel text limits come from `src/shared/limits.ts` (synced from `RiceCallBlueprint/shared/limits.ts`). Register validation and `MessageInputBox` use them for instant UI hints; Main Service enforces the authoritative rules.
+
+Component layout (`src/components/` & `src/providers/`):
+
+- `src/components/layout/`: Shell frames shared across pages and popups (`auth-header`, `header`, `popup-header`).
+- `src/components/ui/`: Domain-agnostic reusable UI components (`color-picker`, `context-menu`, `embed-link-input`, `emoji-picker`, `image-viewer`, `loading-spinner`). Must not import from `features/` or domain-specific `ipc`/`store`.
+- `src/components/features/`: Business-coupled components (`action-link`, `announcement-*`, `badge-*`, `level-icon`, `loading-overlay`, `markdown-content`, `maximized-popup`, `message-content`, `mic-context-menu`, `notification-*`, `status-dropdown`, `unread-message-alert`, `user-info-card`).
+- `src/components/views/pages/`: Page view components (`change-environment`, `friend`, `home`, `login`, `register`, `server`).
+- `src/components/views/popups/`: Electron/in-app popup view components and `popup-registry.tsx`.
+- `src/providers/`: Renderless lifecycle/context providers and runtime managers (`ActionScanner`, `ContextMenu`, `ImageViewer`, `InAppPopup`, `Loading`, `LocateMe`, `SocketManager`, `SoundPlayer`, `StoreSyncer`, `WebRTC`).
 
 File names (`yarn check-names`):
 
 - Directories and ordinary files in `src/`, `scripts/` and `build-deb/` use `kebab-case`; exported classes and types may still use PascalCase identifiers.
-- React components under `components/`, `page-components/`, `popups/` and `providers/` use `PascalCase.tsx`; existing `index.tsx` entry points keep their name.
+- React components under `components/` (`layout/`, `ui/`, `features/`, `views/pages/`, `views/popups/`) and `providers/` use `PascalCase.tsx`; existing `index.tsx` entry points keep their name. `views/popups/popup-registry.tsx` keeps its registry file name.
 - Hooks use `usePascalCase.ts` or `usePascalCase.tsx`; other hook support files use `kebab-case`.
 - Next.js route files (`page.tsx`, `layout.tsx`, `[parameterName]`) keep their framework names. Files in `public/` and Electron resources are not renamed, since their paths can be referenced from outside.
 
@@ -36,5 +47,6 @@ Styling (Tailwind CSS v4):
 - `src/globals.css` is the only stylesheet; components use Tailwind utilities in `className` and add no CSS files or CSS Modules. Conditional classes use template strings; there is no class-merging helper.
 - Classes shared by many components (`row`, `col`, `popup-*`, `button`, `input-box`, …) live in `@layer components` of `globals.css`, element defaults in `@layer base`, animations as `--animate-*` in `@theme`. Only the highlight.js overrides stay outside the layers.
 - Theme colours come from runtime CSS variables: use their tokens (`bg-background`, `text-text-color`, `border-border`, `bg-hover`, `bg-selected`, `text-text-link`, `shadow-box-shadow`, `font-app`) and never hard-code a theme colour.
+  Exception: `views/pages/home/index.tsx`, `home/HomePageContent.tsx`, `views/pages/server/MicButton.tsx` and `views/popups/user-info/index.tsx` set fixed display fonts such as `font-[Noto_Sans_TC]` without fallbacks, for the voice statistics, the home tagline and the card badges; every other component uses `font-app`.
 - The root font size is 13px and `--spacing` is 4px; write font sizes in px (`text-[13px]`), since `text-sm` and friends are rem-based. Keyword easings are `ease-[ease]`; `grid-cols-[repeat(n,1fr)]` keeps `1fr`.
 - `row`, `col`, `disabled` and a few markdown classes use `!important`; a utility overrides them only with the important suffix (`flex-row!`).

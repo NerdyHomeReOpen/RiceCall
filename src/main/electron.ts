@@ -1,35 +1,40 @@
 import path from 'path';
+import { spawn } from 'child_process';
 import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net } from 'electron';
 import { pathToFileURL } from 'url';
-import ElectronUpdater, { ProgressInfo, UpdateInfo } from 'electron-updater';
-
-const { autoUpdater } = ElectronUpdater;
-
+import type { ProgressInfo, UpdateInfo } from 'electron-updater';
+import ElectronUpdater from 'electron-updater';
 import serve from 'electron-serve';
 import Store from 'electron-store';
 import log from 'electron-log';
 import { initMain } from 'electron-audio-loopback-josh';
 
-initMain();
-
 import type * as Types from '@/types';
 
+import { pickLocale } from '@/shared/locales';
+
 import Logger from '@/utils/logger';
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
-import { i18nReady, t } from '@/i18n';
+import { onApiFailure } from '@/api/failure-events';
+import { getLocale, getManifest } from '@/api/static-json';
 
-import { pickLocale } from '@/types/locales';
+import { initI18n, t } from '@/i18n';
 
 import { registerAccountHandlers } from '@/main/accounts/electron';
 import { registerApiHandlers } from '@/main/api/electron';
+import { createApiFailureListener } from '@/main/api/failures';
 import { registerAppHandlers } from '@/main/app/electron';
-import { registerAppUpdateHandlers, runStartupUpdate } from '@/main/app-update/electron';
+import { registerAppUpdateHandlers, runRequiredUpdate, runStartupUpdate } from '@/main/app-update/electron';
+import { findUpdate } from '@/main/app-update/find';
+import { AUTO_INSTANCE_FLAG, decideSecondInstance } from '@/main/instance/decide';
 import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
 import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
+import { findThemeImage } from '@/main/custom-themes/images';
 import { registerDiscordRPCHandlers, configureDiscordRPC, clearDiscordPresence } from '@/main/discord/electron';
 import { registerEnvHandlers } from '@/main/env/electron';
 import { registerErrorHandlers } from '@/main/error/electron';
+import { registerLogHandlers } from '@/main/log/electron';
 import { registerNetworkHandlers } from '@/main/network/electron';
 import { registerPopupHandlers } from '@/main/popup/electron';
 import { registerRecordHandlers } from '@/main/record/electron';
@@ -38,8 +43,11 @@ import { registerStoreStateHandlers } from '@/main/store-state/electron';
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
 import { registerWindowHandlers } from '@/main/window/electron';
+import { createWindowOpenHandler } from '@/main/window/open-handler';
 
 import { POPUP_SIZES, POPUP_BEHAVIORS } from '@/configs/popup';
+
+const { autoUpdater } = ElectronUpdater;
 
 export const PROFILE = (() => {
   const arg = process.argv.find((a) => a.startsWith('--profile='));
@@ -47,39 +55,13 @@ export const PROFILE = (() => {
   return value || 'default';
 })();
 
-if (PROFILE !== 'default') {
-  app.setPath('userData', path.join(app.getPath('appData'), `RiceCall-${PROFILE}`));
-}
-
-if (!app.requestSingleInstanceLock()) {
-  app.quit();
-} else {
-  app.on('second-instance', (_, argv) => {
-    const url = argv.find((arg) => arg.startsWith('ricecall://'));
-    if (url) openDeepLink(url);
-  });
-}
-
-if (process.platform === 'linux') {
-  app.commandLine.appendSwitch('--no-sandbox');
-}
-
-protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, supportFetchAPI: true, standard: true, bypassCSP: true, corsEnabled: true } }]);
-
 const PROFILE_SUFFIX = PROFILE === 'default' ? '' : ` (${PROFILE})`;
 export const MAIN_TITLE = `RiceCall${PROFILE_SUFFIX}`;
 export const VERSION_TITLE = `RiceCall v${app.getVersion()}${PROFILE_SUFFIX}`;
-export const DEV = process.argv.includes('--dev');
+export const IS_DEVELOPMENT = process.argv.includes('--dev');
 export const PORT = 3000;
-export const PRELOAD_PATH = DEV ? path.join(app.getAppPath(), 'preload.ts') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
-export const BASE_URI = DEV ? `http://localhost:${PORT}` : 'app://-';
-
-function getIconPath(name: string): string {
-  if (DEV) return path.join(app.getAppPath(), '..', '..', 'resources', `${name}.ico`);
-  const extension = process.platform === 'win32' ? 'ico' : 'png';
-  return path.join(app.getAppPath(), 'resources', `${name}.${extension}`);
-}
-
+export const PRELOAD_PATH = IS_DEVELOPMENT ? path.join(app.getAppPath(), 'preload.js') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
+export const BASE_URI = IS_DEVELOPMENT ? `http://localhost:${PORT}` : 'app://-';
 export const APP_ICON = getIconPath('icon');
 
 export const APP_TRAY_ICON = {
@@ -95,7 +77,11 @@ let _isLogin: boolean = false;
 let _isUpdateNotified: boolean = false;
 let _updateCheckInterval: NodeJS.Timeout | null = null;
 
-const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
+function getIconPath(name: string): string {
+  if (IS_DEVELOPMENT) return path.join(app.getAppPath(), '..', '..', 'resources', `${name}.ico`);
+  const extension = process.platform === 'win32' ? 'ico' : 'png';
+  return path.join(app.getAppPath(), 'resources', `${name}.${extension}`);
+}
 
 async function openDeepLink(url: string) {
   if (!url) return;
@@ -110,15 +96,48 @@ async function openDeepLink(url: string) {
         break;
     }
   } catch (e) {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SYSTEM').error(`Error parsing deep link: ${error.message}`);
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SYSTEM').error(`Error parsing deep link: ${errorMessage}`);
   }
+}
+
+// In a development run the executable is Electron itself, so the script and its flags have to be passed on too.
+function openInstance(profile: string): void {
+  const args = process.argv.slice(1).filter((arg) => !arg.startsWith('--profile=') && arg !== AUTO_INSTANCE_FLAG && !arg.startsWith('ricecall://'));
+  spawn(process.execPath, [...args, `--profile=${profile}`, AUTO_INSTANCE_FLAG], { detached: true, stdio: 'ignore' }).unref();
 }
 
 function openAppWindow() {
   if (_isLogin) mainWindow?.show();
   else authWindow?.show();
 }
+
+initMain();
+
+if (PROFILE !== 'default') {
+  app.setPath('userData', path.join(app.getPath('appData'), `RiceCall-${PROFILE}`));
+}
+
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', (_, argv) => {
+    const decision = decideSecondInstance(argv, PROFILE);
+
+    if (decision.kind === 'deep-link') openDeepLink(decision.url);
+    else if (decision.kind === 'open') openInstance(decision.profile);
+    else openAppWindow();
+  });
+}
+
+if (process.platform === 'linux') {
+  app.commandLine.appendSwitch('--no-sandbox');
+}
+
+protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, standard: true } }]);
+
+const handleWindowOpen = createWindowOpenHandler((url) => shell.openExternal(url));
+const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
 
 export function setTrayDetail(isLogin?: boolean): void {
   if (!tray) return;
@@ -161,61 +180,44 @@ export function configureTray(): void {
   setTrayDetail();
 }
 
-export async function checkForUpdates(force = false): Promise<ElectronUpdater.UpdateCheckResult | null> {
-  if (_isUpdateNotified && !force) return null;
+async function checkChannel(channel: string): Promise<ElectronUpdater.UpdateCheckResult | null> {
+  const isDevChannel = channel === 'dev';
+  autoUpdater.allowPrerelease = isDevChannel;
+  autoUpdater.setFeedURL({ provider: 'github', owner: 'NerdyHomeReOpen', repo: 'RiceCall', channel });
+  autoUpdater.allowDowngrade = isDevChannel;
 
-  if (DEV) {
+  try {
+    return await autoUpdater.checkForUpdates();
+  } catch (e) {
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SYSTEM').error(`Cannot check for updates in ${channel} channel: ${errorMessage}`);
+    throw e;
+  }
+}
+
+// Rejects when the check itself failed, so a caller can tell that from being up to date.
+export async function checkForUpdates(shouldForce = false): Promise<ElectronUpdater.UpdateCheckResult | null> {
+  if (_isUpdateNotified && !shouldForce) return null;
+
+  if (IS_DEVELOPMENT) {
     autoUpdater.forceDevUpdateConfig = true;
     autoUpdater.updateConfigPath = path.join(app.getAppPath(), 'dev-app-update.yml');
   }
 
   const channel = store.get('updateChannel');
   new Logger('SYSTEM').info(`Checking for updates, channel: ${channel}`);
+  return await findUpdate(channel, checkChannel);
+}
 
-  if (channel === 'dev') {
-    autoUpdater.allowPrerelease = true;
-
-    autoUpdater.setFeedURL({
-      provider: 'github',
-      owner: 'NerdyHomeReOpen',
-      repo: 'RiceCall',
-      channel: 'dev',
-    });
-
-    autoUpdater.allowDowngrade = true;
-
-    const result = await autoUpdater.checkForUpdates().catch((e) => {
-      const error = e instanceof Error ? e : new Error('Unknown error');
-      new Logger('SYSTEM').error(`Cannot check for updates in dev channel: ${error.message}`);
-    });
-
-    if (result?.isUpdateAvailable) return result;
-  }
-
-  autoUpdater.allowPrerelease = false;
-
-  autoUpdater.setFeedURL({
-    provider: 'github',
-    owner: 'NerdyHomeReOpen',
-    repo: 'RiceCall',
-    channel: 'latest',
-  });
-
-  autoUpdater.allowDowngrade = false;
-
-  const result = await autoUpdater.checkForUpdates().catch((e) => {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SYSTEM').error(`Cannot check for updates in latest channel: ${error.message}`);
-  });
-
-  if (result?.isUpdateAvailable) return result;
-  return null;
+// The next interval tries again, and checkChannel already logged the reason.
+function checkForUpdatesInBackground(): void {
+  checkForUpdates().catch(() => null);
 }
 
 export function startCheckForUpdates(): void {
   if (_updateCheckInterval) clearInterval(_updateCheckInterval);
-  _updateCheckInterval = setInterval(checkForUpdates, store.get('updateCheckInterval'));
-  checkForUpdates();
+  _updateCheckInterval = setInterval(checkForUpdatesInBackground, store.get('updateCheckInterval'));
+  checkForUpdatesInBackground();
 }
 
 export function stopCheckForUpdates(): void {
@@ -251,7 +253,6 @@ export function configureLogger(): void {
   log.transports.file.level = 'info';
   log.transports.file.resolvePathFn = () => path.join(app.getPath('userData'), 'logs', 'main.log');
   log.transports.file.maxSize = 5 * 1024 * 1024;
-  log.transports.remote.url = `${Env.get().MAIN_SERVICE_URL}/logs`;
   Object.assign(console, log.functions);
   log.transports.file.format = '[{level}] [{y}-{m}-{d} {h}:{i}:{s}] {text}';
 }
@@ -310,15 +311,15 @@ export const store = new Store<Types.StoreType>({
   },
 });
 
-export function setIsAutoLaunchEnabled(enable: boolean): void {
+export function setIsAutoLaunchEnabled(isEnabled: boolean): void {
   try {
     app.setLoginItemSettings({
-      openAtLogin: enable,
+      openAtLogin: isEnabled,
       openAsHidden: false,
     });
   } catch (e) {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SYSTEM').error(`Set auto launch error: ${error.message}`);
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SYSTEM').error(`Set auto launch error: ${errorMessage}`);
   }
 }
 
@@ -327,8 +328,8 @@ export function isAutoLaunchEnabled(): boolean {
     const settings = app.getLoginItemSettings();
     return settings.openAtLogin;
   } catch (e) {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SYSTEM').error(`Get auto launch error: ${error.message}`);
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SYSTEM').error(`Get auto launch error: ${errorMessage}`);
     return false;
   }
 }
@@ -407,8 +408,7 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     icon: APP_ICON,
     show: false,
     webPreferences: {
-      devTools: DEV,
-      webviewTag: true,
+      devTools: IS_DEVELOPMENT,
       webSecurity: true,
       nodeIntegration: false,
       contextIsolation: true,
@@ -418,7 +418,7 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !DEV) {
+  if (app.isPackaged || !IS_DEVELOPMENT) {
     appServe(mainWindow).then(() => {
       mainWindow?.loadURL(`${BASE_URI}`);
     });
@@ -448,11 +448,7 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     mainWindow?.webContents.navigationHistory.clear();
   });
 
-  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
+  mainWindow.webContents.setWindowOpenHandler(handleWindowOpen);
   return mainWindow;
 }
 
@@ -477,8 +473,7 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     icon: APP_ICON,
     show: false,
     webPreferences: {
-      devTools: DEV,
-      webviewTag: true,
+      devTools: IS_DEVELOPMENT,
       nodeIntegration: false,
       contextIsolation: true,
       preload: PRELOAD_PATH,
@@ -487,7 +482,7 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !DEV) {
+  if (app.isPackaged || !IS_DEVELOPMENT) {
     appServe(authWindow).then(() => {
       authWindow?.loadURL(`${BASE_URI}/auth.html`);
     });
@@ -508,20 +503,16 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     authWindow?.webContents.navigationHistory.clear();
   });
 
-  authWindow.webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
+  authWindow.webContents.setWindowOpenHandler(handleWindowOpen);
   return authWindow;
 }
 
-export async function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, force = true, title?: string): Promise<BrowserWindow> {
+export async function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true, title?: string): Promise<BrowserWindow> {
   const fullTitle = title ? `${title} · ${MAIN_TITLE}` : VERSION_TITLE;
   const behavior = POPUP_BEHAVIORS[type] ?? { resizable: false, maximizable: false, fullscreenable: false };
   const size = POPUP_SIZES[type] ?? { width: 400, height: 300 };
 
-  if (force) {
+  if (shouldForce) {
     if (popups[id] && !popups[id].isDestroyed()) {
       popups[id].destroy();
     }
@@ -549,8 +540,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     icon: APP_ICON,
     show: false,
     webPreferences: {
-      devTools: DEV,
-      webviewTag: true,
+      devTools: IS_DEVELOPMENT,
       nodeIntegration: false,
       contextIsolation: true,
       preload: PRELOAD_PATH,
@@ -559,7 +549,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !DEV) {
+  if (app.isPackaged || !IS_DEVELOPMENT) {
     appServe(popups[id]).then(() => {
       popups[id].loadURL(`${BASE_URI}/popup.html?type=${type}&id=${id}`);
     });
@@ -600,11 +590,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     popups[id]?.webContents.navigationHistory.clear();
   });
 
-  popups[id].webContents.setWindowOpenHandler(({ url }) => {
-    shell.openExternal(url);
-    return { action: 'deny' };
-  });
-
+  popups[id].webContents.setWindowOpenHandler(handleWindowOpen);
   return popups[id];
 }
 
@@ -625,7 +611,7 @@ export function broadcast(channel: string, ...args: unknown[]): void {
 }
 
 export function openApp(): void {
-  if (!store.get('isDisclaimerHidden')) createPopup('aboutus', 'aboutUs');
+  if (!store.get('isDisclaimerHidden')) createPopup('aboutUs', 'aboutUs');
   createAuthWindow().then((authWindow) => authWindow.showInactive());
   createMainWindow().then((mainWindow) => mainWindow.hide());
   const token = store.get('token');
@@ -639,12 +625,11 @@ export function openApp(): void {
 
 app.on('ready', async () => {
   await Env.load(store.get('env', 'prod'));
-  await i18nReady;
+  await initI18n({ getManifest, getLocale });
 
   protocol.handle('local-resource', (request) => {
-    const url = request.url.replace('local-resource://', '');
-    const filePath = path.join(app.getPath('userData'), decodeURIComponent(url));
-    return net.fetch(pathToFileURL(filePath).toString());
+    const filePath = findThemeImage(app.getPath('userData'), request.url);
+    return filePath ? net.fetch(pathToFileURL(filePath).toString()) : new Response(null, { status: 404 });
   });
 
   const protocolClient = process.execPath;
@@ -666,6 +651,7 @@ app.on('ready', async () => {
   registerDiscordRPCHandlers();
   registerEnvHandlers();
   registerErrorHandlers();
+  registerLogHandlers();
   registerNetworkHandlers();
   registerPopupHandlers();
   registerRecordHandlers();
@@ -676,8 +662,16 @@ app.on('ready', async () => {
   registerWindowHandlers();
   registerAppUpdateHandlers();
 
+  onApiFailure(
+    createApiFailureListener({
+      logout,
+      openUpdate: () => void runRequiredUpdate(),
+      openAlert: (dialog) => void createPopup('dialogAlert', 'dialogAlert', dialog, true),
+    }),
+  );
+
   // --check-update forces the startup check, so it can be tried in dev and with extra profiles.
-  const isStartupUpdateSkipped = !process.argv.includes('--check-update') && (PROFILE !== 'default' || DEV);
+  const isStartupUpdateSkipped = !process.argv.includes('--check-update') && (PROFILE !== 'default' || IS_DEVELOPMENT);
 
   if (isStartupUpdateSkipped) openApp();
   else runStartupUpdate(openApp);
@@ -708,12 +702,12 @@ app.on('open-url', (event, url) => {
   openDeepLink(url);
 });
 
-process.on('uncaughtException', (e) => {
-  const error = e instanceof Error ? e : new Error('Unknown error');
-  new Logger('SYSTEM').error(`Uncaught exception: ${error.message}`);
+process.on('uncaughtException', (e: unknown) => {
+  const errorMessage = e instanceof Error ? e.message : String(e);
+  new Logger('SYSTEM').error(`Uncaught exception: ${errorMessage}`);
 });
 
-process.on('unhandledRejection', (e) => {
-  const error = e instanceof Error ? e : new Error('Unknown error');
-  new Logger('SYSTEM').error(`Unhandled rejection: ${error.message}`);
+process.on('unhandledRejection', (e: unknown) => {
+  const errorMessage = e instanceof Error ? e.message : String(e);
+  new Logger('SYSTEM').error(`Unhandled rejection: ${errorMessage}`);
 });

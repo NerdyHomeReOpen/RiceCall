@@ -11,10 +11,10 @@ import { t } from '@/i18n';
 
 import { createPopup, store } from '@/main/electron';
 
-const unpackedFfmpegPath = ffmpegPath && app.isPackaged ? ffmpegPath.replace('app.asar', 'app.asar.unpacked') : ffmpegPath;
-const binaryPath = unpackedFfmpegPath ?? '';
+const UNPACKED_FFMPEG_PATH = ffmpegPath && app.isPackaged ? ffmpegPath.replace('app.asar', 'app.asar.unpacked') : ffmpegPath;
+const BINARY_PATH = UNPACKED_FFMPEG_PATH ?? '';
 
-ffmpeg.setFfmpegPath(binaryPath);
+ffmpeg.setFfmpegPath(BINARY_PATH);
 
 function convertWavToMp3AndSave(inputWav: ArrayBuffer, outputMp3: string) {
   const buffer = Buffer.from(inputWav);
@@ -32,16 +32,16 @@ function convertWavToMp3AndSave(inputWav: ArrayBuffer, outputMp3: string) {
 export function registerRecordHandlers(): void {
   ipcMain.on('save-record', (_, record: ArrayBuffer) => {
     try {
-      const outputDir = store.get('recordSavePath');
+      const outputDirectory = store.get('recordSavePath');
 
-      if (!fs.existsSync(outputDir)) {
-        fs.mkdirSync(outputDir, { recursive: true });
+      if (!fs.existsSync(outputDirectory)) {
+        fs.mkdirSync(outputDirectory, { recursive: true });
       }
 
       const format = store.get('recordFormat') === 'mp3' ? 'mp3' : 'wav';
       const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
       const fileName = `recording-${timestamp}.${format}`;
-      const outputPath = path.join(outputDir, fileName);
+      const outputPath = path.join(outputDirectory, fileName);
 
       if (format === 'mp3') {
         convertWavToMp3AndSave(record, outputPath);
@@ -50,8 +50,8 @@ export function registerRecordHandlers(): void {
         fs.writeFileSync(outputPath, buffer);
       }
     } catch (e) {
-      const error = e instanceof Error ? e : new Error('Unknown error');
-      new Logger('SYSTEM').error(`Save audio error: ${error.message}`);
+      const errorMessage = e instanceof Error ? e.message : String(e);
+      new Logger('SYSTEM').error(`Save audio error: ${errorMessage}`);
     }
   });
 
@@ -63,6 +63,6 @@ export function registerRecordHandlers(): void {
     });
 
     if (canceled) return null;
-    return filePaths[0];
+    return filePaths[0] ?? null;
   });
 }

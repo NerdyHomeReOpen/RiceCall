@@ -1,6 +1,7 @@
-import React, { useContext, createContext, ReactNode, useState, useMemo, useCallback } from 'react';
+import type { ReactNode } from 'react';
+import React, { useContext, createContext, useState, useMemo, useCallback } from 'react';
 
-import LoadingOverlay from '@/components/loading-overlay';
+import LoadingOverlay from '@/components/features/loading-overlay';
 
 interface LoadingContextType {
   getIsLoading: () => boolean;

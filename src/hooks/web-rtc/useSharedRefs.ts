@@ -3,7 +3,7 @@ import type { RefObject } from 'react';
 import * as mediasoupClient from 'mediasoup-client';
 
 export type SharedRefs = {
-  rafIdListRef: RefObject<{ [userId: string]: number }>;
+  animationFrameIdsRef: RefObject<{ [userId: string]: number }>;
   audioContextRef: RefObject<AudioContext | null>;
   audioProducerRef: RefObject<mediasoupClient.types.Producer<mediasoupClient.types.AppData> | null>;
   speakerRef: RefObject<HTMLAudioElement | null>;
@@ -12,14 +12,14 @@ export type SharedRefs = {
   speakerNodesRef: RefObject<{ [id: string]: { stream: MediaStream | null; source: MediaStreamAudioSourceNode | null; gain: GainNode | null; analyser: AnalyserNode | null } }>;
   masterGainNodeRef: RefObject<GainNode | null>;
   inputAnalyserRef: RefObject<AnalyserNode | null>;
-  inputDesRef: RefObject<MediaStreamAudioDestinationNode | null>;
-  outputDesRef: RefObject<MediaStreamAudioDestinationNode | null>;
-  recorderDesRef: RefObject<MediaStreamAudioDestinationNode | null>;
+  inputDestinationRef: RefObject<MediaStreamAudioDestinationNode | null>;
+  outputDestinationRef: RefObject<MediaStreamAudioDestinationNode | null>;
+  recorderDestinationRef: RefObject<MediaStreamAudioDestinationNode | null>;
   recorderGainRef: RefObject<GainNode | null>;
   bitrateRef: RefObject<number>;
   deviceRef: RefObject<mediasoupClient.types.Device>;
   sendTransportRef: RefObject<mediasoupClient.types.Transport<mediasoupClient.types.AppData> | null>;
-  recvTransportRef: RefObject<mediasoupClient.types.Transport<mediasoupClient.types.AppData> | null>;
+  receiveTransportRef: RefObject<mediasoupClient.types.Transport<mediasoupClient.types.AppData> | null>;
   consumersRef: RefObject<{ [producerId: string]: mediasoupClient.types.Consumer<mediasoupClient.types.AppData> }>;
   isMicrophoneAmplificationEnabledRef: RefObject<boolean>;
   inputAudioDeviceRef: RefObject<string | null>;
@@ -30,7 +30,7 @@ export type SharedRefs = {
 };
 
 export const useSharedRefs = (): SharedRefs => {
-  const rafIdListRef = useRef<{ [userId: string]: number }>({});
+  const animationFrameIdsRef = useRef<{ [userId: string]: number }>({});
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioProducerRef = useRef<mediasoupClient.types.Producer | null>(null);
   const speakerRef = useRef<HTMLAudioElement | null>(null);
@@ -58,14 +58,14 @@ export const useSharedRefs = (): SharedRefs => {
 
   const masterGainNodeRef = useRef<GainNode | null>(null);
   const inputAnalyserRef = useRef<AnalyserNode | null>(null);
-  const inputDesRef = useRef<MediaStreamAudioDestinationNode | null>(null);
-  const outputDesRef = useRef<MediaStreamAudioDestinationNode | null>(null);
-  const recorderDesRef = useRef<MediaStreamAudioDestinationNode | null>(null);
+  const inputDestinationRef = useRef<MediaStreamAudioDestinationNode | null>(null);
+  const outputDestinationRef = useRef<MediaStreamAudioDestinationNode | null>(null);
+  const recorderDestinationRef = useRef<MediaStreamAudioDestinationNode | null>(null);
   const recorderGainRef = useRef<GainNode | null>(null);
   const bitrateRef = useRef<number>(64000);
   const deviceRef = useRef<mediasoupClient.Device>(new mediasoupClient.Device());
   const sendTransportRef = useRef<mediasoupClient.types.Transport | null>(null);
-  const recvTransportRef = useRef<mediasoupClient.types.Transport | null>(null);
+  const receiveTransportRef = useRef<mediasoupClient.types.Transport | null>(null);
   const consumersRef = useRef<{ [producerId: string]: mediasoupClient.types.Consumer }>({});
   const isMicrophoneAmplificationEnabledRef = useRef<boolean>(false);
   const inputAudioDeviceRef = useRef<string | null>(null);
@@ -82,7 +82,7 @@ export const useSharedRefs = (): SharedRefs => {
   const recordTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   return {
-    rafIdListRef,
+    animationFrameIdsRef,
     audioContextRef,
     audioProducerRef,
     speakerRef,
@@ -91,14 +91,14 @@ export const useSharedRefs = (): SharedRefs => {
     speakerNodesRef,
     masterGainNodeRef,
     inputAnalyserRef,
-    inputDesRef,
-    outputDesRef,
-    recorderDesRef,
+    inputDestinationRef,
+    outputDestinationRef,
+    recorderDestinationRef,
     recorderGainRef,
     bitrateRef,
     deviceRef,
     sendTransportRef,
-    recvTransportRef,
+    receiveTransportRef,
     consumersRef,
     isMicrophoneAmplificationEnabledRef,
     inputAudioDeviceRef,

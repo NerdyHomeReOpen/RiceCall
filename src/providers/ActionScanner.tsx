@@ -1,10 +1,11 @@
-import React, { useContext, createContext, ReactNode, useRef, useEffect, useCallback, useState, useMemo } from 'react';
+import type { ReactNode } from 'react';
+import React, { useContext, createContext, useRef, useEffect, useCallback, useState, useMemo } from 'react';
 
 import * as ipc from '@/main/ipc';
 
 import Logger from '@/utils/logger';
 
-import { useWebRTC } from '@/providers/WebRTC';
+import { useWebRTC } from './WebRTC';
 
 type ActionScannerContextType = {
   isIdling: boolean;
@@ -26,7 +27,7 @@ interface ActionScannerProviderProps {
 
 const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.JSX.Element => {
   const { pressSpeakKey, releaseSpeakKey, addSpeakerVolume, subtractSpeakerVolume, toggleSpeakerMuted, toggleMicMuted } = useWebRTC();
-  const idleCheck = useRef<boolean>(false);
+  const isCheckingIdleRef = useRef<boolean>(false);
   const idleMinutes = useRef<number>(0);
   const speakingKeyRef = useRef<string>('v');
   const openMainWindowKeyRef = useRef<string>('F1');
@@ -97,7 +98,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     const interval = setInterval(() => {
       const now = Date.now();
 
-      if (idleCheck.current && now - lastActiveRef.current >= idleMinutes.current * 60_000) {
+      if (isCheckingIdleRef.current && now - lastActiveRef.current >= idleMinutes.current * 60_000) {
         setIsIdling(true);
       }
     }, 1000);
@@ -106,16 +107,16 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
   }, []);
 
   useEffect(() => {
-    let ticking = false;
+    let isTicking = false;
 
     const updateActivity = () => {
-      if (!ticking) {
-        ticking = true;
+      if (!isTicking) {
+        isTicking = true;
 
         requestAnimationFrame(() => {
           lastActiveRef.current = Date.now();
           if (isIdling && !isManualIdlingRef.current) setIsIdling(false);
-          ticking = false;
+          isTicking = false;
         });
       }
     };
@@ -189,15 +190,15 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
   }, [startSpeak, stopSpeak, toggleMainWindows, toggleUpVolume, toggleDownVolume, toggleSpeakerMute, toggleMicMute]);
 
   useEffect(() => {
-    const changeIsStatusAutoIdleEnabled = (enable: boolean) => {
-      new Logger('ACTION_SCANNER').info(`Status auto idle updated: ${enable}`);
-      idleCheck.current = enable;
+    const changeIsStatusAutoIdleEnabled = (isEnabled: boolean) => {
+      new Logger('ACTION_SCANNER').info(`Status auto idle updated: ${isEnabled}`);
+      isCheckingIdleRef.current = isEnabled;
       lastActiveRef.current = Date.now();
     };
 
     changeIsStatusAutoIdleEnabled(ipc.systemSettings.isStatusAutoIdleEnabled.get());
-    const unsub = ipc.systemSettings.isStatusAutoIdleEnabled.onUpdate(changeIsStatusAutoIdleEnabled);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.isStatusAutoIdleEnabled.onUpdate(changeIsStatusAutoIdleEnabled);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -207,8 +208,8 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     };
 
     changeStatusAutoIdleMinutes(ipc.systemSettings.statusAutoIdleMinutes.get());
-    const unsub = ipc.systemSettings.statusAutoIdleMinutes.onUpdate(changeStatusAutoIdleMinutes);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.statusAutoIdleMinutes.onUpdate(changeStatusAutoIdleMinutes);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -218,8 +219,8 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     };
 
     changeDefaultSpeakingKey(ipc.systemSettings.defaultSpeakingKey.get());
-    const unsub = ipc.systemSettings.defaultSpeakingKey.onUpdate(changeDefaultSpeakingKey);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.defaultSpeakingKey.onUpdate(changeDefaultSpeakingKey);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -229,8 +230,8 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     };
 
     changeHotKeyOpenMainWindow(ipc.systemSettings.hotKeyOpenMainWindow.get());
-    const unsub = ipc.systemSettings.hotKeyOpenMainWindow.onUpdate(changeHotKeyOpenMainWindow);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.hotKeyOpenMainWindow.onUpdate(changeHotKeyOpenMainWindow);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -240,8 +241,8 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     };
 
     changeHotKeyIncreaseVolume(ipc.systemSettings.hotKeyIncreaseVolume.get());
-    const unsub = ipc.systemSettings.hotKeyIncreaseVolume.onUpdate(changeHotKeyIncreaseVolume);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.hotKeyIncreaseVolume.onUpdate(changeHotKeyIncreaseVolume);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -251,8 +252,8 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     };
 
     changeHotKeyDecreaseVolume(ipc.systemSettings.hotKeyDecreaseVolume.get());
-    const unsub = ipc.systemSettings.hotKeyDecreaseVolume.onUpdate(changeHotKeyDecreaseVolume);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.hotKeyDecreaseVolume.onUpdate(changeHotKeyDecreaseVolume);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -262,8 +263,8 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     };
 
     changeHotKeyToggleSpeaker(ipc.systemSettings.hotKeyToggleSpeaker.get());
-    const unsub = ipc.systemSettings.hotKeyToggleSpeaker.onUpdate(changeHotKeyToggleSpeaker);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.hotKeyToggleSpeaker.onUpdate(changeHotKeyToggleSpeaker);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -273,8 +274,8 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     };
 
     changeHotKeyToggleMicrophone(ipc.systemSettings.hotKeyToggleMicrophone.get());
-    const unsub = ipc.systemSettings.hotKeyToggleMicrophone.onUpdate(changeHotKeyToggleMicrophone);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.hotKeyToggleMicrophone.onUpdate(changeHotKeyToggleMicrophone);
+    return () => unsubscribe();
   }, []);
 
   const contextValue = useMemo(() => ({ isIdling, isManualIdling: isManualIdlingRef.current, setIsManualIdling }), [isIdling, setIsManualIdling]);

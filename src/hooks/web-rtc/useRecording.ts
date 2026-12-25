@@ -6,26 +6,30 @@ import * as Store from '@/store';
 
 import { encodeAudio } from '@/utils/encode-audio';
 
+import { logFailure } from './log-failure';
 import type { SharedRefs } from './useSharedRefs';
 
-interface UseRecordingDeps {
+interface UseRecordingDependencies {
   initAudioContext: () => Promise<void>;
 }
 
 export type UseRecordingResult = { startRecording: () => void; stopRecording: () => void; toggleRecording: () => void };
 
-export const useRecording = (refs: SharedRefs, { initAudioContext }: UseRecordingDeps): UseRecordingResult => {
-  const { audioContextRef, recorderDesRef, recorderGainRef, micNodesRef, mixNodesRef, masterGainNodeRef, recordBuffersRef, recordTimerRef } = refs;
+export const useRecording = (refs: SharedRefs, { initAudioContext }: UseRecordingDependencies): UseRecordingResult => {
+  const { audioContextRef, recorderDestinationRef, recorderGainRef, micNodesRef, mixNodesRef, masterGainNodeRef, recordBuffersRef, recordTimerRef } = refs;
 
   const startRecording = useCallback(() => {
-    if (!audioContextRef.current || !recorderDesRef.current) {
-      initAudioContext().then(() => startRecording());
+    if (!audioContextRef.current || !recorderDestinationRef.current) {
+      initAudioContext()
+        .then(() => startRecording())
+        .catch(logFailure('Start recording'));
+
       return;
     }
 
     Store.store.dispatch(Store.setWebRTC({ recordTime: 0 }));
     recorderGainRef.current = audioContextRef.current.createGain();
-    recorderGainRef.current.connect(recorderDesRef.current);
+    recorderGainRef.current.connect(recorderDestinationRef.current);
     micNodesRef.current.gain?.connect(recorderGainRef.current);
     mixNodesRef.current.gain?.connect(recorderGainRef.current);
     masterGainNodeRef.current?.connect(recorderGainRef.current);
@@ -42,11 +46,14 @@ export const useRecording = (refs: SharedRefs, { initAudioContext }: UseRecordin
     }, 1000);
 
     Store.store.dispatch(Store.setWebRTC({ isRecording: true }));
-  }, [initAudioContext, audioContextRef, recorderDesRef, recorderGainRef, micNodesRef, mixNodesRef, masterGainNodeRef, recordBuffersRef, recordTimerRef]);
+  }, [initAudioContext, audioContextRef, recorderDestinationRef, recorderGainRef, micNodesRef, mixNodesRef, masterGainNodeRef, recordBuffersRef, recordTimerRef]);
 
   const stopRecording = useCallback(() => {
     if (!audioContextRef.current) {
-      initAudioContext().then(() => stopRecording());
+      initAudioContext()
+        .then(() => stopRecording())
+        .catch(logFailure('Stop recording'));
+
       return;
     }
 

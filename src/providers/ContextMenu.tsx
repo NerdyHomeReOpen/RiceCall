@@ -1,29 +1,30 @@
-import React, { useEffect, useContext, createContext, ReactNode, useCallback, useMemo } from 'react';
+import type { ReactNode } from 'react';
+import React, { useEffect, useContext, createContext, useCallback, useMemo } from 'react';
 
 import type * as Types from '@/types';
 
-import ContextMenu from '@/components/context-menu';
-import MicContextMenu from '@/components/mic-context-menu';
-import NotificationMenu from '@/components/notification-menu';
-import UserInfoCard from '@/components/user-info-card';
-import BadgeInfoCard from '@/components/badge-info-card';
-import EmojiPicker from '@/components/emoji-picker';
-import ColorPicker from '@/components/color-picker';
-import StatusDropdown from '@/components/status-dropdown';
-import EmbedLinkInput from '@/components/embed-link-input';
+import ContextMenu from '@/components/ui/context-menu';
+import MicContextMenu from '@/components/features/mic-context-menu';
+import NotificationMenu from '@/components/features/notification-menu';
+import UserInfoCard from '@/components/features/user-info-card';
+import BadgeInfoCard from '@/components/features/badge-info-card';
+import EmojiPicker from '@/components/ui/emoji-picker';
+import ColorPicker from '@/components/ui/color-picker';
+import StatusDropdown from '@/components/features/status-dropdown';
+import EmbedLinkInput from '@/components/ui/embed-link-input';
 
 interface ContextMenuContextType {
   showContextMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => void;
   showMicContextMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => void;
   showNotificationMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.NotificationMenuItem[]) => void;
   showUserInfoBlock: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', member: Types.OnlineMember) => void;
-  showBadgeInfoCard: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', badge: Types.Badge) => void;
+  showBadgeInfoCard: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', badge: Types.User['badges'][number]) => void;
   showEmojiPicker: (
     x: number,
     y: number,
     position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom',
-    anchorEl?: HTMLElement | null,
-    showFontbar?: boolean,
+    anchorElement?: HTMLElement | null,
+    shouldShowFontbar?: boolean,
     fontSize?: string,
     textColor?: string,
     onEmojiSelect?: (code: string, full: string) => void,
@@ -112,7 +113,7 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
     setBadgeInfo(null);
   }, []);
 
-  const showBadgeInfoCard = useCallback((x: number, y: number, direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', badge: Types.Badge) => {
+  const showBadgeInfoCard = useCallback((x: number, y: number, direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', badge: Types.User['badges'][number]) => {
     setBadgeInfo(<BadgeInfoCard x={x} y={y} direction={direction} badge={badge} />);
   }, []);
 
@@ -125,8 +126,8 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
       x: number,
       y: number,
       direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom',
-      anchorEl?: HTMLElement | null,
-      showFontbar?: boolean,
+      anchorElement?: HTMLElement | null,
+      shouldShowFontbar?: boolean,
       fontSize?: string,
       textColor?: string,
       onEmojiSelect?: (code: string, full: string) => void,
@@ -138,8 +139,8 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
           x={x}
           y={y}
           direction={direction}
-          anchorEl={anchorEl}
-          showFontbar={showFontbar}
+          anchorElement={anchorElement}
+          shouldShowFontbar={shouldShowFontbar}
           fontSize={fontSize}
           textColor={textColor}
           onEmojiSelect={onEmojiSelect}

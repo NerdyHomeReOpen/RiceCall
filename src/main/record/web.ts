@@ -8,8 +8,8 @@ export function saveRecord(record: ArrayBuffer): void {
     a.download = `recording-${timestamp}.wav`;
     a.click();
   } catch (e) {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SYSTEM').error(`Save audio error: ${error.message}`);
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SYSTEM').error(`Save audio error: ${errorMessage}`);
   }
 }
 

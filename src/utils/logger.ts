@@ -1,4 +1,4 @@
-import { isMain, isRenderer } from '@/utils/platform';
+import { isMain, isRenderer } from './platform';
 
 type LoggerType = {
   info: (...messages: string[]) => void;
@@ -29,7 +29,7 @@ export default class Logger {
   }
 
   static async load(): Promise<void> {
-    loadLogger();
+    return await loadLogger();
   }
 
   info(...messages: string[]): void {

@@ -1,3 +1,6 @@
+import type * as Fs from 'fs';
+import type * as Path from 'path';
+
 import Logger from '@/utils/logger';
 import { isMain, isRenderer, isWebsite } from '@/utils/platform';
 
@@ -7,6 +10,8 @@ export interface I18nStorageType {
   removeItem(key: string): void;
   keys(): string[];
 }
+
+let storage: I18nStorageType | null = null;
 
 class LocalStorageAdapter implements I18nStorageType {
   getItem(key: string): string | null {
@@ -36,8 +41,8 @@ class LocalStorageAdapter implements I18nStorageType {
 class FsAdapter implements I18nStorageType {
   constructor(
     private dir: string,
-    private fs: typeof import('fs'),
-    private path: typeof import('path'),
+    private fs: typeof Fs,
+    private path: typeof Path,
   ) {}
 
   private filePath(key: string): string {
@@ -56,7 +61,7 @@ class FsAdapter implements I18nStorageType {
     try {
       this.fs.writeFileSync(this.filePath(key), value, 'utf-8');
     } catch (e) {
-      new Logger('I18N_STORAGE').warn(`fs write failed: ${e instanceof Error ? e.message : String(e)}`);
+      new Logger('I18N_STORAGE').warn(`FS write failed: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
@@ -75,7 +80,7 @@ class FsAdapter implements I18nStorageType {
   }
 }
 
-/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable @typescript-eslint/no-unused-vars -- NoopStorage implements I18nStorageType methods without using parameters */
 class NoopStorage implements I18nStorageType {
   getItem(_key: string): string | null {
     return null;
@@ -89,9 +94,9 @@ class NoopStorage implements I18nStorageType {
   }
 }
 
-let storage: I18nStorageType | null = null;
+/* eslint-enable @typescript-eslint/no-unused-vars */
 
-export async function loadStorage(): Promise<void> {
+async function loadStorage(): Promise<void> {
   if (isMain()) {
     const createRequire = await import(/* webpackIgnore: true */ 'module').then((module) => module.createRequire).then((cr) => cr(import.meta.url));
     const electron = createRequire('electron');
@@ -108,14 +113,14 @@ export async function loadStorage(): Promise<void> {
   }
 }
 
-export default class I18nStorage {
+export class I18nStorage {
   static async load(): Promise<void> {
-    loadStorage();
+    return await loadStorage();
   }
 
   static get(): I18nStorageType {
     if (!storage) {
-      new Logger('I18N_STORAGE').error('storage not initialized');
+      new Logger('I18N_STORAGE').error('Storage not initialized');
       return new NoopStorage();
     }
 

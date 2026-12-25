@@ -1,51 +1,31 @@
-import packageJson from '../../package.json';
-
 import type * as Types from '@/types';
-import { pickLocale } from '@/types/locales';
 
-import Env from '@/utils/env';
+import { pickLocale } from '@/shared/locales';
 
+import { Env } from '@/utils/env';
+
+import { onApiFailure } from '@/api/failure-events';
 import { setTokenRenewer } from '@/api';
+import { getLocale, getManifest } from '@/api/static-json';
 
-import { i18nReady } from '@/i18n';
+import { initI18n } from '@/i18n';
 
-import { eventEmitter } from '@/main/event';
-import { autoLogin, renewToken } from '@/main/auth/web';
+import { createApiFailureListener } from '@/main/api/failures';
+import { appUpdateStartRequired } from '@/main/app-update/web';
+import { autoLogin, logout, renewToken } from '@/main/auth/web';
+
+import packageJson from '../../package.json';
+import { type LoginPageDialogData, WebStore, loginPageDialog } from './web-store';
+import { eventEmitter } from './event';
 
 export const START_TIMESTAMP = Date.now();
 export const MAIN_TITLE = 'RiceCall';
 export const VERSION_TITLE = `RiceCall v${packageJson.version}`;
-export const DEV = typeof process !== 'undefined' && Array.isArray(process.argv) ? process.argv.includes('--dev') : false;
+export const IS_DEVELOPMENT = typeof process !== 'undefined' && Array.isArray(process.argv) ? process.argv.includes('--dev') : false;
 export const PORT = 3000;
 export const BASE_URI = `http://localhost:${PORT}`;
 
-class Store {
-  private defaults: Types.StoreType;
-
-  constructor({ defaults }: { defaults: Types.StoreType }) {
-    this.defaults = defaults;
-  }
-
-  public get<T extends keyof Types.StoreType>(key: T): Types.StoreType[T] {
-    const value = localStorage.getItem(key);
-    if (value === null) return this.defaults[key];
-    if (value === 'undefined') return this.defaults[key];
-
-    try {
-      const parsed = JSON.parse(value);
-      if (parsed === null && this.defaults[key] !== null) return this.defaults[key];
-      return parsed as Types.StoreType[T];
-    } catch {
-      return value as unknown as Types.StoreType[T];
-    }
-  }
-
-  public set(key: keyof Types.StoreType, value: Types.StoreType[keyof Types.StoreType]) {
-    localStorage.setItem(key, JSON.stringify(value));
-  }
-}
-
-export const store = new Store({
+export const store = new WebStore({
   defaults: {
     accounts: {},
     locale: getSystemLocale(),
@@ -158,8 +138,18 @@ export function listen<A extends unknown[]>(channel: string, listener: (...args:
   return () => eventEmitter.removeListener(channel, listener as (...args: unknown[]) => void);
 }
 
-export function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, force = true): void {
-  eventEmitter.emit('open-popup', type, id, initialData, force);
+export function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true): void {
+  eventEmitter.emit('open-popup', type, id, initialData, shouldForce);
+}
+
+// Only for failures that can end the session; any other dialog belongs to the page being left.
+export function openFailureDialog(dialog: LoginPageDialogData): void {
+  if (!loginPageDialog.keep(dialog)) createPopup(dialog.type, dialog.type, dialog.data, true);
+}
+
+export function goToLoginPage(): void {
+  loginPageDialog.isLeaving = true;
+  window.location.href = '/auth';
 }
 
 export function closeAllPopups(): void {
@@ -195,11 +185,25 @@ export * from '@/main/system-settings/web';
 export * from '@/main/store-state/web';
 export * from '@/main/tray/web';
 export * from '@/main/window/web';
+export { eventEmitter };
 
 async function onReady() {
+  // Back can restore the page that was left for the login page, with its state intact.
+  window.addEventListener('pageshow', (e) => {
+    if (e.persisted) loginPageDialog.isLeaving = false;
+  });
+
+  onApiFailure(
+    createApiFailureListener({
+      logout,
+      openUpdate: appUpdateStartRequired,
+      openAlert: (data) => openFailureDialog({ type: 'dialogAlert', data }),
+    }),
+  );
+
   setTokenRenewer(renewToken);
   await Env.load(store.get('env'));
-  await i18nReady;
+  await initI18n({ getManifest, getLocale });
   const token = store.get('token');
 
   if (!token) {
@@ -211,5 +215,3 @@ async function onReady() {
 }
 
 onReady();
-
-export { eventEmitter };

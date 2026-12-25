@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 
 import type * as Types from '@/types';
 
-import Env from '@/utils/env';
+import * as ipc from '@/main/ipc';
 
 export type UseStaffListResult = { staffList: Types.Staff[] };
 
@@ -10,14 +10,18 @@ export const useStaffList = (): UseStaffListResult => {
   const [staffList, setStaffList] = useState<Types.Staff[]>([]);
 
   useEffect(() => {
-    fetch(`${Env.get().DOCS_BASE_URL}/staff.json`)
-      .then((res) => {
-        if (!res.ok) return;
-        return res.json();
-      })
-      .then((json) => {
-        setStaffList(json);
-      });
+    let isCancelled = false;
+
+    const load = async () => {
+      const result = await ipc.api.fetchStaffList();
+      if (!isCancelled && result.ok) setStaffList(result.data);
+    };
+
+    void load();
+
+    return () => {
+      isCancelled = true;
+    };
   }, []);
 
   return { staffList };

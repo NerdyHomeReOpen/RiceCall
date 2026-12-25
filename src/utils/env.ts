@@ -1,7 +1,7 @@
 import { modules } from '@/main/modules';
 
-import { isMain, isRenderer } from '@/utils/platform';
-import Logger from '@/utils/logger';
+import { isMain, isRenderer } from './platform';
+import Logger from './logger';
 
 export type EnvType = {
   MAIN_SERVICE_URL: string;
@@ -9,29 +9,45 @@ export type EnvType = {
   DOCS_BASE_URL: string;
   WEBSITE_PUBLIC_URL: string;
   SHOW_PUBLIC_URL: string;
-  ERROR_SUBMISSION_URL: string | undefined;
 };
 
-let env: EnvType | null = null;
+const DEFAULT_ENV: EnvType = {
+  MAIN_SERVICE_URL: '',
+  MAIN_SERVICE_WS_URL: '',
+  DOCS_BASE_URL: '',
+  WEBSITE_PUBLIC_URL: '',
+  SHOW_PUBLIC_URL: '',
+};
+
+let currentEnvironment: EnvType | null = null;
 let latestLoad = 0;
 
-async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
+function pickEnv(source: Record<string, string | undefined>, fallback: EnvType): EnvType {
+  return {
+    MAIN_SERVICE_URL: (source.MAIN_SERVICE_URL ?? fallback.MAIN_SERVICE_URL) || '',
+    MAIN_SERVICE_WS_URL: (source.MAIN_SERVICE_WS_URL ?? fallback.MAIN_SERVICE_WS_URL) || '',
+    DOCS_BASE_URL: (source.DOCS_BASE_URL ?? fallback.DOCS_BASE_URL) || '',
+    WEBSITE_PUBLIC_URL: (source.WEBSITE_PUBLIC_URL ?? fallback.WEBSITE_PUBLIC_URL) || '',
+    SHOW_PUBLIC_URL: (source.SHOW_PUBLIC_URL ?? fallback.SHOW_PUBLIC_URL) || '',
+  };
+}
+
+async function loadEnv(environment: 'dev' | 'prod' = 'prod') {
   const load = ++latestLoad;
 
-  let envLoaded: Record<string, string> = {
-    ...process.env,
+  // Next.js puts a value into the web build only where process.env.NAME is written out, so these are not read through pickEnv.
+  let loadedEnvironment: EnvType = {
     MAIN_SERVICE_URL: process.env.MAIN_SERVICE_URL || '',
     MAIN_SERVICE_WS_URL: process.env.MAIN_SERVICE_WS_URL || '',
     DOCS_BASE_URL: process.env.DOCS_BASE_URL || '',
     WEBSITE_PUBLIC_URL: process.env.WEBSITE_PUBLIC_URL || '',
     SHOW_PUBLIC_URL: process.env.SHOW_PUBLIC_URL || '',
-    ERROR_SUBMISSION_URL: process.env.ERROR_SUBMISSION_URL || '',
   };
 
-  // The web build has no .env.dev to read, so its test server endpoints are built in under the *_DEV_URL names.
-  if (!isMain() && enviroment === 'dev') {
-    envLoaded = {
-      ...envLoaded,
+  // The web build has no .env.dev to read, so its test environment endpoints are built in under the *_DEV_URL names.
+  if (!isMain() && environment === 'dev') {
+    loadedEnvironment = {
+      ...loadedEnvironment,
       MAIN_SERVICE_URL: process.env.MAIN_SERVICE_DEV_URL || '',
       MAIN_SERVICE_WS_URL: process.env.MAIN_SERVICE_WS_DEV_URL || '',
       DOCS_BASE_URL: process.env.DOCS_BASE_DEV_URL || '',
@@ -54,48 +70,40 @@ async function loadEnv(enviroment: 'dev' | 'prod' = 'prod') {
       if (app && app.isPackaged) {
         const resourcesPath = process.resourcesPath;
         envPaths.push(path.join(resourcesPath, 'app.env'));
-        if (enviroment === 'dev') envPaths.push(path.join(resourcesPath, 'app.env.dev'));
+        if (environment === 'dev') envPaths.push(path.join(resourcesPath, 'app.env.dev'));
       } else {
         envPaths.push(path.join(root, '.env'));
-        if (enviroment === 'dev') envPaths.push(path.join(root, '.env.dev'));
+        if (environment === 'dev') envPaths.push(path.join(root, '.env.dev'));
       }
 
-      const cfg = dotenv.config({ path: envPaths, override: true });
-      expand(cfg);
-      envLoaded = { ...envLoaded, ...(cfg.parsed ?? {}) };
+      const config = dotenv.config({ path: envPaths, override: true });
+      expand(config);
+      loadedEnvironment = pickEnv((config.parsed ?? {}) as Record<string, string | undefined>, loadedEnvironment);
     } catch (e) {
       new Logger('ENV').error(`Failed to load Electron env files: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 
   // The prod load started at import can finish after a later dev load and must not replace it.
-  if (load === latestLoad) env = envLoaded as EnvType;
+  if (load === latestLoad) currentEnvironment = loadedEnvironment;
 }
 
 loadEnv();
 
-export default class Env {
-  static async load(enviroment: 'prod' | 'dev' = 'prod'): Promise<void> {
-    await loadEnv(enviroment);
+export class Env {
+  static async load(environment: 'prod' | 'dev' = 'prod'): Promise<void> {
+    await loadEnv(environment);
   }
 
   static get(): EnvType {
     // Renderer windows use the main process env so the prod/dev switch reaches them without a reload.
     if (isRenderer()) return modules.default.getEnv();
 
-    if (!env) {
+    if (!currentEnvironment) {
       new Logger('ENV').error('Env is not loaded');
-
-      return {
-        MAIN_SERVICE_URL: '',
-        MAIN_SERVICE_WS_URL: '',
-        DOCS_BASE_URL: '',
-        WEBSITE_PUBLIC_URL: '',
-        SHOW_PUBLIC_URL: '',
-        ERROR_SUBMISSION_URL: undefined,
-      };
+      return { ...DEFAULT_ENV };
     }
 
-    return env;
+    return currentEnvironment;
   }
 }

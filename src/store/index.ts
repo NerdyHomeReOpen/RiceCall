@@ -15,7 +15,7 @@ import memberApplicationsReducer from './slices/member-applications';
 import memberInvitationsReducer from './slices/member-invitations';
 import notificationsReducer from './slices/notifications';
 import onlineMembersReducer from './slices/online-members';
-import queueUsersReducer from './slices/queue-users';
+import queueMembersReducer from './slices/queue-members';
 import recommendServersReducer from './slices/recommend-servers';
 import serversReducer from './slices/servers';
 import socketReducer from './slices/socket';
@@ -40,7 +40,7 @@ export const rootReducer = combineReducers({
   memberInvitations: memberInvitationsReducer,
   notifications: notificationsReducer,
   onlineMembers: onlineMembersReducer,
-  queueUsers: queueUsersReducer,
+  queueMembers: queueMembersReducer,
   recommendServers: recommendServersReducer,
   servers: serversReducer,
   socket: socketReducer,
@@ -76,7 +76,7 @@ export * from './slices/member-applications';
 export * from './slices/member-invitations';
 export * from './slices/notifications';
 export * from './slices/online-members';
-export * from './slices/queue-users';
+export * from './slices/queue-members';
 export * from './slices/recommend-servers';
 export * from './slices/servers';
 export * from './slices/socket';

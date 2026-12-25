@@ -1,9 +1,10 @@
-import { getToken } from '@/api';
+import type { ApiResult } from '@/shared/http';
 
 import type * as Types from '@/types';
 
 import {
   fetchUser as _fetchUser,
+  fetchMyUser as _fetchMyUser,
   fetchFriend as _fetchFriend,
   fetchFriends as _fetchFriends,
   fetchFriendActivities as _fetchFriendActivities,
@@ -31,127 +32,146 @@ import {
   uploadImage as _uploadImage,
   searchServer as _searchServer,
   searchUser as _searchUser,
-} from '@/services';
+  fetchManifest as _fetchManifest,
+  fetchLocale as _fetchLocale,
+  fetchCountries as _fetchCountries,
+  fetchStaffList as _fetchStaffList,
+} from './requests';
 
-export async function fetchUser(params: { userId: string }): Promise<Types.User | null> {
+export async function fetchUser(params: { userId: string }): Promise<ApiResult<Types.User | null>> {
   return await _fetchUser(params);
 }
 
-export async function fetchUserHotReload(params: { userId: string }): Promise<Types.User | null> {
-  if (!getToken()) return null;
-  return await _fetchUser(params);
+export async function fetchMyUser(): Promise<ApiResult<Types.MyUser | null>> {
+  return await _fetchMyUser();
 }
 
-export async function fetchFriend(params: { userId: string; targetId: string }): Promise<Types.Friend | null> {
+export async function fetchFriend(params: { userId: string; targetId: string }): Promise<ApiResult<Types.MyFriend | null>> {
   return await _fetchFriend(params);
 }
 
-export async function fetchFriends(params: { userId: string }): Promise<Types.Friend[]> {
+export async function fetchFriends(params: { userId: string }): Promise<ApiResult<Types.MyFriend[]>> {
   return await _fetchFriends(params);
 }
 
-export async function fetchFriendActivities(params: { userId: string }): Promise<Types.FriendActivity[]> {
+export async function fetchFriendActivities(params: { userId: string }): Promise<ApiResult<Types.MyFriendActivity[]>> {
   return await _fetchFriendActivities(params);
 }
 
-export async function fetchFriendGroup(params: { userId: string; friendGroupId: string }): Promise<Types.FriendGroup | null> {
+export async function fetchFriendGroup(params: { userId: string; friendGroupId: string }): Promise<ApiResult<Types.MyFriendGroup | null>> {
   return await _fetchFriendGroup(params);
 }
 
-export async function fetchFriendGroups(params: { userId: string }): Promise<Types.FriendGroup[]> {
+export async function fetchFriendGroups(params: { userId: string }): Promise<ApiResult<Types.MyFriendGroup[]>> {
   return await _fetchFriendGroups(params);
 }
 
-export async function fetchFriendApplication(params: { receiverId: string; senderId: string }): Promise<Types.FriendApplication | null> {
+export async function fetchFriendApplication(params: { receiverId: string; senderId: string }): Promise<ApiResult<Types.FriendApplication | null>> {
   return await _fetchFriendApplication(params);
 }
 
-export async function fetchFriendApplications(params: { receiverId: string }): Promise<Types.FriendApplication[]> {
+export async function fetchFriendApplications(params: { receiverId: string }): Promise<ApiResult<Types.FriendApplication[]>> {
   return await _fetchFriendApplications(params);
 }
 
-export async function fetchServer(params: { userId: string; serverId: string }): Promise<Types.Server | null> {
+export async function fetchServer(params: { userId?: string; serverId: string }): Promise<ApiResult<Types.MyServer | Types.Server | null>> {
   return await _fetchServer(params);
 }
 
-export async function fetchServers(params: { userId: string }): Promise<Types.Server[]> {
+export async function fetchServers(params: { userId: string }): Promise<ApiResult<Types.MyServer[]>> {
   return await _fetchServers(params);
 }
 
-export async function fetchServerMembers(params: { serverId: string }): Promise<Types.Member[]> {
+export async function fetchServerMembers(params: { serverId: string }): Promise<ApiResult<Types.Member[]>> {
   return await _fetchServerMembers(params);
 }
 
-export async function fetchServerOnlineMembers(params: { serverId: string }): Promise<Types.OnlineMember[]> {
+export async function fetchServerOnlineMembers(params: { serverId: string }): Promise<ApiResult<Types.OnlineMember[]>> {
   return await _fetchServerOnlineMembers(params);
 }
 
-export async function fetchChannel(params: { userId: string; serverId: string; channelId: string }): Promise<Types.Channel | null> {
+export async function fetchChannel(params: { userId: string; serverId: string; channelId: string }): Promise<ApiResult<Types.MyChannel | null>> {
   return await _fetchChannel(params);
 }
 
-export async function fetchChannels(params: { userId: string; serverId: string }): Promise<Types.Channel[]> {
+export async function fetchChannels(params: { userId: string; serverId: string }): Promise<ApiResult<Types.MyChannel[]>> {
   return await _fetchChannels(params);
 }
 
-export async function fetchChannelMembers(params: { serverId: string; channelId: string }): Promise<Types.Member[]> {
+export async function fetchChannelMembers(params: { serverId: string; channelId: string }): Promise<ApiResult<Types.Member<Types.ServerMember & Types.ChannelMember>[]>> {
   return await _fetchChannelMembers(params);
 }
 
-export async function fetchMember(params: { userId: string; serverId: string; channelId?: string }): Promise<Types.Member | null> {
+export async function fetchMember(params: { userId: string; serverId: string }): Promise<ApiResult<Types.Member | null>> {
   return await _fetchMember(params);
 }
 
-export async function fetchMemberApplication(params: { userId: string; serverId: string }): Promise<Types.MemberApplication | null> {
+export async function fetchMemberApplication(params: { userId: string; serverId: string }): Promise<ApiResult<Types.MemberApplication | null>> {
   return await _fetchMemberApplication(params);
 }
 
-export async function fetchMemberApplications(params: { serverId: string }): Promise<Types.MemberApplication[]> {
+export async function fetchMemberApplications(params: { serverId: string }): Promise<ApiResult<Types.MemberApplication[]>> {
   return await _fetchMemberApplications(params);
 }
 
-export async function fetchMemberInvitation(params: { receiverId: string; serverId: string }): Promise<Types.MemberInvitation | null> {
+export async function fetchMemberInvitation(params: { receiverId: string; serverId: string }): Promise<ApiResult<Types.MemberInvitation | null>> {
   return await _fetchMemberInvitation(params);
 }
 
-export async function fetchMemberInvitations(params: { receiverId: string }): Promise<Types.MemberInvitation[]> {
+export async function fetchMemberInvitations(params: { receiverId: string }): Promise<ApiResult<Types.MemberInvitation[]>> {
   return await _fetchMemberInvitations(params);
 }
 
-export async function fetchNotifications(params: { region: string }): Promise<Types.Notification[]> {
+export async function fetchNotifications(params: { region: string }): Promise<ApiResult<Types.Notification[]>> {
   return await _fetchNotifications(params);
 }
 
-export async function fetchAnnouncements(params: { region: string }): Promise<Types.Announcement[]> {
+export async function fetchAnnouncements(params: { region: string }): Promise<ApiResult<Types.Announcement[]>> {
   return await _fetchAnnouncements(params);
 }
 
-export async function fetchRecommendServers(params: { region: string }): Promise<Types.RecommendServer[]> {
+export async function fetchRecommendServers(params: { region: string }): Promise<ApiResult<Types.RecommendServer[]>> {
   return await _fetchRecommendServers(params);
 }
 
-export async function fetchDirectMessages(params: { targetId: string; page: number; sinceMs?: number; keyword?: string }): Promise<Types.HistoryPage | null> {
+export async function fetchDirectMessages(params: { targetId: string; page: number; sinceMs?: number; keyword?: string }): Promise<ApiResult<Types.HistoryPage | null>> {
   return await _fetchDirectMessages(params);
 }
 
-export async function fetchChannelMessages(params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }): Promise<Types.HistoryPage | null> {
+export async function fetchChannelMessages(params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }): Promise<ApiResult<Types.HistoryPage | null>> {
   return await _fetchChannelMessages(params);
 }
 
 export async function uploadImage(params: {
   folder: string;
   imageName: string;
-  imageUnit8Array: Uint8Array;
+  imageUint8Array: Uint8Array;
   targetServerId?: string;
   targetChannelId?: string;
-}): Promise<{ imageName: string; imageUrl: string } | null> {
+}): Promise<ApiResult<{ imageName: string; imageUrl: string } | null>> {
   return await _uploadImage(params);
 }
 
-export async function searchServer(params: { query: string }): Promise<Types.Server[]> {
+export async function searchServer(params: { query: string }): Promise<ApiResult<Types.MainServiceData<'/server/search'>>> {
   return await _searchServer(params);
 }
 
-export async function searchUser(params: { query: string }): Promise<Types.User[]> {
+export async function searchUser(params: { query: string }): Promise<ApiResult<Types.MainServiceData<'/user/search'>>> {
   return await _searchUser(params);
+}
+
+export async function fetchManifest(): Promise<ApiResult<{ version?: string }>> {
+  return await _fetchManifest();
+}
+
+export async function fetchLocale(params: { locale: string; namespace: string }): Promise<ApiResult<Record<string, unknown>>> {
+  return await _fetchLocale(params);
+}
+
+export async function fetchCountries(): Promise<ApiResult<string[]>> {
+  return await _fetchCountries();
+}
+
+export async function fetchStaffList(): Promise<ApiResult<Types.Staff[]>> {
+  return await _fetchStaffList();
 }

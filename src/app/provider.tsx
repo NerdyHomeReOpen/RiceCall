@@ -8,7 +8,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { changeLocale, i18nReady } from '@/i18n';
+import { changeLocale, initI18n } from '@/i18n';
 
 import Logger from '@/utils/logger';
 
@@ -25,10 +25,10 @@ interface ProvidersProps {
 }
 
 const ProvidersComponent = ({ children }: ProvidersProps) => {
-  const [i18nLoaded, setI18nLoaded] = useState(false);
+  const [isI18nLoaded, setIsI18nLoaded] = useState(false);
 
   useEffect(() => {
-    i18nReady.then(() => setI18nLoaded(true));
+    void initI18n({ getManifest: ipc.api.fetchManifest, getLocale: (locale, namespace) => ipc.api.fetchLocale({ locale, namespace }) }).then(() => setIsI18nLoaded(true));
   }, []);
 
   useEffect(() => {
@@ -40,8 +40,8 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
     };
 
     changeFont(ipc.systemSettings.font.get());
-    const unsub = ipc.systemSettings.font.onUpdate(changeFont);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.font.onUpdate(changeFont);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
@@ -52,13 +52,13 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
     };
 
     changeFontSize(ipc.systemSettings.fontSize.get());
-    const unsub = ipc.systemSettings.fontSize.onUpdate(changeFontSize);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.fontSize.onUpdate(changeFontSize);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
     const changeTheme = (theme: Types.Theme | null) => {
-      new Logger('THEME').info(`Theme updated: ${theme}`);
+      new Logger('THEME').info(`Theme updated: ${JSON.stringify(theme)}`);
       if (!theme) return;
       document.body.style.setProperty('--header-image', theme.headerImage, 'important');
       document.body.style.setProperty('--main-color', theme.mainColor, 'important');
@@ -66,12 +66,12 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
     };
 
     changeTheme(ipc.customThemes.current.get());
-    const unsub = ipc.customThemes.current.onUpdate(changeTheme);
-    return () => unsub();
+    const unsubscribe = ipc.customThemes.current.onUpdate(changeTheme);
+    return () => unsubscribe();
   }, []);
 
   useEffect(() => {
-    if (!i18nLoaded) return;
+    if (!isI18nLoaded) return;
 
     const applyLocale = (locale: Types.Locale) => {
       new Logger('LOCALE').info(`Locale updated: ${locale}`);
@@ -80,11 +80,11 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
     };
 
     applyLocale(ipc.systemSettings.locale.get());
-    const unsub = ipc.systemSettings.locale.onUpdate(applyLocale);
-    return () => unsub();
-  }, [i18nLoaded]);
+    const unsubscribe = ipc.systemSettings.locale.onUpdate(applyLocale);
+    return () => unsubscribe();
+  }, [isI18nLoaded]);
 
-  if (!i18nLoaded) return null;
+  if (!isI18nLoaded) return null;
 
   return (
     <Provider store={store}>

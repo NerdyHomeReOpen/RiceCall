@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useMemo, useRef, useCallback } from 'react';
 
 interface LocateMeContextType {
-  locateMe: (useSmooth?: boolean) => void;
+  locateMe: (isSmooth?: boolean) => void;
   setExpandCategoryHandlerRef: (handler: () => void) => void;
   setExpandChannelHandlerRef: (handler: () => void) => void;
   setCurrentUserRef: (ref: HTMLDivElement | null) => void;
@@ -24,13 +24,13 @@ const LocateMeProvider = ({ children }: { children: React.ReactNode }): React.JS
   const expandChannelHandlerRef = useRef<() => void>(null);
   const currentUserRef = useRef<HTMLDivElement>(null);
 
-  const locateMe = useCallback((useSmooth: boolean = true) => {
+  const locateMe = useCallback((isSmooth: boolean = true) => {
     expandCategoryHandlerRef.current?.();
     expandChannelHandlerRef.current?.();
 
     setTimeout(() => {
       currentUserRef.current?.scrollIntoView({
-        behavior: useSmooth ? 'smooth' : 'auto',
+        behavior: isSmooth ? 'smooth' : 'auto',
         block: 'center',
       });
     }, 100);

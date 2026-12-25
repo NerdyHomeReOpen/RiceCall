@@ -1,40 +1,25 @@
 import { ipcMain } from 'electron';
-import { io, Socket } from 'socket.io-client';
+import type { Socket } from 'socket.io-client';
+import { io } from 'socket.io-client';
 
-import { setToken, isInvalidTokenError, renewRejectedToken } from '@/api';
+import { setToken, renewRejectedToken } from '@/api';
 
-import type * as Types from '@/types';
-
+import type { FailureDialog } from '@/utils/failure-message';
 import Logger from '@/utils/logger';
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
 
-import { NO_LOG_ON_EVENTS, ON_EVENTS, SEND_EVENTS, EMIT_EVENTS } from '@/configs/socket';
+import { NO_LOG_ON_EVENTS, ON_EVENTS, RECONNECT_DELAY_MAX_MS, SEND_EVENTS, EMIT_EVENTS, EMIT_EVENT_METHODS } from '@/configs/socket';
 
-import { broadcast, store } from '@/main/electron';
+import { broadcast, createPopup, store } from '@/main/electron';
+
+import { emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
+import { handshakeQuery } from './handshake';
+
+const openError = (dialog: FailureDialog): void => void createPopup('dialogError', 'dialogError', dialog, true);
 
 export let socket: Socket | null = null;
 export let seq: number = 0;
 export let interval: NodeJS.Timeout | null = null;
-
-async function emitWithRetry<T>(event: string, payload: unknown, retries = 10): Promise<Types.ACK<T>> {
-  for (let i = 0; i <= retries; i++) {
-    if (!socket?.connected) throw new Error('Socket is not connected');
-
-    try {
-      return await new Promise<Types.ACK<T>>((resolve, reject) => {
-        socket?.timeout(5000).emit(event, payload, (e: unknown, ack: Types.ACK<T>) => {
-          if (e) reject(e);
-          else resolve(ack);
-        });
-      });
-    } catch (e) {
-      if (i === retries) throw e;
-      new Logger('SOCKET').warn(`Retrying(#${i}) socket.emit ${event}`);
-    }
-  }
-
-  throw new Error('Failed to emit event with retry');
-}
 
 function sendHeartbeat() {
   const start = Date.now();
@@ -59,15 +44,17 @@ export function connectSocket(token: string): void {
     transports: ['websocket'],
     reconnection: true,
     reconnectionDelay: 1000,
-    reconnectionDelayMax: 20000,
+    reconnectionDelayMax: RECONNECT_DELAY_MAX_MS,
     timeout: 10000,
     autoConnect: false,
-    query: { token: token },
+    query: handshakeQuery(token),
   });
+
+  const current = socket;
 
   SEND_EVENTS.forEach((event) => {
     socket!.on(event, (...args: unknown[]) => {
-      if (!NO_LOG_ON_EVENTS.includes(event)) new Logger('SOCKET').info(`socket.on ${event}`);
+      if (!NO_LOG_ON_EVENTS.includes(event)) new Logger('SOCKET').info(`Socket received ${event}`);
       broadcast(event, ...args);
     });
   });
@@ -93,27 +80,25 @@ export function connectSocket(token: string): void {
     broadcast('disconnect', reason);
   });
 
-  socket.on('connect_error', (e) => {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SOCKET').error(`Socket connect error: ${error.message}`);
-    broadcast('connect_error', e);
-
-    // Socket.IO does not reconnect after the server refuses the handshake, so it retries only with a renewed token.
-    if (isInvalidTokenError(error)) {
-      void renewRejectedToken().then((isRenewed) => {
-        if (isRenewed) socket?.connect();
-      });
-    }
+  socket.on('connect_error', (e: unknown) => {
+    handleConnectError(e, {
+      renewToken: renewRejectedToken,
+      reconnect: () => reconnectUnlessReplaced(() => socket, current),
+      openError,
+    });
   });
 
-  socket.on('reconnect', (attemptNumber) => {
+  socket.on('error', (payload: unknown) => handleSocketError(payload, openError));
+
+  // The Manager emits these two, not the socket.
+  socket.io.on('reconnect', (attemptNumber) => {
     new Logger('SOCKET').info(`Socket reconnected, attempt number: ${attemptNumber}`);
     broadcast('reconnect', attemptNumber);
   });
 
-  socket.on('reconnect_error', (e) => {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('SOCKET').error(`Socket reconnect error: ${error.message}`);
+  socket.io.on('reconnect_error', (e: unknown) => {
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SOCKET').error(`Socket reconnect error: ${errorMessage}`);
     broadcast('reconnect_error', e);
   });
 
@@ -122,7 +107,7 @@ export function connectSocket(token: string): void {
 
 // Reconnects use the query of the first connection, so a renewed token must replace it.
 export function setSocketToken(token: string): void {
-  if (socket) socket.io.opts.query = { token };
+  if (socket) socket.io.opts.query = handshakeQuery(token);
 }
 
 export function disconnectSocket(): void {
@@ -135,26 +120,20 @@ export function disconnectSocket(): void {
 export function registerSocketHandlers(): void {
   EMIT_EVENTS.forEach((event) => {
     ipcMain.handle(event, (_, payload) => {
-      new Logger('SOCKET').info(`socket.emit ${event}`);
+      new Logger('SOCKET').info(`Socket emitting ${event}`);
 
-      return new Promise((resolve) => {
-        emitWithRetry(event, payload)
-          .then((ack) => {
-            new Logger('SOCKET').info(`socket.onAck ${event}`);
-            resolve(ack);
-          })
-          .catch((e) => {
-            const error = e instanceof Error ? e : new Error('Unknown error');
-            new Logger('SOCKET').error(`socket.emit ${event} error: ${error.message}`);
-            resolve({ ok: false, error: error.message });
-          });
+      return emitWithRetry(() => socket, event, payload, EMIT_EVENT_METHODS[event]).then((ack) => {
+        if (ack.ok) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
+        else new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
+
+        return ack;
       });
     });
   });
 
   ON_EVENTS.forEach((event) => {
     ipcMain.on(event, (_, ...args) => {
-      new Logger('SOCKET').info(`socket.emit ${event}`);
+      new Logger('SOCKET').info(`Socket emitting ${event}`);
       socket?.emit(event, ...args);
     });
   });

@@ -1,0 +1,36 @@
+import { useCallback } from 'react';
+
+import type * as Types from '@/types';
+import { Permission } from '@/types';
+
+import { applyMember, openServerSetting, openEditNickname, favoriteServer } from '@/actions';
+
+import { ContextMenu } from '@/utils/context-menu';
+import { Env } from '@/utils/env';
+
+interface UseServerSettingContextMenuProps {
+  user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
+  currentServer: Pick<Types.MyServer, 'serverId' | 'properties' | 'receiveApply'>;
+  onLocateMe: () => void;
+}
+
+export const useServerSettingContextMenu = ({ user, currentServer, onLocateMe }: UseServerSettingContextMenuProps): Types.ContextMenuBuilder => {
+  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
+
+  const buildContextMenu = useCallback(
+    () =>
+      new ContextMenu()
+        .addApplyMemberOption({ isShown: permissionLevel < Permission.Member }, () => applyMember(user.userId, currentServer.serverId, currentServer.receiveApply))
+        .addServerSettingOption({ isShown: permissionLevel >= Permission.ServerAdmin }, () => openServerSetting(user.userId, currentServer.serverId))
+        .addSeparator()
+        .addEditNicknameOption({ isShown: permissionLevel >= Permission.Member }, () => openEditNickname(user.userId, currentServer.serverId))
+        .addLocateMeOption(() => onLocateMe())
+        .addSeparator()
+        .addReportOption(() => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/report?type=server&id=${encodeURIComponent(currentServer.serverId)}`, '_blank'))
+        .addFavoriteServerOption({ isFavorite: currentServer.properties.isFavorite }, () => favoriteServer(currentServer.serverId))
+        .build(),
+    [user, currentServer, permissionLevel, onLocateMe],
+  );
+
+  return { buildContextMenu };
+};

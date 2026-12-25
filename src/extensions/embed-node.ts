@@ -25,8 +25,8 @@ export const YouTubeNode = Node.create({
     return [
       {
         tag: 'iframe[data-yt]',
-        getAttrs: (el) => ({
-          videoId: (el as HTMLElement).dataset.yt,
+        getAttrs: (element) => ({
+          videoId: (element as HTMLElement).dataset.yt,
         }),
       },
     ];
@@ -65,8 +65,8 @@ export const TwitchNode = Node.create({
     return [
       {
         tag: 'iframe[data-tw]',
-        getAttrs: (el) => ({
-          channel: (el as HTMLElement).dataset.tw,
+        getAttrs: (element) => ({
+          channel: (element as HTMLElement).dataset.tw,
         }),
       },
     ];

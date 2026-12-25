@@ -177,24 +177,24 @@ export function getLocale(): Types.Locale {
   return store.get('locale');
 }
 
-export function setIsAutoLoginEnabled(enable: boolean = false): void {
-  store.set('isAutoLoginEnabled', enable);
-  eventEmitter.emit('is-auto-login-enabled', enable);
+export function setIsAutoLoginEnabled(isEnabled: boolean = false): void {
+  store.set('isAutoLoginEnabled', isEnabled);
+  eventEmitter.emit('is-auto-login-enabled', isEnabled);
 }
 
-export function setIsAutoLaunchEnabled(enable: boolean = false): void {
-  store.set('isAutoLaunchEnabled', enable);
-  eventEmitter.emit('is-auto-launch-enabled', enable);
+export function setIsAutoLaunchEnabled(isEnabled: boolean = false): void {
+  store.set('isAutoLaunchEnabled', isEnabled);
+  eventEmitter.emit('is-auto-launch-enabled', isEnabled);
 }
 
-export function setIsAlwaysOnTop(enable: boolean = false): void {
-  store.set('isAlwaysOnTop', enable);
-  eventEmitter.emit('is-always-on-top', enable);
+export function setIsAlwaysOnTop(isEnabled: boolean = false): void {
+  store.set('isAlwaysOnTop', isEnabled);
+  eventEmitter.emit('is-always-on-top', isEnabled);
 }
 
-export function setIsStatusAutoIdleEnabled(enable: boolean = false): void {
-  store.set('isStatusAutoIdleEnabled', enable);
-  eventEmitter.emit('is-status-auto-idle-enabled', enable);
+export function setIsStatusAutoIdleEnabled(isEnabled: boolean = false): void {
+  store.set('isStatusAutoIdleEnabled', isEnabled);
+  eventEmitter.emit('is-status-auto-idle-enabled', isEnabled);
 }
 
 export function setStatusAutoIdleMinutes(minutes: number = 10): void {
@@ -202,9 +202,9 @@ export function setStatusAutoIdleMinutes(minutes: number = 10): void {
   eventEmitter.emit('status-auto-idle-minutes', minutes);
 }
 
-export function setIsStatusAutoDndEnabled(enable: boolean = false): void {
-  store.set('isStatusAutoDndEnabled', enable);
-  eventEmitter.emit('is-status-auto-dnd-enabled', enable);
+export function setIsStatusAutoDndEnabled(isEnabled: boolean = false): void {
+  store.set('isStatusAutoDndEnabled', isEnabled);
+  eventEmitter.emit('is-status-auto-dnd-enabled', isEnabled);
 }
 
 export function setChannelUIMode(mode: Types.ChannelUIMode = 'classic'): void {
@@ -212,9 +212,9 @@ export function setChannelUIMode(mode: Types.ChannelUIMode = 'classic'): void {
   eventEmitter.emit('channel-ui-mode', mode);
 }
 
-export function setCloseToTray(enable: boolean = false): void {
-  store.set('closeToTray', enable);
-  eventEmitter.emit('close-to-tray', enable);
+export function setCloseToTray(isEnabled: boolean = false): void {
+  store.set('closeToTray', isEnabled);
+  eventEmitter.emit('close-to-tray', isEnabled);
 }
 
 export function setFont(font: string = ''): void {
@@ -247,9 +247,9 @@ export function setRecordSavePath(path: string = ''): void {
   eventEmitter.emit('record-save-path', path);
 }
 
-export function setIsMixEffectEnabled(enable: boolean = false): void {
-  store.set('isMixEffectEnabled', enable);
-  eventEmitter.emit('is-mix-effect-enabled', enable);
+export function setIsMixEffectEnabled(isEnabled: boolean = false): void {
+  store.set('isMixEffectEnabled', isEnabled);
+  eventEmitter.emit('is-mix-effect-enabled', isEnabled);
 }
 
 export function setMixEffectType(type: string = ''): void {
@@ -257,29 +257,29 @@ export function setMixEffectType(type: string = ''): void {
   eventEmitter.emit('mix-effect-type', type);
 }
 
-export function setIsAutoMixSettingEnabled(enable: boolean = false): void {
-  store.set('isAutoMixSettingEnabled', enable);
-  eventEmitter.emit('is-auto-mix-setting-enabled', enable);
+export function setIsAutoMixSettingEnabled(isEnabled: boolean = false): void {
+  store.set('isAutoMixSettingEnabled', isEnabled);
+  eventEmitter.emit('is-auto-mix-setting-enabled', isEnabled);
 }
 
-export function setIsEchoCancellationEnabled(enable: boolean = false): void {
-  store.set('isEchoCancellationEnabled', enable);
-  eventEmitter.emit('is-echo-cancellation-enabled', enable);
+export function setIsEchoCancellationEnabled(isEnabled: boolean = false): void {
+  store.set('isEchoCancellationEnabled', isEnabled);
+  eventEmitter.emit('is-echo-cancellation-enabled', isEnabled);
 }
 
-export function setIsNoiseCancellationEnabled(enable: boolean = false): void {
-  store.set('isNoiseCancellationEnabled', enable);
-  eventEmitter.emit('is-noise-cancellation-enabled', enable);
+export function setIsNoiseCancellationEnabled(isEnabled: boolean = false): void {
+  store.set('isNoiseCancellationEnabled', isEnabled);
+  eventEmitter.emit('is-noise-cancellation-enabled', isEnabled);
 }
 
-export function setIsMicrophoneAmplificationEnabled(enable: boolean = false): void {
-  store.set('isMicrophoneAmplificationEnabled', enable);
-  eventEmitter.emit('is-microphone-amplification-enabled', enable);
+export function setIsMicrophoneAmplificationEnabled(isEnabled: boolean = false): void {
+  store.set('isMicrophoneAmplificationEnabled', isEnabled);
+  eventEmitter.emit('is-microphone-amplification-enabled', isEnabled);
 }
 
-export function setIsManualMixMode(enable: boolean = false): void {
-  store.set('isManualMixMode', enable);
-  eventEmitter.emit('is-manual-mix-mode', enable);
+export function setIsManualMixMode(isEnabled: boolean = false): void {
+  store.set('isManualMixMode', isEnabled);
+  eventEmitter.emit('is-manual-mix-mode', isEnabled);
 }
 
 export function setMixMode(mode: Types.MixMode = 'all'): void {
@@ -297,9 +297,9 @@ export function setDefaultSpeakingKey(key: string = ''): void {
   eventEmitter.emit('default-speaking-key', key);
 }
 
-export function setDisableMessageHistory(enable: boolean = false): void {
-  store.set('disableMessageHistory', enable);
-  eventEmitter.emit('disable-message-history', enable);
+export function setDisableMessageHistory(isDisabled: boolean = false): void {
+  store.set('disableMessageHistory', isDisabled);
+  eventEmitter.emit('disable-message-history', isDisabled);
 }
 
 export function setHotKeyOpenMainWindow(key: string = ''): void {
@@ -327,44 +327,44 @@ export function setHotKeyToggleMicrophone(key: string = ''): void {
   eventEmitter.emit('hot-key-toggle-microphone', key);
 }
 
-export function setDisableAllSoundEffect(enable: boolean = false): void {
-  store.set('disableAllSoundEffect', enable);
-  eventEmitter.emit('disable-all-sound-effect', enable);
+export function setDisableAllSoundEffect(isDisabled: boolean = false): void {
+  store.set('disableAllSoundEffect', isDisabled);
+  eventEmitter.emit('disable-all-sound-effect', isDisabled);
 }
 
-export function setIsEnterVoiceChannelSoundEnabled(enable: boolean = false): void {
-  store.set('isEnterVoiceChannelSoundEnabled', enable);
-  eventEmitter.emit('is-enter-voice-channel-sound-enabled', enable);
+export function setIsEnterVoiceChannelSoundEnabled(isEnabled: boolean = false): void {
+  store.set('isEnterVoiceChannelSoundEnabled', isEnabled);
+  eventEmitter.emit('is-enter-voice-channel-sound-enabled', isEnabled);
 }
 
-export function setIsLeaveVoiceChannelSoundEnabled(enable: boolean = false): void {
-  store.set('isLeaveVoiceChannelSoundEnabled', enable);
-  eventEmitter.emit('is-leave-voice-channel-sound-enabled', enable);
+export function setIsLeaveVoiceChannelSoundEnabled(isEnabled: boolean = false): void {
+  store.set('isLeaveVoiceChannelSoundEnabled', isEnabled);
+  eventEmitter.emit('is-leave-voice-channel-sound-enabled', isEnabled);
 }
 
-export function setIsStartSpeakingSoundEnabled(enable: boolean = false): void {
-  store.set('isStartSpeakingSoundEnabled', enable);
-  eventEmitter.emit('is-start-speaking-sound-enabled', enable);
+export function setIsStartSpeakingSoundEnabled(isEnabled: boolean = false): void {
+  store.set('isStartSpeakingSoundEnabled', isEnabled);
+  eventEmitter.emit('is-start-speaking-sound-enabled', isEnabled);
 }
 
-export function setIsStopSpeakingSoundEnabled(enable: boolean = false): void {
-  store.set('isStopSpeakingSoundEnabled', enable);
-  eventEmitter.emit('is-stop-speaking-sound-enabled', enable);
+export function setIsStopSpeakingSoundEnabled(isEnabled: boolean = false): void {
+  store.set('isStopSpeakingSoundEnabled', isEnabled);
+  eventEmitter.emit('is-stop-speaking-sound-enabled', isEnabled);
 }
 
-export function setIsReceiveDirectMessageSoundEnabled(enable: boolean = false): void {
-  store.set('isReceiveDirectMessageSoundEnabled', enable);
-  eventEmitter.emit('is-receive-direct-message-sound-enabled', enable);
+export function setIsReceiveDirectMessageSoundEnabled(isEnabled: boolean = false): void {
+  store.set('isReceiveDirectMessageSoundEnabled', isEnabled);
+  eventEmitter.emit('is-receive-direct-message-sound-enabled', isEnabled);
 }
 
-export function setIsReceiveChannelMessageSoundEnabled(enable: boolean = false): void {
-  store.set('isReceiveChannelMessageSoundEnabled', enable);
-  eventEmitter.emit('is-receive-channel-message-sound-enabled', enable);
+export function setIsReceiveChannelMessageSoundEnabled(isEnabled: boolean = false): void {
+  store.set('isReceiveChannelMessageSoundEnabled', isEnabled);
+  eventEmitter.emit('is-receive-channel-message-sound-enabled', isEnabled);
 }
 
-export function setIsAutoCheckForUpdatesEnabled(enable: boolean = false): void {
-  store.set('isAutoCheckForUpdatesEnabled', enable);
-  eventEmitter.emit('is-auto-check-for-updates-enabled', enable);
+export function setIsAutoCheckForUpdatesEnabled(isEnabled: boolean = false): void {
+  store.set('isAutoCheckForUpdatesEnabled', isEnabled);
+  eventEmitter.emit('is-auto-check-for-updates-enabled', isEnabled);
 }
 
 export function setUpdateCheckInterval(interval: number = 1 * 60 * 1000): void {

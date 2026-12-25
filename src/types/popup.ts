@@ -1,36 +1,43 @@
 import type {
   AppUpdateState,
   Channel,
+  ChannelMember,
+  DialogPopupData,
   DirectMessage,
-  Friend,
+  DirectMessageNotice,
   FriendApplication,
-  FriendGroup,
   Member,
   MemberApplication,
   MemberInvitation,
+  MyChannel,
+  MyFriend,
+  MyFriendGroup,
+  MyServer,
+  MyUserSetting,
   PopupType,
   Server,
+  ServerMember,
+  SharedServerLists,
   SystemSettings,
   User,
-  UserSetting,
-} from '@/types';
+} from './index';
 
 type NoData = Record<never, never>;
-type DialogData = { message?: string; parameter?: Record<string, string>; error?: Error };
+type DialogData = DialogPopupData & { error?: Error };
 
 export type PopupInitialData = {
-  aboutus: NoData;
+  aboutUs: NoData;
   applyFriend: { receiver: User; friendApplication: FriendApplication | null };
-  applyMember: { server: Server; memberApplication: MemberApplication | null };
+  applyMember: { server: MyServer; memberApplication: MemberApplication | null };
   appUpdate: { state: AppUpdateState };
   approveFriend: { senderId: User['userId'] };
   blockMember: { serverId: Server['serverId']; member: Member };
   channelEvent: NoData;
   changeTheme: NoData;
   channelPassword: NoData;
-  channelSetting: { server: Server; channel: Channel; channelMembers: Member[] };
+  channelSetting: { server: MyServer; channel: MyChannel; channelMembers: Member<ServerMember & ChannelMember>[] };
   chatHistory: { targetId?: User['userId'] };
-  createChannel: { serverId: Server['serverId']; parent: Channel | null };
+  createChannel: { serverId: Server['serverId']; parent: MyChannel | null };
   createFriendGroup: NoData;
   createServer: NoData;
   dialogAlert: DialogData;
@@ -39,30 +46,30 @@ export type PopupInitialData = {
   dialogInfo: DialogData;
   dialogSuccess: DialogData;
   dialogWarning: DialogData;
-  directMessage: { target: User; event?: 'directMessage' | 'shakeWindow'; message?: DirectMessage };
-  editChannelName: { serverId: Server['serverId']; channel: Channel };
+  directMessage: { target: User; event?: 'directMessage' | 'shakeWindow'; message?: DirectMessage | DirectMessageNotice };
+  editChannelName: { serverId: Server['serverId']; channel: MyChannel };
   editChannelOrder: { serverId: Server['serverId'] };
-  editFriendNote: { friend: Friend };
-  editFriendGroupName: { friendGroup: FriendGroup };
+  editFriendNote: { friend: MyFriend };
+  editFriendGroupName: { friendGroup: MyFriendGroup };
   editNickname: { serverId: Server['serverId']; member: Member };
   friendVerification: NoData;
-  imageCropper: { imageUnit8Array: Uint8Array };
-  inviteFriend: { server: Server };
+  imageCropper: { imageUint8Array: Uint8Array };
+  inviteFriend: { server: MyServer };
   inviteMember: { serverId: Server['serverId']; receiverMember: Member; memberInvitation: MemberInvitation | null };
-  kickMemberFromChannel: { serverId: Server['serverId']; channel: Channel; member: Member };
+  kickMemberFromChannel: { serverId: Server['serverId']; channel: MyChannel; member: Member };
   kickMemberFromServer: { serverId: Server['serverId']; member: Member };
-  memberApplicationSetting: { server: Server };
+  memberApplicationSetting: { server: MyServer };
   memberInvitation: NoData;
   networkDiagnosis: NoData;
   rtcDisconnect: { count?: number };
   searchUser: NoData;
   serverAnnouncement: { serverAnnouncement: Server['announcement'] };
-  serverApplication: { server: Server };
+  serverApp: { server: MyServer };
   serverBroadcast: { serverId: Server['serverId']; channelId: Channel['channelId'] };
-  serverSetting: { server: Server; serverMembers: Member[]; memberApplications: MemberApplication[] };
-  systemSetting: { userSettings: UserSetting; systemSettings: SystemSettings };
-  userInfo: { target: User; targetServers: Server[] };
-  userSetting: { target: User; targetServers: Server[] };
+  serverSetting: { server: MyServer; serverMembers: Member[]; memberApplications: MemberApplication[] };
+  systemSetting: { userSettings: MyUserSetting; systemSettings: SystemSettings };
+  userInfo: { target: User; targetServers: SharedServerLists };
+  userSetting: { target: User; targetServers: SharedServerLists };
 };
 
 export type PopupRequestData = {
@@ -71,18 +78,18 @@ export type PopupRequestData = {
   blockMember: { userId: User['userId']; serverId: Server['serverId'] };
   channelSetting: { userId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
   createChannel: { userId: User['userId']; serverId: Server['serverId']; channelId?: Channel['channelId'] };
-  directMessage: { targetId: User['userId']; event?: 'directMessage' | 'shakeWindow'; message?: DirectMessage };
+  directMessage: { targetId: User['userId']; event?: 'directMessage' | 'shakeWindow'; message?: DirectMessage | DirectMessageNotice };
   editChannelOrder: { userId: User['userId']; serverId: Server['serverId'] };
   editChannelName: { userId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
   editFriendNote: { userId: User['userId']; targetId: User['userId'] };
-  editFriendGroupName: { userId: User['userId']; friendGroupId: FriendGroup['friendGroupId'] };
+  editFriendGroupName: { userId: User['userId']; friendGroupId: MyFriendGroup['friendGroupId'] };
   editNickname: { userId: User['userId']; serverId: Server['serverId'] };
   inviteFriend: { userId: User['userId']; serverId: Server['serverId'] };
   inviteMember: { receiverId: User['userId']; serverId: Server['serverId'] };
   kickMemberFromServer: { userId: User['userId']; serverId: Server['serverId'] };
-  kickMemberFromChannel: { userId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
+  kickMemberFromChannel: { userId: User['userId']; targetId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
   memberApplicationSetting: { userId: User['userId']; serverId: Server['serverId'] };
-  serverApplication: { userId: User['userId']; serverId: Server['serverId'] };
+  serverApp: { userId: User['userId']; serverId: Server['serverId'] };
   serverSetting: { userId: User['userId']; serverId: Server['serverId'] };
   systemSetting: { userId: User['userId'] };
   userInfo: { targetId: User['userId'] };
@@ -95,7 +102,9 @@ export type PopupLoaders = {
   [T in keyof PopupRequestData]?: (data: PopupRequestData[T]) => Promise<Omit<PopupInitialData[T], keyof PopupRequestData[T] | 'systemSettings'>>;
 };
 
-export type PopupOpenArgs<T extends PopupType> = Record<string, never> extends PopupOpenData<T> ? [initialData?: PopupOpenData<T>, force?: boolean] : [initialData: PopupOpenData<T>, force?: boolean];
-export type PopupOpenRequest = { [T in PopupType]: { type: T; id: string; initialData: PopupOpenData<T>; force?: boolean } }[PopupType];
+export type PopupOpenArgs<T extends PopupType> =
+  Record<string, never> extends PopupOpenData<T> ? [initialData?: PopupOpenData<T>, shouldForce?: boolean] : [initialData: PopupOpenData<T>, shouldForce?: boolean];
+
+export type PopupOpenRequest = { [T in PopupType]: { type: T; id: string; initialData: PopupOpenData<T>; shouldForce?: boolean } }[PopupType];
 export type PopupProps<T extends PopupType> = { id: string } & PopupInitialData[T];
 export type PopupData = { [T in PopupType]: { type: T; data: PopupInitialData[T] } }[PopupType];

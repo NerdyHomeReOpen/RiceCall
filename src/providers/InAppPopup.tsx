@@ -1,21 +1,22 @@
-import React, { ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import type { ReactNode } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import type * as Types from '@/types';
 
 import Logger from '@/utils/logger';
 
-import { buildPopup } from '@/popups/PopupRegistry';
-
 import { eventEmitter } from '@/main/event';
+import { loginPageDialog } from '@/main/web-store';
 
-import PopupHeader from '@/components/popup-header';
-import MaximizedPopup from '@/components/maximized-popup';
+import PopupHeader from '@/components/layout/popup-header';
+import MaximizedPopup from '@/components/features/maximized-popup';
+import { buildPopup } from '@/components/views/popups/popup-registry';
 
-interface PopupProviderProps {
+interface InAppPopupProviderProps {
   children: ReactNode;
 }
 
-const PopupProvider = ({ children }: PopupProviderProps): React.JSX.Element => {
+const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.Element => {
   const [popups, setPopups] = useState<Types.Popup[]>([]);
   const [minimizedIds, setMinimizedIds] = useState<Set<string>>(new Set());
   const holdingPopupIdRef = useRef<string | null>(null);
@@ -50,18 +51,18 @@ const PopupProvider = ({ children }: PopupProviderProps): React.JSX.Element => {
   }, []);
 
   const open = useCallback(
-    async (type: Types.PopupType, id: string, initialData: unknown = {}, force = true) => {
-      new Logger('POPUP').info(`Opening ${type} (${id})...`);
+    async (type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true) => {
+      new Logger('POPUP').info(`Opening ${type} Popup(${id})`);
 
-      if (force) {
+      if (shouldForce) {
         close(id);
       } else {
         if (popupsRef.current.findIndex((p) => p.id === id) !== -1) {
           restore(id);
-          const popupEl = document.querySelector(`[data-popup-id="${id}"]`) as HTMLElement;
-          if (!popupEl) return;
+          const popupElement = document.querySelector(`[data-popup-id="${id}"]`) as HTMLElement;
+          if (!popupElement) return;
           topZIndexRef.current++;
-          popupEl.style.zIndex = `${topZIndexRef.current}`;
+          popupElement.style.zIndex = `${topZIndexRef.current}`;
           return;
         }
       }
@@ -82,6 +83,8 @@ const PopupProvider = ({ children }: PopupProviderProps): React.JSX.Element => {
 
   useEffect(() => {
     eventEmitter.on('open-popup', open);
+    const kept = loginPageDialog.take();
+    if (kept) void open(kept.type, kept.type, kept.data);
 
     return () => {
       eventEmitter.off('open-popup', open);
@@ -119,36 +122,36 @@ const PopupProvider = ({ children }: PopupProviderProps): React.JSX.Element => {
     let popupStartY = 0;
 
     const handleMouseDown = (e: MouseEvent) => {
-      const el = e.target as HTMLElement;
-      const popupEl = el.closest('[data-popup-id]') as HTMLElement | null;
-      if (!popupEl) return;
+      const element = e.target as HTMLElement;
+      const popupElement = element.closest('[data-popup-id]') as HTMLElement | null;
+      if (!popupElement) return;
       topZIndexRef.current++;
-      popupEl.style.zIndex = `${topZIndexRef.current}`;
-      if (!el.closest('[data-draggable]')) return;
-      const id = popupEl.getAttribute('data-popup-id');
+      popupElement.style.zIndex = `${topZIndexRef.current}`;
+      if (!element.closest('[data-draggable]')) return;
+      const id = popupElement.getAttribute('data-popup-id');
       if (!id) return;
       holdingPopupIdRef.current = id;
       startX = e.clientX;
       startY = e.clientY;
-      popupStartX = popupEl.offsetLeft;
-      popupStartY = popupEl.offsetTop;
+      popupStartX = popupElement.offsetLeft;
+      popupStartY = popupElement.offsetTop;
     };
 
     const handleMouseMove = (e: MouseEvent) => {
       const id = holdingPopupIdRef.current;
       if (!id) return;
-      const popupEl = document.querySelector(`[data-popup-id="${id}"]`) as HTMLElement;
-      if (!popupEl) return;
+      const popupElement = document.querySelector(`[data-popup-id="${id}"]`) as HTMLElement;
+      if (!popupElement) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
       let newLeft = popupStartX + dx;
       let newTop = popupStartY + dy;
-      const popupWidth = popupEl.offsetWidth;
-      const popupHeight = popupEl.offsetHeight;
+      const popupWidth = popupElement.offsetWidth;
+      const popupHeight = popupElement.offsetHeight;
       newLeft = Math.max(0, Math.min(newLeft, window.innerWidth - popupWidth));
       newTop = Math.max(0, Math.min(newTop, window.innerHeight - popupHeight));
-      popupEl.style.left = `${newLeft}px`;
-      popupEl.style.top = `${newTop}px`;
+      popupElement.style.left = `${newLeft}px`;
+      popupElement.style.top = `${newTop}px`;
     };
 
     const handleMouseUp = () => {
@@ -176,17 +179,13 @@ const PopupProvider = ({ children }: PopupProviderProps): React.JSX.Element => {
         <div
           key={popup.id}
           data-popup-id={popup.id}
+          className={`${minimizedIds.has(popup.id) ? 'hidden' : 'flex'} flex-col absolute overflow-hidden shadow-box-shadow`}
           style={{
-            display: minimizedIds.has(popup.id) ? 'none' : 'flex',
-            flexDirection: 'column',
-            position: 'absolute',
             top: popup.position.top,
             left: popup.position.left,
             zIndex: topZIndexRef.current,
-            boxShadow: '0 0 10px 0 rgba(0, 0, 0, 0.5)',
             height: popup.size.height,
             width: popup.size.width,
-            overflow: 'hidden',
           }}
         >
           {!popup.hideHeader && (
@@ -205,19 +204,7 @@ const PopupProvider = ({ children }: PopupProviderProps): React.JSX.Element => {
         </div>
       ))}
       {minimizedPopups.length > 0 && (
-        <div
-          style={{
-            position: 'fixed',
-            bottom: 12,
-            left: 12,
-            zIndex: 9999,
-            display: 'flex',
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: 6,
-            flexWrap: 'wrap',
-          }}
-        >
+        <div className="fixed bottom-[12px] left-[12px] z-9999 flex flex-row flex-wrap gap-[6px] items-center">
           {minimizedPopups.map((popup) => (
             <MaximizedPopup key={popup.id} id={popup.id} title={popup.title} buttons={popup.buttons} onRestore={() => restore(popup.id)} />
           ))}
@@ -228,6 +215,6 @@ const PopupProvider = ({ children }: PopupProviderProps): React.JSX.Element => {
   );
 };
 
-PopupProvider.displayName = 'PopupProvider';
+InAppPopupProvider.displayName = 'InAppPopupProvider';
 
-export default PopupProvider;
+export default InAppPopupProvider;

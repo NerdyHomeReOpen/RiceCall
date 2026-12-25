@@ -1,14 +1,25 @@
+import { SESSION_FAILURES, isFailureIn, noResponseFailure } from '@/shared/api-error';
+import type { HttpMethod } from '@/shared/api-error';
+import type { ApiResult } from '@/shared/http';
+
 import Logger from '@/utils/logger';
-import Env from '@/utils/env';
+import { Env } from '@/utils/env';
+
+import type * as Types from '@/types';
+
+import { emitApiFailure } from './failure-events';
+import { sendRequest, withRetry } from './request';
 
 type RequestOptions = {
   headers?: Record<string, string>;
   credentials?: RequestCredentials;
+  // The request that checks the session itself: renewing would wait on its own answer, and its caller decides what a refusal means.
+  isSessionCheck?: boolean;
 };
 
-type ApiRequestData = Record<string, unknown>;
-
 let _token: string | null = null;
+let renewToken: (() => Promise<ApiResult<null>>) | null = null;
+let pendingRenewal: Promise<ApiResult<null>> | null = null;
 
 export function setToken(token: string): void {
   _token = token;
@@ -22,97 +33,86 @@ export function removeToken(): void {
   _token = null;
 }
 
-export function isInvalidTokenError(error: Error): boolean {
-  return error.message === 'message:invalid-token';
-}
-
-function isRejectedToken(error: unknown): boolean {
-  return error instanceof Error && isInvalidTokenError(error);
-}
-
-let renewToken: (() => Promise<boolean>) | null = null;
-let pendingRenewal: Promise<boolean> | null = null;
-
-export function setTokenRenewer(renewer: () => Promise<boolean>): void {
+export function setTokenRenewer(renewer: () => Promise<ApiResult<null>>): void {
   renewToken = renewer;
 }
 
+async function runRenewal(): Promise<ApiResult<null>> {
+  if (!renewToken) return { ok: false, error: { status: 401, message: 'message:login-required' } };
+
+  try {
+    return await renewToken();
+  } catch (e) {
+    new Logger('API').error(`Token renewal failed: ${e instanceof Error ? e.message : String(e)}`);
+    return { ok: false, error: noResponseFailure(e) };
+  }
+}
+
 // Concurrent renewals would each issue a new token and invalidate the others, so they share one.
-export async function renewRejectedToken(): Promise<boolean> {
-  if (!renewToken) return false;
-  pendingRenewal ??= renewToken().finally(() => (pendingRenewal = null));
+export async function renewRejectedToken(): Promise<ApiResult<null>> {
+  pendingRenewal ??= runRenewal().finally(() => (pendingRenewal = null));
   return await pendingRenewal;
 }
 
-// The token check is how a token gets renewed, so its own rejection is final.
-async function withTokenRenewal<T>(endpoint: string, send: () => Promise<T>): Promise<T> {
-  try {
-    return await send();
-  } catch (e) {
-    if (endpoint === '/token/verify' || !isRejectedToken(e) || !(await renewRejectedToken())) throw e;
-    return await send();
+// Renewal sits outside the retries, so a renewal that fails is the request's answer and is not repeated by them.
+async function sendWithSession<T>(method: HttpMethod, send: () => Promise<ApiResult<T>>, isSessionCheck: boolean = false): Promise<ApiResult<T>> {
+  let result = await withRetry(method, send);
+  if (isSessionCheck) return result;
+
+  if (!result.ok && isFailureIn(result.error, SESSION_FAILURES)) {
+    const renewal = await renewRejectedToken();
+    result = renewal.ok ? await withRetry(method, send) : renewal;
   }
+
+  if (!result.ok) emitApiFailure(result.error);
+  return result;
 }
 
-export async function handleResponse<T>(response: Response, method: 'GET' | 'POST'): Promise<T> {
-  const result = await response.json();
-
-  if (!response.ok) {
-    new Logger('API').error(`HTTP ${method} ${response.url} [${response.status}]: ${result.message}`);
-    throw new Error(result.message);
-  } else {
-    new Logger('API').info(`HTTP ${method} ${response.url} [${response.status}]: ${result.message}`);
-    if (result.data) result.data.message = result.message || '';
-    return result.data;
-  }
+function toMainServiceData<T>(body: unknown): { data: T; message: string } | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const { data, message } = body as { data: T; message?: string };
+  return { data, message: message ?? '' };
 }
 
-export async function get<T>(endpoint: string, options?: RequestOptions, maxRetry = 3, retryCount = 0): Promise<T | null> {
-  try {
-    return await withTokenRenewal(endpoint, async () => {
-      const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
-        headers: {
-          ...(options?.headers || {}),
-          Authorization: `Bearer ${_token}`,
-        },
-      });
+// Main Service reads every query value as a string and parses it back, so an unset value is left out.
+function toSearch(query: Partial<Record<string, string | number>>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) if (value !== undefined && value !== '') search.set(key, String(value));
+  return search.toString();
+}
 
-      return await handleResponse<T>(response, 'GET');
+export async function get<P extends Types.MainServiceGetPath>(path: P, query: Types.MainServiceQuery<P>, options?: RequestOptions): Promise<ApiResult<Types.MainServiceData<P>>> {
+  const url = `${Env.get().MAIN_SERVICE_URL}${path}?${toSearch(query)}`;
+
+  // The headers are built for each attempt, so one sent after a renewal carries the new token.
+  const send = () =>
+    sendRequest<Types.MainServiceData<P>>({
+      method: 'GET',
+      url,
+      label: url,
+      init: { headers: { ...options?.headers, Authorization: `Bearer ${_token}` } },
+      toData: toMainServiceData,
     });
-  } catch (e) {
-    if (retryCount < maxRetry && !isRejectedToken(e)) {
-      return await get(endpoint, options, maxRetry, retryCount + 1);
-    }
 
-    throw e;
-  }
+  return await sendWithSession('GET', send, options?.isSessionCheck);
 }
 
-export async function post<T>(endpoint: string, data: ApiRequestData | FormData, options?: RequestOptions, maxRetry = 3, retryCount = 0): Promise<T | null> {
-  try {
-    return await withTokenRenewal(endpoint, async () => {
-      const isFormData = data instanceof FormData;
+export async function post<P extends Types.MainServicePostPath>(path: P, data: Types.MainServiceBody<P>, options?: RequestOptions): Promise<ApiResult<Types.MainServiceData<P>>> {
+  const url = `${Env.get().MAIN_SERVICE_URL}${path}`;
+  const isFormData = data instanceof FormData;
 
-      const headers = new Headers({
-        ...(options?.headers || {}),
-        ...(isFormData ? {} : { 'Content-Type': 'application/json' }),
-        Authorization: `Bearer ${_token}`,
-      });
-
-      const response = await fetch(`${Env.get().MAIN_SERVICE_URL}${endpoint}`, {
-        method: 'POST',
-        headers: headers,
+  const send = () =>
+    sendRequest<Types.MainServiceData<P>>({
+      method: 'POST',
+      url,
+      label: url,
+      init: {
+        headers: { ...options?.headers, ...(isFormData ? {} : { 'Content-Type': 'application/json' }), Authorization: `Bearer ${_token}` },
         credentials: options?.credentials || 'omit',
         body: isFormData ? data : JSON.stringify(data),
-      });
-
-      return await handleResponse<T>(response, 'POST');
+      },
+      toData: toMainServiceData,
     });
-  } catch (e) {
-    if (retryCount < maxRetry && !isRejectedToken(e)) {
-      return await post(endpoint, data, options, maxRetry, retryCount + 1);
-    }
 
-    throw e;
-  }
+  return await sendWithSession('POST', send, options?.isSessionCheck);
 }

@@ -1,17 +1,30 @@
+import type { HttpMethod } from '@/shared/api-error';
+
 import type * as Types from '@/types';
 
-export const EMIT_EVENTS: (keyof Types.ClientToServerEventsWithAck)[] = ['sfuCreateTransport', 'sfuConnectTransport', 'sfuCreateProducer', 'sfuCreateConsumer', 'showViewer', 'showGift'];
+// The longest wait between the socket's own reconnection attempts; a refused handshake is retried at the same pace.
+export const RECONNECT_DELAY_MAX_MS = 20000;
+
+export const EMIT_EVENTS: (keyof Types.ClientToServerEventsWithAck)[] = ['createSfuTransport', 'connectSfuTransport', 'createSfuProducer', 'createSfuConsumer', 'getShowViewer', 'sendShowGift'];
+
+// Decides retries as for HTTP: getShowViewer only reads; the SFU requests create or connect mediasoup objects and sendShowGift spends, so they are writes.
+export const EMIT_EVENT_METHODS: Record<keyof Types.ClientToServerEventsWithAck, HttpMethod> = {
+  getShowViewer: 'GET',
+  sendShowGift: 'POST',
+  createSfuTransport: 'POST',
+  connectSfuTransport: 'POST',
+  createSfuProducer: 'POST',
+  createSfuConsumer: 'POST',
+};
 
 export const ON_EVENTS: (keyof Types.ClientToServerEvents)[] = [
   'acceptMemberInvitation',
-  'actionMessage',
   'addUserToQueue',
   'approveFriendApplication',
   'approveMemberApplication',
   'blockUser',
   'blockUserFromChannel',
   'blockUserFromServer',
-  'channelMessage',
   'clearQueue',
   'connectChannel',
   'connectServer',
@@ -25,7 +38,6 @@ export const ON_EVENTS: (keyof Types.ClientToServerEvents)[] = [
   'deleteFriendGroup',
   'deleteMemberApplication',
   'deleteMemberInvitation',
-  'directMessage',
   'disconnectServer',
   'editChannel',
   'editChannelPermission',
@@ -43,6 +55,7 @@ export const ON_EVENTS: (keyof Types.ClientToServerEvents)[] = [
   'increaseUserQueueTime',
   'joinQueue',
   'leaveQueue',
+  'markStranger',
   'moveUserQueuePosition',
   'moveUserToChannel',
   'muteUserInChannel',
@@ -50,11 +63,13 @@ export const ON_EVENTS: (keyof Types.ClientToServerEvents)[] = [
   'rejectMemberApplication',
   'rejectMemberInvitation',
   'removeUserFromQueue',
+  'sendActionMessage',
+  'sendChannelMessage',
+  'sendDirectMessage',
   'sendFriendApplication',
   'sendMemberApplication',
   'sendMemberInvitation',
   'shakeWindow',
-  'stranger',
   'terminateMember',
   'unblockUser',
   'unblockUserFromChannel',
@@ -69,7 +84,6 @@ export const SEND_EVENTS: (keyof Types.ServerToClientEvents)[] = [
   'channelRemove',
   'channelUpdate',
   'directMessage',
-  'error',
   'friendAdd',
   'friendApplicationAdd',
   'friendApplicationRemove',
@@ -78,6 +92,8 @@ export const SEND_EVENTS: (keyof Types.ServerToClientEvents)[] = [
   'friendGroupRemove',
   'friendGroupUpdate',
   'friendUpdate',
+  'joinSfuChannel',
+  'leaveSfuChannel',
   'memberInvitationAdd',
   'memberInvitationRemove',
   'memberInvitationUpdate',
@@ -93,8 +109,6 @@ export const SEND_EVENTS: (keyof Types.ServerToClientEvents)[] = [
   'serverOnlineMemberRemove',
   'serverOnlineMemberUpdate',
   'serverUpdate',
-  'sfuJoined',
-  'sfuLeft',
   'sfuProducerAdd',
   'sfuProducerRemove',
   'shakeWindow',

@@ -1,6 +1,9 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 import type * as Types from '@/types';
+
+import { applyEntityUpdate } from '@/utils/entity-update';
 
 interface OnlineMembersState {
   data: Types.OnlineMember[];
@@ -18,16 +21,18 @@ export const onlineMembersSlice = createSlice({
       state.data = action.payload;
     },
     addOnlineMembers: (state, action: PayloadAction<{ data: Types.OnlineMember }[]>) => {
-      const add = new Set(action.payload.map((i) => `${i.data.userId}#${i.data.serverId}`));
-      state.data = state.data.filter((om) => !add.has(`${om.userId}#${om.serverId}`)).concat(action.payload.map((i) => i.data));
+      const add = new Set(action.payload.map((i) => `${i.data.userId}#${i.data.properties.serverId}`));
+      state.data = state.data.filter((om) => !add.has(`${om.userId}#${om.properties.serverId}`)).concat(action.payload.map((i) => i.data));
     },
-    updateOnlineMembers: (state, action: PayloadAction<{ userId: string; serverId: string; update: Partial<Types.OnlineMember> }[]>) => {
-      const update = new Map(action.payload.map((i) => [`${i.userId}#${i.serverId}`, i.update] as const));
-      state.data = state.data.map((om) => (update.has(`${om.userId}#${om.serverId}`) ? { ...om, ...update.get(`${om.userId}#${om.serverId}`) } : om));
+    updateOnlineMembers: (state, action: PayloadAction<{ userId: string; serverId: string; update: Types.OnlineMemberUpdate }[]>) => {
+      state.data = action.payload.reduce<Types.OnlineMember[]>(
+        (onlineMembers, i) => onlineMembers.map((om) => (om.userId === i.userId && om.properties.serverId === i.serverId ? applyEntityUpdate(om, i.update) : om)),
+        state.data,
+      );
     },
     removeOnlineMembers: (state, action: PayloadAction<{ userId: string; serverId: string }[]>) => {
       const remove = new Set(action.payload.map((i) => `${i.userId}#${i.serverId}`));
-      state.data = state.data.filter((om) => !remove.has(`${om.userId}#${om.serverId}`));
+      state.data = state.data.filter((om) => !remove.has(`${om.userId}#${om.properties.serverId}`));
     },
     clearOnlineMembers: (state) => {
       state.data = [];

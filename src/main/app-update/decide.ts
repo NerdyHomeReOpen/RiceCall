@@ -1,6 +1,6 @@
 import type { AppUpdateState } from '@/types';
 
-import { isInstallFailed, isMinorUpdate } from '@/main/app-update/version';
+import { isInstallFailed, isMinorUpdate } from './version';
 
 export type StartupDecision = { kind: 'open' } | { kind: 'failed'; version: string; isMajor: boolean } | { kind: 'download'; version: string; isMajor: boolean };
 

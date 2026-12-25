@@ -1,7 +1,7 @@
 import type * as Types from '@/types';
-import { RelationStatus } from '@/types';
+import { Permission } from '@/types';
 
-const defaultTableUser: Types.table_users = {
+const DEFAULT_USER: Types.User = {
   userId: '',
   name: '',
   displayId: '',
@@ -14,80 +14,22 @@ const defaultTableUser: Types.table_users = {
   vip: 0,
   xp: 0,
   requiredXp: 0,
-  progress: 0,
   birthYear: 0,
   birthMonth: 0,
   birthDay: 0,
   isVerified: false,
   status: 'online',
   gender: 'male',
-  currentChannelId: null,
-  currentServerId: null,
-  lastActiveAt: 0,
-  updatedAt: 0,
-  createdAt: 0,
+  badges: [],
 };
 
-const defaultTableUserSettings: Types.table_user_settings = {
-  userId: '',
-  forbidFriendApplications: false,
-  forbidShakeMessages: false,
-  forbidMemberInvitations: false,
-  forbidStrangerMessages: false,
-  shareCurrentServer: false,
-  shareRecentServers: false,
-  shareJoinedServers: false,
-  shareFavoriteServers: false,
-  disableMessageHistory: false,
-  updatedAt: 0,
-  createdAt: 0,
-};
-
-const defaultTableGlobalPermission: Types.table_global_permissions = {
-  userId: '',
-  permissionLevel: 1,
-  updatedAt: 0,
-  createdAt: 0,
-};
-
-const defaultTableFriend: Types.table_friends = {
-  userId: '',
-  targetId: '',
-  note: '',
-  relationStatus: RelationStatus.Stranger,
-  isBlocked: false,
-  friendGroupId: null,
-  createdAt: 0,
-  updatedAt: 0,
-};
-
-const defaultTableFriendGroup: Types.table_friend_groups = {
+const DEFAULT_FRIEND_GROUP: Types.MyFriendGroup = {
   friendGroupId: '',
   name: '',
   order: 0,
-  userId: '',
-  createdAt: 0,
-  updatedAt: 0,
 };
 
-const defaultTableFriendApplication: Types.table_friend_applications = {
-  senderId: '',
-  receiverId: '',
-  description: '',
-  createdAt: 0,
-  updatedAt: 0,
-};
-
-const defaultTableUserActivity: Types.table_user_activities = {
-  activityId: 0,
-  userId: '',
-  content: '',
-  occurredAt: 0,
-  updatedAt: 0,
-  createdAt: 0,
-};
-
-const defaultTableServer: Types.table_servers = {
+const DEFAULT_SERVER: Types.Server = {
   serverId: '',
   name: '',
   avatar: `${Date.now()}`,
@@ -108,53 +50,22 @@ const defaultTableServer: Types.table_servers = {
   lobbyId: '',
   receptionLobbyId: null,
   ownerId: '',
-  createdAt: 0,
-  updatedAt: 0,
+  foundedAt: 0,
 };
 
-const defaultTableUserServer: Types.table_user_servers = {
-  userId: '',
-  serverId: '',
+const DEFAULT_USER_SERVER: Types.UserServer = {
   isOwned: false,
   isRecent: false,
   isFavorite: false,
   lastConnectedAt: 0,
-  updatedAt: 0,
-  createdAt: 0,
-};
-
-const defaultTableMember: Types.table_members = {
-  userId: '',
-  serverId: '',
-  nickname: null,
+  serverPermissionLevel: Permission.Guest,
   contribution: 0,
-  lastJoinChannelAt: 0,
-  joinedAt: 0,
-  createdAt: 0,
-  updatedAt: 0,
 };
 
-const defaultTableServerPermission: Types.table_server_permissions = {
-  userId: '',
-  serverId: '',
-  permissionLevel: 1,
-  updatedAt: 0,
-  createdAt: 0,
-};
-
-const defaultTableServerBlocked: Types.table_server_blocked_users = {
-  userId: '',
-  serverId: '',
-  blockedUntil: 0,
-  updatedAt: 0,
-  createdAt: 0,
-};
-
-const defaultTableChannel: Types.table_channels = {
+const DEFAULT_CHANNEL: Types.Channel = {
   channelId: '',
   name: '',
   announcement: '',
-  password: '',
   order: 0,
   bitrate: 64000,
   userLimit: 0,
@@ -174,140 +85,74 @@ const defaultTableChannel: Types.table_channels = {
   voiceMode: 'free',
   categoryId: null,
   serverId: '',
-  createdAt: 0,
-  updatedAt: 0,
 };
 
-const defaultTableChannelMute: Types.table_channel_muted_users = {
-  userId: '',
-  channelId: '',
+const DEFAULT_USER_CHANNEL: Types.UserChannel = {
   isTextMuted: false,
   isVoiceMuted: false,
-  updatedAt: 0,
-  createdAt: 0,
+  channelPermissionLevel: Permission.Guest,
 };
 
-const defaultTableChannelPermission: Types.table_channel_permissions = {
-  userId: '',
-  channelId: '',
-  permissionLevel: 1,
-  updatedAt: 0,
-  createdAt: 0,
-};
-
-const defaultTableMemberApplications: Types.table_member_applications = {
-  userId: '',
+const DEFAULT_SERVER_ONLINE_MEMBER: Types.ServerOnlineMember = {
   serverId: '',
-  description: '',
-  createdAt: 0,
-  updatedAt: 0,
+  nickname: null,
+  contribution: 0,
+  lastJoinChannelAt: 0,
+  isTextMuted: false,
+  isVoiceMuted: false,
+  effectivePermissionLevel: Permission.Guest,
 };
 
-const defaultTableMemberInvitations: Types.table_member_invitations = {
-  receiverId: '',
-  serverId: '',
-  description: '',
-  createdAt: 0,
-  updatedAt: 0,
-};
-
-export function getDefaultUser(overrides: Partial<Types.User> = {}): Types.User {
+export function getDefaultUser(overrides: Partial<Types.MyUser> = {}): Types.MyUser {
   return {
-    ...defaultTableUser,
-    ...defaultTableUserSettings,
-    ...defaultTableGlobalPermission,
-    badges: '',
+    ...DEFAULT_USER,
+    currentServerId: null,
+    currentChannelId: null,
+    globalPermissionLevel: Permission.Guest,
+    isEmailVerified: false,
     ...overrides,
   };
 }
 
-export function getDefaultFriend(overrides: Partial<Types.Friend> = {}): Types.Friend {
+export function getDefaultFriendActivity(overrides: Partial<Types.MyFriendActivity> = {}): Types.MyFriendActivity {
   return {
-    ...defaultTableFriend,
-    ...defaultTableUser,
-    ...defaultTableUserSettings,
-    badges: '',
+    activityId: 0,
+    content: '',
+    occurredAt: 0,
+    user: DEFAULT_USER,
     ...overrides,
   };
 }
 
-export function getDefaultFriendActivity(overrides: Partial<Types.FriendActivity> = {}): Types.FriendActivity {
+export function getDefaultFriendGroup(overrides: Partial<Types.MyFriendGroup> = {}): Types.MyFriendGroup {
   return {
-    ...defaultTableUser,
-    ...defaultTableUserActivity,
+    ...DEFAULT_FRIEND_GROUP,
     ...overrides,
   };
 }
 
-export function getDefaultFriendGroup(overrides: Partial<Types.FriendGroup> = {}): Types.FriendGroup {
+export function getDefaultServer(overrides: Partial<Types.MyServer> = {}): Types.MyServer {
   return {
-    ...defaultTableFriendGroup,
+    ...DEFAULT_SERVER,
+    properties: DEFAULT_USER_SERVER,
     ...overrides,
   };
 }
 
-export function getDefaultFriendApplication(overrides: Partial<Types.FriendApplication> = {}): Types.FriendApplication {
+export function getDefaultChannel(overrides: Partial<Types.MyChannel> = {}): Types.MyChannel {
   return {
-    ...defaultTableFriendApplication,
-    ...defaultTableUser,
-    ...overrides,
-  };
-}
-
-export function getDefaultServer(overrides: Partial<Types.Server> = {}): Types.Server {
-  return {
-    ...defaultTableServer,
-    ...defaultTableUserServer,
-    ...defaultTableServerPermission,
-    contribution: 0,
-    ...overrides,
-  };
-}
-
-export function getDefaultChannel(overrides: Partial<Types.Channel> = {}): Types.Channel {
-  return {
-    ...defaultTableChannel,
-    ...defaultTableChannelMute,
-    ...defaultTableChannelPermission,
-    type: 'channel',
-    ...overrides,
-  };
-}
-
-export function getDefaultMember(overrides: Partial<Types.Member> = {}): Types.Member {
-  return {
-    ...defaultTableMember,
-    ...defaultTableUser,
-    ...defaultTableServerBlocked,
-    ...defaultTableGlobalPermission,
-    ...overrides,
-  };
-}
-
-export function getDefaultMemberApplication(overrides: Partial<Types.MemberApplication> = {}): Types.MemberApplication {
-  return {
-    ...defaultTableMemberApplications,
-    ...defaultTableUser,
-    ...overrides,
-  };
-}
-
-export function getDefaultMemberInvitation(overrides: Partial<Types.MemberInvitation> = {}): Types.MemberInvitation {
-  return {
-    ...defaultTableMemberInvitations,
-    ...defaultTableServer,
+    ...DEFAULT_CHANNEL,
+    password: null,
+    properties: DEFAULT_USER_CHANNEL,
     ...overrides,
   };
 }
 
 export function getDefaultQueueMember(overrides: Partial<Types.QueueMember> = {}): Types.QueueMember {
   return {
-    ...defaultTableMember,
-    ...defaultTableUser,
-    ...defaultTableServerBlocked,
-    ...defaultTableChannelMute,
-    ...defaultTableServerPermission,
-    badges: '[]',
+    ...DEFAULT_USER,
+    currentChannelId: null,
+    properties: DEFAULT_SERVER_ONLINE_MEMBER,
     position: 0,
     leftTime: 0,
     isQueueControlled: false,

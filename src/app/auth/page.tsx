@@ -6,36 +6,35 @@ import { useTranslation } from 'react-i18next';
 
 import * as ipc from '@/main/ipc';
 
-import AuthHeader from '@/components/auth-header';
-
-import LoginPage from '@/page-components/login';
-import RegisterPage from '@/page-components/register';
-import ChangeServerPage from '@/page-components/change-server';
+import AuthHeader from '@/components/layout/auth-header';
+import LoginPage from '@/components/views/pages/login';
+import RegisterPage from '@/components/views/pages/register';
+import ChangeEnvironmentPage from '@/components/views/pages/change-environment';
 
 const AuthPageComponent: React.FC = React.memo(() => {
   const { t } = useTranslation();
-  const [section, setSection] = useState<'register' | 'login' | 'change-server'>('login');
-  const isDisplayLoginPage = section === 'login';
-  const isDisplayRegisterPage = section === 'register';
-  const isDisplayChangeServerPage = section === 'change-server';
+  const [section, setSection] = useState<'register' | 'login' | 'change-environment'>('login');
+  const isLoginPageVisible = section === 'login';
+  const isRegisterPageVisible = section === 'register';
+  const isChangeEnvironmentPageVisible = section === 'change-environment';
 
-  const handleBackToLoginBtnClick = () => {
+  const handleBackToLoginButtonClick = () => {
     setSection('login');
   };
 
-  const handleRegisterBtnClick = () => {
+  const handleRegisterButtonClick = () => {
     setSection('register');
   };
 
-  const handleChangeServerBtnClick = () => {
-    setSection('change-server');
+  const handleChangeEnvironmentButtonClick = () => {
+    setSection('change-environment');
   };
 
-  const handleMinimizeBtnClick = () => {
+  const handleMinimizeButtonClick = () => {
     ipc.window.minimize();
   };
 
-  const handleCloseBtnClick = () => {
+  const handleCloseButtonClick = () => {
     ipc.window.close();
   };
 
@@ -59,10 +58,10 @@ const AuthPageComponent: React.FC = React.memo(() => {
 
   return (
     <>
-      <AuthHeader onMinimize={handleMinimizeBtnClick} onClose={handleCloseBtnClick} />
-      <LoginPage display={isDisplayLoginPage} onRegisterBtnClick={handleRegisterBtnClick} onChangeServerBtnClick={handleChangeServerBtnClick} />
-      <RegisterPage display={isDisplayRegisterPage} onBackToLoginBtnClick={handleBackToLoginBtnClick} />
-      <ChangeServerPage display={isDisplayChangeServerPage} onBackToLoginBtnClick={handleBackToLoginBtnClick} />
+      <AuthHeader onMinimize={handleMinimizeButtonClick} onClose={handleCloseButtonClick} />
+      <LoginPage isVisible={isLoginPageVisible} onRegisterButtonClick={handleRegisterButtonClick} onChangeEnvironmentButtonClick={handleChangeEnvironmentButtonClick} />
+      <RegisterPage isVisible={isRegisterPageVisible} onBackToLoginButtonClick={handleBackToLoginButtonClick} />
+      <ChangeEnvironmentPage isVisible={isChangeEnvironmentPageVisible} onBackToLoginButtonClick={handleBackToLoginButtonClick} />
     </>
   );
 });

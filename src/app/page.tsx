@@ -13,18 +13,17 @@ import WebRTCProvider from '@/providers/WebRTC';
 import ActionScannerProvider from '@/providers/ActionScanner';
 import ExpandedProvider from '@/providers/LocateMe';
 import { useLoading } from '@/providers/Loading';
+import SocketManager from '@/providers/SocketManager';
+import StoreSyncer from '@/providers/StoreSyncer';
 
 import { useAppSelector } from '@/hooks/useStore';
 
-import Header from '@/components/header';
-import SocketManager from '@/components/socket-manager';
-import StoreSyncer from '@/components/store-syncer';
-import LoadingSpinner from '@/components/loading-spinner';
-import NotificationToaster from '@/components/notification-toaster';
-
-import FriendPage from '@/page-components/friend';
-import HomePage from '@/page-components/home';
-import ServerPage from '@/page-components/server';
+import Header from '@/components/layout/header';
+import LoadingSpinner from '@/components/ui/loading-spinner';
+import NotificationToaster from '@/components/features/notification-toaster';
+import FriendPage from '@/components/views/pages/friend';
+import HomePage from '@/components/views/pages/home';
+import ServerPage from '@/components/views/pages/server';
 
 const RootPageComponent: React.FC = React.memo(() => {
   const { t } = useTranslation();
@@ -69,14 +68,14 @@ const RootPageComponent: React.FC = React.memo(() => {
   }, [user.currentServerId, stopLoading]);
 
   useEffect(() => {
-    const onServerSelect = (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; timestamp: number }) => {
+    const onServerSelect = (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; sentAt: number }) => {
       if (getIsLoading() || user.currentServerId === data.serverId) return;
       loadServer(data.serverDisplayId);
       ipc.socket.send('connectServer', { serverId: data.serverId });
     };
 
-    const unsub = ipc.server.onSelect(onServerSelect);
-    return () => unsub();
+    const unsubscribe = ipc.server.onSelect(onServerSelect);
+    return () => unsubscribe();
   }, [user.currentServerId, getIsLoading, loadServer]);
 
   useEffect(() => {
@@ -101,7 +100,7 @@ const RootPageComponent: React.FC = React.memo(() => {
           largeImageKey: 'app_icon',
           largeImageText: 'RiceCall',
           smallImageKey: 'home_icon',
-          smallImageText: t('rpc:vewing-friend-page'),
+          smallImageText: t('rpc:viewing-friend-page'),
           timestamp: Date.now(),
           buttons: [{ label: t('rpc:join-discord-server'), url: 'https://discord.gg/adCWzv6wwS' }],
         });
@@ -134,9 +133,9 @@ const RootPageComponent: React.FC = React.memo(() => {
             <LoadingSpinner />
           ) : (
             <>
-              <HomePage display={isSelectedHomePage} />
-              <FriendPage display={isSelectedFriendsPage} />
-              <ServerPage display={isSelectedServerPage} />
+              <HomePage isVisible={isSelectedHomePage} />
+              <FriendPage isVisible={isSelectedFriendsPage} />
+              <ServerPage isVisible={isSelectedServerPage} />
               <NotificationToaster />
             </>
           )}

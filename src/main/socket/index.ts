@@ -1,3 +1,5 @@
+import type { ApiResult } from '@/shared/http';
+
 import type * as Types from '@/types';
 
 import { modules } from '@/main/modules';
@@ -12,9 +14,7 @@ export const socket = {
   emit: async <T extends keyof Types.ClientToServerEventsWithAck>(
     event: T,
     payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
-  ): Promise<ReturnType<Types.ClientToServerEventsWithAck[T]>> => {
-    const ack = await modules.default.socketEmit(event, payload);
-    if (ack?.ok) return ack.data;
-    throw new Error(ack?.error || 'Unknown error');
+  ): Promise<ApiResult<ReturnType<Types.ClientToServerEventsWithAck[T]>>> => {
+    return await modules.default.socketEmit(event, payload);
   },
 };

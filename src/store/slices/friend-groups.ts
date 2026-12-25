@@ -1,9 +1,12 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 import type * as Types from '@/types';
 
+import { applyEntityUpdate } from '@/utils/entity-update';
+
 interface FriendGroupsState {
-  data: Types.FriendGroup[];
+  data: Types.MyFriendGroup[];
 }
 
 const initialState: FriendGroupsState = {
@@ -14,16 +17,18 @@ export const friendGroupsSlice = createSlice({
   name: 'friendGroups',
   initialState,
   reducers: {
-    setFriendGroups: (state, action: PayloadAction<Types.FriendGroup[]>) => {
+    setFriendGroups: (state, action: PayloadAction<Types.MyFriendGroup[]>) => {
       state.data = action.payload;
     },
-    addFriendGroups: (state, action: PayloadAction<{ data: Types.FriendGroup }[]>) => {
+    addFriendGroups: (state, action: PayloadAction<{ data: Types.MyFriendGroup }[]>) => {
       const add = new Set(action.payload.map((i) => `${i.data.friendGroupId}`));
       state.data = state.data.filter((fg) => !add.has(`${fg.friendGroupId}`)).concat(action.payload.map((i) => i.data));
     },
-    updateFriendGroups: (state, action: PayloadAction<{ friendGroupId: string; update: Partial<Types.FriendGroup> }[]>) => {
-      const update = new Map(action.payload.map((i) => [`${i.friendGroupId}`, i.update] as const));
-      state.data = state.data.map((fg) => (update.has(`${fg.friendGroupId}`) ? { ...fg, ...update.get(`${fg.friendGroupId}`) } : fg));
+    updateFriendGroups: (state, action: PayloadAction<{ friendGroupId: string; update: Types.MyFriendGroupUpdate }[]>) => {
+      state.data = action.payload.reduce<Types.MyFriendGroup[]>(
+        (friendGroups, i) => friendGroups.map((fg) => (fg.friendGroupId === i.friendGroupId ? applyEntityUpdate(fg, i.update) : fg)),
+        state.data,
+      );
     },
     removeFriendGroups: (state, action: PayloadAction<{ friendGroupId: string }[]>) => {
       const remove = new Set(action.payload.map((i) => `${i.friendGroupId}`));

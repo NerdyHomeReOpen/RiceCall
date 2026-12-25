@@ -1,5 +1,6 @@
 import { ipcMain } from 'electron';
-import DiscordRPC, { Presence } from 'discord-rpc';
+import type { Presence } from 'discord-rpc';
+import DiscordRPC from 'discord-rpc';
 
 import Logger from '@/utils/logger';
 
@@ -22,9 +23,9 @@ export async function configureDiscordRPC(): Promise<void> {
   DiscordRPC.register(DISCORD_RPC_CLIENT_ID);
   rpc = new DiscordRPC.Client({ transport: 'ipc' });
 
-  rpc = await rpc.login({ clientId: DISCORD_RPC_CLIENT_ID }).catch((e) => {
-    const error = e instanceof Error ? e : new Error('Unknown error');
-    new Logger('DISCORD_RPC').error(`Cannot login to discord rpc: ${error.message}`);
+  rpc = await rpc.login({ clientId: DISCORD_RPC_CLIENT_ID }).catch((e: unknown) => {
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('DISCORD_RPC').error(`Cannot login to discord rpc: ${errorMessage}`);
     return null;
   });
 }

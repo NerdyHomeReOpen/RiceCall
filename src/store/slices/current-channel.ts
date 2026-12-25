@@ -1,11 +1,13 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 import type * as Types from '@/types';
 
+import { applyEntityUpdate } from '@/utils/entity-update';
 import { getDefaultChannel } from '@/utils/default';
 
 interface CurrentChannelState {
-  data: Types.Channel;
+  data: Types.MyChannel;
 }
 
 const initialState: CurrentChannelState = {
@@ -16,11 +18,12 @@ export const currentChannelSlice = createSlice({
   name: 'currentChannel',
   initialState,
   reducers: {
-    setCurrentChannel: (state, action: PayloadAction<Types.Channel>) => {
+    setCurrentChannel: (state, action: PayloadAction<Types.MyChannel>) => {
       state.data = action.payload;
     },
-    updateCurrentChannel: (state, action: PayloadAction<Partial<Types.Channel>>) => {
-      state.data = { ...state.data, ...action.payload };
+    // Kept a channel because a user stays in it after sub-channels turn it into a category.
+    updateCurrentChannel: (state, action: PayloadAction<Types.MyChannelUpdate>) => {
+      state.data = { ...applyEntityUpdate(state.data, action.payload), type: 'channel' };
     },
     clearCurrentChannel: (state) => {
       state.data = getDefaultChannel();

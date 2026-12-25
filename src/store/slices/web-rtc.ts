@@ -1,4 +1,5 @@
-import { createSlice, PayloadAction } from '@reduxjs/toolkit';
+import type { PayloadAction } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 
 import type * as Types from '@/types';
 
@@ -51,19 +52,19 @@ export const webrtcSlice = createSlice({
     setWebRTC: (state, action: PayloadAction<Partial<WebRTCState>>) => {
       return { ...state, ...action.payload };
     },
-    setSpeakingId: (state, action: PayloadAction<{ id: string; value: boolean }>) => {
-      const { id, value } = action.payload;
+    setSpeakingId: (state, action: PayloadAction<{ id: string; isSpeaking: boolean }>) => {
+      const { id, isSpeaking } = action.payload;
 
-      if (value) {
+      if (isSpeaking) {
         state.speakingById[id] = true;
       } else {
         delete state.speakingById[id];
       }
     },
-    setMutedId: (state, action: PayloadAction<{ id: string; value: boolean }>) => {
-      const { id, value } = action.payload;
+    setMutedId: (state, action: PayloadAction<{ id: string; isMuted: boolean }>) => {
+      const { id, isMuted } = action.payload;
 
-      if (value) {
+      if (isMuted) {
         state.mutedById[id] = true;
       } else {
         delete state.mutedById[id];

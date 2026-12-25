@@ -3,7 +3,7 @@ import { test } from 'node:test';
 
 import { HTML_CASES, PLAIN_TEXT_CASES } from './announcement-markdown-cases.mjs';
 
-const { getAnnouncementPlainText, renderAnnouncementHtml } = await import('@/utils/announcement-markdown');
+const { getAnnouncementPlainText, renderAnnouncementHtml } = await import('@/shared/announcement-markdown');
 
 for (const { name, markdown, includes = [], excludes = [] } of HTML_CASES) {
   test(name, () => {

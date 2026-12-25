@@ -10,10 +10,11 @@ import Logger from '@/utils/logger';
 
 import type { SharedRefs } from './useSharedRefs';
 import { detectSpeaking } from './detect-speaking';
+import { getPreviousVolume } from './previous-volume';
 
-interface UseMicAudioDeps {
+interface UseMicAudioDependencies {
   initAudioContext: () => Promise<void>;
-  playSound: (sound: 'startSpeaking' | 'stopSpeaking' | 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage', force?: boolean) => void;
+  playSound: (sound: 'startSpeaking' | 'stopSpeaking' | 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage', shouldForce?: boolean) => void;
 }
 
 export type UseMicAudioResult = {
@@ -27,13 +28,13 @@ export type UseMicAudioResult = {
   toggleMicMuted: () => void;
 };
 
-export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: UseMicAudioDeps): UseMicAudioResult => {
+export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: UseMicAudioDependencies): UseMicAudioResult => {
   const {
     audioContextRef,
-    inputDesRef,
+    inputDestinationRef,
     inputAnalyserRef,
     micNodesRef,
-    rafIdListRef,
+    animationFrameIdsRef,
     isMicrophoneAmplificationEnabledRef,
     inputAudioDeviceRef,
     isEchoCancellationEnabledRef,
@@ -42,9 +43,9 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
   } = refs;
 
   const removeMicAudio = useCallback(() => {
-    if (rafIdListRef.current['user']) {
-      cancelAnimationFrame(rafIdListRef.current['user']);
-      delete rafIdListRef.current['user'];
+    if (animationFrameIdsRef.current['user']) {
+      cancelAnimationFrame(animationFrameIdsRef.current['user']);
+      delete animationFrameIdsRef.current['user'];
     }
 
     if (micNodesRef.current) {
@@ -55,14 +56,14 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
       micNodesRef.current = { stream: null, source: null, gain: null };
     }
 
-    Store.store.dispatch(Store.setSpeakingId({ id: 'user', value: false }));
-  }, [rafIdListRef, micNodesRef]);
+    Store.store.dispatch(Store.setSpeakingId({ id: 'user', isSpeaking: false }));
+  }, [animationFrameIdsRef, micNodesRef]);
 
   const initMicAudio = useCallback(
     async (stream: MediaStream) => {
-      if (!audioContextRef.current || !inputDesRef.current || !inputAnalyserRef.current) {
-        initAudioContext().then(() => initMicAudio(stream));
-        return;
+      if (!audioContextRef.current || !inputDestinationRef.current || !inputAnalyserRef.current) {
+        await initAudioContext();
+        return await initMicAudio(stream);
       }
 
       removeMicAudio();
@@ -77,22 +78,22 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
       gainNode.gain.value = Store.store.getState().webrtc.micVolume / (isMicrophoneAmplificationEnabledRef.current ? 20 : 100);
       micNodesRef.current = { stream, source: sourceNode, gain: gainNode };
       sourceNode.connect(gainNode);
-      gainNode.connect(inputDesRef.current);
+      gainNode.connect(inputDestinationRef.current);
       gainNode.connect(inputAnalyserRef.current);
       const dataArray = new Uint8Array(inputAnalyserRef.current.fftSize) as Uint8Array<ArrayBuffer>;
-      detectSpeaking('user', inputAnalyserRef.current, dataArray, rafIdListRef, audioProducerRef);
-      const newTrack = inputDesRef.current.stream.getAudioTracks()[0];
+      detectSpeaking('user', inputAnalyserRef.current, dataArray, animationFrameIdsRef, audioProducerRef);
+      const newTrack = inputDestinationRef.current.stream.getAudioTracks()[0];
 
       if (audioProducerRef.current && !audioProducerRef.current.closed && newTrack) {
         try {
           await audioProducerRef.current.replaceTrack({ track: newTrack });
           audioProducerRef.current.resume();
         } catch (e) {
-          new Logger('WEB_RTC').warn(`replaceTrack failed: ${e instanceof Error ? e.message : String(e)}`);
+          new Logger('WEB_RTC').warn(`Replace microphone audio track failed: ${e instanceof Error ? e.message : String(e)}`);
         }
       }
     },
-    [removeMicAudio, initAudioContext, audioContextRef, inputDesRef, inputAnalyserRef, micNodesRef, isMicrophoneAmplificationEnabledRef, rafIdListRef, audioProducerRef],
+    [removeMicAudio, initAudioContext, audioContextRef, inputDestinationRef, inputAnalyserRef, micNodesRef, isMicrophoneAmplificationEnabledRef, animationFrameIdsRef, audioProducerRef],
   );
 
   const startSpeaking = useCallback(() => {
@@ -106,12 +107,10 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
           ...(inputAudioDeviceRef.current ? { deviceId: { exact: inputAudioDeviceRef.current } } : {}),
         },
       })
-      .then((stream) => {
-        initMicAudio(stream);
-      })
-      .catch((e) => {
-        const error = e instanceof Error ? e : new Error('Unknown error');
-        new Logger('WEB_RTC').error(`Access input device failed: ${error.message}`);
+      .then((stream) => initMicAudio(stream))
+      .catch((e: unknown) => {
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        new Logger('WEB_RTC').error(`Start microphone failed: ${errorMessage}`);
       });
 
     Store.store.dispatch(Store.setWebRTC({ isMicTaken: true }));
@@ -146,30 +145,31 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     Store.store.dispatch(Store.setWebRTC({ isSpeakKeyPressed: false }));
   }, [playSound, micNodesRef]);
 
-  const changeMicVolume = useCallback(
+  const applyMicGain = useCallback(
     (volume: number) => {
-      volume = Math.min(100, Math.max(0, volume));
-
-      if (micNodesRef.current.gain) {
-        micNodesRef.current.gain.gain.value = volume / (isMicrophoneAmplificationEnabledRef.current ? 20 : 100);
-      }
-
-      const isMicMuted = volume === 0;
-      Store.store.dispatch(Store.setWebRTC({ micVolume: volume, isMicMuted }));
-      window.localStorage.setItem('mic-volume', volume.toString());
-      window.localStorage.setItem('is-mic-mute', isMicMuted.toString());
+      if (!micNodesRef.current.gain) return;
+      micNodesRef.current.gain.gain.value = volume / (isMicrophoneAmplificationEnabledRef.current ? 20 : 100);
     },
     [micNodesRef, isMicrophoneAmplificationEnabledRef],
   );
 
+  const changeMicVolume = useCallback(
+    (volume: number) => {
+      volume = Math.min(100, Math.max(0, volume));
+      applyMicGain(volume);
+      Store.store.dispatch(Store.setWebRTC({ micVolume: volume, isMicMuted: volume === 0 }));
+      window.localStorage.setItem('mic-volume', volume.toString());
+    },
+    [applyMicGain],
+  );
+
   const toggleMicMuted = useCallback(() => {
-    const { isMicMuted } = Store.store.getState().webrtc;
+    const { isMicMuted, micVolume } = Store.store.getState().webrtc;
 
     if (isMicMuted) {
-      const prevVolume = parseInt(localStorage.getItem('previous-mic-volume') || '50');
-      changeMicVolume(prevVolume);
+      changeMicVolume(getPreviousVolume('previous-mic-volume'));
     } else {
-      localStorage.setItem('previous-mic-volume', Store.store.getState().webrtc.micVolume.toString() || '50');
+      localStorage.setItem('previous-mic-volume', micVolume.toString());
       changeMicVolume(0);
     }
   }, [changeMicVolume]);
@@ -182,8 +182,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     };
 
     changeInputAudioDevice(ipc.systemSettings.inputAudioDevice.get());
-    const unsub = ipc.systemSettings.inputAudioDevice.onUpdate(changeInputAudioDevice);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.inputAudioDevice.onUpdate(changeInputAudioDevice);
+    return () => unsubscribe();
   }, [startSpeaking, inputAudioDeviceRef]);
 
   useEffect(() => {
@@ -194,8 +194,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     };
 
     changeIsEchoCancellationEnabled(ipc.systemSettings.isEchoCancellationEnabled.get());
-    const unsub = ipc.systemSettings.isEchoCancellationEnabled.onUpdate(changeIsEchoCancellationEnabled);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.isEchoCancellationEnabled.onUpdate(changeIsEchoCancellationEnabled);
+    return () => unsubscribe();
   }, [startSpeaking, isEchoCancellationEnabledRef]);
 
   useEffect(() => {
@@ -206,21 +206,23 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     };
 
     changeIsNoiseCancellationEnabled(ipc.systemSettings.isNoiseCancellationEnabled.get());
-    const unsub = ipc.systemSettings.isNoiseCancellationEnabled.onUpdate(changeIsNoiseCancellationEnabled);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.isNoiseCancellationEnabled.onUpdate(changeIsNoiseCancellationEnabled);
+    return () => unsubscribe();
   }, [startSpeaking, isNoiseCancellationEnabledRef]);
 
   useEffect(() => {
     const changeIsMicrophoneAmplificationEnabled = (isMicrophoneAmplificationEnabled: boolean) => {
       new Logger('WEB_RTC').info(`Microphone amplification updated: ${isMicrophoneAmplificationEnabled}`);
       isMicrophoneAmplificationEnabledRef.current = isMicrophoneAmplificationEnabled;
-      changeMicVolume(Store.store.getState().webrtc.micVolume || 100);
+
+      // This also runs on start, before the saved volume is read, so it must not change or save the volume.
+      applyMicGain(Store.store.getState().webrtc.micVolume);
     };
 
     changeIsMicrophoneAmplificationEnabled(ipc.systemSettings.isMicrophoneAmplificationEnabled.get());
-    const unsub = ipc.systemSettings.isMicrophoneAmplificationEnabled.onUpdate(changeIsMicrophoneAmplificationEnabled);
-    return () => unsub();
-  }, [changeMicVolume, isMicrophoneAmplificationEnabledRef]);
+    const unsubscribe = ipc.systemSettings.isMicrophoneAmplificationEnabled.onUpdate(changeIsMicrophoneAmplificationEnabled);
+    return () => unsubscribe();
+  }, [applyMicGain, isMicrophoneAmplificationEnabledRef]);
 
   useEffect(() => {
     const changeSpeakingMode = (speakingMode: Types.SpeakingMode) => {
@@ -234,8 +236,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     };
 
     changeSpeakingMode(ipc.systemSettings.speakingMode.get());
-    const unsub = ipc.systemSettings.speakingMode.onUpdate(changeSpeakingMode);
-    return () => unsub();
+    const unsubscribe = ipc.systemSettings.speakingMode.onUpdate(changeSpeakingMode);
+    return () => unsubscribe();
   }, [micNodesRef]);
 
   return {
