@@ -2,6 +2,7 @@
 
 import dynamic from 'next/dynamic';
 import React, { useEffect, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
@@ -13,6 +14,7 @@ import PopupHeader from '@/components/layout/popup-header';
 import { buildPopup } from '@/components/views/popups/popup-registry';
 
 const PopupPageComponent: React.FC = React.memo(() => {
+  const { t } = useTranslation();
   const [popup, setPopup] = useState<Types.Popup | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
@@ -60,7 +62,7 @@ const PopupPageComponent: React.FC = React.memo(() => {
       <StoreSyncer.Slave />
       {popup && !popup.hideHeader && (
         <PopupHeader
-          title={popup.title}
+          title={popup.getTitle(t)}
           buttons={popup.buttons}
           popupType={popup.type}
           isFullscreen={isFullscreen}

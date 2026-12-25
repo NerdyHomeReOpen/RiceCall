@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import React from 'react';
 
 import type * as Types from '@/types';
@@ -42,6 +43,8 @@ import ServerSetting from '@/components/views/popups/server-setting';
 import ServerBroadcast from '@/components/views/popups/server-broadcast';
 import SystemSetting from '@/components/views/popups/system-setting';
 import UserInfo from '@/components/views/popups/user-info';
+
+import { getChannelDisplayName } from '@/utils/language';
 
 const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupInitialData[T]) => React.ReactNode } = {
   aboutUs: (id, data) => <About id={id} {...data} />,
@@ -90,22 +93,22 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   userSetting: (id, data) => <UserInfo id={id} {...data} />,
 };
 
-function getPopupTitle(popup: Types.PopupData, fallback: string): string {
+function getPopupName(popup: Types.PopupData, t: TFunction): string {
   switch (popup.type) {
     case 'channelSetting':
-      return popup.data.channel.name || fallback;
+      return getChannelDisplayName(popup.data.channel, t);
     case 'directMessage':
     case 'userInfo':
-      return popup.data.target.name || fallback;
+      return popup.data.target.name;
     case 'serverSetting':
-      return popup.data.server.name || fallback;
+      return popup.data.server.name;
     default:
-      return fallback;
+      return '';
   }
 }
 
 export function buildPopup(id: string, popup: Types.PopupData): Types.Popup {
-  const config = POPUP_CONFIGS[popup.type];
+  const { title: titleKey, ...config } = POPUP_CONFIGS[popup.type];
   const render = POPUP_NODES[popup.type] as (id: string, data: Types.PopupInitialData[typeof popup.type]) => React.ReactNode;
 
   return {
@@ -113,7 +116,7 @@ export function buildPopup(id: string, popup: Types.PopupData): Types.Popup {
     type: popup.type,
     position: { top: 0, left: 0 },
     ...config,
-    title: getPopupTitle(popup, config.title),
+    getTitle: (t) => getPopupName(popup, t) || t(titleKey),
     node: () => render(id, popup.data),
   };
 }

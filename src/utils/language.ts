@@ -1,6 +1,15 @@
+import type { TFunction } from 'i18next';
+
 import { t } from '@/i18n';
 
+import type * as Types from '@/types';
 import { Permission } from '@/types';
+
+// Every lobby is called "lobby" in the database, and any other channel can have that name too.
+// The caller passes the t of useTranslation, which also makes it render again when the language changes.
+export function getChannelDisplayName(channel: Pick<Types.Channel, 'name' | 'isLobby'>, t: TFunction): string {
+  return channel.isLobby ? t('lobby') : channel.name;
+}
 
 export function getPermissionText(permission: Permission): string {
   const permissionMap: Record<Permission, string> = {

@@ -27,7 +27,7 @@ import AnnouncementEditor from '@/components/features/announcement-editor';
 import { objectDiff } from '@/utils';
 import { sorterBy, getNextSortDirection, getSortIndicator } from '@/utils/sorter';
 import { applyEntityUpdate } from '@/utils/entity-update';
-import { getPermissionText } from '@/utils/language';
+import { getChannelDisplayName, getPermissionText } from '@/utils/language';
 
 type ChannelSettingPopupProps = Types.PopupProps<'channelSetting'>;
 type ChannelMemberRow = Types.Member<Types.ServerMember & Types.ChannelMember>;
@@ -370,15 +370,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
             <div className="row">
               <div className="input-box col">
                 <div className="label">{t('channel-name')}</div>
-                <input
-                  name="channel-name"
-                  type="text"
-                  value={isLobby ? t(`${channel.name}`) : channel.name}
-                  maxLength={32}
-                  disabled={isLobby}
-                  onChange={handleChannelNameChange}
-                  readOnly={isReadOnly}
-                />
+                <input name="channel-name" type="text" value={getChannelDisplayName(channel, t)} maxLength={32} disabled={isLobby} onChange={handleChannelNameChange} readOnly={isReadOnly} />
               </div>
               <div className="input-box col">
                 <div className="label">{t('user-limit')}</div>

@@ -9,8 +9,8 @@ export function openAboutUs(): void {
   ipc.popup.open('aboutUs', 'aboutUs');
 }
 
-export function openAlertDialog(message: string, callback: () => void): void {
-  ipc.popup.open('dialogAlert', 'dialogAlert', { message });
+export function openAlertDialog(text: string, callback: () => void): void {
+  ipc.popup.open('dialogAlert', 'dialogAlert', { text });
   ipc.popup.onSubmit('dialogAlert', callback);
 }
 

@@ -42,7 +42,7 @@ const ContextMenuItem: React.FC<ContextMenuItemProps> = React.memo(({ direction,
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {t(item.label)}
+      {item.isLabelLiteral ? item.label : t(item.label)}
       {item.hasSubmenu && subMenu}
     </div>
   );

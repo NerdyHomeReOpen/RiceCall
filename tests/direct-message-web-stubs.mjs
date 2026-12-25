@@ -92,7 +92,7 @@ export async function openWeb(t) {
     unread: 0,
     buildPopup: (id, { type, data }) => {
       opened.push(id);
-      return { id, type, title: '', buttons: [], hideHeader: true, size: { width: 650, height: 550 }, node: () => (type === 'directMessage' ? createElement(DirectMessage, data) : null) };
+      return { id, type, getTitle: () => '', buttons: [], hideHeader: true, size: { width: 650, height: 550 }, node: () => (type === 'directMessage' ? createElement(DirectMessage, data) : null) };
     },
     MessageContent: ({ messages }) => createElement('list', { ref: (node) => void (node && (closestPopup(node).messages = messages.map((message) => message.content))) }),
   };

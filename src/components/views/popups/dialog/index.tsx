@@ -23,10 +23,10 @@ enum DialogIcon {
 
 type DialogPopupProps = Types.PopupProps<'dialogInfo'> & { iconType: keyof typeof DialogIcon };
 
-const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, message, parameter, error }) => {
+const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, text, message, parameter, error }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
-  const formattedMessageContents = fromTags(t(message ?? error?.message ?? '', parameter));
+  const formattedMessageContents = fromTags(text ?? t(message ?? error?.message ?? '', parameter));
 
   // crypto.randomUUID only exists in secure contexts; getRandomValues also works on plain http.
   const errorId = error ? Array.from(crypto.getRandomValues(new Uint8Array(4)), (byte) => byte.toString(16).padStart(2, '0')).join('') : undefined;
