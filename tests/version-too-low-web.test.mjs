@@ -7,9 +7,13 @@ import './dom-stubs.mjs';
 process.env.MAIN_SERVICE_URL = 'https://api.example';
 process.env.MAIN_SERVICE_WS_URL = 'http://127.0.0.1:1';
 
-const stored = new Map();
+function createStorage() {
+  const stored = new Map();
+  return { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value), removeItem: (key) => stored.delete(key) };
+}
 
-globalThis.sessionStorage = { getItem: (key) => stored.get(key) ?? null, setItem: (key, value) => stored.set(key, value), removeItem: (key) => stored.delete(key) };
+globalThis.localStorage = createStorage();
+globalThis.sessionStorage = createStorage();
 
 const webMain = await import('@/main/web');
 const { setToken } = await import('@/api');
@@ -52,6 +56,7 @@ test('a connection refused for its version asks to reload the page', (t) => {
 
 test('an automatic login refused for its version asks once, on the login page', async (t) => {
   const opened = openPage(t);
+  webMain.store.set('token', 'token');
   await webMain.autoLogin('token');
   assert.deepEqual(opened, []);
   assert.deepEqual(new LoginPageDialog().take(), { type: 'dialogAlert', data: EXPECTED });

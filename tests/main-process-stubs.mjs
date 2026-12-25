@@ -123,8 +123,8 @@ function createElectron(record) {
 
 let starts = 0;
 
-// Starts the App with a user who is logged in. server and discord decide whether each of them answers.
-export async function startApp(t, { server = 'answers', discord = 'answers', isLoggedIn = true, fetch = async () => Response.json({}) } = {}) {
+// Starts the App with a user who is logged in. server and discord decide whether each of them answers, and stored is what the last run left on the disk.
+export async function startApp(t, { server = 'answers', discord = 'answers', isLoggedIn = true, stored = {}, fetch = async () => Response.json({}) } = {}) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   t.mock.method(globalThis, 'fetch', fetch);
   const argv = process.argv;
@@ -186,7 +186,7 @@ export async function startApp(t, { server = 'answers', discord = 'answers', isL
 
   class Store {
     constructor({ defaults }) {
-      this.data = { ...defaults, isDisclaimerHidden: true, isAutoCheckForUpdatesEnabled: false };
+      this.data = { ...defaults, isDisclaimerHidden: true, isAutoCheckForUpdatesEnabled: false, ...stored };
     }
 
     get = (key) => this.data[key];
@@ -197,7 +197,7 @@ export async function startApp(t, { server = 'answers', discord = 'answers', isL
   const start = `start=${++starts}`;
   const main = await import(`../src/main/electron.ts?${start}`);
   const { setToken } = await import(`../src/api/index.ts?${start}`);
-  const { logout } = await import(`../src/main/auth/electron.ts?${start}`);
+  const { login: loginByHand, logout } = await import(`../src/main/auth/electron.ts?${start}`);
   const { connectSocket } = await import(`../src/main/socket/electron.ts?${start}`);
   const { runStartupUpdate } = await import(`../src/main/app-update/electron.ts?${start}`);
   electron.app.emit('ready');
@@ -221,7 +221,10 @@ export async function startApp(t, { server = 'answers', discord = 'answers', isL
     authWindow: main.authWindow,
     quitApp: main.quitApp,
     login,
+    loginByHand,
     logout,
+    stored: (key) => main.store.get(key),
+    mainWindow: main.mainWindow,
     popups: () => main.popups,
     tray: () => electron.Tray.current,
     openStartupUpdate: async () => {

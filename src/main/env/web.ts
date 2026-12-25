@@ -4,6 +4,9 @@ import { Env } from '@/utils/env';
 import type { EnvType } from '@/utils/env';
 
 export async function changeEnvironment(environment: 'prod' | 'dev'): Promise<void> {
+  // A login belongs to the server that gave it and is never sent to another one.
+  if (environment !== store.get('env')) store.set('token', '');
+
   store.set('env', environment);
   await Env.load(environment);
   eventEmitter.emit('env', environment);
