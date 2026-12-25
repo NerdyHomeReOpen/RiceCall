@@ -10,6 +10,7 @@ import { getLocale, getManifest } from '@/api/static-json';
 
 import { initI18n } from '@/i18n';
 
+import { convertAccounts } from '@/main/accounts/saved-accounts';
 import { createApiFailureListener } from '@/main/api/failures';
 import { appUpdateStartRequired } from '@/main/app-update/web';
 import { autoLogin, logout, renewToken } from '@/main/auth/web';
@@ -188,6 +189,8 @@ export * from '@/main/window/web';
 export { eventEmitter };
 
 async function onReady() {
+  convertAccounts(store, () => null);
+
   // Back can restore the page that was left for the login page, with its state intact.
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) loginPageDialog.isLeaving = false;

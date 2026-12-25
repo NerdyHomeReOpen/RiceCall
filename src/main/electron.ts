@@ -21,7 +21,7 @@ import { getLocale, getManifest } from '@/api/static-json';
 
 import { initI18n, t } from '@/i18n';
 
-import { registerAccountHandlers } from '@/main/accounts/electron';
+import { convertSavedPasswords, registerAccountHandlers } from '@/main/accounts/electron';
 import { registerApiHandlers } from '@/main/api/electron';
 import { createApiFailureListener } from '@/main/api/failures';
 import { registerAppHandlers } from '@/main/app/electron';
@@ -643,6 +643,7 @@ app.on('ready', async () => {
 
   configureTray();
   configureLogger();
+  convertSavedPasswords();
   registerAccountHandlers();
   registerApiHandlers();
   registerAppHandlers();
