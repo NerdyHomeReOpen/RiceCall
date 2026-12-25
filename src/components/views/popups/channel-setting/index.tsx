@@ -353,6 +353,19 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
     return () => unsubscribe();
   }, [channel.channelId]);
 
+  useEffect(() => {
+    const unsubscribe = ipc.socket.on('serverMemberUpdate', (...args) => {
+      setChannelMembers((prev) =>
+        args.reduce(
+          (members, item) => members.map((member) => (member.userId === item.userId && member.properties.serverId === item.serverId ? applyEntityUpdate(member, item.update) : member)),
+          prev,
+        ),
+      );
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
