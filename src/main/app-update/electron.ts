@@ -3,7 +3,7 @@ import ElectronUpdater from 'electron-updater';
 
 import type * as Types from '@/types';
 
-import { broadcast, checkForUpdates, createPopup, popups, store } from '@/main/electron';
+import { broadcast, checkForUpdates, createPopup, popups, quitApp, store } from '@/main/electron';
 
 import { Env } from '@/utils/env';
 import Logger from '@/utils/logger';
@@ -24,6 +24,10 @@ let stopWatchingDownload: (() => void) | null = null;
 function setState(next: Types.AppUpdateState): void {
   state = next;
   broadcast('app-update-state', state);
+}
+
+export function isInstallingUpdate(): boolean {
+  return state.status === 'installing';
 }
 
 function stopWatching(): void {
@@ -80,7 +84,7 @@ export async function runStartupUpdate(open: () => void): Promise<void> {
 
   // Closing the window from its title bar must not leave the App running with no window.
   popup.on('closed', () => {
-    if (shouldQuitOnWindowClosed(isAppOpened, state)) app.exit();
+    if (shouldQuitOnWindowClosed(isAppOpened, state)) void quitApp();
   });
 
   autoUpdater.autoDownload = false;
@@ -136,7 +140,7 @@ export function registerAppUpdateHandlers(): void {
   });
 
   ipcMain.on('app-update-quit', () => {
-    app.exit();
+    void quitApp();
   });
 
   ipcMain.on('app-update-start-required', () => {
