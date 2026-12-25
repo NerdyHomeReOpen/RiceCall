@@ -23,7 +23,9 @@ import type {
 } from './index';
 
 type NoData = Record<never, never>;
-type DialogData = DialogPopupData & { error?: Error };
+
+// message is a translation key; text is shown as it is, because the App translated it already and it can contain names.
+type DialogData = DialogPopupData & { text?: string; error?: Error };
 
 // A message for the direct message window; shakeWindow also shakes it.
 export type DirectMessageEvent = { event: 'directMessage' | 'shakeWindow'; message: DirectMessage | DirectMessageNotice };

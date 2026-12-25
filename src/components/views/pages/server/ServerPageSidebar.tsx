@@ -19,6 +19,8 @@ import { useServerSettingContextMenu } from '@/hooks/context-menus/useServerSett
 
 import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
+import { getChannelDisplayName } from '@/utils/language';
+
 import ChannelTab from './ChannelTab';
 import CategoryTab from './CategoryTab';
 import QueueMemberTab from './QueueMemberTab';
@@ -209,7 +211,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
             {`${t('audio-latency', { 0: rtcLatency || '-' })}`}
           </div>
         </div>
-        <div className="ml-[3px] truncate text-[14px] text-text-color-quinary">{currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name}</div>
+        <div className="ml-[3px] truncate text-[14px] text-text-color-quinary">{getChannelDisplayName(currentChannel, t)}</div>
       </div>
       {isCurrentChannelQueueMode && (
         <>

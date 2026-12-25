@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
@@ -17,6 +18,7 @@ interface InAppPopupProviderProps {
 }
 
 const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.Element => {
+  const { t } = useTranslation();
   const [popups, setPopups] = useState<Types.Popup[]>([]);
   const [minimizedIds, setMinimizedIds] = useState<Set<string>>(new Set());
   const holdingPopupIdRef = useRef<string | null>(null);
@@ -195,7 +197,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
         >
           {!popup.hideHeader && (
             <PopupHeader
-              title={popup.title}
+              title={popup.getTitle(t)}
               buttons={popup.buttons}
               popupType={popup.type}
               isFullscreen={false}
@@ -211,7 +213,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
       {minimizedPopups.length > 0 && (
         <div className="fixed bottom-[12px] left-[12px] z-9999 flex flex-row flex-wrap gap-[6px] items-center">
           {minimizedPopups.map((popup) => (
-            <MaximizedPopup key={popup.id} id={popup.id} title={popup.title} buttons={popup.buttons} onRestore={() => restore(popup.id)} />
+            <MaximizedPopup key={popup.id} id={popup.id} title={popup.getTitle(t)} buttons={popup.buttons} onRestore={() => restore(popup.id)} />
           ))}
         </div>
       )}

@@ -20,7 +20,7 @@ import MarkdownContent from '@/components/features/markdown-content';
 
 import Logger from '@/utils/logger';
 import { getDefaultFriendGroup } from '@/utils/default';
-import { getFormatDate } from '@/utils/language';
+import { getChannelDisplayName, getFormatDate } from '@/utils/language';
 
 type ChatHistoryPopupProps = Types.PopupProps<'chatHistory'>;
 type HistorySource = 'direct' | 'channel';
@@ -158,8 +158,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
       return t('chat-history-with', { 0: targetFriend?.properties.note || targetFriend?.name || targetName });
     }
 
-    const channelLabel = currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name;
-    return t('chat-history-channel', { 0: channelLabel });
+    return t('chat-history-channel', { 0: getChannelDisplayName(currentChannel, t) });
   };
 
   const title = getTitle();

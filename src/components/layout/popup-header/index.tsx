@@ -1,5 +1,4 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
@@ -15,8 +14,6 @@ interface PopupHeaderProps {
 }
 
 const PopupHeader: React.FC<PopupHeaderProps> = React.memo(({ title, buttons, popupType, isFullscreen, onMinimize, onMaximize, onRestore, onClose }) => {
-  const { t } = useTranslation();
-
   const handleMinimizeButtonClick = () => {
     onMinimize();
   };
@@ -42,7 +39,7 @@ const PopupHeader: React.FC<PopupHeaderProps> = React.memo(({ title, buttons, po
         className="flex flex-row gap-[5px] items-center justify-between px-[10px] before:inline-block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/rc_logo_small.svg')] before:bg-no-repeat before:bg-center before:bg-auto"
         data-popup-type={popupType}
       >
-        <div className="overflow-hidden text-ellipsis text-[13px] whitespace-nowrap">{t(title)}</div>
+        <div className="overflow-hidden text-ellipsis text-[13px] whitespace-nowrap">{title}</div>
       </div>
       <div className="flex gap-[5px] items-center justify-end min-w-fit mr-[10px] [-webkit-app-region:no-drag] cursor-pointer">
         {buttons.includes('minimize') && (
