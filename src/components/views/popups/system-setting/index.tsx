@@ -7,12 +7,15 @@ import * as ipc from '@/main/ipc';
 
 import { useSoundPlayer } from '@/providers/SoundPlayer';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 import { objectDiff } from '@/utils';
 
 type SystemSettingPopupProps = Types.PopupProps<'systemSetting'>;
 
 const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, userSettings: userSettingsData, systemSettings: systemSettingsData }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const { playSound } = useSoundPlayer();
   const activeInputRef = useRef<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -256,9 +259,10 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
   };
 
   const handleConfirmButtonClick = () => {
-    ipc.systemSettings.set(objectDiff(systemSettings, systemSettingsData));
-    ipc.socket.send('editUserSetting', { update: objectDiff(userSettings, userSettingsData) });
-    ipc.popup.close(id);
+    submitAndClose(() => {
+      ipc.systemSettings.set(objectDiff(systemSettings, systemSettingsData));
+      ipc.socket.send('editUserSetting', { update: objectDiff(userSettings, userSettingsData) });
+    });
   };
 
   const handleCloseButtonClick = () => {

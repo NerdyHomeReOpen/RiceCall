@@ -17,6 +17,7 @@ import { GUEST_TEXT_GAP_MAX_SECONDS, GUEST_TEXT_WAIT_MAX_SECONDS, MEMBER_TEXT_MA
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useChannelSettingModeratorContextMenu } from '@/hooks/context-menus/useChannelSettingModeratorContextMenu';
 import { useChannelSettingBlockedMemberContextMenu } from '@/hooks/context-menus/useChannelSettingBlockedMemberContextMenu';
@@ -26,7 +27,7 @@ import AnnouncementEditor from '@/components/features/announcement-editor';
 import { objectDiff } from '@/utils';
 import { sorterBy, getNextSortDirection, getSortIndicator } from '@/utils/sorter';
 import { applyEntityUpdate } from '@/utils/entity-update';
-import { getPermissionText } from '@/utils/language';
+import { getChannelDisplayName, getPermissionText } from '@/utils/language';
 
 type ChannelSettingPopupProps = Types.PopupProps<'channelSetting'>;
 type ChannelMemberRow = Types.Member<Types.ServerMember & Types.ChannelMember>;
@@ -130,6 +131,7 @@ ChannelSettingBlockedMemberRow.displayName = 'ChannelSettingBlockedMemberRow';
 
 const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id, server, channel: channelData, channelMembers: channelMembersData }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const startXRef = useRef<number>(0);
   const startWidthRef = useRef<number>(0);
   const isResizingModeratorColumn = useRef<boolean>(false);
@@ -320,13 +322,9 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
 
   const handleConfirmButtonClick = () => {
     // The password is null below ChannelMod, so compare it as text; the input shows it the same way.
-    editChannel(
-      server.serverId,
-      channel.channelId,
-      objectDiff<Types.Channel & { password: string }>({ ...channel, password: channel.password ?? '' }, { ...channelData, password: channelData.password ?? '' }),
-    );
+    const update = objectDiff<Types.Channel & { password: string }>({ ...channel, password: channel.password ?? '' }, { ...channelData, password: channelData.password ?? '' });
 
-    ipc.popup.close(id);
+    submitAndClose(() => editChannel(server.serverId, channel.channelId, update));
   };
 
   const handleCloseButtonClick = () => {
@@ -355,6 +353,19 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
     return () => unsubscribe();
   }, [channel.channelId]);
 
+  useEffect(() => {
+    const unsubscribe = ipc.socket.on('serverMemberUpdate', (...args) => {
+      setChannelMembers((prev) =>
+        args.reduce(
+          (members, item) => members.map((member) => (member.userId === item.userId && member.properties.serverId === item.serverId ? applyEntityUpdate(member, item.update) : member)),
+          prev,
+        ),
+      );
+    });
+
+    return () => unsubscribe();
+  }, []);
+
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
@@ -372,15 +383,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
             <div className="row">
               <div className="input-box col">
                 <div className="label">{t('channel-name')}</div>
-                <input
-                  name="channel-name"
-                  type="text"
-                  value={isLobby ? t(`${channel.name}`) : channel.name}
-                  maxLength={32}
-                  disabled={isLobby}
-                  onChange={handleChannelNameChange}
-                  readOnly={isReadOnly}
-                />
+                <input name="channel-name" type="text" value={getChannelDisplayName(channel, t)} maxLength={32} disabled={isLobby} onChange={handleChannelNameChange} readOnly={isReadOnly} />
               </div>
               <div className="input-box col">
                 <div className="label">{t('user-limit')}</div>

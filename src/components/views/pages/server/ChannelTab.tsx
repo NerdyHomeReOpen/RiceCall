@@ -15,6 +15,8 @@ import { useLocateMeContext } from '@/providers/LocateMe';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useChannelContextMenu } from '@/hooks/context-menus/useChannelContextMenu';
 
+import { getChannelDisplayName } from '@/utils/language';
+
 import UserTab from './UserTab';
 
 interface ChannelTabProps {
@@ -168,7 +170,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
           className={`inline-block min-w-[14px] min-h-[14px] cursor-pointer bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${(ICON_POSITIONS[isLobby ? 'lobby' : channel.visibility] ?? DEFAULT_ICON_POSITIONS)[isExpanded ? 1 : 0]}`}
           onClick={handleTabExpandedClick}
         />
-        <div className={`truncate ${isReceptionLobby ? 'text-text-warning' : 'text-text-color-secondary'}`}>{isLobby ? t(`lobby`) : channel.name}</div>
+        <div className={`truncate ${isReceptionLobby ? 'text-text-warning' : 'text-text-color-secondary'}`}>{getChannelDisplayName(channel, t)}</div>
         {!isReadonlyChannel && <div className="text-text-muted">{`(${channelMembers.length}${channel.userLimit > 0 ? `/${channel.userLimit}` : ''})`}</div>}
         {isInChannel && !isExpanded && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.svg')] bg-no-repeat bg-cover" />}
       </div>

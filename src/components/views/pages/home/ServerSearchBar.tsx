@@ -106,8 +106,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
   const selectServer = useCallback(
     (server: Types.Server) => {
       if (getIsLoading() || user.currentServerId === server.serverId) return;
-      loadServer(server.specialId || server.displayId);
-      ipc.socket.send('connectServer', { serverId: server.serverId });
+      loadServer(server.serverId, server.specialId || server.displayId);
       clearSearchState();
     },
     [user.currentServerId, getIsLoading, loadServer],

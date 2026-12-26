@@ -27,7 +27,7 @@ import ServerPage from '@/components/views/pages/server';
 
 const RootPageComponent: React.FC = React.memo(() => {
   const { t } = useTranslation();
-  const { getIsLoading, loadServer, stopLoading } = useLoading();
+  const { getIsLoading, loadServer } = useLoading();
   const [selectedTab, setSelectedTab] = useState<'home' | 'friends' | 'server'>('home');
 
   const user = useAppSelector(
@@ -63,15 +63,12 @@ const RootPageComponent: React.FC = React.memo(() => {
   useEffect(() => {
     if (user.currentServerId) setSelectedTab('server');
     else if (!user.currentServerId) setSelectedTab('home');
-
-    stopLoading();
-  }, [user.currentServerId, stopLoading]);
+  }, [user.currentServerId]);
 
   useEffect(() => {
     const onServerSelect = (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; sentAt: number }) => {
       if (getIsLoading() || user.currentServerId === data.serverId) return;
-      loadServer(data.serverDisplayId);
-      ipc.socket.send('connectServer', { serverId: data.serverId });
+      loadServer(data.serverId, data.serverDisplayId);
     };
 
     const unsubscribe = ipc.server.onSelect(onServerSelect);

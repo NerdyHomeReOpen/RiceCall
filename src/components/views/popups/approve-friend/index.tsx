@@ -8,12 +8,14 @@ import * as ipc from '@/main/ipc';
 
 import { approveFriendApplication, openCreateFriendGroup } from '@/actions';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
 type ApproveFriendPopupProps = Types.PopupProps<'approveFriend'>;
 
 const ApproveFriendPopup: React.FC<ApproveFriendPopupProps> = React.memo(({ id, senderId }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
   const [friendNotes, setFriendNotes] = useState<string>('');
   const [friendGroupId, setFriendGroupId] = useState<Types.MyFriendGroup['friendGroupId']>('');
@@ -31,8 +33,7 @@ const ApproveFriendPopup: React.FC<ApproveFriendPopupProps> = React.memo(({ id, 
   };
 
   const handleAddButtonClick = () => {
-    approveFriendApplication(senderId, friendGroupId || null, friendNotes);
-    ipc.popup.close(id);
+    submitAndClose(() => approveFriendApplication(senderId, friendGroupId || null, friendNotes));
   };
 
   const handleCloseButtonClick = () => {

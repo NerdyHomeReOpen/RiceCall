@@ -9,7 +9,7 @@ import { useContextMenu } from '@/providers/ContextMenu';
 import { useAppSelector } from '@/hooks/useStore';
 import { useChannelEventContextMenu } from '@/hooks/context-menus/useChannelEventContextMenu';
 
-import { getFormatDate } from '@/utils/language';
+import { getChannelDisplayName, getFormatDate } from '@/utils/language';
 
 interface EventTabProps {
   event: Types.ChannelEvent;
@@ -50,8 +50,7 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
 
   const getChannelName = (channelId: string | null) => {
     const channel = channels.find((c) => c.channelId === channelId);
-    if (!channel) return '';
-    return channel.isLobby ? t(channel.name) : channel.name;
+    return channel ? getChannelDisplayName(channel, t) : '';
   };
 
   const getActionContent = (channelEvent: Types.ChannelEvent) => {
@@ -182,7 +181,7 @@ const ChannelEventPopup: React.FC = React.memo(() => {
       <div className="popup-body">
         <div className="flex flex-col w-full overflow-y-auto" style={isCurrentChannelTab ? {} : { display: 'none' }}>
           <div className="sticky top-0 flex items-center justify-start py-[5px] px-[15px] text-text-color-quaternary bg-popup-background border-b border-text-color-octonary before:inline-block before:w-[16px] before:min-w-[16px] before:h-[16px] before:min-h-[16px] before:mr-[4px] before:content-[''] before:bg-[url('/mylocation.svg')] before:bg-no-repeat before:bg-auto">
-            {currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name}
+            {getChannelDisplayName(currentChannel, t)}
           </div>
           {sortedCurrentChannelEvents.map((event, index) => (
             <EventTab key={index} event={event} section="current" />

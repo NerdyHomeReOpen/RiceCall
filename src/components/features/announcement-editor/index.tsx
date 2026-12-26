@@ -19,8 +19,10 @@ import MarkdownContent from '@/components/features/markdown-content';
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
 import { ImageNode } from '@/extensions/image-node';
+import { LineBreak } from '@/extensions/line-break';
 
-import { fromTags, toTags } from '@/utils/tag-converter';
+import { getEditorHtml } from '@/utils/editor-html';
+import { fromTags } from '@/utils/tag-converter';
 import { showFailure } from '@/utils/show-failure';
 
 interface AnnouncementEditorProps {
@@ -36,9 +38,9 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
   const { showColorPicker, showEmojiPicker, showEmbedLinkInput } = useContextMenu();
 
   const editor = useEditor({
-    extensions: [StarterKit, Color, TextAlign.configure({ types: ['paragraph', 'heading'] }), TextStyle, FontFamily, FontSize, EmojiNode, YouTubeNode, TwitchNode, KickNode, ImageNode],
+    extensions: [StarterKit, Color, TextAlign.configure({ types: ['paragraph', 'heading'] }), TextStyle, FontFamily, FontSize, EmojiNode, YouTubeNode, TwitchNode, KickNode, ImageNode, LineBreak],
     content: fromTags(announcement),
-    onUpdate: ({ editor }) => onChange(toTags(editor.getHTML())),
+    onUpdate: ({ editor }) => onChange(getEditorHtml(editor)),
     immediatelyRender: false,
   });
 

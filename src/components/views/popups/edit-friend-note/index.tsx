@@ -7,10 +7,13 @@ import type * as Types from '@/types';
 
 import { editFriend } from '@/actions';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 type EditFriendNotePopupProps = Types.PopupProps<'editFriendNote'>;
 
 const EditFriendNotePopup: React.FC<EditFriendNotePopupProps> = React.memo(({ id, friend }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const [friendNote, setFriendNote] = useState<string>(friend.properties.note);
 
   const handleFriendNoteChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -18,8 +21,7 @@ const EditFriendNotePopup: React.FC<EditFriendNotePopupProps> = React.memo(({ id
   };
 
   const handleSaveButtonClick = () => {
-    editFriend(friend.userId, { note: friendNote });
-    handleCloseButtonClick();
+    submitAndClose(() => editFriend(friend.userId, { note: friendNote }));
   };
 
   const handleCloseButtonClick = () => {

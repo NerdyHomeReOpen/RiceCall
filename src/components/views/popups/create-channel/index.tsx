@@ -7,12 +7,15 @@ import * as ipc from '@/main/ipc';
 
 import { createChannel } from '@/actions';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 import { getDefaultChannel } from '@/utils/default';
 
 type CreateChannelPopupProps = Types.PopupProps<'createChannel'>;
 
 const CreateChannelPopup: React.FC<CreateChannelPopupProps> = React.memo(({ id, serverId, parent }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const [channelName, setChannelName] = useState<string>(getDefaultChannel({ type: 'channel' }).name);
   const canSubmit = channelName.trim().length > 0;
 
@@ -22,8 +25,7 @@ const CreateChannelPopup: React.FC<CreateChannelPopupProps> = React.memo(({ id, 
 
   const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
-    createChannel(serverId, { name: channelName, categoryId: parent?.channelId || null });
-    ipc.popup.close(id);
+    submitAndClose(() => createChannel(serverId, { name: channelName, categoryId: parent?.channelId || null }));
   };
 
   const handleCloseButtonClick = () => {

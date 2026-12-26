@@ -65,10 +65,10 @@ const initialDataLoader: Types.PopupLoaders = {
     const [parent] = await Promise.all([parentPromise]);
     return { parent };
   },
-  directMessage: async ({ targetId, event, message }) => {
+  directMessage: async ({ targetId }) => {
     const targetPromise = read(fetchUser({ userId: targetId }));
     const [target] = await Promise.all([targetPromise]);
-    return { target: required(target, 'target'), event, message };
+    return { target: required(target, 'target') };
   },
   editChannelOrder: async ({ userId, serverId }: { userId: string; serverId: string }) => {
     const channelsPromise = read(fetchChannels({ userId, serverId }));

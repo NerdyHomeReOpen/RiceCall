@@ -615,8 +615,9 @@
     }
   }
 
+  /* One look for all Markdown: official announcements, and what the App's editors save (server and channel announcements, messages), have the same structure. */
   .markdown-content {
-    @apply select-text;
+    @apply min-w-0 max-w-full leading-[1.5] wrap-anywhere select-text;
   }
 
   .markdown-content h1 {
@@ -628,11 +629,20 @@
   }
 
   .markdown-content h3 {
-    @apply mt-[16px] mb-[8px] text-[13px];
+    @apply mt-[16px] mb-[8px] text-[14px];
+  }
+
+  .markdown-content p,
+  .markdown-content ul,
+  .markdown-content ol,
+  .markdown-content blockquote,
+  .markdown-content pre,
+  .markdown-content table {
+    @apply my-[10px];
   }
 
   .markdown-content p {
-    @apply block items-center wrap-break-word whitespace-pre-wrap;
+    @apply whitespace-pre-wrap;
   }
 
   .markdown-content span {
@@ -640,7 +650,7 @@
   }
 
   .markdown-content a {
-    @apply font-medium text-text-link wrap-break-word whitespace-pre-wrap no-underline underline-offset-[2px] cursor-pointer;
+    @apply font-medium text-text-link whitespace-pre-wrap no-underline underline-offset-[2px] cursor-pointer;
 
     &:hover {
       @apply text-text-link-hover underline;
@@ -649,19 +659,49 @@
 
   .markdown-content ul,
   .markdown-content ol {
-    @apply mt-[4px] ml-[16px] list-outside;
+    @apply pl-[24px] list-outside;
+  }
+
+  .markdown-content ul {
+    @apply list-disc;
+  }
+
+  .markdown-content :is(ul, ol) ul {
+    @apply list-[circle];
+  }
+
+  .markdown-content :is(ul, ol) :is(ul, ol) ul {
+    @apply list-[square];
+  }
+
+  .markdown-content ol {
+    @apply list-decimal;
   }
 
   .markdown-content li {
     @apply mb-[4px];
   }
 
+  .markdown-content li > :is(ul, ol) {
+    @apply mt-[4px] mb-0;
+  }
+
+  /* An editor always has a <p> in a list item; the ones that `getEditorHtml` leaves out when it saves must not show here either. */
+  .markdown-content .tiptap li > p:first-child:not([style], :has(~ p)) {
+    @apply my-0;
+  }
+
   .markdown-content blockquote {
-    @apply my-[4px] pr-[8px] pl-[12px] text-text-color-quaternary indent-0 border-l-4 border-l-border rounded-r-[4px];
+    @apply pr-[8px] pl-[12px] text-text-color-quaternary indent-0 border-l-4 border-l-border rounded-r-[4px];
   }
 
   .markdown-content pre {
     @apply relative;
+  }
+
+  /* The unlayered `.markdown-content code` rule sets the padding, so only !important beats it from a layer. */
+  .markdown-content pre code {
+    @apply block overflow-x-auto p-[8px]!;
   }
 
   .markdown-content hr {
@@ -672,15 +712,21 @@
   }
 
   .markdown-content table {
-    @apply flex flex-col h-auto overflow-y-auto bg-background border border-border;
+    @apply flex flex-col max-w-full h-auto overflow-auto bg-background border border-border;
   }
 
   .markdown-content table thead {
     @apply sticky top-0 flex bg-background-secondary;
   }
 
+  /* Cells keep a minimum width so a table with many columns scrolls instead of squeezing its text. */
   .markdown-content table tr {
-    @apply flex flex-1 flex-row;
+    @apply flex flex-1 flex-row min-w-fit;
+  }
+
+  .markdown-content table tr th,
+  .markdown-content table tr td {
+    @apply min-w-[96px];
   }
 
   .markdown-content table tr:not(.selected):hover {
@@ -735,93 +781,24 @@
     @apply max-w-[min(90%,1024px)];
   }
 
-  /* Official announcements only: chat messages and the announcement editor also use .markdown-content and keep its denser look. */
-  .announcement-content {
-    @apply leading-[1.5] wrap-anywhere;
-  }
-
-  /* `.markdown-content` sets break-word here, which keeps a long URL's full width as the minimum and misaligns table columns. */
-  .announcement-content p,
-  .announcement-content a {
-    @apply wrap-anywhere;
-  }
-
-  .announcement-content > :first-child {
-    @apply mt-0;
-  }
-
-  .announcement-content > :last-child {
-    @apply mb-0;
-  }
-
-  .announcement-content h3 {
-    @apply text-[14px];
-  }
-
-  .announcement-content p,
-  .announcement-content ul,
-  .announcement-content ol,
-  .announcement-content blockquote,
-  .announcement-content pre,
-  .announcement-content table {
-    @apply my-[10px];
-  }
-
-  .announcement-content ul,
-  .announcement-content ol {
-    @apply ml-0 pl-[24px];
-  }
-
-  .announcement-content ul {
-    @apply list-disc;
-  }
-
-  .announcement-content :is(ul, ol) ul {
-    @apply list-[circle];
-  }
-
-  .announcement-content :is(ul, ol) :is(ul, ol) ul {
-    @apply list-[square];
-  }
-
-  .announcement-content ol {
-    @apply list-decimal;
-  }
-
-  .announcement-content li > :is(ul, ol) {
-    @apply mt-[4px] mb-0;
-  }
-
-  /* The unlayered `.markdown-content code` rule sets the padding, so only !important beats it from a layer. */
-  .announcement-content pre code {
-    @apply block overflow-x-auto p-[8px]!;
-  }
-
-  .announcement-content table {
-    @apply max-w-full overflow-x-auto;
-  }
-
-  /* Cells keep a minimum width so a table with many columns scrolls instead of squeezing its text. */
-  .announcement-content table tr {
-    @apply min-w-fit;
-  }
-
-  .announcement-content table tr th,
-  .announcement-content table tr td {
-    @apply min-w-[96px];
-  }
-
-  /* Both classes are needed to outrank `.markdown-content img:not(.markdown-emoji)`. */
+  /* Only a picture in an official announcement can be as wide as the text. Both classes are needed to outrank `.markdown-content img:not(.markdown-emoji)`. */
   .markdown-content.announcement-content img {
     @apply max-w-full;
   }
 
-  .markdown-container {
-    @apply flex-1 overflow-x-hidden;
+  /* The box around the content sets the distance to its first and last element. An editor has one element more in between. */
+  .markdown-content > :first-child,
+  .markdown-content > .tiptap > :first-child {
+    @apply mt-0;
   }
 
-  .markdown-table-wrapper {
-    @apply max-w-full overflow-x-auto bg-transparent;
+  .markdown-content > :last-child,
+  .markdown-content > .tiptap > :last-child {
+    @apply mb-0;
+  }
+
+  .markdown-container {
+    @apply flex-1 overflow-x-hidden;
   }
 
   .markdown-code-wrapper {
@@ -1226,7 +1203,12 @@
   }
 
   .dialog-message {
-    @apply flex items-center justify-center;
+    @apply flex items-center-safe justify-center;
+  }
+
+  /* A dialog has a fixed size, so its text stays as dense as the rest of the window. */
+  .dialog-message .markdown-content {
+    @apply leading-[normal];
   }
 }
 

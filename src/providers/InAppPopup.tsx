@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
@@ -17,6 +18,7 @@ interface InAppPopupProviderProps {
 }
 
 const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.Element => {
+  const { t } = useTranslation();
   const [popups, setPopups] = useState<Types.Popup[]>([]);
   const [minimizedIds, setMinimizedIds] = useState<Set<string>>(new Set());
   const holdingPopupIdRef = useRef<string | null>(null);
@@ -24,15 +26,24 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
   const popupsRef = useRef<Types.Popup[]>([]);
   const minimizedPopups = popups.filter((p) => minimizedIds.has(p.id));
 
-  const close = useCallback((id: string) => {
-    setMinimizedIds((prev) => {
-      const next = new Set(prev);
-      next.delete(id);
-      return next;
-    });
-
-    setPopups((prev) => prev.filter((p) => p.id !== id));
+  // Two popups can be asked for before React renders the first one, so the list itself has to be current at once.
+  const updatePopups = useCallback((update: (popups: Types.Popup[]) => Types.Popup[]) => {
+    popupsRef.current = update(popupsRef.current);
+    setPopups(popupsRef.current);
   }, []);
+
+  const close = useCallback(
+    (id: string) => {
+      setMinimizedIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+
+      updatePopups((prev) => prev.filter((p) => p.id !== id));
+    },
+    [updatePopups],
+  );
 
   const minimize = useCallback((id: string) => {
     setMinimizedIds((prev) => {
@@ -76,9 +87,9 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
       const popupHeight = popup.size.height;
       const centerX = Math.max(0, (screenWidth - popupWidth) / 2);
       const centerY = Math.max(0, (screenHeight - popupHeight) / 2);
-      setPopups((prev) => [...prev, { ...popup, position: { top: centerY, left: centerX } }]);
+      updatePopups((prev) => [...prev, { ...popup, position: { top: centerY, left: centerX } }]);
     },
-    [close, restore],
+    [close, restore, updatePopups],
   );
 
   useEffect(() => {
@@ -169,10 +180,6 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
     };
   }, []);
 
-  useEffect(() => {
-    popupsRef.current = popups;
-  }, [popups]);
-
   return (
     <>
       {popups.map((popup) => (
@@ -190,7 +197,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
         >
           {!popup.hideHeader && (
             <PopupHeader
-              title={popup.title}
+              title={popup.getTitle(t)}
               buttons={popup.buttons}
               popupType={popup.type}
               isFullscreen={false}
@@ -206,7 +213,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
       {minimizedPopups.length > 0 && (
         <div className="fixed bottom-[12px] left-[12px] z-9999 flex flex-row flex-wrap gap-[6px] items-center">
           {minimizedPopups.map((popup) => (
-            <MaximizedPopup key={popup.id} id={popup.id} title={popup.title} buttons={popup.buttons} onRestore={() => restore(popup.id)} />
+            <MaximizedPopup key={popup.id} id={popup.id} title={popup.getTitle(t)} buttons={popup.buttons} onRestore={() => restore(popup.id)} />
           ))}
         </div>
       )}

@@ -18,6 +18,7 @@ import { SERVER_SLOGAN_MAX_LENGTH } from '@/shared/limits';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useServerSettingMemberContextMenu } from '@/hooks/context-menus/useServerSettingMemberContextMenu';
 import { useServerSettingBlockedMemberContextMenu } from '@/hooks/context-menus/useServerSettingBlockedMemberContextMenu';
@@ -143,6 +144,7 @@ ServerSettingBlockedMemberRow.displayName = 'ServerSettingBlockedMemberRow';
 
 const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, server: serverData, serverMembers: serverMembersData, memberApplications: memberApplicationsData }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const startXRef = useRef<number>(0);
@@ -378,8 +380,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
 
   const handleSaveButtonClick = () => {
     if (!canSubmit) return;
-    editServer(server.serverId, objectDiff(server, serverData));
-    ipc.popup.close(id);
+    submitAndClose(() => editServer(server.serverId, objectDiff(server, serverData)));
   };
 
   const handleCloseButtonClick = () => {

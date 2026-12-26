@@ -20,7 +20,7 @@ import MarkdownContent from '@/components/features/markdown-content';
 
 import Logger from '@/utils/logger';
 import { getDefaultFriendGroup } from '@/utils/default';
-import { getFormatDate } from '@/utils/language';
+import { getChannelDisplayName, getFormatDate } from '@/utils/language';
 
 type ChatHistoryPopupProps = Types.PopupProps<'chatHistory'>;
 type HistorySource = 'direct' | 'channel';
@@ -115,7 +115,7 @@ const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ grou
   };
 
   return (
-    <div className="flex flex-col gap-[3px] items-start justify-start min-w-0 [&_.markdown-content_*]:wrap-anywhere">
+    <div className="flex flex-col gap-[3px] items-start justify-start min-w-0">
       <div className="flex flex-row gap-[3px] items-center overflow-hidden">
         <div className="overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline text-text-username" onClick={handleUsernameClick}>
           {group.sender.properties.nickname || group.sender.name}
@@ -158,8 +158,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
       return t('chat-history-with', { 0: targetFriend?.properties.note || targetFriend?.name || targetName });
     }
 
-    const channelLabel = currentChannel.isLobby ? t(currentChannel.name) : currentChannel.name;
-    return t('chat-history-channel', { 0: channelLabel });
+    return t('chat-history-channel', { 0: getChannelDisplayName(currentChannel, t) });
   };
 
   const title = getTitle();

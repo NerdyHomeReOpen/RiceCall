@@ -88,7 +88,7 @@ export function connectSocket(token: string): void {
     });
   });
 
-  socket.on('error', (payload: unknown) => handleSocketError(payload, openError));
+  socket.on('error', (payload: unknown) => handleSocketError(payload, { openError, notifyScreens: (failure) => broadcast('socket-failure', failure) }));
 
   // The Manager emits these two, not the socket.
   socket.io.on('reconnect', (attemptNumber) => {
@@ -114,6 +114,19 @@ export function disconnectSocket(): void {
   if (!socket) return;
   socket.emit('disconnectUser');
   socket.disconnect();
+  socket = null;
+}
+
+// Main Service closes the connection once it knows that the user left, so its close confirms that the message arrived.
+export async function leaveMainService(): Promise<void> {
+  const current = socket;
+  if (!current?.connected) return;
+
+  await new Promise<void>((resolve) => {
+    current.once('disconnect', () => resolve());
+    current.emit('disconnectUser');
+  });
+
   socket = null;
 }
 

@@ -1,16 +1,21 @@
+import type * as Types from '@/types';
+
 import { modules } from '@/main/modules';
 
 export const accounts = {
-  get: (): Record<string, { isAutoLoginEnabled: boolean; rememberAccount: boolean; password: string }> => {
+  get: (): Record<string, Types.RememberedAccount> => {
     return modules.default.getAccounts();
   },
-  add: (account: string, data: { isAutoLoginEnabled: boolean; rememberAccount: boolean; password: string }): void => {
+  getPassword: (account: string): string => {
+    return modules.default.getAccountPassword(account);
+  },
+  add: (account: string, data: Types.RememberedAccount & { password: string }): void => {
     modules.default.addAccount(account, data);
   },
   delete: (account: string): void => {
     modules.default.deleteAccount(account);
   },
-  onUpdate: (callback: (accounts: Record<string, { isAutoLoginEnabled: boolean; rememberAccount: boolean; password: string }>) => void): (() => void) => {
+  onUpdate: (callback: (accounts: Record<string, Types.RememberedAccount>) => void): (() => void) => {
     return modules.default.listen('accounts', callback);
   },
 };

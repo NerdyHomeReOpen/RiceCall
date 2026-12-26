@@ -72,7 +72,7 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
     user,
     currentServer,
     currentChannel,
-    member: sender,
+    sender,
     onlineMember: senderOnlineMember,
   });
 
@@ -88,7 +88,7 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
   };
 
   return (
-    <div className="flex flex-col gap-[3px] items-start justify-start min-w-0 [&_.markdown-content_*]:wrap-anywhere">
+    <div className="flex flex-col gap-[3px] items-start justify-start min-w-0">
       <div className="flex flex-row gap-[3px] items-center overflow-hidden" onContextMenu={handleMessageContextMenu}>
         {sender.properties.effectivePermissionLevel >= Permission.ChannelMod && <div className={`permission-${sender.gender} permission-lv-${sender.properties.effectivePermissionLevel}`} />}
         {hasVip && <div className={`vip-icon vip-${sender.vip}`} />}

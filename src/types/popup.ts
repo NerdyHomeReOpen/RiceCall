@@ -23,7 +23,12 @@ import type {
 } from './index';
 
 type NoData = Record<never, never>;
-type DialogData = DialogPopupData & { error?: Error };
+
+// message is a translation key; text is shown as it is, because the App translated it already and it can contain names.
+type DialogData = DialogPopupData & { text?: string; error?: Error };
+
+// A message for the direct message window; shakeWindow also shakes it.
+export type DirectMessageEvent = { event: 'directMessage' | 'shakeWindow'; message: DirectMessage | DirectMessageNotice };
 
 export type PopupInitialData = {
   aboutUs: NoData;
@@ -46,7 +51,7 @@ export type PopupInitialData = {
   dialogInfo: DialogData;
   dialogSuccess: DialogData;
   dialogWarning: DialogData;
-  directMessage: { target: User; event?: 'directMessage' | 'shakeWindow'; message?: DirectMessage | DirectMessageNotice };
+  directMessage: { target: User };
   editChannelName: { serverId: Server['serverId']; channel: MyChannel };
   editChannelOrder: { serverId: Server['serverId'] };
   editFriendNote: { friend: MyFriend };
@@ -78,7 +83,7 @@ export type PopupRequestData = {
   blockMember: { userId: User['userId']; serverId: Server['serverId'] };
   channelSetting: { userId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
   createChannel: { userId: User['userId']; serverId: Server['serverId']; channelId?: Channel['channelId'] };
-  directMessage: { targetId: User['userId']; event?: 'directMessage' | 'shakeWindow'; message?: DirectMessage | DirectMessageNotice };
+  directMessage: { targetId: User['userId'] };
   editChannelOrder: { userId: User['userId']; serverId: Server['serverId'] };
   editChannelName: { userId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
   editFriendNote: { userId: User['userId']; targetId: User['userId'] };
