@@ -16,7 +16,7 @@ interface AnnouncementContentProps {
   content: string;
 }
 
-// Official announcements only; server and channel announcements are editor HTML and use MarkdownContent.
+// Official announcements only, which are written in Markdown. MarkdownContent shows server and channel announcements, which an editor saved as HTML; both look the same.
 const AnnouncementContent: React.FC<AnnouncementContentProps> = React.memo(({ content }) => {
   const { i18n } = useTranslation();
   const { selectImage } = useImageViewer();

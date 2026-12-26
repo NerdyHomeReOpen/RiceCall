@@ -24,7 +24,7 @@ import { useAppSelector } from '@/hooks/useStore';
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
 import { ImageNode } from '@/extensions/image-node';
-import { ChatEnter } from '@/extensions/chat-enter';
+import { LineBreak } from '@/extensions/line-break';
 
 import MessageContent from '@/components/features/message-content';
 import BadgeList from '@/components/features/badge-list';
@@ -32,7 +32,7 @@ import LevelIcon from '@/components/features/level-icon';
 import UnreadMessageAlert from '@/components/features/unread-message-alert';
 
 import { getDirectMessagePopupId } from '@/utils/direct-message';
-import { toTags } from '@/utils/tag-converter';
+import { getEditorHtml } from '@/utils/editor-html';
 import { Env } from '@/utils/env';
 import { showFailure } from '@/utils/show-failure';
 
@@ -67,9 +67,22 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   const { showEmojiPicker } = useContextMenu();
 
   const editor = useEditor({
-    extensions: [StarterKit, Color, TextAlign.configure({ types: ['paragraph', 'heading'] }), TextStyle, FontFamily, FontSize, EmojiNode, YouTubeNode, TwitchNode, KickNode, ImageNode, ChatEnter],
+    extensions: [
+      StarterKit,
+      Color,
+      TextAlign.configure({ types: ['paragraph', 'heading'] }),
+      TextStyle,
+      FontFamily,
+      FontSize,
+      EmojiNode,
+      YouTubeNode,
+      TwitchNode,
+      KickNode,
+      ImageNode,
+      LineBreak.configure({ isEnterSend: true }),
+    ],
     content: '',
-    onUpdate: ({ editor }) => setMessageInput(toTags(editor.getHTML())),
+    onUpdate: ({ editor }) => setMessageInput(getEditorHtml(editor)),
     immediatelyRender: false,
   });
 
