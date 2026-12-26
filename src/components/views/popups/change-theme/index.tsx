@@ -210,7 +210,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="flex flex-col h-full bg-[url('/channel/dialog_body_bg.svg')] bg-no-repeat bg-center bg-cover">
+        <div className="flex flex-col h-full bg-[url('/dialog_body_bg.svg')] bg-no-repeat bg-center bg-cover">
           <div className="flex w-full mr-[30px]">
             <div className="w-full m-px rounded-[8px]">
               <div>

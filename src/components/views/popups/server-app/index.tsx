@@ -23,7 +23,7 @@ const ServerAppPopup: React.FC<ServerAppPopupProps> = React.memo(({ id, server }
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="flex gap-[8px] items-center justify-evenly w-full h-[80px] bg-[url('/channel/dialog_body_bg.svg')] bg-no-repeat bg-center bg-cover">
+        <div className="flex gap-[8px] items-center justify-evenly w-full h-[80px] bg-[url('/dialog_body_bg.svg')] bg-no-repeat bg-center bg-cover">
           <div className="flex flex-col items-center w-[55px] cursor-pointer disabled">
             <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_vote.svg')]" />
             <div className="mt-[4px] text-[12px] text-center">{t('vote')}</div>
