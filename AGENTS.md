@@ -22,7 +22,7 @@ The Blueprint has no module specification for the App; its shared rules apply (c
 
 - Screens send every HTTP request (Main Service, StaticJson) through `ipc.*`, implemented in `src/main/` by an `electron.ts` for the Electron main process and a `web.ts` for the web version. Only `src/api/` calls `fetch` and only `src/main/` imports `@/api`; ESLint checks both, because the Electron renderer has no login token and its own calls would get 401.
 - Requests never throw: a failure comes back in the `ApiResult`, and a screen that wants to show it calls `showFailure(result.error)` from `@/utils/show-failure`. Session, account and version failures are handled once in `src/main/api/failures.ts`, and `showFailure` skips them.
-- Read environment variables only through `src/utils/env.ts` and the `env` block of `next.config.ts`; the renderer gets them from the main process. Add new keys to `.env.example`, README and both release workflows.
+- Read environment variables only through `src/utils/env.ts` and the `env` block of `next.config.ts`; the renderer gets them from the main process. Add new keys to `.env.example`, `RiceCallBlueprint/docs/readmes/app.md` and both release workflows.
 - Use `Logger` from `@/utils/logger`.
 - Account, password, username, and channel text limits come from `src/shared/limits.ts` (synced from `RiceCallBlueprint/shared/limits.ts`). Register validation and `MessageInputBox` use them for instant UI hints; Main Service enforces the authoritative rules.
 
