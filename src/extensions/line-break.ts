@@ -194,6 +194,8 @@ export const LineBreak = Extension.create<{ isEnterSend: boolean }>({
         props: {
           handleTextInput: (_, from, to, text) => startBlock(editor, from, to, text),
           clipboardTextParser: parseText,
+          // Pasted text does not take the fonts, sizes and colours of a style sheet; without a closing tag, the style sheet goes on to the end.
+          transformPastedHTML: (html) => html.replace(/<style(?![\w-])[^>]*>[\s\S]*?(?:<\/style(?![\w-])[^>]*>|$)/gi, ''),
         },
       }),
     ];

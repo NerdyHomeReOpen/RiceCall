@@ -191,6 +191,11 @@ export async function openBox(t, name, content = '') {
         const slice = view.someProp('clipboardTextParser', (parse) => parse(text, view.state.selection.$from, false, view));
         view.dispatch(view.state.tr.replaceSelection(slice).setMeta('paste', true));
       }),
+    // What the editor library gets to read when formatted content is pasted.
+    pastedHtml: (html) => {
+      view.someProp('transformPastedHTML', (transform) => void (html = transform(html, view)));
+      return html;
+    },
     // Puts the cursor behind the first appearance of the text.
     moveBehind: (text) =>
       act(async () => {
