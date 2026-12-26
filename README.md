@@ -19,14 +19,6 @@ A voice chat app for groups, for Windows, macOS, Linux and the web. Newly develo
 - [Latest version on GitHub](https://github.com/NerdyHomeReOpen/RiceCall/releases/latest)
 - [Web version](https://app.ricecall.com), nothing to install
 
-## Features
-
-- **Voice groups**: several channels in one group, with free speech or a microphone queue
-- **Chat**: channel messages, friends and private messages
-- **Sound**: audio mixing and recording
-- **Show**: send flowers and hearts in a channel
-- **Management**: roles for groups and channels, announcements and blocking
-
 ## Terms of Use
 
 **[RiceCall](https://github.com/NerdyHomeReOpen/RiceCall)** (hereinafter referred to as RC Voice) is an **independently developed** project by **[NerdyHomeReOpen](https://github.com/NerdyHomeReOpen)** (hereinafter referred to as the Team). **It has no connection whatsoever with the original RaidCall development team, servers, or any official organization.** Please use at your own risk.
@@ -59,14 +51,6 @@ If you would like to take part in the development, join our Discord and fill out
 - [官方網站](https://ricecall.com)
 - [GitHub 最新版本](https://github.com/NerdyHomeReOpen/RiceCall/releases/latest)
 - [網頁版](https://app.ricecall.com)，不用安裝
-
-## 功能
-
-- **語音群**：一個群可以開多個頻道，支援自由發言與排麥
-- **聊天**：頻道訊息、好友與私訊
-- **聲音**：混音與錄音
-- **秀場**：在頻道裡送花和愛心
-- **管理**：群與頻道的身分權限、公告、封鎖
 
 ## 使用聲明
 
