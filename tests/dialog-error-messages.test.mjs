@@ -67,34 +67,33 @@ async function showDialog(t, error) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   const container = document.body.appendChild(new Node(1, 'DIV'));
   const root = createRoot(container);
+
   await act(async () => {
     root.render(createElement(Dialog, { id: 'dialogError', iconType: 'ERROR', error }));
     await settle();
   });
+
   t.after(async () => {
     await act(async () => root.unmount());
     document.body.removeChild(container);
   });
+
   return textOf(container);
 }
 
 test('a failed MP3 conversion shows the translated system message', async (t) => {
   const dir = mkdtempSync(join(tmpdir(), 'ricecall-record-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
-
   const recordTest = { listeners: {}, popups: [], store: { recordSavePath: dir, recordFormat: 'mp3' } };
   recordTest.ipcMain = { on: (channel, listener) => (recordTest.listeners[channel] = listener), handle: noop };
   globalThis.recordTest = recordTest;
-
   const { registerRecordHandlers } = await import('@/main/record/electron');
   registerRecordHandlers();
   recordTest.listeners['save-record']({}, new Uint8Array([1, 2, 3]).buffer);
   for (let i = 0; i < 10 && !recordTest.popups.length; i++) await new Promise((resolve) => setTimeout(resolve, 10));
-
   assert.equal(recordTest.popups.length, 1);
   const error = recordTest.popups[0][2].error;
   assert.equal(error.message, 'system:convert-wav-to-mp3-failed');
-
   const text = await showDialog(t, error);
   assert.match(text, /轉檔至 MP3 失敗/);
   assert.doesNotMatch(text, /convert-wav-to-mp3-failed/);
