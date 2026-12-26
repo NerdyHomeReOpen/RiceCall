@@ -8,6 +8,7 @@ import { useImageViewer } from '@/providers/ImageViewer';
 
 import ActionLink from '@/components/features/action-link';
 
+import { separateCodeBlocks } from '@/utils/code-block';
 import { isInviteLink } from '@/utils/invite-link';
 import { ALLOWED_ATTR, ALLOWED_TAGS, REHYPE_PLUGINS } from '@/utils/markdown-allowlist';
 import { fromTags } from '@/utils/tag-converter';
@@ -61,7 +62,7 @@ const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownTe
 
   const parsed = markdownText.replace(/<@([^>]+)-([^>]+)-([^>]+)>/g, '<tag data-tag="$1-$2-$3"></tag>').replace(/<t:(\d+):(.*?)>/g, '<time data-timestamp="$1"></time>');
   const sanitized = useMemo(() => DOMPurify.sanitize(parsed, { ALLOWED_TAGS, ALLOWED_ATTR }), [parsed]);
-  const converted = useMemo(() => fromTags(sanitized), [sanitized]);
+  const converted = useMemo(() => separateCodeBlocks(fromTags(sanitized)), [sanitized]);
 
   return (
     <div className={`markdown-content image-size-${imageSize}`} style={{ userSelect: isSelectable ? 'text' : 'none' }}>
