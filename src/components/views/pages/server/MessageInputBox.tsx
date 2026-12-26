@@ -26,9 +26,9 @@ import { useAppSelector } from '@/hooks/useStore';
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
 import { ImageNode } from '@/extensions/image-node';
-import { ChatEnter } from '@/extensions/chat-enter';
+import { LineBreak } from '@/extensions/line-break';
 
-import { toTags } from '@/utils/tag-converter';
+import { getEditorHtml } from '@/utils/editor-html';
 import { showFailure } from '@/utils/show-failure';
 
 // Main Service counts the sent HTML without its tags and emoji codes, so line breaks, emoji and embeds add nothing.
@@ -54,11 +54,11 @@ const MessageInputBox: React.FC = React.memo(() => {
       TwitchNode,
       KickNode,
       ImageNode,
-      ChatEnter,
+      LineBreak.configure({ isEnterSend: true }),
     ],
     content: '',
     onUpdate: ({ editor }) => {
-      messageInputRef.current = toTags(editor.getHTML());
+      messageInputRef.current = getEditorHtml(editor);
       setTextLength(getTextLength(editor));
     },
     immediatelyRender: true,

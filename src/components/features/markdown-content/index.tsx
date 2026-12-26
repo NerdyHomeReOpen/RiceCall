@@ -39,7 +39,7 @@ const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownTe
       if (!isInviteLink(props.href)) return <a {...props} target="_blank" rel="noreferrer" />;
       return <ActionLink href={props.href} />;
     },
-    table: ({ ...props }: React.TableHTMLAttributes<HTMLTableElement>) => <table className="markdown-table-wrapper" {...props} />,
+    table: ({ ...props }: React.TableHTMLAttributes<HTMLTableElement>) => <table {...props} />,
     th: ({ ...props }: React.ThHTMLAttributes<HTMLTableHeaderCellElement>) => <th {...props} />,
     td: ({ ...props }: React.TdHTMLAttributes<HTMLTableCellElement>) => <td {...props} />,
     hr: ({ ...props }: React.HTMLAttributes<HTMLHRElement>) => <hr {...props} />,

@@ -48,7 +48,7 @@ const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, text
   return (
     <div className="popup-wrapper" tabIndex={0}>
       <div className="popup-body">
-        <div className="dialog-content">
+        <div className="dialog-content max-h-full overflow-y-auto">
           <div className={`dialog-icon ${DialogIcon[iconType]}`} />
           <div className="dialog-message">
             <MarkdownContent markdownText={`${error ? `(${errorId}) ` : ''}${formattedMessageContents}`} />
