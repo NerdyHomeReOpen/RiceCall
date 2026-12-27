@@ -15,9 +15,8 @@ export function registerWindowHandlers(): void {
       window.setFullScreen(true);
     } else {
       window.maximize();
+      window.webContents.send('maximize');
     }
-
-    window.webContents.send('maximize');
   });
 
   ipcMain.on('window-control-unmaximize', (event) => {
@@ -28,9 +27,8 @@ export function registerWindowHandlers(): void {
       window.setFullScreen(false);
     } else {
       window.unmaximize();
+      window.webContents.send('unmaximize');
     }
-
-    window.webContents.send('unmaximize');
   });
 
   ipcMain.on('window-control-close', (event) => {

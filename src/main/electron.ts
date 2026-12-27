@@ -468,8 +468,19 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     mainWindow?.webContents.send('unmaximize');
   });
 
+  if (process.platform === 'darwin') {
+    mainWindow.on('enter-full-screen', () => {
+      mainWindow?.webContents.send('maximize');
+    });
+
+    mainWindow.on('leave-full-screen', () => {
+      mainWindow?.webContents.send('unmaximize');
+    });
+  }
+
   mainWindow.webContents.on('did-finish-load', () => {
-    mainWindow?.webContents.send(mainWindow?.isMaximized() ? 'maximize' : 'unmaximize');
+    const maximized = process.platform === 'darwin' ? mainWindow?.isFullScreen() : mainWindow?.isMaximized();
+    mainWindow?.webContents.send(maximized ? 'maximize' : 'unmaximize');
     mainWindow?.webContents.navigationHistory.clear();
   });
 

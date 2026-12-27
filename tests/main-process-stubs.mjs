@@ -51,6 +51,7 @@ function createElectron(record) {
     }
 
     static getAllWindows = () => [...windows];
+    static fromWebContents = (contents) => [...windows].find((window) => window.webContents === contents);
     show = () => void (this.isShown = true);
     showInactive = this.show;
     hide = () => void (this.isShown = false);
