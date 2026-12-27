@@ -60,7 +60,8 @@ const StatusDropdown: React.FC<StatusDropdownProps> = React.memo(({ x, y, direct
   return (
     <div
       ref={dropdownRef}
-      className={`context-menu-container absolute top-[20px] z-10000 flex flex-col flex-wrap items-center justify-between w-fit h-fit bg-background rounded-[3px] shadow-box-shadow`}
+      // Narrower than the two sides of the frame, so the column of the icons, which looks like the middle, is left out.
+      className="context-menu-container floating menu-box absolute top-[20px] z-10000 flex flex-col flex-wrap items-center justify-between w-fit h-fit overflow-hidden rounded-[3px] before:[border-image-slice:5_fill]! before:[border-image-width:5px]!"
       style={isVisible ? { top: dropdownY, left: dropdownX } : { opacity: 0 }}
     >
       {STATUS_OPTIONS.map((status) => (

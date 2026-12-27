@@ -178,7 +178,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
       />
       <div className="absolute right-[5px] block w-[16px] h-[16px] bg-background bg-[url('/icon_search.png')] bg-position-[0_0] bg-auto" style={hasInput ? {} : { display: 'none' }} />
       <div
-        className="absolute top-full right-0 left-0 z-10000 w-[220px] max-h-[400px] mt-[4px] overflow-y-auto bg-background rounded-[3px] shadow-box-shadow [&::-webkit-scrollbar]:w-0"
+        className="floating absolute top-full right-0 left-0 z-10000 w-[220px] max-h-[400px] mt-[4px] overflow-y-auto bg-background rounded-[3px] [&::-webkit-scrollbar]:w-0"
         style={hasResults ? {} : { display: 'none' }}
       >
         {exactMatch && (

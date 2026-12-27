@@ -292,13 +292,13 @@ const ServerPageContent: React.FC = React.memo(() => {
   return (
     <>
       <div className={`flex flex-1 min-h-0 ${isChannelUIThreeLineMode ? 'flex-row' : 'flex-col'}`}>
-        <div className="absolute right-[15px] z-1 bg-background rounded-b-[5px] shadow-box-shadow">
+        <div className="floating absolute right-[15px] z-1 bg-background rounded-b-[5px]">
           <div className="group/item flex gap-[5px] place-items-center p-0 cursor-pointer" onClick={handleWidgetMoreButtonClick}>
             <span className="flex w-[20px] h-[16px] bg-[url('/channel/widgetBar_Stretch.png')] bg-[position:0_0] bg-auto group-hover/item:bg-[position:-20px_0] group-active/item:bg-[position:-20px_0]" />
           </div>
         </div>
         <div
-          className={`widget-bar absolute right-[10px] z-1 flex gap-[5px] items-center overflow-hidden bg-background rounded-b-[5px] shadow-box-shadow transition-transform duration-500 ease-linear ${isWidgetExpanded ? 'translate-y-[0%]' : 'translate-y-[-110%]'}`}
+          className={`widget-bar floating absolute right-[10px] z-1 flex gap-[5px] items-center overflow-hidden bg-background rounded-b-[5px] transition-transform duration-500 ease-linear ${isWidgetExpanded ? 'translate-y-[0%]' : 'translate-y-[-110%]'}`}
         >
           <div className="group/item flex gap-[5px] place-items-center px-[25px] py-[3px] cursor-pointer" onClick={handleWidgetAnnouncementClick}>
             <div

@@ -10,7 +10,7 @@ import * as ipc from '@/main/ipc';
 
 import { changeLocale, initI18n } from '@/i18n';
 
-import { getDefaultFont } from '@/utils/default-font';
+import { getFontFamily } from '@/utils/default-font';
 import Logger from '@/utils/logger';
 
 import { store } from '@/store';
@@ -34,13 +34,9 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
 
   useEffect(() => {
     const changeFont = () => {
-      const font = ipc.systemSettings.font.get() || getDefaultFont(ipc.systemSettings.locale.get());
-      new Logger('FONT').info(`Font updated: ${font}`);
-
-      for (const property of ['font-family', '--font-family']) {
-        if (font) document.body.style.setProperty(property, font, 'important');
-        else document.body.style.removeProperty(property);
-      }
+      const fontFamily = getFontFamily(ipc.systemSettings.font.get(), ipc.systemSettings.locale.get());
+      new Logger('FONT').info(`Font updated: ${fontFamily}`);
+      for (const property of ['font-family', '--font-family']) document.body.style.setProperty(property, fontFamily, 'important');
     };
 
     changeFont();

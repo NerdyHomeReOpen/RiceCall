@@ -1,0 +1,54 @@
+import assert from 'node:assert/strict';
+import { readdirSync, readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { test } from 'node:test';
+import sharp from 'sharp';
+
+const { CELLS, CELL_FOLDER } = createRequire(import.meta.url)('../scripts/cut-control-images.cjs');
+const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
+const STYLES = readFileSync(new URL('../src/globals.css', import.meta.url), 'utf8');
+
+const readPixels = async (path) => {
+  const { data, info } = await sharp(PUBLIC + path)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  return { width: info.width, height: info.height, at: (x, y) => data.readUInt32BE((y * info.width + x) * 4) };
+};
+
+test('every state of a control has the same pixels as its part of the picture', async () => {
+  assert.ok(CELLS.length > 30, `only ${CELLS.length} states`);
+
+  for (const { name, picture, left, top, width, height, isTurned } of CELLS) {
+    const [source, cell] = await Promise.all([readPixels(picture), readPixels(`${CELL_FOLDER}/${name}.png`)]);
+    assert.deepEqual([cell.width, cell.height], isTurned ? [height, width] : [width, height], name);
+
+    for (let y = 0; y < height; y++) {
+      for (let x = 0; x < width; x++) {
+        const pixel = isTurned ? cell.at(y, x) : cell.at(x, y);
+        assert.equal(pixel, source.at(left + x, top + y), `${name} at ${x},${y}`);
+      }
+    }
+  }
+});
+
+test('the folder holds the states of the list and nothing else', () => {
+  const files = readdirSync(PUBLIC + CELL_FOLDER).filter((file) => file !== '.DS_Store');
+  assert.deepEqual(files.sort(), CELLS.map(({ name }) => `${name}.png`).sort());
+});
+
+test('every state is used, and loaded before it is needed', () => {
+  // A picture that is first asked for on hover leaves the control without a frame until it is there.
+  const [, preloaded] = STYLES.match(/body::after \{([^}]*)\}/) ?? [];
+
+  assert.ok(preloaded, 'no rule loads the pictures');
+  const rules = STYLES.replace(preloaded, '');
+
+  for (const { name } of CELLS) {
+    const url = `url('/${CELL_FOLDER}/${name}.png')`;
+    assert.ok(rules.includes(url), `${name} is not used`);
+    if (/-(?:hover|active|disabled|selected)$/.test(name)) assert.ok(preloaded.includes(url), `${name} is not loaded early`);
+  }
+});

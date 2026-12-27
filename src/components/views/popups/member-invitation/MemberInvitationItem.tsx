@@ -37,7 +37,7 @@ const MemberInvitationItem: React.FC<MemberInvitationItemProps> = React.memo(({ 
             {getFormatTimeDiff(invitation.sentAt)}
           </div>
         </div>
-        <div className="flex flex-row items-start justify-between h-[80px] p-[2px] bg-background-secondary border border-border">
+        <div className="flex flex-row items-start justify-between min-h-[80px] p-[2px] bg-background-secondary border border-border">
           <div className="col">
             <div className="flex overflow-y-auto text-text-color-quaternary break-all">{t('invite-you-to-be-member')}</div>
             <div className="flex overflow-y-auto text-text-color-quaternary break-all">
@@ -46,10 +46,10 @@ const MemberInvitationItem: React.FC<MemberInvitationItemProps> = React.memo(({ 
           </div>
           <div className="row self-end">
             <div className="flex items-center justify-end min-w-max h-[28px] cursor-pointer">
-              <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleAcceptButtonClick}>
+              <div className="button min-w-0 px-[8px]" onClick={handleAcceptButtonClick}>
                 {t('accept')}
               </div>
-              <div className="flex items-center justify-center h-[23px] p-[3px] mb-[2px] bg-background border border-border hover:bg-hover active:bg-selected" onClick={handleRejectButtonClick}>
+              <div className="button min-w-0 px-[8px]" onClick={handleRejectButtonClick}>
                 {t('reject')}
               </div>
             </div>

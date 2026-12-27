@@ -110,7 +110,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
               {SERVER_TYPES.map((type) => (
                 <div
                   key={type.value}
-                  className="w-1/2 p-[10px] text-center cursor-pointer bg-button-background border border-border rounded-[4px] hover:bg-hover active:bg-selected"
+                  className="button w-1/2 h-auto p-[10px]"
                   onClick={() => {
                     setServerType(type.value as Types.Server['type']);
                     setSection(1);

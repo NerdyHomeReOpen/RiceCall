@@ -47,20 +47,9 @@
   --color-text-nickname: var(--text-nickname);
   --color-notification-toaster-border: var(--notification-toaster-border);
   --color-notification-toaster-background: var(--notification-toaster-background);
-  --color-button-background: var(--button-background);
-  --color-button-background-end: var(--button-background-end);
-  --color-button-primary: var(--button-primary);
-  --color-button-primary-hover: var(--button-primary-hover);
-  --color-button-primary-active: var(--button-primary-active);
-  --color-button-primary-border: var(--button-primary-border);
-  --color-button-success: var(--button-success);
-  --color-button-success-hover: var(--button-success-hover);
-  --color-button-success-active: var(--button-success-active);
-  --color-button-success-border: var(--button-success-border);
   --color-button-auth: var(--button-auth);
   --color-button-auth-hover: var(--button-auth-hover);
   --color-popup-background: var(--popup-background);
-  --color-popup-tab-active: var(--popup-tab-active);
   --color-popup-sidebar-border: var(--popup-sidebar-border);
   --color-text-inverse: var(--text-inverse);
   --color-text-muted: var(--text-muted);
@@ -68,13 +57,16 @@
   --color-text-official: var(--text-official);
   --color-text-friend-server: var(--text-friend-server);
   --color-text-server-tips: var(--text-server-tips);
+  --color-text-menu: var(--text-menu);
+  --color-text-tooltip: var(--text-tooltip);
   --color-border-subtle: var(--border-subtle);
   --color-border-highlight: var(--border-highlight);
+  --color-list-border: var(--list-border);
+  --color-list-hover: var(--list-hover);
+  --color-list-selected: var(--list-selected);
   --color-overlay-backdrop: var(--overlay-backdrop);
   --color-overlay-control: var(--overlay-control);
   --color-overlay-control-hover: var(--overlay-control-hover);
-  --color-surface-light-hover: var(--surface-light-hover);
-  --color-surface-light-active: var(--surface-light-active);
   --color-header-hover: var(--header-hover);
   --color-header-active: var(--header-active);
   --color-banner-background: var(--banner-background);
@@ -105,12 +97,10 @@
   --color-badge-staff-default: var(--badge-staff-default);
   --color-brand-github: var(--brand-github);
   --color-brand-discord: var(--brand-discord);
-  --shadow-box-shadow: var(--box-shadow);
   --shadow-soft: var(--box-shadow-soft);
   --shadow-drop: var(--box-shadow-drop);
   --shadow-card: var(--box-shadow-card);
   --shadow-input-inset: var(--box-shadow-inset);
-  --shadow-focus: var(--box-shadow-focus);
   --shadow-marker: var(--box-shadow-marker);
   --font-app: var(--font-family);
 }
@@ -271,7 +261,6 @@
   --sidebar: #f0f2f4;
   --border: #d6d6d6;
   --border-secondary: #999;
-  --box-shadow: 0 0 4px 0.5px #00000080;
   --hover: #00000010;
   --selected: #00000020;
   --footer-background: #eeeff1;
@@ -293,41 +282,30 @@
   --text-nickname: #6e849b;
   --notification-toaster-border: #f9c55d;
   --notification-toaster-background: #fefee4;
-  --button-background: #fdfdfd;
-  --button-background-end: #ededed;
-  --button-primary: #4aabf0;
-  --button-primary-hover: #53b6f3;
-  --button-primary-active: #49aaef;
-  --button-primary-border: #50a1db;
-  --button-success: #0fb11f;
-  --button-success-hover: #12bc23;
-  --button-success-active: #0fac1e;
-  --button-success-border: #0d9e1b;
   --button-auth: #1680ce;
   --button-auth-hover: #419ddd;
   --popup-background: #f7f7f7;
-  --popup-tab-active: #a7c0e9;
   --popup-sidebar-border: #b4dbec;
-  --select-gradient-start: #fff;
-  --select-gradient-mid: #f3f3f3;
-  --select-gradient-end: #e0e0e0;
   --text-inverse: #fff;
   --text-muted: #808080;
   --text-permission: #25476a;
   --text-official: #0084e3;
   --text-friend-server: #3a9abe;
   --text-server-tips: #436da1;
+  --text-menu: #1e1e1e;
+  --text-menu-disabled: #b4b4b4;
+  --text-button-disabled: #c5c5c5;
+  --text-field-disabled: #777;
+  --text-tooltip: #5f5f5f;
   --text-shadow-light: #fff;
   --border-subtle: #0000001f;
   --border-highlight: #20a5d8;
-  --scrollbar-thumb: #6d6d6d0f;
-  --scrollbar-thumb-border: #6d6d6d26;
-  --scrollbar-thumb-hover: #6d6d6d38;
+  --list-border: #d3d8db;
+  --list-hover: #e9edf2;
+  --list-selected: #dee5eb;
   --overlay-backdrop: #00000080;
   --overlay-control: #0006;
   --overlay-control-hover: #000000b3;
-  --surface-light-hover: #ffffff4d;
-  --surface-light-active: #ffffff96;
   --header-hover: #ffffff1f;
   --header-active: #ffffff36;
   --header-text-glow: #fff9;
@@ -376,11 +354,15 @@
  *   --tw-outline-style to none on every element and break the `border` / `outline` utilities.
  * - box-shadow and transition values (clearer as written; Tailwind's shadow and transform utilities compose
  *   other properties, e.g. `scale-*` sets `scale`, which a `transform` transition would not animate).
- * - background shorthands (`.button*` reset background-image on purpose), background-image URLs and sprite
- *   background-position values, `content`, `appearance`, `-webkit-*`, scrollbar pseudo-elements.
+ * - background-image URLs and sprite background-position values, `border-image`, `content`, `appearance`, `-webkit-*`,
+ *   scrollbar pseudo-elements.
  * - `font-weight: unset` (`font-[unset]` would be read as a font family), `hr`'s dashed top border
  *   (`border-dashed` sets every side's style) and `border*: 0` (`border-0` also sets border-style to solid).
  * Lengths are px arbitrary values, as in the rest of the app.
+ *
+ * The controls are drawn with the pictures in public/ctrl. `border-image` keeps the corners as they are and stretches the middle, on top of a
+ * transparent border of 1px that gives the control its size. It takes a whole file, so a picture with several states side by side is cut into
+ * public/ctrl/cells by scripts/cut-control-images.cjs. Pictures do not follow the theme.
  */
 @layer base {
   * {
@@ -417,23 +399,56 @@
     --font-family: arial, sans-serif;
   }
 
+  /* Loads the pictures that a control only needs later. Without it the frame would be missing for a moment at the first hover or click. */
+  body::after {
+    @apply absolute w-0 h-0;
+
+    content: '';
+    background-image:
+      url('/ctrl/edit_focus_bg.png'), url('/ctrl/menu_bg.png'), url('/ctrl/menu_spliter.png'), url('/ctrl/shadow.png'), url('/ctrl/tooltips_bd.png'), url('/ctrl/cells/button-hover.png'),
+      url('/ctrl/cells/button-active.png'), url('/ctrl/cells/button-disabled.png'), url('/ctrl/cells/button-blue-hover.png'), url('/ctrl/cells/button-blue-active.png'),
+      url('/ctrl/cells/button-green-hover.png'), url('/ctrl/cells/button-green-active.png'), url('/ctrl/cells/tool-button-hover.png'), url('/ctrl/cells/tool-button-active.png'),
+      url('/ctrl/cells/combobox-hover.png'), url('/ctrl/cells/combobox-active.png'), url('/ctrl/cells/combobox-disabled.png'), url('/ctrl/cells/login-combobox-hover.png'),
+      url('/ctrl/cells/login-combobox-active.png'), url('/ctrl/cells/menu-item-hover.png'), url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'),
+      url('/ctrl/cells/scrollbar-thumb-vertical-hover.png'), url('/ctrl/cells/scrollbar-thumb-vertical-active.png'), url('/ctrl/cells/scrollbar-thumb-horizontal-hover.png'),
+      url('/ctrl/cells/scrollbar-thumb-horizontal-active.png'), url('/ctrl/cells/scrollbar-track-vertical-hover.png'), url('/ctrl/cells/scrollbar-track-horizontal-hover.png');
+  }
+
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 12px;
+    height: 12px;
   }
 
-  ::-webkit-scrollbar-track {
-    border-radius: 4px;
+  ::-webkit-scrollbar:vertical:hover {
+    border-image: url('/ctrl/cells/scrollbar-track-vertical-hover.png') 5 fill / 5px;
   }
 
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--scrollbar-thumb);
-    border: 1px solid var(--scrollbar-thumb-border);
-    border-radius: 4px;
+  ::-webkit-scrollbar:horizontal:hover {
+    border-image: url('/ctrl/cells/scrollbar-track-horizontal-hover.png') 5 fill / 5px;
   }
 
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--scrollbar-thumb-hover);
+  ::-webkit-scrollbar-thumb:vertical {
+    border-image: url('/ctrl/cells/scrollbar-thumb-vertical-normal.png') 5 fill / 5px;
+  }
+
+  ::-webkit-scrollbar-thumb:horizontal {
+    border-image: url('/ctrl/cells/scrollbar-thumb-horizontal-normal.png') 5 fill / 5px;
+  }
+
+  ::-webkit-scrollbar-thumb:vertical:hover {
+    border-image-source: url('/ctrl/cells/scrollbar-thumb-vertical-hover.png');
+  }
+
+  ::-webkit-scrollbar-thumb:vertical:active {
+    border-image-source: url('/ctrl/cells/scrollbar-thumb-vertical-active.png');
+  }
+
+  ::-webkit-scrollbar-thumb:horizontal:hover {
+    border-image-source: url('/ctrl/cells/scrollbar-thumb-horizontal-hover.png');
+  }
+
+  ::-webkit-scrollbar-thumb:horizontal:active {
+    border-image-source: url('/ctrl/cells/scrollbar-thumb-horizontal-active.png');
   }
 
   input[type='radio'] {
@@ -446,27 +461,36 @@
 
   input[type='radio'],
   input[type='checkbox'] {
-    @apply min-w-[19px] min-h-[19px] cursor-pointer;
+    @apply w-[18px] min-w-[18px] h-[18px] cursor-pointer;
 
     appearance: none;
     background-position: 0 0;
-    background-size: inherit;
     border: none;
-  }
-
-  input[type='radio']:checked,
-  input[type='checkbox']:checked {
-    background-position: 0 -18px;
   }
 
   input[type='radio']:hover,
   input[type='checkbox']:hover {
-    background-position: -18px 0;
+    background-position-x: -18px;
   }
 
-  input[type='radio']:checked:hover,
-  input[type='checkbox']:checked:hover {
-    background-position: -18px -18px;
+  input[type='radio']:active,
+  input[type='checkbox']:active {
+    background-position-x: -36px;
+  }
+
+  input[type='radio']:is(:disabled, .disabled *),
+  input[type='checkbox']:is(:disabled, .disabled *) {
+    background-position-x: -54px;
+  }
+
+  input[type='radio']:checked,
+  input[type='checkbox']:checked {
+    background-position-y: -18px;
+  }
+
+  /* Reached with the keyboard. Text fields have a picture for it instead. */
+  :is(button, select, input[type='radio'], input[type='checkbox'], input[type='range']):focus-visible {
+    box-shadow: var(--box-shadow-focus);
   }
 
   input,
@@ -484,7 +508,9 @@
 
   *:disabled,
   .disabled {
-    @apply text-text-color-senary! pointer-events-none! cursor-not-allowed! grayscale!;
+    @apply pointer-events-none! cursor-not-allowed! grayscale!;
+
+    color: var(--disabled-text, var(--text-color-senary)) !important;
   }
 
   *[datatype='read-only'] {
@@ -507,6 +533,11 @@
 
   input:placeholder-shown {
     @apply text-ellipsis;
+  }
+
+  /* The list belongs to the system: it takes these colours where the system lets it, but no frame or hover colour. */
+  option:checked {
+    @apply bg-list-selected;
   }
 }
 
@@ -534,7 +565,9 @@
   }
 
   .hover-text {
-    @apply absolute bottom-full left-0 z-1 flex items-center h-fit px-[3px] text-text-color-quinary whitespace-nowrap bg-background border border-border rounded-[3px] opacity-0;
+    @apply absolute bottom-full left-0 z-1 flex items-center h-fit px-[4px] py-[2px] text-text-tooltip whitespace-nowrap border border-transparent opacity-0;
+
+    border-image: url('/ctrl/tooltips_bd.png') 5 fill / 5px;
   }
 
   .has-hover-text {
@@ -617,28 +650,37 @@
     @apply truncate;
   }
 
-  .input-box input[type='text'],
-  .input-box input[type='number'] {
-    @apply relative inline-block w-full h-[23px] p-[2px] bg-background border border-border;
-
-    &:not([datatype='read-only'], [readOnly]) {
-      box-shadow: var(--box-shadow-inset);
-
-      &:hover {
-        @apply border-border-secondary;
-      }
-    }
+  .input-box :is(input[type='text'], input[type='number']):not(.search-input) {
+    @apply relative inline-block w-full h-[23px] px-[4px] py-[2px];
   }
 
   .input-box textarea {
-    @apply relative inline-block w-full h-[52px] p-[2px] resize-none bg-background border border-border;
+    @apply relative inline-block w-full h-[52px] px-[4px] py-[2px] resize-none;
+  }
 
-    &:not([datatype='read-only'], [readOnly]) {
-      box-shadow: var(--box-shadow-inset);
+  /* `.field` is for a field outside of `.input-box`, or for a box with a field in it. */
+  .field,
+  .search-box,
+  .input-box :is(input[type='text'], input[type='number'], textarea):not(.search-input) {
+    @apply border border-transparent;
 
-      &:hover {
-        @apply border-border-secondary;
-      }
+    --disabled-text: var(--text-field-disabled);
+
+    border-image: url('/ctrl/edit_bg.png') 5 fill / 5px;
+
+    &:is(.disabled *) {
+      color: var(--disabled-text);
+    }
+
+    &:focus-within:not([datatype='read-only'], [readonly]) {
+      border-image-source: url('/ctrl/edit_focus_bg.png');
+    }
+
+    &[aria-invalid='true'] {
+      @apply bg-background border-text-warning;
+
+      /* The build drops `border-image: none`. */
+      border-image-source: none;
     }
   }
 
@@ -987,15 +1029,32 @@
   }
 
   .popup-tabs {
-    @apply flex h-[40px] bg-sidebar;
+    @apply flex h-[40px];
+
+    border-image: url('/ctrl/cells/tab-normal.png') 3 fill / 3px;
   }
 
   .popup-tab {
     @apply flex items-center justify-center w-max min-w-[100px] h-full px-[10px] text-[12px] text-center;
+
+    border-image: url('/ctrl/cells/tab-normal.png') 3 fill / 3px;
   }
 
-  .popup-tab.active {
-    @apply bg-popup-tab-active;
+  /* Only a tab that can be clicked answers to the pointer; the steps of a popup are tabs too. */
+  .popup-tab[role='tab'] {
+    @apply cursor-pointer;
+
+    &:hover {
+      border-image-source: url('/ctrl/cells/tab-hover.png');
+    }
+
+    &:active {
+      border-image-source: url('/ctrl/cells/tab-active.png');
+    }
+  }
+
+  .popup-tab:is(.active, [aria-selected='true']) {
+    border-image-source: url('/ctrl/cells/tab-selected.png');
   }
 
   .popup-body {
@@ -1080,43 +1139,67 @@
     @apply mt-[3px] text-right;
   }
 
-  /* `background` shorthands on purpose: the variants reset the base gradient (background-image). */
   .button {
-    @apply flex shrink-0 items-center justify-center w-max min-w-[80px] h-[27px] px-[10px] text-text-color-secondary text-center cursor-pointer border border-border rounded-[5px];
+    @apply flex shrink-0 items-center justify-center w-max min-w-[80px] h-[25px] px-[10px] text-text-color-secondary text-center cursor-pointer border border-transparent;
 
-    background: linear-gradient(var(--button-background), var(--button-background-end));
+    --disabled-text: var(--text-button-disabled);
+
+    border-image: url('/ctrl/cells/button-normal.png') 5 fill / 5px;
   }
 
   .button:hover {
-    background: linear-gradient(var(--button-background-end), var(--button-background));
+    border-image-source: url('/ctrl/cells/button-hover.png');
+  }
+
+  .button:active {
+    border-image-source: url('/ctrl/cells/button-active.png');
   }
 
   .button-primary {
-    @apply text-text-inverse border border-button-primary-border;
+    @apply text-text-inverse;
 
-    background: var(--button-primary);
+    border-image-source: url('/ctrl/cells/button-blue-normal.png');
   }
 
   .button-primary:hover {
-    background: var(--button-primary-hover);
+    border-image-source: url('/ctrl/cells/button-blue-hover.png');
   }
 
   .button-primary:active {
-    background: var(--button-primary-active);
+    border-image-source: url('/ctrl/cells/button-blue-active.png');
   }
 
   .button-success {
-    @apply text-text-inverse border border-button-success-border;
+    @apply text-text-inverse;
 
-    background: var(--button-success);
+    border-image-source: url('/ctrl/cells/button-green-normal.png');
   }
 
   .button-success:hover {
-    background: var(--button-success-hover);
+    border-image-source: url('/ctrl/cells/button-green-hover.png');
   }
 
   .button-success:active {
-    background: var(--button-success-active);
+    border-image-source: url('/ctrl/cells/button-green-active.png');
+  }
+
+  /* Blue and green have no disabled state of their own. */
+  .button:is(:disabled, .disabled, .disabled *) {
+    border-image-source: url('/ctrl/cells/button-disabled.png');
+  }
+
+  /* A button in a toolbar: only its icon and text until the pointer is on it. `.active` keeps it pressed. */
+  .tool-button {
+    @apply flex shrink-0 items-center justify-center gap-[5px] h-[26px] px-[4px] text-text-color-secondary cursor-pointer border border-transparent;
+  }
+
+  .tool-button:hover {
+    border-image: url('/ctrl/cells/tool-button-hover.png') 5 fill / 5px;
+  }
+
+  .tool-button:active,
+  .tool-button.active {
+    border-image: url('/ctrl/cells/tool-button-active.png') 5 fill / 5px;
   }
 
   .select-box {
@@ -1124,61 +1207,163 @@
   }
 
   .select-box select {
-    @apply relative flex w-full h-[23px] py-0 pr-[25px] pl-[2px] no-underline bg-background border border-border;
+    @apply relative flex w-full h-[23px] py-0 pr-[24px] pl-[4px] no-underline;
 
     appearance: none;
+  }
 
-    &:not([datatype='read-only'], [readOnly]) {
-      box-shadow: var(--box-shadow-inset);
+  /* The part with the split line and the triangle is not stretched. `.color-box` shows a colour in place of the text. */
+  .select-box select,
+  .color-box {
+    @apply border border-transparent;
 
-      &:hover {
-        @apply border-border-secondary;
-      }
+    --disabled-text: var(--text-field-disabled);
+
+    border-image: url('/ctrl/cells/combobox-normal.png') 3 18 2 2 fill / 3px 18px 2px 2px;
+
+    &:is(.disabled *) {
+      color: var(--disabled-text);
+    }
+
+    &:hover {
+      border-image-source: url('/ctrl/cells/combobox-hover.png');
+    }
+
+    &:active {
+      border-image-source: url('/ctrl/cells/combobox-active.png');
+    }
+
+    &:is(:disabled, .disabled *) {
+      border-image-source: url('/ctrl/cells/combobox-disabled.png');
     }
   }
 
-  /* The arrow area matches the login account combo box: a split line, then the triangle; a gradient while hovered or pressed. */
-  .select-box::before {
-    @apply absolute top-[1px] right-[1px] bottom-[1px] z-1 w-[25px] pointer-events-none bg-no-repeat;
-
-    content: '';
-    background-image: url('/channel/icon_v_split.png');
-    background-position: 0 center;
-    background-size: 2px 20px;
-  }
-
-  .select-box:hover::before {
-    background-image: url('/channel/icon_v_split.png'), linear-gradient(to bottom, var(--select-gradient-start) 0%, var(--select-gradient-mid) 50%, var(--select-gradient-end) 100%);
-    background-position:
-      0 center,
-      0 0;
-    background-size:
-      2px 20px,
-      auto;
-  }
-
-  .select-box:active::before {
-    background-image: url('/channel/icon_v_split.png'), linear-gradient(to bottom, var(--select-gradient-end) 0%, var(--select-gradient-mid) 50%, var(--select-gradient-start) 100%);
-  }
-
   .select-box::after {
-    @apply absolute top-1/2 right-[1px] z-1 w-[20px] h-[12px] -translate-y-1/2 pointer-events-none bg-no-repeat;
+    @apply absolute top-[5px] right-0 z-1 w-[26px] h-[12px] pointer-events-none;
 
     content: '';
-    background-image: url('/login_combobox_triangle.png');
-    background-position: -7px 0;
+    background-image: url('/ctrl/combobox_triangle.png');
   }
 
   .select-box:hover::after {
-    background-position: -33px 0;
+    background-position: -26px 0;
   }
 
   .select-box:active::after {
-    background-position: -59px 0;
+    background-position: -52px 0;
+  }
+
+  .select-box:is(:has(select:disabled), .disabled *)::after {
+    background-position: -78px 0;
+  }
+
+  /* The account field of the login window: a field and a button for its list in one frame. The part of the button is wider than in `.select-box`. */
+  .account-box {
+    @apply border border-transparent;
+
+    border-image: url('/ctrl/cells/login-combobox-normal.png') 5 30 3 5 fill / 5px 30px 3px 5px;
+
+    &:is(:hover, :focus-within) {
+      border-image-source: url('/ctrl/cells/login-combobox-hover.png');
+    }
+
+    &:has(.account-box-button:active) {
+      border-image-source: url('/ctrl/cells/login-combobox-active.png');
+    }
+  }
+
+  .account-box-button {
+    @apply flex items-center w-[26px] cursor-pointer;
+
+    &::before {
+      @apply w-full h-[12px];
+
+      content: '';
+      background-image: url('/login_combobox_triangle.png');
+    }
+
+    &:active::before {
+      background-position: -52px 0;
+    }
+  }
+
+  .account-box:hover .account-box-button:not(:active)::before {
+    background-position: -26px 0;
+  }
+
+  /* The volume. `--slider-value` is its value from 0 to 1; the bar ends at the middle of the thumb. */
+  .slider-vertical {
+    @apply relative w-[16px] h-[120px] bg-transparent cursor-pointer;
+
+    appearance: none;
+    direction: rtl;
+    writing-mode: vertical-lr;
+  }
+
+  .slider-vertical::-webkit-slider-runnable-track {
+    @apply w-[12px];
+
+    border-image: url('/ctrl/cells/slider-vertical-track.png') 5 fill / 5px;
+  }
+
+  .slider-vertical::before {
+    @apply absolute bottom-0 left-[2px] w-[12px] h-[calc(8px+(100%-16px)*var(--slider-value))] pointer-events-none;
+
+    content: '';
+    border-image: url('/ctrl/cells/slider-vertical-bar.png') 5 fill / 5px;
+  }
+
+  .slider-vertical::-webkit-slider-thumb {
+    @apply relative w-[16px] h-[16px] ml-[-2px];
+
+    appearance: none;
+    background-image: url('/ctrl/SliderBar_drager.png');
+  }
+
+  .slider-vertical::-webkit-slider-thumb:hover {
+    background-position: -16px 0;
+  }
+
+  .slider-vertical::-webkit-slider-thumb:active {
+    background-position: -32px 0;
+  }
+
+  /* The shadow around whatever lies over the window. The picture is only the shadow, so the element has a background of its own. */
+  .floating:not(:empty) {
+    border-image: url('/ctrl/shadow.png') 12 / 12px / 5px;
+  }
+
+  /* The frame of a menu, behind its items: the element itself carries the shadow. The left 26px are the column of the icons. */
+  .menu-box:not(:empty) {
+    @apply px-[1px] py-[3px];
+  }
+
+  .menu-box:not(:empty)::before {
+    @apply absolute inset-0 -z-1;
+
+    content: '';
+    border-image: url('/ctrl/menu_bg.png') 5 5 5 26 fill / 5px 5px 5px 26px;
+  }
+
+  .menu-item {
+    @apply text-text-menu;
+
+    --disabled-text: var(--text-menu-disabled);
+  }
+
+  .menu-item:hover {
+    border-image: url('/ctrl/cells/menu-item-hover.png') 3 3 3 27 fill / 3px 3px 3px 27px;
+  }
+
+  /* The line fades at both ends, so only its middle is stretched. */
+  .menu-separator {
+    @apply w-full min-h-px my-[2px];
+
+    border-image: url('/ctrl/menu_spliter.png') 0 35 0 30 fill / 0 35px 0 30px;
   }
 
   .search-box {
-    @apply flex items-center w-fit min-w-[150px] bg-background border border-border;
+    @apply flex items-center w-fit min-w-[150px] h-[30px];
   }
 
   .search-icon {
@@ -1192,12 +1377,8 @@
     background-position: -17px 0;
   }
 
-  /* Plain on purpose: `border-none` would set --tw-border-style: none and hide the left border. */
   .search-input {
-    @apply w-full h-full p-[5px];
-
-    border: none !important;
-    border-left: 1px solid var(--border) !important;
+    @apply w-full h-full p-[5px] border-l border-l-border;
   }
 
   .dialog-icon {

@@ -42,18 +42,17 @@ const SpeakerVolumeSlider = React.memo(() => {
       <div
         className={`peer relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/speaker.png')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-no-repeat after:bg-[position:-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
       />
-      <div className="absolute bottom-[-3px] left-[-3px] z-10000 hidden flex-col items-center justify-end w-[24px] h-fit p-[3px] bg-background rounded-[3px] shadow-box-shadow peer-hover:flex hover:flex">
-        <div className="relative flex w-[4px] h-[120px] m-[10px] rounded-[2px]">
-          <input
-            ref={sliderRef}
-            type="range"
-            min="0"
-            max="100"
-            value={speakerVolume}
-            onChange={handleSliderChange}
-            className="absolute top-[calc(50%-4px)] left-[-58px] w-[120px] h-[4px] appearance-none bg-border rounded-[2px] -rotate-90 [&::-webkit-slider-thumb]:w-[14px] [&::-webkit-slider-thumb]:h-[14px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:bg-background [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-border-secondary [&::-webkit-slider-thumb]:rounded-full"
-          />
-        </div>
+      <div className="floating absolute bottom-[-3px] left-[-3px] z-10000 hidden flex-col items-center justify-end w-[24px] h-fit p-[3px] bg-background rounded-[3px] peer-hover:flex hover:flex">
+        <input
+          ref={sliderRef}
+          type="range"
+          min="0"
+          max="100"
+          value={speakerVolume}
+          onChange={handleSliderChange}
+          className="slider-vertical mt-[10px] mb-[10px]"
+          style={{ '--slider-value': speakerVolume / 100 } as React.CSSProperties}
+        />
         <div
           className={`relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/speaker.png')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-no-repeat after:bg-[position:-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
           onClick={handleButtonClick}

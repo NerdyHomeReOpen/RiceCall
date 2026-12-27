@@ -503,7 +503,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                   <div className="label">{t('level')}</div>
                   <input name="level" type="text" value={server.level} readOnly />
                 </div>
-                <div className="input-box col min-w-[155px]">
+                <div className="input-box col min-w-[160px]">
                   <div className="label">{t('create-at')}</div>
                   <input name="created-at" type="text" value={new Date(server.foundedAt).toLocaleString()} readOnly />
                 </div>

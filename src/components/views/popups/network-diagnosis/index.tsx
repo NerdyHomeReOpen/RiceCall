@@ -367,21 +367,11 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
             <h2 className="text-[14px] font-semibold text-text-color">{t('network-diagnosis')}</h2>
           </div>
           {renderVisualProgress()}
-          <div className="flex gap-0 mb-[10px] border-b border-border">
-            <div
-              className={`flex gap-[6px] items-center py-[8px] px-[18px] -mb-px text-[11px] cursor-pointer border-b-2 transition-[color,border-color] duration-200 ease-[ease] hover:text-text-color-secondary ${activeTab === 'logs' ? 'font-semibold text-text-link border-b-text-link' : 'text-text-color-quaternary border-b-transparent'}`}
-              onClick={handleTabLogsClick}
-              role="tab"
-              aria-selected={activeTab === 'logs'}
-            >
+          <div className="popup-tabs h-[28px] shrink-0 mb-[10px]" role="tablist">
+            <div className="popup-tab gap-[6px]" onClick={handleTabLogsClick} role="tab" aria-selected={activeTab === 'logs'}>
               {t('diagnosis-logs')}
             </div>
-            <div
-              className={`flex gap-[6px] items-center py-[8px] px-[18px] -mb-px text-[11px] cursor-pointer border-b-2 transition-[color,border-color] duration-200 ease-[ease] hover:text-text-color-secondary ${activeTab === 'reports' ? 'font-semibold text-text-link border-b-text-link' : 'text-text-color-quaternary border-b-transparent'}`}
-              onClick={handleTabReportsClick}
-              role="tab"
-              aria-selected={activeTab === 'reports'}
-            >
+            <div className="popup-tab gap-[6px]" onClick={handleTabReportsClick} role="tab" aria-selected={activeTab === 'reports'}>
               {t('diagnosis-reports')}
               {(reports.domain || reports.sfu) && <span className="shrink-0 w-[6px] h-[6px] bg-status-success rounded-[50%]" aria-hidden />}
             </div>
@@ -433,10 +423,10 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
         </div>
       </div>
       <div className="popup-footer">
-        <div className={`button mr-auto ${logs.length === 0 || isTesting ? 'pointer-events-none opacity-50' : ''}`} onClick={handleExportReportClick}>
+        <div className={`button mr-auto ${logs.length === 0 || isTesting ? 'disabled' : ''}`} onClick={handleExportReportClick}>
           {t('export-report')}
         </div>
-        <div className={`button ${isTesting ? 'pointer-events-none opacity-50' : ''}`} onClick={handleStartTestClick}>
+        <div className={`button ${isTesting ? 'disabled' : ''}`} onClick={handleStartTestClick}>
           {isTesting ? t('testing') : t('start-test')}
         </div>
         <div className="button" onClick={handleCloseButtonClick}>

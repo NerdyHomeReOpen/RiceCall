@@ -122,7 +122,7 @@ const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, o
   return (
     <div
       ref={colorPickerRef}
-      className="color-picker-container context-menu-container absolute z-10000 p-[5px] bg-background border border-border shadow-box-shadow"
+      className="color-picker-container context-menu-container floating menu-box absolute z-10000 p-[5px]"
       style={isVisible ? { left: pickerX, top: pickerY } : { opacity: 0 }}
       onMouseDown={(e) => e.stopPropagation()}
     >

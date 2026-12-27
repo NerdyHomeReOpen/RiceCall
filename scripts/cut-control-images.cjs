@@ -1,0 +1,71 @@
+// Cuts the pictures of the controls into one file per state: `node scripts/cut-control-images.cjs`.
+// A picture in public/ctrl holds all states of a control side by side, but CSS `border-image` always stretches a whole file.
+// The pixels stay as they are; tests/control-images.test.mjs compares them.
+const { mkdirSync, rmSync } = require('node:fs');
+
+const { join } = require('node:path');
+const PUBLIC_FOLDER = join(__dirname, '../public');
+const CELL_FOLDER = 'ctrl/cells';
+const STATES = ['normal', 'hover', 'active', 'disabled', 'selected'];
+
+const cutStates = (control, picture, width, height, states = STATES.slice(0, 4)) =>
+  states.map((state) => ({ name: `${control}-${state}`, picture, left: STATES.indexOf(state) * width, top: 0, width, height }));
+
+// The scrollbar picture has rows for the upper arrow, the thumb, the lower arrow and the track. It exists for vertical bars only, so a horizontal one gets it turned.
+const cutScrollbar = (part, row, states) =>
+  states.flatMap((state) => {
+    const cell = { picture: 'ctrl/ScrollBarV.png', left: STATES.indexOf(state) * 12, top: row * 15, width: 12, height: 15 };
+
+    return [
+      { ...cell, name: `${part}-vertical-${state}` },
+      { ...cell, name: `${part}-horizontal-${state}`, isTurned: true },
+    ];
+  });
+
+const CELLS = [
+  ...cutStates('button', 'ctrl/basebutton_bg.png', 24, 24),
+  ...cutStates('button-blue', 'im/btn-blue.png', 80, 28, ['normal', 'hover', 'active']),
+  ...cutStates('button-green', 'im/btn-green.png', 80, 28, ['normal', 'hover', 'active']),
+  ...cutStates('tool-button', 'ctrl/toolbutton_bg.png', 26, 26, ['hover', 'active']),
+  ...cutStates('combobox', 'ctrl/combobox_bg.png', 100, 21),
+  ...cutStates('login-combobox', 'login_combobox_bg.png', 100, 21, ['normal', 'hover', 'active']),
+  ...cutStates('menu-item', 'ctrl/menu_item_hover_bg.png', 34, 18, ['hover']),
+  ...cutStates('tab', 'ctrl/tabitem_bg.png', 34, 28, ['normal', 'hover', 'active', 'selected']),
+  ...cutScrollbar('scrollbar-thumb', 1, ['normal', 'hover', 'active']),
+  ...cutScrollbar('scrollbar-track', 3, ['hover']),
+  // Columns of the slider: the empty track, a lighter bar that is not used, and the bar up to the thumb. The four states below each other look the same.
+  { name: 'slider-vertical-track', picture: 'ctrl/SliderBar_V.png', left: 0, top: 0, width: 12, height: 28 },
+  { name: 'slider-vertical-bar', picture: 'ctrl/SliderBar_V.png', left: 24, top: 0, width: 12, height: 28 },
+];
+
+// Mirrors the cell along its diagonal, so left and top change places.
+function turn(pixels, width, height) {
+  const turned = Buffer.alloc(pixels.length);
+
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) pixels.copy(turned, (x * height + y) * 4, (y * width + x) * 4, (y * width + x + 1) * 4);
+  }
+
+  return turned;
+}
+
+async function cutImages() {
+  const sharp = require('sharp');
+  const folder = join(PUBLIC_FOLDER, CELL_FOLDER);
+  rmSync(folder, { recursive: true, force: true });
+  mkdirSync(folder, { recursive: true });
+
+  for (const { name, picture, left, top, width, height, isTurned } of CELLS) {
+    const pixels = await sharp(join(PUBLIC_FOLDER, picture)).ensureAlpha().extract({ left, top, width, height }).raw().toBuffer();
+    const raw = isTurned ? { width: height, height: width, channels: 4 } : { width, height, channels: 4 };
+
+    await sharp(isTurned ? turn(pixels, width, height) : pixels, { raw })
+      .png({ compressionLevel: 9 })
+      .toFile(join(folder, `${name}.png`));
+  }
+
+  process.stdout.write(`${CELLS.length} pictures in public/${CELL_FOLDER}\n`);
+}
+
+module.exports = { CELLS, CELL_FOLDER };
+if (require.main === module) void cutImages();

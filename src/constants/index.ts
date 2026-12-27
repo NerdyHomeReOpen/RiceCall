@@ -98,7 +98,7 @@ export const MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: stri
   {
     translationKey: 'contribution',
     key: 'contribution',
-    minWidth: 70,
+    minWidth: 85,
   },
   {
     translationKey: 'join-date',

@@ -210,73 +210,67 @@ const ChangeThemePopup: React.FC = React.memo(() => {
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="flex flex-col h-full bg-[url('/dialog_body_bg.png')] bg-no-repeat bg-center bg-cover">
-          <div className="flex w-full mr-[30px]">
-            <div className="w-full m-px rounded-[8px]">
-              <div>
-                <div className="grid grid-cols-[repeat(4,1fr)]">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className={`group relative h-[120px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight ${PRESET_THEMES[i]}`}
-                      onClick={handleThemeSelect}
-                    >
-                      <div className="relative h-[120px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight hidden items-center justify-center w-full text-text-inverse bg-overlay-backdrop group-hover:flex">
-                        {i === 0 && t('pink-memory')}
-                        {i === 1 && t('pure-childhood')}
-                        {i === 2 && t('cute-cat')}
-                        {i === 3 && t('that-year')}
-                      </div>
-                    </div>
-                  ))}
+        <div className="flex flex-col gap-px items-center justify-center w-full h-full bg-[url('/dialog_body_bg.png')] bg-no-repeat bg-center bg-cover">
+          <div className="grid grid-cols-[repeat(4,121px)] gap-px">
+            {Array.from({ length: 4 }).map((_, i) => (
+              <div
+                key={i}
+                className={`group relative h-[121px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight ${PRESET_THEMES[i]}`}
+                onClick={handleThemeSelect}
+              >
+                <div className="relative h-full cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight hidden items-center justify-center w-full text-text-inverse bg-overlay-backdrop group-hover:flex">
+                  {i === 0 && t('pink-memory')}
+                  {i === 1 && t('pure-childhood')}
+                  {i === 2 && t('cute-cat')}
+                  {i === 3 && t('that-year')}
                 </div>
-                <div className="grid grid-cols-[repeat(8,1fr)] gap-px w-full mt-px">
-                  {Array.from({ length: 15 }, (_, i) => (
-                    <div
-                      key={i + 4}
-                      className={`relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight ${PRESET_THEMES[i + 4]}`}
-                      onClick={handleThemeSelect}
-                    />
-                  ))}
+              </div>
+            ))}
+          </div>
+          <div className="grid grid-cols-[repeat(8,60px)] gap-px">
+            {Array.from({ length: 15 }, (_, i) => (
+              <div
+                key={i + 4}
+                className={`relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight ${PRESET_THEMES[i + 4]}`}
+                onClick={handleThemeSelect}
+              />
+            ))}
+            <div
+              className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight bg-[url('/palette.png')]"
+              onClick={handleColorSelectButtonClick}
+            />
+            {customThemes.slice(0, 7).map((customTheme, i) => (
+              <CustomThemeItem key={`custom-${i}`} index={i} customTheme={customTheme} onThemeSelect={handleThemeSelect} onThemeRemove={handleThemeRemove} />
+            ))}
+            <div
+              className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight min-w-[60px] min-h-[60px] bg-[url('/user_defined.png')] hover:bg-position-[-58px_0] active:bg-position-[-116px_0]"
+              onClick={handleUploadImageButtonClick}
+            />
+            <input type="file" ref={imageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
+          </div>
+          {isColorPickerVisible && (
+            <div className="floating absolute top-[100px] left-[100px] p-[5px] bg-background">
+              <div
+                ref={colorSelectorRef}
+                className="w-[270px] h-[105px] cursor-crosshair bg-[url('/skin_palette.png')] bg-no-repeat bg-position-[0_0] bg-cover"
+                onMouseDown={handleColorSelect}
+                onMouseMove={handleColorSelect}
+              />
+              <div className="flex items-center justify-between mt-[5px]">
+                <div className="w-[60px] h-[25px]" style={{ backgroundColor: toRGBString(pickedColor) }} />
+                <div className="flex items-center justify-between">
                   <div
-                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight bg-[url('/palette.png')]"
-                    onClick={handleColorSelectButtonClick}
+                    className="w-[56px] h-[25px] mr-[3px] cursor-pointer border border-border bg-[url('/palette_ok.png')] bg-no-repeat bg-center bg-auto hover:bg-hover"
+                    onClick={handleColorSaveButtonClick}
                   />
-                  {customThemes.slice(0, 7).map((customTheme, i) => (
-                    <CustomThemeItem key={`custom-${i}`} index={i} customTheme={customTheme} onThemeSelect={handleThemeSelect} onThemeRemove={handleThemeRemove} />
-                  ))}
                   <div
-                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight min-w-[60px] min-h-[60px] bg-[url('/user_defined.png')] hover:bg-position-[-58px_0] active:bg-position-[-116px_0]"
-                    onClick={handleUploadImageButtonClick}
+                    className="w-[56px] h-[25px] cursor-pointer border border-border bg-[url('/palette_cancel.png')] bg-no-repeat bg-center bg-auto hover:bg-hover"
+                    onClick={handleColorCancelButtonClick}
                   />
-                  <input type="file" ref={imageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
                 </div>
-                {isColorPickerVisible && (
-                  <div className="absolute top-[100px] left-[100px] p-[5px] bg-background shadow-box-shadow">
-                    <div
-                      ref={colorSelectorRef}
-                      className="w-[270px] h-[105px] cursor-crosshair bg-[url('/skin_palette.png')] bg-no-repeat bg-position-[0_0] bg-cover"
-                      onMouseDown={handleColorSelect}
-                      onMouseMove={handleColorSelect}
-                    />
-                    <div className="flex items-center justify-between mt-[5px]">
-                      <div className="w-[60px] h-[25px]" style={{ backgroundColor: toRGBString(pickedColor) }} />
-                      <div className="flex items-center justify-between">
-                        <div
-                          className="w-[56px] h-[25px] mr-[3px] cursor-pointer border border-border bg-[url('/palette_ok.png')] bg-no-repeat bg-center bg-auto hover:bg-hover"
-                          onClick={handleColorSaveButtonClick}
-                        />
-                        <div
-                          className="w-[56px] h-[25px] cursor-pointer border border-border bg-[url('/palette_cancel.png')] bg-no-repeat bg-center bg-auto hover:bg-hover"
-                          onClick={handleColorCancelButtonClick}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
               </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </div>
