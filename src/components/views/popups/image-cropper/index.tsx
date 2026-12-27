@@ -148,7 +148,7 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="popup-content row items-center justify-between">
+        <div className="popup-content row items-center justify-between py-[14px]">
           <canvas
             ref={canvasRef}
             width={340}

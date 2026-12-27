@@ -28,13 +28,15 @@ const PRESET_THEMES = [
   "bg-black bg-[url('/skin/img_hamburger_preview.jpg')] [--header-image:url('/skin/img_hamburger.jpg')] [--main-color:#591234] [--secondary-color:#fff]",
   "bg-black bg-[url('/skin/img_coastline_preview.jpg')] [--header-image:url('/skin/img_coastline.jpg')] [--main-color:#313131] [--secondary-color:#fff]",
   'bg-black bg-[linear-gradient(to_bottom,#0073c6,#0073c6)] [--header-image:linear-gradient(to_bottom,#0073c6,#0073c6)] [--main-color:#0073c6] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#6d95da,#6d95da)] [--header-image:linear-gradient(to_bottom,#6d95da,#6d95da)] [--main-color:#6d95da] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#91b719,#729714)] [--header-image:linear-gradient(to_bottom,#91b719,#729714)] [--main-color:#91b719] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#d7aa35,#c79c2d)] [--header-image:linear-gradient(to_bottom,#d7aa35,#c79c2d)] [--main-color:#d7aa35] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#f3c89a,#edc193)] [--header-image:linear-gradient(to_bottom,#f3c89a,#edc193)] [--main-color:#f3c89a] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#d74a33,#c8412b)] [--header-image:linear-gradient(to_bottom,#d74a33,#c8412b)] [--main-color:#d74a33] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#ae6b73,#ab6a72)] [--header-image:linear-gradient(to_bottom,#ae6b73,#ab6a72)] [--main-color:#ae6b73] [--secondary-color:#fff]',
+  "bg-black bg-[url('/skin/img_darkblue_preview.png')] [--header-image:linear-gradient(to_bottom,#6d95da,#6d95da)] [--main-color:#6d95da] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_green_preview.png')] [--header-image:linear-gradient(to_bottom,#91b719,#729714)] [--main-color:#91b719] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_naturals_preview.png')] [--header-image:linear-gradient(to_bottom,#d7aa35,#c79c2d)] [--main-color:#d7aa35] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_paleyellow_preview.png')] [--header-image:linear-gradient(to_bottom,#f3c89a,#edc193)] [--main-color:#f3c89a] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_red_preview.png')] [--header-image:linear-gradient(to_bottom,#d74a33,#c8412b)] [--main-color:#d74a33] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_pink_preview.png')] [--header-image:linear-gradient(to_bottom,#ae6b73,#ab6a72)] [--main-color:#ae6b73] [--secondary-color:#fff]",
 ];
+
+const TILE_CLASS = 'cursor-pointer bg-no-repeat bg-cover bg-origin-border border border-transparent hover:border-border-highlight';
 
 interface CustomThemeItemProps {
   index: number;
@@ -60,7 +62,7 @@ const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, cus
 
   return customTheme ? (
     <div
-      className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight"
+      className={`h-[60px] bg-theme-slot ${TILE_CLASS}`}
       style={
         {
           'backgroundColor': customTheme.mainColor,
@@ -78,7 +80,9 @@ const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, cus
 
 CustomThemeItem.displayName = 'CustomThemeItem';
 
-const ChangeThemePopup: React.FC = React.memo(() => {
+type ChangeThemePopupProps = Types.PopupProps<'changeTheme'>;
+
+const ChangeThemePopup: React.FC<ChangeThemePopupProps> = React.memo(({ id }) => {
   const { t } = useTranslation();
   const isSelectingColorRef = useRef<boolean>(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -86,6 +90,10 @@ const ChangeThemePopup: React.FC = React.memo(() => {
   const [isColorPickerVisible, setIsColorPickerVisible] = useState<boolean>(false);
   const [pickedColor, setPickedColor] = useState<RGB>({ r: 0, g: 0, b: 0 });
   const [customThemes, setCustomThemes] = useState<Types.Theme[]>(Array.from({ length: 7 }));
+
+  const handleCloseButtonClick = () => {
+    ipc.popup.close(id);
+  };
 
   const handleThemeSelect = (event: React.MouseEvent<HTMLDivElement>) => {
     const clickedElement = event.currentTarget;
@@ -208,71 +216,57 @@ const ChangeThemePopup: React.FC = React.memo(() => {
   }, []);
 
   return (
-    <div className="popup-wrapper">
-      <div className="popup-body">
-        <div className="flex flex-col gap-px items-center justify-center w-full h-full bg-[url('/dialog_body_bg.png')] bg-no-repeat bg-center bg-cover">
-          <div className="grid grid-cols-[repeat(4,121px)] gap-px">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div
-                key={i}
-                className={`group relative h-[121px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight ${PRESET_THEMES[i]}`}
-                onClick={handleThemeSelect}
-              >
-                <div className="relative h-full cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight hidden items-center justify-center w-full text-text-inverse bg-overlay-backdrop group-hover:flex">
-                  {i === 0 && t('pink-memory')}
-                  {i === 1 && t('pure-childhood')}
-                  {i === 2 && t('cute-cat')}
-                  {i === 3 && t('that-year')}
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-[repeat(8,60px)] gap-px">
-            {Array.from({ length: 15 }, (_, i) => (
-              <div
-                key={i + 4}
-                className={`relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight ${PRESET_THEMES[i + 4]}`}
-                onClick={handleThemeSelect}
-              />
-            ))}
-            <div
-              className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight bg-[url('/palette.png')]"
-              onClick={handleColorSelectButtonClick}
-            />
-            {customThemes.slice(0, 7).map((customTheme, i) => (
-              <CustomThemeItem key={`custom-${i}`} index={i} customTheme={customTheme} onThemeSelect={handleThemeSelect} onThemeRemove={handleThemeRemove} />
-            ))}
-            <div
-              className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight min-w-[60px] min-h-[60px] bg-[url('/user_defined.png')] hover:bg-position-[-58px_0] active:bg-position-[-116px_0]"
-              onClick={handleUploadImageButtonClick}
-            />
-            <input type="file" ref={imageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
-          </div>
-          {isColorPickerVisible && (
-            <div className="floating absolute top-[100px] left-[100px] p-[5px] bg-background">
-              <div
-                ref={colorSelectorRef}
-                className="w-[270px] h-[105px] cursor-crosshair bg-[url('/skin_palette.png')] bg-no-repeat bg-position-[0_0] bg-cover"
-                onMouseDown={handleColorSelect}
-                onMouseMove={handleColorSelect}
-              />
-              <div className="flex items-center justify-between mt-[5px]">
-                <div className="w-[60px] h-[25px]" style={{ backgroundColor: toRGBString(pickedColor) }} />
-                <div className="flex items-center justify-between">
-                  <div
-                    className="w-[56px] h-[25px] mr-[3px] cursor-pointer border border-border bg-[url('/palette_ok.png')] bg-no-repeat bg-center bg-auto hover:bg-hover"
-                    onClick={handleColorSaveButtonClick}
-                  />
-                  <div
-                    className="w-[56px] h-[25px] cursor-pointer border border-border bg-[url('/palette_cancel.png')] bg-no-repeat bg-center bg-auto hover:bg-hover"
-                    onClick={handleColorCancelButtonClick}
-                  />
-                </div>
+    <div className="relative flex flex-1 flex-col min-h-0 p-px -m-px [border-image:url('/skinview_bg.png')_50_3_3_fill/50px_3px_3px]">
+      <header className="flex shrink-0 items-center justify-between h-[40px] pr-[8px] pl-[5px] text-title-color [-webkit-app-region:drag]" data-draggable>
+        <div className="flex items-center min-w-0 before:shrink-0 before:w-[20px] before:h-[20px] before:content-[''] before:bg-[url('/icon_skin.png')] before:bg-no-repeat before:bg-center">
+          <div className="px-[3px] overflow-hidden text-ellipsis text-[15px] whitespace-nowrap">{t('change-theme')}</div>
+        </div>
+        <div
+          className="shrink-0 w-[20px] h-[20px] cursor-pointer bg-[url('/Button_Close.png')] bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0] [-webkit-app-region:no-drag]"
+          onClick={handleCloseButtonClick}
+        />
+      </header>
+      <div className="flex flex-col gap-px pt-[5px] pl-[5px]">
+        <div className="flex gap-px">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className={`group w-[121px] h-[121px] ${TILE_CLASS} ${PRESET_THEMES[i]}`} onClick={handleThemeSelect}>
+              <div className="hidden items-center justify-center w-full h-full text-text-inverse bg-overlay-backdrop group-hover:flex">
+                {i === 0 && t('pink-memory')}
+                {i === 1 && t('pure-childhood')}
+                {i === 2 && t('cute-cat')}
+                {i === 3 && t('that-year')}
               </div>
             </div>
-          )}
+          ))}
+        </div>
+        <div className="grid grid-cols-[repeat(8,60px)] gap-px">
+          {Array.from({ length: 15 }, (_, i) => (
+            <div key={i + 4} className={`h-[60px] ${TILE_CLASS} ${PRESET_THEMES[i + 4]}`} onClick={handleThemeSelect} />
+          ))}
+          <div className={`h-[60px] bg-[url('/palette.png')] ${TILE_CLASS}`} onClick={handleColorSelectButtonClick} />
+          {customThemes.slice(0, 7).map((customTheme, i) => (
+            <CustomThemeItem key={`custom-${i}`} index={i} customTheme={customTheme} onThemeSelect={handleThemeSelect} onThemeRemove={handleThemeRemove} />
+          ))}
+          <div className="h-[60px] cursor-pointer bg-[url('/user_defined.png')] bg-position-[0_0] hover:bg-position-[-60px_0] active:bg-position-[-120px_0]" onClick={handleUploadImageButtonClick} />
+          <input type="file" ref={imageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
         </div>
       </div>
+      {isColorPickerVisible && (
+        <div className="absolute top-[105px] left-[109px] w-[280px] h-[145px] p-[4px] bg-palette-background border border-palette-border">
+          <div ref={colorSelectorRef} className="w-[270px] h-[105px] cursor-crosshair bg-[url('/skin_palette.png')] bg-no-repeat" onMouseDown={handleColorSelect} onMouseMove={handleColorSelect} />
+          <div className="flex gap-[5px] items-center mt-[4px]">
+            <div className="w-[76px] h-[25px] mr-auto" style={{ backgroundColor: toRGBString(pickedColor) }} />
+            <div
+              className="w-[56px] h-[25px] cursor-pointer bg-[url('/palette_ok.png')] bg-no-repeat bg-center border border-palette-border hover:bg-palette-button-hover"
+              onClick={handleColorSaveButtonClick}
+            />
+            <div
+              className="w-[56px] h-[25px] cursor-pointer bg-[url('/palette_cancel.png')] bg-no-repeat bg-center border border-palette-border hover:bg-palette-button-hover"
+              onClick={handleColorCancelButtonClick}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 });

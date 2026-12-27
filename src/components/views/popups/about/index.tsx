@@ -45,41 +45,37 @@ const AboutPopup: React.FC<AboutPopupProps> = React.memo(({ id }) => {
 
   return (
     <div className="popup-wrapper">
-      <div className="popup-body">
-        <div className="popup-content gap-[10px] justify-start">
-          <div className="self-center min-w-[226px] min-h-[54px] bg-[url('/login_logo.png')] bg-no-repeat bg-center bg-cover" />
-          <div className="flex flex-col items-start justify-center w-full">
-            <div className="w-full pb-[5px] font-bold text-center">{`RiceCall v${packageJson.version}`}</div>
-            <div className="w-full pb-[5px] text-center">{`COPYRIGHT @ ${currentYear} ricecall.com ,ALL RIGHTS RESERVED.`}</div>
-            <div className="row self-center">
-              <div className="link-text" onClick={handleGetHelpLinkClick}>
-                {t('get-help')}
-              </div>
-              <div className="link-text" onClick={handleProjectRepoLinkClick}>
-                {t('project-repo')}
-              </div>
-              <div className="link-text" onClick={handleOfficialWebsiteLinkClick}>
-                {t('official-website')}
-              </div>
-            </div>
-            <div className="mt-[16px]">
-              <MarkdownContent markdownText={t('readme')} />
-            </div>
+      <div className="flex flex-1 flex-col min-h-0 px-[30px] pt-[36px] pb-[20px] bg-popup-page">
+        <div className="shrink-0 self-center w-[226px] h-[54px] bg-[url('/login_logo.png')]" />
+        <div className="flex shrink-0 items-center h-[20px] mt-[16px] font-bold">{`RiceCall v${packageJson.version}`}</div>
+        <div className="flex shrink-0 items-center h-[20px]">{`COPYRIGHT @ ${currentYear} ricecall.com ,ALL RIGHTS RESERVED.`}</div>
+        <div className="flex shrink-0 gap-[10px] items-center h-[20px]">
+          <div className="link-text" onClick={handleGetHelpLinkClick}>
+            {t('get-help')}
           </div>
-          <div className="flex flex-col w-full min-h-fit p-[10px] border border-border">
-            <p>{t('team-members')}:</p>
+          <div className="link-text" onClick={handleProjectRepoLinkClick}>
+            {t('project-repo')}
+          </div>
+          <div className="link-text" onClick={handleOfficialWebsiteLinkClick}>
+            {t('official-website')}
+          </div>
+        </div>
+        <div className="field flex flex-1 min-h-0 mt-[15px]">
+          <div className="w-full p-[9px] overflow-y-auto">
+            <MarkdownContent markdownText={t('readme')} />
+            <p className="mt-[16px]">{t('team-members')}:</p>
             {staffList.map((staff) => (
               <StaffCard key={staff.contact} staff={staff} />
             ))}
           </div>
         </div>
       </div>
-      <div className="popup-footer aboutFooter">
+      <div className="popup-footer h-[38px] pr-[30px]">
         <div className="input-box row w-fit">
           <input type="checkbox" name="showDisclaimer" onChange={handleShowDisclaimerChange} />
           <div className="label">{t('dont-show-next-time')}</div>
         </div>
-        <div className="button" onClick={handleCloseButtonClick}>
+        <div className="button min-w-[100px] h-[26px]" onClick={handleCloseButtonClick}>
           {t('close')}
         </div>
       </div>

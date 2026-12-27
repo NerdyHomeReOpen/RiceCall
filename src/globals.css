@@ -48,13 +48,24 @@
   --color-text-nickname: var(--text-nickname);
   --color-notification-toaster-border: var(--notification-toaster-border);
   --color-notification-toaster-background: var(--notification-toaster-background);
-  --color-button-auth: var(--button-auth);
-  --color-button-auth-hover: var(--button-auth-hover);
+  --color-auth-footer: var(--auth-footer);
+  --color-auth-footer-line: var(--auth-footer-line);
+  --color-text-auth: var(--text-auth);
+  --color-text-auth-loading: var(--text-auth-loading);
+  --color-text-auth-link: var(--text-auth-link);
+  --color-text-auth-link-hover: var(--text-auth-link-hover);
+  --color-text-auth-hint: var(--text-auth-hint);
+  --color-text-field-error: var(--text-field-error);
   --color-popup-background: var(--popup-background);
   --color-popup-sidebar-border: var(--popup-sidebar-border);
   --color-popup-box-border: var(--popup-box-border);
   --color-popup-line: var(--popup-line);
   --color-popup-line-member: var(--popup-line-member);
+  --color-popup-page: var(--popup-page);
+  --color-popup-steps: var(--popup-steps);
+  --color-popup-step: var(--popup-step);
+  --color-popup-tip: var(--popup-tip);
+  --color-popup-tip-border: var(--popup-tip-border);
   --color-popup-announcement-border: var(--popup-announcement-border);
   --color-popup-announcement-bar: var(--popup-announcement-bar);
   --color-popup-announcement-line: var(--popup-announcement-line);
@@ -62,6 +73,8 @@
   --color-text-popup-link: var(--text-popup-link);
   --color-text-popup-name: var(--text-popup-name);
   --color-text-popup-error: var(--text-popup-error);
+  --color-text-popup-step: var(--text-popup-step);
+  --color-text-popup-question: var(--text-popup-question);
   --color-text-inverse: var(--text-inverse);
   --color-text-muted: var(--text-muted);
   --color-text-permission: var(--text-permission);
@@ -89,6 +102,10 @@
   --color-list-border: var(--list-border);
   --color-list-hover: var(--list-hover);
   --color-list-selected: var(--list-selected);
+  --color-theme-slot: var(--theme-slot);
+  --color-palette-background: var(--palette-background);
+  --color-palette-border: var(--palette-border);
+  --color-palette-button-hover: var(--palette-button-hover);
   --color-main-tab-selected: var(--main-tab-selected);
   --color-home-background: var(--home-background);
   --color-card-background: var(--card-background);
@@ -326,13 +343,23 @@
   --text-nickname: #6e849b;
   --notification-toaster-border: #f9c55d;
   --notification-toaster-background: #fefee4;
-  --button-auth: #1680ce;
-  --button-auth-hover: #419ddd;
+  --auth-footer: #f4f4f5;
+  --auth-footer-line: #e3e3e5;
+  --text-auth: #777;
+  --text-auth-loading: #555;
+  --text-auth-link: #888;
+  --text-auth-link-hover: #0073c6;
+  --text-auth-hint: #acacac;
   --popup-background: #f7f7f7;
   --popup-sidebar-border: #b4dbec;
   --popup-box-border: #b6cadc;
   --popup-line: #cdd5e5;
   --popup-line-member: #d6e0f1;
+  --popup-page: #fff;
+  --popup-steps: #f0f0f0;
+  --popup-step: #a7c0e9;
+  --popup-tip: #fdfde3;
+  --popup-tip-border: #fec551;
   --popup-announcement-border: #93b8cd;
   --popup-announcement-bar: #f2f5fa;
   --popup-announcement-line: #d6dce8;
@@ -340,6 +367,8 @@
   --text-popup-link: #3a91d0;
   --text-popup-name: #215693;
   --text-popup-error: #fe3301;
+  --text-popup-step: #002842;
+  --text-popup-question: #646464;
   --text-inverse: #fff;
   --text-muted: #808080;
   --text-permission: #25476a;
@@ -350,6 +379,7 @@
   --text-menu-disabled: #b4b4b4;
   --text-button-disabled: #c5c5c5;
   --text-field-disabled: #777;
+  --text-field-error: #f23939;
   --text-tooltip: #5f5f5f;
   --text-tab-selected: #3790ce;
   --text-toolbar: #888;
@@ -369,8 +399,12 @@
   --border-subtle: #0000001f;
   --border-highlight: #20a5d8;
   --list-border: #d3d8db;
-  --list-hover: #e9edf2;
+  --list-hover: #e9eef3;
   --list-selected: #dee5eb;
+  --theme-slot: #ebebeb;
+  --palette-background: #fff;
+  --palette-border: #323232;
+  --palette-button-hover: #c8c8c8;
   --main-tab-selected: #fdfdfd;
   --home-background: #f5f6fa;
   --card-background: #fff;
@@ -509,7 +543,8 @@
       url('/ctrl/cells/button-active.png'), url('/ctrl/cells/button-disabled.png'), url('/ctrl/cells/button-blue-hover.png'), url('/ctrl/cells/button-blue-active.png'),
       url('/ctrl/cells/button-green-hover.png'), url('/ctrl/cells/button-green-active.png'), url('/ctrl/cells/tool-button-hover.png'), url('/ctrl/cells/tool-button-active.png'),
       url('/ctrl/cells/combobox-hover.png'), url('/ctrl/cells/combobox-active.png'), url('/ctrl/cells/combobox-disabled.png'), url('/ctrl/cells/login-combobox-hover.png'),
-      url('/ctrl/cells/login-combobox-active.png'), url('/ctrl/cells/menu-item-hover.png'), url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'),
+      url('/ctrl/cells/login-combobox-active.png'), url('/ctrl/cells/login-button-hover.png'), url('/ctrl/cells/login-button-active.png'), url('/ctrl/cells/login-button-disabled.png'),
+      url('/ctrl/cells/menu-item-hover.png'), url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'),
       url('/ctrl/cells/scrollbar-thumb-vertical-hover.png'), url('/ctrl/cells/scrollbar-thumb-vertical-active.png'), url('/ctrl/cells/scrollbar-thumb-horizontal-hover.png'),
       url('/ctrl/cells/scrollbar-thumb-horizontal-active.png'), url('/ctrl/cells/scrollbar-track-vertical-hover.png'), url('/ctrl/cells/scrollbar-track-horizontal-hover.png'),
       url('/ctrl/cells/home-button-hover.png'), url('/ctrl/cells/home-button-active.png'), url('/ctrl/cells/main-tab-selected.png'), url('/ctrl/cells/home-tab-selected.png'),
@@ -783,11 +818,10 @@
       border-image-source: url('/ctrl/edit_focus_bg.png');
     }
 
+    /* The line lies on the edge of the picture. */
     &[aria-invalid='true'] {
-      @apply bg-background border-text-warning;
-
-      /* The build drops `border-image: none`. */
-      border-image-source: none;
+      outline: 1px solid var(--text-field-error);
+      outline-offset: -1px;
     }
   }
 
@@ -1168,26 +1202,30 @@
   }
 
   .popup-tab {
-    @apply flex items-center justify-center w-max min-w-[100px] h-full px-[10px] text-[12px] text-center;
+    @apply flex items-center justify-center w-max min-w-[100px] h-full px-[10px] text-[12px] text-center cursor-pointer;
 
     border-image: url('/ctrl/cells/tab-normal.png') 3 fill / 3px;
   }
 
-  /* Only a tab that can be clicked answers to the pointer; the steps of a popup are tabs too. */
-  .popup-tab[role='tab'] {
-    @apply cursor-pointer;
-
-    &:hover {
-      border-image-source: url('/ctrl/cells/tab-hover.png');
-    }
-
-    &:active {
-      border-image-source: url('/ctrl/cells/tab-active.png');
-    }
+  .popup-tab[aria-selected='true'] {
+    border-image-source: url('/ctrl/cells/tab-selected.png');
   }
 
-  .popup-tab:is(.active, [aria-selected='true']) {
-    border-image-source: url('/ctrl/cells/tab-selected.png');
+  .popup-tab:hover {
+    border-image-source: url('/ctrl/cells/tab-hover.png');
+  }
+
+  .popup-tab:active {
+    border-image-source: url('/ctrl/cells/tab-active.png');
+  }
+
+  /* The steps of a popup, up to the current one. */
+  .popup-steps {
+    @apply flex shrink-0 h-[40px] bg-popup-steps;
+  }
+
+  .popup-step {
+    @apply flex items-center justify-center px-[10px] text-text-popup-step whitespace-nowrap bg-popup-step;
   }
 
   /* The tabs of the title bar, the home page and the friend page. Only the selected one has a frame, except on the friend page. */
@@ -1572,6 +1610,7 @@
   .message-box[aria-invalid='true'] {
     @apply bg-background border border-text-warning rounded-[5px];
 
+    /* The build drops `border-image: none`. */
     border-image-source: none;
   }
 
@@ -1767,6 +1806,54 @@
 
   .account-box:hover .account-box-button:not(:active)::before {
     background-position: -26px 0;
+  }
+
+  /*
+   * The pages of the login window: `.auth-page` is a page with its footer, and `.auth-body` what stands above the footer. The body has the height
+   * of the desktop window, so that it stays in the middle of a larger browser window.
+   */
+  .auth-page {
+    @apply flex flex-1 flex-col min-h-0 bg-background;
+  }
+
+  .auth-scroll {
+    @apply flex flex-1 flex-col min-h-0 overflow-y-auto;
+  }
+
+  .auth-body {
+    @apply flex flex-col items-center w-full h-full max-h-[373px] my-auto;
+  }
+
+  .auth-footer {
+    @apply flex shrink-0 items-center justify-between w-full h-[39px] pt-[2px] pr-[15px] pl-[13px] text-[12px] text-text-auth-link bg-auth-footer border-t border-t-auth-footer-line;
+  }
+
+  .auth-link {
+    @apply flex gap-[5px] items-center cursor-pointer;
+  }
+
+  .auth-link:hover {
+    @apply text-text-auth-link-hover;
+  }
+
+  .auth-button {
+    @apply shrink-0 w-[200px] h-[42px] text-[13px] text-text-inverse cursor-pointer border border-transparent;
+
+    --disabled-text: var(--text-button-disabled);
+
+    border-image: url('/ctrl/cells/login-button-normal.png') 7 fill / 7px;
+
+    &:hover {
+      border-image-source: url('/ctrl/cells/login-button-hover.png');
+    }
+
+    &:active {
+      border-image-source: url('/ctrl/cells/login-button-active.png');
+    }
+
+    &:disabled {
+      border-image-source: url('/ctrl/cells/login-button-disabled.png');
+    }
   }
 
   /* The volume. `--slider-value` is its value from 0 to 1; the bar ends at the middle of the thumb. */
