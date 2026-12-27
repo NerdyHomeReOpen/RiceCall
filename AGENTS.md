@@ -28,7 +28,7 @@ The Blueprint has no module specification for the App; its shared rules apply (c
 
 Component layout (`src/components/` & `src/providers/`):
 
-- `src/components/layout/`: Shell frames shared across pages and popups (`auth-header`, `header`, `popup-header`).
+- `src/components/layout/`: Shell frames shared across pages and popups (`auth-header`, `header`, `popup-header`, `window-frame`).
 - `src/components/ui/`: Domain-agnostic reusable UI components (`color-picker`, `context-menu`, `embed-link-input`, `emoji-picker`, `image-viewer`, `loading-spinner`). Must not import from `features/` or domain-specific `ipc`/`store`.
 - `src/components/features/`: Business-coupled components (`action-link`, `announcement-*`, `badge-*`, `level-icon`, `loading-overlay`, `markdown-content`, `maximized-popup`, `message-content`, `mic-context-menu`, `notification-*`, `status-dropdown`, `unread-message-alert`, `user-info-card`).
 - `src/components/views/pages/`: Page view components (`change-environment`, `friend`, `home`, `login`, `register`, `server`).

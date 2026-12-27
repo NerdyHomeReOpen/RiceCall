@@ -434,6 +434,18 @@
   --box-shadow-card: 0 0 5px 1px rgb(0 0 0 / 10%);
   --box-shadow-focus: 0 0 0 2px var(--focus-ring);
   --box-shadow-marker: 0 0 0 1px #0009;
+  --frame-edge: 5px;
+}
+
+/*
+ * How wide the edges of a frame picture are drawn, for the windows and the fields. On a screen scaled to 150%, for example, the middle of a
+ * pixel lies exactly between two lines of the picture, and each part of the frame could take another one of them. A slightly smaller width
+ * prevents that.
+ */
+@media (1.01dppx <= resolution <= 1.99dppx) {
+  :root {
+    --frame-edge: 4.9px;
+  }
 }
 
 /*
@@ -763,7 +775,7 @@
 
     --disabled-text: var(--text-field-disabled);
 
-    border-image: url('/ctrl/edit_bg.png') 5 fill / 5px;
+    border-image: url('/ctrl/edit_bg.png') 5 fill / var(--frame-edge);
 
     &:is(.disabled *) {
       color: var(--disabled-text);
@@ -1125,21 +1137,17 @@
     @apply isolate p-px bg-main-color;
   }
 
-  .popup-frame::after {
+  .popup-frame::after,
+  .window-frame {
     @apply absolute inset-0 z-20 pointer-events-none;
 
     content: '';
-    border-image: url('/win_border.png') 5 15 / 5px 15px;
+    border-image: url('/win_border.png') 5 15 / var(--frame-edge) calc(var(--frame-edge) * 3);
   }
 
-  /*
-   * On a screen scaled to 150%, for example, the middle of a pixel lies exactly between two lines of the picture, and each part of the frame
-   * could take another one of them. A slightly smaller width prevents that.
-   */
-  @media (1.01dppx <= resolution <= 1.99dppx) {
-    .popup-frame::after {
-      border-image-width: 4.9px 14.7px;
-    }
+  /* The main window on the desktop has the same frame, on top of its menus too, but not while it fills the screen. */
+  .window-frame {
+    @apply fixed z-10001;
   }
 
   .popup-wrapper {
@@ -1331,7 +1339,7 @@
   }
 
   .text-box:focus {
-    border-image: url('/ctrl/edit_focus_bg.png') 5 fill / 5px;
+    border-image: url('/ctrl/edit_focus_bg.png') 5 fill / var(--frame-edge);
   }
 
   /* An avatar of 40px with a line around it. */
@@ -1548,7 +1556,7 @@
   .message-box {
     @apply relative flex flex-1 items-start min-w-0 max-w-full pt-px pr-[15px] pb-px pl-[2px];
 
-    border-image: url('/channel/channel_input.png') 5 fill / 5px;
+    border-image: url('/channel/channel_input.png') 5 fill / var(--frame-edge);
   }
 
   .message-box:focus-within {
@@ -1888,7 +1896,7 @@
   .server-search-box {
     @apply relative flex gap-[2px] items-center w-max min-w-[180px] h-[25px] pt-[3px] pr-[8px] pb-[2px] pl-[8px];
 
-    border-image: url('/channel/channel_input.png') 2 15 fill / 2px 15px;
+    border-image: url('/channel/channel_input.png') 2 15 fill / 2px calc(var(--frame-edge) * 3);
   }
 
   .search-icon {
