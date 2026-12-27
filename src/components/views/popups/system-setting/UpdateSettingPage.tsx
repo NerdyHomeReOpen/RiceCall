@@ -31,37 +31,35 @@ const UpdateSettingPage: React.FC<UpdateSettingPageProps> = React.memo(({ isVisi
   };
 
   return (
-    <div className="popup-content" style={isVisible ? {} : { display: 'none' }}>
-      <div className="col">
-        <div className="label-header">
-          <div className="label">{t('update-setting')}</div>
+    <div className="setting-page" style={isVisible ? {} : { display: 'none' }}>
+      <div className="setting-title">{t('update-setting')}</div>
+      <div className="setting-group">
+        <div className="setting-row">
+          <input name="auto-check-for-updates" type="checkbox" checked={systemSettings.isAutoCheckForUpdatesEnabled} onChange={handleIsAutoCheckForUpdatesEnabledChange} />
+          <div>{t('auto-check-for-updates-label')}</div>
         </div>
-        <div className="row">
-          <div className="input-box row">
-            <input name="auto-check-for-updates" type="checkbox" checked={systemSettings.isAutoCheckForUpdatesEnabled} onChange={handleIsAutoCheckForUpdatesEnabledChange} />
-            <div className="label">{t('auto-check-for-updates-label')}</div>
-          </div>
-          <div className="button" onClick={handleCheckForUpdatesButtonClick}>
-            {t('check-for-updates')}
-          </div>
+        <div className="setting-label mt-[5px]">{t('update-channel-label')}</div>
+        <div className="select-box w-[280px]">
+          <select name="update-channel" value={systemSettings.updateChannel} onChange={handleUpdateChannelChange}>
+            <option value="latest">{t('update-channel-latest-label')}</option>
+            <option value="dev">{t('update-channel-dev-label')}</option>
+          </select>
         </div>
-        <div className="row">
-          <div className="input-box col">
-            <div className="label">{t('update-channel-label')}</div>
-            <div className="select-box w-full">
-              <select value={systemSettings.updateChannel} onChange={handleUpdateChannelChange}>
-                <option value="latest">{t('update-channel-latest-label')}</option>
-                <option value="dev">{t('update-channel-dev-label')}</option>
-              </select>
-            </div>
-          </div>
-          <div className="input-box col">
-            <div className="label">{t('update-check-interval-label')}</div>
-            <div className="input-box row">
-              <input name="update-check-interval" type="number" min={1} max={600} value={systemSettings.updateCheckInterval / 60 / 1000} onChange={handleUpdateCheckIntervalChange} />
-              <div className="label">{t('minute')}</div>
-            </div>
-          </div>
+        <div className="setting-label mt-[5px]">{t('update-check-interval-label')}</div>
+        <div className="setting-row">
+          <input
+            name="update-check-interval"
+            type="number"
+            min={1}
+            max={600}
+            value={systemSettings.updateCheckInterval / 60 / 1000}
+            className="field w-[60px]"
+            onChange={handleUpdateCheckIntervalChange}
+          />
+          <div>{t('minute')}</div>
+        </div>
+        <div className="button min-w-[100px] mt-[15px]" onClick={handleCheckForUpdatesButtonClick}>
+          {t('check-for-updates')}
         </div>
       </div>
     </div>

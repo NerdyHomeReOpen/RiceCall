@@ -33,42 +33,44 @@ const SoundSettingPage: React.FC<SoundSettingPageProps> = React.memo(({ isVisibl
   };
 
   return (
-    <div className="popup-content" style={isVisible ? {} : { display: 'none' }}>
-      <div className="col">
-        <div className="input-box row">
-          <input name="disable-sound-effect-all" type="checkbox" checked={systemSettings.disableAllSoundEffect} onChange={handleDisableAllSoundEffectChange} />
-          <div className="label">{t('disable-all-sound-effect-label')}</div>
-        </div>
-        <div className="label-header">
-          <div className="label">{t('sound-effect-setting')}</div>
-        </div>
-        <div>{t('sound-effect-setting-description')}</div>
-        <div className="input-box col">
-          <table className="h-[330px]">
+    <div className="setting-page" style={isVisible ? {} : { display: 'none' }}>
+      <div className="setting-row">
+        <input name="disable-sound-effect-all" type="checkbox" checked={systemSettings.disableAllSoundEffect} onChange={handleDisableAllSoundEffectChange} />
+        <div>{t('disable-all-sound-effect-label')}</div>
+      </div>
+      <div className="flex shrink-0 flex-col pl-[10px]">
+        <div className="setting-title">{t('sound-effect-setting')}</div>
+        <div className="setting-label">{t('sound-effect-setting-description')}</div>
+        <div className="w-[397px] h-[236px] mt-[10px] border border-setting-line">
+          <table className="w-full border-separate border-spacing-0">
             <thead>
-              <tr>
-                <th>{t('sound-effect-type-label')}</th>
-                <th>{t('sound-effect-preview-label')}</th>
-                <th>{t('sound-effect-status-label')}</th>
+              <tr className="h-[30px] *:pl-[10px] *:font-normal *:text-left *:whitespace-nowrap *:bg-setting-table-header *:border-b *:border-setting-line">
+                <th className="border-r">{t('sound-effect-type-label')}</th>
+                <th className="w-[80px] border-r">{t('sound-effect-preview-label')}</th>
+                <th className="w-[100px]">{t('sound-effect-status-label')}</th>
               </tr>
             </thead>
-            <tbody className="table">
+            <tbody>
               {SOUNDS.map(({ sound, setting, label }) => (
-                <tr key={sound}>
+                <tr key={sound} className="h-[25px] *:pl-[10px]">
                   <td>{t(label)}</td>
                   <td>
                     <div
-                      className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.png')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
+                      className="w-[17px] h-[17px] cursor-pointer bg-[url('/playback.png')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
                       onClick={() => playSound(sound, true)}
                     />
                   </td>
-                  <td className="cursor-pointer" onClick={() => handleSoundEnabledChange(setting)}>
-                    {!systemSettings[setting] || systemSettings.disableAllSoundEffect ? <div className={'disabled'}>{t('disable')}</div> : <div>{t('enable')}</div>}
+                  <td className="whitespace-nowrap cursor-pointer" onClick={() => handleSoundEnabledChange(setting)}>
+                    {!systemSettings[setting] || systemSettings.disableAllSoundEffect ? <div className="disabled">{t('disable')}</div> : <div>{t('enable')}</div>}
                   </td>
                 </tr>
               ))}
             </tbody>
           </table>
+        </div>
+        <div className="disabled flex gap-[12px] w-[387px] mt-[20px]">
+          <input name="sound-effect-path" type="text" value="" className="field flex-1 min-w-0" disabled readOnly />
+          <div className="button disabled min-w-[96px]">{t('change-folder')}</div>
         </div>
       </div>
     </div>

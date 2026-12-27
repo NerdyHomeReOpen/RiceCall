@@ -11,6 +11,7 @@ import { objectDiff } from '@/utils';
 
 import AudioSettingPage from './AudioSettingPage';
 import BasicSettingPage from './BasicSettingPage';
+import FileSettingPage from './FileSettingPage';
 import HotKeySettingPage from './HotKeySettingPage';
 import PrivacySettingPage from './PrivacySettingPage';
 import SoundSettingPage from './SoundSettingPage';
@@ -18,13 +19,28 @@ import UpdateSettingPage from './UpdateSettingPage';
 import VoiceSettingPage from './VoiceSettingPage';
 
 type SystemSettingPopupProps = Types.PopupProps<'systemSetting'>;
+type Page = 'basic' | 'audio' | 'voice' | 'privacy' | 'hot-key' | 'file' | 'sound' | 'update';
+
+// A tab without a page belongs to a feature that does not exist yet.
+const TABS: { title: string; page?: Page }[] = [
+  { title: 'basic-setting', page: 'basic' },
+  { title: 'audio-setting', page: 'audio' },
+  { title: 'voice-setting', page: 'voice' },
+  { title: 'privacy-setting', page: 'privacy' },
+  { title: 'hot-key-setting', page: 'hot-key' },
+  { title: 'file-management', page: 'file' },
+  { title: 'sound-effect-setting', page: 'sound' },
+  { title: 'game-overlay' },
+  { title: 'discord-connection' },
+  { title: 'update-setting', page: 'update' },
+];
 
 const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, userSettings: userSettingsData, systemSettings: systemSettingsData }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
   const [systemSettings, setSystemSettings] = useState<Types.SystemSettings>(systemSettingsData);
   const [userSettings, setUserSettings] = useState<Types.MyUserSetting>(userSettingsData);
-  const [activeTabIndex, setActiveTabIndex] = useState<number>(0);
+  const [activePage, setActivePage] = useState<Page>('basic');
 
   const handleSystemSettingsChange = (update: Partial<Types.SystemSettings>) => {
     setSystemSettings((prev) => ({ ...prev, ...update }));
@@ -48,24 +64,29 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="popup-sidebar">
-          <div className="popup-sidebar-tabs">
-            {[t('basic-setting'), t('audio-setting'), t('voice-setting'), t('privacy-setting'), t('hot-key-setting'), t('sound-effect-setting'), t('update-setting')].map((title, index) => (
-              <div className={`popup-sidebar-tab ${activeTabIndex === index ? 'active' : ''}`} onClick={() => setActiveTabIndex(index)} key={index}>
-                {title}
+        <div className="setting-tabs">
+          {TABS.map(({ title, page }) =>
+            page ? (
+              <div key={title} className={`setting-tab ${activePage === page ? 'selected' : ''}`} onClick={() => setActivePage(page)}>
+                {t(title)}
               </div>
-            ))}
-          </div>
+            ) : (
+              <div key={title} className="setting-tab disabled">
+                {t(title)}
+              </div>
+            ),
+          )}
         </div>
-        <BasicSettingPage isVisible={activeTabIndex === 0} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
-        <AudioSettingPage isVisible={activeTabIndex === 1} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
-        <VoiceSettingPage isVisible={activeTabIndex === 2} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
-        <PrivacySettingPage isVisible={activeTabIndex === 3} userSettings={userSettings} onUserSettingsChange={handleUserSettingsChange} />
-        <HotKeySettingPage isVisible={activeTabIndex === 4} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
-        <SoundSettingPage isVisible={activeTabIndex === 5} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
-        <UpdateSettingPage isVisible={activeTabIndex === 6} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
+        <BasicSettingPage isVisible={activePage === 'basic'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
+        <AudioSettingPage isVisible={activePage === 'audio'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
+        <VoiceSettingPage isVisible={activePage === 'voice'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
+        <PrivacySettingPage isVisible={activePage === 'privacy'} userSettings={userSettings} onUserSettingsChange={handleUserSettingsChange} />
+        <HotKeySettingPage isVisible={activePage === 'hot-key'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
+        <FileSettingPage isVisible={activePage === 'file'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
+        <SoundSettingPage isVisible={activePage === 'sound'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
+        <UpdateSettingPage isVisible={activePage === 'update'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer setting">
         <div className="button" onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>

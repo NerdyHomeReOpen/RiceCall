@@ -17,10 +17,6 @@ const BasicSettingPage: React.FC<BasicSettingPageProps> = React.memo(({ isVisibl
   const { t } = useTranslation();
   const [fontList, setFontList] = useState<string[]>([]);
 
-  const handleIsAutoLoginEnabledChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onSystemSettingsChange({ isAutoLoginEnabled: e.target.checked });
-  };
-
   const handleIsAutoLaunchEnabledChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onSystemSettingsChange({ isAutoLaunchEnabled: e.target.checked });
   };
@@ -35,10 +31,6 @@ const BasicSettingPage: React.FC<BasicSettingPageProps> = React.memo(({ isVisibl
 
   const handleStatusAutoIdleMinutesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onSystemSettingsChange({ statusAutoIdleMinutes: Math.max(1, Math.min(60, Number(e.target.value))) });
-  };
-
-  const handleIsStatusAutoDndEnabledChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onSystemSettingsChange({ isStatusAutoDndEnabled: e.target.checked });
   };
 
   const handleChannelUIModeClassicSelect = () => {
@@ -79,89 +71,89 @@ const BasicSettingPage: React.FC<BasicSettingPageProps> = React.memo(({ isVisibl
   const fonts = systemSettings.font && !fontList.includes(systemSettings.font) ? [systemSettings.font, ...fontList] : fontList;
 
   return (
-    <div className="popup-content" style={isVisible ? {} : { display: 'none' }}>
-      <div className="col">
-        <div className="label-header">
-          <div className="label">{t('general-setting')}</div>
+    <div className="setting-page" style={isVisible ? {} : { display: 'none' }}>
+      <div className="setting-title">{t('general-setting')}</div>
+      <div className="setting-group">
+        <div className="setting-row disabled">
+          <input name="isAutoLoginEnabled" type="checkbox" checked={systemSettings.isAutoLoginEnabled} disabled readOnly />
+          <div>{t('auto-login-label')}</div>
         </div>
-        <div className={`input-box row disabled`}>
-          <input name="isAutoLoginEnabled" type="checkbox" checked={systemSettings.isAutoLoginEnabled} onChange={handleIsAutoLoginEnabledChange} />
-          <div className="label">{t('auto-login-label')}</div>
-        </div>
-        <div className="input-box row">
+        <div className="setting-row">
           <input name="isAutoLaunchEnabled" type="checkbox" checked={systemSettings.isAutoLaunchEnabled} onChange={handleIsAutoLaunchEnabledChange} />
-          <div className="label">{t('auto-launch-label')}</div>
+          <div>{t('auto-launch-label')}</div>
         </div>
-        <div className="input-box row">
+        <div className="setting-row">
           <input name="isAlwaysOnTop" type="checkbox" checked={systemSettings.isAlwaysOnTop} onChange={handleIsAlwaysOnTopChange} />
-          <div className="label">{t('always-on-top-label')}</div>
+          <div>{t('always-on-top-label')}</div>
         </div>
-        <div className="label-header">
-          <div className="label">{t('status-setting')}</div>
-        </div>
-        <div className="input-box row">
+      </div>
+      <div className="setting-title mt-[6px]">{t('status-setting')}</div>
+      <div className="setting-group">
+        <div className="setting-row">
           <input name="status-auto-idle" type="checkbox" checked={systemSettings.isStatusAutoIdleEnabled} onChange={handleIsStatusAutoIdleEnabledChange} />
-          <div className="label">
-            {t('status-auto-idle-label-1')}
-            <input name="status-auto-idle-minutes" type="number" value={systemSettings.statusAutoIdleMinutes} min={1} max={60} className="max-w-[50px]" onChange={handleStatusAutoIdleMinutesChange} />
-            {t('status-auto-idle-label-2')}
+          <div className="flex flex-wrap gap-x-[3px] items-center py-0">
+            <div className="py-[3px]">{t('status-auto-idle-label-1')}</div>
+            <input
+              name="status-auto-idle-minutes"
+              type="number"
+              value={systemSettings.statusAutoIdleMinutes}
+              min={1}
+              max={60}
+              className="field w-[30px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+              onChange={handleStatusAutoIdleMinutesChange}
+            />
+            <div className="py-[3px]">{t('status-auto-idle-label-2')}</div>
           </div>
         </div>
-        <div className={`input-box row disabled`}>
-          <input name="status-auto-dnd" type="checkbox" checked={systemSettings.isStatusAutoDndEnabled} onChange={handleIsStatusAutoDndEnabledChange} />
-          <div className="label">{t('status-auto-dnd-label') + ' ' + t('soon')}</div>
+        <div className="setting-row disabled">
+          <input name="status-auto-dnd" type="checkbox" checked={systemSettings.isStatusAutoDndEnabled} disabled readOnly />
+          <div>{t('status-auto-dnd-label')}</div>
         </div>
-        <div className="label-header">
-          <div className="label">{t('channel-setting')}</div>
-        </div>
-        <div className="input-box row">
+      </div>
+      <div className="setting-title mt-[6px]">{t('channel-setting')}</div>
+      <div className="setting-group">
+        <div className="setting-row">
           <input name="channel-classic-mode" type="radio" checked={systemSettings.channelUIMode === 'classic'} onChange={handleChannelUIModeClassicSelect} />
-          <div className="label">{t('channel-ui-mode-classic-label')}</div>
+          <div>{t('channel-ui-mode-classic-label')}</div>
         </div>
-        <div className="input-box row">
+        <div className="setting-row">
           <input name="channel-three-line-mode" type="radio" checked={systemSettings.channelUIMode === 'three-line'} onChange={handleChannelUIModeThreeLineSelect} />
-          <div className="label">{t('channel-ui-mode-three-line-label')}</div>
+          <div>{t('channel-ui-mode-three-line-label')}</div>
         </div>
-        <div className="input-box row">
+        <div className="setting-row">
           <input name="channel-auto-mode" type="radio" checked={systemSettings.channelUIMode === 'auto'} onChange={handleChannelUIModeAutoSelect} />
-          <div className="label">{t('channel-ui-mode-auto-label')}</div>
+          <div>{t('channel-ui-mode-auto-label')}</div>
         </div>
-        <div className="label-header">
-          <div className="label">{t('close-setting')}</div>
-        </div>
-        <div className="input-box row">
+      </div>
+      <div className="setting-title mt-[6px]">{t('close-setting')}</div>
+      <div className="setting-group">
+        <div className="setting-row">
           <input name="close-to-tray" type="radio" checked={systemSettings.closeToTray} onChange={handleCloseToTraySelect} />
-          <div className="label">{t('close-to-tray-label')}</div>
+          <div>{t('close-to-tray-label')}</div>
         </div>
-        <div className="input-box row">
+        <div className="setting-row">
           <input name="close-to-exit" type="radio" checked={!systemSettings.closeToTray} onChange={handleCloseToExitSelect} />
-          <div className="label">{t('close-to-exit-label')}</div>
+          <div>{t('close-to-exit-label')}</div>
         </div>
-        <div className="label-header">
-          <div className="label">{t('font-setting')}</div>
-        </div>
-        <div className="row">
-          <div className="input-box col">
-            <div className="label">{t('font')}</div>
-            <div className="select-box">
-              <select value={systemSettings.font} className="min-w-[100px]" style={{ fontFamily: getFontFamily(systemSettings.font, locale) }} onChange={handleFontSelect}>
-                <option value="" style={{ fontFamily: getFontFamily('', locale) }}>
-                  {t('default-font')}
+      </div>
+      <div className="setting-title mt-[6px]">{t('font-setting')}</div>
+      <div className="setting-group">
+        <div className="setting-row">
+          <div className="shrink-0 px-[3px]">{t('font')}</div>
+          <div className="select-box flex-1 min-w-0 max-w-[180px]">
+            <select name="font" value={systemSettings.font} style={{ fontFamily: getFontFamily(systemSettings.font, locale) }} onChange={handleFontSelect}>
+              <option value="" style={{ fontFamily: getFontFamily('', locale) }}>
+                {t('default-font')}
+              </option>
+              {fonts.map((font) => (
+                <option key={font} value={font} style={{ fontFamily: font }}>
+                  {font}
                 </option>
-                {fonts.map((font) => (
-                  <option key={font} value={font} style={{ fontFamily: font }}>
-                    {font}
-                  </option>
-                ))}
-              </select>
-            </div>
+              ))}
+            </select>
           </div>
-          <div className="input-box col">
-            <div className="label">{t('font-size')}</div>
-            <div className="input-box">
-              <input type="number" value={systemSettings.fontSize} min={10} max={14} onChange={handleFontSizeChange} />
-            </div>
-          </div>
+          <div className="shrink-0 pr-[3px] pl-[15px]">{t('font-size')}</div>
+          <input name="font-size" type="number" value={systemSettings.fontSize} min={10} max={14} className="field w-[50px]" onChange={handleFontSizeChange} />
         </div>
       </div>
     </div>

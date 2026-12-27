@@ -59,6 +59,8 @@
   --color-popup-background: var(--popup-background);
   --color-popup-sidebar-border: var(--popup-sidebar-border);
   --color-popup-box-border: var(--popup-box-border);
+  --color-setting-line: var(--setting-line);
+  --color-setting-table-header: var(--setting-table-header);
   --color-popup-line: var(--popup-line);
   --color-popup-line-member: var(--popup-line-member);
   --color-popup-page: var(--popup-page);
@@ -353,6 +355,8 @@
   --popup-background: #f7f7f7;
   --popup-sidebar-border: #b4dbec;
   --popup-box-border: #b6cadc;
+  --setting-line: #d3d8db;
+  --setting-table-header: #e9ebec;
   --popup-line: #cdd5e5;
   --popup-line-member: #d6e0f1;
   --popup-page: #fff;
@@ -544,7 +548,7 @@
       url('/ctrl/cells/button-green-hover.png'), url('/ctrl/cells/button-green-active.png'), url('/ctrl/cells/tool-button-hover.png'), url('/ctrl/cells/tool-button-active.png'),
       url('/ctrl/cells/combobox-hover.png'), url('/ctrl/cells/combobox-active.png'), url('/ctrl/cells/combobox-disabled.png'), url('/ctrl/cells/login-combobox-hover.png'),
       url('/ctrl/cells/login-combobox-active.png'), url('/ctrl/cells/login-button-hover.png'), url('/ctrl/cells/login-button-active.png'), url('/ctrl/cells/login-button-disabled.png'),
-      url('/ctrl/cells/menu-item-hover.png'), url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'),
+      url('/ctrl/cells/menu-item-hover.png'), url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'), url('/ctrl/cells/setting-tab-selected.png'),
       url('/ctrl/cells/scrollbar-thumb-vertical-hover.png'), url('/ctrl/cells/scrollbar-thumb-vertical-active.png'), url('/ctrl/cells/scrollbar-thumb-horizontal-hover.png'),
       url('/ctrl/cells/scrollbar-thumb-horizontal-active.png'), url('/ctrl/cells/scrollbar-track-vertical-hover.png'), url('/ctrl/cells/scrollbar-track-horizontal-hover.png'),
       url('/ctrl/cells/home-button-hover.png'), url('/ctrl/cells/home-button-active.png'), url('/ctrl/cells/main-tab-selected.png'), url('/ctrl/cells/home-tab-selected.png'),
@@ -1308,6 +1312,82 @@
 
   .popup-footer.large .button {
     @apply min-w-[70px] h-[26px];
+  }
+
+  .popup-footer.setting {
+    @apply h-[38px];
+  }
+
+  .popup-footer.setting .button {
+    @apply min-w-[79px] h-[26px];
+  }
+
+  /*
+   * A window with settings: `.setting-tabs` lists its pages at the left, and `.setting-page` stands beside it. A page has titles with a line to its
+   * right edge, and below each of them a `.setting-group` with rows of 22px, or with labels and the fields below them.
+   */
+  .setting-tabs {
+    @apply flex shrink-0 flex-col w-[160px] pt-[15px];
+
+    border-image: url('/setting_left_bg.png') 5 1 130 5 fill / 5px 1px 130px 5px;
+  }
+
+  .setting-tab {
+    @apply flex shrink-0 items-center justify-center min-h-[30px] px-[10px] py-[7px] leading-[15px] text-center cursor-pointer;
+  }
+
+  .setting-tab.selected {
+    @apply bg-popup-background;
+
+    border-image: url('/ctrl/cells/setting-tab-selected.png') 1 0 / 1px 0;
+  }
+
+  .setting-page {
+    @apply flex flex-1 flex-col min-w-0 px-[20px] pt-[15px] overflow-x-hidden overflow-y-auto;
+  }
+
+  .setting-title {
+    @apply flex shrink-0 gap-[8px] items-center min-h-[22px] pl-[3px] leading-[15px];
+  }
+
+  /* The margin keeps the line on a whole pixel in a row with an even height. */
+  .setting-title::after {
+    @apply flex-1 min-w-[20px] h-px mb-px bg-setting-line;
+
+    content: '';
+  }
+
+  .setting-group {
+    @apply flex shrink-0 flex-col pt-[5px] pl-[10px];
+  }
+
+  /* A text of several lines keeps the distance to the next row, except in a `.small` one of 20px. */
+  .setting-row {
+    @apply flex shrink-0 gap-[5px] items-center min-h-[22px] leading-[15px];
+  }
+
+  .setting-row:not(.small) > div:not(.select-box) {
+    @apply py-[3px];
+  }
+
+  .setting-row.small {
+    @apply min-h-[20px];
+  }
+
+  .setting-label {
+    @apply flex shrink-0 items-center min-h-[22px] px-[3px] py-[3px] leading-[15px];
+  }
+
+  .setting-page .field {
+    @apply h-[22px] px-[5px];
+  }
+
+  .setting-page .select-box select {
+    @apply h-[22px];
+  }
+
+  .setting-page .button {
+    @apply h-[23px];
   }
 
   /*
