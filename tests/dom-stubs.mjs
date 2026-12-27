@@ -49,6 +49,19 @@ export class Node {
     return null;
   }
 
+  // After a click on a radio button, React looks this way for the others with its name.
+  querySelectorAll(selector) {
+    const name = JSON.parse(selector.match(/name=("[^"]*")/)[1]);
+    const matches = [];
+
+    this.find((node) => {
+      if (node.nodeName === 'INPUT' && node.name === name) matches.push(node);
+      return false;
+    });
+
+    return matches;
+  }
+
   insertBefore(node, before) {
     node.parentNode?.removeChild(node);
     const index = before ? this.childNodes.indexOf(before) : this.childNodes.length;

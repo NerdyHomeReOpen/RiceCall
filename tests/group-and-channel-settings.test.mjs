@@ -19,7 +19,13 @@ registerHooks({
   load: (url, context, nextLoad) => (url.startsWith('stub:') ? { format: 'module', source: STUBS[url.slice('stub:'.length)], shortCircuit: true } : nextLoad(url, context)),
 });
 
-window.ipcRenderer = new Proxy({ listen: () => noop, getStoreState: () => null }, { get: (calls, name) => calls[name] ?? (() => noop) });
+const sent = [];
+
+window.ipcRenderer = new Proxy(
+  { listen: () => noop, getStoreState: () => null, socketSend: (event, payload) => void sent.push([event, payload]) },
+  { get: (calls, name) => calls[name] ?? (() => noop) },
+);
+
 window.electronLog = { info: noop, warn: noop, error: noop };
 
 const copied = [];
@@ -70,9 +76,9 @@ const openServer = (t, level) => {
   return show(t, createElement(ServerSettingPopup, { id: 'serverSetting', server: server(level), serverMembers: members, memberApplications: [] }));
 };
 
-const openChannel = (t, level, channelId = 'channel') => {
+const openChannel = (t, level, channelId = 'channel', options = {}) => {
   store.dispatch(setUser(getDefaultUser({ userId: 'me' })));
-  const channel = getDefaultChannel({ channelId, serverId: 'server', name: 'Channel' });
+  const channel = getDefaultChannel({ channelId, serverId: 'server', name: 'Channel', ...options });
   return show(t, createElement(ChannelSettingPopup, { id: 'channelSetting', server: server(level), channel, channelMembers: members }));
 };
 
@@ -118,6 +124,24 @@ test('the lobby keeps its name, its limit and its access', async (t) => {
   const access = findAll(popup.container, (node) => node.name === 'visibility');
   assert.equal(access.length, 4);
   for (const { parentNode } of access) assert.ok(hasClass(parentNode, 'disabled'));
+});
+
+test('the audio quality of a channel can be changed both ways', async (t) => {
+  for (const [from, to] of [
+    [64000, 256000],
+    [256000, 64000],
+  ]) {
+    sent.length = 0;
+    const popup = await openChannel(t, ServerOwner, 'channel', { bitrate: from });
+    const isChosen = (bitrate) => popup.field(`bitrate-${bitrate}`).checked;
+    assert.deepEqual([isChosen(from), isChosen(to)], [true, false]);
+    await act(async () => popup.field(`bitrate-${to}`).dispatch('click'));
+    assert.deepEqual([isChosen(from), isChosen(to)], [false, true]);
+    await act(async () => popup.container.find((node) => hasClass(node, 'button') && textOf(node) === 'confirm').dispatch('click'));
+    assert.equal(sent.length, 1);
+    assert.equal(sent[0][0], 'editChannel');
+    assert.equal(sent[0][1].update.bitrate, to);
+  }
 });
 
 test('what the blacklist of a group cannot do yet is out of reach of the pointer and the keyboard', async (t) => {
