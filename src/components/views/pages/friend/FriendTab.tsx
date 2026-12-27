@@ -96,7 +96,7 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
 
   return (
     <div
-      className={`relative flex gap-[10px] items-center justify-start h-[54px] pl-[4px] mr-[2px] ${isSelected ? 'bg-friend-highlight' : 'hover:bg-friend-highlight'}`}
+      className={`friend-item relative flex gap-[10px] items-center justify-start h-[54px] pl-[4px] mr-[2px] ${isSelected ? 'selected' : ''}`}
       onClick={handleTabClick}
       onDoubleClick={handleTabDoubleClick}
       onContextMenu={handleTabContextMenu}

@@ -98,8 +98,6 @@
   --color-avatar-frame: var(--avatar-frame);
   --color-friend-background: var(--friend-background);
   --color-friend-tabs: var(--friend-tabs);
-  --color-friend-group-highlight: var(--friend-group-highlight);
-  --color-friend-highlight: var(--friend-highlight);
   --color-friend-activity-title: var(--friend-activity-title);
   --color-friend-activity-line: var(--friend-activity-line);
   --color-server-card: var(--server-card);
@@ -382,8 +380,6 @@
   --avatar-frame: #b6cce9;
   --friend-background: #f5f6fa;
   --friend-tabs: #dfe2e5;
-  --friend-group-highlight: #d8e3f4;
-  --friend-highlight: #e5efff;
   --friend-activity-title: #f4f7fc;
   --friend-activity-line: #e8eaee;
   --server-card: #ecedf1;
@@ -1494,11 +1490,14 @@
     padding-left: calc(10px + var(--channel-indent, 0px));
   }
 
-  .channel-item:hover {
+  /* The picture behind these rows, and behind the friends and their groups. */
+  .channel-item:hover,
+  .friend-item:hover {
     border-image: url('/ctrl/cells/channel-item-hover.png') 0 fill / 0;
   }
 
-  .channel-item.selected {
+  .channel-item.selected,
+  .friend-item.selected {
     border-image: url('/ctrl/cells/channel-item-selected.png') 0 fill / 0;
   }
 
