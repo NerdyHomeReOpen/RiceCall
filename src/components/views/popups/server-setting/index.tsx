@@ -503,7 +503,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                   <div className="label">{t('level')}</div>
                   <input name="level" type="text" value={server.level} readOnly />
                 </div>
-                <div className="input-box col">
+                <div className="input-box col min-w-[155px]">
                   <div className="label">{t('create-at')}</div>
                   <input name="created-at" type="text" value={new Date(server.foundedAt).toLocaleString()} readOnly />
                 </div>
@@ -527,7 +527,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
           </div>
         </div>
         <div className="popup-content" style={activeTabIndex === 1 ? {} : { display: 'none' }}>
-          <div className="col">
+          <div className="col flex-1 min-h-0">
             <div className="input-box row justify-between">
               <div className="label">{t('input-announcement')}</div>
               {!isReadOnly && (
@@ -540,7 +540,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
           </div>
         </div>
         <div className="popup-content" style={activeTabIndex === 2 ? {} : { display: 'none' }}>
-          <div className="col">
+          <div className="col flex-1 min-h-0">
             <div className="input-box row justify-between">
               <div className="label">{`${t('member')} (${totalMembersCount})`}</div>
               <div className="search-box">
@@ -548,8 +548,8 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 <input name="search-query" type="text" className="search-input" placeholder={t('search-placeholder')} value={memberQuery} onChange={handleMemberQueryChange} />
               </div>
             </div>
-            <div className="input-box col">
-              <table className="h-[330px]">
+            <div className="input-box col flex-1 min-h-0">
+              <table className="flex-1 min-h-0">
                 <thead>
                   <tr>
                     {MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
@@ -598,9 +598,9 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
           </div>
         </div>
         <div className="popup-content" style={activeTabIndex === 4 ? {} : { display: 'none' }}>
-          <div className="col">
+          <div className="col flex-1 min-h-0">
             <div className="input-box row justify-between">
-              <div className="label">{`${t('applicants')} (${totalApplicationsCount})`}</div>
+              <div className="label shrink">{`${t('applicants')} (${totalApplicationsCount})`}</div>
               <div className="row">
                 <div className="button" onClick={handleApplySettingButtonClick}>
                   {t('apply-setting')}
@@ -611,8 +611,8 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 </div>
               </div>
             </div>
-            <div className="input-box col">
-              <table className="h-[330px]">
+            <div className="input-box col flex-1 min-h-0">
+              <table className="flex-1 min-h-0">
                 <thead>
                   <tr>
                     {MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
@@ -680,7 +680,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
           </div>
         </div>
         <div className="popup-content" style={activeTabIndex === 5 ? {} : { display: 'none' }}>
-          <div className="col">
+          <div className="col flex-1 min-h-0">
             <div className="input-box row justify-between">
               <div className="label">{`${t('blacklist')} (${totalBlockMembersCount})`}</div>
               <div className="search-box">
@@ -688,8 +688,8 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 <input name="search-query" type="text" className="search-input" placeholder={t('search-placeholder')} value={blockMemberQuery} onChange={handleBlockMemberQueryChange} />
               </div>
             </div>
-            <div className="input-box col">
-              <table className="h-[330px]">
+            <div className="input-box col flex-1 min-h-0">
+              <table className="flex-1 min-h-0">
                 <thead>
                   <tr>
                     {BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (

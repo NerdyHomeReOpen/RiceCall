@@ -13,6 +13,9 @@ export const window = {
   close: (): void => {
     modules.default.windowClose();
   },
+  getIsMaximized: (): boolean => {
+    return modules.default.getIsWindowMaximized();
+  },
   onMaximize: (callback: () => void): (() => void) => {
     return modules.default.listen('maximize', callback);
   },

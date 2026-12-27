@@ -205,6 +205,7 @@ const ipcRendererHandlers = {
   windowMinimize: () => ipcRenderer.send('window-control-minimize'),
   windowMaximize: () => ipcRenderer.send('window-control-maximize'),
   windowUnmaximize: () => ipcRenderer.send('window-control-unmaximize'),
+  getIsWindowMaximized: () => ipcRenderer.sendSync('get-is-window-maximized'),
   windowClose: () => ipcRenderer.send('window-control-close'),
   openPopup: (...args) => ipcRenderer.send('open-popup', ...args),
   closePopup: (...args) => ipcRenderer.send('close-popup', ...args),

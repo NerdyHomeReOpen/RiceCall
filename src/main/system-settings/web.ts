@@ -1,6 +1,6 @@
 import type * as Types from '@/types';
 
-import { SYSTEM_FONT_LIST } from '@/constants';
+import { DEFAULT_FONT_SIZE, SYSTEM_FONT_LIST } from '@/constants';
 
 import { store, eventEmitter, getSettings, getSystemLocale } from '@/main/web';
 
@@ -222,7 +222,7 @@ export function setFont(font: string = ''): void {
   eventEmitter.emit('font', font);
 }
 
-export function setFontSize(fontSize: number = 13): void {
+export function setFontSize(fontSize: number = DEFAULT_FONT_SIZE): void {
   store.set('fontSize', fontSize);
   eventEmitter.emit('font-size', fontSize);
 }

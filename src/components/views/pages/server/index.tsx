@@ -34,7 +34,7 @@ const ServerPageComponent: React.FC<ServerPageProps> = React.memo(({ isVisible }
   return (
     <main className="flex flex-col w-full min-w-0 h-full min-h-0" style={isVisible ? {} : { display: 'none' }}>
       <main className="flex flex-1 min-h-0">
-        <aside ref={sidebarRef} className="flex flex-col w-[280px] min-w-[280px] min-h-0 bg-sidebar">
+        <aside ref={sidebarRef} className="flex flex-col w-[270px] min-w-[270px] min-h-0 bg-sidebar">
           <ServerPageSidebar />
         </aside>
         <div className="resize-handle" onPointerDown={handleSidebarHandleDown} onPointerMove={handleSidebarHandleMove} />

@@ -431,7 +431,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
           </div>
         </div>
         <div className="popup-content" style={activeTabIndex === 1 ? {} : { display: 'none' }}>
-          <div className="col">
+          <div className="col flex-1 min-h-0">
             <div className="input-box row justify-between">
               <div className="label">{t('input-announcement')}</div>
               {!isReadOnly && (
@@ -574,7 +574,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
           </div>
         </div>
         <div className="popup-content" style={activeTabIndex === 5 ? {} : { display: 'none' }}>
-          <div className="col">
+          <div className="col flex-1 min-h-0">
             <div className="input-box row justify-between">
               <div className="label">{`${t('channel-management')} (${totalModeratorsCount})`}</div>
               <div className="search-box">
@@ -582,8 +582,8 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                 <input name="search-query" type="text" className="search-input" placeholder={t('search-placeholder')} value={moderatorQuery} onChange={handleModeratorQueryChange} />
               </div>
             </div>
-            <div className="input-box col">
-              <table className="h-[330px]">
+            <div className="input-box col flex-1 min-h-0">
+              <table className="flex-1 min-h-0">
                 <thead>
                   <tr>
                     {MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (
@@ -613,7 +613,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
           </div>
         </div>
         <div className="popup-content" style={activeTabIndex === 6 ? {} : { display: 'none' }}>
-          <div className="col">
+          <div className="col flex-1 min-h-0">
             <div className="input-box row justify-between">
               <div className="label">{`${t('blacklist')} (${totalBlockMembersCount})`}</div>
               <div className="search-box">
@@ -621,8 +621,8 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
                 <input name="search-query" type="text" className="search-input" placeholder={t('search-placeholder')} value={blockMemberQuery} onChange={handleBlockMemberQueryChange} />
               </div>
             </div>
-            <div className="input-box col">
-              <table className="h-[330px]">
+            <div className="input-box col flex-1 min-h-0">
+              <table className="flex-1 min-h-0">
                 <thead>
                   <tr>
                     {BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS.map((field, index) => (

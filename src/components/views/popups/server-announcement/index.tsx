@@ -29,7 +29,7 @@ const ServerAnnouncementPopup: React.FC<ServerAnnouncementPopupProps> = React.me
           />
         </div>
       </div>
-      <div>
+      <div className="flex flex-1 min-h-0">
         <AnnouncementEditor announcement={serverAnnouncement} showPreview={true} onChange={() => {}} />
       </div>
     </div>

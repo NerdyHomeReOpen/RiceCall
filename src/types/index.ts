@@ -232,6 +232,7 @@ export type StoreType = {
   channelUIMode: ChannelUIMode;
   font: string;
   fontSize: number;
+  isFontSizeConverted: boolean;
   inputAudioDevice: string;
   outputAudioDevice: string;
   recordFormat: RecordFormat;
@@ -265,6 +266,7 @@ export type StoreType = {
   updateCheckInterval: number;
   updateChannel: string;
   pendingUpdateVersion: string | null;
+  mainWindowState: { bounds: { x: number; y: number; width: number; height: number }; isMaximized: boolean } | null;
   env: 'prod' | 'dev';
   token: string;
 };

@@ -10,6 +10,7 @@ import * as ipc from '@/main/ipc';
 
 import { changeLocale, initI18n } from '@/i18n';
 
+import { getDefaultFont } from '@/utils/default-font';
 import Logger from '@/utils/logger';
 
 import { store } from '@/store';
@@ -32,16 +33,19 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
   }, []);
 
   useEffect(() => {
-    const changeFont = (font: string | null) => {
+    const changeFont = () => {
+      const font = ipc.systemSettings.font.get() || getDefaultFont(ipc.systemSettings.locale.get());
       new Logger('FONT').info(`Font updated: ${font}`);
-      if (!font) return;
-      document.body.style.setProperty('font-family', font, 'important');
-      document.body.style.setProperty('--font-family', font, 'important');
+
+      for (const property of ['font-family', '--font-family']) {
+        if (font) document.body.style.setProperty(property, font, 'important');
+        else document.body.style.removeProperty(property);
+      }
     };
 
-    changeFont(ipc.systemSettings.font.get());
-    const unsubscribe = ipc.systemSettings.font.onUpdate(changeFont);
-    return () => unsubscribe();
+    changeFont();
+    const unsubs = [ipc.systemSettings.font.onUpdate(changeFont), ipc.systemSettings.locale.onUpdate(changeFont)];
+    return () => unsubs.forEach((unsub) => unsub());
   }, []);
 
   useEffect(() => {
