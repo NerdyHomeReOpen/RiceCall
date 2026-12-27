@@ -44,7 +44,7 @@ const SoundSettingPage: React.FC<SoundSettingPageProps> = React.memo(({ isVisibl
         <div className="w-[397px] h-[236px] mt-[10px] border border-setting-line">
           <table className="w-full border-separate border-spacing-0">
             <thead>
-              <tr className="h-[30px] *:pl-[10px] *:font-normal *:text-left *:whitespace-nowrap *:bg-setting-table-header *:border-b *:border-setting-line">
+              <tr className="h-[30px] *:px-[10px] *:font-normal *:text-left *:whitespace-nowrap *:bg-setting-table-header *:border-b *:border-setting-line">
                 <th className="border-r">{t('sound-effect-type-label')}</th>
                 <th className="w-[80px] border-r">{t('sound-effect-preview-label')}</th>
                 <th className="w-[100px]">{t('sound-effect-status-label')}</th>
@@ -52,7 +52,7 @@ const SoundSettingPage: React.FC<SoundSettingPageProps> = React.memo(({ isVisibl
             </thead>
             <tbody>
               {SOUNDS.map(({ sound, setting, label }) => (
-                <tr key={sound} className="h-[25px] *:pl-[10px]">
+                <tr key={sound} className="h-[25px] *:px-[10px]">
                   <td>{t(label)}</td>
                   <td>
                     <div
