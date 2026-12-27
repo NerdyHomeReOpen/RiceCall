@@ -20,29 +20,29 @@ const SendSection: React.FC<SendSectionProps> = React.memo(({ receiverMember, in
   return (
     <>
       <div className="popup-body">
-        <div className="popup-content col">
-          <div className="label">{t('invite-member-label')}</div>
-          <div className="row">
-            <div className="relative self-center w-[40px] h-[40px] mr-[5px] before:absolute before:-top-px before:-left-px before:z-1 before:min-w-[42px] before:min-h-[42px] before:content-[''] before:bg-[url('/channel/server_logo_border.png')] before:bg-no-repeat before:bg-position-[0_0] before:bg-cover">
+        <div className="dialog-form pr-[15px] pl-[30px]">
+          <div className="label py-[3px]">{t('invite-member-label')}</div>
+          <div className="flex min-h-[45px]">
+            <div className="dialog-avatar">
               <Image src={receiverMember.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />
             </div>
-            <div className="flex flex-1 flex-col justify-around h-full">
-              <div className="link-text">
+            <div className="flex flex-1 flex-col min-w-0 -mb-[4px] pl-[10px]">
+              <div className="label link-text relative top-[2px] py-[4px] text-text-popup-name">
                 {receiverMember.name} ({receiverMember.displayId})
               </div>
-              <div className="sub-text">
+              <div className="label pt-[5px] pb-[4px] text-text-color-quaternary">
                 {t('contribution')}: {receiverMember.properties.contribution}
               </div>
             </div>
           </div>
-          <div className="w-full my-[5px] border-b border-b-border" />
-          <div className="input-box col">
-            <div className="label">{t('note')}</div>
-            <textarea rows={2} value={invitationDescription} onChange={onInvitationDescriptionChange} />
+          <div className="h-px bg-popup-line-member" />
+          <div className="flex flex-col">
+            <div className="label relative top-[4px] py-[4px]">{t('note')}</div>
+            <textarea className="field w-[393px] h-[55px]" value={invitationDescription} onChange={onInvitationDescriptionChange} />
           </div>
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer small gap-[22px] pr-[22px] pb-0">
         <div className="button" onClick={onSubmitButtonClick}>
           {t('submit')}
         </div>

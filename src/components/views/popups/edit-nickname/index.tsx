@@ -31,18 +31,16 @@ const EditNicknamePopup: React.FC<EditNicknamePopupProps> = React.memo(({ id, se
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-content col">
-          <div className="input-box">
-            <div className="label min-w-[26px]">{t('nickname')}:</div>
-            <div className="label">{member.name}</div>
+        <div className="dialog-form px-[15px]">
+          <div className="flex">
+            <div className="label">{t('nickname')}:</div>
+            <div className="label shrink min-w-0 text-text-popup-hint">{member.name}</div>
           </div>
-          <div className="input-box col">
-            <div className="label">{t('please-enter-the-member-nickname')}</div>
-            <input name="nickname" type="text" value={memberNickname} maxLength={32} onChange={(e) => setMemberNickname(e.target.value)} />
-          </div>
+          <div className="label">{t('please-enter-the-member-nickname')}</div>
+          <input name="nickname" className="field" type="text" value={memberNickname} maxLength={32} onChange={(e) => setMemberNickname(e.target.value)} />
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer small">
         <div className="button" onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>

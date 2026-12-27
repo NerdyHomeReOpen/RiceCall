@@ -142,6 +142,7 @@ export type Popup = {
   position: { top: number; left: number };
   getTitle: (t: TFunction) => string;
   hideHeader: boolean;
+  hideFrame?: boolean;
   buttons: ('close' | 'minimize' | 'maximize')[];
   node: () => React.ReactNode | null;
 };

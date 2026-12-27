@@ -186,7 +186,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
         <div
           key={popup.id}
           data-popup-id={popup.id}
-          className={`${minimizedIds.has(popup.id) ? 'hidden' : 'flex'} floating flex-col absolute overflow-hidden`}
+          className={`${popup.hideFrame ? '' : 'popup-frame rounded-[3px]'} ${minimizedIds.has(popup.id) ? 'hidden' : 'flex'} floating flex-col absolute overflow-hidden`}
           style={{
             top: popup.position.top,
             left: popup.position.left,

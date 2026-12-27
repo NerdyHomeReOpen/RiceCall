@@ -33,14 +33,12 @@ const EditFriendGroupNamePopup: React.FC<EditFriendGroupNamePopupProps> = React.
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-content">
-          <div className="input-box col">
-            <div className="label">{t('please-input-friend-group-name')}</div>
-            <input name="friend-group-name" type="text" value={friendGroupName} maxLength={32} onChange={handleFriendGroupNameChange} />
-          </div>
+        <div className="dialog-form">
+          <div className="label">{t('please-input-friend-group-name')}</div>
+          <input name="friend-group-name" className="field" type="text" value={friendGroupName} maxLength={32} onChange={handleFriendGroupNameChange} />
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer large">
         <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>

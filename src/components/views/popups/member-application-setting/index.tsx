@@ -38,18 +38,16 @@ const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-content col">
-          <div className="input-box row">
-            <div className="label">{t('is-receive-member-application-label')}</div>
+        <div className="dialog-form px-[40px] pt-[15px]">
+          <div className="label py-[3px]">{t('apply-member-note')}</div>
+          <textarea name="apply-note" className="field w-[336px] h-[76px]" value={serverApplyNote} maxLength={SERVER_APPLY_NOTICE_MAX_LENGTH} onChange={handleApplyNoteChange} />
+          <div className="flex items-center">
             <input name="receive-apply" type="checkbox" checked={canReceiveApplications} onChange={handleReceiveApplicationChange} />
-          </div>
-          <div className="input-box col">
-            <div className="label">{t('apply-member-note')}</div>
-            <textarea name="apply-note" value={serverApplyNote} maxLength={SERVER_APPLY_NOTICE_MAX_LENGTH} onChange={handleApplyNoteChange} />
+            <div className="label shrink min-w-0 py-[3px] pl-[5px]">{t('is-receive-member-application-label')}</div>
           </div>
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer small">
         <div className="button" onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>

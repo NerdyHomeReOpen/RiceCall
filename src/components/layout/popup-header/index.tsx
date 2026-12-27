@@ -32,16 +32,16 @@ const PopupHeader: React.FC<PopupHeaderProps> = React.memo(({ title, buttons, po
 
   return (
     <header
-      className="z-10 flex justify-between min-h-[30px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_0] bg-cover [-webkit-app-region:drag]"
+      className="z-10 flex shrink-0 items-center justify-between h-[30px] px-[5px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_0] bg-cover [-webkit-app-region:drag]"
       data-draggable
     >
       <div
-        className="flex flex-row gap-[5px] items-center justify-between px-[10px] before:inline-block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/rc_logo_small.png')] before:bg-no-repeat before:bg-center before:bg-auto"
+        className={`flex min-w-0 items-center before:shrink-0 ${buttons.includes('maximize') ? 'before:w-[22px] before:h-[22px]' : 'before:w-[20px] before:h-[20px]'} before:content-[''] before:bg-[url('/rc_logo_small.png')] before:bg-no-repeat before:bg-center before:bg-auto`}
         data-popup-type={popupType}
       >
-        <div className="overflow-hidden text-ellipsis text-[12px] whitespace-nowrap">{title}</div>
+        <div className="px-[3px] overflow-hidden text-ellipsis text-[12px] whitespace-nowrap">{title}</div>
       </div>
-      <div className="flex gap-[5px] items-center justify-end min-w-fit mr-[10px] [-webkit-app-region:no-drag] cursor-pointer">
+      <div className="flex gap-[5px] items-center justify-end min-w-fit [-webkit-app-region:no-drag] cursor-pointer">
         {buttons.includes('minimize') && (
           <div
             className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0] bg-[url('/Button_Minsize.png')]"

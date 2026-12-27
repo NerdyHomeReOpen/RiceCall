@@ -57,39 +57,34 @@ const ServerBroadcastPopup: React.FC<ServerBroadcastPopupProps> = React.memo(({ 
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-content col">
-          <div className="row">
+        {/* An option of several lines takes its room from the space above it. */}
+        <div className="dialog-form gap-0 pt-0 pr-[15px] pl-[35px] before:h-[25px] before:min-h-[4px] before:content-['']">
+          <div className="grid grid-cols-[minmax(65px,max-content)_1fr] gap-y-[2px] items-center">
             <div className="label">{t('receive-channel')}</div>
-            <div className="input-box row w-fit">
+            <div className="flex items-center min-h-[22px]">
               <input name="channelType" type="radio" checked={broadcastType === 'channel'} onChange={handleBroadcastChannelClick} />
-              <div className="label">{t('current-channel')}</div>
-            </div>
-            <div className="input-box row w-fit">
+              <div className="label pl-[5px]">{t('current-channel')}</div>
               <input name="channelType" type="radio" checked={broadcastType === 'server'} onChange={handleBroadcastServerClick} />
-              <div className="label">{t('all-channel')}</div>
+              <div className="label pl-[5px]">{t('all-channel')}</div>
             </div>
-          </div>
-          <div className="row">
             <div className="label">{t('broadcast-type')}</div>
-            <div className="input-box row w-fit">
+            <div className="flex items-center min-h-[30px]">
               <input name="sendType" type="radio" checked={sendType === 'text'} onChange={handleSendTextClick} />
-              <div className="label">{t('text-broadcast')}</div>
-            </div>
-            <div className="input-box row disabled w-fit">
-              <input name="sendType" type="radio" checked={sendType === 'voice'} onChange={handleSendVoiceClick} />
-              <div className="label">{`${t('voice-broadcast')} ${t('soon')}`}</div>
+              <div className="label pl-[5px]">{t('text-broadcast')}</div>
+              <div className="disabled flex items-center">
+                <input name="sendType" type="radio" checked={sendType === 'voice'} onChange={handleSendVoiceClick} />
+                <div className="label pl-[5px]">{`${t('voice-broadcast')} ${t('soon')}`}</div>
+              </div>
             </div>
           </div>
-          <div className="input-box col">
-            <div className="label">{t('broadcast-content')}</div>
-            <textarea name="content" maxLength={MAX_BROADCAST_LENGTH} className="min-h-[90px]" onChange={handleBroadcastContentChange} />
-            <div className="hint-text">
-              {broadcastContent.length}/{MAX_BROADCAST_LENGTH}
-            </div>
+          <div className="label mt-[2px] py-[3px]">{t('broadcast-content')}</div>
+          <textarea name="content" maxLength={MAX_BROADCAST_LENGTH} className="text-box w-[395px] h-[75px] mt-[5px]" onChange={handleBroadcastContentChange} />
+          <div className="label pt-[5px] pb-[4px] text-text-popup-hint">
+            {broadcastContent.length}/{MAX_BROADCAST_LENGTH}
           </div>
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer small">
         <div className={`button ${!canSend ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>

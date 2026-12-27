@@ -36,48 +36,44 @@ const SendSection: React.FC<SendSectionProps> = React.memo(
     return (
       <>
         <div className="popup-body">
-          <div className="popup-content col">
+          <div className="dialog-form pt-[15px]">
             <div className="label">{t('apply-friend-label')}</div>
-            <div className="row">
-              <div className="relative self-center w-[40px] h-[40px] mr-[5px] before:absolute before:-top-px before:-left-px before:z-1 before:min-w-[42px] before:min-h-[42px] before:content-[''] before:bg-[url('/channel/server_logo_border.png')] before:bg-no-repeat before:bg-position-[0_0] before:bg-cover">
+            <div className="flex min-h-[50px] pl-[5px]">
+              <div className="dialog-avatar">
                 <Image src={receiver.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />
               </div>
-              <div className="flex flex-1 flex-col justify-around h-full">
-                <div className="link-text" onClick={onReceiverNameClick}>
+              <div className="flex flex-1 flex-col gap-[5px] min-w-0 pl-[10px]">
+                <div className="label link-text" onClick={onReceiverNameClick}>
                   {receiver.name}
                 </div>
-                <div className="sub-text">{receiver.displayId}</div>
+                <div className="label text-text-popup-hint">{receiver.displayId}</div>
               </div>
             </div>
-            <div className="w-full my-[5px] border-b border-b-border" />
-            <div className="col">
-              <div className="input-box col">
-                <div className="label">{t('select-friend-group')}</div>
-                <div className="row">
-                  <div className="select-box w-[130px]! min-w-0">
-                    <select className="select" onChange={onFriendGroupIdChange}>
-                      <option value={''}>{t('none')}</option>
-                      {friendGroups.map((group) => (
-                        <option key={group.friendGroupId} value={group.friendGroupId}>
-                          {group.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <div className="link-text" onClick={onCreateFriendGroupButtonClick}>
-                    {t('create-friend-group')}
-                  </div>
+            <div className="h-px bg-popup-line" />
+            <div className="flex flex-col gap-[5px] pt-[12px] pl-[5px]">
+              <div className="label">{t('select-friend-group')}</div>
+              <div className="flex gap-[10px] items-center">
+                <div className="select-box shrink-9999 w-[180px] min-w-[100px]">
+                  <select onChange={onFriendGroupIdChange}>
+                    <option value={''}>{t('none')}</option>
+                    {friendGroups.map((group) => (
+                      <option key={group.friendGroupId} value={group.friendGroupId}>
+                        {group.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="link-text text-text-popup-link" onClick={onCreateFriendGroupButtonClick}>
+                  {t('create-friend-group')}
                 </div>
               </div>
-              <div className="input-box col">
-                <div className="label">{t('note')}</div>
-                <textarea rows={2} value={applicationDescription} onChange={onApplicationDescriptionChange} />
-              </div>
+              <div className="label mt-[5px]">{t('note')}</div>
+              <textarea className="field w-auto h-[40px] ml-[2px]" value={applicationDescription} onChange={onApplicationDescriptionChange} />
             </div>
           </div>
         </div>
-        <div className="popup-footer">
-          <div className="button" onClick={onSubmitButtonClick}>
+        <div className="popup-footer large">
+          <div className="button min-w-[80px]" onClick={onSubmitButtonClick}>
             {t('submit')}
           </div>
           <div className="button" onClick={onCancelButtonClick}>
