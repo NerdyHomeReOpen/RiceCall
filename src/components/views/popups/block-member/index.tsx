@@ -16,13 +16,12 @@ const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serv
   const submitAndClose = usePopupSubmit(id);
   const [blockType, setBlockType] = useState<'block-permanent' | 'block-ip'>('block-permanent');
 
-  const blockTypeOptions = [
-    { key: 'block-permanent', label: t('block-permanent'), isDisabled: false },
-    { key: 'block-ip', label: t('block-ip'), isDisabled: true },
-  ];
+  const handleBlockTypePermanentSelect = () => {
+    setBlockType('block-permanent');
+  };
 
-  const handleBlockTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setBlockType(e.target.value as 'block-permanent' | 'block-ip');
+  const handleBlockTypeIpSelect = () => {
+    setBlockType('block-ip');
   };
 
   const handleConfirmButtonClick = () => {
@@ -42,14 +41,13 @@ const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serv
             <div className="label shrink min-w-0">{t('confirm-block-user', { '0': member.properties.nickname || member.name })}</div>
           </div>
           <div className="label ml-[144px] py-[3px]">{t('block-type')}</div>
-          <div className="select-box ml-[144px]">
-            <select value={blockType} onChange={handleBlockTypeChange}>
-              {blockTypeOptions.map((option) => (
-                <option key={option.key} value={option.key} disabled={option.isDisabled}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+          <div className="flex items-center w-fit min-w-[120px] h-[22px] ml-[144px]">
+            <input name="block-type" type="radio" checked={blockType === 'block-permanent'} onChange={handleBlockTypePermanentSelect} />
+            <div className="label">{t('block-permanent')}</div>
+          </div>
+          <div className="flex items-center w-fit min-w-[120px] h-[22px] ml-[144px] disabled">
+            <input name="block-type" type="radio" checked={blockType === 'block-ip'} onChange={handleBlockTypeIpSelect} />
+            <div className="label">{t('block-ip')}</div>
           </div>
         </div>
       </div>
