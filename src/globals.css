@@ -1374,6 +1374,10 @@
     @apply min-h-[20px];
   }
 
+  .setting-row > :is(input[type='radio'], input[type='checkbox']) {
+    @apply ml-[5px];
+  }
+
   .setting-label {
     @apply flex shrink-0 items-center min-h-[22px] px-[3px] py-[3px] leading-[15px];
   }
