@@ -54,8 +54,8 @@ const RecommendServerCard: React.FC<RecommendServerCardProps> = React.memo(({ re
       onClick={handleServerCardClick}
       onContextMenu={handleServerCardContextMenu}
     >
-      <div className="w-[64px] h-[64px]">
-        <Image src={recommendServer.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={64} height={64} loading="lazy" draggable="false" />
+      <div className="shrink-0 w-[60px] h-[60px]">
+        <Image src={recommendServer.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={60} height={60} loading="lazy" draggable="false" />
       </div>
       <div className="flex flex-1 flex-col justify-between min-w-0 h-full ml-[10px] leading-[16px]">
         <div className="truncate text-text-link">{recommendServer.name}</div>
