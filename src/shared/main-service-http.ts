@@ -1,4 +1,5 @@
 // Copied from RiceCallBlueprint/shared/main-service-http.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
+import type { table_channels, table_servers } from './database';
 import type {
   Announcement,
   ChannelMember,
@@ -42,6 +43,14 @@ export type UserProfileUpdate = {
   avatarUrl?: string;
 };
 
+// What the admins of a server may change in the App. Blocking a server has its own paths.
+export type ServerUpdate = Partial<
+  Pick<table_servers, 'name' | 'avatar' | 'avatarUrl' | 'announcement' | 'applyNotice' | 'description' | 'slogan' | 'receiveApply' | 'type' | 'receptionLobbyId'> & {
+    visibility: Exclude<table_servers['visibility'], 'blocked'>;
+  }
+>;
+
+export type ChannelUpdate = Partial<Omit<table_channels, 'channelId' | 'serverId' | 'isLobby' | 'updatedAt' | 'createdAt'>>;
 export type LoginResult = { token: string; userId: string };
 
 // GET /user answers MyUser for the operator and User for anyone else; GET /server answers MyServer with userId (only the operator's, else 403) and Server without it.
@@ -59,10 +68,20 @@ export type MainServiceHttp = {
   '/user/edit': Post<{ update: UserProfileUpdate }, MyUser | null>;
   '/user/suspend': Post<{ userId: string; suspendedUntil: number; reason?: string; suspendedBy: string }, null>;
   '/user/unsuspend': Post<{ userId: string }, null>;
+  '/user/create': Post<{ account: string; password: string; name: string; email: string; locale?: string }, { userId: string }>;
+  '/user/edit-profile': Post<{ userId: string; update: UserProfileUpdate & { isVerified?: boolean; email?: string } }, null>;
+  '/server/create': Post<{ ownerId: string; preset: Omit<ServerUpdate, 'receptionLobbyId'> & { name: string } }, { serverId: string }>;
+  '/server/edit': Post<{ serverId: string; update: ServerUpdate & { specialId?: string | null; isVerified?: boolean; isShowAvailable?: boolean } }, null>;
+  '/server/transfer-ownership': Post<{ userId: string; serverId: string }, null>;
+  '/server/block': Post<{ serverId: string }, null>;
+  '/server/unblock': Post<{ serverId: string; visibility: Exclude<table_servers['visibility'], 'blocked'> }, null>;
   '/server/block-user': Post<{ userId: string; serverId: string; blockedUntil?: number }, { serverBlockedUntil: number } | null>;
   '/server/unblock-user': Post<{ userId: string; serverId: string }, null>;
   '/channel/block-user': Post<{ userId: string; serverId: string; channelId: string; blockedUntil?: number }, { channelBlockedUntil: number } | null>;
   '/channel/unblock-user': Post<{ userId: string; serverId: string; channelId: string }, null>;
+  '/channel/create': Post<{ serverId: string; preset: ChannelUpdate & { name: string } }, { channelId: string }>;
+  '/channel/edit': Post<{ serverId: string; channelId: string; update: ChannelUpdate }, null>;
+  '/channel/delete': Post<{ serverId: string; channelId: string }, null>;
   '/announcements': Get<{ region: string }, Announcement[]>;
   '/channel': Get<{ userId: string; serverId: string; channelId: string }, MyChannel | null>;
   '/channels': Get<{ userId: string; serverId: string }, MyChannel[]>;

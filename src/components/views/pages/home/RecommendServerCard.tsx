@@ -5,8 +5,6 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
-import * as ipc from '@/main/ipc';
-
 import { useAppSelector } from '@/hooks/useStore';
 import { useRecommendServerContextMenu } from '@/hooks/context-menus/useRecommendServerContextMenu';
 
@@ -34,8 +32,7 @@ const RecommendServerCard: React.FC<RecommendServerCardProps> = React.memo(({ re
 
   const joinServer = () => {
     if (getIsLoading() || user.currentServerId === recommendServer.serverId) return;
-    loadServer(recommendServer.specialId || recommendServer.displayId);
-    ipc.socket.send('connectServer', { serverId: recommendServer.serverId });
+    loadServer(recommendServer.serverId, recommendServer.specialId || recommendServer.displayId);
   };
 
   const { buildContextMenu: buildServerCardContextMenu } = useRecommendServerContextMenu({ user, recommendServer, onJoinServer: joinServer });

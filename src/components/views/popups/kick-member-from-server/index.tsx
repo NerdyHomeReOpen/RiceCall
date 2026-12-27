@@ -9,10 +9,13 @@ import { blockMemberFromServer } from '@/actions';
 
 import { KICK_TIME_FORMAT_OPTIONS, KICK_REASON_OPTIONS, KICK_REASON_OTHER_MAX_LENGTH } from '@/constants';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 type KickMemberFromServerPopupProps = Types.PopupProps<'kickMemberFromServer'>;
 
 const KickMemberFromServerPopup: React.FC<KickMemberFromServerPopupProps> = React.memo(({ id, serverId, member }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const [formatType, setFormatType] = useState<string>('hours');
   const [time, setTime] = useState<number>(1);
   const [reason, setReason] = useState<string>('');
@@ -73,8 +76,7 @@ const KickMemberFromServerPopup: React.FC<KickMemberFromServerPopupProps> = Reac
   };
 
   const handleConfirmButtonClick = () => {
-    blockMemberFromServer(member.userId, serverId, Date.now() + getBlockTime());
-    ipc.popup.close(id);
+    submitAndClose(() => blockMemberFromServer(member.userId, serverId, Date.now() + getBlockTime()));
   };
 
   const handleCloseButtonClick = () => {

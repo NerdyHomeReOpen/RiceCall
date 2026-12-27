@@ -13,13 +13,18 @@ import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/e
 
 import { renewSession } from './renewal';
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
+import { isLoginRefused } from './stored-login';
 
 async function register(formData: { account: string; password: string; email: string; name: string; locale: string }): Promise<ApiResult<null>> {
   return await _register(formData);
 }
 
+let isLoggingIn = false;
+
 export async function login(formData: { account: string; password: string }): Promise<ApiResult<{ token: string }>> {
+  isLoggingIn = true;
   const result = await _login(formData);
+  isLoggingIn = false;
 
   if (result.ok) {
     store.set('token', result.data.token);
@@ -62,8 +67,12 @@ export async function renewToken(): Promise<ApiResult<null>> {
 export async function autoLogin(token: string): Promise<ApiResult<{ token: string }>> {
   const result = await _autoLogin(token);
 
+  // The answer is about a login that is no longer stored: the user logged in by hand or changed the server.
+  if (store.get('token') !== token) return result;
+
   if (result.ok) {
     store.set('token', result.data.token);
+    if (isLoggingIn) return result;
     setToken(result.data.token);
     connectSocket(result.data.token);
     setTrayDetail(true);
@@ -72,11 +81,7 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
     return result;
   }
 
-  // The user logged in by hand while the token was still being checked, and that session stays.
-  if (getToken()) return result;
-
-  store.set('token', '');
-  removeToken();
+  if (isLoginRefused(result.error)) store.set('token', '');
   const dialog = toFailureDialog(result.error);
 
   // The login screen is already showing, so a stale token opens nothing.

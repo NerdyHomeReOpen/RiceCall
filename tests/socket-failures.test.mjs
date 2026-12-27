@@ -232,27 +232,27 @@ test('an acknowledged emit announces nothing', async (t) => {
 });
 
 function fakeErrorEvent(t) {
-  const calls = { events: [], dialogs: [] };
+  const calls = { events: [], screens: [], dialogs: [] };
   t.after(onApiFailure((failure) => calls.events.push(failure)));
-  return { calls, openError: (dialog) => void calls.dialogs.push(dialog) };
+  return { calls, actions: { openError: (dialog) => void calls.dialogs.push(dialog), notifyScreens: (failure) => void calls.screens.push(failure) } };
 }
 
 test('a refused write opens the error dialog', (t) => {
-  const { calls, openError } = fakeErrorEvent(t);
+  const { calls, actions } = fakeErrorEvent(t);
   const failure = { status: 429, message: 'message:too-many-requests', data: { retryAfterSeconds: 5 } };
-  handleSocketError(failure, openError);
-  assert.deepEqual(calls, { events: [failure], dialogs: [{ message: 'message:too-many-requests', parameter: { seconds: 5 } }] });
+  handleSocketError(failure, actions);
+  assert.deepEqual(calls, { events: [failure], screens: [failure], dialogs: [{ message: 'message:too-many-requests', parameter: { seconds: 5 } }] });
 });
 
 test('a central failure on the error event is announced only', (t) => {
-  const { calls, openError } = fakeErrorEvent(t);
+  const { calls, actions } = fakeErrorEvent(t);
   const failure = { status: 400, message: 'message:version-too-low' };
-  handleSocketError(failure, openError);
-  assert.deepEqual(calls, { events: [failure], dialogs: [] });
+  handleSocketError(failure, actions);
+  assert.deepEqual(calls, { events: [failure], screens: [failure], dialogs: [] });
 });
 
 test('an error event that is not a failure is dropped', (t) => {
-  const { calls, openError } = fakeErrorEvent(t);
-  for (const payload of [undefined, null, 'oops', { status: '403' }, new Error('boom')]) handleSocketError(payload, openError);
-  assert.deepEqual(calls, { events: [], dialogs: [] });
+  const { calls, actions } = fakeErrorEvent(t);
+  for (const payload of [undefined, null, 'oops', { status: '403' }, new Error('boom')]) handleSocketError(payload, actions);
+  assert.deepEqual(calls, { events: [], screens: [], dialogs: [] });
 });

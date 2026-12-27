@@ -2,9 +2,12 @@ import dynamic from 'next/dynamic';
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type * as Types from '@/types';
+
 import * as ipc from '@/main/ipc';
 
 import { Env } from '@/utils/env';
+import { nextLoginPassword } from '@/utils/login-password';
 import { showFailure } from '@/utils/show-failure';
 
 interface LoginPageProps {
@@ -20,12 +23,16 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
   const [password, setPassword] = useState<string>('');
   const [rememberAccount, setRememberAccount] = useState<boolean>(false);
   const [isAutoLoginEnabled, setIsAutoLoginEnabled] = useState<boolean>(false);
-  const [accounts, setAccounts] = useState<Record<string, { isAutoLoginEnabled: boolean; rememberAccount: boolean; password: string }>>({});
+  const [accounts, setAccounts] = useState<Record<string, Types.RememberedAccount>>({});
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isAccountSelectBoxVisible, setIsAccountSelectBoxVisible] = useState<boolean>(false);
 
   const deleteAccount = (account: string) => {
     ipc.accounts.delete(account);
+  };
+
+  const readPassword = (account: string): string => {
+    return accounts[account] ? ipc.accounts.getPassword(account) : '';
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -34,6 +41,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
     if (name === 'account') {
       const match = accounts[value];
       setAccount(value);
+      setPassword((password) => nextLoginPassword(password, { from: account, to: value, readPassword }));
       setRememberAccount(match?.rememberAccount ?? false);
       setIsAutoLoginEnabled(match?.isAutoLoginEnabled ?? false);
     } else if (name === 'password') {
@@ -60,7 +68,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
     window.open(`${Env.get().WEBSITE_PUBLIC_URL}/password/forget`, '_blank');
   };
 
-  const handleSubmit = async (e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!account || !password) return;
     setIsLoading(true);
@@ -68,6 +76,8 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
 
     if (result.ok) {
       if (rememberAccount) ipc.accounts.add(account, { isAutoLoginEnabled, rememberAccount, password });
+      else if (accounts[account]) ipc.accounts.delete(account);
+
       localStorage.setItem('login-account', account);
     } else {
       showFailure(result.error);
@@ -87,13 +97,13 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
   useEffect(() => {
     const loginAccount = localStorage.getItem('login-account') || '';
     setAccount(accounts[loginAccount] ? loginAccount : '');
-    setPassword(accounts[loginAccount]?.password ?? '');
+    setPassword(accounts[loginAccount] ? ipc.accounts.getPassword(loginAccount) : '');
     setRememberAccount(!!accounts[loginAccount]?.rememberAccount);
     setIsAutoLoginEnabled(!!accounts[loginAccount]?.isAutoLoginEnabled);
   }, [accounts]);
 
   useEffect(() => {
-    const changeAccounts = (accounts: Record<string, { isAutoLoginEnabled: boolean; rememberAccount: boolean; password: string }>) => {
+    const changeAccounts = (accounts: Record<string, Types.RememberedAccount>) => {
       setAccounts(accounts);
     };
 
@@ -129,6 +139,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                   <input
                     type="text"
                     name="account"
+                    autoComplete="username"
                     value={account}
                     onChange={handleInputChange}
                     placeholder={t('please-input-account')}
@@ -142,7 +153,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                     className="absolute top-[30px] z-1 flex flex-col w-full h-[200px] overflow-y-auto bg-background border border-border"
                     style={isAccountSelectBoxVisible ? {} : { display: 'none' }}
                   >
-                    {Object.entries(accounts).map(([account, { isAutoLoginEnabled, rememberAccount, password }]) => (
+                    {Object.entries(accounts).map(([account, { isAutoLoginEnabled, rememberAccount }]) => (
                       <div
                         key={account}
                         className="relative flex shrink-0 items-center justify-between w-full h-[25px] px-[3px] hover:bg-hover"
@@ -150,7 +161,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                           setAccount(account);
                           setRememberAccount(rememberAccount);
                           setIsAutoLoginEnabled(isAutoLoginEnabled);
-                          setPassword(password);
+                          setPassword(ipc.accounts.getPassword(account));
                           setIsAccountSelectBoxVisible(false);
                         }}
                       >
@@ -173,6 +184,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                   <input
                     type="password"
                     name="password"
+                    autoComplete="current-password"
                     value={password}
                     onChange={handleInputChange}
                     placeholder={t('please-input-password')}
@@ -206,7 +218,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
               </div>
               <button
                 className="w-[200px] h-[42px] mt-[10px] text-text-inverse cursor-pointer bg-button-auth rounded-[4px] hover:bg-button-auth-hover active:bg-button-auth disabled:cursor-not-allowed disabled:bg-button-auth disabled:opacity-60"
-                onClick={handleSubmit}
+                type="submit"
                 tabIndex={-1}
                 disabled={!account || !password}
               >

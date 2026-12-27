@@ -1,5 +1,7 @@
 import { Node } from '@tiptap/core';
 
+import { getTwitchUrl } from '@/utils/tag-converter';
+
 declare module '@tiptap/core' {
   interface Commands<ReturnType> {
     yt: {
@@ -75,7 +77,7 @@ export const TwitchNode = Node.create({
     return [
       'iframe',
       {
-        'src': `https://player.twitch.tv/?channel=${node.attrs.channel}&autoplay=true&parent=localhost`,
+        'src': getTwitchUrl(node.attrs.channel),
         'data-tw': node.attrs.channel,
         'allowfullscreen': 'true',
         'class': 'markdown-embed-video',

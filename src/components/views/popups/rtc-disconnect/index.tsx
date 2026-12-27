@@ -19,7 +19,7 @@ const RTCDisconnectPopup: React.FC<RTCDisconnectPopupProps> = React.memo(({ id, 
   return (
     <div className="popup-wrapper" tabIndex={0}>
       <div className="popup-body">
-        <div className="dialog-content">
+        <div className="dialog-content max-h-full overflow-y-auto">
           <div className="dialog-icon info" />
           <div className="dialog-message">
             <MarkdownContent markdownText={t('rtc-disconnect-message', { '0': count })} />

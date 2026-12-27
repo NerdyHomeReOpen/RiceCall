@@ -1,6 +1,6 @@
 import path from 'path';
 import { spawn } from 'child_process';
-import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net } from 'electron';
+import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net, session } from 'electron';
 import { pathToFileURL } from 'url';
 import type { ProgressInfo, UpdateInfo } from 'electron-updater';
 import ElectronUpdater from 'electron-updater';
@@ -21,11 +21,11 @@ import { getLocale, getManifest } from '@/api/static-json';
 
 import { initI18n, t } from '@/i18n';
 
-import { registerAccountHandlers } from '@/main/accounts/electron';
+import { convertSavedPasswords, registerAccountHandlers } from '@/main/accounts/electron';
 import { registerApiHandlers } from '@/main/api/electron';
 import { createApiFailureListener } from '@/main/api/failures';
 import { registerAppHandlers } from '@/main/app/electron';
-import { registerAppUpdateHandlers, runRequiredUpdate, runStartupUpdate } from '@/main/app-update/electron';
+import { isInstallingUpdate, registerAppUpdateHandlers, runRequiredUpdate, runStartupUpdate } from '@/main/app-update/electron';
 import { findUpdate } from '@/main/app-update/find';
 import { AUTO_INSTANCE_FLAG, decideSecondInstance } from '@/main/instance/decide';
 import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
@@ -36,13 +36,15 @@ import { registerEnvHandlers } from '@/main/env/electron';
 import { registerErrorHandlers } from '@/main/error/electron';
 import { registerLogHandlers } from '@/main/log/electron';
 import { registerNetworkHandlers } from '@/main/network/electron';
+import { clearDirectMessages } from '@/main/popup/direct-message-queue';
 import { registerPopupHandlers } from '@/main/popup/electron';
 import { registerRecordHandlers } from '@/main/record/electron';
-import { registerSocketHandlers, disconnectSocket } from '@/main/socket/electron';
+import { registerSocketHandlers, disconnectSocket, leaveMainService } from '@/main/socket/electron';
 import { registerStoreStateHandlers } from '@/main/store-state/electron';
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
 import { registerWindowHandlers } from '@/main/window/electron';
+import { YOUTUBE_EMBED_FILTER, createEmbedRefererListener } from '@/main/window/embed-referer';
 import { createWindowOpenHandler } from '@/main/window/open-handler';
 
 import { POPUP_SIZES, POPUP_BEHAVIORS } from '@/configs/popup';
@@ -63,6 +65,7 @@ export const PORT = 3000;
 export const PRELOAD_PATH = IS_DEVELOPMENT ? path.join(app.getAppPath(), 'preload.js') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
 export const BASE_URI = IS_DEVELOPMENT ? `http://localhost:${PORT}` : 'app://-';
 export const APP_ICON = getIconPath('icon');
+const QUIT_TIMEOUT_MS = 2000;
 
 export const APP_TRAY_ICON = {
   gray: getIconPath('tray_gray'),
@@ -74,6 +77,7 @@ export let mainWindow: BrowserWindow | null = null;
 export let authWindow: BrowserWindow | null = null;
 export let popups: Record<string, BrowserWindow> = {};
 let _isLogin: boolean = false;
+let _isQuitting: boolean = false;
 let _isUpdateNotified: boolean = false;
 let _updateCheckInterval: NodeJS.Timeout | null = null;
 
@@ -112,6 +116,26 @@ function openAppWindow() {
   else authWindow?.show();
 }
 
+// Every way out ends here: Electron's exit skips before-quit, and without a goodbye the user stays online until Main Service gives up on the connection.
+export async function quitApp(): Promise<void> {
+  if (_isQuitting) return;
+  _isQuitting = true;
+
+  try {
+    // The installer is already waiting for the App to end.
+    if (isInstallingUpdate()) return;
+
+    BrowserWindow.getAllWindows().forEach((window) => window.hide());
+    tray?.destroy();
+    tray = null;
+    const limit = new Promise((resolve) => setTimeout(resolve, QUIT_TIMEOUT_MS));
+    await Promise.race([Promise.all([leaveMainService(), clearDiscordPresence()]), limit]);
+  } finally {
+    disconnectSocket();
+    app.exit();
+  }
+}
+
 initMain();
 
 if (PROFILE !== 'default') {
@@ -122,6 +146,7 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', (_, argv) => {
+    if (_isQuitting) return app.relaunch();
     const decision = decideSecondInstance(argv, PROFILE);
 
     if (decision.kind === 'deep-link') openDeepLink(decision.url);
@@ -163,7 +188,7 @@ export function setTrayDetail(isLogin?: boolean): void {
       id: 'exit',
       label: t('system:exit'),
       type: 'normal',
-      click: () => app.exit(),
+      click: () => void quitApp(),
     },
   ]);
 
@@ -496,7 +521,7 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
 
   authWindow.on('close', (e) => {
     e.preventDefault();
-    app.exit();
+    void quitApp();
   });
 
   authWindow.webContents.on('did-finish-load', () => {
@@ -576,6 +601,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     e.preventDefault();
     popups[id].destroy();
     delete popups[id];
+    clearDirectMessages(id);
   });
 
   popups[id].on('maximize', () => {
@@ -602,6 +628,7 @@ export function closeAllPopups(): void {
   });
 
   popups = {};
+  clearDirectMessages();
 }
 
 export function broadcast(channel: string, ...args: unknown[]): void {
@@ -632,6 +659,11 @@ app.on('ready', async () => {
     return filePath ? net.fetch(pathToFileURL(filePath).toString()) : new Response(null, { status: 404 });
   });
 
+  session.defaultSession.webRequest.onBeforeSendHeaders(
+    YOUTUBE_EMBED_FILTER,
+    createEmbedRefererListener(() => Env.get().WEBSITE_PUBLIC_URL),
+  );
+
   const protocolClient = process.execPath;
   const args = !app.isPackaged && process.platform === 'win32' && process.argv[1] ? [path.resolve(process.argv[1])] : undefined;
   app.setAsDefaultProtocolClient('ricecall', app.isPackaged ? undefined : protocolClient, args);
@@ -643,6 +675,7 @@ app.on('ready', async () => {
 
   configureTray();
   configureLogger();
+  convertSavedPasswords();
   registerAccountHandlers();
   registerApiHandlers();
   registerAppHandlers();
@@ -677,13 +710,19 @@ app.on('ready', async () => {
   else runStartupUpdate(openApp);
 
   ipcMain.on('exit', () => {
-    app.exit();
+    void quitApp();
   });
 });
 
-app.on('before-quit', () => {
-  disconnectSocket();
-  clearDiscordPresence();
+app.on('before-quit', (event) => {
+  if (isInstallingUpdate()) {
+    disconnectSocket();
+    void clearDiscordPresence();
+    return;
+  }
+
+  event.preventDefault();
+  void quitApp();
 });
 
 app.on('window-all-closed', () => {

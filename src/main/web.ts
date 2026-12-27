@@ -10,6 +10,7 @@ import { getLocale, getManifest } from '@/api/static-json';
 
 import { initI18n } from '@/i18n';
 
+import { convertAccounts } from '@/main/accounts/saved-accounts';
 import { createApiFailureListener } from '@/main/api/failures';
 import { appUpdateStartRequired } from '@/main/app-update/web';
 import { autoLogin, logout, renewToken } from '@/main/auth/web';
@@ -144,7 +145,15 @@ export function createPopup(type: Types.PopupType, id: string, initialData: unkn
 
 // Only for failures that can end the session; any other dialog belongs to the page being left.
 export function openFailureDialog(dialog: LoginPageDialogData): void {
-  if (!loginPageDialog.keep(dialog)) createPopup(dialog.type, dialog.type, dialog.data, true);
+  // An answer can arrive before the popups are mounted, and they take the kept dialog when they are.
+  const canOpen = !loginPageDialog.isLeaving && eventEmitter.listenerCount('open-popup') > 0;
+
+  if (canOpen) createPopup(dialog.type, dialog.type, dialog.data, true);
+  else loginPageDialog.keep(dialog);
+}
+
+export function isLoginPage(): boolean {
+  return window.location.pathname === '/auth';
 }
 
 export function goToLoginPage(): void {
@@ -188,6 +197,11 @@ export * from '@/main/window/web';
 export { eventEmitter };
 
 async function onReady() {
+  // Read before the popups take the dialog: a login that just failed is not tried again until the user reloads the page.
+  const hasJustFailed = isLoginPage() && loginPageDialog.isKept();
+
+  convertAccounts(store, () => null);
+
   // Back can restore the page that was left for the login page, with its state intact.
   window.addEventListener('pageshow', (e) => {
     if (e.persisted) loginPageDialog.isLeaving = false;
@@ -207,11 +221,11 @@ async function onReady() {
   const token = store.get('token');
 
   if (!token) {
-    if (window.location.pathname !== '/auth') window.location.replace('/auth');
+    if (!isLoginPage()) window.location.replace('/auth');
     return;
   }
 
-  autoLogin(token);
+  if (!hasJustFailed) autoLogin(token);
 }
 
 onReady();

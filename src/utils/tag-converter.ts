@@ -2,6 +2,8 @@ import { Permission } from '@/types';
 
 import { EMOJIS } from '@/constants';
 
+import { isWebsite } from '@/utils/platform';
+
 const EMOJI_REGEX = /(?<![a-zA-Z0-9]):([^:]+):(?![a-zA-Z0-9])/g;
 const DISCORD_TIMESTAMP_REGEX = /<time[^>]+data-timestamp=['"]([^'"]+)['"][^>]*><\/time>/g;
 const USER_TAG_REGEX = /<tag[^>]+data-tag=['"](.+?)(-(\d+))?(-(\w+))?['"][^>]*><\/tag>/g;
@@ -17,9 +19,15 @@ const P_TAG_REGEX = /<p><\/p>/g;
 const EMBED_ID_REGEX = /^[\w-]+$/;
 const EMBED_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
 
+// Twitch plays only inside the page whose domain parent names. It accepts no app:// page, so the desktop App has no domain to give.
+export function getTwitchUrl(channel: string): string {
+  const parent = isWebsite() ? window.location.hostname : 'localhost';
+  return `https://player.twitch.tv/?channel=${channel}&autoplay=true&parent=${parent}`;
+}
+
 const EMBED_URLS = {
   yt: (videoId: string) => `https://www.youtube.com/embed/${videoId}?autoplay=1`,
-  tw: (channel: string) => `https://player.twitch.tv/?channel=${channel}&autoplay=true&parent=localhost`,
+  tw: getTwitchUrl,
   kick: (username: string) => `https://player.kick.com/${username}`,
 };
 

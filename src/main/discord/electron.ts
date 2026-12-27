@@ -14,9 +14,15 @@ export function updateDiscordPresence(presence: Presence): void {
   rpc.setActivity(presence);
 }
 
-export function clearDiscordPresence(): void {
-  if (!rpc) return;
-  rpc.clearActivity();
+// The App is quitting: the client is dropped first, so a screen cannot set the presence again.
+export async function clearDiscordPresence(): Promise<void> {
+  const current = rpc;
+  rpc = null;
+
+  await current?.clearActivity().catch((e: unknown) => {
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('DISCORD_RPC').error(`Cannot clear discord presence: ${errorMessage}`);
+  });
 }
 
 export async function configureDiscordRPC(): Promise<void> {

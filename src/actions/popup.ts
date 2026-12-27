@@ -2,14 +2,15 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { getDirectMessagePopupId } from '@/utils/direct-message';
 import { showFailure } from '@/utils/show-failure';
 
 export function openAboutUs(): void {
   ipc.popup.open('aboutUs', 'aboutUs');
 }
 
-export function openAlertDialog(message: string, callback: () => void): void {
-  ipc.popup.open('dialogAlert', 'dialogAlert', { message });
+export function openAlertDialog(text: string, callback: () => void): void {
+  ipc.popup.open('dialogAlert', 'dialogAlert', { text });
   ipc.popup.onSubmit('dialogAlert', callback);
 }
 
@@ -67,7 +68,7 @@ export function openCreateServer(): void {
 }
 
 export function openDirectMessage(targetId: Types.User['userId']): void {
-  ipc.popup.open('directMessage', `directMessage-${targetId}`, { targetId });
+  ipc.popup.open('directMessage', getDirectMessagePopupId(targetId), { targetId });
 }
 
 export function openEditChannelName(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {

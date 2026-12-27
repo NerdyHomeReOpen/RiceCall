@@ -7,15 +7,17 @@ import type * as Types from '@/types';
 
 import { editMember } from '@/actions';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 type EditNicknamePopupProps = Types.PopupProps<'editNickname'>;
 
 const EditNicknamePopup: React.FC<EditNicknamePopupProps> = React.memo(({ id, serverId, member }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const [memberNickname, setMemberNickname] = useState<string>(member.properties.nickname || '');
 
   const handleConfirmButtonClick = () => {
-    editMember(member.userId, serverId, { nickname: memberNickname || null });
-    ipc.popup.close(id);
+    submitAndClose(() => editMember(member.userId, serverId, { nickname: memberNickname || null }));
   };
 
   const handleApplyButtonClick = () => {

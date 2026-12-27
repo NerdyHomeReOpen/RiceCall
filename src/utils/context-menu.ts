@@ -531,6 +531,7 @@ export class ContextMenu {
     this.options.push({
       id: `friend-group-${params.friendGroup.friendGroupId}`,
       label: params.friendGroup.name,
+      isLabelLiteral: true,
       isShown: params.isShown,
       onClick: onClick,
     });

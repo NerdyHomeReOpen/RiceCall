@@ -16,8 +16,8 @@ export function registerAppHandlers(): void {
   ipcMain.on('check-for-updates', async () => {
     try {
       const result = await checkForUpdates(true);
-      const message = result ? t('app-update-downloaded-in-background', { version: result.updateInfo.version }) : t('system:is-latest-version');
-      createPopup('dialogInfo', 'dialogInfo', { message, timestamp: Date.now() }, true);
+      const text = result ? t('app-update-downloaded-in-background', { version: result.updateInfo.version }) : t('system:is-latest-version');
+      createPopup('dialogInfo', 'dialogInfo', { text, timestamp: Date.now() }, true);
     } catch {
       createPopup('dialogError', 'dialogError', { message: 'message:service-unavailable', parameter: {} }, true);
     }

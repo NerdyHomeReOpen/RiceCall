@@ -41,7 +41,7 @@ const MicContextMenuItem: React.FC<MicContextMenuItemProps> = React.memo(({ dire
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {t(item.label)}
+      {item.isLabelLiteral ? item.label : t(item.label)}
       {item.hasSubmenu && subMenu}
     </div>
   );

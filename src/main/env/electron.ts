@@ -6,6 +6,9 @@ import { broadcast, store } from '@/main/electron';
 
 export function registerEnvHandlers(): void {
   ipcMain.on('change-environment', async (_, environment: 'prod' | 'dev') => {
+    // A login belongs to the server that gave it and is never sent to another one.
+    if (environment !== store.get('env')) store.set('token', '');
+
     store.set('env', environment);
     await Env.load(environment);
     broadcast('env', environment);

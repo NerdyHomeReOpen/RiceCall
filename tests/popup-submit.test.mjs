@@ -1,0 +1,237 @@
+import assert from 'node:assert/strict';
+import { registerHooks } from 'node:module';
+import { test } from 'node:test';
+import { act, createElement } from 'react';
+
+import { Node, document } from './dom-stubs.mjs';
+
+const noop = () => {};
+
+// These need a real browser, and what they show does not matter here.
+const STUBS = {
+  '@tiptap/react': `export * from "${import.meta.resolve('@tiptap/react')}"; export const useEditor = () => null; export const EditorContent = () => null;`,
+  'next/image': 'export default () => null;',
+  '@/components/features/markdown-content': 'export default () => null;',
+};
+
+registerHooks({
+  resolve: (specifier, context, nextResolve) => (STUBS[specifier] ? { url: `stub:${specifier}`, format: 'module', shortCircuit: true } : nextResolve(specifier, context)),
+  load: (url, context, nextLoad) => {
+    if (url.startsWith('stub:')) return { format: 'module', source: STUBS[url.slice('stub:'.length)], shortCircuit: true };
+    if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true };
+    return nextLoad(url, context);
+  },
+});
+
+let sent = [];
+let closed = [];
+let bridge = {};
+
+// closePopup does not unmount: a desktop window stays until the main process destroys it, and that gap is what these tests are about.
+window.ipcRenderer = new Proxy(
+  {
+    socketSend: (event) => void sent.push(event),
+    popupSubmit: (id, data) => void sent.push(`submit ${id}${typeof data === 'string' ? ` ${data}` : ''}`),
+    getFontList: () => [],
+    closePopup: (id) => void closed.push(id),
+  },
+  { get: (calls, name) => bridge[name] ?? calls[name] ?? (String(name).startsWith('fetch') ? async () => ({ ok: true, data: [] }) : () => noop) },
+);
+
+window.electronLog = { info: noop, warn: noop, error: noop };
+Object.assign(globalThis.navigator, { userAgent: 'Electron', mediaDevices: { enumerateDevices: async () => [], addEventListener: noop, removeEventListener: noop } });
+globalThis.Image = class {};
+URL.createObjectURL = () => 'blob:test';
+
+const { createRoot } = await import('react-dom/client');
+const { Provider } = await import('react-redux');
+const { buildPopup } = await import('@/components/views/popups/popup-registry');
+const { default: ContextMenuProvider } = await import('@/providers/ContextMenu');
+const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
+const { openAlertDialog } = await import('@/actions');
+const { setChannels, setFriends, setUser, store } = await import('@/store');
+const { getDefaultChannel, getDefaultFriendGroup, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+
+const settle = async () => {
+  for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
+};
+
+async function openPopup(t, type, data = {}) {
+  for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
+  const container = document.body.appendChild(new Node(1, 'DIV'));
+  const root = createRoot(container);
+  const children = [ContextMenuProvider, SoundPlayerProvider].reduceRight((child, Wrapper) => createElement(Wrapper, null, child), buildPopup(type, { type, data }).node());
+  await act(async () => root.render(createElement(Provider, { store }, children)));
+
+  const close = async () => {
+    if (!container.parentNode) return;
+    await act(async () => root.unmount());
+    document.body.removeChild(container);
+  };
+
+  t.after(close);
+  const button = (label) => container.find((node) => node.nodeType === 1 && node.ownText === label);
+
+  return {
+    close,
+    text: () => {
+      const texts = [];
+      container.find((node) => void texts.push(node.childNodes?.length ? '' : (node.textContent ?? '')));
+      return texts.join(' ');
+    },
+    write: (name, value) =>
+      act(async () => {
+        const field = container.find((node) => node.attributes?.name === name || node.name === name);
+        field.value = value;
+        field.dispatch('input');
+      }),
+    click: (label) => act(async () => button(label).dispatch('click')),
+    // Both clicks reach the page before anything the first one started can answer.
+    doubleClick: (label) =>
+      act(async () => {
+        button(label).dispatch('click');
+        button(label).dispatch('click');
+        await settle();
+      }),
+  };
+}
+
+const reset = () => {
+  sent = [];
+  closed = [];
+  bridge = {};
+};
+
+const answerOpener = () => {
+  let answer;
+  Object.assign(bridge, { eventEmitter: { removeAllListeners: noop }, listen: (event, callback) => (event.startsWith('popup-submit-') ? (answer = callback) : noop) });
+  return () => answer();
+};
+
+const server = getDefaultServer({ serverId: 'server', name: 'Server' });
+const channel = getDefaultChannel({ channelId: 'channel', name: 'Channel', order: 5 });
+const user = getDefaultUser({ userId: 'other', name: 'Other' });
+const member = { ...user, properties: { serverId: 'server', nickname: '', effectivePermissionLevel: 2 } };
+const friend = { ...user, properties: { note: '', friendGroupId: null, relationStatus: 2, isBlocked: false } };
+const dialog = { data: { message: 'sure' }, button: 'confirm' };
+
+// Every popup that sends something and closes: what it opens with, what is done before the button, the button, and what it sends.
+const POPUPS = {
+  'createChannel': { data: { serverId: 'server', parent: null }, before: (popup) => popup.write('channel-name', 'Room'), button: 'confirm', sends: ['createChannel'] },
+  'createServer': { before: (popup) => popup.write('server-name', 'Room'), button: 'confirm', sends: ['createServer'] },
+  'createFriendGroup': { before: (popup) => popup.write('friend-group-name', 'Group'), button: 'confirm', sends: ['createFriendGroup'] },
+  'serverBroadcast': { data: { serverId: 'server', channelId: 'channel' }, before: (popup) => popup.write('content', 'Hello'), button: 'confirm', sends: ['sendActionMessage'] },
+  'applyMember': { data: { server, memberApplication: null }, button: 'submit', sends: ['sendMemberApplication'] },
+  'applyMember, changing it': { data: { server, memberApplication: { description: '' } }, before: (popup) => popup.click('modify'), button: 'submit', sends: ['editMemberApplication'] },
+  'applyFriend': { data: { receiver: user, friendApplication: null }, button: 'submit', sends: ['sendFriendApplication'] },
+  'applyFriend, changing it': { data: { receiver: user, friendApplication: { description: '' } }, before: (popup) => popup.click('modify'), button: 'submit', sends: ['editFriendApplication'] },
+  'approveFriend': { data: { senderId: 'other' }, button: 'add', sends: ['approveFriendApplication'] },
+  'inviteMember': { data: { serverId: 'server', receiverMember: member, memberInvitation: null }, button: 'submit', sends: ['sendMemberInvitation'] },
+  'inviteMember, changing it': {
+    data: { serverId: 'server', receiverMember: member, memberInvitation: { description: '' } },
+    before: (popup) => popup.click('modify'),
+    button: 'submit',
+    sends: ['editMemberInvitation'],
+  },
+  'blockMember': { data: { serverId: 'server', member }, button: 'confirm', sends: ['blockUserFromServer', 'terminateMember'] },
+  'kickMemberFromServer': { data: { serverId: 'server', member }, button: 'confirm', sends: ['blockUserFromServer', 'terminateMember'] },
+  'kickMemberFromChannel': { data: { serverId: 'server', channel, member }, button: 'confirm', sends: ['blockUserFromChannel'] },
+  'channelPassword': { button: 'confirm', sends: ['submit channelPassword '] },
+  'channelSetting': { data: { server, channel, channelMembers: [] }, button: 'confirm', sends: ['editChannel'] },
+  'serverSetting': { data: { server, serverMembers: [], memberApplications: [] }, button: 'save', sends: ['editServer'] },
+  'systemSetting': { data: { userSettings: {}, systemSettings: {} }, button: 'confirm', sends: ['editUserSetting'] },
+  'memberApplicationSetting': { data: { server }, button: 'confirm', sends: ['editServer'] },
+  'editChannelName': { data: { serverId: 'server', channel }, button: 'save', sends: ['editChannel'] },
+  'editChannelOrder': { data: { serverId: 'server' }, button: 'confirm', sends: ['editChannel'] },
+  'editFriendGroupName': { data: { friendGroup: getDefaultFriendGroup({ friendGroupId: 'group', name: 'Group' }) }, button: 'confirm', sends: ['editFriendGroup'] },
+  'editFriendNote': { data: { friend }, button: 'save', sends: ['editFriend'] },
+  'editNickname': { data: { serverId: 'server', member }, button: 'confirm', sends: ['editMember'] },
+  'serverApp': { data: { server }, button: 'send-flower', sends: ['submit serverApp openShowFrame'] },
+  'imageCropper': { data: { imageUint8Array: new Uint8Array(1) }, button: 'upload', sends: ['submit imageCropper'] },
+  'dialogAlert': { ...dialog, sends: ['submit dialogAlert'] },
+  'dialogError': { ...dialog, sends: ['submit dialogError'] },
+};
+
+Node.prototype.getContext = () => null;
+Node.prototype.toBlob = (done) => void setImmediate(() => done(new Blob(['picture'])));
+store.dispatch(setUser(getDefaultUser({ userId: 'me', level: 1 })));
+store.dispatch(setChannels([channel]));
+store.dispatch(setFriends([friend]));
+
+for (const [name, { data, before, button, sends }] of Object.entries(POPUPS)) {
+  const type = name.split(',')[0];
+
+  test(`${name}: a double click sends once, and once more when the popup is opened again`, async (t) => {
+    reset();
+
+    for (const [times, expected] of [sends, [...sends, ...sends]].entries()) {
+      const popup = await openPopup(t, type, data);
+      await before?.(popup);
+      await popup.doubleClick(button);
+
+      // The window can still be there when everything the first click started is over.
+      await popup.click(button);
+
+      assert.deepEqual(sent, expected);
+      assert.equal(closed.length, times + 1);
+      await popup.close();
+    }
+  });
+}
+
+test('the callback of a confirmation runs once on a double click', async (t) => {
+  reset();
+  let runs = 0;
+  bridge.popupSubmit = answerOpener();
+  openAlertDialog('sure', () => runs++);
+  const popup = await openPopup(t, 'dialogAlert', dialog.data);
+  await popup.doubleClick('confirm');
+  await popup.click('confirm');
+  assert.equal(runs, 1);
+});
+
+test('an invitation goes to each chosen friend once', async (t) => {
+  reset();
+  const answer = answerOpener();
+  const popup = await openPopup(t, 'inviteFriend', { server });
+  await popup.click('Other ');
+  await popup.click('invite');
+  await act(async () => [answer(), answer()]);
+  assert.deepEqual(sent, ['sendDirectMessage']);
+  assert.deepEqual(closed, ['inviteFriend']);
+});
+
+test('a search that finds nobody leaves the popup open for another try', async (t) => {
+  reset();
+  const searches = [];
+  let found = [];
+
+  bridge = {
+    searchUser: async ({ query }) => {
+      searches.push(query);
+      return { ok: true, data: found };
+    },
+    fetchFriend: async () => ({ ok: true, data: null }),
+    fetchFriendApplication: async () => ({ ok: true, data: null }),
+  };
+
+  const popup = await openPopup(t, 'searchUser');
+  await popup.write('search-query', 'other');
+  await popup.doubleClick('confirm');
+  assert.deepEqual([searches.length, closed.length], [1, 0]);
+  found = [user];
+  await popup.doubleClick('confirm');
+  assert.deepEqual([searches.length, closed.length], [2, 1]);
+});
+
+test('a picture that cannot be cut leaves the popup open for another try', async (t) => {
+  reset();
+  let blob = null;
+  t.mock.method(Node.prototype, 'toBlob', (done) => void setImmediate(() => done(blob)));
+  const popup = await openPopup(t, 'imageCropper', { imageUint8Array: new Uint8Array(1) });
+  await popup.doubleClick('upload');
+  assert.deepEqual([sent.length, closed.length], [0, 0]);
+  blob = new Blob(['picture']);
+  await popup.doubleClick('upload');
+  assert.deepEqual([sent.length, closed.length], [1, 1]);
+});

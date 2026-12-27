@@ -9,10 +9,13 @@ import { editServer } from '@/actions';
 
 import { SERVER_APPLY_NOTICE_MAX_LENGTH } from '@/shared/limits';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 type MemberApplicationSettingPopupProps = Types.PopupProps<'memberApplicationSetting'>;
 
 const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps> = React.memo(({ id, server }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const [canReceiveApplications, setCanReceiveApplications] = useState<boolean>(server.receiveApply);
   const [serverApplyNote, setServerApplyNote] = useState<string>(server.applyNotice);
 
@@ -25,8 +28,7 @@ const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps
   };
 
   const handleConfirmButtonClick = () => {
-    editServer(server.serverId, { receiveApply: !!canReceiveApplications, applyNotice: serverApplyNote });
-    ipc.popup.close(id);
+    submitAndClose(() => editServer(server.serverId, { receiveApply: !!canReceiveApplications, applyNotice: serverApplyNote }));
   };
 
   const handleCloseButtonClick = () => {

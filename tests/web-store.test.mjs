@@ -170,8 +170,11 @@ function openPage({ isLeaving = false } = {}) {
 
 test('a dialog kept while leaving for the login page is taken there once', () => {
   const storage = createMemoryStorage();
-  assert.equal(openPage({ isLeaving: true }).keep(SUSPENDED, storage), true);
+  assert.equal(openPage().isKept(storage), false);
+  openPage({ isLeaving: true }).keep(SUSPENDED, storage);
+  assert.equal(openPage().isKept(storage), true);
   assert.deepEqual(openPage().take(storage), SUSPENDED);
+  assert.equal(openPage().isKept(storage), false);
   assert.equal(openPage().take(storage), null);
 });
 
@@ -181,12 +184,6 @@ test('the page being left does not take the dialog kept for the login page', () 
   leavingPage.keep(SUSPENDED, storage);
   assert.equal(leavingPage.take(storage), null);
   assert.deepEqual(openPage().take(storage), SUSPENDED);
-});
-
-test('a dialog on a page that stays is not kept', () => {
-  const storage = createMemoryStorage();
-  assert.equal(openPage().keep(SUSPENDED, storage), false);
-  assert.equal(openPage().take(storage), null);
 });
 
 const STORED_KEY = 'login-page-dialog';
@@ -223,9 +220,10 @@ const throwBlocked = () => {
 test('storage that throws neither breaks the page being left nor the login page', (t) => {
   const logged = captureErrors(t);
   const storage = { getItem: throwBlocked, setItem: throwBlocked, removeItem: throwBlocked };
-  assert.equal(openPage({ isLeaving: true }).keep(SUSPENDED, storage), true);
+  openPage({ isLeaving: true }).keep(SUSPENDED, storage);
+  assert.equal(openPage().isKept(storage), false);
   assert.equal(openPage().take(storage), null);
-  assert.equal(logged.length, 2);
+  assert.equal(logged.length, 3);
 });
 
 // A browser that blocks site data throws as soon as sessionStorage is read.
@@ -234,7 +232,8 @@ test('sessionStorage that cannot be read breaks neither page', (t) => {
   const original = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
   Object.defineProperty(globalThis, 'sessionStorage', { get: throwBlocked, configurable: true });
   t.after(() => (original ? Object.defineProperty(globalThis, 'sessionStorage', original) : delete globalThis.sessionStorage));
-  assert.equal(openPage({ isLeaving: true }).keep(SUSPENDED), true);
+  openPage({ isLeaving: true }).keep(SUSPENDED);
+  assert.equal(openPage().isKept(), false);
   assert.equal(openPage().take(), null);
-  assert.equal(logged.length, 2);
+  assert.equal(logged.length, 3);
 });

@@ -1,0 +1,127 @@
+// A document that knows only what React needs to render and to hear the mouse, for tests that run real screens in Node.
+const noop = () => {};
+
+export class Node {
+  constructor(nodeType, name) {
+    Object.assign(this, { nodeType, nodeName: name, tagName: name, namespaceURI: 'http://www.w3.org/1999/xhtml', childNodes: [], attributes: {}, style: { setProperty: noop }, parentNode: null });
+  }
+
+  listeners = [];
+
+  // Tells React that text fields report what is typed.
+  oninput = null;
+
+  offsetWidth = 0;
+  offsetHeight = 0;
+  scrollTop = 0;
+  clientHeight = 100;
+
+  get ownerDocument() {
+    return document;
+  }
+
+  get lastChild() {
+    return this.childNodes.at(-1) ?? null;
+  }
+
+  get firstChild() {
+    return this.childNodes[0] ?? null;
+  }
+
+  get ownText() {
+    return this.childNodes.length ? this.childNodes.map((child) => child.nodeValue ?? '').join('') : (this.textContent ?? '');
+  }
+
+  get options() {
+    return this.childNodes.flatMap((child) => (child.nodeName === 'OPTION' ? [child] : child.options));
+  }
+
+  getBoundingClientRect = () => ({ left: 0, right: 0, top: 0, bottom: 0 });
+
+  find(matches) {
+    if (matches(this)) return this;
+
+    for (const child of this.childNodes) {
+      const found = child.find(matches);
+      if (found) return found;
+    }
+
+    return null;
+  }
+
+  insertBefore(node, before) {
+    node.parentNode?.removeChild(node);
+    const index = before ? this.childNodes.indexOf(before) : this.childNodes.length;
+    this.childNodes.splice(index, 0, node);
+    node.parentNode = this;
+    return node;
+  }
+
+  appendChild(node) {
+    return this.insertBefore(node, null);
+  }
+
+  removeChild(node) {
+    this.childNodes.splice(this.childNodes.indexOf(node), 1);
+    node.parentNode = null;
+    return node;
+  }
+
+  setAttribute(name, value) {
+    this.attributes[name] = String(value);
+  }
+
+  removeAttribute(name) {
+    delete this.attributes[name];
+  }
+
+  addEventListener(type, listener, options) {
+    this.listeners.push({ type, listener, isCapture: options === true || !!options?.capture });
+  }
+
+  removeEventListener(type, listener) {
+    this.listeners = this.listeners.filter((entry) => entry.type !== type || entry.listener !== listener);
+  }
+
+  dispatch(type, relatedTarget = null) {
+    let isStopped = false;
+    const event = { type, target: this, relatedTarget, bubbles: true, timeStamp: 0, preventDefault: noop, stopPropagation: () => void (isStopped = true) };
+    const path = [];
+    for (let node = this; node; node = node.parentNode) path.push(node);
+
+    for (const [nodes, isCapture] of [
+      [path.toReversed(), true],
+      [path, false],
+    ]) {
+      for (const node of nodes) {
+        if (isStopped) return;
+        node.listeners.filter((entry) => entry.type === type && entry.isCapture === isCapture).forEach((entry) => entry.listener.call(node, event));
+      }
+    }
+  }
+}
+
+export const document = new Node(9, '#document');
+
+Object.assign(document, {
+  documentElement: new Node(1, 'HTML'),
+  body: new Node(1, 'BODY'),
+  createElement: (name) => new Node(1, name.toUpperCase()),
+  createElementNS: (_, name) => new Node(1, name),
+  createTextNode: (text) => Object.assign(new Node(3, '#text'), { nodeValue: text }),
+  createComment: () => new Node(8, '#comment'),
+  querySelector: (selector) => document.body.find((node) => node.attributes['data-popup-id'] === selector.match(/data-popup-id="([^"]+)"/)?.[1]),
+});
+
+const location = { href: 'http://localhost/', search: '', pathname: '/', replace: noop };
+const localStorage = { getItem: () => null, setItem: noop, removeItem: noop };
+const window = { document, location, localStorage, innerWidth: 1280, innerHeight: 860, addEventListener: noop, removeEventListener: noop, HTMLIFrameElement: class {} };
+
+class AudioStub {
+  play = async () => {};
+  pause = noop;
+}
+
+const globals = { window, document, location, localStorage, navigator: { userAgent: 'Chrome', language: 'zh-TW', languages: ['zh-TW'] }, Audio: AudioStub, IS_REACT_ACT_ENVIRONMENT: true };
+
+for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });

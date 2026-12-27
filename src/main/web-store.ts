@@ -62,18 +62,22 @@ function logDialogError(action: string, error: unknown): void {
 export class LoginPageDialog {
   public isLeaving = false;
 
-  // False on a page that stays: the caller opens the dialog there.
-  public keep(dialog: LoginPageDialogData, storage?: KeyValueStorage): boolean {
-    if (!this.isLeaving) return false;
-
+  public keep(dialog: LoginPageDialogData, storage?: KeyValueStorage): void {
     try {
       // Reading sessionStorage throws when the browser blocks site data, so it is not a default parameter.
       (storage ?? sessionStorage).setItem(LOGIN_PAGE_DIALOG_KEY, JSON.stringify(dialog));
     } catch (e) {
       logDialogError('Keeping the dialog', e);
     }
+  }
 
-    return true;
+  public isKept(storage?: KeyValueStorage): boolean {
+    try {
+      return (storage ?? sessionStorage).getItem(LOGIN_PAGE_DIALOG_KEY) !== null;
+    } catch (e) {
+      logDialogError('Looking for the dialog', e);
+      return false;
+    }
   }
 
   // The page being left can still mount its popups, and would take the dialog with it.

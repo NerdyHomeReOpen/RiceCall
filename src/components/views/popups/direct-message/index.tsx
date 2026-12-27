@@ -24,28 +24,65 @@ import { useAppSelector } from '@/hooks/useStore';
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
 import { ImageNode } from '@/extensions/image-node';
-import { ChatEnter } from '@/extensions/chat-enter';
+import { LineBreak } from '@/extensions/line-break';
 
 import MessageContent from '@/components/features/message-content';
 import BadgeList from '@/components/features/badge-list';
 import LevelIcon from '@/components/features/level-icon';
 import UnreadMessageAlert from '@/components/features/unread-message-alert';
 
-import { isDirectMessageBetween } from '@/utils/direct-message';
-import { toTags } from '@/utils/tag-converter';
+import { getDirectMessagePopupId } from '@/utils/direct-message';
+import { getEditorHtml } from '@/utils/editor-html';
 import { Env } from '@/utils/env';
 import { showFailure } from '@/utils/show-failure';
 
 type DirectMessagePopupProps = Types.PopupInitialData['directMessage'];
 
-const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ target, event, message }) => {
+function getIsNearBottom(messageArea: HTMLDivElement | null): boolean {
+  return !messageArea || messageArea.scrollHeight - messageArea.scrollTop - messageArea.clientHeight <= 100;
+}
+
+function shakeBody(): void {
+  const start = performance.now();
+
+  const shake = (time: number) => {
+    const elapsed = time - start;
+
+    if (elapsed > 500) {
+      document.body.style.transform = 'translate(0, 0)';
+      return;
+    }
+
+    const x = Math.round((Math.random() - 0.5) * 10);
+    const y = Math.round((Math.random() - 0.5) * 10);
+    document.body.style.transform = `translate(${x}px, ${y}px)`;
+    requestAnimationFrame(shake);
+  };
+
+  requestAnimationFrame(shake);
+}
+
+const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ target }) => {
   const { t } = useTranslation();
   const { showEmojiPicker } = useContextMenu();
 
   const editor = useEditor({
-    extensions: [StarterKit, Color, TextAlign.configure({ types: ['paragraph', 'heading'] }), TextStyle, FontFamily, FontSize, EmojiNode, YouTubeNode, TwitchNode, KickNode, ImageNode, ChatEnter],
+    extensions: [
+      StarterKit,
+      Color,
+      TextAlign.configure({ types: ['paragraph', 'heading'] }),
+      TextStyle,
+      FontFamily,
+      FontSize,
+      EmojiNode,
+      YouTubeNode,
+      TwitchNode,
+      KickNode,
+      ImageNode,
+      LineBreak.configure({ isEnterSend: true }),
+    ],
     content: '',
-    onUpdate: ({ editor }) => setMessageInput(toTags(editor.getHTML())),
+    onUpdate: ({ editor }) => setMessageInput(getEditorHtml(editor)),
     immediatelyRender: false,
   });
 
@@ -56,6 +93,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   const messageAreaRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const shakeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const messageCountRef = useRef<number>(0);
+  const wasAtBottomRef = useRef<boolean>(true);
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
 
   const user = useAppSelector(
@@ -195,8 +234,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
 
   const handleScroll = () => {
     if (!messageAreaRef.current) return;
-    const isBottom = messageAreaRef.current.scrollHeight - messageAreaRef.current.scrollTop - messageAreaRef.current.clientHeight <= 100;
-    setIsAtBottom(isBottom);
+    setIsAtBottom(getIsNearBottom(messageAreaRef.current));
   };
 
   const handleUnreadMessageAlertClick = () => {
@@ -294,16 +332,20 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   }, [isFriend, target.userId]);
 
   useEffect(() => {
-    if (!messageAreaRef.current || directMessages.length === 0) return;
+    const newCount = directMessages.length - messageCountRef.current;
+    messageCountRef.current = directMessages.length;
+    if (!messageAreaRef.current || newCount === 0) return;
     const lastMessage = directMessages[directMessages.length - 1];
-    const isBottom = messageAreaRef.current.scrollHeight - messageAreaRef.current.scrollTop - messageAreaRef.current.clientHeight <= 100;
+
+    // Several messages at once can be higher than the distance that counts as near, so for them the position before they came decides.
+    const isBottom = getIsNearBottom(messageAreaRef.current) || (newCount > 1 && wasAtBottomRef.current);
 
     if (lastMessage.type !== 'dm' || lastMessage.sender.userId === user.userId) {
       setTimeout(() => scrollToBottom(), 50);
     } else if (isBottom) {
       setTimeout(() => scrollToBottom(), 50);
     } else {
-      setUnreadMessageCount((prev) => prev + 1);
+      setUnreadMessageCount((prev) => prev + newCount);
     }
   }, [directMessages, user.userId, scrollToBottom]);
 
@@ -321,50 +363,14 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   }, [isAtBottom]);
 
   useEffect(() => {
-    const onDirectMessage = (...args: (Types.DirectMessage | Types.DirectMessageNotice)[]) => {
-      args.forEach((item) => {
-        if (!item) return;
-        if (isDirectMessageBetween(item, user.userId, target.userId)) setDirectMessages((prev) => [...prev, item]);
-      });
-    };
+    const unsubscribe = ipc.directMessages.onReceive(getDirectMessagePopupId(target.userId), (events) => {
+      wasAtBottomRef.current = getIsNearBottom(messageAreaRef.current);
+      setDirectMessages((prev) => [...prev, ...events.map((item) => item.message)]);
+      if (events.some((item) => item.event === 'shakeWindow')) shakeBody();
+    });
 
-    if (event === 'directMessage' && message) onDirectMessage(message);
-    const unsubscribe = ipc.socket.on('directMessage', onDirectMessage);
     return () => unsubscribe();
-  }, [event, message, user.userId, target.userId]);
-
-  useEffect(() => {
-    const onShakeWindow = (...args: (Types.DirectMessage | Types.DirectMessageNotice)[]) => {
-      args.forEach((item) => {
-        if (!item) return;
-
-        if (isDirectMessageBetween(item, user.userId, target.userId)) {
-          setDirectMessages((prev) => [...prev, item]);
-          const start = performance.now();
-
-          const shake = (time: number) => {
-            const elapsed = time - start;
-
-            if (elapsed > 500) {
-              document.body.style.transform = 'translate(0, 0)';
-              return;
-            }
-
-            const x = Math.round((Math.random() - 0.5) * 10);
-            const y = Math.round((Math.random() - 0.5) * 10);
-            document.body.style.transform = `translate(${x}px, ${y}px)`;
-            requestAnimationFrame(shake);
-          };
-
-          requestAnimationFrame(shake);
-        }
-      });
-    };
-
-    if (event === 'shakeWindow' && message) onShakeWindow(message);
-    const unsubscribe = ipc.socket.on('shakeWindow', onShakeWindow);
-    return () => unsubscribe();
-  }, [event, message, user.userId, target.userId]);
+  }, [target.userId]);
 
   return (
     <div className="popup-wrapper">

@@ -1,58 +1,75 @@
-<!-- Generated from RiceCallBlueprint/docs/readmes/app.md by scripts/sync-readmes.mjs. Do not edit; change the source and run the script. -->
+<!-- Generated from RiceCallBlueprint/docs/readmes/organization.md by scripts/sync-readmes.mjs. Do not edit; change the source and run the script. -->
 # RiceCall
 
-[官方網站](https://ricecall.com) · [版本下載](https://github.com/NerdyHomeReOpen/RiceCall/releases/tag/latest)
+<div align="center">
+  <img width="560" alt="RiceCall" src="https://github.com/user-attachments/assets/488a1f4c-4e03-463a-85c7-a1eef22cc505" />
+  <br /><br />
+  <a title="Discord" href="https://discord.gg/adCWzv6wwS"><img alt="Discord" src="https://img.shields.io/badge/Join-Discord-blue?logo=discord" /></a>
+  <a title="Latest version" href="https://github.com/NerdyHomeReOpen/RiceCall/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/NerdyHomeReOpen/RiceCall?label=Latest&color=green" /></a>
+</div>
 
-RiceCall 是由社群獨立開發的語音聊天桌面程式。這個 repository 包含 Electron 主程序與 Next.js 畫面；帳號、語音群、頻道等資料由 RiceCall Main Service 提供。職責與契約見 RiceCallBlueprint 的 [`docs/services/app.md`](https://github.com/NerdyHomeReOpen/RiceCallBlueprint/blob/main/docs/services/app.md)。
+<details>
+<summary><b>English</b></summary>
+
+A voice chat app for groups, for Windows, macOS, Linux and the web. Newly developed by the community in the style of RaidCall, and not affiliated with the original RaidCall team.
+
+## Download
+
+- [Official website](https://ricecall.com)
+- [Latest version on GitHub](https://github.com/NerdyHomeReOpen/RiceCall/releases/latest)
+- [Web version](https://app.ricecall.com), nothing to install
+
+## Terms of Use
+
+**[RiceCall](https://github.com/NerdyHomeReOpen/RiceCall)** (hereinafter referred to as RC Voice) is an **independently developed** project by **[NerdyHomeReOpen](https://github.com/NerdyHomeReOpen)** (hereinafter referred to as the Team). **It has no connection whatsoever with the original RaidCall development team, servers, or any official organization.** Please use at your own risk.
+
+Currently, all versions of RC Voice are test builds. All data in RC Voice (including but not limited to accounts, levels, VIP, and voice servers) **may be reset, lost, or deleted**. The Team reserves final decision rights.
+
+RC Voice is an **independent app, newly developed by the community in the style of RaidCall**. We are **not the original RaidCall team, and this is not a relaunch or an officially licensed version of RaidCall**, so we **cannot restore RaidCall services or recover accounts and data from it**. This project is purely a community-driven initiative by enthusiasts, intended to provide a new voice communication platform, **without any commercial purpose**.
+
+All RC Voice content is provided solely for academic research and technical exchange. If there are any concerns regarding copyright, trademarks, or other rights, please contact us for resolution.
+
+While RC Voice may reference or reuse certain RaidCall-related materials, the final product is entirely an independent creation of the Team, and **does not represent the stance or intent of RaidCall**. Therefore, we **do not provide any technical support, account recovery, or data retrieval services related to RaidCall**. For such issues, please contact the original RaidCall officials.
+
+## Feedback and Participation
+
+- In the App: top-right menu > Feedback
+- GitHub: [Issue Report](https://github.com/NerdyHomeReOpen/RiceCall/issues)
+- Discord: [RiceCall](https://discord.gg/adCWzv6wwS)
+
+If you would like to take part in the development, join our Discord and fill out the [application form](https://forms.gle/ZowwAS22dGpKkGcZ8). We will contact you if needed.
+
+</details>
+
+<details open>
+<summary><b>繁體中文</b></summary>
+
+多人語音聊天軟體，支援 Windows、macOS、Linux 和網頁版。由社群重新開發，風格類似 RaidCall，與 RaidCall 原團隊無關。
+
+## 下載
+
+- [官方網站](https://ricecall.com)
+- [GitHub 最新版本](https://github.com/NerdyHomeReOpen/RiceCall/releases/latest)
+- [網頁版](https://app.ricecall.com)，不用安裝
 
 ## 使用聲明
 
-RiceCall（RC 語音）由 NerdyHomeReOpen 獨立開發，與原 RaidCall 開發團隊、伺服器或官方組織無關。所有版本目前皆為測試版本，請自行評估使用風險。帳號、等級、VIP、語音群等資料可能重置、遺失或刪除。
+**[RiceCall](https://github.com/NerdyHomeReOpen/RiceCall)**（以下簡稱 RC 語音）為 **[NerdyHomeReOpen](https://github.com/NerdyHomeReOpen)**（以下簡稱本團隊）**獨立開發**之專案，**與 RaidCall 原開發團隊、伺服器或任何官方組織無任何關聯**。請使用者自行斟酌並承擔使用風險。
 
-RiceCall 不是 RaidCall 的延續、重製或官方授權版本，也不提供 RaidCall 服務還原、技術支援或帳號資料恢復。本專案由社群以非商業目的開發，內容供學術研究與技術交流。如有版權、商標等疑慮，請聯繫團隊協商。
+目前 RC 語音所有版本皆為測試版本。所有資料（包括但不限於帳號、等級、VIP、語音群等）**可能會遭到重置、遺失或刪除**，本團隊保有最終決策權。
 
-問題可透過應用程式右上角「意見反饋」、[GitHub Issues](https://github.com/NerdyHomeReOpen/RiceCall/issues) 或 [Discord](https://discord.gg/s86Yra4dUb) 回報。團隊保留對測試資料與服務的最終決定權。
+RC 語音是由社群**重新開發、風格類似 RaidCall 的獨立軟體**。我們**不是 RaidCall 的原團隊，這也不是 RaidCall 重新營運或官方授權的版本**，因此**無法還原 RaidCall 的服務，也無法找回原本的帳號與資料**。此專案純屬愛好者社群自發性的開發行動，旨在提供一個新的語音交流平台，**不以商業化為目的**。
 
-## 下載與參與
+RC 語音所有內容僅供學術研究與技術交流使用。如涉及任何版權、商標或其他權利問題，歡迎來信與我們聯繫協商。
 
-一般使用者可從[官方網站](https://ricecall.com)或 [GitHub 最新版本](https://github.com/NerdyHomeReOpen/RiceCall/releases/tag/latest)下載適用平台的安裝檔；下載前請閱讀上方使用聲明。開發者可填寫[參與表單](https://forms.gle/ZowwAS22dGpKkGcZ8)或提交 [Pull Request](https://github.com/NerdyHomeReOpen/RiceCall/pulls)。
+RC 語音雖參考或沿用部分 RaidCall 相關素材，但最終成品皆為本團隊獨立創作，**不代表 RaidCall 官方立場或意圖**。因此，我們**不提供與 RaidCall 相關之任何技術支援、帳號恢復或資料查詢服務**。如有相關問題，請洽原 RaidCall 官方。
 
-## 設定
+## 回報問題與參與
 
-需要 Node.js 26.13.1（`.node-version`）、Yarn 1.22.22（`corepack enable`），以及目標平台的 Electron 打包工具鏈。
+- App 內：右上角選單 > 意見反饋
+- GitHub：[問題回報](https://github.com/NerdyHomeReOpen/RiceCall/issues)
+- Discord：[RiceCall．米飯聊天](https://discord.gg/adCWzv6wwS)
 
-```bash
-cp .env.example .env
-```
+想參與開發，請先加入 Discord，再填寫[意願表單](https://forms.gle/ZowwAS22dGpKkGcZ8)，有需要時我們會聯繫您。
 
-| Key | 用途 | 必填 |
-| --- | --- | --- |
-| `MAIN_SERVICE_URL` | Main Service 的 HTTP 網址 | 是 |
-| `MAIN_SERVICE_WS_URL` | Main Service 的 WebSocket 網址 | 是 |
-| `DOCS_BASE_URL` | StaticJson 網址（語系、國家、工作人員清單） | 是 |
-| `WEBSITE_PUBLIC_URL` | 網站網址，結尾不加 `/` | 是 |
-| `SHOW_PUBLIC_URL` | Show 網址，結尾不加 `/` | 是 |
-
-要連測試伺服器時，另建 `.env.dev`，只寫要覆蓋的 key。在登入頁選「切換伺服器」→ 測試伺服器，Main Service、StaticJson、Website、Show 的網址就改用 `.env.dev` 的值（StaticJson 的 Dev 站是 `https://docs-dev.ricecall.com`）；選擇會保存。web 版讀不到 `.env.dev`，測試伺服器的網址在建置時從 `MAIN_SERVICE_DEV_URL`、`MAIN_SERVICE_WS_DEV_URL`、`DOCS_BASE_DEV_URL`、`WEBSITE_PUBLIC_DEV_URL`、`SHOW_PUBLIC_DEV_URL` 寫入。
-
-## 開發
-
-```bash
-yarn install --frozen-lockfile
-yarn dev            # 同時開 Next.js 與 Electron
-yarn dev:web        # 只開 web 版，http://localhost:3000
-yarn dev:electron   # 只開 Electron，要先有 web 在跑
-yarn verify         # lint、check-names、typecheck、build:ci、test；CI 跑的就是這條
-```
-
-`yarn build:ci` 只產生 Next.js 與 Electron 的編譯產物；`yarn build` 另外呼叫 electron-builder 產生目前平台的安裝檔，Linux `.deb` 用 `yarn build:deb`，macOS `.dmg` 用 `yarn build:dmg`。`yarn start` 用已建置的產物啟動 web 與 Electron。
-
-## 部署
-
-功能分支 PR 到 `dev`；發版時開 PR `dev` → `main`，用 merge commit 合併，不要勾刪除分支，否則 `dev` 會被刪掉。
-
-- 正式版：在 `main` 的 commit 打 `X.Y.Z` tag 並推送，`release-main.yml` 建出五個平台並建立 draft release，驗收後以 `gh release edit X.Y.Z --draft=false` 公開。測試版：推 `X.Y.Z-dev.*` tag，`release-dev.yml` 直接建出公開的 prerelease。完整步驟與發版前檢查見 RiceCallBlueprint 的 [`docs/operations/app-release.md`](https://github.com/NerdyHomeReOpen/RiceCallBlueprint/blob/main/docs/operations/app-release.md)。
-- 打包用的網址來自 GitHub Environment `dev` 與 `prod` 的 secrets，兩邊都要設；執行的是 tag 指向的 commit 上的 workflow 與設定。
-- 某個平台建置失敗時用 `gh run rerun <run-id> --failed` 重跑，不用移動或重推 tag。
-- web 版由 Cloudflare Pages 建置：`main` 部署到 `https://app.ricecall.com`，`dev` 部署到 `https://app-dev.ricecall.com`；正式網址與上面五個 `*_DEV_URL` 都設在 Cloudflare Pages 專案的環境變數，少了 `*_DEV_URL` 時 web 版切到測試伺服器會連不上。`.node-version` 是給 Cloudflare Pages 用的，刪掉或降版會讓建置失敗。
-- 兩個 release workflow 的建置設定（寫環境檔用 `shell: bash`、`windows-2022`、`macos-15`、`npm install -g --force corepack`、不打 rpm、`fail-fast: false`）都是修過的問題，原因見上面的 Blueprint 文件，不要改回去。
+</details>

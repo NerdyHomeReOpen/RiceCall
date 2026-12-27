@@ -1,0 +1,214 @@
+// Runs the real editor boxes in Node: the settings and the handlers come from the components, and only the page they draw on is replaced.
+import { registerHooks } from 'node:module';
+import { act, createElement } from 'react';
+
+import { Node, document } from './dom-stubs.mjs';
+
+const noop = () => {};
+const VOID_ELEMENTS = ['br', 'img', 'hr'];
+
+const STUBS = {
+  '@tiptap/react': `
+    import { useRef } from "${import.meta.resolve('react')}";
+    export * from "${import.meta.resolve('@tiptap/react')}";
+    export const useEditor = (options) => { const ref = useRef(null); ref.current ??= globalThis.createEditor(options); return ref.current; };
+    export const EditorContent = (props) => { globalThis.editorBox = props; return null; };
+  `,
+  'next/image': 'export default () => null;',
+  '@/components/features/markdown-content': 'export default ({ markdownText }) => markdownText;',
+};
+
+registerHooks({
+  resolve: (specifier, context, nextResolve) => (STUBS[specifier] ? { url: `stub:${specifier}`, format: 'module', shortCircuit: true } : nextResolve(specifier, context)),
+  load: (url, context, nextLoad) => {
+    if (url.startsWith('stub:')) return { format: 'module', source: STUBS[url.slice('stub:'.length)], shortCircuit: true };
+    if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true };
+    return nextLoad(url, context);
+  },
+});
+
+let sent = [];
+
+window.ipcRenderer = new Proxy({ socketSend: (event, data) => void sent.push(data.preset?.content) }, { get: (calls, name) => calls[name] ?? (() => noop) });
+window.electronLog = { info: noop, warn: noop, error: noop };
+globalThis.navigator.userAgent = 'Electron';
+Node.prototype.scrollTo = noop;
+
+// The editor library writes its HTML by filling an element with a fragment and reading the element's innerHTML.
+const toHtml = (node) => {
+  if (node.nodeType === 3) return node.nodeValue;
+  const content = node.childNodes.map(toHtml).join('');
+  if (node.nodeType === 11) return content;
+  const name = node.nodeName.toLowerCase();
+  const attributes = Object.entries({ ...node.attributes, ...(node.style.cssText && { style: node.style.cssText }) }).map(([key, value]) => ` ${key}="${value}"`);
+  return `<${name}${attributes.join('')}>${VOID_ELEMENTS.includes(name) ? '' : `${content}</${name}>`}`;
+};
+
+Object.defineProperty(Node.prototype, 'innerHTML', {
+  get() {
+    return this.childNodes.map(toHtml).join('');
+  },
+});
+
+document.createDocumentFragment = () => new Node(11, '#fragment');
+document.implementation = { createHTMLDocument: () => document };
+
+// Reads the HTML that the editor wrote. It is always well-formed, so elements, attributes and text are all there is.
+class HtmlNode extends Node {
+  constructor(name, attributes) {
+    super(name === '#text' ? 3 : 1, name.toUpperCase());
+    const styles = (attributes.style ?? '').split(';').flatMap((rule) => (rule.trim() ? [rule.split(':').map((part) => part.trim())] : []));
+    const camelCase = Object.fromEntries(styles.map(([key, value]) => [key.replace(/-(.)/g, (_, letter) => letter.toUpperCase()), value]));
+    Object.assign(this, { attributes, dataset: { emoji: attributes['data-emoji'] } });
+    this.style = { ...styles.map(([key]) => key), length: styles.length, getPropertyValue: (key) => styles.find(([name]) => name === key)?.[1] ?? '', ...camelCase };
+  }
+
+  get children() {
+    return this.childNodes.filter((node) => node.nodeType === 1);
+  }
+
+  get nextSibling() {
+    return this.parentNode.childNodes[this.parentNode.childNodes.indexOf(this) + 1] ?? null;
+  }
+
+  getAttribute = (name) => this.attributes[name] ?? null;
+  hasAttribute = (name) => name in this.attributes;
+
+  matches(selector) {
+    return selector.split(',').some((part) => {
+      const [, name, attribute] = part.trim().match(/^(\w*)(?:\[([\w-]+)[^\]]*\])?/);
+      return (!name || name.toUpperCase() === this.nodeName) && (!attribute || attribute in this.attributes);
+    });
+  }
+}
+
+window.DOMParser = class {
+  parseFromString(html) {
+    const root = new HtmlNode('div', {});
+    let parent = root;
+
+    for (const [, closing, name, attributes, text] of html.matchAll(/<(\/?)(\w+)([^>]*)>|([^<]+)/g)) {
+      if (closing) parent = parent.parentNode;
+      else if (text) parent.appendChild(Object.assign(new HtmlNode('#text', {}), { nodeValue: text }));
+      else {
+        const node = parent.appendChild(new HtmlNode(name, Object.fromEntries([...attributes.matchAll(/([\w-]+)=["']([^"']*)["']/g)].map(([, key, value]) => [key, value]))));
+        if (!VOID_ELEMENTS.includes(name)) parent = node;
+      }
+    }
+
+    return { body: root.firstChild };
+  }
+};
+
+const { Editor } = await import('@tiptap/core');
+const { createRoot } = await import('react-dom/client');
+const { Provider } = await import('react-redux');
+const { default: AnnouncementEditor } = await import('@/components/features/announcement-editor');
+const { default: MessageInputBox } = await import('@/components/views/pages/server/MessageInputBox');
+const { default: DirectMessagePopup } = await import('@/components/views/popups/direct-message');
+const { default: ContextMenuProvider } = await import('@/providers/ContextMenu');
+const { setCurrentChannel, setCurrentServer, setUser, store } = await import('@/store');
+const { getDefaultChannel, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+
+store.dispatch(setUser(getDefaultUser({ userId: 'me' })));
+store.dispatch(setCurrentServer(getDefaultServer({ serverId: 'server', properties: { serverPermissionLevel: 5 } })));
+store.dispatch(setCurrentChannel(getDefaultChannel({ channelId: 'channel', properties: { channelPermissionLevel: 5 } })));
+
+// Asks the plugins the way the editor library does: the first one that answers wins.
+class View {
+  constructor(editor) {
+    Object.assign(this, { editor, state: editor.state, composing: false, editable: true, isDestroyed: false, dom: { focus: noop } });
+  }
+
+  hasFocus = () => true;
+  updateState = (state) => void (this.state = state);
+  dispatch = (tr) => this.editor.dispatchTransaction(tr);
+
+  someProp(name, ask) {
+    for (const { props } of this.state.plugins) {
+      const answer = props[name] && ask(props[name]);
+      if (answer) return answer;
+    }
+  }
+}
+
+let view;
+
+globalThis.createEditor = (options) => {
+  const editor = new Editor({ ...options, element: null });
+  view = editor.editorView = new View(editor);
+  view.updateState(editor.state.reconfigure({ plugins: editor.extensionManager.plugins }));
+  return editor;
+};
+
+let announcement = '';
+
+const BOXES = {
+  announcement: () => createElement(AnnouncementEditor, { announcement, onChange: (value) => void (announcement = value) }),
+  message: () => createElement(MessageInputBox),
+  directMessage: () => createElement(DirectMessagePopup, { target: getDefaultUser({ userId: 'other' }) }),
+};
+
+// Opens one of the three boxes, the announcement editor with what was saved before. `saved` is the announcement that would be saved, or what a press of Enter sends.
+export async function openBox(t, name, content = '') {
+  for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
+  const container = document.body.appendChild(new Node(1, 'DIV'));
+  const root = createRoot(container);
+  announcement = content;
+  sent = [];
+  await act(async () => root.render(createElement(Provider, { store }, createElement(ContextMenuProvider, null, BOXES[name]()))));
+
+  t.after(async () => {
+    await act(async () => root.unmount());
+    document.body.removeChild(container);
+  });
+
+  const press = async (key, modifiers = {}) => {
+    const event = { key, shiftKey: false, ctrlKey: false, metaKey: false, altKey: false, preventDefault: noop, ...modifiers };
+
+    await act(async () => {
+      const isHandled = view.someProp('handleKeyDown', (handle) => handle(view, event));
+      const { empty, from, $from } = view.state.selection;
+      if (!isHandled && key === 'Backspace' && empty && $from.parentOffset > 0) view.dispatch(view.state.tr.delete(from - 1, from));
+      if (!isHandled && key === 'Delete' && empty && $from.nodeAfter) view.dispatch(view.state.tr.delete(from, from + 1));
+      globalThis.editorBox.onKeyDown?.(event);
+    });
+  };
+
+  return {
+    press,
+    commands: (run) => act(async () => run(view.editor)),
+    type: (text) =>
+      act(async () => {
+        for (const character of text) {
+          const { from, to } = view.state.selection;
+          const isHandled = view.someProp('handleTextInput', (handle) => handle(view, from, to, character));
+          if (!isHandled) view.dispatch(view.state.tr.insertText(character));
+        }
+      }),
+    paste: (text) =>
+      act(async () => {
+        const slice = view.someProp('clipboardTextParser', (parse) => parse(text, view.state.selection.$from, false, view));
+        view.dispatch(view.state.tr.replaceSelection(slice).setMeta('paste', true));
+      }),
+    // What the editor library gets to read when formatted content is pasted.
+    pastedHtml: (html) => {
+      view.someProp('transformPastedHTML', (transform) => void (html = transform(html, view)));
+      return html;
+    },
+    // Puts the cursor behind the first appearance of the text.
+    moveBehind: (text) =>
+      act(async () => {
+        view.state.doc.descendants((node, pos) => {
+          if (node.isText && node.text.includes(text)) view.editor.commands.setTextSelection(pos + node.text.indexOf(text) + text.length);
+        });
+      }),
+    // What the box shows while it is edited.
+    shown: () => view.editor.getHTML(),
+    saved: async () => {
+      if (name === 'announcement') return announcement;
+      await press('Enter');
+      return sent.at(-1) ?? null;
+    },
+  };
+}

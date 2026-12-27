@@ -62,7 +62,9 @@ const AboutPopup: React.FC<AboutPopupProps> = React.memo(({ id }) => {
                 {t('official-website')}
               </div>
             </div>
-            <MarkdownContent markdownText={t('readme')} />
+            <div className="mt-[16px]">
+              <MarkdownContent markdownText={t('readme')} />
+            </div>
           </div>
           <div className="flex flex-col w-full min-h-fit p-[10px] border border-border">
             <p>{t('team-members')}:</p>

@@ -5,6 +5,8 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 import MarkdownContent from '@/components/features/markdown-content';
 
 import Logger from '@/utils/logger';
@@ -21,16 +23,16 @@ enum DialogIcon {
 
 type DialogPopupProps = Types.PopupProps<'dialogInfo'> & { iconType: keyof typeof DialogIcon };
 
-const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, message, parameter, error }) => {
+const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, text, message, parameter, error }) => {
   const { t } = useTranslation();
-  const formattedMessageContents = fromTags(t(message ?? error?.message ?? '', parameter));
+  const submitAndClose = usePopupSubmit(id);
+  const formattedMessageContents = fromTags(text ?? t(message ?? error?.message ?? '', parameter));
 
   // crypto.randomUUID only exists in secure contexts; getRandomValues also works on plain http.
   const errorId = error ? Array.from(crypto.getRandomValues(new Uint8Array(4)), (byte) => byte.toString(16).padStart(2, '0')).join('') : undefined;
 
   const handleSubmitButtonClick = () => {
-    ipc.popup.submit(id);
-    ipc.popup.close(id);
+    submitAndClose(() => ipc.popup.submit(id));
   };
 
   const handleCloseButtonClick = () => {
@@ -46,7 +48,7 @@ const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, mess
   return (
     <div className="popup-wrapper" tabIndex={0}>
       <div className="popup-body">
-        <div className="dialog-content">
+        <div className="dialog-content max-h-full overflow-y-auto">
           <div className={`dialog-icon ${DialogIcon[iconType]}`} />
           <div className="dialog-message">
             <MarkdownContent markdownText={`${error ? `(${errorId}) ` : ''}${formattedMessageContents}`} />

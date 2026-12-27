@@ -60,8 +60,7 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
   const handleServerNameClick = () => {
     const isSameServer = user.currentServerId === friendCurrentServer?.serverId;
     if (getIsLoading() || !friendCurrentServer || isSameServer) return;
-    loadServer(friendCurrentServer.specialId || friendCurrentServer.displayId);
-    ipc.socket.send('connectServer', { serverId: friendCurrentServer.serverId });
+    loadServer(friendCurrentServer.serverId, friendCurrentServer.specialId || friendCurrentServer.displayId);
   };
 
   const handleTabClick = () => {

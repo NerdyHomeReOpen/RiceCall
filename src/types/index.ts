@@ -1,3 +1,4 @@
+import type { TFunction } from 'i18next';
 import type * as mediasoupClient from 'mediasoup-client';
 
 import type {
@@ -71,6 +72,8 @@ export type SystemSettings = {
 export type ContextMenuItem = {
   id: string;
   label: string;
+  // The label is a translation key unless this is set, for a name that a user chose.
+  isLabelLiteral?: boolean;
   isShown?: boolean;
   isDisabled?: boolean;
   hasSubmenu?: boolean;
@@ -137,7 +140,7 @@ export type Popup = {
   type: PopupType;
   size: { height: number; width: number };
   position: { top: number; left: number };
-  title: string;
+  getTitle: (t: TFunction) => string;
   hideHeader: boolean;
   buttons: ('close' | 'minimize' | 'maximize')[];
   node: () => React.ReactNode | null;
@@ -211,8 +214,11 @@ export type ClientToServerEventsWithAck = SharedClientToServerEventsWithAck & {
 export type AppUpdateState =
   { status: 'checking' } | { status: 'downloading'; version: string; percent: number } | { status: 'installing'; version: string } | { status: 'failed'; version: string; isMajor: boolean };
 
+export type RememberedAccount = { isAutoLoginEnabled: boolean; rememberAccount: boolean };
+export type SavedAccount = RememberedAccount & { encryptedPassword?: string };
+
 export type StoreType = {
-  accounts: Record<string, { isAutoLoginEnabled: boolean; rememberAccount: boolean; password: string }>;
+  accounts: Record<string, SavedAccount>;
   locale: Locale;
   customThemes: Theme[];
   currentTheme: Theme | null;

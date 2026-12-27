@@ -43,7 +43,7 @@ const AppUpdatePopup: React.FC<AppUpdatePopupProps> = React.memo(({ state: initi
     <div className="popup-wrapper" tabIndex={0}>
       <div className="popup-body">
         {state.status === 'failed' ? (
-          <div className="dialog-content">
+          <div className="dialog-content max-h-full overflow-y-auto">
             <div className="dialog-icon warning" />
             <div className="dialog-message">
               <MarkdownContent markdownText={t(state.isMajor ? 'app-update-failed-major' : 'app-update-failed-minor', { version: state.version, url: Env.get().WEBSITE_PUBLIC_URL })} />

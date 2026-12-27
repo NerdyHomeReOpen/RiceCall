@@ -5,10 +5,13 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 type ChannelPasswordPopupProps = Types.PopupProps<'channelPassword'>;
 
 const ChannelPasswordPopup: React.FC<ChannelPasswordPopupProps> = React.memo(({ id }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const [password, setPassword] = useState<string>('');
 
   const handlePasswordChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -16,8 +19,7 @@ const ChannelPasswordPopup: React.FC<ChannelPasswordPopupProps> = React.memo(({ 
   };
 
   const handleSubmitButtonClick = () => {
-    ipc.popup.submit(id, password);
-    ipc.popup.close(id);
+    submitAndClose(() => ipc.popup.submit(id, password));
   };
 
   const handleCloseButtonClick = () => {

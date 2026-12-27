@@ -6,6 +6,8 @@ import type * as Types from '@/types';
 
 import { sendMemberInvitation, editMemberInvitation } from '@/actions';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 import SendSection from './SendSection';
 import SentSection from './SentSection';
 import EditSection from './EditSection';
@@ -13,6 +15,7 @@ import EditSection from './EditSection';
 type InviteMemberPopupProps = Types.PopupProps<'inviteMember'>;
 
 const InviteMemberPopup: React.FC<InviteMemberPopupProps> = React.memo(({ id, serverId, receiverMember, memberInvitation }) => {
+  const submitAndClose = usePopupSubmit(id);
   const [section, setSection] = useState<number>(memberInvitation ? 1 : 0);
   const [invitationDescription, setInvitationDescription] = useState<string>(memberInvitation?.description || '');
   const isSendSection = section === 0;
@@ -28,13 +31,11 @@ const InviteMemberPopup: React.FC<InviteMemberPopupProps> = React.memo(({ id, se
   };
 
   const handleSubmitButtonClick = () => {
-    sendMemberInvitation(receiverMember.userId, serverId, { description: invitationDescription });
-    ipc.popup.close(id);
+    submitAndClose(() => sendMemberInvitation(receiverMember.userId, serverId, { description: invitationDescription }));
   };
 
   const handleSubmitEditButtonClick = () => {
-    editMemberInvitation(receiverMember.userId, serverId, { description: invitationDescription });
-    ipc.popup.close(id);
+    submitAndClose(() => editMemberInvitation(receiverMember.userId, serverId, { description: invitationDescription }));
   };
 
   const handleConfirmButtonClick = () => {

@@ -9,10 +9,13 @@ import { blockMemberFromChannel } from '@/actions';
 
 import { KICK_TIME_FORMAT_OPTIONS, KICK_REASON_OPTIONS, KICK_REASON_OTHER_MAX_LENGTH } from '@/constants';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 type KickMemberFromChannelPopupProps = Types.PopupProps<'kickMemberFromChannel'>;
 
 const KickMemberFromChannelPopup: React.FC<KickMemberFromChannelPopupProps> = React.memo(({ id, serverId, channel, member }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const [formatType, setFormatType] = useState<string>('hours');
   const [time, setTime] = useState<number>(1);
   const [reason, setReason] = useState<string>('');
@@ -73,8 +76,7 @@ const KickMemberFromChannelPopup: React.FC<KickMemberFromChannelPopupProps> = Re
   };
 
   const handleConfirmButtonClick = () => {
-    blockMemberFromChannel(member.userId, serverId, channel.channelId, Date.now() + getBlockTime());
-    ipc.popup.close(id);
+    submitAndClose(() => blockMemberFromChannel(member.userId, serverId, channel.channelId, Date.now() + getBlockTime()));
   };
 
   const handleCloseButtonClick = () => {

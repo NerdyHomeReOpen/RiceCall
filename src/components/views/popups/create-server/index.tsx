@@ -13,6 +13,7 @@ import { MAX_FILE_SIZE, SERVER_TYPES, DEFAULT_SERVER_AVATAR_URL } from '@/consta
 
 import { SERVER_SLOGAN_MAX_LENGTH, getOwnedServerMaxCount } from '@/shared/limits';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
 import { getDefaultServer } from '@/utils/default';
@@ -22,6 +23,7 @@ type CreateServerPopupProps = Types.PopupProps<'createServer'>;
 
 const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
 
   const user = useAppSelector(
     (state) => ({
@@ -84,8 +86,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
 
   const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
-    createServer({ name: serverName, avatar: serverAvatar, avatarUrl: serverAvatarUrl, slogan: serverSlogan, type: serverType });
-    ipc.popup.close(id);
+    submitAndClose(() => createServer({ name: serverName, avatar: serverAvatar, avatarUrl: serverAvatarUrl, slogan: serverSlogan, type: serverType }));
   };
 
   const handleCloseButtonClick = () => {

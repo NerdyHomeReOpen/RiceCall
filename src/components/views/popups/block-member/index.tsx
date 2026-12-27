@@ -7,10 +7,13 @@ import * as ipc from '@/main/ipc';
 
 import { blockMemberFromServer } from '@/actions';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 type BlockMemberPopupProps = Types.PopupProps<'blockMember'>;
 
 const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serverId, member }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const [blockType, setBlockType] = useState<'block-permanent' | 'block-ip'>('block-permanent');
 
   const blockTypeOptions = [
@@ -23,8 +26,7 @@ const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serv
   };
 
   const handleConfirmButtonClick = () => {
-    blockMemberFromServer(member.userId, serverId, -1);
-    ipc.popup.close(id);
+    submitAndClose(() => blockMemberFromServer(member.userId, serverId, -1));
   };
 
   const handleCloseButtonClick = () => {

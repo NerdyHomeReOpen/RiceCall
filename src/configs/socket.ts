@@ -115,4 +115,15 @@ export const SEND_EVENTS: (keyof Types.ServerToClientEvents)[] = [
   'userUpdate',
 ];
 
+// Every message key with which Main Service refuses connectServer, in an openPopup alert or an error event.
+export const CONNECT_SERVER_REFUSALS: string[] = [
+  'message:server-is-blocked',
+  'message:blocked-by-server',
+  'message:not-receive-application',
+  'message:connect-server-failed',
+  'message:data-not-found',
+  'message:invalid-request',
+  'message:socket-error',
+];
+
 export const NO_LOG_ON_EVENTS: (keyof Types.ServerToClientEvents)[] = ['queueMembersSet', 'serverOnlineMemberUpdate'];

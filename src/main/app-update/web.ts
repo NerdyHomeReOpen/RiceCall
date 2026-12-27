@@ -13,5 +13,5 @@ export function appUpdateQuit(): void {}
 
 // Reloading the page loads the newest web build, so a refused version only needs the message.
 export function appUpdateStartRequired(): void {
-  openFailureDialog({ type: 'dialogAlert', data: { message: 'message:version-too-low', parameter: {} } });
+  openFailureDialog({ type: 'dialogAlert', data: { message: 'message:web-version-too-low', parameter: {} } });
 }

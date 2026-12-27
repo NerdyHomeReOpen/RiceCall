@@ -25,7 +25,7 @@ function convertWavToMp3AndSave(inputWav: ArrayBuffer, outputMp3: string) {
     .audioBitrate('320k')
     .save(outputMp3)
     .on('error', () => {
-      createPopup('dialogError', 'dialogError', { error: new Error('convert-wav-to-mp3-failed') }, true);
+      createPopup('dialogError', 'dialogError', { error: new Error('system:convert-wav-to-mp3-failed') }, true);
     });
 }
 

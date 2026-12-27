@@ -5,6 +5,8 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+
 type ImageCropperPopupProps = Types.PopupProps<'imageCropper'>;
 
 const INITIAL_CROP_SIZE = 200;
@@ -12,6 +14,7 @@ const MIN_CROP_SIZE = 100;
 
 const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, imageUint8Array }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const previewRef = useRef<HTMLCanvasElement>(null);
   const imageRef = useRef<HTMLImageElement>(new Image());
@@ -103,16 +106,13 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
     setCropBox({ x: newX, y: newY, size: clampedSize });
   };
 
-  const handleUploadButtonClick = async () => {
-    if (!previewRef.current) return;
-
-    previewRef.current.toBlob(async (blob) => {
-      if (!blob) return;
-      const arrayBuffer = await blob.arrayBuffer();
-      const uint8Array = new Uint8Array(arrayBuffer);
-      ipc.popup.submit(id, uint8Array.buffer);
-      ipc.popup.close(id);
-    }, 'image/webp');
+  const handleUploadButtonClick = () => {
+    submitAndClose(async () => {
+      const blob = await new Promise<Blob | null>((resolve) => (previewRef.current ? previewRef.current.toBlob(resolve, 'image/webp') : resolve(null)));
+      if (!blob) return false;
+      ipc.popup.submit(id, await blob.arrayBuffer());
+      return true;
+    });
   };
 
   const handleCloseButtonClick = () => {

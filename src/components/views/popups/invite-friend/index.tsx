@@ -12,6 +12,7 @@ import { openAlertDialog } from '@/actions';
 
 import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 
+import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
 import { getDefaultFriendGroup } from '@/utils/default';
@@ -105,6 +106,7 @@ FriendGroupTab.displayName = 'FriendGroupTab';
 
 const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, server }) => {
   const { t } = useTranslation();
+  const submitAndClose = usePopupSubmit(id);
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
   const [query, setQuery] = useState<string>('');
@@ -136,11 +138,11 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
       const invitationLink = `${Env.get().WEBSITE_PUBLIC_URL}/join?serverDisplayId=${server.specialId || server.displayId}`;
       const formattedMessage = `<a href='${invitationLink}' type='invitation' customLink='true' >${invitationLink}</a>`;
 
-      for (const userId of selectedUserIds) {
-        ipc.socket.send('sendDirectMessage', { targetId: userId, preset: { type: 'dm', content: formattedMessage } });
-      }
-
-      ipc.popup.close(id);
+      submitAndClose(() => {
+        for (const userId of selectedUserIds) {
+          ipc.socket.send('sendDirectMessage', { targetId: userId, preset: { type: 'dm', content: formattedMessage } });
+        }
+      });
     });
   };
 

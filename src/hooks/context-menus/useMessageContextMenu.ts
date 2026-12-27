@@ -13,12 +13,13 @@ interface UseMessageContextMenuProps {
   user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
   currentServer: Pick<Types.MyServer, 'serverId' | 'properties' | 'lobbyId'>;
   currentChannel: Pick<Types.MyChannel, 'channelId' | 'properties' | 'categoryId'>;
-  member: Pick<Types.ChannelMessageSender, 'userId' | 'name' | 'properties'>;
-  // The sender's live position: messages carry no location, so it comes from the online members (undefined once the sender left the server).
-  onlineMember: Pick<Types.OnlineMember, 'currentChannelId'> | undefined;
+  sender: Pick<Types.ChannelMessageSender, 'userId' | 'name' | 'properties'>;
+  // The sender as they are now, undefined once they left the server: a message carries no location, and its role is the one they had when they sent it.
+  onlineMember: Pick<Types.OnlineMember, 'userId' | 'name' | 'currentChannelId' | 'properties'> | undefined;
 }
 
-export const useMessageContextMenu = ({ user, currentServer, currentChannel, member, onlineMember }: UseMessageContextMenuProps): Types.ContextMenuBuilder => {
+export const useMessageContextMenu = ({ user, currentServer, currentChannel, sender, onlineMember }: UseMessageContextMenuProps): Types.ContextMenuBuilder => {
+  const member = onlineMember ?? sender;
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isSelf = member.userId === user.userId;
   const isLowerLevel = member.properties.effectivePermissionLevel < permissionLevel;
