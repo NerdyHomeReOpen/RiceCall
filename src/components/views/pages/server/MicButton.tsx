@@ -100,13 +100,15 @@ const MicButton: React.FC = React.memo(() => {
   const isSelectionHidden = !isCurrentChannelQueueMode || (permissionLevel < Permission.ChannelMod && isIdling);
 
   const getMicButtonClass = () => {
-    let className = 'mic-button font-[Arial]';
+    // The arrow keeps its place when it is not shown, so that the text stays where it is in every mode. A long text, as in Russian, needs the space
+    // beside it in a narrow window.
+    let className = "mic-button font-[Arial] max-[850px]:gap-[2px] after:shrink-0 after:w-[11px] after:h-[7px] after:content-['']";
 
     if (isMicTaken) className += ' speaking after:bg-position-[-22px_0]';
     else if (isQueuing) className += ' queuing after:bg-position-[-11px_0]';
     else if (!isSelectionHidden) className += ' menu after:bg-position-[0_0]';
 
-    if (!isSelectionHidden) className += " after:shrink-0 after:w-[11px] after:h-[7px] after:ml-auto after:content-[''] after:bg-[url('/channel/icon_mic_triangle.png')]";
+    if (!isSelectionHidden) className += " after:bg-[url('/channel/icon_mic_triangle.png')]";
     return className;
   };
 
@@ -200,7 +202,7 @@ const MicButton: React.FC = React.memo(() => {
   return (
     <div className={getMicButtonClass()} onClick={handleMicButtonClick}>
       <div className={getMicIconClass()} />
-      <div className="min-w-[74px]">
+      <div className="flex-1 min-w-[94px] text-center max-[850px]:min-w-[110px]">
         <div className={getMicStatusTextClass()}>{getMicText()}</div>
         <div className="text-[12px] text-text-muted">{getMicSubText()}</div>
       </div>
