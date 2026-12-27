@@ -51,6 +51,16 @@
   --color-button-auth-hover: var(--button-auth-hover);
   --color-popup-background: var(--popup-background);
   --color-popup-sidebar-border: var(--popup-sidebar-border);
+  --color-popup-box-border: var(--popup-box-border);
+  --color-popup-line: var(--popup-line);
+  --color-popup-line-member: var(--popup-line-member);
+  --color-popup-announcement-border: var(--popup-announcement-border);
+  --color-popup-announcement-bar: var(--popup-announcement-bar);
+  --color-popup-announcement-line: var(--popup-announcement-line);
+  --color-text-popup-hint: var(--text-popup-hint);
+  --color-text-popup-link: var(--text-popup-link);
+  --color-text-popup-name: var(--text-popup-name);
+  --color-text-popup-error: var(--text-popup-error);
   --color-text-inverse: var(--text-inverse);
   --color-text-muted: var(--text-muted);
   --color-text-permission: var(--text-permission);
@@ -320,6 +330,16 @@
   --button-auth-hover: #419ddd;
   --popup-background: #f7f7f7;
   --popup-sidebar-border: #b4dbec;
+  --popup-box-border: #b6cadc;
+  --popup-line: #cdd5e5;
+  --popup-line-member: #d6e0f1;
+  --popup-announcement-border: #93b8cd;
+  --popup-announcement-bar: #f2f5fa;
+  --popup-announcement-line: #d6dce8;
+  --text-popup-hint: #777;
+  --text-popup-link: #3a91d0;
+  --text-popup-name: #215693;
+  --text-popup-error: #fe3301;
   --text-inverse: #fff;
   --text-muted: #808080;
   --text-permission: #25476a;
@@ -1232,8 +1252,90 @@
     border-image: url('/dialog_bottom_bg.png') 1 5 5 fill / 1px 5px 5px;
   }
 
+  /* The buttons of a dialog with fields are a little smaller than those of a message, or a little higher in the dialogs about friends. */
+  .popup-footer.small {
+    @apply pb-[2px];
+  }
+
+  .popup-footer.small .button {
+    @apply min-w-[76px] h-[24px];
+  }
+
+  .popup-footer.large .button {
+    @apply min-w-[70px] h-[26px];
+  }
+
+  /*
+   * What a small dialog shows: `.dialog-content` a message beside its icon, `.dialog-form` fields below their labels, and `.dialog-rows` fields
+   * beside their labels, where a label that is too long for its column takes room from the field.
+   */
   .dialog-content {
-    @apply flex w-full h-fit px-[30px] py-[20px];
+    @apply flex gap-[15px] items-center w-full h-fit min-h-[100px] px-[20px];
+  }
+
+  .dialog-form,
+  .dialog-rows {
+    @apply flex-1 min-w-0 overflow-x-hidden overflow-y-auto;
+  }
+
+  .dialog-form {
+    @apply flex flex-col gap-[5px] px-[25px] pt-[20px];
+  }
+
+  .dialog-rows {
+    @apply grid grid-cols-[minmax(62px,max-content)_minmax(0,210px)] gap-y-[5px] content-center-safe justify-center pt-[30px] px-[40px] pb-[20px];
+  }
+
+  /* The text of a label starts where that of a field does. */
+  .dialog-form .label {
+    @apply px-[3px] py-[2px] leading-[16px];
+  }
+
+  .dialog-rows .label {
+    @apply w-auto px-[3px] py-[3px] leading-[16px];
+  }
+
+  .dialog-form > * {
+    @apply shrink-0;
+  }
+
+  .dialog-form .field {
+    @apply w-full h-[26px] px-[5px];
+  }
+
+  .dialog-rows .field {
+    @apply w-full h-[22px] px-[5px];
+  }
+
+  .dialog-form textarea.field {
+    @apply py-[3px] resize-none;
+  }
+
+  .dialog-form .select-box select {
+    @apply h-[26px];
+  }
+
+  .dialog-form .select-box::after {
+    @apply top-[7px];
+  }
+
+  /* The icon and the question at the top of a dialog that has fields too. */
+  .dialog-question {
+    @apply flex items-center min-h-[36px] pr-[20px] pl-[65px];
+  }
+
+  /* A text area with a plain line around it. While it has the focus it looks like the other fields. */
+  .text-box {
+    @apply px-[3px] py-[2px] resize-none border border-popup-box-border;
+  }
+
+  .text-box:focus {
+    border-image: url('/ctrl/edit_focus_bg.png') 5 fill / 5px;
+  }
+
+  /* An avatar of 40px with a line around it. */
+  .dialog-avatar {
+    @apply shrink-0 w-[42px] h-[42px] border border-popup-box-border;
   }
 
   .popup-sidebar-tabs {
@@ -1707,7 +1809,7 @@
   }
 
   .dialog-icon {
-    @apply inline-block w-[36px] min-w-[36px] h-[36px] mr-[10px] bg-no-repeat bg-contain;
+    @apply inline-block w-[36px] min-w-[36px] h-[36px] bg-no-repeat bg-contain;
 
     content: '';
     background-image: url('/pic_alert.png');

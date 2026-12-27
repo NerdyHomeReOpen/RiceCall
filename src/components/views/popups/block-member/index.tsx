@@ -36,28 +36,24 @@ const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serv
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-content">
-          <div className="dialog-icon alert" />
-          <div className="col">
-            <div className="label">{t('confirm-block-user', { '0': member.properties.nickname || member.name })}</div>
-            <div className="col">
-              <div className="input-box row">
-                <div className="label">{t('block-type')}</div>
-                <div className="select-box">
-                  <select value={blockType} onChange={handleBlockTypeChange}>
-                    {blockTypeOptions.map((option) => (
-                      <option key={option.key} value={option.key} disabled={option.isDisabled}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-            </div>
+        <div className="dialog-form gap-0 justify-center-safe px-0 pt-0">
+          <div className="dialog-question gap-[13px]">
+            <div className="dialog-icon alert" />
+            <div className="label shrink min-w-0">{t('confirm-block-user', { '0': member.properties.nickname || member.name })}</div>
+          </div>
+          <div className="label ml-[144px] py-[3px]">{t('block-type')}</div>
+          <div className="select-box ml-[144px]">
+            <select value={blockType} onChange={handleBlockTypeChange}>
+              {blockTypeOptions.map((option) => (
+                <option key={option.key} value={option.key} disabled={option.isDisabled}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
           </div>
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer small pb-0">
         <div className="button" onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>

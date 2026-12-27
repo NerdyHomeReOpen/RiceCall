@@ -31,14 +31,12 @@ const EditFriendNotePopup: React.FC<EditFriendNotePopupProps> = React.memo(({ id
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-content">
-          <div className="input-box col">
-            <div className="label">{t('friend-note-name')}</div>
-            <input className="input" type="text" value={friendNote} placeholder={friend.name} onChange={handleFriendNoteChange} />
-          </div>
+        <div className="dialog-form">
+          <div className="label">{t('friend-note-name')}</div>
+          <input className="field" type="text" value={friendNote} placeholder={friend.name} onChange={handleFriendNoteChange} />
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer large">
         <div className="button" onClick={handleSaveButtonClick}>
           {t('save')}
         </div>

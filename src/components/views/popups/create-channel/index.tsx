@@ -35,18 +35,14 @@ const CreateChannelPopup: React.FC<CreateChannelPopupProps> = React.memo(({ id, 
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-content col">
-          <div className="input-box">
-            <div className="label">{t('parent-channel')}</div>
-            <div className="label">{parent?.name || t('none')}</div>
-          </div>
-          <div className="input-box">
-            <div className="label">{t('channel-name')}</div>
-            <input name="channel-name" type="text" value={channelName} maxLength={32} onChange={handleChannelNameChange} />
-          </div>
+        <div className="dialog-rows justify-start">
+          <div className="label">{t('parent-channel')}</div>
+          <div className="label">{parent?.name || t('none')}</div>
+          <div className="label">{t('channel-name')}</div>
+          <input name="channel-name" className="field" type="text" value={channelName} maxLength={32} onChange={handleChannelNameChange} />
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer small">
         <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
