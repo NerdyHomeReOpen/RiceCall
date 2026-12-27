@@ -24,3 +24,11 @@ test('every picture and sound the App names is in public, in the same case', () 
     [],
   );
 });
+
+test('the default avatars are there under every name that a stored address uses', () => {
+  // Up to 0.5.1 the App stored the path of the default picture with a new server: .webp up to 0.3.19, .svg from 0.3.20.
+  // The database still holds those paths, so all four files stay until they are cleared from it.
+  const files = list(PUBLIC);
+
+  for (const name of ['serverAvatar.svg', 'serverAvatar.webp', 'userAvatar.svg', 'userAvatar.webp']) assert.ok(files.includes(`default/${name}`), `default/${name}`);
+});

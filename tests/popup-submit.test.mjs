@@ -85,6 +85,13 @@ async function openPopup(t, type, data = {}) {
         field.value = value;
         field.dispatch('input');
       }),
+    choose: (id, file) =>
+      act(async () => {
+        const field = container.find((node) => node.attributes?.id === id || node.id === id);
+        field.files = [file];
+        field.dispatch('change');
+        await settle();
+      }),
     click: (label) => act(async () => button(label).dispatch('click')),
     // Both clicks reach the page before anything the first one started can answer.
     doubleClick: (label) =>
@@ -105,7 +112,7 @@ const reset = () => {
 const answerOpener = () => {
   let answer;
   Object.assign(bridge, { eventEmitter: { removeAllListeners: noop }, listen: (event, callback) => (event.startsWith('popup-submit-') ? (answer = callback) : noop) });
-  return () => answer();
+  return (data) => answer(data);
 };
 
 const server = getDefaultServer({ serverId: 'server', name: 'Server' });
@@ -234,4 +241,37 @@ test('a picture that cannot be cut leaves the popup open for another try', async
   blob = new Blob(['picture']);
   await popup.doubleClick('upload');
   assert.deepEqual([sent.length, closed.length], [1, 1]);
+});
+
+test('a new server without a picture is sent without an address, and with the address of the picture that was uploaded', async (t) => {
+  reset();
+  const presets = [];
+  const answer = answerOpener();
+  bridge.socketSend = (event, { preset }) => void presets.push(preset);
+  bridge.uploadImage = async () => ({ ok: true, data: { imageName: 'picture', imageUrl: 'https://example.com/picture.webp' } });
+
+  for (const isUploading of [false, true]) {
+    const popup = await openPopup(t, 'createServer');
+    await popup.write('server-name', 'Room');
+
+    if (isUploading) {
+      await popup.choose('avatar-upload', new Blob(['picture']));
+
+      await act(async () => {
+        answer(new Uint8Array(1));
+        await settle();
+      });
+    }
+
+    await popup.click('confirm');
+    await popup.close();
+  }
+
+  assert.deepEqual(
+    presets.map(({ name, avatarUrl }) => ({ name, avatarUrl })),
+    [
+      { name: 'Room', avatarUrl: null },
+      { name: 'Room', avatarUrl: 'https://example.com/picture.webp' },
+    ],
+  );
 });
