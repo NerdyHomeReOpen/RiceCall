@@ -7,7 +7,7 @@ import { changeLocale } from '@/i18n';
 
 import Logger from '@/utils/logger';
 
-import { SYSTEM_FONT_LIST } from '@/constants';
+import { DEFAULT_FONT_SIZE, SYSTEM_FONT_LIST } from '@/constants';
 
 import { store, getSettings, broadcast, isAutoLaunchEnabled, setIsAutoLaunchEnabled, mainWindow, getSystemLocale, setTrayDetail, startCheckForUpdates, stopCheckForUpdates } from '@/main/electron';
 
@@ -236,7 +236,7 @@ export function registerSystemHandlers(): void {
     broadcast('font', font);
   });
 
-  ipcMain.on('set-font-size', (_, fontSize = 13) => {
+  ipcMain.on('set-font-size', (_, fontSize = DEFAULT_FONT_SIZE) => {
     store.set('fontSize', fontSize);
     broadcast('font-size', fontSize);
   });

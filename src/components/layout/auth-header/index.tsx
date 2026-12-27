@@ -15,7 +15,7 @@ const AuthHeader: React.FC<AuthHeaderProps> = React.memo(({ onMinimize, onClose 
   };
 
   return (
-    <header className="z-10 flex justify-between min-h-[40px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-[position:0_0] bg-cover [-webkit-app-region:drag]">
+    <header className="z-10 flex justify-between min-h-[43px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-[position:0_0] bg-cover [-webkit-app-region:drag]">
       <div className="flex flex-row gap-[5px] items-center justify-between px-[10px] before:inline-block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/rc_logo_small.png')] before:bg-no-repeat before:bg-center before:bg-auto">
         <div className="inline-block min-w-[60px] min-h-[24px] bg-[url('/login_logo_title.png')] bg-no-repeat bg-center bg-contain" />
       </div>

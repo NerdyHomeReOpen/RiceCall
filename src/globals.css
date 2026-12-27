@@ -116,7 +116,7 @@
 }
 
 /*
- * The root font size is 13px, so Tailwind's rem-based spacing scale would be off; one step is 4px here.
+ * The root font size is 12px, so Tailwind's rem-based spacing scale would be off; one step is 4px here.
  * Animations: animate-visibility and animate-fade-in open overlays, before:animate-mixing plays the mixing button sprite.
  */
 @theme {
@@ -412,7 +412,7 @@
 
   html,
   body {
-    @apply relative flex flex-col w-full h-full p-0 m-0 overflow-clip font-app text-[13px] text-text-color select-none bg-background;
+    @apply relative flex flex-col w-full h-full p-0 m-0 overflow-clip font-app text-[12px] text-text-color select-none bg-background;
 
     --font-family: arial, sans-serif;
   }
@@ -477,6 +477,9 @@
   textarea::placeholder,
   button {
     @apply font-app;
+
+    /* Browsers give these a size of their own, which does not follow the font size setting. */
+    font-size: inherit;
   }
 
   *:disabled,
@@ -500,6 +503,10 @@
   select,
   textarea {
     @apply text-text-color bg-transparent;
+  }
+
+  input:placeholder-shown {
+    @apply text-ellipsis;
   }
 }
 
@@ -612,7 +619,7 @@
 
   .input-box input[type='text'],
   .input-box input[type='number'] {
-    @apply relative inline-block w-full h-[26px] p-[2px] bg-background border border-border;
+    @apply relative inline-block w-full h-[23px] p-[2px] bg-background border border-border;
 
     &:not([datatype='read-only'], [readOnly]) {
       box-shadow: var(--box-shadow-inset);
@@ -1029,8 +1036,14 @@
     @apply bg-popup-background border-y-popup-sidebar-border;
   }
 
+  /* Wraps once the line is full; a field next to it gives way first. */
   .label {
-    @apply inline-block min-w-max py-[5px] pr-[5px] leading-[13px] wrap-break-word whitespace-normal;
+    @apply inline-block shrink-0 w-fit py-[4px] pr-[5px] leading-[15px] wrap-break-word whitespace-normal;
+  }
+
+  input[type='radio'] + .label,
+  input[type='checkbox'] + .label {
+    @apply shrink;
   }
 
   .label-header {
@@ -1041,10 +1054,6 @@
     @apply block self-center w-full h-px ml-[5px] bg-main-color;
 
     content: '';
-  }
-
-  .label-header .label {
-    @apply min-w-max;
   }
 
   .sub-text {
@@ -1073,7 +1082,7 @@
 
   /* `background` shorthands on purpose: the variants reset the base gradient (background-image). */
   .button {
-    @apply flex items-center justify-center w-max min-w-[80px] h-[27px] px-[10px] text-text-color-secondary text-center cursor-pointer border border-border rounded-[5px];
+    @apply flex shrink-0 items-center justify-center w-max min-w-[80px] h-[27px] px-[10px] text-text-color-secondary text-center cursor-pointer border border-border rounded-[5px];
 
     background: linear-gradient(var(--button-background), var(--button-background-end));
   }
@@ -1115,7 +1124,7 @@
   }
 
   .select-box select {
-    @apply relative flex w-full h-[26px] p-[2px] pr-[25px] no-underline bg-background border border-border;
+    @apply relative flex w-full h-[23px] py-0 pr-[25px] pl-[2px] no-underline bg-background border border-border;
 
     appearance: none;
 
@@ -1169,7 +1178,7 @@
   }
 
   .search-box {
-    @apply flex items-center w-max bg-background border border-border;
+    @apply flex items-center w-fit min-w-[150px] bg-background border border-border;
   }
 
   .search-icon {

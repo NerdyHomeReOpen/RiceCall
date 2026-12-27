@@ -15,7 +15,7 @@ import * as ipc from '@/main/ipc';
 
 import { sendMessage, openApplyFriend, blockUser, unblockUser, openUserInfo, openChatHistory, openAlertDialog } from '@/actions';
 
-import { MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN, DEFAULT_USER_AVATAR_URL } from '@/constants';
+import { DEFAULT_FONT_SIZE, MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN, DEFAULT_USER_AVATAR_URL } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -88,7 +88,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
 
   const isUploadingRef = useRef<boolean>(false);
   const isComposingRef = useRef<boolean>(false);
-  const fontSizeRef = useRef<string>('13px');
+  const fontSizeRef = useRef<string>(`${DEFAULT_FONT_SIZE}px`);
   const textColorRef = useRef<string>('#000000');
   const messageAreaRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -127,7 +127,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   const hasBadges = badges.length > 0;
 
   const syncStyles = useCallback(() => {
-    fontSizeRef.current = editor?.getAttributes('textStyle').fontSize || '13px';
+    fontSizeRef.current = editor?.getAttributes('textStyle').fontSize || `${DEFAULT_FONT_SIZE}px`;
     textColorRef.current = editor?.getAttributes('textStyle').color || '#000000';
   }, [editor]);
 

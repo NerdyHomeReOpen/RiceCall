@@ -191,11 +191,15 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
 
   useEffect(() => {
     const unsubscribes = [ipc.window.onMaximize(() => setIsFullscreen(true)), ipc.window.onUnmaximize(() => setIsFullscreen(false))];
+
+    // A window that opens maximized is so before this header listens.
+    setIsFullscreen(ipc.window.getIsMaximized());
+
     return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, []);
 
   return (
-    <header className="z-10 flex justify-between min-h-[40px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_0] bg-cover border-none [-webkit-app-region:drag]">
+    <header className="z-10 flex justify-between min-h-[43px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_0] bg-cover border-none [-webkit-app-region:drag]">
       <div className="flex flex-row gap-[5px] items-center justify-between px-[10px] before:inline-block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/rc_logo_small.png')] before:bg-no-repeat before:bg-center before:bg-auto">
         <div
           className="max-w-[150px] max-h-[26px] px-[2px] truncate text-[12px] font-bold leading-[16px] text-text-color [text-shadow:0_0_4px_var(--header-text-glow)] [-webkit-app-region:no-drag] cursor-pointer hover:[text-shadow:0_0_4px_var(--header-text-glow-hover)] hover:bg-header-hover hover:rounded-[3px] active:[text-shadow:0_0_4px_var(--header-text-glow-hover)] active:bg-header-active"

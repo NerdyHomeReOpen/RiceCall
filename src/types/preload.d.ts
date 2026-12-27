@@ -27,6 +27,7 @@ export type IpcRendererHandlers = {
   windowMinimize: (popupId?: string) => void;
   windowMaximize: () => void;
   windowUnmaximize: () => void;
+  getIsWindowMaximized: () => boolean;
   windowClose: () => void;
   openPopup: <T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>, shouldForce?: boolean) => void;
   closePopup: (id: string) => void;

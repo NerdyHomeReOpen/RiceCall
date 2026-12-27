@@ -8,7 +8,7 @@ import { emitApiFailure } from '@/api/failure-events';
 
 import { toFailureDialog } from '@/utils/failure-message';
 
-import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail } from '@/main/electron';
+import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail, showMainWindow } from '@/main/electron';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/electron';
 
 import { renewSession } from './renewal';
@@ -31,7 +31,7 @@ export async function login(formData: { account: string; password: string }): Pr
     setToken(result.data.token);
     connectSocket(result.data.token);
     setTrayDetail(true);
-    mainWindow?.showInactive();
+    showMainWindow();
     authWindow?.hide();
   }
 
@@ -76,7 +76,7 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
     setToken(result.data.token);
     connectSocket(result.data.token);
     setTrayDetail(true);
-    mainWindow?.showInactive();
+    showMainWindow();
     authWindow?.hide();
     return result;
   }

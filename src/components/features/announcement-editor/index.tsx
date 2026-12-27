@@ -10,7 +10,7 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog } from '@/actions';
 
-import { FONT_LIST, MAX_FILE_SIZE } from '@/constants';
+import { DEFAULT_FONT_SIZE, FONT_LIST, MAX_FILE_SIZE } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -51,7 +51,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
   const [isTextAlignLeft, setIsTextAlignLeft] = useState(false);
   const [isTextAlignCenter, setIsTextAlignCenter] = useState(false);
   const [isTextAlignRight, setIsTextAlignRight] = useState(false);
-  const [fontSize, setFontSize] = useState('13px');
+  const [fontSize, setFontSize] = useState(`${DEFAULT_FONT_SIZE}px`);
   const [fontFamily, setFontFamily] = useState('Arial');
   const [textColor, setTextColor] = useState('#000000');
 
@@ -62,7 +62,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
     setIsTextAlignLeft(editor?.isActive({ textAlign: 'left' }) || false);
     setIsTextAlignCenter(editor?.isActive({ textAlign: 'center' }) || false);
     setIsTextAlignRight(editor?.isActive({ textAlign: 'right' }) || false);
-    setFontSize(editor?.getAttributes('textStyle').fontSize || '13px');
+    setFontSize(editor?.getAttributes('textStyle').fontSize || `${DEFAULT_FONT_SIZE}px`);
     setFontFamily(editor?.getAttributes('textStyle').fontFamily || 'Arial');
     setTextColor(editor?.getAttributes('textStyle').color || '#000000');
   }, [editor]);
@@ -225,10 +225,10 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
   }, [editor, syncStyles]);
 
   return (
-    <div className="input-box">
+    <div className="input-box flex-1 min-h-0">
       {!showPreview ? (
-        <div className="flex flex-col h-[380px] border border-border">
-          <div className="relative flex flex-wrap gap-[8px] p-[4px]">
+        <div className="flex flex-col w-full border border-border">
+          <div className="relative flex flex-wrap items-center gap-[8px] p-[4px]">
             <div className="select-box">
               <select value={fontFamily} onChange={handleFontFamilyChange}>
                 {FONT_LIST.map((font) => (
@@ -331,7 +331,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
           <EditorContent editor={editor} className="editable-markdown-container markdown-content break-all border-0 border-t border-t-border" onPaste={handlePaste} maxLength={1000} />
         </div>
       ) : (
-        <div className="editable-markdown-container h-[380px]">
+        <div className="editable-markdown-container">
           <MarkdownContent markdownText={announcement} />
         </div>
       )}
