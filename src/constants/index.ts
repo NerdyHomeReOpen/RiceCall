@@ -84,26 +84,27 @@ export const MAX_BROADCAST_LENGTH = 300;
 export const ALLOWED_MESSAGE_KEYS = ['guest-send-an-external-link', 'message:send-shake-window', 'message:receive-shake-window'];
 export const STATUS_OPTIONS: Types.User['status'][] = ['online', 'dnd', 'idle', 'gn'];
 
+// The widths of a list in the group and channel settings add up to the width of its box.
 export const MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
   {
     translationKey: 'name',
     key: 'name',
-    minWidth: 150,
+    minWidth: 151,
   },
   {
     translationKey: 'permission',
     key: 'permission',
-    minWidth: 120,
+    minWidth: 98,
   },
   {
     translationKey: 'contribution',
     key: 'contribution',
-    minWidth: 85,
+    minWidth: 56,
   },
   {
     translationKey: 'join-date',
     key: 'joinedAt',
-    minWidth: 100,
+    minWidth: 108,
   },
 ];
 
@@ -111,12 +112,12 @@ export const MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS: { translationKey: strin
   {
     translationKey: 'name',
     key: 'name',
-    minWidth: 150,
+    minWidth: 135,
   },
   {
     translationKey: 'description',
     key: 'description',
-    minWidth: 200,
+    minWidth: 188,
   },
   {
     translationKey: 'create-at',
@@ -129,12 +130,12 @@ export const BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key
   {
     translationKey: 'name',
     key: 'name',
-    minWidth: 220,
+    minWidth: 180,
   },
   {
     translationKey: 'unblock-date',
     key: 'blockedUntil',
-    minWidth: 220,
+    minWidth: 233,
   },
 ];
 

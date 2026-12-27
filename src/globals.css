@@ -57,10 +57,12 @@
   --color-text-auth-hint: var(--text-auth-hint);
   --color-text-field-error: var(--text-field-error);
   --color-popup-background: var(--popup-background);
-  --color-popup-sidebar-border: var(--popup-sidebar-border);
   --color-popup-box-border: var(--popup-box-border);
   --color-setting-line: var(--setting-line);
   --color-setting-table-header: var(--setting-table-header);
+  --color-setting-table-line: var(--setting-table-line);
+  --color-setting-avatar-border: var(--setting-avatar-border);
+  --color-text-setting-link: var(--text-setting-link);
   --color-popup-line: var(--popup-line);
   --color-popup-line-member: var(--popup-line-member);
   --color-popup-page: var(--popup-page);
@@ -353,10 +355,12 @@
   --text-auth-link-hover: #0073c6;
   --text-auth-hint: #acacac;
   --popup-background: #f7f7f7;
-  --popup-sidebar-border: #b4dbec;
   --popup-box-border: #b6cadc;
   --setting-line: #d3d8db;
   --setting-table-header: #e9ebec;
+  --setting-table-line: #dcdcdc;
+  --setting-avatar-border: #b7cceb;
+  --text-setting-link: #007eff;
   --popup-line: #cdd5e5;
   --popup-line-member: #d6e0f1;
   --popup-page: #fff;
@@ -724,7 +728,6 @@
     @apply opacity-100;
   }
 
-  /* Tables: `.input-box table` (settings lists) comes before `.markdown-content table`, lowest specificity first. */
   .input-box {
     @apply flex w-full;
   }
@@ -732,68 +735,6 @@
   .input-box.row,
   .input-box.col {
     @apply gap-0;
-  }
-
-  .input-box table {
-    @apply flex flex-col overflow-y-auto bg-background border border-border;
-  }
-
-  .input-box table thead {
-    @apply sticky top-0 flex w-full min-w-max;
-  }
-
-  .input-box table tbody {
-    @apply flex flex-col w-full min-w-max;
-  }
-
-  .input-box table tr {
-    @apply flex flex-1 flex-row border-b border-b-border;
-  }
-
-  .input-box table thead tr {
-    @apply bg-background-secondary;
-  }
-
-  .input-box table td {
-    @apply flex items-center justify-start w-full p-[5px] overflow-hidden break-all border-r border-r-border;
-  }
-
-  .input-box table tbody tr.selected td {
-    @apply bg-selected;
-  }
-
-  .input-box table tbody tr:not(.selected):hover td {
-    @apply bg-hover;
-  }
-
-  .input-box table td .name {
-    @apply truncate text-text-color-quaternary;
-  }
-
-  .input-box table td .name.highlight {
-    @apply text-text-nickname;
-  }
-
-  .input-box table th {
-    @apply relative flex items-center w-full p-[5px] text-left bg-background-secondary border-r border-r-border;
-
-    font-weight: unset;
-
-    & .resizer {
-      @apply absolute top-0 right-0 self-stretch w-[5px] h-full cursor-col-resize;
-    }
-
-    & .resizer:hover {
-      @apply bg-hover;
-    }
-  }
-
-  .input-box table th:hover {
-    @apply cursor-pointer bg-hover;
-  }
-
-  .input-box table .p1 {
-    @apply truncate;
   }
 
   .input-box :is(input[type='text'], input[type='number']):not(.search-input) {
@@ -1285,12 +1226,6 @@
     border-image: url('/dialog_body_bg.png') 5 fill / 5px;
   }
 
-  .popup-sidebar {
-    @apply flex h-full min-h-0 bg-no-repeat bg-cover border-r border-r-popup-sidebar-border;
-
-    background-image: url('/setting_left_bg.png');
-  }
-
   .popup-content {
     @apply flex flex-col w-full h-full px-[30px] py-[15px] overflow-x-hidden overflow-y-auto;
   }
@@ -1374,6 +1309,10 @@
     @apply min-h-[20px];
   }
 
+  .setting-row > :is(input[type='radio'], input[type='checkbox']) {
+    @apply ml-[5px];
+  }
+
   .setting-label {
     @apply flex shrink-0 items-center min-h-[22px] px-[3px] py-[3px] leading-[15px];
   }
@@ -1388,6 +1327,88 @@
 
   .setting-page .button {
     @apply h-[23px];
+  }
+
+  /*
+   * A list in a window with settings: a box with a table, whose header stays in view. The header has the widths of the columns, and a column is never
+   * narrower than its title; a text that is too long for its column ends with "…". The first row stands 1px below the header.
+   */
+  .setting-list {
+    @apply flex-1 min-h-0 overflow-auto bg-popup-page border border-setting-table-line;
+  }
+
+  .setting-list table {
+    @apply min-w-full border-separate border-spacing-0;
+  }
+
+  .setting-list :is(th, td) {
+    @apply h-[28px] leading-[15px] whitespace-nowrap border-r border-r-setting-table-line;
+  }
+
+  .setting-list :is(th, td):last-child {
+    @apply border-r-0;
+  }
+
+  .setting-list :is(th, td).check {
+    @apply w-[29px] min-w-[29px] p-0 text-center;
+  }
+
+  .setting-list :is(th, td).check input {
+    @apply block mx-auto;
+  }
+
+  .setting-list th {
+    @apply sticky top-0 z-1 pr-[3px] pl-[7px] font-normal text-left bg-setting-table-header cursor-pointer;
+  }
+
+  .setting-list th:not(.check):hover {
+    background-image: linear-gradient(var(--hover), var(--hover));
+  }
+
+  .setting-list .resizer {
+    @apply absolute top-0 right-0 w-[5px] h-full cursor-col-resize;
+  }
+
+  .setting-list .resizer:hover {
+    @apply bg-hover;
+  }
+
+  .setting-list td {
+    @apply max-w-0 px-[3px] truncate border-b border-b-setting-table-line;
+  }
+
+  .setting-list tbody tr:first-child td {
+    @apply h-[29px] pt-px;
+  }
+
+  .setting-list tbody tr:hover td {
+    @apply bg-hover;
+  }
+
+  .setting-list tbody tr.selected td {
+    @apply bg-selected;
+  }
+
+  /* The icon and the name of a member. */
+  .setting-list .member {
+    @apply flex gap-[7px] items-center pl-[3px] text-text-color-quaternary;
+  }
+
+  .setting-list .member.highlight {
+    @apply text-text-nickname;
+  }
+
+  /* The tools of the announcement editor. */
+  .announcement-toolbar {
+    @apply flex shrink-0 flex-wrap items-center pt-[7px] pb-[6px] pl-[9px];
+  }
+
+  .announcement-toolbar .tool-button {
+    @apply w-[22px] h-[22px] px-0;
+  }
+
+  .announcement-toolbar .select-box select {
+    @apply h-[22px] pr-[18px] pl-[3px];
   }
 
   /*
@@ -1468,22 +1489,6 @@
     @apply shrink-0 w-[42px] h-[42px] border border-popup-box-border;
   }
 
-  .popup-sidebar-tabs {
-    @apply flex flex-col w-[145px] h-full;
-  }
-
-  .popup-sidebar-tab {
-    @apply flex items-center justify-center w-[calc(100%+2px)] min-w-full min-h-[28px] px-[10px] py-[5px] text-center cursor-pointer border-y border-r border-y-transparent border-r-transparent;
-  }
-
-  .popup-sidebar-tab:first-child {
-    @apply mt-[15px];
-  }
-
-  .popup-sidebar-tab.active {
-    @apply bg-popup-background border-y-popup-sidebar-border;
-  }
-
   /* Wraps once the line is full; a field next to it gives way first. */
   .label {
     @apply inline-block shrink-0 w-fit py-[4px] pr-[5px] leading-[15px] wrap-break-word whitespace-normal;
@@ -1494,22 +1499,8 @@
     @apply shrink;
   }
 
-  .label-header {
-    @apply flex items-center;
-  }
-
-  .label-header::after {
-    @apply block self-center w-full h-px ml-[5px] bg-main-color;
-
-    content: '';
-  }
-
   .sub-text {
     @apply text-text-color-quaternary;
-  }
-
-  .hint-text {
-    @apply text-[12px] text-text-color-quaternary;
   }
 
   .link-text {
@@ -1522,10 +1513,6 @@
 
   .error-text {
     @apply text-text-warning;
-  }
-
-  .note-text {
-    @apply mt-[3px] text-right;
   }
 
   .button {

@@ -115,7 +115,9 @@ const answerOpener = () => {
   return (data) => answer(data);
 };
 
-const server = getDefaultServer({ serverId: 'server', name: 'Server' });
+// The settings can only be saved by someone who may change them.
+const server = getDefaultServer({ serverId: 'server', name: 'Server', properties: { ...getDefaultServer().properties, serverPermissionLevel: 6 } });
+
 const channel = getDefaultChannel({ channelId: 'channel', name: 'Channel', order: 5 });
 const user = getDefaultUser({ userId: 'other', name: 'Other' });
 const member = { ...user, properties: { serverId: 'server', nickname: '', effectivePermissionLevel: 2 } };
