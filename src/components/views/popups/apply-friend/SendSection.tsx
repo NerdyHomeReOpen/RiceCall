@@ -54,7 +54,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(
               <div className="input-box col">
                 <div className="label">{t('select-friend-group')}</div>
                 <div className="row">
-                  <div className="select-box max-w-[100px] min-w-0">
+                  <div className="select-box w-[130px]! min-w-0">
                     <select className="select" onChange={onFriendGroupIdChange}>
                       <option value={''}>{t('none')}</option>
                       {friendGroups.map((group) => (

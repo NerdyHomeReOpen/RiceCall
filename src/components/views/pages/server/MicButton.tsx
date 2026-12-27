@@ -188,18 +188,18 @@ const MicButton: React.FC = React.memo(() => {
   }, []);
 
   const getMicStatusTextClass = () => {
-    if (isMicTaken) return 'text-status-mic-taken';
-    if (isQueuing) return 'text-status-mic-queuing';
-    return 'text-status-mic-idle';
+    if (isMicTaken) return 'text-[14px] text-status-mic-taken';
+    if (isQueuing) return 'text-[14px] text-status-mic-queuing';
+
+    // A text of three lines, as in Spanish, only fits in the smaller size.
+    return `${getMicText().length > 24 ? 'text-[14px] leading-[1.1] text-center' : 'text-[17px]'} text-status-mic-idle`;
   };
 
   return (
     <div className={getMicButtonClass()} onClick={handleMicButtonClick}>
       <div className={getMicIconClass()} />
       <div className="flex flex-col items-center">
-        <div className={getMicStatusTextClass()} style={{ fontSize: isIdling ? '17px' : '14px' }}>
-          {getMicText()}
-        </div>
+        <div className={getMicStatusTextClass()}>{getMicText()}</div>
         <div className="text-[12px] text-text-muted">{getMicSubText()}</div>
       </div>
     </div>

@@ -47,7 +47,7 @@ const ApproveFriendPopup: React.FC<ApproveFriendPopupProps> = React.memo(({ id, 
           <div className="input-box col">
             <div className="label">{t('select-friend-group')}</div>
             <div className="row">
-              <div className="select-box max-w-[100px] min-w-0">
+              <div className="select-box w-[130px]! min-w-0">
                 <select className="select" onChange={handleFriendGroupIdChange}>
                   <option value={''}>{t('none')}</option>
                   {friendGroups.map((group) => (
