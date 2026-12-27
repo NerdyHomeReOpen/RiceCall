@@ -28,7 +28,7 @@ const FriendActivity: React.FC<FriendActivityProps> = React.memo(({ friendActivi
       <div className="flex flex-1 flex-col justify-between w-full overflow-hidden">
         <div className="flex flex-row gap-[3px] items-center justify-between w-full min-w-0">
           {hasVip && <div className={`vip-icon vip-${friendActivity.user.vip} shrink-0`} />}
-          <div className="shrink-0 truncate text-text-username cursor-pointer hover:underline" onClick={handleUserNameClick}>
+          <div className="truncate text-text-username cursor-pointer hover:underline" onClick={handleUserNameClick}>
             {friendActivity.user.name}
           </div>
           <div className="shrink-0 ml-auto text-text-color-quinary">{getFormatTimeDiff(friendActivity.occurredAt)}</div>

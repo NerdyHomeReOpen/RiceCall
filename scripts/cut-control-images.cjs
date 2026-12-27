@@ -1,5 +1,5 @@
 // Cuts the pictures of the controls into one file per state: `node scripts/cut-control-images.cjs`.
-// A picture in public/ctrl holds all states of a control side by side, but CSS `border-image` always stretches a whole file.
+// A picture holds all states of a control side by side, but CSS `border-image` always stretches a whole file.
 // The pixels stay as they are; tests/control-images.test.mjs compares them.
 const { mkdirSync, rmSync } = require('node:fs');
 
@@ -10,6 +10,9 @@ const STATES = ['normal', 'hover', 'active', 'disabled', 'selected'];
 
 const cutStates = (control, picture, width, height, states = STATES.slice(0, 4)) =>
   states.map((state) => ({ name: `${control}-${state}`, picture, left: STATES.indexOf(state) * width, top: 0, width, height }));
+
+// The tabs of the main window have a second row for the selected tab. The states beside each other look the same.
+const cutTab = (control, picture, width, height, states) => states.map((state) => ({ name: `${control}-${state}`, picture, left: 0, top: state === 'selected' ? height : 0, width, height }));
 
 // The scrollbar picture has rows for the upper arrow, the thumb, the lower arrow and the track. It exists for vertical bars only, so a horizontal one gets it turned.
 const cutScrollbar = (part, row, states) =>
@@ -31,6 +34,10 @@ const CELLS = [
   ...cutStates('login-combobox', 'login_combobox_bg.png', 100, 21, ['normal', 'hover', 'active']),
   ...cutStates('menu-item', 'ctrl/menu_item_hover_bg.png', 34, 18, ['hover']),
   ...cutStates('tab', 'ctrl/tabitem_bg.png', 34, 28, ['normal', 'hover', 'active', 'selected']),
+  ...cutStates('home-button', 'home_btn.png', 22, 22, ['hover', 'active']),
+  ...cutTab('main-tab', 'tab_item_mainframe.png', 21, 31, ['selected']),
+  ...cutTab('home-tab', 'tab_item_homeview.png', 34, 36, ['selected']),
+  ...cutTab('friend-tab', 'friend_tab_item_bg.png', 34, 36, ['normal', 'selected']),
   ...cutScrollbar('scrollbar-thumb', 1, ['normal', 'hover', 'active']),
   ...cutScrollbar('scrollbar-track', 3, ['hover']),
   // Columns of the slider: the empty track, a lighter bar that is not used, and the bar up to the thumb. The four states below each other look the same.

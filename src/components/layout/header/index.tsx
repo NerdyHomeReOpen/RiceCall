@@ -199,63 +199,61 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
   }, []);
 
   return (
-    <header className="z-10 flex justify-between min-h-[43px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_0] bg-cover border-none [-webkit-app-region:drag]">
-      <div className="flex flex-row gap-[5px] items-center justify-between px-[10px] before:inline-block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/rc_logo_small.png')] before:bg-no-repeat before:bg-center before:bg-auto">
+    <header className="z-10 flex items-center h-[43px] min-h-[43px] pt-[3px] pr-[11px] pl-[2px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_0] bg-cover border-none [-webkit-app-region:drag]">
+      {/* Takes the space that the tabs leave, up to its full width. */}
+      <div className="flex flex-1 items-center max-w-[285px] pl-[10px]">
+        <div className="relative -top-px shrink-0 w-[20px] h-[20px] mr-[5px] bg-[url('/rc_logo_small.png')] bg-no-repeat bg-center" />
         <div
-          className="max-w-[150px] max-h-[26px] px-[2px] truncate text-[12px] font-bold leading-[16px] text-text-color [text-shadow:0_0_4px_var(--header-text-glow)] [-webkit-app-region:no-drag] cursor-pointer hover:[text-shadow:0_0_4px_var(--header-text-glow-hover)] hover:bg-header-hover hover:rounded-[3px] active:[text-shadow:0_0_4px_var(--header-text-glow-hover)] active:bg-header-active"
+          className="relative -top-[2px] min-w-[30px] max-w-[200px] h-[26px] pr-[2px] pl-[3px] truncate text-[12px] font-bold leading-[26px] text-text-color [text-shadow:0_0_4px_var(--header-text-glow)] [-webkit-app-region:no-drag] cursor-pointer hover:[text-shadow:0_0_4px_var(--header-text-glow-hover)] hover:bg-header-hover hover:rounded-[3px] active:[text-shadow:0_0_4px_var(--header-text-glow-hover)] active:bg-header-active"
           onClick={handleNameClick}
         >
           {user.name}
         </div>
         <div
-          className="group/status relative flex h-fit p-[2px] [-webkit-app-region:no-drag] cursor-pointer hover:[text-shadow:0_0_4px_var(--header-text-glow-hover)] hover:bg-header-hover hover:rounded-[3px] active:[text-shadow:0_0_4px_var(--header-text-glow-hover)] active:bg-header-active"
+          className="group/status relative -top-px flex shrink-0 items-center w-[30px] h-[24px] pt-[2px] pl-[5px] -ml-[2px] [-webkit-app-region:no-drag] cursor-pointer hover:bg-header-hover hover:rounded-[3px] active:bg-header-active"
           onClick={handleStatusDropdownClick}
         >
           <div
-            className="inline-block min-w-[13px] min-h-[13px] bg-[url('/user_state.png')] bg-no-repeat bg-position-[0_0] [&[datatype=dnd]]:bg-position-[-13px_0] [&[datatype=idle]]:bg-position-[-26px_0] [&[datatype=gn]]:bg-position-[-39px_0]"
+            className="w-[13px] h-[14px] bg-[url('/user_state.png')] bg-no-repeat bg-position-[0_0] [&[datatype=dnd]]:bg-position-[-13px_0] [&[datatype=idle]]:bg-position-[-26px_0] [&[datatype=gn]]:bg-position-[-39px_0]"
             datatype={user.status}
           />
-          <div className="inline-block min-w-[8px] min-h-[13px] ml-[5px] bg-[url('/state_triangle.png')] bg-no-repeat bg-position-[0_4px] group-hover/status:bg-position-[-9px_4px] group-active/status:bg-position-[-18px_4px]" />
+          <div className="absolute top-[8px] right-0 w-[9px] h-[7px] bg-[url('/state_triangle.png')] bg-no-repeat bg-position-[0_0] group-hover/status:bg-position-[-9px_0] group-active/status:bg-position-[-18px_0]" />
         </div>
       </div>
-      <div className="flex items-end mr-auto ml-[5%]">
+      <div className="flex self-end min-w-0 mr-auto">
         {mainTabs.map((tab) => (
           <MainTabItem key={tab.id} tab={tab} currentServerId={user.currentServerId} isSelected={selectedTab === tab.id} onTabSelect={handleTabSelect} />
         ))}
       </div>
-      <div className="flex gap-[5px] items-center justify-end min-w-fit mr-[10px] [-webkit-app-region:no-drag] cursor-pointer">
-        <div className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[28px] min-h-[28px] bg-[url('/gift.png')] hover:bg-position-[-28px_0] active:bg-position-[-56px_0]" />
-        <div className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[28px] min-h-[28px] bg-[url('/game.png')] hover:bg-position-[-28px_0] active:bg-position-[-56px_0]" />
-        <div
-          className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[24px] min-h-[24px] bg-[url('/icon_notice.png')] hover:bg-position-[-24px_0] active:bg-position-[-48px_0]"
-          onClick={handleNotificationMenuClick}
-        >
-          <div
-            className={`absolute inline-block min-w-[24px] min-h-[24px] cursor-pointer bg-[url('/icon_notice_overlay.png')] bg-no-repeat bg-cover ${hasNotification ? 'bg-position-[-24px_0]' : 'bg-position-[0_0]'}`}
-          />
+      <div className="flex shrink-0 gap-[6px] items-center [-webkit-app-region:no-drag]">
+        <div className="w-[28px] h-[28px] cursor-pointer bg-[url('/gift.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-28px_0] active:bg-position-[-56px_0]" />
+        <div className="w-[28px] h-[28px] cursor-pointer bg-[url('/game.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-28px_0] active:bg-position-[-56px_0]" />
+        <div className="group/notice flex items-center justify-center w-[28px] h-[28px] cursor-pointer" onClick={handleNotificationMenuClick}>
+          <div className="w-[24px] h-[24px] bg-[url('/icon_notice.png')] bg-no-repeat bg-position-[0_0] group-hover/notice:bg-position-[-24px_0] group-active/notice:bg-position-[-48px_0]">
+            <div className={`w-[24px] h-[24px] bg-[url('/icon_notice_overlay.png')] bg-no-repeat ${hasNotification ? 'bg-position-[-24px_0]' : 'bg-position-[0_0]'}`} />
+          </div>
         </div>
-        <div className="inline-block min-w-[2px] min-h-[19px] cursor-pointer bg-[url('/mf_spliter.png')] bg-no-repeat bg-position-[0_0] bg-cover" />
+        <div className="w-[2px] h-[19px] mr-[5px] ml-[6px] bg-[url('/mf_spliter.png')] bg-no-repeat" />
+        <div className="w-[20px] h-[20px] cursor-pointer bg-[url('/BtnMenu.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]" onClick={handleMenuClick} />
+      </div>
+      <div className="flex shrink-0 gap-[5px] items-center ml-[5px] [-webkit-app-region:no-drag]">
         <div
-          className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[20px] min-h-[20px] bg-[url('/BtnMenu.png')] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
-          onClick={handleMenuClick}
-        />
-        <div
-          className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[20px] min-h-[20px] bg-[url('/Button_Minsize.png')] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
+          className="w-[20px] h-[20px] cursor-pointer bg-[url('/Button_Minsize.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
           onClick={handleMinimizeButtonClick}
         />
         {isFullscreen ? (
           <div
-            className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[20px] min-h-[20px] bg-[url('/Button_Restore.png')] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
+            className="w-[20px] h-[20px] cursor-pointer bg-[url('/Button_Restore.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
             onClick={handleUnmaximizeButtonClick}
           />
         ) : (
           <div
-            className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[20px] min-h-[20px] bg-[url('/Button_Maxsize.png')] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
+            className="w-[20px] h-[20px] cursor-pointer bg-[url('/Button_Maxsize.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
             onClick={handleMaximizeButtonClick}
           />
         )}
         <div
-          className="inline-block cursor-pointer bg-no-repeat bg-cover bg-position-[0_0] min-w-[20px] min-h-[20px] bg-[url('/Button_Close.png')] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
+          className="w-[20px] h-[20px] cursor-pointer bg-[url('/Button_Close.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
           onClick={handleCloseButtonClick}
         />
       </div>

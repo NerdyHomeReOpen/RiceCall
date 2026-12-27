@@ -95,7 +95,7 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
 
   return (
     <div
-      className={`relative flex gap-[5px] items-center justify-start p-[5px] rounded-[3px] ${isSelected ? 'bg-selected' : 'hover:bg-hover'}`}
+      className={`relative flex gap-[5px] items-center justify-start p-[5px] rounded-[3px] ${isSelected ? 'bg-friend-highlight' : 'hover:bg-friend-highlight'}`}
       onClick={handleTabClick}
       onDoubleClick={handleTabDoubleClick}
       onContextMenu={handleTabContextMenu}
@@ -110,7 +110,7 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
       <div className="flex flex-col justify-between h-[40px] overflow-hidden">
         <div className="flex gap-[2px] items-center">
           {hasVip && <div className={`vip-icon vip-${friend.vip}`} />}
-          <div className={`truncate font-bold ${hasVip ? 'text-text-vip-name' : ''}`}>
+          <div className={`truncate font-bold ${hasVip ? 'text-text-vip-name' : 'text-text-friend-name'}`}>
             {friend.properties.note || friend.name} {hasNote ? `(${friend.name})` : ''}
           </div>
           <LevelIcon level={friend.level} xp={friend.xp} requiredXp={friend.requiredXp} showTooltip={false} />

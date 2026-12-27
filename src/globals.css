@@ -59,11 +59,32 @@
   --color-text-server-tips: var(--text-server-tips);
   --color-text-menu: var(--text-menu);
   --color-text-tooltip: var(--text-tooltip);
+  --color-text-tab-selected: var(--text-tab-selected);
+  --color-text-toolbar: var(--text-toolbar);
+  --color-text-bottom-bar: var(--text-bottom-bar);
+  --color-text-section-title: var(--text-section-title);
+  --color-text-server-search: var(--text-server-search);
+  --color-text-friend-search: var(--text-friend-search);
+  --color-text-friend-name: var(--text-friend-name);
   --color-border-subtle: var(--border-subtle);
   --color-border-highlight: var(--border-highlight);
   --color-list-border: var(--list-border);
   --color-list-hover: var(--list-hover);
   --color-list-selected: var(--list-selected);
+  --color-main-tab-selected: var(--main-tab-selected);
+  --color-home-background: var(--home-background);
+  --color-card-background: var(--card-background);
+  --color-card-border: var(--card-border);
+  --color-expand-button: var(--expand-button);
+  --color-expand-button-border: var(--expand-button-border);
+  --color-avatar-frame: var(--avatar-frame);
+  --color-friend-background: var(--friend-background);
+  --color-friend-tabs: var(--friend-tabs);
+  --color-friend-group-highlight: var(--friend-group-highlight);
+  --color-friend-highlight: var(--friend-highlight);
+  --color-friend-activity-title: var(--friend-activity-title);
+  --color-bottom-bar: var(--bottom-bar);
+  --color-bottom-bar-border: var(--bottom-bar-border);
   --color-overlay-backdrop: var(--overlay-backdrop);
   --color-overlay-control: var(--overlay-control);
   --color-overlay-control-hover: var(--overlay-control-hover);
@@ -290,19 +311,40 @@
   --text-muted: #808080;
   --text-permission: #25476a;
   --text-official: #0084e3;
-  --text-friend-server: #3a9abe;
+  --text-friend-server: #3a91d0;
   --text-server-tips: #436da1;
   --text-menu: #1e1e1e;
   --text-menu-disabled: #b4b4b4;
   --text-button-disabled: #c5c5c5;
   --text-field-disabled: #777;
   --text-tooltip: #5f5f5f;
+  --text-tab-selected: #3790ce;
+  --text-toolbar: #888;
+  --text-bottom-bar: #7e7c6e;
+  --text-section-title: #2f2f31;
+  --text-server-search: #828282;
+  --text-friend-search: #777;
+  --text-friend-name: #002945;
   --text-shadow-light: #fff;
   --border-subtle: #0000001f;
   --border-highlight: #20a5d8;
   --list-border: #d3d8db;
   --list-hover: #e9edf2;
   --list-selected: #dee5eb;
+  --main-tab-selected: #fdfdfd;
+  --home-background: #f5f6fa;
+  --card-background: #fff;
+  --card-border: #d8d9db;
+  --expand-button: #f0f1f5;
+  --expand-button-border: #e1e1e8;
+  --avatar-frame: #b6cce9;
+  --friend-background: #faf6f5;
+  --friend-tabs: #dfe2e5;
+  --friend-group-highlight: #d8e3f4;
+  --friend-highlight: #e5efff;
+  --friend-activity-title: #f4f7fc;
+  --bottom-bar: #f1efee;
+  --bottom-bar-border: #e5e2df;
   --overlay-backdrop: #00000080;
   --overlay-control: #0006;
   --overlay-control-hover: #000000b3;
@@ -360,9 +402,10 @@
  *   (`border-dashed` sets every side's style) and `border*: 0` (`border-0` also sets border-style to solid).
  * Lengths are px arbitrary values, as in the rest of the app.
  *
- * The controls are drawn with the pictures in public/ctrl. `border-image` keeps the corners as they are and stretches the middle, on top of a
- * transparent border of 1px that gives the control its size. It takes a whole file, so a picture with several states side by side is cut into
- * public/ctrl/cells by scripts/cut-control-images.cjs. Pictures do not follow the theme.
+ * The controls are drawn with the pictures in public/ctrl, and those of the title bar, the home page and the friend page with theirs in public.
+ * `border-image` keeps the corners as they are and stretches the middle, on top of a transparent border of 1px that gives the control its size.
+ * It takes a whole file, so a picture with several states side by side is cut into public/ctrl/cells by scripts/cut-control-images.cjs. Pictures
+ * do not follow the theme.
  */
 @layer base {
   * {
@@ -377,8 +420,8 @@
 
   /*
    * Photos and drawings scale smoothly: every <img> (avatars, uploads, emoji), the theme picture and its tiles (whatever carries
-   * --header-image), the profile wallpaper, the secretary's avatar, the loading animations and the title logo, which is shrunk on every
-   * screen. A new one is added here, not in its component.
+   * --header-image), the profile wallpaper, the secretary's avatar, the loading animations, and the title logo and the home icon, which are
+   * shrunk on every screen. A new one is added here, not in its component.
    */
   img,
   canvas,
@@ -388,6 +431,7 @@
   [class*='/im/wallpaper.png'],
   [class*='/im/SecretaryLogo.png'],
   [class*='/login_logo_title.png'],
+  [class*='/icon_home_page.png'],
   [class*='loading.gif'] {
     image-rendering: auto;
   }
@@ -411,7 +455,9 @@
       url('/ctrl/cells/combobox-hover.png'), url('/ctrl/cells/combobox-active.png'), url('/ctrl/cells/combobox-disabled.png'), url('/ctrl/cells/login-combobox-hover.png'),
       url('/ctrl/cells/login-combobox-active.png'), url('/ctrl/cells/menu-item-hover.png'), url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'),
       url('/ctrl/cells/scrollbar-thumb-vertical-hover.png'), url('/ctrl/cells/scrollbar-thumb-vertical-active.png'), url('/ctrl/cells/scrollbar-thumb-horizontal-hover.png'),
-      url('/ctrl/cells/scrollbar-thumb-horizontal-active.png'), url('/ctrl/cells/scrollbar-track-vertical-hover.png'), url('/ctrl/cells/scrollbar-track-horizontal-hover.png');
+      url('/ctrl/cells/scrollbar-thumb-horizontal-active.png'), url('/ctrl/cells/scrollbar-track-vertical-hover.png'), url('/ctrl/cells/scrollbar-track-horizontal-hover.png'),
+      url('/ctrl/cells/home-button-hover.png'), url('/ctrl/cells/home-button-active.png'), url('/ctrl/cells/main-tab-selected.png'), url('/ctrl/cells/home-tab-selected.png'),
+      url('/ctrl/cells/friend-tab-selected.png');
   }
 
   ::-webkit-scrollbar {
@@ -1057,6 +1103,53 @@
     border-image-source: url('/ctrl/cells/tab-selected.png');
   }
 
+  /* The tabs of the title bar, the home page and the friend page. Only the selected one has a frame, except on the friend page. */
+  .main-tab {
+    @apply relative isolate flex shrink-0 items-center justify-center w-max min-w-[100px] h-[32px] px-[10px] text-[15px] text-secondary-color whitespace-nowrap cursor-pointer;
+  }
+
+  .main-tab.selected {
+    @apply text-text-tab-selected;
+
+    border-image: url('/ctrl/cells/main-tab-selected.png') 0 8 fill / 0 8px;
+  }
+
+  /* On a screen scaled to 125% or 150% the title bar would show through between the parts of the picture and above the page. */
+  .main-tab.selected::before {
+    @apply absolute top-[2px] right-[7px] -bottom-px left-[7px] -z-1 bg-main-tab-selected;
+
+    content: '';
+  }
+
+  .home-tab {
+    @apply flex shrink-0 gap-[5px] items-center justify-center w-max min-w-[80px] h-[36px] text-[13px] text-text-toolbar whitespace-nowrap cursor-pointer;
+  }
+
+  .home-tab:hover {
+    @apply text-text-color-secondary;
+  }
+
+  .home-tab.selected {
+    border-image: url('/ctrl/cells/home-tab-selected.png') 0 0 2 / 0 0 2px;
+  }
+
+  .friend-tab {
+    @apply flex flex-1 items-center justify-center h-[36px] cursor-pointer;
+
+    border-image: url('/ctrl/cells/friend-tab-normal.png') 0 0 2 fill / 0 0 2px;
+  }
+
+  .friend-tab.selected {
+    border-image-source: url('/ctrl/cells/friend-tab-selected.png');
+  }
+
+  /* The bar at the top of a page, with a line below it. */
+  .top-bar {
+    @apply flex gap-[5px] w-full;
+
+    border-image: url('/channel/channel_top_bg.png') 5 5 1 fill / 5px 5px 1px;
+  }
+
   .popup-body {
     @apply flex flex-1 min-h-0;
   }
@@ -1200,6 +1293,26 @@
   .tool-button:active,
   .tool-button.active {
     border-image: url('/ctrl/cells/tool-button-active.png') 5 fill / 5px;
+  }
+
+  /* A button of the home page: no frame until the pointer is on it. */
+  .home-button {
+    @apply flex shrink-0 gap-[5px] items-center justify-center w-max min-w-[81px] h-[24px] px-[7px] text-text-toolbar whitespace-nowrap cursor-pointer border border-transparent;
+  }
+
+  .home-button:hover {
+    @apply text-text-color-secondary;
+
+    border-image: url('/ctrl/cells/home-button-hover.png') 5 fill / 5px;
+  }
+
+  .home-button:active {
+    border-image: url('/ctrl/cells/home-button-active.png') 5 fill / 5px;
+  }
+
+  /* Shows the rest of a list, or hides it again. */
+  .expand-button {
+    @apply flex shrink-0 gap-[5px] items-center justify-center w-max min-w-[92px] h-[30px] px-[7px] text-text-color-secondary cursor-pointer bg-expand-button border border-expand-button-border;
   }
 
   .select-box {
@@ -1364,6 +1477,13 @@
 
   .search-box {
     @apply flex items-center w-fit min-w-[150px] h-[30px];
+  }
+
+  /* The search box of the home page. */
+  .server-search-box {
+    @apply relative flex gap-[2px] items-center w-max min-w-[180px] h-[25px] pt-[3px] pr-[8px] pb-[2px] pl-[8px];
+
+    border-image: url('/channel/channel_input.png') 2 15 fill / 2px 15px;
   }
 
   .search-icon {

@@ -22,30 +22,21 @@ const ServerList: React.FC<ServerListProps> = React.memo(({ title, servers }) =>
   };
 
   return (
-    <>
-      <div className="p-[10px] mx-auto my-[10px] text-[20px] font-bold border-b-2 border-b-border">{title}</div>
-      <div className="flex flex-col place-items-center w-full p-[10px] bg-background-secondary">
-        <div className="flex flex-wrap gap-[10px] justify-start w-[830px] [@media(width<=900px)]:w-[550px]">
-          {displayedServers.map((server) => ('online' in server ? <RecommendServerCard key={server.serverId} recommendServer={server} /> : <ServerCard key={server.serverId} server={server} />))}
-        </div>
-        {canExpand &&
-          (isExpanded ? (
-            <div
-              className="button gap-[5px] mt-[8px] mx-auto mb-[16px] before:inline-block before:min-w-[16px] before:min-h-[16px] before:content-[''] before:bg-[url('/btn_fold_person.png')] before:bg-no-repeat before:bg-position-[0_0] before:bg-auto before:transform-[rotate(180deg)] hover:before:bg-position-[-16px_0] active:before:bg-position-[-32px_0]"
-              onClick={handleExpandButtonClick}
-            >
-              {t('view-less')}
-            </div>
-          ) : (
-            <div
-              className="button gap-[5px] mt-[8px] mx-auto mb-[16px] before:inline-block before:min-w-[16px] before:min-h-[16px] before:content-[''] before:bg-[url('/btn_fold_person.png')] before:bg-no-repeat before:bg-position-[0_0] before:bg-auto hover:before:bg-position-[-16px_0] active:before:bg-position-[-32px_0]"
-              onClick={handleExpandButtonClick}
-            >
-              {t('view-more')}
-            </div>
-          ))}
+    <section className="flex flex-col gap-[10px] items-center w-full max-w-[808px]">
+      <div className="w-full min-h-[22px] text-[18px] font-bold leading-[22px] text-text-section-title">{title}</div>
+      {/* Always three in a row: in a narrow window the space between them shrinks. */}
+      <div className="grid grid-cols-[repeat(3,256px)] gap-y-[10px] justify-between w-full">
+        {displayedServers.map((server) => ('online' in server ? <RecommendServerCard key={server.serverId} recommendServer={server} /> : <ServerCard key={server.serverId} server={server} />))}
       </div>
-    </>
+      {canExpand && (
+        <div
+          className={`expand-button before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/btn_fold_person.png')] before:bg-position-[0_0] hover:before:bg-position-[-16px_0] active:before:bg-position-[-32px_0] ${isExpanded ? 'before:transform-[rotate(180deg)]' : ''}`}
+          onClick={handleExpandButtonClick}
+        >
+          {isExpanded ? t('view-less') : t('view-more')}
+        </div>
+      )}
+    </section>
   );
 });
 
