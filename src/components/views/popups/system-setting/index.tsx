@@ -10,6 +10,7 @@ import { useSoundPlayer } from '@/providers/SoundPlayer';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 import { objectDiff } from '@/utils';
+import { getFontFamily } from '@/utils/default-font';
 
 type SystemSettingPopupProps = Types.PopupProps<'systemSetting'>;
 
@@ -359,6 +360,11 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
     });
   }, []);
 
+  const locale = ipc.systemSettings.locale.get();
+
+  // The chosen font may no longer be on this computer. Without its name the menu would show the default font as chosen.
+  const fonts = systemSettings.font && !fontList.includes(systemSettings.font) ? [systemSettings.font, ...fontList] : fontList;
+
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
@@ -444,8 +450,11 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
               <div className="input-box col">
                 <div className="label">{t('font')}</div>
                 <div className="select-box">
-                  <select value={systemSettings.font} className="min-w-[100px]" style={{ fontFamily: systemSettings.font }} onChange={handleFontSelect}>
-                    {fontList.map((font) => (
+                  <select value={systemSettings.font} className="min-w-[100px]" style={{ fontFamily: getFontFamily(systemSettings.font, locale) }} onChange={handleFontSelect}>
+                    <option value="" style={{ fontFamily: getFontFamily('', locale) }}>
+                      {t('default-font')}
+                    </option>
+                    {fonts.map((font) => (
                       <option key={font} value={font} style={{ fontFamily: font }}>
                         {font}
                       </option>

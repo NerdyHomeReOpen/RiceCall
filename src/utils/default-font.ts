@@ -13,3 +13,8 @@ export function getDefaultFont(locale: Types.Locale, userAgent: string = navigat
   const font = /Windows/.test(userAgent) ? WINDOWS_FONTS[locale] : undefined;
   return font ? `${font}, ${APP_FONT}` : null;
 }
+
+// What texts are shown in. The usual fonts stand behind a chosen one, because it may no longer be on this computer.
+export function getFontFamily(font: string, locale: Types.Locale, userAgent: string = navigator.userAgent): string {
+  return font ? `${font}, ${APP_FONT}` : (getDefaultFont(locale, userAgent) ?? APP_FONT);
+}

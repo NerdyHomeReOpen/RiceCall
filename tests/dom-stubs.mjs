@@ -69,6 +69,9 @@ export class Node {
 
   setAttribute(name, value) {
     this.attributes[name] = String(value);
+
+    // React looks for the chosen option by this property.
+    if (this.nodeName === 'OPTION' && name === 'value') this.value = String(value);
   }
 
   removeAttribute(name) {
