@@ -162,21 +162,25 @@ const ServerSearchBar: React.FC = React.memo(() => {
   }, [user.userId, selectServer]);
 
   return (
-    <div className="relative flex items-center min-w-[180px] mr-[15px] bg-background" ref={searchRef}>
-      <input
-        ref={inputRef}
-        placeholder={t('search-server-placeholder')}
-        className="flex-1 w-auto px-[10px] py-[5px] text-text-color-quinary border border-border rounded-[5px]"
-        onFocus={handleSearchInputFocus}
-        onChange={handleSearchInputChange}
-        onKeyDown={handleSearchInputKeyDown}
-      />
+    <div className="server-search-box" ref={searchRef}>
+      <div className="flex-1 min-w-0">
+        {/* A long placeholder makes the box wider. */}
+        <div className="h-0 px-[3px] overflow-hidden whitespace-nowrap invisible">{t('search-server-placeholder')}</div>
+        <input
+          ref={inputRef}
+          placeholder={t('search-server-placeholder')}
+          className="block w-0 min-w-full h-[20px] px-[3px] text-text-server-search placeholder:text-text-server-search"
+          onFocus={handleSearchInputFocus}
+          onChange={handleSearchInputChange}
+          onKeyDown={handleSearchInputKeyDown}
+        />
+      </div>
       <div
-        className="absolute right-[5px] flex w-[13px] h-[13px] cursor-pointer bg-background bg-[url('/channel/searchCancel.png')] bg-position-[0_0] bg-auto hover:bg-position-[-13px_0] active:bg-position-[-26px_0]"
+        className="w-[13px] h-[13px] cursor-pointer bg-[url('/channel/searchCancel.png')] bg-position-[0_0] hover:bg-position-[-13px_0]"
         onClick={handleClearSearchInputButtonClick}
         style={hasInput ? {} : { display: 'none' }}
       />
-      <div className="absolute right-[5px] block w-[16px] h-[16px] bg-background bg-[url('/icon_search.png')] bg-position-[0_0] bg-auto" style={hasInput ? {} : { display: 'none' }} />
+      <div className="w-[16px] h-[16px] bg-[url('/icon_search.png')] bg-position-[0_0]" style={hasInput ? { display: 'none' } : {}} />
       <div
         className="floating absolute top-full right-0 left-0 z-10000 w-[220px] max-h-[400px] mt-[4px] overflow-y-auto bg-background rounded-[3px] [&::-webkit-scrollbar]:w-0"
         style={hasResults ? {} : { display: 'none' }}

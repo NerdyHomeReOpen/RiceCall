@@ -17,11 +17,9 @@ const HomePagePersonalExclusive: React.FC = React.memo(() => {
 
   return (
     <>
-      <div className="w-full max-w-[900px]">
-        <ServerList title={t('recent-servers')} servers={recentServers} />
-        <ServerList title={t('my-servers')} servers={ownedServers} />
-        <ServerList title={t('favorited-servers')} servers={favoriteServers} />
-      </div>
+      <ServerList title={t('recent-servers')} servers={recentServers} />
+      <ServerList title={t('my-servers')} servers={ownedServers} />
+      <ServerList title={t('favorited-servers')} servers={favoriteServers} />
     </>
   );
 });
