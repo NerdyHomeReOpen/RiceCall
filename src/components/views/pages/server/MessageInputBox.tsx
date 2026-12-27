@@ -213,14 +213,14 @@ const MessageInputBox: React.FC = React.memo(() => {
   }, [currentChannel.channelId]);
 
   return (
-    <div className={`flex flex-1 flex-row gap-[5px] justify-start max-w-full p-[5px] bg-background border rounded-[5px] shadow-input-inset ${isWarning ? 'border-text-warning' : 'border-border'}`}>
+    <div className="message-box" aria-invalid={isWarning}>
       <div
-        className="w-[18px] h-[18px] bg-no-repeat bg-center bg-contain before:block before:min-w-[18px] before:min-h-[18px] before:cursor-pointer before:content-[''] before:bg-[url('/channel/FaceButton.png')] before:bg-no-repeat before:bg-[position:0_0] hover:before:bg-[position:-18px_0] active:before:bg-[position:-36px_0]"
+        className="shrink-0 w-[26px] h-[26px] pt-[4px] pl-[5px] cursor-pointer before:block before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/FaceButton.png')] hover:before:bg-position-[-18px_0] active:before:bg-position-[-36px_0]"
         onMouseDown={handleEmojiPickerClick}
       />
       <EditorContent
         editor={editor}
-        className="flex-1 overflow-auto resize-none [&_div]:h-full markdown-content break-all border-none"
+        className="flex-1 h-full py-[5px] overflow-auto resize-none [&_div]:h-full markdown-content break-all border-none"
         onPaste={handleInputPaste}
         onKeyDown={handleInputKeyDown}
         onCompositionStart={handleInputCompositionStart}
@@ -228,7 +228,7 @@ const MessageInputBox: React.FC = React.memo(() => {
         maxLength={maxLength}
       />
       {isCloseToMaxLength && (
-        <div className="absolute right-[5px] bottom-[5px] text-[12px] text-text-color-senary">
+        <div className="absolute right-[5px] bottom-[3px] text-[12px] text-text-color-senary">
           {textLength}/{maxLength}
         </div>
       )}

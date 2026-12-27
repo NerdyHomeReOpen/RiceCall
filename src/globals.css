@@ -66,6 +66,12 @@
   --color-text-server-search: var(--text-server-search);
   --color-text-friend-search: var(--text-friend-search);
   --color-text-friend-name: var(--text-friend-name);
+  --color-text-channel-tab: var(--text-channel-tab);
+  --color-text-channel-tab-hover: var(--text-channel-tab-hover);
+  --color-text-channel-user: var(--text-channel-user);
+  --color-text-message-name: var(--text-message-name);
+  --color-text-message-time: var(--text-message-time);
+  --color-text-message-prompt: var(--text-message-prompt);
   --color-border-subtle: var(--border-subtle);
   --color-border-highlight: var(--border-highlight);
   --color-list-border: var(--list-border);
@@ -83,6 +89,14 @@
   --color-friend-group-highlight: var(--friend-group-highlight);
   --color-friend-highlight: var(--friend-highlight);
   --color-friend-activity-title: var(--friend-activity-title);
+  --color-server-card: var(--server-card);
+  --color-server-card-border: var(--server-card-border);
+  --color-server-card-edge: var(--server-card-edge);
+  --color-channel-item-hover: var(--channel-item-hover);
+  --color-channel-item-selected: var(--channel-item-selected);
+  --color-announcement-border: var(--announcement-border);
+  --color-channel-chat: var(--channel-chat);
+  --color-channel-chat-border: var(--channel-chat-border);
   --color-bottom-bar: var(--bottom-bar);
   --color-bottom-bar-border: var(--bottom-bar-border);
   --color-overlay-backdrop: var(--overlay-backdrop);
@@ -121,7 +135,6 @@
   --shadow-soft: var(--box-shadow-soft);
   --shadow-drop: var(--box-shadow-drop);
   --shadow-card: var(--box-shadow-card);
-  --shadow-input-inset: var(--box-shadow-inset);
   --shadow-marker: var(--box-shadow-marker);
   --font-app: var(--font-family);
 }
@@ -279,7 +292,7 @@
   --header-image: none;
   --background: #fbfbfb;
   --background-secondary: #f4f4f4;
-  --sidebar: #f0f2f4;
+  --sidebar: #f1f2f5;
   --border: #d6d6d6;
   --border-secondary: #999;
   --hover: #00000010;
@@ -325,6 +338,12 @@
   --text-server-search: #828282;
   --text-friend-search: #777;
   --text-friend-name: #002945;
+  --text-channel-tab: #a0a0a0;
+  --text-channel-tab-hover: #5b94b6;
+  --text-channel-user: #777;
+  --text-message-name: #4873bd;
+  --text-message-time: #888;
+  --text-message-prompt: #333;
   --text-shadow-light: #fff;
   --border-subtle: #0000001f;
   --border-highlight: #20a5d8;
@@ -343,6 +362,14 @@
   --friend-group-highlight: #d8e3f4;
   --friend-highlight: #e5efff;
   --friend-activity-title: #f4f7fc;
+  --server-card: #ecedf1;
+  --server-card-border: #d6d9db;
+  --server-card-edge: #fbfcfc;
+  --channel-item-hover: #e5eaef;
+  --channel-item-selected: #d8dadd;
+  --announcement-border: #d9dada;
+  --channel-chat: #f6f6f6;
+  --channel-chat-border: #d5d6d7;
   --bottom-bar: #eeeff1;
   --bottom-bar-border: #dfe2e5;
   --overlay-backdrop: #00000080;
@@ -357,7 +384,7 @@
   --unread-badge-hover: #cc2121;
   --status-mic-taken: #62a35b;
   --status-mic-queuing: #dda11e;
-  --status-mic-idle: #2594ca;
+  --status-mic-idle: #29a0da;
   --status-success: #0fb11f;
   --status-warning: #f0a020;
   --status-join: #0f8318;
@@ -385,7 +412,6 @@
   --box-shadow-soft: 0 0 5px 0 #0000003f;
   --box-shadow-drop: 0 1px 1px #00000080;
   --box-shadow-card: 0 0 5px 1px rgb(0 0 0 / 10%);
-  --box-shadow-inset: 1px 1px 3px #0000001f inset;
   --box-shadow-focus: 0 0 0 2px var(--focus-ring);
   --box-shadow-marker: 0 0 0 1px #0009;
 }
@@ -402,7 +428,7 @@
  *   (`border-dashed` sets every side's style) and `border*: 0` (`border-0` also sets border-style to solid).
  * Lengths are px arbitrary values, as in the rest of the app.
  *
- * The controls are drawn with the pictures in public/ctrl, and those of the title bar, the home page and the friend page with theirs in public.
+ * The controls are drawn with the pictures in public/ctrl, and those of the title bar and the pages with theirs in public.
  * `border-image` keeps the corners as they are and stretches the middle, on top of a transparent border of 1px that gives the control its size.
  * It takes a whole file, so a picture with several states side by side is cut into public/ctrl/cells by scripts/cut-control-images.cjs. Pictures
  * do not follow the theme.
@@ -457,7 +483,11 @@
       url('/ctrl/cells/scrollbar-thumb-vertical-hover.png'), url('/ctrl/cells/scrollbar-thumb-vertical-active.png'), url('/ctrl/cells/scrollbar-thumb-horizontal-hover.png'),
       url('/ctrl/cells/scrollbar-thumb-horizontal-active.png'), url('/ctrl/cells/scrollbar-track-vertical-hover.png'), url('/ctrl/cells/scrollbar-track-horizontal-hover.png'),
       url('/ctrl/cells/home-button-hover.png'), url('/ctrl/cells/home-button-active.png'), url('/ctrl/cells/main-tab-selected.png'), url('/ctrl/cells/home-tab-selected.png'),
-      url('/ctrl/cells/friend-tab-selected.png');
+      url('/ctrl/cells/friend-tab-selected.png'), url('/ctrl/cells/channel-tab-selected.png'), url('/channel/channel_input_focus.png'), url('/ctrl/cells/mic-button-normal.png'),
+      url('/ctrl/cells/mic-button-hover.png'), url('/ctrl/cells/mic-button-active.png'), url('/ctrl/cells/mic-button-menu-normal.png'), url('/ctrl/cells/mic-button-menu-hover.png'),
+      url('/ctrl/cells/mic-button-menu-active.png'), url('/ctrl/cells/mic-button-queuing-normal.png'), url('/ctrl/cells/mic-button-queuing-hover.png'),
+      url('/ctrl/cells/mic-button-queuing-active.png'), url('/ctrl/cells/mic-button-speaking-normal.png'), url('/ctrl/cells/mic-button-speaking-hover.png'),
+      url('/ctrl/cells/mic-button-speaking-active.png');
   }
 
   ::-webkit-scrollbar {
@@ -1308,6 +1338,147 @@
 
   .home-button:active {
     border-image: url('/ctrl/cells/home-button-active.png') 5 fill / 5px;
+  }
+
+  /* The two tabs below the channel list. The line of the selected one lies over the line of the bar, with an arrow in its middle. */
+  .channel-tab {
+    @apply relative flex gap-[2px] items-center justify-center min-w-[70px] h-[32px] pt-[8px] -mt-[3px] text-text-channel-tab whitespace-nowrap cursor-pointer;
+  }
+
+  .channel-tab:hover {
+    @apply text-text-channel-tab-hover;
+  }
+
+  .channel-tab.selected {
+    border-image: url('/ctrl/cells/channel-tab-selected.png') 5 4 0 / 5px 4px 0;
+  }
+
+  .channel-tab.selected::after {
+    @apply absolute top-0 left-1/2 w-[70px] h-[10px] ml-[-35px] pointer-events-none;
+
+    content: '';
+    background-image: url('/channel/switch_arrow.png');
+    background-position: 0 -10px;
+  }
+
+  /* Prompts and the names in them have colours of their own in a channel, but not in the window for private messages. */
+  .channel-messages .prompt-message {
+    @apply text-text-message-prompt;
+  }
+
+  .channel-messages .markdown-user-name {
+    @apply text-text-message-name;
+  }
+
+  /* The box for a message in a channel. It grows with its text. */
+  .message-box {
+    @apply relative flex flex-1 items-start min-w-0 max-w-full pt-px pr-[15px] pb-px pl-[2px];
+
+    border-image: url('/channel/channel_input.png') 5 fill / 5px;
+  }
+
+  .message-box:focus-within {
+    border-image-source: url('/channel/channel_input_focus.png');
+  }
+
+  .message-box[aria-invalid='true'] {
+    @apply bg-background border border-text-warning rounded-[5px];
+
+    border-image-source: none;
+  }
+
+  /* The button to take the mic. `menu`: a click opens a menu instead. */
+  .mic-button {
+    @apply flex flex-[0_1_208px] gap-[10px] items-center min-w-min h-[50px] pr-[10px] pl-[15px] cursor-pointer;
+
+    --mic-button: url('/ctrl/cells/mic-button-normal.png');
+
+    border-image: var(--mic-button) 10 fill / 10px;
+  }
+
+  .mic-button:hover {
+    --mic-button: url('/ctrl/cells/mic-button-hover.png');
+  }
+
+  .mic-button:active {
+    --mic-button: url('/ctrl/cells/mic-button-active.png');
+  }
+
+  .mic-button.menu {
+    --mic-button: url('/ctrl/cells/mic-button-menu-normal.png');
+  }
+
+  .mic-button.menu:hover {
+    --mic-button: url('/ctrl/cells/mic-button-menu-hover.png');
+  }
+
+  .mic-button.menu:active {
+    --mic-button: url('/ctrl/cells/mic-button-menu-active.png');
+  }
+
+  .mic-button.queuing {
+    --mic-button: url('/ctrl/cells/mic-button-queuing-normal.png');
+  }
+
+  .mic-button.queuing:hover {
+    --mic-button: url('/ctrl/cells/mic-button-queuing-hover.png');
+  }
+
+  .mic-button.queuing:active {
+    --mic-button: url('/ctrl/cells/mic-button-queuing-active.png');
+  }
+
+  .mic-button.speaking {
+    --mic-button: url('/ctrl/cells/mic-button-speaking-normal.png');
+  }
+
+  .mic-button.speaking:hover {
+    --mic-button: url('/ctrl/cells/mic-button-speaking-hover.png');
+  }
+
+  .mic-button.speaking:active {
+    --mic-button: url('/ctrl/cells/mic-button-speaking-active.png');
+  }
+
+  /* The menu of that button stands on it. The picture has the shadow around it and an empty part of 13px below its last line. */
+  .mic-menu-box:not(:empty) {
+    @apply w-[224px] pt-[9px] px-[9px] pb-[2px];
+  }
+
+  .mic-menu-box:not(:empty)::before {
+    @apply absolute inset-0 -bottom-[13px] -z-1 pointer-events-none;
+
+    content: '';
+    border-image: url('/channel/mic_menu_bg.png') 15 fill / 15px;
+  }
+
+  /* The box with a volume slider. */
+  .volume-box {
+    border-image: url('/channel/volume_frame.png') 10 fill / 10px;
+  }
+
+  /* The bar with the announcement, Show and more, at the top of the page. It has a shadow on three sides. */
+  .widget-bar {
+    border-image: url('/channel/widgetbar_shadow.png') 0 10 10 / 0 10px 10px / 0 5px 5px;
+  }
+
+  .widget-bar-item {
+    @apply flex gap-[5px] items-center justify-center min-w-[90px] h-[23px] px-[10px] text-[12px] text-text-toolbar whitespace-nowrap cursor-pointer;
+  }
+
+  .widget-bar-item:hover,
+  .widget-bar-item.selected {
+    @apply text-text-color-secondary;
+  }
+
+  /* A yellow note over the messages. */
+  .note-box {
+    border-image: url('/channel/textblock_bkg.png') 10 fill / 10px;
+  }
+
+  /* The time that a speaker has left. */
+  .mic-time {
+    border-image: url('/channel/bkgrd_mic_time.png') 3 fill / 3px;
   }
 
   /* Shows the rest of a list, or hides it again. */
