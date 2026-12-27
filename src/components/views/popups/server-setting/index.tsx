@@ -503,7 +503,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                   <div className="label">{t('level')}</div>
                   <input name="level" type="text" value={server.level} readOnly />
                 </div>
-                <div className="input-box col">
+                <div className="input-box col min-w-[155px]">
                   <div className="label">{t('create-at')}</div>
                   <input name="created-at" type="text" value={new Date(server.foundedAt).toLocaleString()} readOnly />
                 </div>
@@ -600,7 +600,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
         <div className="popup-content" style={activeTabIndex === 4 ? {} : { display: 'none' }}>
           <div className="col flex-1 min-h-0">
             <div className="input-box row justify-between">
-              <div className="label">{`${t('applicants')} (${totalApplicationsCount})`}</div>
+              <div className="label shrink">{`${t('applicants')} (${totalApplicationsCount})`}</div>
               <div className="row">
                 <div className="button" onClick={handleApplySettingButtonClick}>
                   {t('apply-setting')}

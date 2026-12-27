@@ -504,6 +504,10 @@
   textarea {
     @apply text-text-color bg-transparent;
   }
+
+  input:placeholder-shown {
+    @apply text-ellipsis;
+  }
 }
 
 @layer components {
@@ -1032,8 +1036,14 @@
     @apply bg-popup-background border-y-popup-sidebar-border;
   }
 
+  /* Wraps once the line is full; a field next to it gives way first. */
   .label {
-    @apply inline-block min-w-max py-[5px] pr-[5px] leading-[13px] wrap-break-word whitespace-normal;
+    @apply inline-block shrink-0 w-fit py-[4px] pr-[5px] leading-[15px] wrap-break-word whitespace-normal;
+  }
+
+  input[type='radio'] + .label,
+  input[type='checkbox'] + .label {
+    @apply shrink;
   }
 
   .label-header {
@@ -1044,10 +1054,6 @@
     @apply block self-center w-full h-px ml-[5px] bg-main-color;
 
     content: '';
-  }
-
-  .label-header .label {
-    @apply min-w-max;
   }
 
   .sub-text {
@@ -1076,7 +1082,7 @@
 
   /* `background` shorthands on purpose: the variants reset the base gradient (background-image). */
   .button {
-    @apply flex items-center justify-center w-max min-w-[80px] h-[27px] px-[10px] text-text-color-secondary text-center cursor-pointer border border-border rounded-[5px];
+    @apply flex shrink-0 items-center justify-center w-max min-w-[80px] h-[27px] px-[10px] text-text-color-secondary text-center cursor-pointer border border-border rounded-[5px];
 
     background: linear-gradient(var(--button-background), var(--button-background-end));
   }
@@ -1172,7 +1178,7 @@
   }
 
   .search-box {
-    @apply flex items-center w-max bg-background border border-border;
+    @apply flex items-center w-fit min-w-[150px] bg-background border border-border;
   }
 
   .search-icon {
