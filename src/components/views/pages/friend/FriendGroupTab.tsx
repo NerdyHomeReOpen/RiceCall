@@ -66,11 +66,7 @@ const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friendGroup,
 
   return (
     <>
-      <div
-        className={`flex gap-[6px] items-center h-[26px] pl-[5px] mr-[2px] hover:bg-friend-group-highlight ${isSelected ? 'bg-friend-group-highlight' : ''}`}
-        onClick={handleTabClick}
-        onContextMenu={handleTabContextMenu}
-      >
+      <div className={`friend-item flex gap-[6px] items-center h-[26px] pl-[5px] mr-[2px] ${isSelected ? 'selected' : ''}`} onClick={handleTabClick} onContextMenu={handleTabContextMenu}>
         <div
           className={`inline-block min-w-[14px] min-h-[14px] content-[''] bg-[url('/channel/channelIcon.png')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`}
         />
