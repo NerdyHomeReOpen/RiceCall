@@ -38,11 +38,11 @@ const SpeakerVolumeSlider = React.memo(() => {
   };
 
   return (
-    <div className="relative flex gap-[5px] items-center">
+    <div className="relative flex items-center">
       <div
-        className={`peer relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/speaker.png')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-no-repeat after:bg-[position:-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+        className={`peer relative w-[20px] h-[20px] cursor-pointer before:absolute before:top-px before:left-px before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/speaker.png')] after:absolute after:top-px after:left-px after:w-[18px] after:h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-position-[-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
       />
-      <div className="floating absolute bottom-[-3px] left-[-3px] z-10000 hidden flex-col items-center justify-end w-[24px] h-fit p-[3px] bg-background rounded-[3px] peer-hover:flex hover:flex">
+      <div className="volume-box absolute -bottom-[2px] -left-[4px] z-10000 hidden flex-col items-center justify-between w-[28px] h-[136px] pt-[4px] pb-[2px] peer-hover:flex hover:flex">
         <input
           ref={sliderRef}
           type="range"
@@ -50,11 +50,11 @@ const SpeakerVolumeSlider = React.memo(() => {
           max="100"
           value={speakerVolume}
           onChange={handleSliderChange}
-          className="slider-vertical mt-[10px] mb-[10px]"
+          className="slider-vertical h-[102px]"
           style={{ '--slider-value': speakerVolume / 100 } as React.CSSProperties}
         />
         <div
-          className={`relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/speaker.png')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-no-repeat after:bg-[position:-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+          className={`relative w-[20px] h-[20px] cursor-pointer before:absolute before:top-px before:left-px before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/speaker.png')] after:absolute after:top-px after:left-px after:w-[18px] after:h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-position-[-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
           onClick={handleButtonClick}
           onMouseEnter={handleButtonMouseDown}
           onMouseLeave={handleButtonMouseUp}

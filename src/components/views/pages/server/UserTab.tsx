@@ -139,13 +139,13 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   const getNameClass = () => {
     if (hasVip) return 'text-text-vip-name';
     if (member.properties.nickname) return 'text-text-nickname';
-    return 'text-text-color-quaternary';
+    return 'text-text-channel-user';
   };
 
   return (
     <div
       ref={userTabRef}
-      className={`user-info-card-container relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] mr-[5px] text-shadow-[0_1px_var(--text-shadow-light)] pl-[25px] ${isSelected ? 'bg-selected' : 'hover:bg-hover'}`}
+      className={`user-info-card-container relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] mr-[5px] text-shadow-[0_1px_var(--text-shadow-light)] pl-[25px] ${isSelected ? 'bg-channel-item-selected' : 'hover:bg-channel-item-hover'}`}
       onClick={handleTabClick}
       onDoubleClick={handleTabDoubleClick}
       onMouseEnter={handleTabMouseEnter}
@@ -161,7 +161,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
       <div className={`truncate ${getNameClass()}`}>{member.properties.nickname || member.name}</div>
       <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} showTooltip={false} />
       <BadgeList badges={member.badges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
-      {isSelf && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat bg-cover" />}
+      {isSelf && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/channel/location.png')] bg-no-repeat" />}
     </div>
   );
 });

@@ -34,11 +34,15 @@ const ServerPageComponent: React.FC<ServerPageProps> = React.memo(({ isVisible }
   return (
     <main className="flex flex-col w-full min-w-0 h-full min-h-0" style={isVisible ? {} : { display: 'none' }}>
       <main className="flex flex-1 min-h-0">
-        <aside ref={sidebarRef} className="flex flex-col w-[270px] min-w-[270px] min-h-0 bg-sidebar">
+        <aside ref={sidebarRef} className="flex flex-col w-[270px] min-w-[250px] max-w-[480px] min-h-0 bg-sidebar">
           <ServerPageSidebar />
         </aside>
-        <div className="resize-handle" onPointerDown={handleSidebarHandleDown} onPointerMove={handleSidebarHandleMove} />
-        <main className="flex flex-1 flex-col min-w-[500px] min-h-0">
+        <div
+          className="resize-handle relative z-1 -ml-[3px] bg-[url('/channel/chn_ver_spliter.png')] bg-size-[100%_100%] not-hover:not-active:bg-transparent"
+          onPointerDown={handleSidebarHandleDown}
+          onPointerMove={handleSidebarHandleMove}
+        />
+        <main className="flex flex-1 flex-col min-w-min min-h-0">
           <ServerPageContent />
         </main>
       </main>

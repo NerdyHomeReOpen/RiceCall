@@ -38,6 +38,11 @@ const CELLS = [
   ...cutTab('main-tab', 'tab_item_mainframe.png', 21, 31, ['selected']),
   ...cutTab('home-tab', 'tab_item_homeview.png', 34, 36, ['selected']),
   ...cutTab('friend-tab', 'friend_tab_item_bg.png', 34, 36, ['normal', 'selected']),
+  ...cutStates('mic-button', 'channel/mic_state_normal.png', 154, 50, ['normal', 'hover', 'active']),
+  ...cutStates('mic-button-menu', 'channel/mic_state_menu.png', 154, 50, ['normal', 'hover', 'active']),
+  ...cutStates('mic-button-queuing', 'channel/mic_state_queuing.png', 154, 50, ['normal', 'hover', 'active']),
+  ...cutStates('mic-button-speaking', 'channel/mic_state_speaking.png', 154, 50, ['normal', 'hover', 'active']),
+  { name: 'channel-tab-selected', picture: 'channel/switch_line.png', left: 0, top: 10, width: 70, height: 10 },
   ...cutScrollbar('scrollbar-thumb', 1, ['normal', 'hover', 'active']),
   ...cutScrollbar('scrollbar-track', 3, ['hover']),
   // Columns of the slider: the empty track, a lighter bar that is not used, and the bar up to the thumb. The four states below each other look the same.

@@ -89,16 +89,16 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
 
   return (
     <div className="flex flex-col gap-[3px] items-start justify-start min-w-0">
-      <div className="flex flex-row gap-[3px] items-center overflow-hidden" onContextMenu={handleMessageContextMenu}>
+      <div className="flex flex-row gap-[3px] items-center max-w-full overflow-hidden" onContextMenu={handleMessageContextMenu}>
         {sender.properties.effectivePermissionLevel >= Permission.ChannelMod && <div className={`permission-${sender.gender} permission-lv-${sender.properties.effectivePermissionLevel}`} />}
         {hasVip && <div className={`vip-icon vip-${sender.vip}`} />}
         <div
-          className={`overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline ${hasVip ? 'text-text-vip-name hover:text-text-vip-name-hover' : 'text-text-username'}`}
+          className={`overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline ${hasVip ? 'text-text-vip-name hover:text-text-vip-name-hover' : 'text-text-message-name'}`}
           onClick={handleUsernameClick}
         >
           {sender.properties.nickname || sender.name}
         </div>
-        <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{formattedTimestamp}</div>
+        <div className="min-w-fit ml-[5px] text-text-message-time select-text">{formattedTimestamp}</div>
       </div>
       {formattedMessageContents.map((content, index) => (
         <MarkdownContent key={index} markdownText={content} />
