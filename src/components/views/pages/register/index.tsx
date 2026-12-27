@@ -20,6 +20,8 @@ import {
 
 import { showFailure } from '@/utils/show-failure';
 
+import RegisterField from './RegisterField';
+
 interface RegisterPageProps {
   isVisible: boolean;
   onBackToLoginButtonClick: () => void;
@@ -164,115 +166,83 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
   };
 
   return (
-    <main className="flex flex-1 flex-col items-center min-h-0 bg-background-secondary" style={isVisible ? {} : { display: 'none' }}>
-      <main className="flex flex-1 flex-col items-center w-full min-h-0 overflow-y-auto">
-        <form className="flex flex-col gap-[8px] items-center justify-center w-[300px] my-auto" onSubmit={handleSubmit}>
-          {isLoading ? (
-            <>
-              <div className="text-[12px] text-text-color-secondary">{`${t('registering')}...`}</div>
-              <div className="flex items-center justify-center w-[256px] h-[12px] bg-[url('/icon_loading.gif')] bg-no-repeat bg-center bg-cover" />
-            </>
-          ) : (
-            <>
-              <div className="flex flex-col gap-[3px] w-full">
-                <div className="flex items-center w-full">
-                  <div className="inline-block w-[80px] pr-[10px] text-[12px] text-text-color-secondary text-right">{t('account')}</div>
-                  <input
-                    type="text"
-                    name="account"
-                    value={account}
-                    onChange={handleInputChange}
-                    onBlur={handleInputBlur}
-                    placeholder={t('please-input-account')}
-                    className="field flex-1 h-[30px] px-[7px]"
-                    aria-invalid={!!accountError}
-                  />
-                </div>
-                {accountError ? <div className="ml-[80px] text-text-warning">{accountError}</div> : <div className="ml-[80px] text-text-color-quaternary">{t('account-hint')}</div>}
-              </div>
-              <div className="flex flex-col gap-[3px] w-full">
-                <div className="flex items-center w-full">
-                  <div className="inline-block w-[80px] pr-[10px] text-[12px] text-text-color-secondary text-right">{t('password')}</div>
-                  <input
-                    type="password"
-                    name="password"
-                    value={password}
-                    onChange={handleInputChange}
-                    onBlur={handleInputBlur}
-                    placeholder={t('please-input-password')}
-                    className="field flex-1 h-[30px] px-[7px]"
-                    aria-invalid={!!passwordError}
-                  />
-                </div>
-                {passwordError ? <div className="ml-[80px] text-text-warning">{passwordError}</div> : <div className="ml-[80px] text-text-color-quaternary">{t('password-hint')}</div>}
-              </div>
-              <div className="flex flex-col gap-[3px] w-full">
-                <div className="flex items-center w-full">
-                  <div className="inline-block w-[80px] pr-[10px] text-[12px] text-text-color-secondary text-right">{t('confirm-password')}</div>
-                  <input
-                    type="password"
-                    name="confirmPassword"
-                    value={confirmPassword}
-                    onChange={handleInputChange}
-                    onBlur={handleInputBlur}
-                    placeholder={t('please-input-password-again')}
-                    className="field flex-1 h-[30px] px-[7px]"
-                    aria-invalid={!!confirmPasswordError}
-                  />
-                </div>
-                {confirmPasswordError ? (
-                  <div className="ml-[80px] text-text-warning">{confirmPasswordError}</div>
-                ) : (
-                  <div className="ml-[80px] text-text-color-quaternary">{t('repeat-password-hint')}</div>
-                )}
-              </div>
-              <div className="flex flex-col gap-[3px] w-full">
-                <div className="flex items-center w-full">
-                  <div className="inline-block w-[80px] pr-[10px] text-[12px] text-text-color-secondary text-right">{t('email')}</div>
-                  <input
-                    type="email"
-                    name="email"
-                    value={email}
-                    onChange={handleInputChange}
-                    onBlur={handleInputBlur}
-                    placeholder={t('please-input-email')}
-                    className="field flex-1 h-[30px] px-[7px]"
-                    aria-invalid={!!emailError}
-                  />
-                </div>
-                {emailError ? <div className="ml-[80px] text-text-warning">{emailError}</div> : <div className="ml-[80px] text-text-color-quaternary">{t('email-hint')}</div>}
-              </div>
-              <div className="flex flex-col gap-[3px] w-full">
-                <div className="flex items-center w-full">
-                  <div className="inline-block w-[80px] pr-[10px] text-[12px] text-text-color-secondary text-right">{t('nickname')}</div>
-                  <input
-                    name="username"
-                    value={username}
-                    onChange={handleInputChange}
-                    onBlur={handleInputBlur}
-                    placeholder={t('please-input-nickname')}
-                    className="field flex-1 h-[30px] px-[7px]"
-                    aria-invalid={!!usernameError}
-                  />
-                </div>
-                {usernameError ? <div className="ml-[80px] text-text-warning">{usernameError}</div> : <div className="ml-[80px] text-text-color-quaternary">{t('nickname-hint')}</div>}
-              </div>
-              <button
-                className="w-[200px] h-[42px] mt-[10px] text-text-inverse cursor-pointer bg-button-auth rounded-[4px] hover:bg-button-auth-hover active:bg-button-auth disabled:cursor-not-allowed disabled:bg-button-auth disabled:opacity-60"
-                onClick={handleSubmit}
-                disabled={!canSubmit}
-              >
-                {t('register')}
-              </button>
-            </>
-          )}
-        </form>
-      </main>
-      <div className="flex items-center justify-start w-full px-[15px] py-[10px] mt-auto text-[12px] text-text-color-quaternary bg-footer-background border-t border-t-border">
-        <div
-          className="flex items-end no-underline cursor-pointer hover:text-main-color before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-no-repeat before:bg-[position:0_0]"
-          onClick={handleBackToLoginButtonClick}
-        >
+    <main className="auth-page" style={isVisible ? {} : { display: 'none' }}>
+      <div className="auth-scroll">
+        {isLoading ? (
+          <div className="flex flex-col gap-[10px] items-center my-auto">
+            <div className="text-[12px] font-bold text-text-auth-loading">{`${t('registering')}...`}</div>
+            <div className="w-[256px] h-[12px] bg-[url('/icon_loading.gif')]" />
+          </div>
+        ) : (
+          <form className="auth-body justify-evenly" onSubmit={handleSubmit}>
+            <div className="flex flex-col gap-[6px] w-[610px] max-w-full">
+              <RegisterField
+                name="account"
+                label={t('account')}
+                value={account}
+                placeholder={t('please-input-account')}
+                hint={t('account-hint')}
+                error={accountError}
+                isValid={!accountError && !validateAccount(account)}
+                onChange={handleInputChange}
+                onBlur={handleInputBlur}
+              />
+              <RegisterField
+                name="password"
+                type="password"
+                label={t('password')}
+                value={password}
+                placeholder={t('please-input-password')}
+                hint={t('password-hint')}
+                error={passwordError}
+                isValid={!passwordError && !validatePassword(password)}
+                onChange={handleInputChange}
+                onBlur={handleInputBlur}
+              />
+              <RegisterField
+                name="confirmPassword"
+                type="password"
+                label={t('confirm-password')}
+                value={confirmPassword}
+                placeholder={t('please-input-password-again')}
+                hint={t('repeat-password-hint')}
+                error={confirmPasswordError}
+                isValid={!!confirmPassword && !confirmPasswordError && !validateConfirmPassword(confirmPassword, password)}
+                onChange={handleInputChange}
+                onBlur={handleInputBlur}
+              />
+              <RegisterField
+                name="email"
+                type="email"
+                label={t('email')}
+                value={email}
+                placeholder={t('please-input-email')}
+                hint={t('email-hint')}
+                error={emailError}
+                isValid={!emailError && !validateEmail(email)}
+                onChange={handleInputChange}
+                onBlur={handleInputBlur}
+              />
+              <RegisterField
+                name="username"
+                label={t('nickname')}
+                value={username}
+                placeholder={t('please-input-nickname')}
+                hint={t('nickname-hint')}
+                error={usernameError}
+                isValid={!usernameError && !validateUsername(username)}
+                onChange={handleInputChange}
+                onBlur={handleInputBlur}
+              />
+            </div>
+            <button className="auth-button" onClick={handleSubmit} disabled={!canSubmit}>
+              {t('register')}
+            </button>
+          </form>
+        )}
+      </div>
+      <div className="auth-footer">
+        <div className="auth-link" onClick={handleBackToLoginButtonClick}>
           {t('back-to-login')}
         </div>
       </div>

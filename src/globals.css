@@ -48,8 +48,14 @@
   --color-text-nickname: var(--text-nickname);
   --color-notification-toaster-border: var(--notification-toaster-border);
   --color-notification-toaster-background: var(--notification-toaster-background);
-  --color-button-auth: var(--button-auth);
-  --color-button-auth-hover: var(--button-auth-hover);
+  --color-auth-footer: var(--auth-footer);
+  --color-auth-footer-line: var(--auth-footer-line);
+  --color-text-auth: var(--text-auth);
+  --color-text-auth-loading: var(--text-auth-loading);
+  --color-text-auth-link: var(--text-auth-link);
+  --color-text-auth-link-hover: var(--text-auth-link-hover);
+  --color-text-auth-hint: var(--text-auth-hint);
+  --color-text-field-error: var(--text-field-error);
   --color-popup-background: var(--popup-background);
   --color-popup-sidebar-border: var(--popup-sidebar-border);
   --color-popup-box-border: var(--popup-box-border);
@@ -326,8 +332,13 @@
   --text-nickname: #6e849b;
   --notification-toaster-border: #f9c55d;
   --notification-toaster-background: #fefee4;
-  --button-auth: #1680ce;
-  --button-auth-hover: #419ddd;
+  --auth-footer: #f4f4f5;
+  --auth-footer-line: #e3e3e5;
+  --text-auth: #777;
+  --text-auth-loading: #555;
+  --text-auth-link: #888;
+  --text-auth-link-hover: #0073c6;
+  --text-auth-hint: #acacac;
   --popup-background: #f7f7f7;
   --popup-sidebar-border: #b4dbec;
   --popup-box-border: #b6cadc;
@@ -350,6 +361,7 @@
   --text-menu-disabled: #b4b4b4;
   --text-button-disabled: #c5c5c5;
   --text-field-disabled: #777;
+  --text-field-error: #f23939;
   --text-tooltip: #5f5f5f;
   --text-tab-selected: #3790ce;
   --text-toolbar: #888;
@@ -509,7 +521,8 @@
       url('/ctrl/cells/button-active.png'), url('/ctrl/cells/button-disabled.png'), url('/ctrl/cells/button-blue-hover.png'), url('/ctrl/cells/button-blue-active.png'),
       url('/ctrl/cells/button-green-hover.png'), url('/ctrl/cells/button-green-active.png'), url('/ctrl/cells/tool-button-hover.png'), url('/ctrl/cells/tool-button-active.png'),
       url('/ctrl/cells/combobox-hover.png'), url('/ctrl/cells/combobox-active.png'), url('/ctrl/cells/combobox-disabled.png'), url('/ctrl/cells/login-combobox-hover.png'),
-      url('/ctrl/cells/login-combobox-active.png'), url('/ctrl/cells/menu-item-hover.png'), url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'),
+      url('/ctrl/cells/login-combobox-active.png'), url('/ctrl/cells/login-button-hover.png'), url('/ctrl/cells/login-button-active.png'), url('/ctrl/cells/login-button-disabled.png'),
+      url('/ctrl/cells/menu-item-hover.png'), url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'),
       url('/ctrl/cells/scrollbar-thumb-vertical-hover.png'), url('/ctrl/cells/scrollbar-thumb-vertical-active.png'), url('/ctrl/cells/scrollbar-thumb-horizontal-hover.png'),
       url('/ctrl/cells/scrollbar-thumb-horizontal-active.png'), url('/ctrl/cells/scrollbar-track-vertical-hover.png'), url('/ctrl/cells/scrollbar-track-horizontal-hover.png'),
       url('/ctrl/cells/home-button-hover.png'), url('/ctrl/cells/home-button-active.png'), url('/ctrl/cells/main-tab-selected.png'), url('/ctrl/cells/home-tab-selected.png'),
@@ -783,11 +796,10 @@
       border-image-source: url('/ctrl/edit_focus_bg.png');
     }
 
+    /* The line lies on the edge of the picture. */
     &[aria-invalid='true'] {
-      @apply bg-background border-text-warning;
-
-      /* The build drops `border-image: none`. */
-      border-image-source: none;
+      outline: 1px solid var(--text-field-error);
+      outline-offset: -1px;
     }
   }
 
@@ -1572,6 +1584,7 @@
   .message-box[aria-invalid='true'] {
     @apply bg-background border border-text-warning rounded-[5px];
 
+    /* The build drops `border-image: none`. */
     border-image-source: none;
   }
 
@@ -1767,6 +1780,54 @@
 
   .account-box:hover .account-box-button:not(:active)::before {
     background-position: -26px 0;
+  }
+
+  /*
+   * The pages of the login window: `.auth-page` is a page with its footer, and `.auth-body` what stands above the footer. The body has the height
+   * of the desktop window, so that it stays in the middle of a larger browser window.
+   */
+  .auth-page {
+    @apply flex flex-1 flex-col min-h-0 bg-background;
+  }
+
+  .auth-scroll {
+    @apply flex flex-1 flex-col min-h-0 overflow-y-auto;
+  }
+
+  .auth-body {
+    @apply flex flex-col items-center w-full h-full max-h-[373px] my-auto;
+  }
+
+  .auth-footer {
+    @apply flex shrink-0 items-center justify-between w-full h-[39px] pt-[2px] pr-[15px] pl-[13px] text-[12px] text-text-auth-link bg-auth-footer border-t border-t-auth-footer-line;
+  }
+
+  .auth-link {
+    @apply flex gap-[5px] items-center cursor-pointer;
+  }
+
+  .auth-link:hover {
+    @apply text-text-auth-link-hover;
+  }
+
+  .auth-button {
+    @apply shrink-0 w-[200px] h-[42px] text-[13px] text-text-inverse cursor-pointer border border-transparent;
+
+    --disabled-text: var(--text-button-disabled);
+
+    border-image: url('/ctrl/cells/login-button-normal.png') 7 fill / 7px;
+
+    &:hover {
+      border-image-source: url('/ctrl/cells/login-button-hover.png');
+    }
+
+    &:active {
+      border-image-source: url('/ctrl/cells/login-button-active.png');
+    }
+
+    &:disabled {
+      border-image-source: url('/ctrl/cells/login-button-disabled.png');
+    }
   }
 
   /* The volume. `--slider-value` is its value from 0 to 1; the bar ends at the middle of the thumb. */
