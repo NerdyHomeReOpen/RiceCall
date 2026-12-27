@@ -1335,6 +1335,11 @@
     @apply flex items-center min-h-[36px] pr-[20px] pl-[65px];
   }
 
+  /* A question of several lines makes the row higher, so the text never touches what is below it. */
+  .dialog-question .label {
+    @apply py-[7px];
+  }
+
   /* A text area with a plain line around it. While it has the focus it looks like the other fields. */
   .text-box {
     @apply px-[3px] py-[2px] resize-none border border-popup-box-border;

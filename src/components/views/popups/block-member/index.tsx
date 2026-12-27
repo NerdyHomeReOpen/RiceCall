@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
@@ -14,16 +14,6 @@ type BlockMemberPopupProps = Types.PopupProps<'blockMember'>;
 const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serverId, member }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
-  const [blockType, setBlockType] = useState<'block-permanent' | 'block-ip'>('block-permanent');
-
-  const blockTypeOptions = [
-    { key: 'block-permanent', label: t('block-permanent'), isDisabled: false },
-    { key: 'block-ip', label: t('block-ip'), isDisabled: true },
-  ];
-
-  const handleBlockTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setBlockType(e.target.value as 'block-permanent' | 'block-ip');
-  };
 
   const handleConfirmButtonClick = () => {
     submitAndClose(() => blockMemberFromServer(member.userId, serverId, -1));
@@ -42,14 +32,13 @@ const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serv
             <div className="label shrink min-w-0">{t('confirm-block-user', { '0': member.properties.nickname || member.name })}</div>
           </div>
           <div className="label ml-[144px] py-[3px]">{t('block-type')}</div>
-          <div className="select-box ml-[144px]">
-            <select value={blockType} onChange={handleBlockTypeChange}>
-              {blockTypeOptions.map((option) => (
-                <option key={option.key} value={option.key} disabled={option.isDisabled}>
-                  {option.label}
-                </option>
-              ))}
-            </select>
+          <div className="flex items-center w-fit min-w-[120px] h-[22px] ml-[144px]">
+            <input name="block-type" type="radio" defaultChecked />
+            <div className="label">{t('block-permanent')}</div>
+          </div>
+          <div className="flex items-center w-fit min-w-[120px] h-[22px] ml-[144px] disabled">
+            <input name="block-type" type="radio" disabled />
+            <div className="label">{t('block-ip')}</div>
           </div>
         </div>
       </div>
