@@ -18,7 +18,8 @@ import { useChannelListContextMenu } from '@/hooks/context-menus/useChannelListC
 import { useServerSettingContextMenu } from '@/hooks/context-menus/useServerSettingContextMenu';
 
 import { getChannelDisplayName } from '@/utils/language';
-import { getServerCardAvatarUrl } from '@/utils/server-avatar';
+
+import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
 import ChannelTab from './ChannelTab';
 import CategoryTab from './CategoryTab';
@@ -168,7 +169,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
           className="relative shrink-0 w-[48px] h-[50px] p-px pb-[3px] cursor-pointer before:absolute before:inset-0 before:z-1 before:content-[''] before:bg-[url('/channel/server_logo_border.png')] before:bg-no-repeat"
           onClick={handleServerAvatarClick}
         >
-          <Image src={getServerCardAvatarUrl(currentServer.avatarUrl)} alt="server_avatar" width={46} height={46} loading="lazy" draggable="false" />
+          <Image src={currentServer.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={46} height={46} loading="lazy" draggable="false" />
         </div>
         <div className="flex flex-1 flex-col min-w-0 h-[45px] mt-[4px]">
           <div className="flex shrink-0 gap-[3px] items-center min-h-[22px]">

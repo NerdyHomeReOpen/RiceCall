@@ -21,19 +21,19 @@ const FriendActivity: React.FC<FriendActivityProps> = React.memo(({ friendActivi
   };
 
   return (
-    <div className="flex flex-row gap-[10px] items-center w-full">
-      <div className="w-[30px] h-[30px]">
+    <div className="flex shrink-0 gap-[10px] pt-[9px] pr-[8px] pb-[6px] pl-[10px] leading-[16px] border-0 border-b border-dotted border-b-friend-activity-line last:border-b-0">
+      <div className="shrink-0 w-[30px] h-[30px]">
         <Image src={friendActivity.user.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="friend_avatar" width={30} height={30} loading="lazy" draggable="false" />
       </div>
-      <div className="flex flex-1 flex-col justify-between w-full overflow-hidden">
-        <div className="flex flex-row gap-[3px] items-center justify-between w-full min-w-0">
+      <div className="flex flex-1 flex-col gap-[2px] min-w-0">
+        <div className="flex gap-[3px] items-center h-[16px]">
           {hasVip && <div className={`vip-icon vip-${friendActivity.user.vip} shrink-0`} />}
           <div className="truncate text-text-username cursor-pointer hover:underline" onClick={handleUserNameClick}>
             {friendActivity.user.name}
           </div>
           <div className="shrink-0 ml-auto text-text-color-quinary">{getFormatTimeDiff(friendActivity.occurredAt)}</div>
         </div>
-        <div className="max-w-full min-h-[18px] truncate text-text-color-quaternary select-text">{friendActivity.content}</div>
+        <div className="min-h-[16px] text-text-color-quaternary select-text wrap-anywhere">{friendActivity.content}</div>
       </div>
     </div>
   );

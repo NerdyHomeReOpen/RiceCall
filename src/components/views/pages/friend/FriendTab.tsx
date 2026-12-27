@@ -51,6 +51,7 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
   const isOffline = friend.status === 'offline';
   const isPending = friend.properties.relationStatus === RelationStatus.Pending;
   const isFriend = friend.properties.relationStatus === RelationStatus.Friend;
+  const isAvailable = isFriend && !isOffline && !friend.properties.isBlocked;
   const displayedServer = isPending ? null : friendCurrentServer;
   const isSignatureVisible = !isPending && !displayedServer;
   const hasVip = friend.vip > 0;
@@ -95,15 +96,14 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
 
   return (
     <div
-      className={`relative flex gap-[5px] items-center justify-start p-[5px] rounded-[3px] ${isSelected ? 'bg-friend-highlight' : 'hover:bg-friend-highlight'}`}
+      className={`relative flex gap-[10px] items-center justify-start h-[54px] pl-[4px] mr-[2px] ${isSelected ? 'bg-friend-highlight' : 'hover:bg-friend-highlight'}`}
       onClick={handleTabClick}
       onDoubleClick={handleTabDoubleClick}
       onContextMenu={handleTabContextMenu}
     >
       <div
-        className="relative w-[40px] h-[40px] before:absolute before:-top-px before:-left-px before:z-1 before:content-[''] before:bg-[url('/win_border.png')] before:bg-no-repeat before:bg-position-[0_0] before:bg-cover before:w-[42px] before:h-[42px] after:w-[13px] after:h-[13px] after:absolute after:right-0 after:bottom-0 after:inline-block after:content-[''] after:bg-[url('/user_state.png')] after:bg-no-repeat after:bg-position-[0_0] [&[datatype='']]:after:bg-none [&[datatype=dnd]]:after:bg-position-[-13px_0] [&[datatype=idle]]:after:bg-position-[-26px_0] [&[datatype=gn]]:after:bg-position-[-39px_0]"
-        style={{ filter: isFriend && !isOffline && !friend.properties.isBlocked ? '' : 'grayscale(100%)' }}
-        datatype={isFriend && !isOnline && !isOffline && !friend.properties.isBlocked ? friend.status : ''}
+        className={`friend-avatar ${isAvailable ? '' : 'offline'} after:absolute after:right-px after:bottom-px after:w-[13px] after:h-[13px] after:content-[''] after:bg-[url('/user_state.png')] after:bg-no-repeat after:bg-position-[0_0] [&[datatype='']]:after:bg-none [&[datatype=dnd]]:after:bg-position-[-13px_0] [&[datatype=idle]]:after:bg-position-[-26px_0] [&[datatype=gn]]:after:bg-position-[-39px_0]`}
+        datatype={isAvailable && !isOnline ? friend.status : ''}
       >
         <Image src={friend.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="friend_avatar" width={40} height={40} loading="lazy" draggable="false" />
       </div>

@@ -157,7 +157,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
   return (
     <>
       <div
-        className={`relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] pl-[10px] mr-[5px] ${isSelected ? 'bg-channel-item-selected' : 'hover:bg-channel-item-hover'}`}
+        className={`channel-item ${isSelected ? 'selected' : ''}`}
         onClick={handleTabClick}
         onDoubleClick={handleTabDoubleClick}
         draggable={isDraggable}
@@ -172,9 +172,9 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
         />
         <div className={`truncate ${isReceptionLobby ? 'text-text-warning' : 'text-text-color-secondary'}`}>{getChannelDisplayName(channel, t)}</div>
         {!isReadonlyChannel && <div className="text-text-muted">{`(${channelMembers.length}${channel.userLimit > 0 ? `/${channel.userLimit}` : ''})`}</div>}
-        {isInChannel && !isExpanded && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/channel/location.png')] bg-no-repeat" />}
+        {isInChannel && !isExpanded && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat" />}
       </div>
-      <div className="pl-0!" style={isExpanded ? {} : { display: 'none' }}>
+      <div style={isExpanded ? {} : { display: 'none' }}>
         {sortedChannelMembers.map((member) => (
           <UserTab key={member.userId} member={member} channel={channel} isPasswordNeeded={isPasswordNeeded} />
         ))}

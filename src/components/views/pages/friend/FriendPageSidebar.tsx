@@ -70,7 +70,7 @@ const FriendPageSidebar: React.FC = React.memo(() => {
           <div className="min-w-[29px] h-[30px] cursor-pointer bg-[url('/channel/search_next.png')] bg-position-[0_0] hover:bg-position-[-29px_0] active:bg-position-[-58px_0]" />
         </div>
       </div>
-      <div className="flex flex-1 flex-col min-w-0 min-h-0 pl-[18px] overflow-y-auto" style={isFriendTab ? {} : { display: 'none' }}>
+      <div className="flex flex-1 flex-col min-w-0 min-h-0 pl-[18px] overflow-y-auto [scrollbar-gutter:stable]" style={isFriendTab ? {} : { display: 'none' }}>
         <div className="flex-1">
           {sortedFriendGroups.map((friendGroup) => (
             <FriendGroupTab key={friendGroup.friendGroupId} friendGroup={friendGroup} friends={filteredFriends} />

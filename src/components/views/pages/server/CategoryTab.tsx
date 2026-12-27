@@ -158,7 +158,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   return (
     <>
       <div
-        className={`relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] pl-[10px] mr-[5px] ${isSelected ? 'bg-channel-item-selected' : 'hover:bg-channel-item-hover'}`}
+        className={`channel-item ${isSelected ? 'selected' : ''}`}
         onClick={handleTabClick}
         onDoubleClick={handleTabDoubleClick}
         draggable={isDraggable}
@@ -173,14 +173,14 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
         />
         <div className={`truncate ${isReceptionLobby ? 'text-text-warning' : 'text-text-color-secondary'}`}>{category.name}</div>
         {!isReadonlyChannel && <div className="text-text-muted">{`(${categoryMembers.length}${category.userLimit > 0 ? `/${category.userLimit}` : ''})`}</div>}
-        {!isExpanded && isInCategory && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/channel/location.png')] bg-no-repeat" />}
+        {!isExpanded && isInCategory && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat" />}
       </div>
       <div style={isExpanded ? {} : { display: 'none' }}>
         {sortedCategoryMembers.map((member) => (
           <UserTab key={member.userId} member={member} channel={category} isPasswordNeeded={isPasswordNeeded} />
         ))}
       </div>
-      <div className="flex flex-col [&>*]:pl-[25px]" style={isExpanded ? {} : { display: 'none' }}>
+      <div className="flex flex-col [--channel-indent:15px]" style={isExpanded ? {} : { display: 'none' }}>
         {sortedCategoryChannels.map((channel) => (
           <ChannelTab key={channel.channelId} channel={channel} />
         ))}

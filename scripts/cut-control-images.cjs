@@ -25,6 +25,9 @@ const cutScrollbar = (part, row, states) =>
     ];
   });
 
+// The frames of an avatar have no transparency: magenta around the round corners and white where the avatar goes stand for it.
+const cutAvatarFrame = (state, left) => ({ name: `friend-avatar-${state}`, picture: 'im/LogoBorder.png', left, top: 0, width: 42, height: 42, isOpenFrame: true });
+
 const CELLS = [
   ...cutStates('button', 'ctrl/basebutton_bg.png', 24, 24),
   ...cutStates('button-blue', 'im/btn-blue.png', 80, 28, ['normal', 'hover', 'active']),
@@ -43,6 +46,10 @@ const CELLS = [
   ...cutStates('mic-button-queuing', 'channel/mic_state_queuing.png', 154, 50, ['normal', 'hover', 'active']),
   ...cutStates('mic-button-speaking', 'channel/mic_state_speaking.png', 154, 50, ['normal', 'hover', 'active']),
   { name: 'channel-tab-selected', picture: 'channel/switch_line.png', left: 0, top: 10, width: 70, height: 10 },
+  { name: 'channel-item-hover', picture: 'channel/item_bgk.png', left: 0, top: 0, width: 16, height: 16 },
+  { name: 'channel-item-selected', picture: 'channel/item_bgk.png', left: 16, top: 0, width: 16, height: 16 },
+  cutAvatarFrame('online', 0),
+  cutAvatarFrame('offline', 42),
   ...cutScrollbar('scrollbar-thumb', 1, ['normal', 'hover', 'active']),
   ...cutScrollbar('scrollbar-track', 3, ['hover']),
   // Columns of the slider: the empty track, a lighter bar that is not used, and the bar up to the thumb. The four states below each other look the same.
@@ -61,14 +68,25 @@ function turn(pixels, width, height) {
   return turned;
 }
 
+const OPEN_COLORS = [0xff00ffff, 0xffffffff];
+
+function open(pixels) {
+  for (let offset = 0; offset < pixels.length; offset += 4) {
+    if (OPEN_COLORS.includes(pixels.readUInt32BE(offset))) pixels.writeUInt32BE(0, offset);
+  }
+
+  return pixels;
+}
+
 async function cutImages() {
   const sharp = require('sharp');
   const folder = join(PUBLIC_FOLDER, CELL_FOLDER);
   rmSync(folder, { recursive: true, force: true });
   mkdirSync(folder, { recursive: true });
 
-  for (const { name, picture, left, top, width, height, isTurned } of CELLS) {
+  for (const { name, picture, left, top, width, height, isTurned, isOpenFrame } of CELLS) {
     const pixels = await sharp(join(PUBLIC_FOLDER, picture)).ensureAlpha().extract({ left, top, width, height }).raw().toBuffer();
+    if (isOpenFrame) open(pixels);
     const raw = isTurned ? { width: height, height: width, channels: 4 } : { width, height, channels: 4 };
 
     await sharp(isTurned ? turn(pixels, width, height) : pixels, { raw })
