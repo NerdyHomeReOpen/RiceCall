@@ -24,41 +24,39 @@ const AccessPermissionPage: React.FC<AccessPermissionPageProps> = React.memo(({ 
   };
 
   return (
-    <div className="popup-content" style={isVisible ? {} : { display: 'none' }}>
-      <div className="col">
-        <div className="label-header">
-          <div className="label">{t('access-permission')}</div>
+    <div className="setting-page pt-[10px] pr-[17px] pl-[17px]" style={isVisible ? {} : { display: 'none' }}>
+      <div className="setting-title">{t('access-permission')}</div>
+      <div className="setting-group pt-[15px]">
+        <div className={`setting-row min-h-[30px] ${isLobby ? 'disabled' : ''}`}>
+          <input name="visibility" type="radio" value="public" checked={channel.visibility === 'public'} onChange={handleVisibilityChange} readOnly={isReadOnly} />
+          <div>{t('anyone-can-access-label')}</div>
         </div>
-        <div className="col">
-          <div className={`input-box row ${isLobby ? 'disabled' : ''}`}>
-            <input type="radio" name="visibility" value="public" checked={channel.visibility === 'public'} onChange={handleVisibilityChange} readOnly={isReadOnly} />
-            <div className="label">{t('anyone-can-access-label')}</div>
-          </div>
-          <div className={`input-box row ${isLobby ? 'disabled' : ''}`}>
-            <input type="radio" name="visibility" value="member" checked={channel.visibility === 'member'} onChange={handleVisibilityChange} readOnly={isReadOnly} />
-            <div className="label">{t('forbid-guest-access-label')}</div>
-          </div>
-          <div className={`input-box row ${isLobby || isReceptionLobby ? 'disabled' : ''}`}>
-            <input type="radio" name="visibility" value="readonly" checked={channel.visibility === 'readonly'} onChange={handleVisibilityChange} readOnly={isReadOnly} />
-            <div className="label">{t('message-only-label')}</div>
-          </div>
-          <div className={`input-box row ${isLobby || isReceptionLobby ? 'disabled' : ''}`}>
-            <input type="radio" name="visibility" value="private" checked={channel.visibility === 'private'} onChange={handleVisibilityChange} readOnly={isReadOnly} />
-            <div className="label">{t('require-password-label')}</div>
-          </div>
+        <div className={`setting-row min-h-[30px] ${isLobby || isReceptionLobby ? 'disabled' : ''}`}>
+          <input name="visibility" type="radio" value="private" checked={channel.visibility === 'private'} onChange={handleVisibilityChange} readOnly={isReadOnly} />
+          <div>{t('require-password-label')}</div>
+        </div>
+        {/* The place of the password stays empty until it is asked for, so the rows below do not move. */}
+        <div className="shrink-0 h-[25px] pl-[25px]">
           {channel.visibility === 'private' && !isReadOnly && (
-            <div className="input-box">
-              <input
-                name="channel-password"
-                type="text"
-                value={channel.password ?? ''}
-                maxLength={4}
-                placeholder={t('require-password-placeholder')}
-                onChange={handlePasswordChange}
-                readOnly={isReadOnly}
-              />
-            </div>
+            <input
+              name="channel-password"
+              type="text"
+              className="field w-[300px] max-w-full h-[23px]"
+              value={channel.password ?? ''}
+              maxLength={4}
+              placeholder={t('require-password-placeholder')}
+              onChange={handlePasswordChange}
+              readOnly={isReadOnly}
+            />
           )}
+        </div>
+        <div className={`setting-row min-h-[30px] ${isLobby ? 'disabled' : ''}`}>
+          <input name="visibility" type="radio" value="member" checked={channel.visibility === 'member'} onChange={handleVisibilityChange} readOnly={isReadOnly} />
+          <div>{t('forbid-guest-access-label')}</div>
+        </div>
+        <div className={`setting-row min-h-[30px] ${isLobby || isReceptionLobby ? 'disabled' : ''}`}>
+          <input name="visibility" type="radio" value="readonly" checked={channel.visibility === 'readonly'} onChange={handleVisibilityChange} readOnly={isReadOnly} />
+          <div>{t('message-only-label')}</div>
         </div>
       </div>
     </div>

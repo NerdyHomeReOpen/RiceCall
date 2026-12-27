@@ -36,16 +36,15 @@ interface ChannelSettingBlockedMemberRowProps {
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId'>;
   member: ChannelMemberRow;
-  columnWidths: number[];
 }
 
-const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowProps> = React.memo(({ server, channel, member, columnWidths }) => {
+const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowProps> = React.memo(({ server, channel, member }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
-  const isBlockedPermanently = member.properties.channelBlockedUntil === -1;
+  const blockedUntilText = member.properties.channelBlockedUntil === -1 ? t('permanent') : `${t('until')} ${new Date(member.properties.channelBlockedUntil).toLocaleString()}`;
   const { buildContextMenu } = useChannelSettingBlockedMemberContextMenu({ server, channel, member });
 
   const handleClick = () => {
@@ -62,8 +61,8 @@ const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowPro
 
   return (
     <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td style={{ width: `${columnWidths[0]}px` }}>{member.properties.nickname || member.name}</td>
-      <td style={{ width: `${columnWidths[1]}px` }}>{isBlockedPermanently ? t('permanent') : `${t('until')} ${new Date(member.properties.channelBlockedUntil).toLocaleString()}`}</td>
+      <td title={member.properties.nickname || member.name}>{member.properties.nickname || member.name}</td>
+      <td title={blockedUntilText}>{blockedUntilText}</td>
     </tr>
   );
 });
@@ -82,7 +81,7 @@ const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, ser
   const list = useSortedList({ items: members, defaultSortField: 'name', getSortValue: getMemberSortValue, getSearchTexts: getMemberSearchTexts });
 
   return (
-    <div className="popup-content" style={isVisible ? {} : { display: 'none' }}>
+    <div className="setting-page pt-[10px] pr-[16px] pb-[7px] pl-[17px]" style={isVisible ? {} : { display: 'none' }}>
       <SettingList
         title={`${t('blacklist')} (${members.length})`}
         fields={BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS}
@@ -92,7 +91,9 @@ const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, ser
         onQueryChange={list.onQueryChange}
         onSort={list.onSort}
       >
-        {(columnWidths) => list.items.map((member) => <ChannelSettingBlockedMemberRow key={member.userId} server={server} channel={channel} member={member} columnWidths={columnWidths} />)}
+        {list.items.map((member) => (
+          <ChannelSettingBlockedMemberRow key={member.userId} server={server} channel={channel} member={member} />
+        ))}
       </SettingList>
     </div>
   );

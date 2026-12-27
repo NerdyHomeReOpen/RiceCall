@@ -26,31 +26,23 @@ const AccessPermissionPage: React.FC<AccessPermissionPageProps> = React.memo(({ 
   };
 
   return (
-    <div className="popup-content" style={isVisible ? {} : { display: 'none' }}>
-      <div className="col">
-        <div className="label-header">
-          <div className="label">{t('access-permission')}</div>
+    <div className="setting-page pt-[10px] pr-[17px] pl-[17px]" style={isVisible ? {} : { display: 'none' }}>
+      <div className="setting-title">{t('access-permission')}</div>
+      <div className="setting-group pt-[33px]">
+        <div className="setting-row">
+          <input name="visibility" type="radio" value="public" checked={server.visibility === 'public'} onChange={handleVisibilityPublicClick} readOnly={isReadOnly} />
+          <div>{t('public-server')}</div>
         </div>
-        <div className="col">
-          <div className="input-box row">
-            <input name="visibility" type="radio" value="public" checked={server.visibility === 'public'} onChange={handleVisibilityPublicClick} readOnly={isReadOnly} />
-            <div className="label">{t('public-server')}</div>
-          </div>
-          <div>
-            <div className="input-box row">
-              <input name="visibility" type="radio" value="private" checked={server.visibility === 'private'} onChange={handleVisibilityPrivateClick} readOnly={isReadOnly} />
-              <div className="label">{t('semi-public-server')}</div>
-            </div>
-            <div className="hint-text">{t('semi-public-server-description')}</div>
-          </div>
-          <div>
-            <div className="input-box row">
-              <input name="visibility" type="radio" value="invisible" checked={server.visibility === 'invisible'} onChange={handleVisibilityInvisibleClick} readOnly={isReadOnly} />
-              <div className="label">{t('private-server')}</div>
-            </div>
-            <div className="hint-text">{t('private-server-description')}</div>
-          </div>
+        <div className="setting-row mt-[32px]">
+          <input name="visibility" type="radio" value="private" checked={server.visibility === 'private'} onChange={handleVisibilityPrivateClick} readOnly={isReadOnly} />
+          <div>{t('semi-public-server')}</div>
         </div>
+        <div className="setting-label ml-[20px] text-text-popup-hint">{t('semi-public-server-description')}</div>
+        <div className="setting-row mt-[10px]">
+          <input name="visibility" type="radio" value="invisible" checked={server.visibility === 'invisible'} onChange={handleVisibilityInvisibleClick} readOnly={isReadOnly} />
+          <div>{t('private-server')}</div>
+        </div>
+        <div className="setting-label ml-[20px] text-text-popup-hint">{t('private-server-description')}</div>
       </div>
     </div>
   );

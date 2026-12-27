@@ -39,10 +39,9 @@ interface ServerSettingApplicationRowProps {
   server: Pick<Types.Server, 'serverId'>;
   application: Types.MemberApplication;
   permissionLevel: Types.Permission;
-  columnWidths: number[];
 }
 
-const ServerSettingApplicationRow: React.FC<ServerSettingApplicationRowProps> = React.memo(({ user, server, application, permissionLevel, columnWidths }) => {
+const ServerSettingApplicationRow: React.FC<ServerSettingApplicationRowProps> = React.memo(({ user, server, application, permissionLevel }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
@@ -89,9 +88,9 @@ const ServerSettingApplicationRow: React.FC<ServerSettingApplicationRowProps> = 
 
   return (
     <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td style={{ width: `${columnWidths[0]}px` }}>{application.sender.name}</td>
-      <td style={{ width: `${columnWidths[1]}px` }}>{application.description}</td>
-      <td style={{ width: `${columnWidths[2]}px` }}>{new Date(application.sentAt).toLocaleDateString()}</td>
+      <td title={application.sender.name}>{application.sender.name}</td>
+      <td title={application.description}>{application.description}</td>
+      <td>{new Date(application.sentAt).toLocaleDateString()}</td>
     </tr>
   );
 });
@@ -115,11 +114,11 @@ const MemberApplicationPage: React.FC<MemberApplicationPageProps> = React.memo((
   };
 
   return (
-    <div className="popup-content" style={isVisible ? {} : { display: 'none' }}>
+    <div className="setting-page pt-[10px] pr-[16px] pb-[7px] pl-[17px]" style={isVisible ? {} : { display: 'none' }}>
       <SettingList
         title={`${t('applicants')} (${applications.length})`}
         action={
-          <div className="button" onClick={handleApplySettingButtonClick}>
+          <div className="link-text font-normal leading-[15px] text-text-setting-link" onClick={handleApplySettingButtonClick}>
             {t('apply-setting')}
           </div>
         }
@@ -130,11 +129,9 @@ const MemberApplicationPage: React.FC<MemberApplicationPageProps> = React.memo((
         onQueryChange={list.onQueryChange}
         onSort={list.onSort}
       >
-        {(columnWidths) =>
-          list.items.map((application) => (
-            <ServerSettingApplicationRow key={application.sender.userId} user={user} server={server} application={application} permissionLevel={permissionLevel} columnWidths={columnWidths} />
-          ))
-        }
+        {list.items.map((application) => (
+          <ServerSettingApplicationRow key={application.sender.userId} user={user} server={server} application={application} permissionLevel={permissionLevel} />
+        ))}
       </SettingList>
     </div>
   );

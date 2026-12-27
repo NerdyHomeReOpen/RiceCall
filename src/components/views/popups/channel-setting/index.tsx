@@ -24,6 +24,7 @@ import ModeratorManagementPage from './ModeratorManagementPage';
 import SpeakingPermissionPage from './SpeakingPermissionPage';
 import TextPermissionPage from './TextPermissionPage';
 
+type Page = 'info' | 'announcement' | 'access-permission' | 'speaking-permission' | 'text-permission' | 'moderator-management' | 'blacklist';
 type ChannelSettingPopupProps = Types.PopupProps<'channelSetting'>;
 type ChannelMemberRow = Types.Member<Types.ServerMember & Types.ChannelMember>;
 
@@ -41,7 +42,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
 
   const [channel, setChannel] = useState<Types.MyChannel>(channelData);
   const [channelMembers, setChannelMembers] = useState<ChannelMemberRow[]>(channelMembersData);
-  const [activeTabIndex, setActiveTabIndex] = useState<number>(0);
+  const [activePage, setActivePage] = useState<Page>('info');
   const permissionLevel = Math.max(user.globalPermissionLevel, server.properties.serverPermissionLevel, channelData.properties.channelPermissionLevel);
   const isReadOnly = permissionLevel < Permission.ChannelMod;
   const isLobby = server.lobbyId === channel.channelId;
@@ -55,22 +56,26 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
 
   const blockedMembers = useMemo(() => channelMembers.filter((m) => m.properties.channelBlockedUntil === -1 || m.properties.channelBlockedUntil > Date.now()), [channelMembers]);
 
-  const settingPages = useMemo(() => {
-    if (permissionLevel >= Permission.ChannelMod) {
-      return [
-        t('channel-info'),
-        t('channel-announcement'),
-        t('access-permission'),
-        t('speaking-permission'),
-        t('text-permission'),
-        `${t('channel-management')} (${moderators.length})`,
-        `${t('blacklist-management')} (${blockedMembers.length})`,
-      ];
+  const getTabs = (): { page: Page; title: string }[] => {
+    const tabs: { page: Page; title: string }[] = [
+      { page: 'info', title: t('channel-info') },
+      { page: 'announcement', title: t('channel-announcement') },
+    ];
+
+    if (!isReadOnly) {
+      tabs.push(
+        { page: 'access-permission', title: t('access-permission') },
+        { page: 'speaking-permission', title: t('speaking-permission') },
+        { page: 'text-permission', title: t('text-permission') },
+        { page: 'moderator-management', title: `${t('channel-management')} (${moderators.length})` },
+        { page: 'blacklist', title: `${t('blacklist-management')} (${blockedMembers.length})` },
+      );
     }
 
-    if (isReadOnly) return [t('channel-info'), t('channel-announcement')];
-    return [t('channel-info')];
-  }, [isReadOnly, permissionLevel, t, moderators.length, blockedMembers.length]);
+    return tabs;
+  };
+
+  const tabs = getTabs();
 
   const handleChannelChange = (update: Partial<Types.MyChannel>) => {
     setChannel((prev) => ({ ...prev, ...update }));
@@ -119,41 +124,43 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="popup-sidebar">
-          <div className="popup-sidebar-tabs">
-            {settingPages.map((title, index) => (
-              <div key={index} className={`popup-sidebar-tab ${activeTabIndex === index ? 'active' : ''}`} onClick={() => setActiveTabIndex(index)}>
-                {title}
-              </div>
-            ))}
-          </div>
+        <div className="setting-tabs">
+          {tabs.map(({ page, title }) => (
+            <div key={page} className={`setting-tab ${activePage === page ? 'selected' : ''}`} onClick={() => setActivePage(page)}>
+              {title}
+            </div>
+          ))}
         </div>
-        <ChannelInfoPage isVisible={activeTabIndex === 0} channel={channel} isLobby={isLobby} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
+        <ChannelInfoPage isVisible={activePage === 'info'} channel={channel} isLobby={isLobby} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
         <AnnouncementSettingPage
-          isVisible={activeTabIndex === 1}
+          isVisible={activePage === 'announcement'}
           announcement={channel.announcement}
           isReadOnly={isReadOnly}
           targetServerId={server.serverId}
           targetChannelId={channel.channelId}
           onAnnouncementChange={handleAnnouncementChange}
         />
-        <AccessPermissionPage isVisible={activeTabIndex === 2} channel={channel} isLobby={isLobby} isReceptionLobby={isReceptionLobby} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
-        <SpeakingPermissionPage isVisible={activeTabIndex === 3} channel={channel} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
-        <TextPermissionPage isVisible={activeTabIndex === 4} channel={channel} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
-        <ModeratorManagementPage isVisible={activeTabIndex === 5} user={user} server={server} channel={channel} moderators={moderators} permissionLevel={permissionLevel} />
-        <BlacklistPage isVisible={activeTabIndex === 6} server={server} channel={channel} members={blockedMembers} />
+        <AccessPermissionPage
+          isVisible={activePage === 'access-permission'}
+          channel={channel}
+          isLobby={isLobby}
+          isReceptionLobby={isReceptionLobby}
+          isReadOnly={isReadOnly}
+          onChannelChange={handleChannelChange}
+        />
+        <SpeakingPermissionPage isVisible={activePage === 'speaking-permission'} channel={channel} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
+        <TextPermissionPage isVisible={activePage === 'text-permission'} channel={channel} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
+        <ModeratorManagementPage isVisible={activePage === 'moderator-management'} user={user} server={server} channel={channel} moderators={moderators} permissionLevel={permissionLevel} />
+        <BlacklistPage isVisible={activePage === 'blacklist'} server={server} channel={channel} members={blockedMembers} />
       </div>
-      <div className="popup-footer" style={!isReadOnly ? {} : { display: 'none' }}>
-        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
-          {t('confirm')}
-        </div>
+      <div className="popup-footer setting h-[41px] pb-px px-[30px]">
+        {!isReadOnly && (
+          <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
+            {t('confirm')}
+          </div>
+        )}
         <div className="button" onClick={handleCloseButtonClick}>
-          {t('cancel')}
-        </div>
-      </div>
-      <div className="popup-footer" style={isReadOnly ? {} : { display: 'none' }}>
-        <div className="button" onClick={handleCloseButtonClick}>
-          {t('close')}
+          {isReadOnly ? t('close') : t('cancel')}
         </div>
       </div>
     </div>

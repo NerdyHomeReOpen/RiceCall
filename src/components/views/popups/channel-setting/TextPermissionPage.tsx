@@ -40,72 +40,62 @@ const TextPermissionPage: React.FC<TextPermissionPageProps> = React.memo(({ isVi
   };
 
   return (
-    <div className="popup-content" style={isVisible ? {} : { display: 'none' }}>
-      <div className="col">
-        <div className="label-header">
-          <div className="label">{t('text-permission')}</div>
+    <div className="setting-page pt-[10px] pr-[13px] pl-[15px]" style={isVisible ? {} : { display: 'none' }}>
+      <div className="setting-title">{t('text-permission')}</div>
+      <div className="setting-group pt-[15px]">
+        <div className="setting-row min-h-[30px]">
+          <input name="forbid-text" type="checkbox" checked={channel.forbidText} onChange={handleForbidTextChange} readOnly={isReadOnly} />
+          <div>{t('forbid-only-admin-text-label')}</div>
         </div>
-        <div className="col">
-          <div className="input-box row">
-            <input name="forbid-text" type="checkbox" checked={channel.forbidText} onChange={handleForbidTextChange} readOnly={isReadOnly} />
-            <div className="label">{t('forbid-only-admin-text-label')}</div>
-          </div>
-          <div className="input-box row">
-            <input name="forbid-guest-text" type="checkbox" checked={channel.forbidGuestText} onChange={handleForbidGuestTextChange} readOnly={isReadOnly} />
-            <div className="label">{t('forbid-guest-text-label')}</div>
-          </div>
-          <div className="input-box row">
-            <input name="forbid-guest-url" type="checkbox" checked={channel.forbidGuestUrl} onChange={handleForbidGuestUrlChange} readOnly={isReadOnly} />
-            <div className="label">{t('forbid-guest-url-label')}</div>
-          </div>
-          <div className="input-box row">
-            <div className="label">
-              {t('guest-text-max-length-label')}
-              <input
-                name="guest-text-max-length"
-                type="number"
-                value={channel.guestTextMaxLength}
-                min={0}
-                max={MEMBER_TEXT_MAX_LENGTH}
-                onChange={handleGuestTextMaxLengthChange}
-                className="w-[60px]"
-                readOnly={isReadOnly}
-              />
-              {t('characters')}
-            </div>
-          </div>
-          <div className="input-box row">
-            <div className="label">
-              {t('guest-text-wait-time-label')}
-              <input
-                name="guest-text-wait-time"
-                type="number"
-                value={channel.guestTextWaitSeconds}
-                min={0}
-                max={GUEST_TEXT_WAIT_MAX_SECONDS}
-                onChange={handleGuestTextWaitTimeChange}
-                className="w-[60px]"
-                readOnly={isReadOnly}
-              />
-              {t('second')}
-            </div>
-          </div>
-          <div className="input-box row">
-            <div className="label">
-              {t('guest-text-gap-time-label')}
-              <input
-                name="guest-text-gap-time"
-                type="number"
-                value={channel.guestTextGapSeconds}
-                min={0}
-                max={GUEST_TEXT_GAP_MAX_SECONDS}
-                onChange={handleGuestTextGapTimeChange}
-                className="w-[60px]"
-                readOnly={isReadOnly}
-              />
-              {t('second')}
-            </div>
-          </div>
+        <div className="setting-row min-h-[30px]">
+          <input name="forbid-guest-text" type="checkbox" checked={channel.forbidGuestText} onChange={handleForbidGuestTextChange} readOnly={isReadOnly} />
+          <div>{t('forbid-guest-text-label')}</div>
+        </div>
+        <div className="setting-row min-h-[30px]">
+          <input name="forbid-guest-url" type="checkbox" checked={channel.forbidGuestUrl} onChange={handleForbidGuestUrlChange} readOnly={isReadOnly} />
+          <div>{t('forbid-guest-url-label')}</div>
+        </div>
+        <div className="setting-row min-h-[30px] ml-[20px] px-[3px]">
+          <div>{t('guest-text-max-length-label')}</div>
+          <input
+            name="guest-text-max-length"
+            type="number"
+            className="field shrink-0 w-[50px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+            value={channel.guestTextMaxLength}
+            min={0}
+            max={MEMBER_TEXT_MAX_LENGTH}
+            onChange={handleGuestTextMaxLengthChange}
+            readOnly={isReadOnly}
+          />
+          <div className="shrink-0">{t('characters')}</div>
+        </div>
+        <div className="setting-row min-h-[30px] ml-[20px] px-[3px]">
+          <div>{t('guest-text-wait-time-label')}</div>
+          <input
+            name="guest-text-wait-time"
+            type="number"
+            className="field shrink-0 w-[50px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+            value={channel.guestTextWaitSeconds}
+            min={0}
+            max={GUEST_TEXT_WAIT_MAX_SECONDS}
+            onChange={handleGuestTextWaitTimeChange}
+            readOnly={isReadOnly}
+          />
+          <div className="shrink-0">{t('second')}</div>
+        </div>
+        <div className="setting-row min-h-[30px] ml-[20px] px-[3px]">
+          <div>{t('guest-text-gap-time-label')}</div>
+          <input
+            name="guest-text-gap-time"
+            type="number"
+            className="field shrink-0 w-[50px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+            value={channel.guestTextGapSeconds}
+            min={0}
+            max={GUEST_TEXT_GAP_MAX_SECONDS}
+            onChange={handleGuestTextGapTimeChange}
+            readOnly={isReadOnly}
+          />
+          <div className="shrink-0">{t('second')}</div>
         </div>
       </div>
     </div>

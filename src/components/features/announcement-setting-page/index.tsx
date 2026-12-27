@@ -21,16 +21,16 @@ const AnnouncementSettingPage: React.FC<AnnouncementSettingPageProps> = React.me
   };
 
   return (
-    <div className="popup-content" style={isVisible ? {} : { display: 'none' }}>
-      <div className="col flex-1 min-h-0">
-        <div className="input-box row justify-between">
-          <div className="label">{t('input-announcement')}</div>
-          {!isReadOnly && (
-            <div className="button" onClick={handleShowPreviewButtonClick}>
-              {isPreviewVisible ? t('edit') : t('preview')}
-            </div>
-          )}
-        </div>
+    <div className="setting-page pt-[7px] pr-[13px] pb-[29px] pl-[15px]" style={isVisible ? {} : { display: 'none' }}>
+      <div className="flex shrink-0 items-center justify-between min-h-[26px] mb-[7px]">
+        <div className="setting-label shrink">{t('input-announcement')}</div>
+        {!isReadOnly && (
+          <div className="button min-w-[74px] h-[26px]" onClick={handleShowPreviewButtonClick}>
+            {isPreviewVisible ? t('edit') : t('preview')}
+          </div>
+        )}
+      </div>
+      <div className="flex flex-1 min-h-0 mr-[4px]">
         <AnnouncementEditor
           announcement={announcement}
           showPreview={isPreviewVisible || isReadOnly}

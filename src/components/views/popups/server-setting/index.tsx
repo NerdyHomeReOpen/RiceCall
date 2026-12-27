@@ -23,6 +23,7 @@ import MemberApplicationPage from './MemberApplicationPage';
 import MemberManagementPage from './MemberManagementPage';
 import ServerInfoPage from './ServerInfoPage';
 
+type Page = 'info' | 'announcement' | 'member-management' | 'access-permission' | 'member-application' | 'blacklist';
 type ServerSettingPopupProps = Types.PopupProps<'serverSetting'>;
 
 const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, server: serverData, serverMembers: serverMembersData, memberApplications: memberApplicationsData }) => {
@@ -40,30 +41,33 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   const [server, setServer] = useState<Types.Server>(serverData);
   const [serverMembers, setServerMembers] = useState<Types.Member[]>(serverMembersData);
   const [memberApplications, setMemberApplications] = useState<Types.MemberApplication[]>(memberApplicationsData);
-  const [activeTabIndex, setActiveTabIndex] = useState<number>(0);
+  const [activePage, setActivePage] = useState<Page>('info');
   const permissionLevel = Math.max(user.globalPermissionLevel, serverData.properties.serverPermissionLevel);
   const isReadOnly = permissionLevel < Permission.ServerAdmin;
   const canSubmit = server.name.trim().length > 0;
   const members = useMemo(() => serverMembers.filter((m) => m.properties.serverPermissionLevel >= Permission.Member && m.properties.serverPermissionLevel <= Permission.ServerOwner), [serverMembers]);
   const blockedMembers = useMemo(() => serverMembers.filter((m) => m.properties.serverBlockedUntil === -1 || m.properties.serverBlockedUntil > Date.now()), [serverMembers]);
 
-  const getSettingPages = (): string[] => {
+  const getTabs = (): { page: Page; title: string }[] => {
+    const tabs: { page: Page; title: string }[] = [
+      { page: 'info', title: t('server-info') },
+      { page: 'announcement', title: t('server-announcement') },
+    ];
+
+    if (permissionLevel >= Permission.Member) tabs.push({ page: 'member-management', title: t('member-management') });
+
     if (permissionLevel >= Permission.ServerAdmin) {
-      return [
-        t('server-info'),
-        t('server-announcement'),
-        t('member-management'),
-        t('access-permission'),
-        `${t('member-application-management')} (${memberApplications.length})`,
-        `${t('blacklist-management')} (${blockedMembers.length})`,
-      ];
+      tabs.push(
+        { page: 'access-permission', title: t('access-permission') },
+        { page: 'member-application', title: `${t('member-application-management')} (${memberApplications.length})` },
+        { page: 'blacklist', title: `${t('blacklist-management')} (${blockedMembers.length})` },
+      );
     }
 
-    if (permissionLevel >= Permission.Member) return [t('server-info'), t('server-announcement'), t('member-management')];
-    return [t('server-info'), t('server-announcement')];
+    return tabs;
   };
 
-  const settingPages = getSettingPages();
+  const tabs = getTabs();
 
   const handleServerChange = (update: Partial<Types.Server>) => {
     setServer((prev) => ({ ...prev, ...update }));
@@ -129,39 +133,34 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="popup-sidebar">
-          <div className="popup-sidebar-tabs">
-            {settingPages.map((title, index) => (
-              <div className={`popup-sidebar-tab ${activeTabIndex === index ? 'active' : ''}`} onClick={() => setActiveTabIndex(index)} key={index}>
-                {title}
-              </div>
-            ))}
-          </div>
+        <div className="setting-tabs">
+          {tabs.map(({ page, title }) => (
+            <div key={page} className={`setting-tab ${activePage === page ? 'selected' : ''}`} onClick={() => setActivePage(page)}>
+              {title}
+            </div>
+          ))}
         </div>
-        <ServerInfoPage isVisible={activeTabIndex === 0} server={server} isReadOnly={isReadOnly} onServerChange={handleServerChange} />
+        <ServerInfoPage isVisible={activePage === 'info'} server={server} isReadOnly={isReadOnly} onServerChange={handleServerChange} />
         <AnnouncementSettingPage
-          isVisible={activeTabIndex === 1}
+          isVisible={activePage === 'announcement'}
           announcement={server.announcement}
           isReadOnly={isReadOnly}
           targetServerId={server.serverId}
           onAnnouncementChange={handleAnnouncementChange}
         />
-        <MemberManagementPage isVisible={activeTabIndex === 2} user={user} server={server} members={members} permissionLevel={permissionLevel} />
-        <AccessPermissionPage isVisible={activeTabIndex === 3} server={server} isReadOnly={isReadOnly} onServerChange={handleServerChange} />
-        <MemberApplicationPage isVisible={activeTabIndex === 4} user={user} server={server} applications={memberApplications} permissionLevel={permissionLevel} />
-        <BlacklistPage isVisible={activeTabIndex === 5} server={server} members={blockedMembers} />
+        <MemberManagementPage isVisible={activePage === 'member-management'} user={user} server={server} members={members} permissionLevel={permissionLevel} />
+        <AccessPermissionPage isVisible={activePage === 'access-permission'} server={server} isReadOnly={isReadOnly} onServerChange={handleServerChange} />
+        <MemberApplicationPage isVisible={activePage === 'member-application'} user={user} server={server} applications={memberApplications} permissionLevel={permissionLevel} />
+        <BlacklistPage isVisible={activePage === 'blacklist'} server={server} members={blockedMembers} />
       </div>
-      <div className="popup-footer" style={!isReadOnly ? {} : { display: 'none' }}>
-        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleSaveButtonClick}>
-          {t('save')}
-        </div>
+      <div className="popup-footer setting h-[41px] pb-px px-[30px]">
+        {!isReadOnly && (
+          <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleSaveButtonClick}>
+            {t('save')}
+          </div>
+        )}
         <div className="button" onClick={handleCloseButtonClick}>
-          {t('cancel')}
-        </div>
-      </div>
-      <div className="popup-footer" style={isReadOnly ? {} : { display: 'none' }}>
-        <div className="button" onClick={handleCloseButtonClick}>
-          {t('close')}
+          {isReadOnly ? t('close') : t('cancel')}
         </div>
       </div>
     </div>

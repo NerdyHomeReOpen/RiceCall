@@ -44,10 +44,9 @@ interface ChannelSettingModeratorRowProps {
   channel: Pick<Types.Channel, 'channelId' | 'categoryId'>;
   moderator: ChannelMemberRow;
   permissionLevel: Types.Permission;
-  columnWidths: number[];
 }
 
-const ChannelSettingModeratorRow: React.FC<ChannelSettingModeratorRowProps> = React.memo(({ user, server, channel, moderator, permissionLevel, columnWidths }) => {
+const ChannelSettingModeratorRow: React.FC<ChannelSettingModeratorRowProps> = React.memo(({ user, server, channel, moderator, permissionLevel }) => {
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
@@ -68,13 +67,15 @@ const ChannelSettingModeratorRow: React.FC<ChannelSettingModeratorRowProps> = Re
 
   return (
     <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td style={{ width: `${columnWidths[0]}px` }}>
-        <div className={`permission-${moderator.gender} permission-lv-${moderator.properties.channelPermissionLevel}`} />
-        <div className={`name ${moderator.properties.nickname ? 'highlight' : ''}`}>{moderator.properties.nickname || moderator.name}</div>
+      <td title={moderator.properties.nickname || moderator.name}>
+        <div className={`member ${moderator.properties.nickname ? 'highlight' : ''}`}>
+          <div className={`permission-${moderator.gender} permission-lv-${moderator.properties.channelPermissionLevel}`} />
+          <div className="min-w-0 truncate">{moderator.properties.nickname || moderator.name}</div>
+        </div>
       </td>
-      <td style={{ width: `${columnWidths[1]}px` }}>{getPermissionText(moderator.properties.channelPermissionLevel)}</td>
-      <td style={{ width: `${columnWidths[2]}px` }}>{moderator.properties.contribution}</td>
-      <td style={{ width: `${columnWidths[3]}px` }}>{new Date(moderator.properties.joinedAt).toLocaleDateString()}</td>
+      <td title={getPermissionText(moderator.properties.channelPermissionLevel)}>{getPermissionText(moderator.properties.channelPermissionLevel)}</td>
+      <td>{moderator.properties.contribution}</td>
+      <td>{new Date(moderator.properties.joinedAt).toLocaleDateString()}</td>
     </tr>
   );
 });
@@ -95,7 +96,7 @@ const ModeratorManagementPage: React.FC<ModeratorManagementPageProps> = React.me
   const list = useSortedList({ items: moderators, defaultSortField: 'permission', getSortValue: getMemberSortValue, getSearchTexts: getMemberSearchTexts });
 
   return (
-    <div className="popup-content" style={isVisible ? {} : { display: 'none' }}>
+    <div className="setting-page pt-[10px] pr-[16px] pb-[7px] pl-[17px]" style={isVisible ? {} : { display: 'none' }}>
       <SettingList
         title={`${t('channel-management')} (${moderators.length})`}
         fields={MEMBER_MANAGEMENT_TABLE_FIELDS}
@@ -105,11 +106,9 @@ const ModeratorManagementPage: React.FC<ModeratorManagementPageProps> = React.me
         onQueryChange={list.onQueryChange}
         onSort={list.onSort}
       >
-        {(columnWidths) =>
-          list.items.map((moderator) => (
-            <ChannelSettingModeratorRow key={moderator.userId} user={user} server={server} channel={channel} moderator={moderator} permissionLevel={permissionLevel} columnWidths={columnWidths} />
-          ))
-        }
+        {list.items.map((moderator) => (
+          <ChannelSettingModeratorRow key={moderator.userId} user={user} server={server} channel={channel} moderator={moderator} permissionLevel={permissionLevel} />
+        ))}
       </SettingList>
     </div>
   );

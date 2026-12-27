@@ -22,20 +22,16 @@ const SpeakingPermissionPage: React.FC<SpeakingPermissionPageProps> = React.memo
   };
 
   return (
-    <div className="popup-content" style={isVisible ? {} : { display: 'none' }}>
-      <div className="col">
-        <div className="label-header">
-          <div className="label">{t('speaking-permission')}</div>
+    <div className="setting-page pt-[10px] pr-[13px] pl-[15px]" style={isVisible ? {} : { display: 'none' }}>
+      <div className="setting-title">{t('speaking-permission')}</div>
+      <div className="setting-group pt-[15px]">
+        <div className="setting-row min-h-[30px]">
+          <input name="forbidGuestQueue" type="checkbox" checked={channel.forbidGuestQueue} onChange={handleForbidGuestQueueChange} readOnly={isReadOnly} />
+          <div>{t('forbid-guest-queue-label')}</div>
         </div>
-        <div className="col">
-          <div className="input-box row">
-            <input name="forbidGuestQueue" type="checkbox" checked={channel.forbidGuestQueue} onChange={handleForbidGuestQueueChange} readOnly={isReadOnly} />
-            <div className="label">{t('forbid-guest-queue-label')}</div>
-          </div>
-          <div className="input-box row">
-            <input name="forbidGuestVoice" type="checkbox" checked={channel.forbidGuestVoice} onChange={handleForbidGuestVoiceChange} readOnly={isReadOnly} />
-            <div className="label">{t('forbid-guest-voice-label')}</div>
-          </div>
+        <div className="setting-row min-h-[30px]">
+          <input name="forbidGuestVoice" type="checkbox" checked={channel.forbidGuestVoice} onChange={handleForbidGuestVoiceChange} readOnly={isReadOnly} />
+          <div>{t('forbid-guest-voice-label')}</div>
         </div>
       </div>
     </div>
