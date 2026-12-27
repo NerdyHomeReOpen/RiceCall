@@ -52,6 +52,7 @@ const STORE_KEYS = [
   'updateCheckInterval',
   'updateChannel',
   'pendingUpdateVersion',
+  'mainWindowState',
   'env',
   'token',
 ];
@@ -104,6 +105,7 @@ const DEFAULT_STORE_VALUES = {
   updateCheckInterval: 60000,
   updateChannel: 'latest',
   pendingUpdateVersion: null,
+  mainWindowState: null,
   env: 'prod',
   token: '',
 };
@@ -124,8 +126,8 @@ function createMemoryStorage(initial = {}) {
   };
 }
 
-test('toStorageKey converts all 49 store keys to unique kebab-case strings', () => {
-  assert.equal(STORE_KEYS.length, 49);
+test('toStorageKey converts all 50 store keys to unique kebab-case strings', () => {
+  assert.equal(STORE_KEYS.length, 50);
   const mapped = STORE_KEYS.map((key) => toStorageKey(key));
 
   for (const storageKey of mapped) {

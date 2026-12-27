@@ -43,8 +43,9 @@ import { registerSocketHandlers, disconnectSocket, leaveMainService } from '@/ma
 import { registerStoreStateHandlers } from '@/main/store-state/electron';
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
-import { registerWindowHandlers } from '@/main/window/electron';
+import { isWindowMaximized, maximizeWindow, registerWindowHandlers } from '@/main/window/electron';
 import { YOUTUBE_EMBED_FILTER, createEmbedRefererListener } from '@/main/window/embed-referer';
+import { MAIN_WINDOW_MIN_SIZE, MainWindowStateKeeper } from '@/main/window/main-window-state';
 import { createWindowOpenHandler } from '@/main/window/open-handler';
 
 import { POPUP_SIZES, POPUP_BEHAVIORS } from '@/configs/popup';
@@ -112,7 +113,7 @@ function openInstance(profile: string): void {
 }
 
 function openAppWindow() {
-  if (_isLogin) mainWindow?.show();
+  if (_isLogin) showMainWindow(true);
   else authWindow?.show();
 }
 
@@ -120,6 +121,7 @@ function openAppWindow() {
 export async function quitApp(): Promise<void> {
   if (_isQuitting) return;
   _isQuitting = true;
+  mainWindowState.save();
 
   try {
     // The installer is already waiting for the App to end.
@@ -331,10 +333,13 @@ export const store = new Store<Types.StoreType>({
     updateCheckInterval: 1 * 60 * 1000,
     updateChannel: 'latest',
     pendingUpdateVersion: null,
+    mainWindowState: null,
     env: 'prod',
     token: '',
   },
 });
+
+const mainWindowState = new MainWindowStateKeeper(store);
 
 export function setIsAutoLaunchEnabled(isEnabled: boolean): void {
   try {
@@ -419,10 +424,9 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
 
   mainWindow = new BrowserWindow({
     title: title || VERSION_TITLE,
-    width: 1080,
-    height: 720,
-    minWidth: 800,
-    minHeight: 600,
+    ...mainWindowState.getInitialBounds(),
+    minWidth: MAIN_WINDOW_MIN_SIZE.width,
+    minHeight: MAIN_WINDOW_MIN_SIZE.height,
     thickFrame: true,
     titleBarStyle: 'hidden',
     maximizable: true,
@@ -451,6 +455,8 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     mainWindow.loadURL(`${BASE_URI}`);
   }
 
+  mainWindowState.watch(mainWindow);
+
   mainWindow.on('focus', () => {
     mainWindow?.flashFrame(false);
   });
@@ -469,12 +475,24 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
   });
 
   mainWindow.webContents.on('did-finish-load', () => {
-    mainWindow?.webContents.send(mainWindow?.isMaximized() ? 'maximize' : 'unmaximize');
-    mainWindow?.webContents.navigationHistory.clear();
+    if (!mainWindow) return;
+    mainWindow.webContents.send(isWindowMaximized(mainWindow) ? 'maximize' : 'unmaximize');
+    mainWindow.webContents.navigationHistory.clear();
   });
 
   mainWindow.webContents.setWindowOpenHandler(handleWindowOpen);
   return mainWindow;
+}
+
+// The main window is created hidden, and maximizing would show it before the user has logged in. On Windows, showing it without focus can also undo a maximize.
+export function showMainWindow(shouldFocus = false): void {
+  if (!mainWindow) return;
+  const shouldMaximize = mainWindowState.isMaximized();
+
+  if (shouldFocus) mainWindow.show();
+  else mainWindow.showInactive();
+
+  if (shouldMaximize && !isWindowMaximized(mainWindow)) maximizeWindow(mainWindow);
 }
 
 export async function createAuthWindow(title?: string): Promise<BrowserWindow> {

@@ -75,6 +75,7 @@ export const store = new WebStore({
     updateCheckInterval: 1 * 60 * 1000,
     updateChannel: 'latest',
     pendingUpdateVersion: null,
+    mainWindowState: null,
     env: 'prod',
     token: '',
   },
