@@ -32,8 +32,12 @@ const ChannelInfoPage: React.FC<ChannelInfoPageProps> = React.memo(({ isVisible,
     onChannelChange({ queueSeconds: Math.max(10, Math.min(3600, parseInt(e.target.value) || 0)) });
   };
 
-  const handleBitrateChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChannelChange({ bitrate: e.target.value === 'bitrate-64000' ? 64000 : 256000 });
+  const handleChatModeSelect = () => {
+    onChannelChange({ bitrate: 64000 });
+  };
+
+  const handleEntertainmentModeSelect = () => {
+    onChannelChange({ bitrate: 256000 });
   };
 
   return (
@@ -88,12 +92,12 @@ const ChannelInfoPage: React.FC<ChannelInfoPageProps> = React.memo(({ isVisible,
       <div className="shrink-0 w-[400px] max-w-full h-px mt-[23px] mb-[20px] bg-popup-box-border" />
       <div className="setting-label">{t('channel-audio-quality')}</div>
       <div className="setting-row">
-        <input name="bitrate-64000" type="radio" checked={channel.bitrate === 64000} onChange={handleBitrateChange} readOnly={isReadOnly} />
+        <input name="bitrate-64000" type="radio" checked={channel.bitrate === 64000} onChange={handleChatModeSelect} readOnly={isReadOnly} />
         <div>{t('chat-mode')}</div>
       </div>
       <div className="setting-label mb-[20px] text-text-popup-hint">{t('chat-mode-description')}</div>
       <div className="setting-row">
-        <input name="bitrate-256000" type="radio" checked={channel.bitrate === 256000} onChange={handleBitrateChange} readOnly={isReadOnly} />
+        <input name="bitrate-256000" type="radio" checked={channel.bitrate === 256000} onChange={handleEntertainmentModeSelect} readOnly={isReadOnly} />
         <div>{t('entertainment-mode')}</div>
       </div>
       <div className="setting-label text-text-popup-hint">{t('entertainment-mode-description')}</div>
