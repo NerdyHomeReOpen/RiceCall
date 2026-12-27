@@ -21,6 +21,7 @@
 @theme inline {
   --color-main-color: var(--main-color);
   --color-secondary-color: var(--secondary-color);
+  --color-title-color: var(--title-color);
   --color-background: var(--background);
   --color-background-secondary: var(--background-secondary);
   --color-sidebar: var(--sidebar);
@@ -299,6 +300,7 @@
 :root {
   --main-color: #0073c6;
   --secondary-color: #fff;
+  --title-color: #000;
   --header-image: none;
   --background: #fbfbfb;
   --background-secondary: #f4f4f4;

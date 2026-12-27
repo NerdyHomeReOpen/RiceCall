@@ -32,7 +32,7 @@ const PopupHeader: React.FC<PopupHeaderProps> = React.memo(({ title, buttons, po
 
   return (
     <header
-      className="z-10 flex shrink-0 items-center justify-between h-[30px] px-[5px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_0] bg-cover [-webkit-app-region:drag]"
+      className="z-10 flex shrink-0 items-center justify-between h-[30px] px-[5px] text-title-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_0] bg-cover [-webkit-app-region:drag]"
       data-draggable
     >
       <div

@@ -1,6 +1,7 @@
 export type RGB = { r: number; g: number; b: number };
 
 const MAX_RECENT_COLORS = 8;
+const MIN_TITLE_CONTRAST = 3;
 const PALETTE_IMAGE_URL = '/skin_palette.png';
 
 let paletteCanvas: Promise<CanvasRenderingContext2D> | null = null;
@@ -73,6 +74,28 @@ export function getVisibleColor({ r, g, b }: RGB, minContrast = 3): RGB {
 
 export function getContrastColor({ r, g, b }: RGB): RGB {
   return isTooWhite({ r, g, b }) ? { r: 0, g: 0, b: 0 } : { r: 255, g: 255, b: 255 };
+}
+
+// Reads the two ways in which a theme writes a colour: #rrggbb (or #rgb) and rgb(r, g, b).
+function parseColor(color: string): RGB | null {
+  const [, hex] = color.trim().match(/^#([\da-f]{3}|[\da-f]{6})$/i) ?? [];
+
+  if (hex) {
+    const digits = hex.length === 3 ? [...hex].map((digit) => digit + digit).join('') : hex;
+    const value = parseInt(digits, 16);
+    return { r: value >> 16, g: (value >> 8) & 0xff, b: value & 0xff };
+  }
+
+  const [, r, g, b] = color.trim().match(/^rgb\((\d+), *(\d+), *(\d+)\)$/) ?? [];
+  return r ? { r: Number(r), g: Number(g), b: Number(b) } : null;
+}
+
+// The title of a window is black, and white only where black would be too hard to read on the main colour.
+export function getTitleColor(mainColor: string): string {
+  const color = parseColor(mainColor);
+  if (!color) return '#000000';
+  const contrastWithBlack = (luminance(srgbToLinear(norm(color.r)), srgbToLinear(norm(color.g)), srgbToLinear(norm(color.b))) + 0.05) / 0.05;
+  return contrastWithBlack < MIN_TITLE_CONTRAST ? '#ffffff' : '#000000';
 }
 
 export function getDominantColor(url: string): Promise<RGB> {
