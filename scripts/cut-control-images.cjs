@@ -38,6 +38,8 @@ const CELLS = [
   ...cutStates('login-button', 'login_btn_bg.png', 24, 42),
   ...cutStates('menu-item', 'ctrl/menu_item_hover_bg.png', 34, 18, ['hover']),
   ...cutStates('tab', 'ctrl/tabitem_bg.png', 34, 28, ['normal', 'hover', 'active', 'selected']),
+  // The five states stand below each other. Only the last one, of the chosen page, has anything to see: a line at the top and one at the bottom.
+  { name: 'setting-tab-selected', picture: 'setting_tab.png', left: 0, top: 100, width: 50, height: 25 },
   ...cutStates('home-button', 'home_btn.png', 22, 22, ['hover', 'active']),
   ...cutTab('main-tab', 'tab_item_mainframe.png', 21, 31, ['selected']),
   ...cutTab('home-tab', 'tab_item_homeview.png', 34, 36, ['selected']),
