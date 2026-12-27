@@ -67,7 +67,7 @@ const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friendGroup,
   return (
     <>
       <div
-        className={`flex gap-[2px] items-center h-[25px] p-[5px] rounded-[3px] hover:bg-friend-group-highlight ${isSelected ? 'bg-friend-group-highlight' : ''}`}
+        className={`flex gap-[6px] items-center h-[26px] pl-[5px] mr-[2px] hover:bg-friend-group-highlight ${isSelected ? 'bg-friend-group-highlight' : ''}`}
         onClick={handleTabClick}
         onContextMenu={handleTabContextMenu}
       >
@@ -75,7 +75,7 @@ const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friendGroup,
           className={`inline-block min-w-[14px] min-h-[14px] content-[''] bg-[url('/channel/channelIcon.png')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`}
         />
         <div className="truncate text-text-color-secondary">{friendGroup.name}</div>
-        <div className="text-text-muted">{!isStranger && !isBlacklist ? `(${onlineCount}/${friendGroupFriends.length})` : `(${friendGroupFriends.length})`}</div>
+        <div className="text-text-color-secondary">{!isStranger && !isBlacklist ? `(${onlineCount}/${friendGroupFriends.length})` : `(${friendGroupFriends.length})`}</div>
       </div>
       <div className="ml-[20px]" style={isExpanded ? {} : { display: 'none' }}>
         {sortedFriendGroupFriends.map((friend) => (

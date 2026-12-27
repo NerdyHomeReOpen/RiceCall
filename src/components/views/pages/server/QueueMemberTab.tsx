@@ -132,7 +132,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
 
   return (
     <div
-      className={`user-info-card-container relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] mr-[5px] text-shadow-[0_1px_var(--text-shadow-light)] pl-[10px] ${isSelected ? 'bg-channel-item-selected' : 'hover:bg-channel-item-hover'}`}
+      className={`user-info-card-container channel-item text-shadow-[0_1px_var(--text-shadow-light)] ${isSelected ? 'selected' : ''}`}
       onClick={handleTabClick}
       onDoubleClick={handleTabDoubleClick}
       onMouseEnter={handleTabMouseEnter}

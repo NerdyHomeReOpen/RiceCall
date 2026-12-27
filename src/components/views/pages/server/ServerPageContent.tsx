@@ -303,14 +303,14 @@ const ServerPageContent: React.FC = React.memo(() => {
         <div
           className={`widget-bar absolute right-[10px] z-1 flex items-center bg-card-background rounded-b-[5px] transition-transform duration-500 ease-linear ${isWidgetExpanded ? 'translate-y-[0%]' : 'translate-y-[-130%]'}`}
         >
-          <div className={`widget-bar-item group/item min-w-[100px] ${isCentralAreaAnnouncementMode ? 'selected font-bold' : ''}`} onClick={handleWidgetAnnouncementClick}>
+          <div className={`widget-bar-item group/item min-w-[100px] ${isCentralAreaAnnouncementMode ? 'selected' : ''}`} onClick={handleWidgetAnnouncementClick}>
             <div
               className={`w-[12px] h-[12px] bg-[url('/channel/widgetbar_bullet.png')] group-hover/item:bg-position-[-12px_0] group-[:active:not(:hover)]/item:bg-position-[-24px_0] ${isCentralAreaAnnouncementMode ? 'bg-position-[-24px_0]' : 'bg-position-[0_0]'}`}
             />
             {t('announcement')}
           </div>
           <div className="w-[2px] h-[16px] bg-[url('/channel/widgetbar_spliter.png')] bg-no-repeat" />
-          <div className={`widget-bar-item group/item ${isCentralAreaShowMode ? 'selected font-bold' : ''}`} onClick={handleWidgetShowClick}>
+          <div className={`widget-bar-item group/item ${isCentralAreaShowMode ? 'selected' : ''}`} onClick={handleWidgetShowClick}>
             <div
               className={`w-[12px] h-[12px] bg-[url('/channel/widgetbar_rcshow.png')] group-hover/item:bg-position-[-12px_0] group-[:active:not(:hover)]/item:bg-position-[-24px_0] ${isCentralAreaShowMode ? 'bg-position-[-24px_0]' : 'bg-position-[0_0]'}`}
             />

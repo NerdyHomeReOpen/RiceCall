@@ -78,6 +78,7 @@
   --color-text-friend-name: var(--text-friend-name);
   --color-text-channel-tab: var(--text-channel-tab);
   --color-text-channel-tab-hover: var(--text-channel-tab-hover);
+  --color-text-channel-tab-selected: var(--text-channel-tab-selected);
   --color-text-channel-user: var(--text-channel-user);
   --color-text-message-name: var(--text-message-name);
   --color-text-message-time: var(--text-message-time);
@@ -99,11 +100,10 @@
   --color-friend-group-highlight: var(--friend-group-highlight);
   --color-friend-highlight: var(--friend-highlight);
   --color-friend-activity-title: var(--friend-activity-title);
+  --color-friend-activity-line: var(--friend-activity-line);
   --color-server-card: var(--server-card);
   --color-server-card-border: var(--server-card-border);
   --color-server-card-edge: var(--server-card-edge);
-  --color-channel-item-hover: var(--channel-item-hover);
-  --color-channel-item-selected: var(--channel-item-selected);
   --color-announcement-border: var(--announcement-border);
   --color-channel-chat: var(--channel-chat);
   --color-channel-chat-border: var(--channel-chat-border);
@@ -360,6 +360,7 @@
   --text-friend-name: #002945;
   --text-channel-tab: #a0a0a0;
   --text-channel-tab-hover: #5b94b6;
+  --text-channel-tab-selected: #555;
   --text-channel-user: #777;
   --text-message-name: #4873bd;
   --text-message-time: #888;
@@ -382,11 +383,10 @@
   --friend-group-highlight: #d8e3f4;
   --friend-highlight: #e5efff;
   --friend-activity-title: #f4f7fc;
+  --friend-activity-line: #e8eaee;
   --server-card: #ecedf1;
   --server-card-border: #d6d9db;
   --server-card-edge: #fbfcfc;
-  --channel-item-hover: #e5eaef;
-  --channel-item-selected: #d8dadd;
   --announcement-border: #d9dada;
   --channel-chat: #f6f6f6;
   --channel-chat-border: #d5d6d7;
@@ -507,7 +507,8 @@
       url('/ctrl/cells/mic-button-hover.png'), url('/ctrl/cells/mic-button-active.png'), url('/ctrl/cells/mic-button-menu-normal.png'), url('/ctrl/cells/mic-button-menu-hover.png'),
       url('/ctrl/cells/mic-button-menu-active.png'), url('/ctrl/cells/mic-button-queuing-normal.png'), url('/ctrl/cells/mic-button-queuing-hover.png'),
       url('/ctrl/cells/mic-button-queuing-active.png'), url('/ctrl/cells/mic-button-speaking-normal.png'), url('/ctrl/cells/mic-button-speaking-hover.png'),
-      url('/ctrl/cells/mic-button-speaking-active.png');
+      url('/ctrl/cells/mic-button-speaking-active.png'), url('/ctrl/cells/channel-item-hover.png'), url('/ctrl/cells/channel-item-selected.png'), url('/ctrl/cells/friend-avatar-offline.png'),
+      url('/channel/threshold_frontgrd.png'), url('/channel/threshold_icon.png');
   }
 
   ::-webkit-scrollbar {
@@ -1476,17 +1477,54 @@
     border-image: url('/ctrl/cells/home-button-active.png') 5 fill / 5px;
   }
 
+  /* A row of the channel list or the mic queue. The channels of a category, and their members, start `--channel-indent` further in. */
+  .channel-item {
+    @apply relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] mr-[5px];
+
+    padding-left: calc(10px + var(--channel-indent, 0px));
+  }
+
+  .channel-item:hover {
+    border-image: url('/ctrl/cells/channel-item-hover.png') 0 fill / 0;
+  }
+
+  .channel-item.selected {
+    border-image: url('/ctrl/cells/channel-item-selected.png') 0 fill / 0;
+  }
+
+  /* The avatar in the friend list, with its frame on top. */
+  .friend-avatar {
+    @apply relative shrink-0 w-[42px] h-[42px] p-px;
+  }
+
+  .friend-avatar::before {
+    @apply absolute inset-0 z-1 pointer-events-none;
+
+    content: '';
+    background-image: url('/ctrl/cells/friend-avatar-online.png');
+  }
+
+  .friend-avatar.offline::before {
+    background-image: url('/ctrl/cells/friend-avatar-offline.png');
+  }
+
+  .friend-avatar.offline > img {
+    filter: grayscale(100%);
+  }
+
   /* The two tabs below the channel list. The line of the selected one lies over the line of the bar, with an arrow in its middle. */
   .channel-tab {
     @apply relative flex gap-[2px] items-center justify-center min-w-[70px] h-[32px] pt-[8px] -mt-[3px] text-text-channel-tab whitespace-nowrap cursor-pointer;
   }
 
-  .channel-tab:hover {
-    @apply text-text-channel-tab-hover;
+  .channel-tab.selected {
+    @apply text-text-channel-tab-selected;
+
+    border-image: url('/ctrl/cells/channel-tab-selected.png') 5 4 0 / 5px 4px 0;
   }
 
-  .channel-tab.selected {
-    border-image: url('/ctrl/cells/channel-tab-selected.png') 5 4 0 / 5px 4px 0;
+  .channel-tab:hover {
+    @apply text-text-channel-tab-hover;
   }
 
   .channel-tab.selected::after {
@@ -1586,6 +1624,12 @@
 
     content: '';
     border-image: url('/channel/mic_menu_bg.png') 15 fill / 15px;
+  }
+
+  .mic-menu-separator {
+    @apply w-full min-h-px;
+
+    border-image: url('/channel/spliter_SpecialMenu.png') 0 45 fill / 0 45px;
   }
 
   /* The box with a volume slider. */
@@ -1742,6 +1786,60 @@
 
   .slider-vertical::-webkit-slider-thumb:hover {
     background-position: -16px 0;
+  }
+
+  /*
+   * How loud the microphone has to be. While it is louder, the bar shows its volume, `--volume` from 0 to 1, up to the right side of the thumb
+   * for that value.
+   */
+  .threshold-bar {
+    @apply relative isolate shrink-0 w-[120px] h-[20px] appearance-none cursor-pointer;
+
+    background-image: url('/channel/ThresholdBg.png');
+  }
+
+  .threshold-bar::before,
+  .threshold-bar::after {
+    @apply absolute left-0 bottom-[3px] w-full h-[6px] pointer-events-none;
+
+    content: '';
+  }
+
+  /* Round at both ends, which are the halves of one picture. */
+  .threshold-bar.speaking::before {
+    @apply box-border px-[7px] bg-clip-content bg-origin-content bg-size-[100%_100%];
+
+    background-image: url('/channel/threshold_frontgrd.png');
+    border-image: url('/channel/threshold_icon.png') 0 7 / 0 7px;
+    clip-path: inset(0 calc(112px * (1 - var(--volume))) 0 0);
+  }
+
+  /* No line over the round end. */
+  .threshold-bar::after {
+    @apply w-[105px];
+
+    background-image: url('/channel/ThresholdLine.png');
+  }
+
+  .threshold-bar::-webkit-slider-runnable-track {
+    @apply h-full;
+  }
+
+  .threshold-bar::-webkit-slider-thumb {
+    @apply relative z-1 w-[8px] h-[20px] appearance-none;
+
+    background-image: url('/channel/Thresholdslider.png');
+  }
+
+  .threshold-speaking {
+    @apply shrink-0 w-[12px] h-[12px];
+
+    background-image: url('/channel/ThresholdSpeaking.png');
+    background-position: -12px 0;
+  }
+
+  .threshold-speaking.active {
+    background-position: 0 0;
   }
 
   .slider-vertical::-webkit-slider-thumb:active {

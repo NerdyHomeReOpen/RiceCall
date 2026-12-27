@@ -67,7 +67,7 @@ const MicContextMenu: React.FC<MicContextMenuProps> = React.memo(({ x, y, direct
       onClick={(e) => e.stopPropagation()}
     >
       {filteredItems.map((item, index) => {
-        return item.id === 'separator' ? <div key={index} className="menu-separator my-0" /> : <MicContextMenuItem key={item.id} direction={direction} item={item} onClose={onClose} />;
+        return item.id === 'separator' ? <div key={index} className="mic-menu-separator" /> : <MicContextMenuItem key={item.id} direction={direction} item={item} onClose={onClose} />;
       })}
     </div>
   );

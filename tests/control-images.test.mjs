@@ -9,6 +9,9 @@ const { CELLS, CELL_FOLDER } = createRequire(import.meta.url)('../scripts/cut-co
 const PUBLIC = fileURLToPath(new URL('../public/', import.meta.url));
 const STYLES = readFileSync(new URL('../src/globals.css', import.meta.url), 'utf8');
 
+// The picture of a frame without transparency has magenta around its round corners and white where the avatar goes.
+const OPEN_COLORS = [0xff00ffff, 0xffffffff];
+
 const readPixels = async (path) => {
   const { data, info } = await sharp(PUBLIC + path)
     .ensureAlpha()
@@ -21,16 +24,28 @@ const readPixels = async (path) => {
 test('every state of a control has the same pixels as its part of the picture', async () => {
   assert.ok(CELLS.length > 30, `only ${CELLS.length} states`);
 
-  for (const { name, picture, left, top, width, height, isTurned } of CELLS) {
+  for (const { name, picture, left, top, width, height, isTurned, isOpenFrame } of CELLS) {
     const [source, cell] = await Promise.all([readPixels(picture), readPixels(`${CELL_FOLDER}/${name}.png`)]);
     assert.deepEqual([cell.width, cell.height], isTurned ? [height, width] : [width, height], name);
 
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
         const pixel = isTurned ? cell.at(y, x) : cell.at(x, y);
-        assert.equal(pixel, source.at(left + x, top + y), `${name} at ${x},${y}`);
+        const original = source.at(left + x, top + y);
+        const isOpen = isOpenFrame && OPEN_COLORS.includes(original);
+        assert.equal(pixel, isOpen ? 0 : original, `${name} at ${x},${y}`);
       }
     }
+  }
+});
+
+test('the frame of an avatar leaves the avatar visible', async () => {
+  for (const state of ['online', 'offline']) {
+    const frame = await readPixels(`${CELL_FOLDER}/friend-avatar-${state}.png`);
+    assert.deepEqual([frame.width, frame.height], [42, 42]);
+    assert.equal(frame.at(0, 0), 0, `${state}: the corner`);
+    assert.equal(frame.at(21, 21), 0, `${state}: the middle`);
+    assert.notEqual(frame.at(21, 0), 0, `${state}: the line`);
   }
 });
 
