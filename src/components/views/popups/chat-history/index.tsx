@@ -66,7 +66,7 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
   return (
     <div className="flex flex-col">
       <div className="flex gap-[2px] items-center h-[25px] p-[5px] cursor-pointer rounded-[3px] hover:bg-hover" onClick={handleTabClick}>
-        <div className={`inline-block min-w-[14px] min-h-[14px] bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`} />
+        <div className={`inline-block min-w-[14px] min-h-[14px] bg-[url('/channel/channelIcon.png')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`} />
         <div className="truncate">{friendGroup.name}</div>
         <div>{`(${groupContacts.length})`}</div>
       </div>
@@ -78,9 +78,9 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
             onClick={() => onSelect(friend.userId)}
           >
             <div className="flex">
-              <div className="absolute z-1 w-[30px] h-[30px] bg-[url('/win_border.svg')] bg-no-repeat bg-center bg-cover" />
+              <div className="absolute z-1 w-[30px] h-[30px] bg-[url('/win_border.png')] bg-no-repeat bg-center bg-cover" />
               <Image
-                className="relative min-w-[30px] min-h-[30px] object-cover bg-[url('/im/SecretaryLogo.svg')] bg-no-repeat bg-center bg-cover"
+                className="relative min-w-[30px] min-h-[30px] object-cover bg-[url('/im/SecretaryLogo.png')] bg-no-repeat bg-center bg-cover"
                 src={friend.avatarUrl || DEFAULT_USER_AVATAR_URL}
                 alt={friend.name}
                 width={30}
@@ -293,7 +293,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
               <div className="group relative input-box col">
                 <input type="text" className="pr-[26px]" value={keywordInput} onChange={handleKeywordInputChange} onKeyDown={handleKeywordKeyDown} />
                 <div
-                  className="absolute right-[5px] top-1/2 -translate-y-1/2 w-[17px] h-[17px] cursor-pointer bg-[url('/channel/channel_search.svg')] bg-cover bg-position-[0_0] group-hover:bg-position-[-17px_0]"
+                  className="absolute right-[5px] top-1/2 -translate-y-1/2 w-[17px] h-[17px] cursor-pointer bg-[url('/channel/channel_search.png')] bg-cover bg-position-[0_0] group-hover:bg-position-[-17px_0]"
                   onClick={handleSearch}
                 />
               </div>
@@ -319,7 +319,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                 <div className="ml-[10px]">{title}</div>
                 {/* Deleting a shared conversation for one side is not designed yet. */}
                 <div className="flex items-center justify-between w-[80px] h-[22px] p-[2px] mr-[7px] cursor-not-allowed opacity-50 border border-border-secondary hover:bg-hover" title={t('soon')}>
-                  <div className="w-[16px] h-[16px] bg-[url('/Delete_ico.svg')] bg-auto" />
+                  <div className="w-[16px] h-[16px] bg-[url('/Delete_ico.png')] bg-auto" />
                   <div>{t('chat-history-delete')}</div>
                 </div>
               </div>
@@ -340,12 +340,12 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
               </div>
               <div className="flex shrink-0 gap-[5px] items-center justify-center h-[40px] py-[5px] px-[10px] bg-background-secondary border-t border-border">
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-44px_0]' : 'bg-position-[0_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.png')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-44px_0]' : 'bg-position-[0_0]'}`}
                   onClick={() => changePage(1)}
                   disabled={page === 1}
                 />
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-55px_0]' : 'bg-position-[-11px_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.png')] bg-no-repeat bg-auto border-none ${page === 1 ? 'bg-position-[-55px_0]' : 'bg-position-[-11px_0]'}`}
                   onClick={() => changePage(page - 1)}
                   disabled={page === 1}
                 />
@@ -353,12 +353,12 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
                   <input type="text" className="text-center" value={`${page}/${totalPages}`} readOnly />
                 </div>
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-66px_0]' : 'bg-position-[-22px_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.png')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-66px_0]' : 'bg-position-[-22px_0]'}`}
                   onClick={() => changePage(page + 1)}
                   disabled={page === totalPages}
                 />
                 <button
-                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.svg')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-77px_0]' : 'bg-position-[-33px_0]'}`}
+                  className={`w-[11px] h-[11px] p-0 m-[7px] cursor-pointer [background-color:unset] bg-[url('/btn_turn_page.png')] bg-no-repeat bg-auto border-none ${page === totalPages ? 'bg-position-[-77px_0]' : 'bg-position-[-33px_0]'}`}
                   onClick={() => changePage(totalPages)}
                   disabled={page === totalPages}
                 />

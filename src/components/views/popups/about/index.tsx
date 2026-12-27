@@ -47,7 +47,7 @@ const AboutPopup: React.FC<AboutPopupProps> = React.memo(({ id }) => {
     <div className="popup-wrapper">
       <div className="popup-body">
         <div className="popup-content gap-[10px] justify-start">
-          <div className="self-center min-w-[226px] min-h-[54px] bg-[url('/login_logo.svg')] bg-no-repeat bg-center bg-cover" />
+          <div className="self-center min-w-[226px] min-h-[54px] bg-[url('/login_logo.png')] bg-no-repeat bg-center bg-cover" />
           <div className="flex flex-col items-start justify-center w-full">
             <div className="w-full pb-[5px] font-bold text-center">{`RiceCall v${packageJson.version}`}</div>
             <div className="w-full pb-[5px] text-center">{`COPYRIGHT @ ${currentYear} ricecall.com ,ALL RIGHTS RESERVED.`}</div>

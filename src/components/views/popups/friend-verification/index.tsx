@@ -65,7 +65,7 @@ const FriendApplicationItem: React.FC<FriendApplicationItemProps> = React.memo((
               </div>
             </div>
             <div className="w-[30px] h-[28px] cursor-pointer" onClick={handleDirectMessageButtonClick}>
-              <div className="w-full h-full bg-[url('/icon_notice_chat.svg')] bg-position-[0_0] bg-auto hover:bg-position-[-30px_0] active:bg-position-[-60px_0]" />
+              <div className="w-full h-full bg-[url('/icon_notice_chat.png')] bg-position-[0_0] bg-auto hover:bg-position-[-30px_0] active:bg-position-[-60px_0]" />
             </div>
           </div>
         </div>

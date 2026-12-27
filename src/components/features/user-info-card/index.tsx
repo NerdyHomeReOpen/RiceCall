@@ -19,12 +19,12 @@ interface UserInfoCardProps {
 }
 
 const VIP_BACKGROUNDS: Record<number, string> = {
-  0: "bg-[url('/channel/ucard_vip0_bg.svg')]",
-  1: "bg-[url('/channel/ucard_vip1_bg.svg')]",
-  2: "bg-[url('/channel/ucard_vip2_bg.svg')]",
-  3: "bg-[url('/channel/ucard_vip3_bg.svg')]",
-  4: "bg-[url('/channel/ucard_vip4_bg.svg')]",
-  5: "bg-[url('/channel/ucard_vip5_bg.svg')]",
+  0: "bg-[url('/channel/ucard_vip0_bg.png')]",
+  1: "bg-[url('/channel/ucard_vip1_bg.png')]",
+  2: "bg-[url('/channel/ucard_vip2_bg.png')]",
+  3: "bg-[url('/channel/ucard_vip3_bg.png')]",
+  4: "bg-[url('/channel/ucard_vip4_bg.png')]",
+  5: "bg-[url('/channel/ucard_vip5_bg.png')]",
 };
 
 const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction, member }) => {
@@ -102,7 +102,7 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
           </div>
         </div>
         <div className="flex flex-col">
-          <div className="flex items-center mb-[5px] not-empty:before:block not-empty:before:min-w-[16px] not-empty:before:min-h-[16px] not-empty:before:mr-[5px] not-empty:before:content-[''] not-empty:before:object-cover not-empty:before:bg-[url('/channel/groupcard.svg')] not-empty:before:bg-no-repeat not-empty:before:bg-position-[0_0] not-empty:before:bg-contain">
+          <div className="flex items-center mb-[5px] not-empty:before:block not-empty:before:min-w-[16px] not-empty:before:min-h-[16px] not-empty:before:mr-[5px] not-empty:before:content-[''] not-empty:before:object-cover not-empty:before:bg-[url('/channel/groupcard.png')] not-empty:before:bg-no-repeat not-empty:before:bg-position-[0_0] not-empty:before:bg-contain">
             {member.properties.nickname && <div className="truncate text-text-username">{member.properties.nickname}</div>}
           </div>
           <div className="flex items-center">
@@ -110,7 +110,7 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
               <div className={`permission-${member.gender} permission-lv-${member.properties.effectivePermissionLevel}`} />
               <div className="text-text-permission before:content-['['] after:content-[']']">{getPermissionText(member.properties.effectivePermissionLevel)}</div>
             </div>
-            <div className="min-w-[2px] min-h-[12px] mx-[5px] bg-[url('/icon_v_split.svg')] bg-no-repeat bg-position-[0_0] bg-auto" />
+            <div className="min-w-[2px] min-h-[12px] mx-[5px] bg-[url('/icon_v_split.png')] bg-no-repeat bg-position-[0_0] bg-auto" />
             <div className="flex items-center">
               <div>{t('contribution')}:</div>
               <div className="text-text-color-quaternary">{member.properties.contribution}</div>

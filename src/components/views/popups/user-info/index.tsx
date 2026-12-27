@@ -258,7 +258,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const renderServerListContent = (isHidden: boolean, hiddenTipKey: string, emptyTipKey: string, serverCards: React.ReactNode[]) => {
     if (isHidden) {
       return (
-        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-text-server-tips text-center bg-[url('/card/bg_list_tips.svg')] bg-no-repeat bg-center bg-auto">
+        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-text-server-tips text-center bg-[url('/card/bg_list_tips.png')] bg-no-repeat bg-center bg-auto">
           {t(`${hiddenTipKey}.top`)}
           <br />
           {t(`${hiddenTipKey}.bottom`)}
@@ -268,7 +268,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
 
     if (!serverCards.length)
       return (
-        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-text-server-tips text-center bg-[url('/card/bg_list_tips.svg')] bg-no-repeat bg-center bg-auto">
+        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-text-server-tips text-center bg-[url('/card/bg_list_tips.png')] bg-no-repeat bg-center bg-auto">
           {t(emptyTipKey)}
         </div>
       );
@@ -281,20 +281,20 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
       <div className="flex flex-col justify-between h-full min-h-0 [background-image:unset]!">
         <div
           data-draggable
-          className="relative flex flex-col gap-[5px] items-center justify-center w-full min-h-[225px] pt-[30px] pb-[60px] text-text-inverse bg-[url('/im/wallpaper.svg')] bg-cover [-webkit-app-region:drag]"
+          className="relative flex flex-col gap-[5px] items-center justify-center w-full min-h-[225px] pt-[30px] pb-[60px] text-text-inverse bg-[url('/im/wallpaper.png')] bg-cover [-webkit-app-region:drag]"
         >
           <div className="absolute top-[10px] right-0 flex items-center justify-evenly w-[50px] [-webkit-app-region:no-drag]">
             <div
-              className="inline-block w-[14px] h-[14px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-14px_0] active:bg-position-[-28px_0] bg-[url('/im/btn-min.svg')]"
+              className="inline-block w-[14px] h-[14px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-14px_0] active:bg-position-[-28px_0] bg-[url('/im/btn-min.png')]"
               onClick={handleMinimizeButtonClick}
             />
             <div
-              className="inline-block w-[14px] h-[14px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-14px_0] active:bg-position-[-28px_0] bg-[url('/im/btn-close.svg')]"
+              className="inline-block w-[14px] h-[14px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-14px_0] active:bg-position-[-28px_0] bg-[url('/im/btn-close.png')]"
               onClick={handleCloseButtonClick}
             />
           </div>
           <div
-            className={`relative inline-block w-[74px] h-[74px] transition-all duration-300 ease-[ease-in-out] [-webkit-app-region:no-drag] after:absolute after:-top-[7px] after:-left-[7px] after:z-1 after:w-[88px] after:h-[88px] after:content-[''] after:bg-[url('/im/avatar_border.svg')] after:bg-no-repeat after:bg-position-[0_0] ${isSelf ? 'cursor-pointer hover:rounded-[3px] hover:shadow-[0_0_3px_6px_var(--text-inverse)]' : ''}`}
+            className={`relative inline-block w-[74px] h-[74px] transition-all duration-300 ease-[ease-in-out] [-webkit-app-region:no-drag] after:absolute after:-top-[7px] after:-left-[7px] after:z-1 after:w-[88px] after:h-[88px] after:content-[''] after:bg-[url('/im/avatar_border.png')] after:bg-no-repeat after:bg-position-[0_0] ${isSelf ? 'cursor-pointer hover:rounded-[3px] hover:shadow-[0_0_3px_6px_var(--text-inverse)]' : ''}`}
             onClick={handleAvatarClick}
           >
             <Image src={target.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="user_avatar" width={74} height={74} loading="lazy" draggable="false" />
@@ -316,13 +316,13 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
           </p>
           <div className="absolute bottom-0 flex w-full">
             <div
-              className={`flex gap-[5px] items-center justify-center w-1/2 h-[38px] pb-[6px] cursor-pointer bg-[url('/im/userpage_tab.svg')] bg-repeat bg-auto [-webkit-app-region:no-drag] before:content-[''] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain before:min-w-[13px] before:min-h-[14px] before:bg-[url('/im/icon-about.svg')] ${isEditTab || isAboutTab ? 'bg-position-[0_-38px]' : 'bg-position-[0_0]'} ${isEditTab ? 'disabled' : ''}`}
+              className={`flex gap-[5px] items-center justify-center w-1/2 h-[38px] pb-[6px] cursor-pointer bg-[url('/im/userpage_tab.png')] bg-repeat bg-auto [-webkit-app-region:no-drag] before:content-[''] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain before:min-w-[13px] before:min-h-[14px] before:bg-[url('/im/icon-about.png')] ${isEditTab || isAboutTab ? 'bg-position-[0_-38px]' : 'bg-position-[0_0]'} ${isEditTab ? 'disabled' : ''}`}
               onClick={handleAboutTabClick}
             >
               {t('about-me')}
             </div>
             <div
-              className={`flex gap-[5px] items-center justify-center w-1/2 h-[38px] pb-[6px] cursor-pointer bg-[url('/im/userpage_tab.svg')] bg-repeat bg-auto [-webkit-app-region:no-drag] before:content-[''] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain before:min-w-[18px] before:min-h-[14px] before:bg-[url('/im/icon-group.svg')] ${isServersTab ? 'bg-position-[0_-38px]' : 'bg-position-[0_0]'} ${isEditTab ? 'disabled' : ''}`}
+              className={`flex gap-[5px] items-center justify-center w-1/2 h-[38px] pb-[6px] cursor-pointer bg-[url('/im/userpage_tab.png')] bg-repeat bg-auto [-webkit-app-region:no-drag] before:content-[''] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain before:min-w-[18px] before:min-h-[14px] before:bg-[url('/im/icon-group.png')] ${isServersTab ? 'bg-position-[0_-38px]' : 'bg-position-[0_0]'} ${isEditTab ? 'disabled' : ''}`}
               onClick={handleServersTabClick}
             >
               {t('servers')}
@@ -350,7 +350,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
         </div>
         <div className="flex flex-[2] flex-col justify-start w-full p-[10px] overflow-y-auto" style={isAboutTab ? {} : { display: 'none' }}>
           {target.about && (
-            <div className="flex flex-1 items-center justify-between py-[10px] px-[15px] mb-[10px] text-text-color-quaternary border-b border-border before:block before:self-start before:min-w-[23px] before:min-h-[19px] before:mr-[10px] before:content-[''] before:bg-[url('/card/bg_left_quote.svg')] before:bg-no-repeat before:bg-cover after:block after:self-end after:min-w-[23px] after:min-h-[19px] after:ml-[10px] after:content-[''] after:bg-[url('/card/bg_right_quote.svg')] after:bg-no-repeat after:bg-cover">
+            <div className="flex flex-1 items-center justify-between py-[10px] px-[15px] mb-[10px] text-text-color-quaternary border-b border-border before:block before:self-start before:min-w-[23px] before:min-h-[19px] before:mr-[10px] before:content-[''] before:bg-[url('/card/bg_left_quote.png')] before:bg-no-repeat before:bg-cover after:block after:self-end after:min-w-[23px] after:min-h-[19px] after:ml-[10px] after:content-[''] after:bg-[url('/card/bg_right_quote.png')] after:bg-no-repeat after:bg-cover">
               <div className="flex flex-wrap items-center justify-start break-all cursor-text select-text">{target.about}</div>
             </div>
           )}
@@ -466,7 +466,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
               <div className="relative flex items-center">
                 <input ref={signatureInputRef} name="signature" type="text" value={editedTarget.signature} maxLength={100} onChange={handleSignatureChange} className="w-full pr-[28px]" />
                 <div
-                  className="absolute right-[5px] w-[18px] h-[18px] cursor-pointer bg-[url('/channel/FaceButton.svg')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-18px_0] active:bg-position-[-36px_0]"
+                  className="absolute right-[5px] w-[18px] h-[18px] cursor-pointer bg-[url('/channel/FaceButton.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-18px_0] active:bg-position-[-36px_0]"
                   onMouseDown={handleEmojiPickerClick}
                 />
               </div>

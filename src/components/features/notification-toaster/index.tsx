@@ -37,7 +37,7 @@ const NotificationToaster: React.FC = React.memo(() => {
     >
       <MarkdownContent markdownText={filteredNotifications[showNotificationIndex]?.content ?? ''} isSelectable={false} />
       <div
-        className="w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/loading_close.svg')] bg-position-[0_0] bg-cover hover:bg-position-[-18px_0] active:bg-position-[-36px_0]"
+        className="w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/loading_close.png')] bg-position-[0_0] bg-cover hover:bg-position-[-18px_0] active:bg-position-[-36px_0]"
         onClick={handleCloseButtonClick}
       />
     </div>

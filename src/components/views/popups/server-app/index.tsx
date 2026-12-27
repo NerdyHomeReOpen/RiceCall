@@ -24,25 +24,25 @@ const ServerAppPopup: React.FC<ServerAppPopupProps> = React.memo(({ id, server }
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="flex gap-[8px] items-center justify-evenly w-full h-[80px] bg-[url('/channel/dialog_body_bg.svg')] bg-no-repeat bg-center bg-cover">
+        <div className="flex gap-[8px] items-center justify-evenly w-full h-[80px] bg-[url('/dialog_body_bg.png')] bg-no-repeat bg-center bg-cover">
           <div className="flex flex-col items-center w-[55px] cursor-pointer disabled">
-            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_vote.svg')]" />
+            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_vote.png')]" />
             <div className="mt-[4px] text-[12px] text-center">{t('vote')}</div>
           </div>
           <div className="flex flex-col items-center w-[55px] cursor-pointer" onClick={handleChannelEventButtonClick}>
-            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_chnEvent.svg')]" />
+            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_chnEvent.png')]" />
             <div className="mt-[4px] text-[12px] text-center">{t('channel-event')}</div>
           </div>
           <div className="flex flex-col items-center w-[55px] cursor-pointer" onClick={handleShowFrameButtonClick}>
-            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_flower.svg')]" />
+            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_flower.png')]" />
             <div className="mt-[4px] text-[12px] text-center">{t('send-flower')}</div>
           </div>
           <div className="flex flex-col items-center w-[55px] cursor-pointer disabled">
-            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_lottery.svg')]" />
+            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_lottery.png')]" />
             <div className="mt-[4px] text-[12px] text-center">{t('scratch-card')}</div>
           </div>
           <div className={`flex flex-col items-center w-[55px] cursor-pointer ${server.isShowAvailable ? '' : 'disabled'}`}>
-            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_Show.svg')]" />
+            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_Show.png')]" />
             <div className="mt-[4px] text-[12px] text-center">{t('show-room')}</div>
           </div>
         </div>

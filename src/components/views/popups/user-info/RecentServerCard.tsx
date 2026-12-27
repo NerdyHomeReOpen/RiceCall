@@ -36,9 +36,9 @@ const RecentServerCard: React.FC<RecentServerCardProps> = React.memo(({ target, 
         <div className="flex items-center min-h-[1lh] overflow-hidden text-ellipsis text-text-color-quaternary whitespace-nowrap">{server.name}</div>
         <div className="flex flex-row items-center">
           <div
-            className={`${isSelf && isOwned ? "before:block before:w-[13px] before:h-[15px] before:mr-[5px] before:content-[''] before:bg-[url('/icon_creator.svg')] before:bg-position-[0_0] before:bg-contain" : ''}`}
+            className={`${isSelf && isOwned ? "before:block before:w-[13px] before:h-[15px] before:mr-[5px] before:content-[''] before:bg-[url('/icon_creator.png')] before:bg-position-[0_0] before:bg-contain" : ''}`}
           />
-          <div className="flex items-center min-h-[1lh] text-text-color-quaternary before:block before:w-[12px] before:h-[12px] before:mr-[2px] before:content-[''] before:bg-[url('/card/icon_id.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain">
+          <div className="flex items-center min-h-[1lh] text-text-color-quaternary before:block before:w-[12px] before:h-[12px] before:mr-[2px] before:content-[''] before:bg-[url('/card/icon_id.jpg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain">
             {server.specialId || server.displayId}
           </div>
         </div>

@@ -127,7 +127,7 @@ const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, o
       onMouseDown={(e) => e.stopPropagation()}
     >
       <div
-        className="relative w-[270px] h-[105px] cursor-crosshair touch-none bg-[url('/skin_palette.svg')] bg-no-repeat bg-position-[0_0] bg-cover"
+        className="relative w-[270px] h-[105px] cursor-crosshair touch-none bg-[url('/skin_palette.png')] bg-no-repeat bg-position-[0_0] bg-cover"
         onPointerDown={handlePalettePointerDown}
         onPointerMove={handlePalettePointerMove}
         onPointerUp={handlePalettePointerUp}

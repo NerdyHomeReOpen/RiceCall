@@ -68,7 +68,7 @@ const ContextMenu: React.FC<ContextMenuProps> = React.memo(({ x, y, direction, i
     >
       {filteredItems.map((item, index) =>
         item.id === 'separator' ? (
-          <div key={index} className="block min-w-full min-h-px my-[2px] bg-[url('/ctrl/menu_spliter.svg')] bg-no-repeat bg-size-[100%_100%]" />
+          <div key={index} className="block min-w-full min-h-px my-[2px] bg-[url('/ctrl/menu_spliter.png')] bg-no-repeat bg-size-[100%_100%]" />
         ) : (
           <ContextMenuItem key={item.id} direction={direction} item={item} onClose={onClose} />
         ),

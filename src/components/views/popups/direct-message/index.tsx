@@ -380,32 +380,32 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
         <div className="flex gap-[5px] [justify-content:left] ml-[18px] [-webkit-app-region:no-drag]">
           {!isFriend ? (
             <div
-              className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/AddContact.svg')]"
+              className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/AddContact.png')]"
               onClick={handleApplyFriendButtonClick}
             />
           ) : (
             <>
               {!isBlocked ? (
                 <div
-                  className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/BlockUser.svg')]"
+                  className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/BlockUser.png')]"
                   onClick={handleBlockUserButtonClick}
                 />
               ) : (
                 <div
-                  className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/UnblockUser.svg')]"
+                  className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/UnblockUser.PNG')]"
                   onClick={handleUnblockUserButtonClick}
                 />
               )}
             </>
           )}
-          <div className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/report.svg')]" onClick={handleReportButtonClick} />
+          <div className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/report.png')]" onClick={handleReportButtonClick} />
         </div>
       </div>
       <div className="popup-body">
         <div className="flex flex-col items-center justify-between w-fit h-full p-[10px] border-r border-border">
           <div className="flex flex-col gap-[5px]">
             <div
-              className={`relative w-[100px] h-[100px] m-[10px] cursor-pointer before:absolute before:-top-[10px] before:-left-[10px] before:z-1 before:min-w-[120px] before:min-h-[120px] before:content-[''] before:bg-[url('/im/logoframe.svg')] before:bg-no-repeat before:bg-center before:bg-cover ${isFriend && !isOffline ? '' : 'grayscale'}`}
+              className={`relative w-[100px] h-[100px] m-[10px] cursor-pointer before:absolute before:-top-[10px] before:-left-[10px] before:z-1 before:min-w-[120px] before:min-h-[120px] before:content-[''] before:bg-[url('/im/logoframe.png')] before:bg-no-repeat before:bg-center before:bg-cover ${isFriend && !isOffline ? '' : 'grayscale'}`}
               onClick={handleTargetAvatarClick}
             >
               <Image src={target.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="target_avatar" width={100} height={100} loading="lazy" draggable="false" />
@@ -413,13 +413,13 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
             {hasVip && <div className={`vip-icon-big vip-${target.vip}`} />}
             <div className="flex flex-nowrap">
               <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={false} />
-              {hasBadges ? <div className="w-[2px] h-[15px] mx-[10px] bg-[url('/mf_spliter.svg')] bg-cover" /> : ''}
+              {hasBadges ? <div className="w-[2px] h-[15px] mx-[10px] bg-[url('/mf_spliter.png')] bg-cover" /> : ''}
               <BadgeList badges={target.badges} position="left-bottom" direction="right-bottom" maxDisplay={13} isGridLayout={true} />
             </div>
           </div>
           <div>
             <div
-              className="relative w-[100px] h-[100px] m-[10px] cursor-pointer before:absolute before:-top-[10px] before:-left-[10px] before:z-1 before:min-w-[120px] before:min-h-[120px] before:content-[''] before:bg-[url('/im/logoframe.svg')] before:bg-no-repeat before:bg-center before:bg-cover"
+              className="relative w-[100px] h-[100px] m-[10px] cursor-pointer before:absolute before:-top-[10px] before:-left-[10px] before:z-1 before:min-w-[120px] before:min-h-[120px] before:content-[''] before:bg-[url('/im/logoframe.png')] before:bg-no-repeat before:bg-center before:bg-cover"
               onClick={handleUserAvatarClick}
             >
               <Image src={user.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="user_avatar" width={100} height={100} loading="lazy" draggable="false" />
@@ -430,21 +430,21 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
           <div className="relative">
             {isOnlineFriend && targetCurrentServer && (
               <div
-                className="group flex items-center w-full h-[22px] after:absolute after:-bottom-px after:left-1/2 after:w-full after:h-[22px] after:content-[''] after:bg-[url('/im/serverin_bkg.svg')] after:bg-no-repeat after:bg-center after:bg-contain after:[transform:translateX(-50%)] cursor-pointer"
+                className="group flex items-center w-full h-[22px] after:absolute after:-bottom-px after:left-1/2 after:w-full after:h-[22px] after:content-[''] after:bg-[url('/im/serverin_bkg.png')] after:bg-no-repeat after:bg-center after:bg-contain after:[transform:translateX(-50%)] cursor-pointer"
                 onClick={handleServerNameClick}
               >
-                <div className="min-w-[14px] min-h-[14px] ml-[10px] bg-no-repeat bg-position-[0_0] bg-contain bg-[url('/im/server_in.svg')]" />
+                <div className="min-w-[14px] min-h-[14px] ml-[10px] bg-no-repeat bg-position-[0_0] bg-contain bg-[url('/im/server_in.png')]" />
                 <div className="w-full ml-[5px] group-hover:underline">{targetCurrentServer.name}</div>
               </div>
             )}
             {!isOnlineFriend && (
-              <div className="flex items-center w-full h-[22px] after:absolute after:-bottom-px after:left-1/2 after:w-full after:h-[22px] after:content-[''] after:bg-[url('/im/serverin_bkg.svg')] after:bg-no-repeat after:bg-center after:bg-contain after:[transform:translateX(-50%)]">
+              <div className="flex items-center w-full h-[22px] after:absolute after:-bottom-px after:left-1/2 after:w-full after:h-[22px] after:content-[''] after:bg-[url('/im/serverin_bkg.png')] after:bg-no-repeat after:bg-center after:bg-contain after:[transform:translateX(-50%)]">
                 {!isFriend && <div className="w-full ml-[5px]">{t('non-friend-message')}</div>}
                 {isFriend && isOffline && <div className="w-full ml-[5px]">{t('non-online-message')}</div>}
               </div>
             )}
             {target.isVerified ? (
-              <div className="flex items-center w-full h-[22px] after:absolute after:-bottom-px after:left-1/2 after:w-full after:h-[22px] after:content-[''] after:bg-[url('/im/serverin_bkg.svg')] after:bg-no-repeat after:bg-center after:bg-contain after:[transform:translateX(-50%)]">
+              <div className="flex items-center w-full h-[22px] after:absolute after:-bottom-px after:left-1/2 after:w-full after:h-[22px] after:content-[''] after:bg-[url('/im/serverin_bkg.png')] after:bg-no-repeat after:bg-center after:bg-contain after:[transform:translateX(-50%)]">
                 <div className="w-[17px] h-[16px] min-w-[14px] min-h-[14px] ml-[10px] [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover" />
                 <div className="flex items-center w-full ml-[5px]">
                   <span className="text-text-color-quaternary">{t('official-title')}</span>
@@ -459,18 +459,18 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
             <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={handleUnreadMessageAlertClick} />
           </div>
           <div className="flex flex-col w-full h-[150px] overflow-hidden">
-            <div className="flex justify-between min-w-full min-h-[30px] bg-[url('/tool_bkg.svg')] bg-no-repeat bg-position-[0_0] bg-size-[100%] border-y border-border">
+            <div className="flex justify-between min-w-full min-h-[30px] bg-[url('/tool_bkg.png')] bg-no-repeat bg-position-[0_0] bg-size-[100%] border-y border-border">
               <div className="flex items-center ml-[5px]">
-                <div className="min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/FaceButton.svg')]" onMouseDown={handleEmojiPickerClick} />
-                <div className="min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/ScreenShot.svg')]" onClick={handleScreenShotButtonClick} />
+                <div className="min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/FaceButton.png')]" onMouseDown={handleEmojiPickerClick} />
+                <div className="min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/ScreenShot.png')]" onClick={handleScreenShotButtonClick} />
                 <div
-                  className={`min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/im/Nudge.svg')] ${!isFriend || !canShakeWindow ? 'disabled' : ''}`}
+                  className={`min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/im/Nudge.png')] ${!isFriend || !canShakeWindow ? 'disabled' : ''}`}
                   onClick={handleShakeWindowButtonClick}
                 />
               </div>
               <div className="flex items-center ml-[5px]">
                 <div
-                  className="flex items-center w-auto h-full mr-[15px] cursor-pointer before:min-w-[18px] before:min-h-[18px] before:mr-[3px] before:content-[''] before:bg-[url('/im/history.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain"
+                  className="flex items-center w-auto h-full mr-[15px] cursor-pointer before:min-w-[18px] before:min-h-[18px] before:mr-[3px] before:content-[''] before:bg-[url('/im/history.png')] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain"
                   onClick={handleMessageHistoryButtonClick}
                 >
                   {t('message-history')}

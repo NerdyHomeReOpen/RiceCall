@@ -168,12 +168,12 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
         onContextMenu={handleTabContextMenu}
       >
         <div
-          className={`inline-block min-w-[14px] min-h-[14px] cursor-pointer bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${(ICON_POSITIONS[category.visibility] ?? DEFAULT_ICON_POSITIONS)[isExpanded ? 1 : 0]}`}
+          className={`inline-block min-w-[14px] min-h-[14px] cursor-pointer bg-[url('/channel/channelIcon.png')] bg-no-repeat bg-auto ${(ICON_POSITIONS[category.visibility] ?? DEFAULT_ICON_POSITIONS)[isExpanded ? 1 : 0]}`}
           onClick={handleTabExpandedClick}
         />
         <div className={`truncate ${isReceptionLobby ? 'text-text-warning' : 'text-text-color-secondary'}`}>{category.name}</div>
         {!isReadonlyChannel && <div className="text-text-muted">{`(${categoryMembers.length}${category.userLimit > 0 ? `/${category.userLimit}` : ''})`}</div>}
-        {!isExpanded && isInCategory && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.svg')] bg-no-repeat bg-cover" />}
+        {!isExpanded && isInCategory && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat bg-cover" />}
       </div>
       <div style={isExpanded ? {} : { display: 'none' }}>
         {sortedCategoryMembers.map((member) => (

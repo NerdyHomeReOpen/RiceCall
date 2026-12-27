@@ -153,7 +153,7 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
       >
         {shouldShowFontbar && (
           <div className="flex gap-[5px] items-center h-[34px] pt-[10px] pl-[10px]">
-            <div className="flex-[0_0_12px] w-[12px] h-[12px] mr-[8px] ml-[10px] bg-[url('/channel/FontButton.svg')] bg-no-repeat bg-center bg-contain" aria-hidden="true" />
+            <div className="flex-[0_0_12px] w-[12px] h-[12px] mr-[8px] ml-[10px] bg-[url('/channel/FontButton.png')] bg-no-repeat bg-center bg-contain" aria-hidden="true" />
             <div className="select-box w-[65px]!">
               <div className="select-box w-full">
                 <select value={fontSize} onChange={handleFontSizeChange}>
@@ -206,21 +206,21 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
         <div className="flex gap-[8px] items-center h-[32px] bg-background-secondary border-t border-t-border" role="tablist">
           <button
             id="btn-def"
-            className="relative w-[42px] h-[32px] p-0 cursor-pointer bg-transparent border-none before:block before:w-[42px] before:h-[32px] before:content-[''] before:bg-no-repeat before:bg-position-[0_-1px] before:opacity-85 hover:before:bg-position-[-42px_-1px] aria-selected:before:bg-position-[0_-32px] ml-[15px] before:bg-[url('/im/deftab.svg')]"
+            className="relative w-[42px] h-[32px] p-0 cursor-pointer bg-transparent border-none before:block before:w-[42px] before:h-[32px] before:content-[''] before:bg-no-repeat before:bg-position-[0_-1px] before:opacity-85 hover:before:bg-position-[-42px_-1px] aria-selected:before:bg-position-[0_-32px] ml-[15px] before:bg-[url('/im/deftab.png')]"
             role="tab"
             aria-selected={activeTab === 'def'}
             onClick={handleDefTabClick}
           />
           <button
             id="btn-other"
-            className="relative w-[42px] h-[32px] p-0 cursor-pointer bg-transparent border-none before:block before:w-[42px] before:h-[32px] before:content-[''] before:bg-no-repeat before:bg-position-[0_-1px] before:opacity-85 hover:before:bg-position-[-42px_-1px] aria-selected:before:bg-position-[0_-32px] before:bg-[url('/im/vipEm_Sign.svg')]"
+            className="relative w-[42px] h-[32px] p-0 cursor-pointer bg-transparent border-none before:block before:w-[42px] before:h-[32px] before:content-[''] before:bg-no-repeat before:bg-position-[0_-1px] before:opacity-85 hover:before:bg-position-[-42px_-1px] aria-selected:before:bg-position-[0_-32px] before:bg-[url('/im/vipEm_Sign.png')]"
             role="tab"
             aria-selected={activeTab === 'other'}
             onClick={handleOtherTabClick}
           />
           <button
             id="btn-vip"
-            className="relative w-[42px] h-[32px] p-0 cursor-pointer bg-transparent border-none before:block before:w-[42px] before:h-[32px] before:content-[''] before:bg-no-repeat before:bg-position-[0_-1px] before:opacity-85 hover:before:bg-position-[-42px_-1px] aria-selected:before:bg-position-[0_-32px] before:bg-[url('/im/viptab.svg')]"
+            className="relative w-[42px] h-[32px] p-0 cursor-pointer bg-transparent border-none before:block before:w-[42px] before:h-[32px] before:content-[''] before:bg-no-repeat before:bg-position-[0_-1px] before:opacity-85 hover:before:bg-position-[-42px_-1px] aria-selected:before:bg-position-[0_-32px] before:bg-[url('/im/viptab.png')]"
             role="tab"
             aria-selected={activeTab === 'vip'}
             onClick={handleVipTabClick}

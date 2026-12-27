@@ -1,7 +1,7 @@
 export type RGB = { r: number; g: number; b: number };
 
 const MAX_RECENT_COLORS = 8;
-const PALETTE_IMAGE_URL = '/skin_palette.svg';
+const PALETTE_IMAGE_URL = '/skin_palette.png';
 
 let paletteCanvas: Promise<CanvasRenderingContext2D> | null = null;
 

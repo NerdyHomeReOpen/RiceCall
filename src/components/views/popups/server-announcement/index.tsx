@@ -24,7 +24,7 @@ const ServerAnnouncementPopup: React.FC<ServerAnnouncementPopupProps> = React.me
         </div>
         <div className="flex items-center justify-center p-[10px] [-webkit-app-region:no-drag]">
           <div
-            className="block w-[14px] h-[14px] cursor-pointer bg-[url('/im/btn-close.svg')] bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-14px_0] active:bg-position-[-28px_0]"
+            className="block w-[14px] h-[14px] cursor-pointer bg-[url('/im/btn-close.png')] bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-14px_0] active:bg-position-[-28px_0]"
             onClick={handleCloseButtonClick}
           />
         </div>

@@ -124,7 +124,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
   return (
     <main className="flex flex-1 flex-col items-center justify-center min-w-0 min-h-0 bg-background" style={isVisible ? {} : { display: 'none' }}>
       <main className="flex flex-col gap-[10px] items-center justify-center w-[226px] h-full">
-        <div className="block min-w-[226px] min-h-[54px] bg-[url('/login_logo.svg')] bg-no-repeat bg-center bg-contain" />
+        <div className="block min-w-[226px] min-h-[54px] bg-[url('/login_logo.png')] bg-no-repeat bg-center bg-contain" />
         <form className="flex flex-col gap-[10px] items-center justify-center w-full h-[60%]" onSubmit={handleSubmit}>
           {isLoading ? (
             <>
@@ -146,7 +146,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                     className="relative flex-1 h-[29px] p-[8px] transition-shadow duration-300 ease-[ease]"
                   />
                   <div
-                    className="relative flex items-center justify-center w-[25px] h-full before:w-[2px] before:h-[20px] before:mr-[3px] before:content-[''] before:bg-[url('/channel/icon_v_split.svg')] before:bg-no-repeat before:bg-[position:0_0] after:w-[20px] after:h-[12px] after:content-[''] after:bg-[url('/login_combobox_triangle.svg')] after:bg-no-repeat after:bg-[position:-7px_0] group-hover:bg-[linear-gradient(to_bottom,var(--select-gradient-start)_0%,var(--select-gradient-mid)_50%,var(--select-gradient-end)_100%)] group-hover:after:bg-[position:-33px_0] active:bg-[linear-gradient(to_bottom,var(--select-gradient-end)_0%,var(--select-gradient-mid)_50%,var(--select-gradient-start)_100%)] active:after:bg-[position:-59px_0]"
+                    className="relative flex items-center justify-center w-[25px] h-full before:w-[2px] before:h-[20px] before:mr-[3px] before:content-[''] before:bg-[url('/channel/icon_v_split.png')] before:bg-no-repeat before:bg-[position:0_0] after:w-[20px] after:h-[12px] after:content-[''] after:bg-[url('/login_combobox_triangle.png')] after:bg-no-repeat after:bg-[position:-7px_0] group-hover:bg-[linear-gradient(to_bottom,var(--select-gradient-start)_0%,var(--select-gradient-mid)_50%,var(--select-gradient-end)_100%)] group-hover:after:bg-[position:-33px_0] active:bg-[linear-gradient(to_bottom,var(--select-gradient-end)_0%,var(--select-gradient-mid)_50%,var(--select-gradient-start)_100%)] active:after:bg-[position:-59px_0]"
                     onClick={handleAccountSelectClick}
                   />
                   <div
@@ -167,7 +167,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                       >
                         {account}
                         <div
-                          className="min-w-[18px] min-h-[18px] cursor-pointer bg-[url('/loading_close.svg')] bg-[position:0_0] bg-cover hover:bg-[position:-18px_0] active:bg-[position:-36px_0]"
+                          className="min-w-[18px] min-h-[18px] cursor-pointer bg-[url('/loading_close.png')] bg-[position:0_0] bg-cover hover:bg-[position:-18px_0] active:bg-[position:-36px_0]"
                           onClick={(e) => {
                             e.stopPropagation();
                             deleteAccount(account);
@@ -199,7 +199,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                     name="rememberAccount"
                     checked={rememberAccount}
                     onChange={handleInputChange}
-                    className="appearance-none cursor-pointer before:block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/ctrl/checkbox_icon.svg')] before:bg-[position:0_0] before:bg-auto checked:before:bg-[position:0_-18px] hover:before:bg-[position:-18px_0] hover:checked:before:bg-[position:-18px_-18px]"
+                    className="appearance-none cursor-pointer before:block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/ctrl/checkbox_icon.png')] before:bg-[position:0_0] before:bg-auto checked:before:bg-[position:0_-18px] hover:before:bg-[position:-18px_0] hover:checked:before:bg-[position:-18px_-18px]"
                     tabIndex={-1}
                   />
                   {t('remember-account')}
@@ -210,7 +210,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                     name="isAutoLoginEnabled"
                     checked={isAutoLoginEnabled}
                     onChange={handleInputChange}
-                    className="appearance-none cursor-pointer before:block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/ctrl/checkbox_icon.svg')] before:bg-[position:0_0] before:bg-auto checked:before:bg-[position:0_-18px] hover:before:bg-[position:-18px_0] hover:checked:before:bg-[position:-18px_-18px]"
+                    className="appearance-none cursor-pointer before:block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/ctrl/checkbox_icon.png')] before:bg-[position:0_0] before:bg-auto checked:before:bg-[position:0_-18px] hover:before:bg-[position:-18px_0] hover:checked:before:bg-[position:-18px_-18px]"
                     tabIndex={-1}
                   />
                   {t('auto-login')}
@@ -231,7 +231,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
       <div className="flex items-center justify-between w-full px-[15px] py-[10px] text-[12px] text-text-color-quaternary bg-footer-background border-t border-t-border">
         <div className="flex gap-[10px] items-center">
           <div
-            className="flex items-end no-underline cursor-pointer hover:text-main-color before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-cover before:bg-[url('/icon_createaccount.svg')] before:bg-no-repeat before:bg-[position:0_0]"
+            className="flex items-end no-underline cursor-pointer hover:text-main-color before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-cover before:bg-[url('/icon_createaccount.png')] before:bg-no-repeat before:bg-[position:0_0]"
             onClick={handleRegisterButtonClick}
           >
             {t('register-account')}
@@ -242,7 +242,7 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
           </div>
         </div>
         <div
-          className="flex items-end no-underline cursor-pointer hover:text-main-color before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-cover before:bg-[url('/icon_getpass.svg')] before:bg-no-repeat before:bg-[position:0_0]"
+          className="flex items-end no-underline cursor-pointer hover:text-main-color before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-cover before:bg-[url('/icon_getpass.png')] before:bg-no-repeat before:bg-[position:0_0]"
           onClick={handleForgotPasswordClick}
         >
           {t('forgot-password')}

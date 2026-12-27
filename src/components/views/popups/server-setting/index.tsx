@@ -510,7 +510,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
                 <div className="input-box col">
                   <div className="flex items-center">
                     <div className="label">{t('wealth')}</div>
-                    <div className="block w-[16px] h-[16px] bg-[url('/golden_pea.svg')] bg-cover" />
+                    <div className="block w-[16px] h-[16px] bg-[url('/golden_pea.png')] bg-cover" />
                   </div>
                   <input name="wealth" type="text" value={server.wealth} readOnly />
                 </div>

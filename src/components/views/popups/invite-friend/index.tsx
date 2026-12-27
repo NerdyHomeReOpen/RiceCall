@@ -88,7 +88,7 @@ const FriendGroupTab: React.FC<FriendGroupTabProps> = React.memo(({ friends, fri
       <div className="flex gap-[2px] items-center h-[25px] p-[5px]">
         <input type="checkbox" checked={isAllSelected} onChange={handleSelectAllChange} />
         <div className="flex flex-row gap-[5px] items-center" onClick={handleTabClick}>
-          <div className={`inline-block min-w-[14px] min-h-[14px] bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`} />
+          <div className={`inline-block min-w-[14px] min-h-[14px] bg-[url('/channel/channelIcon.png')] bg-no-repeat bg-auto ${isExpanded ? 'bg-position-[-14px_0]' : 'bg-position-[0_0]'}`} />
           <div>{friendGroup.name}</div>
           <div>{`(${friendGroupFriends.length})`}</div>
         </div>
@@ -151,7 +151,7 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
       <div className="flex flex-1 items-center justify-center w-full max-h-[45px] border-b border-b-border">
         <div className="min-w-[80%]">
           <div className="group flex items-center pl-[10px] mr-[10px] border border-border rounded-[5px]">
-            <div className="min-w-[20px] min-h-[20px] bg-[url('/channel/channel_search.svg')] bg-no-repeat bg-position-[0_0] group-hover:bg-position-[-20px_0]" />
+            <div className="min-w-[20px] min-h-[20px] bg-[url('/channel/channel_search.png')] bg-no-repeat bg-position-[0_0] group-hover:bg-position-[-20px_0]" />
             <input name="query" type="text" className="flex-1 w-[125px] p-[5px]" placeholder={t('search-friend-placeholder')} value={query} onChange={handleQueryChange} />
           </div>
         </div>

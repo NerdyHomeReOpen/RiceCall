@@ -28,7 +28,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, onSelect })
   return (
     <div className={`relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] pl-[10px] mr-[5px] hover:bg-hover ${isSelected ? 'bg-selected' : ''}`} onClick={handleTabClick}>
       <div
-        className={`inline-block min-w-[14px] min-h-[14px] cursor-pointer bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${channel.isLobby ? 'bg-position-[-56px_-14px]' : { public: 'bg-position-[-14px_0]', member: 'bg-position-[-14px_-14px]', private: 'bg-position-[-28px_-14px]', readonly: 'bg-position-[-42px_-14px]' }[channel.visibility]}`}
+        className={`inline-block min-w-[14px] min-h-[14px] cursor-pointer bg-[url('/channel/channelIcon.png')] bg-no-repeat bg-auto ${channel.isLobby ? 'bg-position-[-56px_-14px]' : { public: 'bg-position-[-14px_0]', member: 'bg-position-[-14px_-14px]', private: 'bg-position-[-28px_-14px]', readonly: 'bg-position-[-42px_-14px]' }[channel.visibility]}`}
       />
       <div className="inline-flex overflow-hidden text-ellipsis text-text-color-secondary whitespace-nowrap">
         {channel.name}

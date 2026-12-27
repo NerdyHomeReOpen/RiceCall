@@ -27,7 +27,7 @@ const MemberInvitationItem: React.FC<MemberInvitationItemProps> = React.memo(({ 
 
   return (
     <div className="flex justify-center w-full">
-      <div className="w-[45px] h-[45px] mr-[15px] cursor-pointer bg-[url('/im/SecretaryLogo.svg')] bg-center bg-cover border border-border">
+      <div className="w-[45px] h-[45px] mr-[15px] cursor-pointer bg-[url('/im/SecretaryLogo.png')] bg-center bg-cover border border-border">
         <Image src={invitation.server.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="sender_avatar" width={45} height={45} loading="lazy" draggable="false" />
       </div>
       <div className="flex-1">

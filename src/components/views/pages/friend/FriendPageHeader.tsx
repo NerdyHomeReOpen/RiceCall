@@ -84,16 +84,16 @@ const FriendPageHeader: React.FC = React.memo(() => {
   return (
     <>
       <div
-        className="relative w-[40px] h-[40px] before:absolute before:-top-px before:-left-px before:z-1 before:content-[''] before:bg-[url('/win_border.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-cover before:min-w-[42px] before:min-h-[42px] after:min-w-[13px] after:min-h-[13px] after:absolute after:right-0 after:bottom-0 after:inline-block after:content-[''] after:bg-[url('/user_state.svg')] after:bg-no-repeat after:bg-position-[0_0] [&[datatype='']]:after:bg-none [&[datatype=dnd]]:after:bg-position-[-13px_0] [&[datatype=idle]]:after:bg-position-[-26px_0] [&[datatype=gn]]:after:bg-position-[-39px_0]"
+        className="relative w-[40px] h-[40px] before:absolute before:-top-px before:-left-px before:z-1 before:content-[''] before:bg-[url('/win_border.png')] before:bg-no-repeat before:bg-position-[0_0] before:bg-cover before:min-w-[42px] before:min-h-[42px] after:min-w-[13px] after:min-h-[13px] after:absolute after:right-0 after:bottom-0 after:inline-block after:content-[''] after:bg-[url('/user_state.png')] after:bg-no-repeat after:bg-position-[0_0] [&[datatype='']]:after:bg-none [&[datatype=dnd]]:after:bg-position-[-13px_0] [&[datatype=idle]]:after:bg-position-[-26px_0] [&[datatype=gn]]:after:bg-position-[-39px_0]"
         datatype=""
       >
         <Image src={user.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="user_avatar" width={40} height={40} loading="lazy" draggable="false" />
       </div>
       <div className="flex flex-col justify-between h-[40px] overflow-hidden">
         <div className="flex gap-[2px] items-center">
-          <div className="min-w-[16px] min-h-[16px] bg-[url('/im/LV.svg')] bg-no-repeat bg-position-[0_0] bg-auto" />
+          <div className="min-w-[16px] min-h-[16px] bg-[url('/im/LV.png')] bg-no-repeat bg-position-[0_0] bg-auto" />
           <LevelIcon level={user.level} xp={user.xp} requiredXp={user.requiredXp} showTooltip={true} />
-          <div className="min-w-[16px] min-h-[16px] ml-[20px] bg-[url('/silver_pea.svg')] bg-no-repeat bg-cover border-none" />
+          <div className="min-w-[16px] min-h-[16px] ml-[20px] bg-[url('/silver_pea.png')] bg-no-repeat bg-cover border-none" />
           <div className="text-text-color-quaternary text-left">{userWealth}</div>
           {userHasVip && <div className={`vip-icon vip-${user.vip}`} />}
         </div>
@@ -114,7 +114,7 @@ const FriendPageHeader: React.FC = React.memo(() => {
           onCompositionEnd={handleSignatureInputCompositionEnd}
         />
         <div
-          className="hidden group-focus-within/signature:flex w-[18px] h-[18px] bg-no-repeat bg-center bg-contain before:block before:min-w-[18px] before:min-h-[18px] before:cursor-pointer before:content-[''] before:bg-[url('/channel/FaceButton.svg')] before:bg-no-repeat before:bg-position-[0_0] hover:before:bg-position-[-18px_0] active:before:bg-position-[-36px_0]"
+          className="hidden group-focus-within/signature:flex w-[18px] h-[18px] bg-no-repeat bg-center bg-contain before:block before:min-w-[18px] before:min-h-[18px] before:cursor-pointer before:content-[''] before:bg-[url('/channel/FaceButton.png')] before:bg-no-repeat before:bg-position-[0_0] hover:before:bg-position-[-18px_0] active:before:bg-position-[-36px_0]"
           onMouseDown={handleEmojiPickerClick}
         />
       </div>

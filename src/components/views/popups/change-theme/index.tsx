@@ -15,18 +15,18 @@ import { useContextMenu } from '@/providers/ContextMenu';
 
 // Preset theme tiles: handleThemeSelect reads --header-image / --main-color / --secondary-color back with getComputedStyle.
 const PRESET_THEMES = [
-  "bg-black bg-[url('/skin/57KJ57SF5Zue5oa2_preview.svg')] [--header-image:url('/skin/57KJ57SF5Zue5oa2.svg')] [--main-color:#f6e6d7] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/57SU55yf56ul5bm0_preview.svg')] [--header-image:url('/skin/57SU55yf56ul5bm0.svg')] [--main-color:#1b71ac] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/5Y+v5oSb6LKT5ZKq_preview.svg')] [--header-image:url('/skin/5Y+v5oSb6LKT5ZKq.svg')] [--main-color:#efd1ab] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/6YKj5LiA5bm0_preview.svg')] [--header-image:url('/skin/6YKj5LiA5bm0.svg')] [--main-color:#d4be99] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_greenmood_preview.svg')] [--header-image:url('/skin/img_greenmood.svg')] [--main-color:#89c68b] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_sunflower_preview.svg')] [--header-image:url('/skin/img_sunflower.svg')] [--main-color:#edd569] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_sunset_preview.svg')] [--header-image:url('/skin/img_sunset.svg')] [--main-color:#7464ad] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_colddrink_preview.svg')] [--header-image:url('/skin/img_colddrink.svg')] [--main-color:#e3908f] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_pebble_preview.svg')] [--header-image:url('/skin/img_pebble.svg')] [--main-color:#a4cfd5] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_love_preview.svg')] [--header-image:url('/skin/img_love.svg')] [--main-color:#aa7a52] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_hamburger_preview.svg')] [--header-image:url('/skin/img_hamburger.svg')] [--main-color:#591234] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_coastline_preview.svg')] [--header-image:url('/skin/img_coastline.svg')] [--main-color:#313131] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/57KJ57SF5Zue5oa2_preview.jpg')] [--header-image:url('/skin/57KJ57SF5Zue5oa2.jpg')] [--main-color:#f6e6d7] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/57SU55yf56ul5bm0_preview.jpg')] [--header-image:url('/skin/57SU55yf56ul5bm0.jpg')] [--main-color:#1b71ac] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/5Y+v5oSb6LKT5ZKq_preview.jpg')] [--header-image:url('/skin/5Y+v5oSb6LKT5ZKq.jpg')] [--main-color:#efd1ab] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/6YKj5LiA5bm0_preview.jpg')] [--header-image:url('/skin/6YKj5LiA5bm0.jpg')] [--main-color:#d4be99] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_greenmood_preview.jpg')] [--header-image:url('/skin/img_greenmood.jpg')] [--main-color:#89c68b] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_sunflower_preview.jpg')] [--header-image:url('/skin/img_sunflower.jpg')] [--main-color:#edd569] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_sunset_preview.jpg')] [--header-image:url('/skin/img_sunset.jpg')] [--main-color:#7464ad] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_colddrink_preview.jpg')] [--header-image:url('/skin/img_colddrink.jpg')] [--main-color:#e3908f] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_pebble_preview.jpg')] [--header-image:url('/skin/img_pebble.jpg')] [--main-color:#a4cfd5] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_love_preview.jpg')] [--header-image:url('/skin/img_love.jpg')] [--main-color:#aa7a52] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_hamburger_preview.jpg')] [--header-image:url('/skin/img_hamburger.jpg')] [--main-color:#591234] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_coastline_preview.jpg')] [--header-image:url('/skin/img_coastline.jpg')] [--main-color:#313131] [--secondary-color:#fff]",
   'bg-black bg-[linear-gradient(to_bottom,#0073c6,#0073c6)] [--header-image:linear-gradient(to_bottom,#0073c6,#0073c6)] [--main-color:#0073c6] [--secondary-color:#fff]',
   'bg-black bg-[linear-gradient(to_bottom,#6d95da,#6d95da)] [--header-image:linear-gradient(to_bottom,#6d95da,#6d95da)] [--main-color:#6d95da] [--secondary-color:#fff]',
   'bg-black bg-[linear-gradient(to_bottom,#91b719,#729714)] [--header-image:linear-gradient(to_bottom,#91b719,#729714)] [--main-color:#91b719] [--secondary-color:#fff]',
@@ -210,7 +210,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="flex flex-col h-full bg-[url('/channel/dialog_body_bg.svg')] bg-no-repeat bg-center bg-cover">
+        <div className="flex flex-col h-full bg-[url('/dialog_body_bg.png')] bg-no-repeat bg-center bg-cover">
           <div className="flex w-full mr-[30px]">
             <div className="w-full m-px rounded-[8px]">
               <div>
@@ -239,14 +239,14 @@ const ChangeThemePopup: React.FC = React.memo(() => {
                     />
                   ))}
                   <div
-                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight bg-[url('/palette.svg')]"
+                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight bg-[url('/palette.png')]"
                     onClick={handleColorSelectButtonClick}
                   />
                   {customThemes.slice(0, 7).map((customTheme, i) => (
                     <CustomThemeItem key={`custom-${i}`} index={i} customTheme={customTheme} onThemeSelect={handleThemeSelect} onThemeRemove={handleThemeRemove} />
                   ))}
                   <div
-                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight min-w-[60px] min-h-[60px] bg-[url('/user_defined.svg')] hover:bg-position-[-58px_0] active:bg-position-[-116px_0]"
+                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight min-w-[60px] min-h-[60px] bg-[url('/user_defined.png')] hover:bg-position-[-58px_0] active:bg-position-[-116px_0]"
                     onClick={handleUploadImageButtonClick}
                   />
                   <input type="file" ref={imageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
@@ -255,7 +255,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
                   <div className="absolute top-[100px] left-[100px] p-[5px] bg-background shadow-box-shadow">
                     <div
                       ref={colorSelectorRef}
-                      className="w-[270px] h-[105px] cursor-crosshair bg-[url('/skin_palette.svg')] bg-no-repeat bg-position-[0_0] bg-cover"
+                      className="w-[270px] h-[105px] cursor-crosshair bg-[url('/skin_palette.png')] bg-no-repeat bg-position-[0_0] bg-cover"
                       onMouseDown={handleColorSelect}
                       onMouseMove={handleColorSelect}
                     />
@@ -263,11 +263,11 @@ const ChangeThemePopup: React.FC = React.memo(() => {
                       <div className="w-[60px] h-[25px]" style={{ backgroundColor: toRGBString(pickedColor) }} />
                       <div className="flex items-center justify-between">
                         <div
-                          className="w-[56px] h-[25px] mr-[3px] cursor-pointer border border-border bg-[url('/palette_ok.svg')] bg-no-repeat bg-center bg-auto hover:bg-hover"
+                          className="w-[56px] h-[25px] mr-[3px] cursor-pointer border border-border bg-[url('/palette_ok.png')] bg-no-repeat bg-center bg-auto hover:bg-hover"
                           onClick={handleColorSaveButtonClick}
                         />
                         <div
-                          className="w-[56px] h-[25px] cursor-pointer border border-border bg-[url('/palette_cancel.svg')] bg-no-repeat bg-center bg-auto hover:bg-hover"
+                          className="w-[56px] h-[25px] cursor-pointer border border-border bg-[url('/palette_cancel.png')] bg-no-repeat bg-center bg-auto hover:bg-hover"
                           onClick={handleColorCancelButtonClick}
                         />
                       </div>

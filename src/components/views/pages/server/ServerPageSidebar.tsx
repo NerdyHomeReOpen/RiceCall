@@ -166,35 +166,35 @@ const ServerPageSidebar: React.FC = React.memo(() => {
     <>
       <div className="relative flex gap-[5px] items-center p-[8px] border-b border-b-border">
         <div
-          className="relative w-[50px] h-[50px] cursor-pointer before:absolute before:top-[-1px] before:left-[-1px] before:z-1 before:min-w-[52px] before:min-h-[52px] before:content-[''] before:bg-[url('/channel/server_logo_border.svg')] before:bg-no-repeat before:bg-[position:0_0] before:bg-cover"
+          className="relative w-[50px] h-[50px] cursor-pointer before:absolute before:top-[-1px] before:left-[-1px] before:z-1 before:min-w-[52px] before:min-h-[52px] before:content-[''] before:bg-[url('/channel/server_logo_border.png')] before:bg-no-repeat before:bg-[position:0_0] before:bg-cover"
           onClick={handleServerAvatarClick}
         >
           <Image src={currentServer.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={50} height={50} loading="lazy" draggable="false" />
         </div>
         <div className="flex flex-1 flex-col gap-[10px] justify-between overflow-hidden">
           <div className="flex gap-[5px] items-center justify-start">
-            {!!currentServer.isVerified && <div className="min-w-[12px] min-h-[12px] bg-[url('/icon_verify.svg')] bg-no-repeat bg-[position:0_0]" title={t('official-verified-server')} />}
+            {!!currentServer.isVerified && <div className="min-w-[12px] min-h-[12px] bg-[url('/icon_verify.png')] bg-no-repeat bg-[position:0_0]" title={t('official-verified-server')} />}
             <div className="line-clamp-2 text-ellipsis text-text-color-quaternary wrap-break-word">{currentServer.name} </div>
           </div>
           <div className="flex gap-[5px] items-center justify-start">
-            <div className="flex items-center justify-start min-w-[75px] text-text-color-quaternary text-shadow-[0_1px_0_var(--text-shadow-light)] before:relative before:min-w-[12px] before:min-h-[12px] before:mr-[2px] before:content-[''] before:bg-no-repeat before:bg-[position:0_0] before:bg-[url('/channel/ID.svg')]">
+            <div className="flex items-center justify-start min-w-[75px] text-text-color-quaternary text-shadow-[0_1px_0_var(--text-shadow-light)] before:relative before:min-w-[12px] before:min-h-[12px] before:mr-[2px] before:content-[''] before:bg-no-repeat before:bg-[position:0_0] before:bg-[url('/channel/ID.png')]">
               {currentServer.specialId || currentServer.displayId}
             </div>
-            <div className="flex items-center justify-start min-w-[55px] text-text-color-quaternary text-shadow-[0_1px_0_var(--text-shadow-light)] before:relative before:min-w-[12px] before:min-h-[12px] before:mr-[2px] before:content-[''] before:bg-no-repeat before:bg-[position:0_0] before:bg-[url('/channel/member.svg')]">
+            <div className="flex items-center justify-start min-w-[55px] text-text-color-quaternary text-shadow-[0_1px_0_var(--text-shadow-light)] before:relative before:min-w-[12px] before:min-h-[12px] before:mr-[2px] before:content-[''] before:bg-no-repeat before:bg-[position:0_0] before:bg-[url('/channel/member.png')]">
               {onlineMembers.length}
             </div>
             <div className="flex flex-1 gap-[5px] items-center justify-end">
               <div
-                className="min-w-[20px] min-h-[16px] cursor-pointer bg-[url('/channel/icon_invite_friend.svg')] bg-no-repeat bg-[position:0_0] hover:bg-[position:-20px_0] active:bg-[position:-40px_0]"
+                className="min-w-[20px] min-h-[16px] cursor-pointer bg-[url('/channel/icon_invite_friend.png')] bg-no-repeat bg-[position:0_0] hover:bg-[position:-20px_0] active:bg-[position:-40px_0]"
                 onClick={handleInviteFriendClick}
               />
-              <div className="min-w-[2px] min-h-[16px] bg-[url('/icon_v_split.svg')] bg-no-repeat bg-[position:0_0] bg-auto" />
+              <div className="min-w-[2px] min-h-[16px] bg-[url('/icon_v_split.png')] bg-no-repeat bg-[position:0_0] bg-auto" />
               <div
-                className="relative min-w-[24px] min-h-[16px] cursor-pointer bg-[url('/channel/icon_group_option.svg')] bg-no-repeat bg-[position:0_0] hover:bg-[position:-24px_0] active:bg-[position:-48px_0]"
+                className="relative min-w-[24px] min-h-[16px] cursor-pointer bg-[url('/channel/icon_group_option.png')] bg-no-repeat bg-[position:0_0] hover:bg-[position:-24px_0] active:bg-[position:-48px_0]"
                 onClick={handleServerSettingClick}
               >
                 <div
-                  className={`absolute inline-block min-w-[24px] min-h-[24px] cursor-pointer bg-[url('/icon_notice_overlay.svg')] bg-no-repeat bg-cover ${hasNewMemberApplications ? 'bg-[position:-24px_0]' : 'bg-[position:0_0]'}`}
+                  className={`absolute inline-block min-w-[24px] min-h-[24px] cursor-pointer bg-[url('/icon_notice_overlay.png')] bg-no-repeat bg-cover ${hasNewMemberApplications ? 'bg-[position:-24px_0]' : 'bg-[position:0_0]'}`}
                 />
               </div>
             </div>
@@ -203,7 +203,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
       </div>
       <div className="flex items-center w-full h-[35px]">
         <div
-          className={`relative min-w-[20px] min-h-[20px] ml-[8px] bg-[url('/channel/NetworkStatus.svg')] bg-no-repeat ${CONNECT_STATUS_POSITIONS[connectStatus] ?? 'bg-[position:0_0]'} has-hover-text`}
+          className={`relative min-w-[20px] min-h-[20px] ml-[8px] bg-[url('/channel/NetworkStatus.png')] bg-no-repeat ${CONNECT_STATUS_POSITIONS[connectStatus] ?? 'bg-[position:0_0]'} has-hover-text`}
         >
           <div className={'hover-text'}>
             {`${t('latency', { 0: latency || '-' })}`}
@@ -224,7 +224,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
             </div>
           </div>
           <div
-            className="min-h-[8px] cursor-ns-resize bg-[url('/channel/chn_tree_split.svg')] bg-no-repeat bg-[position:50%_0]"
+            className="min-h-[8px] cursor-ns-resize bg-[url('/channel/chn_tree_split.png')] bg-no-repeat bg-[position:50%_0]"
             onPointerDown={handleQueueListHandleDown}
             onPointerMove={handleQueueListHandleMove}
           />
@@ -234,16 +234,16 @@ const ServerPageSidebar: React.FC = React.memo(() => {
       <div className="flex flex-1 flex-col min-w-0 min-h-0 overflow-y-auto" onContextMenu={handleChannelListContextMenu}>
         <div className="flex flex-col">{isCurrentTab ? <ChannelTab key={currentChannel.channelId} channel={currentChannel} /> : sortedChannels.map(renderChannelListItem)}</div>
       </div>
-      <div className="min-h-[1px] bg-[url('/channel/spliter_SpecialMenu.svg')] bg-no-repeat bg-[position:50%_0]" />
+      <div className="min-h-[1px] bg-[url('/channel/spliter_SpecialMenu.png')] bg-no-repeat bg-[position:50%_0]" />
       <div className="relative flex items-center justify-center">
         <div
-          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-transform duration-200 ease-[ease] before:inline-block before:w-[15px] before:min-w-[18px] before:h-[15px] before:min-h-[18px] before:mr-[4px] before:content-[''] before:bg-no-repeat before:bg-auto before:bg-[url('/channel/rdb_cur_channel.svg')] ${isCurrentTab ? "text-text-color-quaternary -translate-y-px before:bg-[position:0_-18px] after:absolute after:top-[-15px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.svg')] after:bg-no-repeat after:bg-[position:0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary before:bg-[position:0_0]'}`}
+          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-transform duration-200 ease-[ease] before:inline-block before:w-[15px] before:min-w-[18px] before:h-[15px] before:min-h-[18px] before:mr-[4px] before:content-[''] before:bg-no-repeat before:bg-auto before:bg-[url('/channel/rdb_cur_channel.png')] ${isCurrentTab ? "text-text-color-quaternary -translate-y-px before:bg-[position:0_-18px] after:absolute after:top-[-15px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.png')] after:bg-no-repeat after:bg-[position:0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary before:bg-[position:0_0]'}`}
           onClick={handleCurrentChannelTabClick}
         >
           {t('current-channel')}
         </div>
         <div
-          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-transform duration-200 ease-[ease] before:inline-block before:w-[15px] before:min-w-[18px] before:h-[15px] before:min-h-[18px] before:mr-[4px] before:content-[''] before:bg-no-repeat before:bg-auto before:bg-[url('/channel/rdb_all_channel.svg')] ${isAllTab ? "text-text-color-quaternary -translate-y-px before:bg-[position:0_-18px] after:absolute after:top-[-15px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.svg')] after:bg-no-repeat after:bg-[position:0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary before:bg-[position:0_0]'}`}
+          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-transform duration-200 ease-[ease] before:inline-block before:w-[15px] before:min-w-[18px] before:h-[15px] before:min-h-[18px] before:mr-[4px] before:content-[''] before:bg-no-repeat before:bg-auto before:bg-[url('/channel/rdb_all_channel.png')] ${isAllTab ? "text-text-color-quaternary -translate-y-px before:bg-[position:0_-18px] after:absolute after:top-[-15px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.png')] after:bg-no-repeat after:bg-[position:0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary before:bg-[position:0_0]'}`}
           onClick={handleAllChannelTabClick}
         >
           {t('all-channel')}

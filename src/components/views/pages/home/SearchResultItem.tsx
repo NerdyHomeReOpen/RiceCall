@@ -23,7 +23,7 @@ const SearchResultItem: React.FC<SearchResultItemProps> = React.memo(({ server, 
       <div className="flex flex-1 flex-col justify-around w-full h-full ml-[10px] truncate">
         <div className="text-text-color-quaternary">{server.name}</div>
         <div className="flex items-center text-text-color-quaternary">
-          <div className="min-w-[12px] min-h-[12px] mr-[5px] bg-[url('/channel/ID.svg')] bg-no-repeat bg-position-[0_0]" />
+          <div className="min-w-[12px] min-h-[12px] mr-[5px] bg-[url('/channel/ID.png')] bg-no-repeat bg-position-[0_0]" />
           <div className="truncate">{server.specialId || server.displayId}</div>
         </div>
       </div>
