@@ -8,6 +8,8 @@ export interface PopupSizeConfig {
 export interface PopupHeaderConfig {
   buttons: ('minimize' | 'maximize' | 'close')[];
   hideHeader: boolean;
+  /** The popup draws a frame of its own instead of the common one. */
+  hideFrame?: boolean;
 }
 
 export interface PopupBehaviorConfig {
@@ -21,6 +23,7 @@ interface PopupConfig {
   title: string;
   buttons: ('close' | 'minimize' | 'maximize')[];
   hideHeader: boolean;
+  hideFrame?: boolean;
   resizable: boolean;
   maximizable: boolean;
   fullscreenable: boolean;
@@ -111,7 +114,7 @@ export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
   networkDiagnosis: { buttons: ['close'], hideHeader: false },
   rtcDisconnect: { buttons: ['close'], hideHeader: false },
   searchUser: { buttons: ['close'], hideHeader: false },
-  serverAnnouncement: { buttons: ['close'], hideHeader: true },
+  serverAnnouncement: { buttons: ['close'], hideHeader: true, hideFrame: true },
   serverApp: { buttons: ['close'], hideHeader: false },
   serverBroadcast: { buttons: ['close'], hideHeader: false },
   serverSetting: { buttons: ['close'], hideHeader: false },

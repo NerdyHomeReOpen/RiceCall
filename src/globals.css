@@ -1096,8 +1096,38 @@
     @apply flex! flex-row! gap-[5px] items-center;
   }
 
+  /*
+   * The frame of every small window, which is a window of its own on the desktop and a box in the page in the web version. The line lies on top
+   * of the content and lets the pointer through.
+   */
+  .popup-frame {
+    @apply isolate p-px bg-main-color;
+  }
+
+  .popup-frame::after {
+    @apply absolute inset-0 z-20 pointer-events-none;
+
+    content: '';
+    border-image: url('/win_border.png') 5 15 / 5px 15px;
+  }
+
+  /*
+   * On a screen scaled to 150%, for example, the middle of a pixel lies exactly between two lines of the picture, and each part of the frame
+   * could take another one of them. A slightly smaller width prevents that.
+   */
+  @media (1.01dppx <= resolution <= 1.99dppx) {
+    .popup-frame::after {
+      border-image-width: 4.9px 14.7px;
+    }
+  }
+
   .popup-wrapper {
     @apply flex flex-1 flex-col overflow-hidden bg-popup-background;
+  }
+
+  /* The lower corners of the picture of the footer are round. */
+  .popup-frame > .popup-wrapper {
+    @apply rounded-b-[3px];
   }
 
   .popup-wrapper:focus {
@@ -1182,6 +1212,8 @@
 
   .popup-body {
     @apply flex flex-1 min-h-0;
+
+    border-image: url('/dialog_body_bg.png') 5 fill / 5px;
   }
 
   .popup-sidebar {
@@ -1195,7 +1227,9 @@
   }
 
   .popup-footer {
-    @apply flex gap-[10px] items-center justify-end px-[8px] py-[6px] bg-footer-background border-t border-t-border;
+    @apply flex shrink-0 gap-[10px] items-center justify-end h-[40px] px-[10px] bg-footer-background;
+
+    border-image: url('/dialog_bottom_bg.png') 1 5 5 fill / 1px 5px 5px;
   }
 
   .dialog-content {
