@@ -27,7 +27,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(({ server, applicatio
               <Image src={server.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={40} height={40} loading="lazy" draggable="false" />
             </div>
             <div className="flex flex-1 flex-col min-w-0 -mb-[4px] pl-[10px]">
-              <div className="label link-text relative top-[2px] py-[4px] text-text-popup-name" onClick={onServerNameLinkClick}>
+              <div className="label link-text py-[4px] text-text-popup-name" onClick={onServerNameLinkClick}>
                 {server.name}
               </div>
               <div className="label pt-[5px] pb-[4px] text-text-color-quaternary">{`ID: ${server.specialId || server.displayId}`}</div>
@@ -35,11 +35,11 @@ const SendSection: React.FC<SendSectionProps> = React.memo(({ server, applicatio
           </div>
           <div className="flex flex-col">
             <div className="label py-px">{t('apply-member-note')}</div>
-            <div className="label relative top-[3px] py-px text-text-popup-hint">{server.applyNotice || t('none')}</div>
+            <div className="label py-px text-text-popup-hint">{server.applyNotice || t('none')}</div>
           </div>
           <div className="h-px bg-popup-line-member" />
           <div className="flex flex-col">
-            <div className="label relative top-[4px] py-[4px]">{t('note')}</div>
+            <div className="label py-[4px]">{t('note')}</div>
             <textarea className="field w-[393px] h-[55px]" value={applicationDescription} onChange={onApplicationDescriptionChange} />
           </div>
         </div>

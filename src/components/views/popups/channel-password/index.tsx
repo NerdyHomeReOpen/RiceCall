@@ -29,7 +29,7 @@ const ChannelPasswordPopup: React.FC<ChannelPasswordPopupProps> = React.memo(({ 
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-rows grid-cols-[minmax(62px,max-content)_minmax(0,150px)] pt-[20px] pl-[30px]">
+        <div className="dialog-rows grid-cols-[minmax(62px,max-content)_minmax(0,150px)] gap-x-[5px] pt-[20px] pl-[30px]">
           <div className="label">{t('please-enter-the-channel-password')}</div>
           <input className="field" type="text" maxLength={4} onChange={handlePasswordChange} />
         </div>

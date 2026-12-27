@@ -86,8 +86,8 @@ const KickMemberFromChannelPopup: React.FC<KickMemberFromChannelPopupProps> = Re
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        {/* A question of several lines takes its room from the space above it. */}
-        <div className="dialog-form gap-0 px-0 pt-0 before:h-[30px] before:min-h-[4px] before:content-['']">
+        {/* A question of several lines takes its room from the space above it, up to the one inside its own row. */}
+        <div className="dialog-form gap-0 px-0 pt-0 before:h-[37px] before:min-h-0 before:-mb-[7px] before:content-['']">
           <div className="dialog-question gap-[4px]">
             <div className="dialog-icon alert" />
             <div className="label shrink min-w-0">{t('confirm-kick-user-from-channel', { '0': member.properties.nickname || member.name, '1': channel.name })}</div>
