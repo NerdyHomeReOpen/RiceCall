@@ -78,14 +78,14 @@ const FriendPageSidebar: React.FC = React.memo(() => {
       </div>
       <div className="flex gap-[10px] items-center justify-center p-[6px] bg-sidebar border-t border-t-border rounded-bl-[5px]">
         <div
-          className="flex items-center justify-center px-[20px] py-[4px] text-text-color-quaternary text-left cursor-pointer bg-background border border-border rounded-[5px] hover:bg-hover before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-no-repeat before:bg-[url('/im/add_group.png')]"
+          className="button shrink min-w-0 h-auto min-h-[25px] text-text-color-quaternary text-left before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-no-repeat before:bg-[url('/im/add_group.png')]"
           datatype="addGroup"
           onClick={handleCreateFriendGroupButtonClick}
         >
           {t('create-friend-group')}
         </div>
         <div
-          className="flex items-center justify-center px-[20px] py-[4px] text-text-color-quaternary text-left cursor-pointer bg-background border border-border rounded-[5px] hover:bg-hover before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-no-repeat before:bg-[url('/im/add_friend.png')]"
+          className="button shrink min-w-0 h-auto min-h-[25px] text-text-color-quaternary text-left before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-no-repeat before:bg-[url('/im/add_friend.png')]"
           datatype="addFriend"
           onClick={handleAddFriendButtonClick}
         >

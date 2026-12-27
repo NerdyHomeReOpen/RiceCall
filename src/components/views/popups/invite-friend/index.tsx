@@ -150,9 +150,9 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
     <div className="popup-wrapper">
       <div className="flex flex-1 items-center justify-center w-full max-h-[45px] border-b border-b-border">
         <div className="w-[80%]">
-          <div className="group flex items-center pl-[10px] mr-[10px] border border-border rounded-[5px]">
-            <div className="min-w-[20px] min-h-[20px] bg-[url('/channel/channel_search.png')] bg-no-repeat bg-position-[0_0] group-hover:bg-position-[-20px_0]" />
-            <input name="query" type="text" className="flex-1 w-[125px] p-[5px]" placeholder={t('search-friend-placeholder')} value={query} onChange={handleQueryChange} />
+          <div className="search-box w-auto mr-[10px]">
+            <div className="search-icon" />
+            <input name="query" type="text" className="search-input" placeholder={t('search-friend-placeholder')} value={query} onChange={handleQueryChange} />
           </div>
         </div>
         <div className={`button ${selectedUserIds.length === 0 ? 'disabled' : ''}`} onClick={handleInviteFriendButtonClick}>

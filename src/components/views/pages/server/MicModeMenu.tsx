@@ -39,7 +39,7 @@ const MicModeMenu: React.FC = React.memo(() => {
   };
 
   return (
-    <div className="mic-mode-menu absolute right-0 bottom-full z-10000 flex flex-col justify-around w-[250px] p-[10px] overflow-hidden cursor-default bg-background rounded-[3px] shadow-box-shadow">
+    <div className="mic-mode-menu floating absolute right-0 bottom-full z-10000 flex flex-col justify-around w-[250px] p-[10px] overflow-hidden cursor-default bg-background rounded-[3px]">
       <div className="col">
         <div className="label">{t('current-speaking-mode')}</div>
         <div className="input-box row">

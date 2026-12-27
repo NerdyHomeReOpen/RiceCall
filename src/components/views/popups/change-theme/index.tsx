@@ -252,7 +252,7 @@ const ChangeThemePopup: React.FC = React.memo(() => {
                   <input type="file" ref={imageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
                 </div>
                 {isColorPickerVisible && (
-                  <div className="absolute top-[100px] left-[100px] p-[5px] bg-background shadow-box-shadow">
+                  <div className="floating absolute top-[100px] left-[100px] p-[5px] bg-background">
                     <div
                       ref={colorSelectorRef}
                       className="w-[270px] h-[105px] cursor-crosshair bg-[url('/skin_palette.png')] bg-no-repeat bg-position-[0_0] bg-cover"

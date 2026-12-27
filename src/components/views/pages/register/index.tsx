@@ -164,9 +164,9 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
   };
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-background-secondary" style={isVisible ? {} : { display: 'none' }}>
-      <main className="flex flex-1 flex-col items-center justify-center w-full h-[60%]">
-        <form className="flex flex-col gap-[10px] items-center justify-center w-[300px]" onSubmit={handleSubmit}>
+    <main className="flex flex-1 flex-col items-center min-h-0 bg-background-secondary" style={isVisible ? {} : { display: 'none' }}>
+      <main className="flex flex-1 flex-col items-center w-full min-h-0 overflow-y-auto">
+        <form className="flex flex-col gap-[8px] items-center justify-center w-[300px] my-auto" onSubmit={handleSubmit}>
           {isLoading ? (
             <>
               <div className="text-[12px] text-text-color-secondary">{`${t('registering')}...`}</div>
@@ -184,8 +184,8 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-account')}
-                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-input-inset hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
-                    style={accountError ? { borderColor: 'var(--text-warning)' } : {}}
+                    className="field flex-1 h-[30px] px-[7px]"
+                    aria-invalid={!!accountError}
                   />
                 </div>
                 {accountError ? <div className="ml-[80px] text-text-warning">{accountError}</div> : <div className="ml-[80px] text-text-color-quaternary">{t('account-hint')}</div>}
@@ -200,8 +200,8 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-password')}
-                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-input-inset hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
-                    style={passwordError ? { borderColor: 'var(--text-warning)' } : {}}
+                    className="field flex-1 h-[30px] px-[7px]"
+                    aria-invalid={!!passwordError}
                   />
                 </div>
                 {passwordError ? <div className="ml-[80px] text-text-warning">{passwordError}</div> : <div className="ml-[80px] text-text-color-quaternary">{t('password-hint')}</div>}
@@ -216,8 +216,8 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-password-again')}
-                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-input-inset hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
-                    style={confirmPasswordError ? { borderColor: 'var(--text-warning)' } : {}}
+                    className="field flex-1 h-[30px] px-[7px]"
+                    aria-invalid={!!confirmPasswordError}
                   />
                 </div>
                 {confirmPasswordError ? (
@@ -236,8 +236,8 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-email')}
-                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-input-inset hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
-                    style={emailError ? { borderColor: 'var(--text-warning)' } : {}}
+                    className="field flex-1 h-[30px] px-[7px]"
+                    aria-invalid={!!emailError}
                   />
                 </div>
                 {emailError ? <div className="ml-[80px] text-text-warning">{emailError}</div> : <div className="ml-[80px] text-text-color-quaternary">{t('email-hint')}</div>}
@@ -251,8 +251,8 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                     onChange={handleInputChange}
                     onBlur={handleInputBlur}
                     placeholder={t('please-input-nickname')}
-                    className="relative flex-1 h-[29px] p-[8px] bg-background border border-border shadow-input-inset hover:border-border-secondary transition-shadow duration-300 ease-[ease]"
-                    style={usernameError ? { borderColor: 'var(--text-warning)' } : {}}
+                    className="field flex-1 h-[30px] px-[7px]"
+                    aria-invalid={!!usernameError}
                   />
                 </div>
                 {usernameError ? <div className="ml-[80px] text-text-warning">{usernameError}</div> : <div className="ml-[80px] text-text-color-quaternary">{t('nickname-hint')}</div>}

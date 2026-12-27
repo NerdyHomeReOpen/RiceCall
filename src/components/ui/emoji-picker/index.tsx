@@ -158,7 +158,7 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
     return (
       <div
         ref={emojiPickerRef}
-        className={`context-menu-container absolute z-10000 box-border flex flex-col pr-px pb-px overflow-hidden bg-background rounded-[2px] shadow-box-shadow ${!shouldShowFontbar ? 'h-[200px]' : ''}`}
+        className={`context-menu-container floating absolute z-10000 box-border flex flex-col pr-px pb-px overflow-hidden bg-background rounded-[2px] ${!shouldShowFontbar ? 'h-[200px]' : ''}`}
         style={isVisible ? { left: pickerX, top: pickerY, position: 'fixed' } : { opacity: 0, position: 'fixed' }}
         onMouseDown={(e) => e.stopPropagation()}
       >
@@ -166,19 +166,17 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
           <div className="flex gap-[5px] items-center h-[34px] pt-[10px] pl-[10px]">
             <div className="flex-[0_0_12px] w-[12px] h-[12px] mr-[8px] ml-[10px] bg-[url('/channel/FontButton.png')] bg-no-repeat bg-center bg-contain" aria-hidden="true" />
             <div className="select-box w-[65px]!">
-              <div className="select-box w-full">
-                <select value={fontSize} onChange={handleFontSizeChange}>
-                  {Array.from({ length: 17 }, (_, i) => (
-                    <option key={i} value={`${i + 8}px`}>
-                      {i + 8}px
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <select value={fontSize} onChange={handleFontSizeChange}>
+                {Array.from({ length: 17 }, (_, i) => (
+                  <option key={i} value={`${i + 8}px`}>
+                    {i + 8}px
+                  </option>
+                ))}
+              </select>
             </div>
-            <div className="group select-box w-[90px]! ml-[8px] cursor-pointer" onMouseDown={handleColorPickerClick}>
-              <div className="flex items-center w-full h-[28px] pr-[25px] bg-background border border-border shadow-input-inset group-hover:border-border-secondary">
-                <div className="w-[50px] h-[17px] ml-[6px] border border-border" style={{ backgroundColor: selectedColor }} />
+            <div className="select-box w-[90px]! ml-[8px] cursor-pointer" onMouseDown={handleColorPickerClick}>
+              <div className="color-box flex items-center w-full h-[23px] pl-[5px]">
+                <div className="w-[50px] h-[13px] border border-border" style={{ backgroundColor: selectedColor }} />
               </div>
             </div>
           </div>

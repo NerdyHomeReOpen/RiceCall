@@ -135,42 +135,31 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
             <>
               <div className="flex flex-col w-full max-w-[400px]">
                 <div className="block w-auto mb-[5px] text-text-color-secondary text-left">{t('account')}</div>
-                <div className="group relative flex border border-border shadow-input-inset hover:border-border-secondary" ref={comboRef}>
-                  <input
-                    type="text"
-                    name="account"
-                    autoComplete="username"
-                    value={account}
-                    onChange={handleInputChange}
-                    placeholder={t('please-input-account')}
-                    className="relative flex-1 h-[29px] p-[8px] transition-shadow duration-300 ease-[ease]"
-                  />
+                <div className="account-box relative flex h-[31px]" ref={comboRef}>
+                  <input type="text" name="account" autoComplete="username" value={account} onChange={handleInputChange} placeholder={t('please-input-account')} className="flex-1 min-w-0 px-[6px]" />
+                  <div className="account-box-button" onClick={handleAccountSelectClick} />
                   <div
-                    className="relative flex items-center justify-center w-[25px] h-full before:w-[2px] before:h-[20px] before:mr-[3px] before:content-[''] before:bg-[url('/channel/icon_v_split.png')] before:bg-no-repeat before:bg-[position:0_0] after:w-[20px] after:h-[12px] after:content-[''] after:bg-[url('/login_combobox_triangle.png')] after:bg-no-repeat after:bg-[position:-7px_0] group-hover:bg-[linear-gradient(to_bottom,var(--select-gradient-start)_0%,var(--select-gradient-mid)_50%,var(--select-gradient-end)_100%)] group-hover:after:bg-[position:-33px_0] active:bg-[linear-gradient(to_bottom,var(--select-gradient-end)_0%,var(--select-gradient-mid)_50%,var(--select-gradient-start)_100%)] active:after:bg-[position:-59px_0]"
-                    onClick={handleAccountSelectClick}
-                  />
-                  <div
-                    className="absolute top-[30px] z-1 flex flex-col w-full h-[200px] overflow-y-auto bg-background border border-border"
+                    className="absolute top-[30px] left-0 z-1 flex flex-col w-full h-[200px] overflow-y-auto bg-background border border-list-border"
                     style={isAccountSelectBoxVisible ? {} : { display: 'none' }}
                   >
-                    {Object.entries(accounts).map(([account, { isAutoLoginEnabled, rememberAccount }]) => (
+                    {Object.entries(accounts).map(([name, { isAutoLoginEnabled, rememberAccount }]) => (
                       <div
-                        key={account}
-                        className="relative flex shrink-0 items-center justify-between w-full h-[25px] px-[3px] hover:bg-hover"
+                        key={name}
+                        className={`relative flex shrink-0 items-center justify-between w-full h-[25px] px-[5px] hover:bg-list-hover ${name === account ? 'bg-list-selected' : ''}`}
                         onClick={() => {
-                          setAccount(account);
+                          setAccount(name);
                           setRememberAccount(rememberAccount);
                           setIsAutoLoginEnabled(isAutoLoginEnabled);
-                          setPassword(ipc.accounts.getPassword(account));
+                          setPassword(ipc.accounts.getPassword(name));
                           setIsAccountSelectBoxVisible(false);
                         }}
                       >
-                        {account}
+                        {name}
                         <div
                           className="min-w-[18px] min-h-[18px] cursor-pointer bg-[url('/loading_close.png')] bg-[position:0_0] bg-cover hover:bg-[position:-18px_0] active:bg-[position:-36px_0]"
                           onClick={(e) => {
                             e.stopPropagation();
-                            deleteAccount(account);
+                            deleteAccount(name);
                           }}
                         />
                       </div>
@@ -180,39 +169,23 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
               </div>
               <div className="flex flex-col w-full max-w-[400px]">
                 <div className="block w-auto mb-[5px] text-text-color-secondary text-left">{t('password')}</div>
-                <div className="group relative flex border border-border shadow-input-inset hover:border-border-secondary">
-                  <input
-                    type="password"
-                    name="password"
-                    autoComplete="current-password"
-                    value={password}
-                    onChange={handleInputChange}
-                    placeholder={t('please-input-password')}
-                    className="relative flex-1 h-[29px] p-[8px] transition-shadow duration-300 ease-[ease]"
-                  />
-                </div>
+                <input
+                  type="password"
+                  name="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChange={handleInputChange}
+                  placeholder={t('please-input-password')}
+                  className="field w-full h-[31px] px-[6px]"
+                />
               </div>
               <div className="flex items-center justify-between w-full max-w-[400px] text-[12px] text-text-color-quaternary">
                 <div className="flex items-center">
-                  <input
-                    type="checkbox"
-                    name="rememberAccount"
-                    checked={rememberAccount}
-                    onChange={handleInputChange}
-                    className="appearance-none cursor-pointer before:block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/ctrl/checkbox_icon.png')] before:bg-[position:0_0] before:bg-auto checked:before:bg-[position:0_-18px] hover:before:bg-[position:-18px_0] hover:checked:before:bg-[position:-18px_-18px]"
-                    tabIndex={-1}
-                  />
+                  <input type="checkbox" name="rememberAccount" checked={rememberAccount} onChange={handleInputChange} tabIndex={-1} />
                   {t('remember-account')}
                 </div>
                 <div className="flex items-center">
-                  <input
-                    type="checkbox"
-                    name="isAutoLoginEnabled"
-                    checked={isAutoLoginEnabled}
-                    onChange={handleInputChange}
-                    className="appearance-none cursor-pointer before:block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/ctrl/checkbox_icon.png')] before:bg-[position:0_0] before:bg-auto checked:before:bg-[position:0_-18px] hover:before:bg-[position:-18px_0] hover:checked:before:bg-[position:-18px_-18px]"
-                    tabIndex={-1}
-                  />
+                  <input type="checkbox" name="isAutoLoginEnabled" checked={isAutoLoginEnabled} onChange={handleInputChange} tabIndex={-1} />
                   {t('auto-login')}
                 </div>
               </div>

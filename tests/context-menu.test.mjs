@@ -56,7 +56,7 @@ async function openMenu(t, show, build) {
       hovered = target;
     },
     click: (label) => click(findItem(label)),
-    clickSeparator: () => click(document.body.find((node) => node.attributes.class?.includes('menu_spliter'))),
+    clickSeparator: () => click(document.body.find((node) => node.attributes.class?.includes('menu-separator'))),
     clickMenuOf: (label) => click(findItem(label).parentNode),
     isOpen: () => !!document.body.find(isMenu),
   };
