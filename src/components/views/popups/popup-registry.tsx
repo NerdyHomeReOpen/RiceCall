@@ -53,7 +53,7 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   appUpdate: (id, data) => <AppUpdate id={id} {...data} />,
   approveFriend: (id, data) => <ApproveFriend id={id} {...data} />,
   blockMember: (id, data) => <BlockMember id={id} {...data} />,
-  changeTheme: () => <ChangeTheme />,
+  changeTheme: (id) => <ChangeTheme id={id} />,
   channelEvent: () => <ChannelEvent />,
   channelPassword: (id, data) => <ChannelPassword id={id} {...data} />,
   channelSetting: (id, data) => <ChannelSetting id={id} {...data} />,

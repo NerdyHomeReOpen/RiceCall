@@ -27,7 +27,7 @@ const MaximizedPopup: React.FC<MaximizedPopupProps> = React.memo(({ title, butto
       type="button"
       onClick={handleRestoreButtonClick}
       title={title}
-      className="flex gap-[8px] items-center justify-between h-[40px] px-[10px] py-[8px] overflow-hidden text-ellipsis text-secondary-color whitespace-nowrap bg-main-color rounded-[20px] opacity-50 transition-opacity duration-100 ease-[ease-in-out] hover:opacity-100"
+      className="flex gap-[8px] items-center justify-between h-[40px] px-[10px] py-[8px] overflow-hidden text-ellipsis text-title-color whitespace-nowrap bg-main-color rounded-[20px] opacity-50 transition-opacity duration-100 ease-[ease-in-out] hover:opacity-100"
     >
       <div className="text-[14px] font-bold">{title}</div>
       {buttons.includes('close') && (

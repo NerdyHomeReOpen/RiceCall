@@ -96,71 +96,60 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
   return (
     <>
       <div className="popup-wrapper" style={section === 0 ? {} : { display: 'none' }}>
-        <div className="popup-tabs">
-          <div className="popup-tab active">{t('select-server-type')}</div>
-          <div className="popup-tab">{t('fill-info')}</div>
+        <div className="popup-steps">
+          <div className="popup-step min-w-[132px]">{t('select-server-type')}</div>
         </div>
-        <div className="popup-body">
-          <div className="flex flex-col justify-center w-full h-full p-[15px]">
-            <div className="p-[8px] mb-[15px] text-[12px] text-text-color-quaternary bg-notification-toaster-background border border-notification-toaster-border">
-              {t('remaining-server', { '0': remainingServers.toString() })}
-            </div>
-            <div className="font-bold text-text-color-quaternary">{t('please-select-server-type')}</div>
-            <div className="flex flex-col gap-[10px] items-center p-[30px]">
-              {SERVER_TYPES.map((type) => (
-                <div
-                  key={type.value}
-                  className="button w-1/2 h-auto p-[10px]"
-                  onClick={() => {
-                    setServerType(type.value as Types.Server['type']);
-                    setSection(1);
-                  }}
-                >
-                  {t(type.translationKey)}
-                </div>
-              ))}
-            </div>
+        <div className="popup-body flex-col">
+          <div className="shrink-0 px-[8px] py-[6px] m-[20px] leading-[16px] text-text-color-quaternary bg-popup-tip border border-popup-tip-border">
+            {t('remaining-server', { '0': remainingServers.toString() })}
+          </div>
+          <div className="flex shrink-0 items-center h-[50px] px-[30px] text-[14px] font-bold text-text-popup-question">{t('please-select-server-type')}</div>
+          <div className="flex flex-col gap-[15px] w-[216px] mt-[10px] ml-[130px]">
+            {SERVER_TYPES.map((type) => (
+              <div
+                key={type.value}
+                className="button w-full h-[33px]"
+                onClick={() => {
+                  setServerType(type.value as Types.Server['type']);
+                  setSection(1);
+                }}
+              >
+                {t(type.translationKey)}
+              </div>
+            ))}
           </div>
         </div>
-        <div className="popup-footer">
+        <div className="popup-footer h-[37px] px-[15px] *:min-w-[70px]">
           <div className="button" onClick={handleCloseButtonClick}>
             {t('cancel')}
           </div>
         </div>
       </div>
       <div className="popup-wrapper" style={section === 1 ? {} : { display: 'none' }}>
-        <div className="popup-tabs">
-          <div className="popup-tab">{t('select-server-type')}</div>
-          <div className="popup-tab active">{t('fill-info')}</div>
+        <div className="popup-steps">
+          <div className="popup-step min-w-[132px]">{t('select-server-type')}</div>
+          <div className="popup-step min-w-[98px]">{t('fill-info')}</div>
         </div>
-        <div className="popup-body">
-          <div className="flex flex-col justify-evenly w-full h-full p-[15px]">
-            <div className="flex flex-col items-center justify-center w-full h-auto">
-              <div className="relative w-[100px] h-[100px]">
-                <Image src={serverAvatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={100} height={100} loading="lazy" draggable="false" />
-              </div>
-              <input name="avatar" type="file" id="avatar-upload" className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp, image/gif" onChange={handleImageChange} />
-              <label htmlFor="avatar-upload" className="button mt-[10px]">
-                {t('upload-avatar')}
-              </label>
-            </div>
-            <div className="col">
-              <div className="input-box row">
-                <div className="label w-[100px]">{t('server-type')}</div>
-                <input name="type" type="text" disabled value={t(serverType as keyof typeof t)} />
-              </div>
-              <div className="input-box row">
-                <div className="label w-[100px]">{t('server-name')}</div>
-                <input name="server-name" type="text" placeholder={t('server-name-placeholder')} maxLength={32} onChange={handleServerNameChange} />
-              </div>
-              <div className="input-box row">
-                <div className="label w-[100px]">{t('server-slogan')}</div>
-                <input name="server-slogan" type="text" placeholder={t('server-slogan-placeholder')} maxLength={SERVER_SLOGAN_MAX_LENGTH} onChange={handleServerSloganChange} />
-              </div>
-            </div>
+        <div className="popup-body flex-col px-[20px] pt-[20px]">
+          <div className="flex shrink-0 gap-[15px] items-center">
+            <Image src={serverAvatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={64} height={64} loading="lazy" draggable="false" />
+            <input name="avatar" type="file" id="avatar-upload" className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp, image/gif" onChange={handleImageChange} />
+            <label htmlFor="avatar-upload" className="button">
+              {t('upload-avatar')}
+            </label>
           </div>
+          <div className="flex shrink-0 gap-[10px] items-center h-[25px] mt-[10px]">
+            <div className="text-text-color-secondary">{t('server-type')}</div>
+            <div className="text-text-color-quaternary">{t(serverType as keyof typeof t)}</div>
+          </div>
+          <div className="flex shrink-0 items-center h-[25px] mt-[17px] text-text-color-secondary">{t('server-name')}</div>
+          <input name="server-name" type="text" maxLength={32} onChange={handleServerNameChange} className="field shrink-0 w-[390px] h-[24px] px-[4px]" />
+          <div className="shrink-0 py-[2px] leading-[16px] text-text-color-quaternary">{t('server-name-placeholder')}</div>
+          <div className="flex shrink-0 items-center h-[25px] mt-[20px] text-text-color-secondary">{t('server-slogan')}</div>
+          <input name="server-slogan" type="text" maxLength={SERVER_SLOGAN_MAX_LENGTH} onChange={handleServerSloganChange} className="field shrink-0 w-[390px] h-[24px] px-[4px]" />
+          <div className="shrink-0 py-[2px] leading-[16px] text-text-color-quaternary">{t('server-slogan-placeholder')}</div>
         </div>
-        <div className="popup-footer">
+        <div className="popup-footer h-[37px] px-[15px] *:min-w-[70px]">
           <div className="button" onClick={handlePreviousButtonClick}>
             {t('previous')}
           </div>

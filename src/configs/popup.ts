@@ -84,7 +84,7 @@ export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
   approveFriend: { buttons: ['close'], hideHeader: false },
   blockMember: { buttons: ['close'], hideHeader: false },
   channelEvent: { buttons: ['close'], hideHeader: false },
-  changeTheme: { buttons: ['close'], hideHeader: false },
+  changeTheme: { buttons: ['close'], hideHeader: true },
   channelPassword: { buttons: ['close'], hideHeader: false },
   channelSetting: { buttons: ['close'], hideHeader: false },
   chatHistory: { buttons: ['close'], hideHeader: false },

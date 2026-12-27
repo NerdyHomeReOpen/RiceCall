@@ -61,6 +61,11 @@
   --color-popup-box-border: var(--popup-box-border);
   --color-popup-line: var(--popup-line);
   --color-popup-line-member: var(--popup-line-member);
+  --color-popup-page: var(--popup-page);
+  --color-popup-steps: var(--popup-steps);
+  --color-popup-step: var(--popup-step);
+  --color-popup-tip: var(--popup-tip);
+  --color-popup-tip-border: var(--popup-tip-border);
   --color-popup-announcement-border: var(--popup-announcement-border);
   --color-popup-announcement-bar: var(--popup-announcement-bar);
   --color-popup-announcement-line: var(--popup-announcement-line);
@@ -68,6 +73,8 @@
   --color-text-popup-link: var(--text-popup-link);
   --color-text-popup-name: var(--text-popup-name);
   --color-text-popup-error: var(--text-popup-error);
+  --color-text-popup-step: var(--text-popup-step);
+  --color-text-popup-question: var(--text-popup-question);
   --color-text-inverse: var(--text-inverse);
   --color-text-muted: var(--text-muted);
   --color-text-permission: var(--text-permission);
@@ -95,6 +102,10 @@
   --color-list-border: var(--list-border);
   --color-list-hover: var(--list-hover);
   --color-list-selected: var(--list-selected);
+  --color-theme-slot: var(--theme-slot);
+  --color-palette-background: var(--palette-background);
+  --color-palette-border: var(--palette-border);
+  --color-palette-button-hover: var(--palette-button-hover);
   --color-main-tab-selected: var(--main-tab-selected);
   --color-home-background: var(--home-background);
   --color-card-background: var(--card-background);
@@ -344,6 +355,11 @@
   --popup-box-border: #b6cadc;
   --popup-line: #cdd5e5;
   --popup-line-member: #d6e0f1;
+  --popup-page: #fff;
+  --popup-steps: #f0f0f0;
+  --popup-step: #a7c0e9;
+  --popup-tip: #fdfde3;
+  --popup-tip-border: #fec551;
   --popup-announcement-border: #93b8cd;
   --popup-announcement-bar: #f2f5fa;
   --popup-announcement-line: #d6dce8;
@@ -351,6 +367,8 @@
   --text-popup-link: #3a91d0;
   --text-popup-name: #215693;
   --text-popup-error: #fe3301;
+  --text-popup-step: #002842;
+  --text-popup-question: #646464;
   --text-inverse: #fff;
   --text-muted: #808080;
   --text-permission: #25476a;
@@ -381,8 +399,12 @@
   --border-subtle: #0000001f;
   --border-highlight: #20a5d8;
   --list-border: #d3d8db;
-  --list-hover: #e9edf2;
+  --list-hover: #e9eef3;
   --list-selected: #dee5eb;
+  --theme-slot: #ebebeb;
+  --palette-background: #fff;
+  --palette-border: #323232;
+  --palette-button-hover: #c8c8c8;
   --main-tab-selected: #fdfdfd;
   --home-background: #f5f6fa;
   --card-background: #fff;
@@ -1180,26 +1202,30 @@
   }
 
   .popup-tab {
-    @apply flex items-center justify-center w-max min-w-[100px] h-full px-[10px] text-[12px] text-center;
+    @apply flex items-center justify-center w-max min-w-[100px] h-full px-[10px] text-[12px] text-center cursor-pointer;
 
     border-image: url('/ctrl/cells/tab-normal.png') 3 fill / 3px;
   }
 
-  /* Only a tab that can be clicked answers to the pointer; the steps of a popup are tabs too. */
-  .popup-tab[role='tab'] {
-    @apply cursor-pointer;
-
-    &:hover {
-      border-image-source: url('/ctrl/cells/tab-hover.png');
-    }
-
-    &:active {
-      border-image-source: url('/ctrl/cells/tab-active.png');
-    }
+  .popup-tab[aria-selected='true'] {
+    border-image-source: url('/ctrl/cells/tab-selected.png');
   }
 
-  .popup-tab:is(.active, [aria-selected='true']) {
-    border-image-source: url('/ctrl/cells/tab-selected.png');
+  .popup-tab:hover {
+    border-image-source: url('/ctrl/cells/tab-hover.png');
+  }
+
+  .popup-tab:active {
+    border-image-source: url('/ctrl/cells/tab-active.png');
+  }
+
+  /* The steps of a popup, up to the current one. */
+  .popup-steps {
+    @apply flex shrink-0 h-[40px] bg-popup-steps;
+  }
+
+  .popup-step {
+    @apply flex items-center justify-center px-[10px] text-text-popup-step whitespace-nowrap bg-popup-step;
   }
 
   /* The tabs of the title bar, the home page and the friend page. Only the selected one has a frame, except on the friend page. */
