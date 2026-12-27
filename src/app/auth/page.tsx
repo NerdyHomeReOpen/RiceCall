@@ -61,7 +61,7 @@ const AuthPageComponent: React.FC = React.memo(() => {
 
   return (
     <>
-      <AuthHeader onMinimize={handleMinimizeButtonClick} onClose={handleCloseButtonClick} />
+      <AuthHeader title={isRegisterPageVisible ? t('register-account') : undefined} onMinimize={handleMinimizeButtonClick} onClose={handleCloseButtonClick} />
       <LoginPage isVisible={isLoginPageVisible} onRegisterButtonClick={handleRegisterButtonClick} onChangeEnvironmentButtonClick={handleChangeEnvironmentButtonClick} />
       <RegisterPage isVisible={isRegisterPageVisible} onBackToLoginButtonClick={handleBackToLoginButtonClick} />
       <ChangeEnvironmentPage isVisible={isChangeEnvironmentPageVisible} onBackToLoginButtonClick={handleBackToLoginButtonClick} />

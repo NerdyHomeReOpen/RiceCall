@@ -45,9 +45,9 @@ const AboutPopup: React.FC<AboutPopupProps> = React.memo(({ id }) => {
 
   return (
     <div className="popup-wrapper">
-      <div className="flex flex-1 flex-col min-h-0 px-[30px] pt-[20px] pb-[20px] bg-popup-page">
+      <div className="flex flex-1 flex-col min-h-0 px-[30px] pt-[36px] pb-[20px] bg-popup-page">
         <div className="shrink-0 self-center w-[226px] h-[54px] bg-[url('/login_logo.png')]" />
-        <div className="flex shrink-0 items-center h-[20px] mt-[32px] font-bold">{`RiceCall v${packageJson.version}`}</div>
+        <div className="flex shrink-0 items-center h-[20px] mt-[16px] font-bold">{`RiceCall v${packageJson.version}`}</div>
         <div className="flex shrink-0 items-center h-[20px]">{`COPYRIGHT @ ${currentYear} ricecall.com ,ALL RIGHTS RESERVED.`}</div>
         <div className="flex shrink-0 gap-[10px] items-center h-[20px]">
           <div className="link-text" onClick={handleGetHelpLinkClick}>
