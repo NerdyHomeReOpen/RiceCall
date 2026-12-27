@@ -38,6 +38,11 @@ export function registerWindowHandlers(): void {
     window.webContents.send('unmaximize');
   });
 
+  ipcMain.on('get-is-window-maximized', (event) => {
+    const window = BrowserWindow.fromWebContents(event.sender);
+    event.returnValue = !!window && isWindowMaximized(window);
+  });
+
   ipcMain.on('window-control-close', (event) => {
     const window = BrowserWindow.fromWebContents(event.sender);
     if (!window) return;

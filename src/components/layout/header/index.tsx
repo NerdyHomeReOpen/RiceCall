@@ -191,6 +191,10 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
 
   useEffect(() => {
     const unsubscribes = [ipc.window.onMaximize(() => setIsFullscreen(true)), ipc.window.onUnmaximize(() => setIsFullscreen(false))];
+
+    // A window that opens maximized is so before this header listens.
+    setIsFullscreen(ipc.window.getIsMaximized());
+
     return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, []);
 

@@ -479,9 +479,7 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
   });
 
   mainWindow.webContents.on('did-finish-load', () => {
-    if (!mainWindow) return;
-    mainWindow.webContents.send(isWindowMaximized(mainWindow) ? 'maximize' : 'unmaximize');
-    mainWindow.webContents.navigationHistory.clear();
+    mainWindow?.webContents.navigationHistory.clear();
   });
 
   mainWindow.webContents.setWindowOpenHandler(handleWindowOpen);

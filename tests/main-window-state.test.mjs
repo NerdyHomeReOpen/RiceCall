@@ -72,6 +72,13 @@ for (const platform of ['win32', 'darwin']) {
     usePlatform(t, platform);
     const place = { x: 300, y: 120, width: 1200, height: 800 };
     const press = (app, button) => app.ipc.emit(`window-control-${button}`, { sender: app.mainWindow.webContents });
+
+    const isMaximizedFor = (app) => {
+      const event = { sender: app.mainWindow.webContents };
+      app.ipc.emit('get-is-window-maximized', event);
+      return event.returnValue;
+    };
+
     const first = await openMainWindow(t);
     first.mainWindow.drag(place);
     press(first, 'maximize');
@@ -79,12 +86,11 @@ for (const platform of ['win32', 'darwin']) {
     assert.equal(second.mainWindow.isFilling, true);
     assert.deepEqual(placeOf(second), place);
 
-    // The page that loads later asks which of the two buttons to show.
-    second.mainWindow.sent.length = 0;
+    // The header appears after the window is maximized, so it asks which of the two buttons to show.
+    assert.equal(isMaximizedFor(second), true);
 
-    second.mainWindow.webContents.emit('did-finish-load');
-    assert.deepEqual(second.mainWindow.sent, ['maximize']);
     press(second, 'unmaximize');
+    assert.equal(isMaximizedFor(second), false);
     const third = await openMainWindow(t, await quit(second));
     assert.equal(third.mainWindow.isFilling, false);
     assert.deepEqual(placeOf(third), place);
