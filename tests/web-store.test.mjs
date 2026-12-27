@@ -19,6 +19,7 @@ const STORE_KEYS = [
   'channelUIMode',
   'font',
   'fontSize',
+  'isFontSizeConverted',
   'inputAudioDevice',
   'outputAudioDevice',
   'recordFormat',
@@ -71,7 +72,8 @@ const DEFAULT_STORE_VALUES = {
   isStatusAutoDndEnabled: false,
   channelUIMode: 'classic',
   font: '',
-  fontSize: 13,
+  fontSize: 12,
+  isFontSizeConverted: false,
   inputAudioDevice: '',
   outputAudioDevice: '',
   recordFormat: 'wav',
@@ -126,8 +128,8 @@ function createMemoryStorage(initial = {}) {
   };
 }
 
-test('toStorageKey converts all 50 store keys to unique kebab-case strings', () => {
-  assert.equal(STORE_KEYS.length, 50);
+test('toStorageKey converts all 51 store keys to unique kebab-case strings', () => {
+  assert.equal(STORE_KEYS.length, 51);
   const mapped = STORE_KEYS.map((key) => toStorageKey(key));
 
   for (const storageKey of mapped) {
@@ -158,7 +160,7 @@ test('WebStore reads and writes values under kebab-case keys without legacy fall
   assert.equal(webStore.get('channelUIMode'), 'auto');
   assert.equal(webStore.get('isAutoLoginEnabled'), false);
   assert.equal(webStore.get('isAlwaysOnTop'), false);
-  assert.equal(webStore.get('fontSize'), 13);
+  assert.equal(webStore.get('fontSize'), 12);
   assert.equal(webStore.get('currentTheme'), null);
   assert.equal(webStore.get('token'), 'raw-token-value');
 });

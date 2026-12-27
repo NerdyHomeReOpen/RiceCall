@@ -181,6 +181,7 @@ export const SERVER_TYPES: { translationKey: string; value: Types.Server['type']
   { translationKey: 'other', value: 'other' },
 ];
 
+export const DEFAULT_FONT_SIZE = 12;
 export const DEFAULT_USER_AVATAR_URL = '/default/userAvatar.webp';
 export const DEFAULT_SERVER_AVATAR_URL = '/default/serverAvatar.webp';
 

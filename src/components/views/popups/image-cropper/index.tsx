@@ -151,8 +151,8 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
         <div className="popup-content row items-center justify-between">
           <canvas
             ref={canvasRef}
-            width={400}
-            height={400}
+            width={340}
+            height={340}
             className="border border-text-color"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}

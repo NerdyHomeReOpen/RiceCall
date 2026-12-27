@@ -232,6 +232,7 @@ export type StoreType = {
   channelUIMode: ChannelUIMode;
   font: string;
   fontSize: number;
+  isFontSizeConverted: boolean;
   inputAudioDevice: string;
   outputAudioDevice: string;
   recordFormat: RecordFormat;

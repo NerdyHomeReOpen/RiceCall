@@ -41,6 +41,7 @@ import { registerPopupHandlers } from '@/main/popup/electron';
 import { registerRecordHandlers } from '@/main/record/electron';
 import { registerSocketHandlers, disconnectSocket, leaveMainService } from '@/main/socket/electron';
 import { registerStoreStateHandlers } from '@/main/store-state/electron';
+import { convertDefaultFontSize } from '@/main/system-settings/default-font-size';
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
 import { isWindowMaximized, maximizeWindow, registerWindowHandlers } from '@/main/window/electron';
@@ -49,6 +50,8 @@ import { MAIN_WINDOW_MIN_SIZE, MainWindowStateKeeper } from '@/main/window/main-
 import { createWindowOpenHandler } from '@/main/window/open-handler';
 
 import { POPUP_SIZES, POPUP_BEHAVIORS } from '@/configs/popup';
+
+import { DEFAULT_FONT_SIZE } from '@/constants';
 
 const { autoUpdater } = ElectronUpdater;
 
@@ -299,7 +302,8 @@ export const store = new Store<Types.StoreType>({
     isStatusAutoDndEnabled: false,
     channelUIMode: 'classic',
     font: '',
-    fontSize: 13,
+    fontSize: DEFAULT_FONT_SIZE,
+    isFontSizeConverted: false,
     inputAudioDevice: '',
     outputAudioDevice: '',
     recordFormat: 'wav',
@@ -504,8 +508,8 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
 
   authWindow = new BrowserWindow({
     title: title || VERSION_TITLE,
-    width: 640,
-    height: 480,
+    width: 610,
+    height: 450,
     thickFrame: true,
     titleBarStyle: 'hidden',
     maximizable: false,
@@ -694,6 +698,7 @@ app.on('ready', async () => {
   configureTray();
   configureLogger();
   convertSavedPasswords();
+  convertDefaultFontSize(store);
   registerAccountHandlers();
   registerApiHandlers();
   registerAppHandlers();

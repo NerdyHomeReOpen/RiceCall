@@ -15,7 +15,7 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog, sendChannelMessage } from '@/actions';
 
-import { MAX_FILE_SIZE } from '@/constants';
+import { DEFAULT_FONT_SIZE, MAX_FILE_SIZE } from '@/constants';
 
 import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
 
@@ -96,7 +96,7 @@ const MessageInputBox: React.FC = React.memo(() => {
   const messageInputRef = useRef<string>('');
   const isUploadingRef = useRef<boolean>(false);
   const isComposingRef = useRef<boolean>(false);
-  const fontSizeRef = useRef<string>('13px');
+  const fontSizeRef = useRef<string>(`${DEFAULT_FONT_SIZE}px`);
   const textColorRef = useRef<string>('#000000');
   const [lastJoinChannelTime, setLastJoinChannelTime] = useState<number>(0);
   const [lastMessageTime, setLastMessageTime] = useState<number>(0);

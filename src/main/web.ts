@@ -14,6 +14,9 @@ import { convertAccounts } from '@/main/accounts/saved-accounts';
 import { createApiFailureListener } from '@/main/api/failures';
 import { appUpdateStartRequired } from '@/main/app-update/web';
 import { autoLogin, logout, renewToken } from '@/main/auth/web';
+import { convertDefaultFontSize } from '@/main/system-settings/default-font-size';
+
+import { DEFAULT_FONT_SIZE } from '@/constants';
 
 import packageJson from '../../package.json';
 import { type LoginPageDialogData, WebStore, loginPageDialog } from './web-store';
@@ -41,7 +44,8 @@ export const store = new WebStore({
     isStatusAutoDndEnabled: false,
     channelUIMode: 'classic',
     font: '',
-    fontSize: 13,
+    fontSize: DEFAULT_FONT_SIZE,
+    isFontSizeConverted: false,
     inputAudioDevice: '',
     outputAudioDevice: '',
     recordFormat: 'wav',
@@ -202,6 +206,7 @@ async function onReady() {
   const hasJustFailed = isLoginPage() && loginPageDialog.isKept();
 
   convertAccounts(store, () => null);
+  convertDefaultFontSize(store);
 
   // Back can restore the page that was left for the login page, with its state intact.
   window.addEventListener('pageshow', (e) => {

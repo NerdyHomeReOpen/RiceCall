@@ -1,7 +1,7 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { DEFAULT_EMOJIS, TW_EMOJIS } from '@/constants';
+import { DEFAULT_EMOJIS, DEFAULT_FONT_SIZE, TW_EMOJIS } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -21,7 +21,18 @@ interface EmojiPickerProps {
 }
 
 const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
-  ({ x, y, direction, anchorElement, shouldShowFontbar = false, fontSize: propFontSize = '13px', textColor: propTextColor = '#000000', onEmojiSelect, onFontSizeChange, onTextColorChange }) => {
+  ({
+    x,
+    y,
+    direction,
+    anchorElement,
+    shouldShowFontbar = false,
+    fontSize: propFontSize = `${DEFAULT_FONT_SIZE}px`,
+    textColor: propTextColor = '#000000',
+    onEmojiSelect,
+    onFontSizeChange,
+    onTextColorChange,
+  }) => {
     const { showColorPicker } = useContextMenu();
     const { t } = useTranslation();
     const emojiPickerRef = useRef<HTMLDivElement>(null);
