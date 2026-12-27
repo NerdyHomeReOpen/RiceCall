@@ -320,7 +320,7 @@
   --text-tooltip: #5f5f5f;
   --text-tab-selected: #3790ce;
   --text-toolbar: #888;
-  --text-bottom-bar: #7e7c6e;
+  --text-bottom-bar: #6e7c7e;
   --text-section-title: #2f2f31;
   --text-server-search: #828282;
   --text-friend-search: #777;
@@ -338,13 +338,13 @@
   --expand-button: #f0f1f5;
   --expand-button-border: #e1e1e8;
   --avatar-frame: #b6cce9;
-  --friend-background: #faf6f5;
+  --friend-background: #f5f6fa;
   --friend-tabs: #dfe2e5;
   --friend-group-highlight: #d8e3f4;
   --friend-highlight: #e5efff;
   --friend-activity-title: #f4f7fc;
-  --bottom-bar: #f1efee;
-  --bottom-bar-border: #e5e2df;
+  --bottom-bar: #eeeff1;
+  --bottom-bar-border: #dfe2e5;
   --overlay-backdrop: #00000080;
   --overlay-control: #0006;
   --overlay-control-hover: #000000b3;
