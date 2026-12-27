@@ -58,7 +58,7 @@ const MicVolumeSlider = React.memo(() => {
   return (
     <div className="relative flex gap-[5px] items-center">
       <div
-        className={`peer relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/Mic.svg')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/Mic.svg')] after:bg-no-repeat after:bg-[position:-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+        className={`peer relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/Mic.png')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/Mic.png')] after:bg-no-repeat after:bg-[position:-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
       />
       <div className="absolute bottom-[-3px] left-[-3px] z-10000 hidden flex-col items-center justify-end w-[24px] h-fit p-[3px] bg-background rounded-[3px] shadow-box-shadow peer-hover:flex hover:flex">
         <div className="relative flex w-[4px] h-[120px] m-[10px] rounded-[2px]">
@@ -73,7 +73,7 @@ const MicVolumeSlider = React.memo(() => {
           />
         </div>
         <div
-          className={`relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/Mic.svg')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/Mic.svg')] after:bg-no-repeat after:bg-[position:-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+          className={`relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/Mic.png')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/Mic.png')] after:bg-no-repeat after:bg-[position:-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
           onClick={handleButtonClick}
           onMouseEnter={handleButtonMouseDown}
           onMouseLeave={handleButtonMouseUp}
@@ -81,7 +81,7 @@ const MicVolumeSlider = React.memo(() => {
         />
       </div>
       <div
-        className="relative w-[8px] min-w-[8px] h-[8px] min-h-[8px] cursor-pointer after:absolute after:min-w-[8px] after:min-h-[8px] after:content-[''] after:bg-[url('/channel/triangle.svg')] after:bg-no-repeat after:bg-[position:0_0] after:rotate-180 hover:after:bg-[position:-9px_0] active:after:bg-[position:-18px_0]"
+        className="relative w-[8px] min-w-[8px] h-[8px] min-h-[8px] cursor-pointer after:absolute after:min-w-[8px] after:min-h-[8px] after:content-[''] after:bg-[url('/channel/triangle.png')] after:bg-no-repeat after:bg-[position:0_0] after:rotate-180 hover:after:bg-[position:-9px_0] active:after:bg-[position:-18px_0]"
         onClick={handleMicModeDropdownButtonClick}
       >
         {isMicModeMenuVisible ? <MicModeMenu /> : ''}

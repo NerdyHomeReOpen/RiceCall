@@ -40,7 +40,7 @@ const SpeakerVolumeSlider = React.memo(() => {
   return (
     <div className="relative flex gap-[5px] items-center">
       <div
-        className={`peer relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/speaker.svg')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/speaker.svg')] after:bg-no-repeat after:bg-[position:-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+        className={`peer relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/speaker.png')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-no-repeat after:bg-[position:-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
       />
       <div className="absolute bottom-[-3px] left-[-3px] z-10000 hidden flex-col items-center justify-end w-[24px] h-fit p-[3px] bg-background rounded-[3px] shadow-box-shadow peer-hover:flex hover:flex">
         <div className="relative flex w-[4px] h-[120px] m-[10px] rounded-[2px]">
@@ -55,7 +55,7 @@ const SpeakerVolumeSlider = React.memo(() => {
           />
         </div>
         <div
-          className={`relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/speaker.svg')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/speaker.svg')] after:bg-no-repeat after:bg-[position:-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+          className={`relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/speaker.png')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-no-repeat after:bg-[position:-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
           onClick={handleButtonClick}
           onMouseEnter={handleButtonMouseDown}
           onMouseLeave={handleButtonMouseUp}

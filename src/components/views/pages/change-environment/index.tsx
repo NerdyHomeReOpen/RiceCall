@@ -37,7 +37,7 @@ const ChangeEnvironmentPageComponent: React.FC<ChangeEnvironmentPageProps> = Rea
   return (
     <main className="flex flex-1 flex-col items-center justify-center bg-background-secondary" style={isVisible ? {} : { display: 'none' }}>
       <main className="flex flex-col gap-[10px] items-center justify-center w-[226px] h-full">
-        <div className="block min-w-[226px] min-h-[54px] bg-[url('/login_logo.svg')] bg-no-repeat bg-center bg-contain" />
+        <div className="block min-w-[226px] min-h-[54px] bg-[url('/login_logo.png')] bg-no-repeat bg-center bg-contain" />
         <div className="grid grid-cols-[repeat(1,1fr)] gap-[10px] justify-items-center w-full max-w-[400px]">
           {ENVIRONMENT_OPTIONS.map((option) => (
             <EnvironmentOption key={option.value} option={option} onEnvironmentSelect={handleEnvironmentSelect} />

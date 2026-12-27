@@ -165,14 +165,14 @@ const ChannelEventPopup: React.FC = React.memo(() => {
     <div className="popup-wrapper">
       <div className="flex flex-1 items-center justify-center w-full max-h-[45px] border-b border-border">
         <div
-          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-[transform] duration-200 ease-[ease] ${isCurrentChannelTab ? "text-text-color-quaternary [transform:translateY(-1px)] after:absolute after:top-[24px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.svg')] after:bg-no-repeat after:bg-position-[0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary'}`}
+          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-[transform] duration-200 ease-[ease] ${isCurrentChannelTab ? "text-text-color-quaternary [transform:translateY(-1px)] after:absolute after:top-[24px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.png')] after:bg-no-repeat after:bg-position-[0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary'}`}
           onClick={handleCurrentChannelTabClick}
         >
           {t('current-channel')}
         </div>
-        <div className="min-w-[2px] min-h-[16px] bg-[url('/icon_v_split.svg')] bg-no-repeat bg-position-[0_0] bg-auto" />
+        <div className="min-w-[2px] min-h-[16px] bg-[url('/icon_v_split.png')] bg-no-repeat bg-position-[0_0] bg-auto" />
         <div
-          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-[transform] duration-200 ease-[ease] ${isAllChannelTab ? "text-text-color-quaternary [transform:translateY(-1px)] after:absolute after:top-[24px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.svg')] after:bg-no-repeat after:bg-position-[0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary'}`}
+          className={`z-1 flex items-center justify-center p-[8px] text-center cursor-pointer transition-[transform] duration-200 ease-[ease] ${isAllChannelTab ? "text-text-color-quaternary [transform:translateY(-1px)] after:absolute after:top-[24px] after:min-w-[70px] after:min-h-[20px] after:content-[''] after:bg-[url('/channel/switch_arrow.png')] after:bg-no-repeat after:bg-position-[0_0] after:bg-auto after:transition-[left] after:duration-200 after:ease-[ease]" : 'text-text-color-quinary'}`}
           onClick={handleAllChannelTabClick}
         >
           {t('all-channel')}
@@ -180,7 +180,7 @@ const ChannelEventPopup: React.FC = React.memo(() => {
       </div>
       <div className="popup-body">
         <div className="flex flex-col w-full overflow-y-auto" style={isCurrentChannelTab ? {} : { display: 'none' }}>
-          <div className="sticky top-0 flex items-center justify-start py-[5px] px-[15px] text-text-color-quaternary bg-popup-background border-b border-text-color-octonary before:inline-block before:w-[16px] before:min-w-[16px] before:h-[16px] before:min-h-[16px] before:mr-[4px] before:content-[''] before:bg-[url('/mylocation.svg')] before:bg-no-repeat before:bg-auto">
+          <div className="sticky top-0 flex items-center justify-start py-[5px] px-[15px] text-text-color-quaternary bg-popup-background border-b border-text-color-octonary before:inline-block before:w-[16px] before:min-w-[16px] before:h-[16px] before:min-h-[16px] before:mr-[4px] before:content-[''] before:bg-[url('/mylocation.png')] before:bg-no-repeat before:bg-auto">
             {getChannelDisplayName(currentChannel, t)}
           </div>
           {sortedCurrentChannelEvents.map((event, index) => (

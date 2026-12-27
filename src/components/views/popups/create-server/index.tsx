@@ -39,7 +39,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
   const [serverName, setServerName] = useState<Types.Server['name']>(getDefaultServer().name);
   const [serverSlogan, setServerSlogan] = useState<Types.Server['slogan']>(getDefaultServer().slogan);
   const [serverAvatar, setServerAvatar] = useState<Types.Server['avatar']>(getDefaultServer().avatar);
-  const [serverAvatarUrl, setServerAvatarUrl] = useState<Types.Server['avatarUrl']>(getDefaultServer().avatarUrl);
+  const [serverAvatarUrl, setServerAvatarUrl] = useState<Types.Server['avatarUrl']>(null);
   const ownedServerCount = servers.filter((s) => s.properties.isOwned).length;
   const remainingServers = Math.max(0, getOwnedServerMaxCount(user.level) - ownedServerCount);
   const canSubmit = remainingServers > 0 && serverName.trim().length > 0;

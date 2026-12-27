@@ -387,7 +387,27 @@
     @apply box-border p-0 m-0;
 
     outline: none;
+
+    /* The icons and frames in public/ are drawn pixel by pixel, so a scaled screen repeats their pixels instead of blurring them. */
+    image-rendering: pixelated;
     border: none;
+  }
+
+  /*
+   * Photos and drawings scale smoothly: every <img> (avatars, uploads, emoji), the theme picture and its tiles (whatever carries
+   * --header-image), the profile wallpaper, the secretary's avatar, the loading animations and the title logo, which is shrunk on every
+   * screen. A new one is added here, not in its component.
+   */
+  img,
+  canvas,
+  video,
+  [class*='--header-image'],
+  [style*='--header-image'],
+  [class*='/im/wallpaper.png'],
+  [class*='/im/SecretaryLogo.png'],
+  [class*='/login_logo_title.png'],
+  [class*='loading.gif'] {
+    image-rendering: auto;
   }
 
   html,
@@ -417,11 +437,11 @@
   }
 
   input[type='radio'] {
-    background-image: url('/ctrl/radiobox_icon.svg');
+    background-image: url('/ctrl/radiobox_icon.png');
   }
 
   input[type='checkbox'] {
-    background-image: url('/ctrl/checkbox_icon.svg');
+    background-image: url('/ctrl/checkbox_icon.png');
   }
 
   input[type='radio'],
@@ -843,14 +863,14 @@
   .permission-male {
     @apply w-[14px] min-w-[14px] h-[16px] min-h-[16px] mr-[2px] bg-no-repeat bg-auto;
 
-    background-image: url('/channel/UserIconsMale.svg');
+    background-image: url('/channel/UserIconsMale.png');
     background-position: 0 0;
   }
 
   .permission-female {
     @apply w-[14px] min-w-[14px] h-[16px] min-h-[16px] mr-[2px] bg-no-repeat bg-auto;
 
-    background-image: url('/channel/UserIconsFemale.svg');
+    background-image: url('/channel/UserIconsFemale.png');
     background-position: 0 0;
   }
 
@@ -889,7 +909,7 @@
   .vip-icon {
     @apply min-w-[14px] min-h-[14px] mr-[2px] bg-no-repeat bg-auto;
 
-    background-image: url('/channel/vip_icons.svg');
+    background-image: url('/channel/vip_icons.png');
     background-position: 0 0;
   }
 
@@ -978,7 +998,7 @@
   .popup-sidebar {
     @apply flex h-full min-h-0 bg-no-repeat bg-cover border-r border-r-popup-sidebar-border;
 
-    background-image: url('/setting_left_bg.svg');
+    background-image: url('/setting_left_bg.png');
   }
 
   .popup-content {
@@ -1113,13 +1133,13 @@
     @apply absolute top-[1px] right-[1px] bottom-[1px] z-1 w-[25px] pointer-events-none bg-no-repeat;
 
     content: '';
-    background-image: url('/channel/icon_v_split.svg');
+    background-image: url('/channel/icon_v_split.png');
     background-position: 0 center;
     background-size: 2px 20px;
   }
 
   .select-box:hover::before {
-    background-image: url('/channel/icon_v_split.svg'), linear-gradient(to bottom, var(--select-gradient-start) 0%, var(--select-gradient-mid) 50%, var(--select-gradient-end) 100%);
+    background-image: url('/channel/icon_v_split.png'), linear-gradient(to bottom, var(--select-gradient-start) 0%, var(--select-gradient-mid) 50%, var(--select-gradient-end) 100%);
     background-position:
       0 center,
       0 0;
@@ -1129,14 +1149,14 @@
   }
 
   .select-box:active::before {
-    background-image: url('/channel/icon_v_split.svg'), linear-gradient(to bottom, var(--select-gradient-end) 0%, var(--select-gradient-mid) 50%, var(--select-gradient-start) 100%);
+    background-image: url('/channel/icon_v_split.png'), linear-gradient(to bottom, var(--select-gradient-end) 0%, var(--select-gradient-mid) 50%, var(--select-gradient-start) 100%);
   }
 
   .select-box::after {
     @apply absolute top-1/2 right-[1px] z-1 w-[20px] h-[12px] -translate-y-1/2 pointer-events-none bg-no-repeat;
 
     content: '';
-    background-image: url('/login_combobox_triangle.svg');
+    background-image: url('/login_combobox_triangle.png');
     background-position: -7px 0;
   }
 
@@ -1155,7 +1175,7 @@
   .search-icon {
     @apply min-w-[17px] min-h-[17px] m-[5px] bg-cover;
 
-    background-image: url('/channel/channel_search.svg');
+    background-image: url('/channel/channel_search.png');
     background-position: 0 0;
   }
 
@@ -1175,31 +1195,31 @@
     @apply inline-block w-[36px] min-w-[36px] h-[36px] mr-[10px] bg-no-repeat bg-contain;
 
     content: '';
-    background-image: url('/pic_alert.svg');
+    background-image: url('/pic_alert.png');
   }
 
   .dialog-icon.alert {
-    background-image: url('/pic_alert.svg');
+    background-image: url('/pic_alert.png');
   }
 
   .dialog-icon.alert2 {
-    background-image: url('/pic_alert2.svg');
+    background-image: url('/pic_alert2.png');
   }
 
   .dialog-icon.error {
-    background-image: url('/pic_error.svg');
+    background-image: url('/pic_error.png');
   }
 
   .dialog-icon.warning {
-    background-image: url('/pic_warning.svg');
+    background-image: url('/pic_warning.png');
   }
 
   .dialog-icon.info {
-    background-image: url('/pic_information.svg');
+    background-image: url('/pic_information.png');
   }
 
   .dialog-icon.success {
-    background-image: url('/pic_ok.svg');
+    background-image: url('/pic_ok.png');
   }
 
   .dialog-message {

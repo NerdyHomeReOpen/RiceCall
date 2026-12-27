@@ -294,7 +294,7 @@ const ServerPageContent: React.FC = React.memo(() => {
       <div className={`flex flex-1 min-h-0 ${isChannelUIThreeLineMode ? 'flex-row' : 'flex-col'}`}>
         <div className="absolute right-[15px] z-1 bg-background rounded-b-[5px] shadow-box-shadow">
           <div className="group/item flex gap-[5px] place-items-center p-0 cursor-pointer" onClick={handleWidgetMoreButtonClick}>
-            <span className="flex w-[20px] h-[16px] bg-[url('/channel/widgetBar_Stretch.svg')] bg-[position:0_0] bg-auto group-hover/item:bg-[position:-20px_0] group-active/item:bg-[position:-20px_0]" />
+            <span className="flex w-[20px] h-[16px] bg-[url('/channel/widgetBar_Stretch.png')] bg-[position:0_0] bg-auto group-hover/item:bg-[position:-20px_0] group-active/item:bg-[position:-20px_0]" />
           </div>
         </div>
         <div
@@ -302,20 +302,20 @@ const ServerPageContent: React.FC = React.memo(() => {
         >
           <div className="group/item flex gap-[5px] place-items-center px-[25px] py-[3px] cursor-pointer" onClick={handleWidgetAnnouncementClick}>
             <div
-              className={`flex w-[12px] h-[12px] bg-auto group-hover/item:bg-[position:-12px_0] group-[:active:not(:hover)]/item:bg-[position:-24px_0] bg-[url('/channel/widgetbar_bullet.svg')] ${isCentralAreaAnnouncementMode ? 'bg-[position:-24px_0]' : 'bg-[position:0_0]'}`}
+              className={`flex w-[12px] h-[12px] bg-auto group-hover/item:bg-[position:-12px_0] group-[:active:not(:hover)]/item:bg-[position:-24px_0] bg-[url('/channel/widgetbar_bullet.png')] ${isCentralAreaAnnouncementMode ? 'bg-[position:-24px_0]' : 'bg-[position:0_0]'}`}
             />
             <span className={`text-[12px] whitespace-nowrap select-none ${isCentralAreaAnnouncementMode ? 'font-bold text-text-color' : 'text-text-color-secondary'}`}>{t('announcement')}</span>
           </div>
-          <div className="w-[2px] h-[16px] bg-[url('/channel/widgetbar_spliter.svg')] bg-no-repeat bg-center" />
+          <div className="w-[2px] h-[16px] bg-[url('/channel/widgetbar_spliter.png')] bg-no-repeat bg-center" />
           <div className="group/item flex gap-[5px] place-items-center px-[25px] py-[3px] cursor-pointer" onClick={handleWidgetShowClick}>
             <div
-              className={`flex w-[12px] h-[12px] bg-auto group-hover/item:bg-[position:-12px_0] group-[:active:not(:hover)]/item:bg-[position:-24px_0] bg-[url('/channel/widgetbar_rcshow.svg')] ${isCentralAreaShowMode ? 'bg-[position:-24px_0]' : 'bg-[position:0_0]'}`}
+              className={`flex w-[12px] h-[12px] bg-auto group-hover/item:bg-[position:-12px_0] group-[:active:not(:hover)]/item:bg-[position:-24px_0] bg-[url('/channel/widgetbar_rcshow.png')] ${isCentralAreaShowMode ? 'bg-[position:-24px_0]' : 'bg-[position:0_0]'}`}
             />
             <span className={`text-[12px] whitespace-nowrap select-none ${isCentralAreaShowMode ? 'font-bold text-text-color' : 'text-text-color-secondary'}`}>{t('send-flower')}</span>
           </div>
-          <div className="w-[2px] h-[16px] bg-[url('/channel/widgetbar_spliter.svg')] bg-no-repeat bg-center" />
+          <div className="w-[2px] h-[16px] bg-[url('/channel/widgetbar_spliter.png')] bg-no-repeat bg-center" />
           <div className="group/item flex gap-[5px] place-items-center px-[25px] py-[3px] cursor-pointer" onClick={handleWidgetMoreClick}>
-            <div className="flex w-[12px] h-[12px] bg-auto group-hover/item:bg-[position:-12px_0] group-[:active:not(:hover)]/item:bg-[position:-24px_0] bg-[url('/channel/widgetbar_more.svg')] bg-[position:0_0]" />
+            <div className="flex w-[12px] h-[12px] bg-auto group-hover/item:bg-[position:-12px_0] group-[:active:not(:hover)]/item:bg-[position:-24px_0] bg-[url('/channel/widgetbar_more.png')] bg-[position:0_0]" />
             <span className="text-[12px] whitespace-nowrap select-none text-text-color-secondary">{t('more')}</span>
           </div>
         </div>
@@ -363,7 +363,7 @@ const ServerPageContent: React.FC = React.memo(() => {
             >
               <MessageContent messages={actionMessages.length !== 0 ? [actionMessages[actionMessages.length - 1]] : []} />
               <div
-                className="w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/loading_close.svg')] bg-[position:0_0] bg-cover hover:bg-[position:-18px_0] active:bg-[position:-36px_0]"
+                className="w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/loading_close.png')] bg-[position:0_0] bg-cover hover:bg-[position:-18px_0] active:bg-[position:-36px_0]"
                 onClick={handleCloseActionMessageButtonClick}
               />
             </div>
@@ -371,10 +371,10 @@ const ServerPageContent: React.FC = React.memo(() => {
           </div>
         </div>
       </div>
-      <div className="flex flex-none items-center justify-between w-full h-[55px] px-[10px] py-[4px] bg-[url('/channel/chn_toolbar_bg.svg')]">
+      <div className="flex flex-none items-center justify-between w-full h-[55px] px-[10px] py-[4px] bg-[url('/channel/chn_toolbar_bg.png')]">
         <div className="flex gap-[10px] items-center justify-between">
           <div
-            className="relative flex gap-[5px] items-center p-[5px] text-text-color-quaternary text-center cursor-pointer rounded-[4px] after:block after:min-w-[8px] after:min-h-[8px] after:cursor-pointer after:content-[''] after:bg-[url('/channel/triangle.svg')] after:bg-no-repeat after:bg-[position:0_0] after:rotate-180 hover:after:bg-[position:-9px_0] active:after:bg-[position:-18px_0]"
+            className="relative flex gap-[5px] items-center p-[5px] text-text-color-quaternary text-center cursor-pointer rounded-[4px] after:block after:min-w-[8px] after:min-h-[8px] after:cursor-pointer after:content-[''] after:bg-[url('/channel/triangle.png')] after:bg-no-repeat after:bg-[position:0_0] after:rotate-180 hover:after:bg-[position:-9px_0] active:after:bg-[position:-18px_0]"
             style={isChannelMod ? {} : { display: 'none' }}
             onClick={handleVoiceModeDropdownClick}
           >
@@ -384,18 +384,18 @@ const ServerPageContent: React.FC = React.memo(() => {
         <MicButton />
         <div className="flex gap-[10px] items-center justify-between">
           <div
-            className={`flex items-center text-text-color-quaternary cursor-pointer before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/channel/music_bkg.svg')] before:bg-no-repeat ${isMixModeActive ? `before:bg-[position:-18px_0] before:animate-mixing` : 'before:bg-[position:0_0]'}`}
+            className={`flex items-center text-text-color-quaternary cursor-pointer before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/channel/music_bkg.png')] before:bg-no-repeat ${isMixModeActive ? `before:bg-[position:-18px_0] before:animate-mixing` : 'before:bg-[position:0_0]'}`}
             onClick={handleMixingButtonClick}
             title={isMixModeActive ? t('mixing-on') : t('mixing-off')}
           >
             {t('mixing')}
           </div>
-          <div className="min-w-[2px] min-h-[16px] bg-[url('/icon_v_split.svg')] bg-no-repeat bg-[position:0_0] bg-auto" />
+          <div className="min-w-[2px] min-h-[16px] bg-[url('/icon_v_split.png')] bg-no-repeat bg-[position:0_0] bg-auto" />
           <MicVolumeSlider />
           <SpeakerVolumeSlider />
           <div className="flex flex-row">
             <div
-              className={`relative min-w-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/recorder.svg')] bg-no-repeat ${isRecording ? "bg-[position:-18px_0] after:absolute after:top-[-5px] after:left-[-5px] after:z-[-1] after:min-w-[28px] after:min-h-[28px] after:content-[''] after:bg-[url('/channel/recorder_bg.svg')] after:bg-no-repeat after:bg-[position:0_0]" : 'bg-[position:0_0]'}`}
+              className={`relative min-w-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/recorder.png')] bg-no-repeat ${isRecording ? "bg-[position:-18px_0] after:absolute after:top-[-5px] after:left-[-5px] after:z-[-1] after:min-w-[28px] after:min-h-[28px] after:content-[''] after:bg-[url('/channel/recorder_bg.png')] after:bg-no-repeat after:bg-[position:0_0]" : 'bg-[position:0_0]'}`}
               onClick={handleRecordModeButtonClick}
             />
             <div className={`items-center ml-[5px] text-text-color-quaternary ${isRecording ? 'flex' : 'hidden'}`}>{getFormatTimeFromSecond(recordTime)}</div>

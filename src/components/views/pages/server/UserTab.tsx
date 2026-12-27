@@ -154,14 +154,14 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
       onDragStart={handleTabDragStart}
       onContextMenu={handleTabContextMenu}
     >
-      <div className={`min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${member.properties.isTextMuted ? 'bg-[position:0_0]' : 'bg-[position:-36px_0]'}`} />
-      <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
+      <div className={`min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.png')] bg-no-repeat bg-auto ${member.properties.isTextMuted ? 'bg-[position:0_0]' : 'bg-[position:-36px_0]'}`} />
+      <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.png')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
       <div className={`permission-${member.gender} permission-lv-${member.properties.effectivePermissionLevel}`} />
       {hasVip && <div className={`vip-icon vip-${member.vip}`} />}
       <div className={`truncate ${getNameClass()}`}>{member.properties.nickname || member.name}</div>
       <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} showTooltip={false} />
       <BadgeList badges={member.badges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
-      {isSelf && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.svg')] bg-no-repeat bg-cover" />}
+      {isSelf && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat bg-cover" />}
     </div>
   );
 });

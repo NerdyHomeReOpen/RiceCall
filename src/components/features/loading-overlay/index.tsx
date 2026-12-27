@@ -15,7 +15,7 @@ const LoadingOverlay: React.FC<LoadingOverlayProps> = React.memo(({ loadingServe
         <div className="flex mt-[5px] text-center">{t('connecting-server', { '0': loadingServerId })}</div>
         <div className="w-[256px] h-[12px] mt-[15px] bg-[url('/icon_loading.gif')] bg-position-[0_0] bg-contain" />
         <div
-          className="absolute top-[5px] right-[6px] w-[18px] h-[18px] cursor-pointer bg-[url('/loading_close.svg')] bg-position-[0_0] bg-cover hover:bg-position-[-18px_0] active:bg-position-[-36px_0]"
+          className="absolute top-[5px] right-[6px] w-[18px] h-[18px] cursor-pointer bg-[url('/loading_close.png')] bg-position-[0_0] bg-cover hover:bg-position-[-18px_0] active:bg-position-[-36px_0]"
           onClick={onClose}
         />
       </div>

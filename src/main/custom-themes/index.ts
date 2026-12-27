@@ -2,6 +2,13 @@ import type * as Types from '@/types';
 
 import { modules } from '@/main/modules';
 
+// The preset pictures were WebP files from 0.3.10 and SVG files from 0.3.20 to 0.5.1. A theme saved then still names that file, which is a JPG now.
+const OLD_PRESET_IMAGE_PATTERN = /(url\(["']?\/skin\/[^"')]+)\.(?:webp|svg)/;
+
+function withCurrentPresetImage(theme: Types.Theme): Types.Theme {
+  return { ...theme, headerImage: theme.headerImage.replace(OLD_PRESET_IMAGE_PATTERN, '$1.jpg') };
+}
+
 export const customThemes = {
   get: (): Types.Theme[] => {
     return modules.default.getCustomThemes();
@@ -20,7 +27,8 @@ export const customThemes = {
   },
   current: {
     get: (): Types.Theme | null => {
-      return modules.default.getCurrentTheme();
+      const theme = modules.default.getCurrentTheme();
+      return theme && withCurrentPresetImage(theme);
     },
     set: (theme: Types.Theme | null): void => {
       modules.default.setCurrentTheme(theme);

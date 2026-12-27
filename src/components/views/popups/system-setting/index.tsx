@@ -717,7 +717,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                     <td>{t('enter-channel-sound-label')}</td>
                     <td>
                       <div
-                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.svg')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
+                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.png')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
                         onClick={handlePlayEnterVoiceChannelSound}
                       />
                     </td>
@@ -729,7 +729,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                     <td>{t('leave-channel-sound-label')}</td>
                     <td>
                       <div
-                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.svg')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
+                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.png')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
                         onClick={handlePlayLeaveVoiceChannelSound}
                       />
                     </td>
@@ -741,7 +741,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                     <td>{t('start-speaking-sound-label')}</td>
                     <td>
                       <div
-                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.svg')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
+                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.png')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
                         onClick={handlePlayStartSpeakingSound}
                       />
                     </td>
@@ -753,7 +753,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                     <td>{t('stop-speaking-sound-label')}</td>
                     <td>
                       <div
-                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.svg')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
+                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.png')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
                         onClick={handlePlayStopSpeakingSound}
                       />
                     </td>
@@ -765,7 +765,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                     <td>{t('receive-direct-message-sound-label')}</td>
                     <td>
                       <div
-                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.svg')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
+                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.png')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
                         onClick={handlePlayReceiveDirectMessageSound}
                       />
                     </td>
@@ -777,7 +777,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
                     <td>{t('receive-channel-message-sound-label')}</td>
                     <td>
                       <div
-                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.svg')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
+                        className="min-w-[17px] min-h-[17px] cursor-pointer bg-[url('/playback.png')] bg-no-repeat bg-position-[0] bg-cover hover:bg-position-[-17px] active:bg-position-[-34px]"
                         onClick={handlePlayReceiveChannelMessageSound}
                       />
                     </td>

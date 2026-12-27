@@ -32,7 +32,7 @@ const MaximizedPopup: React.FC<MaximizedPopupProps> = React.memo(({ title, butto
       <div className="text-[14px] font-bold">{title}</div>
       {buttons.includes('close') && (
         <div
-          className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-[url('/Button_Close.svg')] bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
+          className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-[url('/Button_Close.png')] bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0]"
           onClick={handleCloseButtonClick}
           title={t('close')}
         />

@@ -139,7 +139,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
       onMouseLeave={handleTabMouseLeave}
       onContextMenu={handleTabContextMenu}
     >
-      <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
+      <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.png')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
       <div className={`permission-${queueMember.gender} permission-lv-${queueMember.properties.effectivePermissionLevel}`} />
       <div className="text-text-color-quaternary">{queueMember.position + 1}.</div>
       {hasVip && <div className={`vip-icon vip-${queueMember.vip}`} />}
