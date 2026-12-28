@@ -198,19 +198,19 @@ export async function openBox(t, name, content = '') {
   // The buttons with a title in the order of the page. One that cannot be used is grey and takes neither the mouse nor the keyboard.
   const buttons = () => {
     const found = [];
-    container.find((node) => void (node.nodeName === 'BUTTON' && node.attributes.title && found.push(node)));
+    container.find((node) => void (node.nodeName === 'BUTTON' && node.attributes['aria-label'] && found.push(node)));
     return found;
   };
 
   return {
     press,
     field,
-    buttons: () => buttons().map((node) => `${node.attributes.title}${'disabled' in node.attributes ? ' (grey)' : ''}`),
+    buttons: () => buttons().map((node) => `${node.attributes['aria-label']}${'disabled' in node.attributes ? ' (grey)' : ''}`),
     // The last one: a window has its own button to close it in front of all others.
     pressButton: (title) =>
       act(async () =>
         buttons()
-          .findLast((node) => node.attributes.title === title)
+          .findLast((node) => node.attributes['aria-label'] === title)
           .dispatch('click'),
       ),
     // Every message so far. The window sends other events too.

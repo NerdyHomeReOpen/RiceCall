@@ -84,6 +84,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const isCurrentTab = selectedTabId === 'current';
   const isCurrentChannelQueueMode = currentChannel.voiceMode === 'queue';
   const connectStatus = 4 - Math.floor(Number(Math.max(latency, rtcLatency)) / 50);
+  const latencyText = `${t('latency', { 0: latency || '-' })}\n${t('audio-latency', { 0: rtcLatency || '-' })}`;
   const hasNewMemberApplications = permissionLevel >= Permission.ServerAdmin && memberApplicationsCount > 0;
 
   const handleLocateMe = () => {
@@ -174,7 +175,9 @@ const ServerPageSidebar: React.FC = React.memo(() => {
         </div>
         <div className="flex flex-1 flex-col min-w-0 h-[45px] mt-[4px]">
           <div className="flex shrink-0 gap-[3px] items-center min-h-[22px]">
-            {!!currentServer.isVerified && <div className="shrink-0 w-[12px] h-[12px] bg-[url('/icon_verify.png')] bg-no-repeat" title={t('official-verified-server')} />}
+            {!!currentServer.isVerified && (
+              <div className="shrink-0 w-[12px] h-[12px] bg-[url('/icon_verify.png')] bg-no-repeat" aria-label={t('official-verified-server')} data-tooltip={t('official-verified-server')} />
+            )}
             <div className="line-clamp-2 text-[12px] leading-[14px] text-text-color-quaternary wrap-anywhere">{currentServer.name}</div>
           </div>
           <div className="flex flex-1 items-center text-[12px] leading-[14px] text-text-channel-user text-shadow-[0_1px_0_var(--text-shadow-light)]">
@@ -201,13 +204,11 @@ const ServerPageSidebar: React.FC = React.memo(() => {
       </div>
       <div className="shrink-0 h-[2px] bg-server-card-edge border-t border-t-server-card-border" />
       <div className="flex shrink-0 gap-[2px] items-center h-[35px] pt-[3px] pr-[5px] pl-[9px]">
-        <div className={`relative shrink-0 w-[20px] h-[20px] bg-[url('/channel/NetworkStatus.png')] bg-no-repeat ${CONNECT_STATUS_POSITIONS[connectStatus] ?? 'bg-[position:0_0]'} has-hover-text`}>
-          <div className={'hover-text'}>
-            {`${t('latency', { 0: latency || '-' })}`}
-            <br />
-            {`${t('audio-latency', { 0: rtcLatency || '-' })}`}
-          </div>
-        </div>
+        <div
+          className={`shrink-0 w-[20px] h-[20px] cursor-pointer bg-[url('/channel/NetworkStatus.png')] bg-no-repeat ${CONNECT_STATUS_POSITIONS[connectStatus] ?? 'bg-[position:0_0]'}`}
+          aria-label={latencyText}
+          data-tooltip={latencyText}
+        />
         <div className="truncate text-[15px] text-text-color-quinary">{getChannelDisplayName(currentChannel, t)}</div>
       </div>
       {isCurrentChannelQueueMode && (

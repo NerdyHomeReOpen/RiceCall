@@ -323,7 +323,13 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
           <p className="min-w-0 truncate text-[19px] leading-[27px] cursor-text select-text [-webkit-app-region:no-drag]">{target.name}</p>
           {target.vip > 0 && <div className={`vip-icon vip-${target.vip}`} />}
           <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={true} />
-          {target.isVerified ? <div className="shrink-0 w-[17px] h-[16px] [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover" title={t('is-official')} /> : null}
+          {target.isVerified ? (
+            <div
+              className="shrink-0 w-[17px] h-[16px] [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover"
+              aria-label={t('is-official')}
+              data-tooltip={t('is-official')}
+            />
+          ) : null}
         </div>
         <p className="shrink-0 leading-[18px] cursor-pointer select-text [-webkit-app-region:no-drag]" onClick={handleAccountTextClick}>
           @{target.displayId}
@@ -332,7 +338,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
           {t(target.gender.toLowerCase())} . {getUserAge()} . {t(target.country, { ns: 'country' })}
         </p>
         <div className="flex shrink-0 items-center justify-center w-[420px] h-[28px]">
-          <p className="max-w-full line-clamp-2 leading-[14px] text-center wrap-anywhere cursor-text select-text [-webkit-app-region:no-drag]" title={target.signature}>
+          <p className="max-w-full line-clamp-2 leading-[14px] text-center wrap-anywhere cursor-text select-text [-webkit-app-region:no-drag]" data-tooltip={target.signature}>
             {target.signature}
           </p>
         </div>

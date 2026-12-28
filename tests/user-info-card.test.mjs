@@ -48,7 +48,7 @@ async function showCard(t, data) {
 
   return {
     shows: (text) => !!container.find((node) => node.nodeType === 1 && node.ownText.includes(text)),
-    titles: (text) => count((node) => node.attributes.title?.includes(text)),
+    titles: (text) => count((node) => node.attributes['data-tooltip']?.includes(text)),
     badges: () => count((node) => node.attributes.alt === 'badge_icon'),
   };
 }

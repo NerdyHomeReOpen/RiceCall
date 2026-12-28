@@ -61,8 +61,8 @@ const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps
       <td className="check">
         <input name="check-member" type="checkbox" checked={false} disabled readOnly />
       </td>
-      <td title={member.properties.nickname || member.name}>{member.properties.nickname || member.name}</td>
-      <td title={blockedUntilText}>{blockedUntilText}</td>
+      <td data-tooltip={member.properties.nickname || member.name}>{member.properties.nickname || member.name}</td>
+      <td data-tooltip={blockedUntilText}>{blockedUntilText}</td>
     </tr>
   );
 });

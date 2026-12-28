@@ -143,7 +143,14 @@ const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, o
       <div className="grid grid-cols-[repeat(8,1fr)] gap-[4px] mt-[5px]">
         {Array.from({ length: RECENT_COLOR_SLOTS }, (_, i) => recentColors[i]).map((color, i) =>
           color ? (
-            <div key={i} className="h-[20px] cursor-pointer border border-border hover:border-border-highlight" style={{ backgroundColor: color }} title={color} onClick={() => selectColor(color)} />
+            <div
+              key={i}
+              className="h-[20px] cursor-pointer border border-border hover:border-border-highlight"
+              style={{ backgroundColor: color }}
+              aria-label={color}
+              data-tooltip={color}
+              onClick={() => selectColor(color)}
+            />
           ) : (
             <div key={i} className="h-[20px] border border-border" />
           ),

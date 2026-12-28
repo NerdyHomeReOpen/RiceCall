@@ -19,6 +19,18 @@ const eslintConfig = [
     },
   },
   {
+    files: ['src/**/*.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: 'JSXOpeningElement[name.type="JSXIdentifier"][name.name=/^([a-z]|Image$)/] > JSXAttribute[name.name="title"]',
+          message: 'The browser draws a title in its own way. Use data-tooltip, which @/components/ui/tooltip shows, and aria-label for an icon.',
+        },
+      ],
+    },
+  },
+  {
     // Synced from RiceCallBlueprint/shared/ by scripts/sync-shared.mjs.
     files: ['src/shared/**'],
     rules: {

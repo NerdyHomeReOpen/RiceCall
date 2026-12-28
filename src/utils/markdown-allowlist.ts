@@ -80,13 +80,15 @@ function isShown(node: MarkdownNode): boolean {
   return SHOWN_ELEMENTS.has(node.tagName) && (node.tagName !== 'iframe' || isEmbed(node));
 }
 
+// A title becomes the tooltip of the App. A text cannot ask for that tooltip in another way.
 function limitChildren(parent: { children: MarkdownNode[] }): void {
   parent.children = parent.children.filter(isShown);
 
   for (const node of parent.children) {
     if (node.type !== 'element') continue;
     const isAllowed = (name: string) => (node.tagName === 'iframe' ? EMBED_PROPERTIES.has(name) : SHOWN_PROPERTIES.has(name) || DATA_PROPERTY_REGEX.test(name));
-    node.properties = Object.fromEntries(Object.entries(node.properties).filter(([name]) => isAllowed(name)));
+    const allowed = Object.entries(node.properties).filter(([name]) => name !== 'dataTooltip' && isAllowed(name));
+    node.properties = Object.fromEntries(allowed.map(([name, value]) => [name === 'title' ? 'dataTooltip' : name, value]));
     limitChildren(node);
   }
 }

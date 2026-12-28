@@ -61,8 +61,8 @@ const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowPro
 
   return (
     <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td title={member.properties.nickname || member.name}>{member.properties.nickname || member.name}</td>
-      <td title={blockedUntilText}>{blockedUntilText}</td>
+      <td data-tooltip={member.properties.nickname || member.name}>{member.properties.nickname || member.name}</td>
+      <td data-tooltip={blockedUntilText}>{blockedUntilText}</td>
     </tr>
   );
 });

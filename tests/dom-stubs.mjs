@@ -61,13 +61,15 @@ export class Node {
     this.isSelected = isSelected;
   }
 
-  // After a click on a radio button, React looks this way for the others with its name.
+  // After a click on a radio button, React looks this way for the others with its name. Knows selectors like [name] too.
   querySelectorAll(selector) {
-    const name = JSON.parse(selector.match(/name=("[^"]*")/)[1]);
+    const name = selector.match(/name=("[^"]*")/)?.[1];
+    const attribute = selector.slice(1, -1);
+    const isMatch = name ? (node) => node.nodeName === 'INPUT' && node.name === JSON.parse(name) : (node) => attribute in node.attributes;
     const matches = [];
 
     this.find((node) => {
-      if (node.nodeName === 'INPUT' && node.name === name) matches.push(node);
+      if (isMatch(node)) matches.push(node);
       return false;
     });
 
@@ -101,6 +103,25 @@ export class Node {
 
   removeAttribute(name) {
     delete this.attributes[name];
+  }
+
+  getAttribute(name) {
+    return this.attributes[name] ?? null;
+  }
+
+  // None for an element that is hidden or not on the page. Knows the style of an element, not its classes.
+  getClientRects() {
+    if (this === document.body) return [this.getBoundingClientRect()];
+    return this.style.display !== 'none' && this.parentNode?.getClientRects().length ? [this.getBoundingClientRect()] : [];
+  }
+
+  contains(node) {
+    return !!node && (node === this || this === document || this.contains(node.parentNode));
+  }
+
+  // Knows selectors like [name] only.
+  closest(selector) {
+    return selector.slice(1, -1) in this.attributes ? this : (this.parentNode?.closest(selector) ?? null);
   }
 
   addEventListener(type, listener, options) {

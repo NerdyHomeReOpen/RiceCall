@@ -16,13 +16,26 @@ interface AnnouncementContentProps {
   content: string;
 }
 
+// The title of a link or a picture becomes the tooltip of the App.
+const showTitlesAsTooltips = (content: HTMLElement): HTMLElement => {
+  for (const element of content.querySelectorAll<HTMLElement>('[title]')) {
+    element.dataset.tooltip = element.title;
+    element.removeAttribute('title');
+  }
+
+  return content;
+};
+
 // Official announcements only, which are written in Markdown. MarkdownContent shows server and channel announcements, which an editor saved as HTML; both look the same.
 const AnnouncementContent: React.FC<AnnouncementContentProps> = React.memo(({ content }) => {
   const { i18n } = useTranslation();
   const { selectImage } = useImageViewer();
 
   // DOMPurify drops target by default, and external links must open outside the App.
-  const html = useMemo(() => DOMPurify.sanitize(renderAnnouncementHtml(content, i18n.language), { ADD_ATTR: ['target'] }), [content, i18n.language]);
+  const html = useMemo(() => {
+    const sanitized = DOMPurify.sanitize(renderAnnouncementHtml(content, i18n.language), { ADD_ATTR: ['target'], RETURN_DOM: true });
+    return showTitlesAsTooltips(sanitized as HTMLElement).innerHTML;
+  }, [content, i18n.language]);
 
   const handleContentClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement;

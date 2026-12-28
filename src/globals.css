@@ -807,18 +807,11 @@
     }
   }
 
-  .hover-text {
-    @apply absolute bottom-full left-0 z-1 flex items-center h-fit px-[4px] py-[2px] text-text-tooltip whitespace-nowrap border border-transparent opacity-0;
+  /* The words about the element below the pointer. One element draws it for the whole window, above everything else. */
+  .tooltip {
+    @apply fixed z-10002 w-max max-w-full px-[4px] py-[2px] leading-[calc(1em+3px)] text-text-tooltip whitespace-pre-wrap wrap-anywhere border border-transparent pointer-events-none;
 
     border-image: url('/ctrl/tooltips_bd.png') 5 fill / 5px;
-  }
-
-  .has-hover-text {
-    @apply relative cursor-pointer;
-  }
-
-  .has-hover-text:hover .hover-text {
-    @apply opacity-100;
   }
 
   .input-box {

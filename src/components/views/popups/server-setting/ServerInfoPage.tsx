@@ -144,7 +144,7 @@ const ServerInfoPage: React.FC<ServerInfoPageProps> = React.memo(({ isVisible, s
       <div className="flex shrink-0 items-center mt-[7px]">
         <div className="setting-label">{t('server-link')}</div>
         {/* An address that is too long loses its middle: its first part is cut, and the ID of the group behind it stays. */}
-        <div className="flex min-w-0 px-[3px] leading-[15px] whitespace-nowrap" title={serverLink}>
+        <div className="flex min-w-0 px-[3px] leading-[15px] whitespace-nowrap" data-tooltip={serverLink}>
           <div className="truncate">{serverLink.slice(0, -LINK_END_LENGTH)}</div>
           <div>{serverLink.slice(-LINK_END_LENGTH)}</div>
         </div>

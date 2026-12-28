@@ -62,7 +62,7 @@ const FriendPageSidebar: React.FC = React.memo(() => {
             type="text"
             className="flex-1 min-w-0 h-[24px] text-text-friend-search"
             placeholder={t('search-friend-placeholder')}
-            title={t('search-friend-placeholder')}
+            data-tooltip={t('search-friend-placeholder')}
             value={query}
             onChange={handleQueryChange}
           />

@@ -214,7 +214,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
         <>
           <div className="flex flex-1 flex-col min-h-0 border border-popup-box-border">
             <div className="announcement-toolbar">
-              <div className="select-box w-[8.75em] min-w-0 mr-[3px]" title={FONT_LIST.find((font) => font.value === fontFamily)?.label}>
+              <div className="select-box w-[8.75em] min-w-0 mr-[3px]" data-tooltip={FONT_LIST.find((font) => font.value === fontFamily)?.label}>
                 <select className="text-ellipsis" value={fontFamily} onChange={handleFontFamilyChange}>
                   {FONT_LIST.map((font) => (
                     <option key={font.value} value={font.value}>

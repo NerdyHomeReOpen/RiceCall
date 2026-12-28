@@ -67,13 +67,13 @@ const ChannelSettingModeratorRow: React.FC<ChannelSettingModeratorRowProps> = Re
 
   return (
     <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td title={moderator.properties.nickname || moderator.name}>
+      <td data-tooltip={moderator.properties.nickname || moderator.name}>
         <div className={`member ${moderator.properties.nickname ? 'highlight' : ''}`}>
           <div className={`permission-${moderator.gender} permission-lv-${moderator.properties.channelPermissionLevel}`} />
           <div className="min-w-0 truncate">{moderator.properties.nickname || moderator.name}</div>
         </div>
       </td>
-      <td title={getPermissionText(moderator.properties.channelPermissionLevel)}>{getPermissionText(moderator.properties.channelPermissionLevel)}</td>
+      <td data-tooltip={getPermissionText(moderator.properties.channelPermissionLevel)}>{getPermissionText(moderator.properties.channelPermissionLevel)}</td>
       <td>{moderator.properties.contribution}</td>
       <td>{new Date(moderator.properties.joinedAt).toLocaleDateString()}</td>
     </tr>
