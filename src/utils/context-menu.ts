@@ -946,12 +946,55 @@ export class ContextMenu {
     return this;
   }
 
+  addCutOption(params: { isDisabled: boolean }, onClick: () => void): this {
+    this.options.push({
+      id: 'cut',
+      label: 'cut',
+      isDisabled: params.isDisabled,
+      onClick: onClick,
+    });
+
+    return this;
+  }
+
   addCopyOption(params: { isShown: boolean; isDisabled: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'copy',
       label: 'copy',
       isShown: params.isShown,
       isDisabled: params.isDisabled,
+      onClick: onClick,
+    });
+
+    return this;
+  }
+
+  addPasteOption(params: { isDisabled: boolean }, onClick: () => void): this {
+    this.options.push({
+      id: 'paste',
+      label: 'paste',
+      isDisabled: params.isDisabled,
+      onClick: onClick,
+    });
+
+    return this;
+  }
+
+  addDeleteOption(params: { isDisabled: boolean }, onClick: () => void): this {
+    this.options.push({
+      id: 'delete',
+      label: 'delete',
+      isDisabled: params.isDisabled,
+      onClick: onClick,
+    });
+
+    return this;
+  }
+
+  addSelectAllOption(onClick: () => void): this {
+    this.options.push({
+      id: 'select-all',
+      label: 'select-all',
       onClick: onClick,
     });
 

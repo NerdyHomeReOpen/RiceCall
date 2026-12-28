@@ -197,6 +197,7 @@ export * from '@/main/record/web';
 export * from '@/main/socket/web';
 export * from '@/main/system-settings/web';
 export * from '@/main/store-state/web';
+export * from '@/main/text-field/web';
 export * from '@/main/tray/web';
 export * from '@/main/window/web';
 export { eventEmitter };

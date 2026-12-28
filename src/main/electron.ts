@@ -43,6 +43,7 @@ import { registerSocketHandlers, disconnectSocket, leaveMainService } from '@/ma
 import { registerStoreStateHandlers } from '@/main/store-state/electron';
 import { convertDefaultFontSize } from '@/main/system-settings/default-font-size';
 import { registerSystemHandlers } from '@/main/system-settings/electron';
+import { registerTextFieldHandlers } from '@/main/text-field/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
 import { isWindowMaximized, maximizeWindow, registerWindowHandlers } from '@/main/window/electron';
 import { YOUTUBE_EMBED_FILTER, createEmbedRefererListener } from '@/main/window/embed-referer';
@@ -712,6 +713,7 @@ app.on('ready', async () => {
   registerSocketHandlers();
   registerStoreStateHandlers();
   registerSystemHandlers();
+  registerTextFieldHandlers();
   registerTrayHandlers();
   registerWindowHandlers();
   registerAppUpdateHandlers();

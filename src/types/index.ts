@@ -85,6 +85,10 @@ export type ContextMenuItem = {
 };
 
 export type ContextMenuBuilder = { buildContextMenu: () => ContextMenuItem[] };
+export type TextFieldCommand = 'cut' | 'copy' | 'paste' | 'delete' | 'selectAll';
+
+// Where the user right-clicked in a text field, and what the field can do there.
+export type TextFieldMenuState = { x: number; y: number; canCut: boolean; canCopy: boolean; canPaste: boolean; canDelete: boolean };
 
 export type NotificationMenuItem = {
   id: string;
