@@ -31,7 +31,8 @@
     "check-names": "node scripts/check-file-names.cjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "test": "node --import tsx --test tests/*.test.mjs",
-    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,css}\" \"tests/*.mjs\" \"scripts/*.cjs\" \"next.config.ts\" \"eslint.config.mjs\" \"postcss.config.mjs\""
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,css}\" \"tests/*.mjs\" \"scripts/*.cjs\" \"next.config.ts\" \"eslint.config.mjs\" \"postcss.config.mjs\"",
+    "check-pictures": "node scripts/check-pictures.cjs"
   },
   "dependencies": {
     "discord-rpc": "^4.0.1",
