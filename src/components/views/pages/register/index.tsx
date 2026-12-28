@@ -98,6 +98,9 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
     } else if (name === 'password') {
       setPassword(value);
       setPasswordError(validatePassword(value));
+      if (confirmPassword) {
+        setConfirmPasswordError(validateConfirmPassword(confirmPassword, value));
+      }
     } else if (name === 'confirmPassword') {
       setConfirmPassword(value);
       setConfirmPasswordError(validateConfirmPassword(value, password));
@@ -147,6 +150,11 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
 
     if (!email.trim()) {
       setEmailError(t('please-input-email'));
+    }
+
+    if (confirmPassword && password !== confirmPassword) {
+      setConfirmPasswordError(t('passwords-do-not-match'));
+      return;
     }
 
     if (!canSubmit) return;
