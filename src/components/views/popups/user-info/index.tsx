@@ -67,7 +67,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const currentDay = new Date().getDate();
   const yearOptions = Array.from({ length: currentYear - 1900 + 1 }, (_, i) => currentYear - i);
   const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1);
-  const dayOptions = Array.from({ length: new Date(target.birthYear, target.birthMonth, 0).getDate() }, (_, i) => i + 1);
+  const dayOptions = Array.from({ length: new Date(editedTarget.birthYear, editedTarget.birthMonth, 0).getDate() }, (_, i) => i + 1);
   const isSelf = user.userId === target.userId;
   const isFriend = friends.find((f) => f.userId === target.userId && f.properties.relationStatus === RelationStatus.Friend) !== undefined;
   const isAboutTab = selectedTabId === 'about';
@@ -75,7 +75,13 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const isEditTab = selectedTabId === 'edit';
   const isJoinedServersView = serversView === 'joined';
   const isFavoriteServersView = serversView === 'favorite';
-  const canSubmit = target.name.trim().length > 0 && target.gender.trim().length > 0 && target.country.trim().length > 0 && target.birthYear > 0 && target.birthMonth > 0 && target.birthDay > 0;
+  const canSubmit =
+    editedTarget.name.trim().length > 0 &&
+    editedTarget.gender.trim().length > 0 &&
+    editedTarget.country.trim().length > 0 &&
+    editedTarget.birthYear > 0 &&
+    editedTarget.birthMonth > 0 &&
+    editedTarget.birthDay > 0;
   const badges = target.badges;
 
   // Main Service filters another user's lists by their share settings; the signed-in user sees all of their own servers.
@@ -165,11 +171,13 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   };
 
   const handleCancelButtonClick = () => {
-    setTarget(target);
+    setEditedTarget(target);
     setSelectedTabId('about');
   };
 
   const handleConfirmButtonClick = () => {
+    if (!canSubmit) return;
+
     if (!countries.includes(editedTarget.country)) {
       openErrorDialog(new Error('invalid-country'), () => {});
       return;
@@ -244,16 +252,16 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   };
 
   useEffect(() => {
-    const daysInMonth = new Date(target.birthYear, target.birthMonth, 0).getDate();
+    const daysInMonth = new Date(editedTarget.birthYear, editedTarget.birthMonth, 0).getDate();
 
-    if (target.birthDay > daysInMonth) {
-      setTarget((prev) => ({ ...prev, birthDay: daysInMonth }));
+    if (editedTarget.birthDay > daysInMonth) {
+      setEditedTarget((prev) => ({ ...prev, birthDay: daysInMonth }));
     }
 
-    if (isFutureDate(target.birthYear, target.birthMonth, target.birthDay)) {
-      setTarget((prev) => ({ ...prev, birthYear: currentYear, birthMonth: currentMonth, birthDay: currentDay }));
+    if (isFutureDate(editedTarget.birthYear, editedTarget.birthMonth, editedTarget.birthDay)) {
+      setEditedTarget((prev) => ({ ...prev, birthYear: currentYear, birthMonth: currentMonth, birthDay: currentDay }));
     }
-  }, [target.birthYear, target.birthMonth, target.birthDay, currentYear, currentMonth, currentDay, isFutureDate]);
+  }, [editedTarget.birthYear, editedTarget.birthMonth, editedTarget.birthDay, currentYear, currentMonth, currentDay, isFutureDate]);
 
   const renderServerListContent = (isHidden: boolean, hiddenTipKey: string, emptyTipKey: string, serverCards: React.ReactNode[]) => {
     if (isHidden) {
