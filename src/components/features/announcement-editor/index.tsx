@@ -286,7 +286,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
           <VideoField form={videoForm} onFormChange={handleVideoFormChange} />
         </>
       ) : (
-        <div className="editable-markdown-container border-popup-box-border" datatype="read-only">
+        <div className="editable-markdown-container border-popup-box-border">
           <MarkdownContent markdownText={announcement} />
         </div>
       )}
