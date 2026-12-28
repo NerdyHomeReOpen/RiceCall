@@ -230,7 +230,7 @@ test('an invitation goes to each chosen friend once', async (t) => {
   reset();
   const answer = answerOpener();
   const popup = await openPopup(t, 'inviteFriend', { server });
-  await popup.click('Other ');
+  await popup.click('Other');
   await popup.click('invite');
   await act(async () => [answer(), answer()]);
   assert.deepEqual(sent, ['sendDirectMessage']);

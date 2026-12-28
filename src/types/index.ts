@@ -91,13 +91,9 @@ export type NotificationMenuItem = {
   label: string;
   isShown?: boolean;
   isDisabled?: boolean;
-  showContentLength?: boolean;
-  showContent?: boolean;
-  contentType?: string;
-  contents?: string[];
-  icon?: string;
-  className?: string;
-  style?: React.CSSProperties;
+  icon?: 'friend' | 'system';
+  count?: number;
+  pictures?: string[];
   onClick?: () => void;
 };
 

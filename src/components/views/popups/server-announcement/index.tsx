@@ -21,7 +21,7 @@ const ServerAnnouncementPopup: React.FC<ServerAnnouncementPopupProps> = React.me
       <div data-draggable className="flex shrink-0 items-end justify-between h-[33px] px-[6px] bg-popup-announcement-bar border-b-2 border-b-popup-announcement-line [-webkit-app-region:drag]">
         <div className="flex items-center justify-center min-w-[85px] h-[27px] -mb-px px-[3px] bg-card-background border border-popup-announcement-line rounded-t-[2px]">{t('announcement')}</div>
         <div
-          className="w-[16px] h-[16px] mb-[6px] cursor-pointer bg-[url('/loading_close.png')] bg-no-repeat bg-position-[-1px_-1px] hover:bg-position-[-19px_-1px] active:bg-position-[-37px_-1px] [-webkit-app-region:no-drag]"
+          className="w-[16px] h-[16px] mb-[8px] cursor-pointer bg-[url('/loading_close.png')] bg-no-repeat bg-position-[-1px_-1px] hover:bg-position-[-19px_-1px] active:bg-position-[-37px_-1px] [-webkit-app-region:no-drag]"
           onClick={handleCloseButtonClick}
         />
       </div>
