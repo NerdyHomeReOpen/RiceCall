@@ -56,6 +56,7 @@ const NAMES = [
   'say "hi" now',
   'a<b>c',
   'R&D',
+  'a:b',
   'a-b-5-male',
   '> a',
   'a-->b',

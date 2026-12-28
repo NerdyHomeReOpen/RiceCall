@@ -29,6 +29,6 @@ test('the default font is saved with the same value as before it was translated'
   const box = await openFonts(t);
   await box.commands((editor) => editor.commands.selectAll());
   await box.choose('font-family', SYSTEM_FONTS);
-  assert.ok((await box.saved()).includes(`font-family: ${SYSTEM_FONTS}`));
+  assert.ok((await box.saved()).includes(`font-family: ${SYSTEM_FONTS.replaceAll('"', '&quot;')}`));
   assert.equal(box.tooltip(), 'default-font');
 });

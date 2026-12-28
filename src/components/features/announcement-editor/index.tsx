@@ -10,7 +10,7 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog } from '@/actions';
 
-import { DEFAULT_FONT_SIZE, FONT_LIST, MAX_FILE_SIZE } from '@/constants';
+import { DEFAULT_FONT_SIZE, FONT_LIST, MAX_FILE_SIZE, TEXT_SIZES } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -232,9 +232,9 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               <div className="shrink-99 w-[8px] min-w-[3px]" />
               <div className="select-box w-[4.2em] min-w-0">
                 <select value={fontSize} onChange={handleFontSizeChange}>
-                  {Array.from({ length: 17 }, (_, i) => (
-                    <option key={i} value={`${i + 8}px`}>
-                      {i + 8}px
+                  {TEXT_SIZES.map((size) => (
+                    <option key={size} value={`${size}px`}>
+                      {size}px
                     </option>
                   ))}
                 </select>

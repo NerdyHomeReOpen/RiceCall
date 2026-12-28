@@ -41,7 +41,11 @@ const toHtml = (node) => {
   const content = node.childNodes.map(toHtml).join('');
   if (node.nodeType === 11) return content;
   const name = node.nodeName.toLowerCase();
-  const attributes = Object.entries({ ...node.attributes, ...(node.style.cssText && { style: node.style.cssText }) }).map(([key, value]) => ` ${key}="${value}"`);
+
+  const attributes = Object.entries({ ...node.attributes, ...(node.style.cssText && { style: node.style.cssText }) }).map(
+    ([key, value]) => ` ${key}="${String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`,
+  );
+
   return `<${name}${attributes.join('')}>${VOID_ELEMENTS.includes(name) ? '' : `${content}</${name}>`}`;
 };
 
