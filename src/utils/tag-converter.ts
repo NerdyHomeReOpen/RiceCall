@@ -7,16 +7,14 @@ import { isWebsite } from '@/utils/platform';
 const EMOJI_REGEX = /(?<![a-zA-Z0-9]):([^:]+):(?![a-zA-Z0-9])/g;
 const DISCORD_TIMESTAMP_REGEX = /<time[^>]+data-timestamp=['"]([^'"]+)['"][^>]*><\/time>/g;
 const USER_TAG_REGEX = /<tag[^>]+data-tag=['"](.+?)(-(\d+))?(-(\w+))?['"][^>]*><\/tag>/g;
-const YT_REGEX = /<yt[^>]+data-yt=['"]([^'"]+)['"][^>]*><\/yt>/g;
-const TWITCH_REGEX = /<tw[^>]+data-tw=['"]([^'"]+)['"][^>]*><\/tw>/g;
-const KICK_REGEX = /<kick[^>]+data-kick=['"]([^'"]+)['"][^>]*><\/kick>/g;
+const VIDEO_TAG_REGEX = /<(yt|tw|kick)[^>]+data-\1=['"]([^'"]+)['"][^>]*><\/\1>/g;
 const EMOJI_BACK_REGEX = /<img[^>]+data-emoji=['"]([^'"]+)['"][^>]*>/g;
 const USER_TAG_BACK_REGEX = /<span[^>]+data-name=['"]([^'"]+)['"][^>]*>(?:<span[^>]*?permission-([a-z]+)[^>]*?permission-lv-(\d+)[^>]*><\/span>)?[\s\S]*?<\/span><\/span>/g;
-const YT_BACK_REGEX = /<iframe[^>]+data-yt=['"]([^'"]+)['"][^>]*><\/iframe>/g;
-const TWITCH_BACK_REGEX = /<iframe[^>]+data-tw=['"]([^'"]+)['"][^>]*><\/iframe>/g;
-const KICK_BACK_REGEX = /<iframe[^>]+data-kick=['"]([^'"]+)['"][^>]*><\/iframe>/g;
+const VIDEO_TAG_BACK_REGEX = /<iframe[^>]+data-(yt|tw|kick)=['"]([^'"]+)['"][^>]*><\/iframe>/g;
 const P_TAG_REGEX = /<p><\/p>/g;
 const EMBED_ID_REGEX = /^[\w-]+$/;
+const WIDTH_REGEX = /\swidth=['"]([^'"]*)['"]/;
+const HEIGHT_REGEX = /\sheight=['"]([^'"]*)['"]/;
 const EMBED_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
 
 // Twitch plays only inside the page whose domain parent names. It accepts no app:// page, so the desktop App has no domain to give.
@@ -30,6 +28,29 @@ const EMBED_URLS = {
   tw: getTwitchUrl,
   kick: (username: string) => `https://player.kick.com/${username}`,
 };
+
+export type VideoSite = keyof typeof EMBED_URLS;
+export type VideoSize = { width: number; height: number };
+
+// Without a size, a video is as wide as the text allows.
+export type Video = { site: VideoSite; id: string; size: VideoSize | null };
+
+const limit = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+
+// Both must be whole numbers. One that is too small or too large becomes the nearest that is allowed.
+export function readVideoSize(width: unknown, height: unknown): VideoSize | null {
+  if (![width, height].every((value) => /^\d+$/.test(String(value)))) return null;
+  return { width: limit(Number(width), 100, 1024), height: limit(Number(height), 60, 768) };
+}
+
+function readTagSize(tag: string): VideoSize | null {
+  return readVideoSize(tag.match(WIDTH_REGEX)?.[1], tag.match(HEIGHT_REGEX)?.[1]);
+}
+
+// Where the text is narrower than the video, the height follows the width.
+export function getVideoStyle({ width, height }: VideoSize): string {
+  return `width:${width}px;aspect-ratio:${width}/${height}`;
+}
 
 export function escapeHtml(value: unknown): string {
   if (typeof value !== 'string') return value as string;
@@ -46,13 +67,28 @@ function escapeAttributeValue(value: string): string {
   return value.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
-export function getEmbedUrl(site: keyof typeof EMBED_URLS, id: unknown): string | null {
+export function getEmbedUrl(site: VideoSite, id: unknown): string | null {
   return typeof id === 'string' && EMBED_ID_REGEX.test(id) ? EMBED_URLS[site](id) : null;
 }
 
-function createEmbed(site: keyof typeof EMBED_URLS, id: string): string {
+function createEmbed({ site, id, size }: Video): string {
   const url = getEmbedUrl(site, id);
-  return url ? `<iframe data-${site}='${id}' class='markdown-embed-video' allow="${EMBED_ALLOW}" src="${url}"></iframe>` : '';
+  const sizeAttributes = size ? ` width='${size.width}' height='${size.height}' style='${getVideoStyle(size)}'` : '';
+  return url ? `<iframe data-${site}='${id}'${sizeAttributes} class='markdown-embed-video' allow="${EMBED_ALLOW}" src="${url}"></iframe>` : '';
+}
+
+export function createVideoTag({ site, id, size }: Video): string {
+  const sizeAttributes = size ? ` width='${size.width}' height='${size.height}'` : '';
+  return `<${site} data-${site}='${escapeHtml(id)}'${sizeAttributes}></${site}>`;
+}
+
+// The first video that is shown, and the tag it was written with.
+export function findVideo(raw: string): { video: Video; tag: string; index: number } | null {
+  for (const { 0: tag, 1: site, 2: id, index } of raw.matchAll(VIDEO_TAG_REGEX)) {
+    if (getEmbedUrl(site as VideoSite, id)) return { video: { site: site as VideoSite, id, size: readTagSize(tag) }, tag, index };
+  }
+
+  return null;
 }
 
 export function fromTags(raw: string): string {
@@ -70,9 +106,7 @@ export function fromTags(raw: string): string {
       const safeName = escapeAttributeValue(name);
       return `<span data-name='${safeName}'><span class='markdown-user-icon permission-${gender} permission-lv-${level}'></span><span class='markdown-user-name'>${safeName}</span></span>`;
     })
-    .replace(YT_REGEX, (_, videoId) => createEmbed('yt', videoId))
-    .replace(TWITCH_REGEX, (_, channel) => createEmbed('tw', channel))
-    .replace(KICK_REGEX, (_, username) => createEmbed('kick', username));
+    .replace(VIDEO_TAG_REGEX, (tag, site, id) => createEmbed({ site, id, size: readTagSize(tag) }));
 }
 
 export function toTags(raw: string): string {
@@ -86,14 +120,6 @@ export function toTags(raw: string): string {
     .replace(USER_TAG_BACK_REGEX, (_: string, name: string, gender: string = 'male', level: string = String(Permission.Member)) => {
       return `<tag data-tag='${escapeHtml(name)}-${escapeHtml(level)}-${escapeHtml(gender)}'></tag>`;
     })
-    .replace(YT_BACK_REGEX, (_: string, videoId: string) => {
-      return `<yt data-yt='${escapeHtml(videoId)}'></yt>`;
-    })
-    .replace(TWITCH_BACK_REGEX, (_: string, channel: string) => {
-      return `<tw data-tw='${escapeHtml(channel)}'></tw>`;
-    })
-    .replace(KICK_BACK_REGEX, (_: string, username: string) => {
-      return `<kick data-kick='${escapeHtml(username)}'></kick>`;
-    })
+    .replace(VIDEO_TAG_BACK_REGEX, (tag, site, id) => createVideoTag({ site, id, size: readTagSize(tag) }))
     .replace(P_TAG_REGEX, '');
 }

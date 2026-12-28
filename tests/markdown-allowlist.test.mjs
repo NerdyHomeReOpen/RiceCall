@@ -8,6 +8,7 @@ import ReactMarkdown from 'react-markdown';
 const { EMOJIS } = await import('@/constants');
 const { REHYPE_PLUGINS } = await import('@/utils/markdown-allowlist');
 const { fromTags } = await import('@/utils/tag-converter');
+const { joinAnnouncement, splitAnnouncement } = await import('@/utils/announcement-video');
 
 // React puts a preload link for every image in front of the content.
 const render = (markdown) => renderToStaticMarkup(createElement(ReactMarkdown, { rehypePlugins: REHYPE_PLUGINS }, fromTags(markdown))).replace(/^(<link rel="preload"[^>]*>)+/, '');
@@ -59,4 +60,27 @@ test('other elements, attributes and embeds are left out', () => {
   assert.equal(render('<span title="tip" lang="en">text</span>'), '<p><span title="tip">text</span></p>');
   assert.equal(render('<iframe src="https://ricecall.com"></iframe>'), '');
   assert.equal(render('<iframe data-yt="abc" src="https://ricecall.com"></iframe>'), '');
+});
+
+test('a video with a set size is as large as it says, and follows a text that is narrower', () => {
+  const shown = render("<yt data-yt='abc' width='400' height='300'></yt>");
+  assert.match(shown, /^<iframe data-yt="abc" width="400" height="300" style="width:400px;aspect-ratio:400\/300" class="markdown-embed-video"/);
+  assert.match(render("<yt data-yt='abc' width='9999' height='1'></yt>"), / width="1024" height="60" style="width:1024px;aspect-ratio:1024\/60"/);
+  assert.doesNotMatch(render("<yt data-yt='abc' width='400'></yt>"), /width|style/);
+});
+
+test('an embed with another style or an address of its own is not shown', () => {
+  const embed = (attributes) => `<iframe data-yt="abc" src="https://www.youtube.com/embed/abc?autoplay=1" ${attributes}></iframe>`;
+  assert.match(render(embed('')), /^<iframe/);
+  for (const attributes of ['style="position:fixed"', 'width="400" height="300" style="width:9000px"', 'width="400" height="300"']) assert.doesNotMatch(render(embed(attributes)), /<iframe/);
+});
+
+test('a video in front of a text that was written in Markdown leaves its format alone', () => {
+  const video = { site: 'yt', id: 'abc', size: null };
+  const text = '**bold**\n\n# Title';
+  const announcement = joinAnnouncement({ video, text });
+  const [shownVideo, ...shownText] = render(announcement).split('</iframe>');
+  assert.match(shownVideo, /^<iframe data-yt="abc"/);
+  assert.equal(shownText.join('').trim(), render(text));
+  assert.equal(joinAnnouncement(splitAnnouncement(announcement)), announcement);
 });

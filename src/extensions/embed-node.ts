@@ -1,127 +1,47 @@
 import { Node } from '@tiptap/core';
 
-import { getTwitchUrl } from '@/utils/tag-converter';
+import { getTwitchUrl, getVideoStyle, readVideoSize } from '@/utils/tag-converter';
+import type { VideoSite } from '@/utils/tag-converter';
 
-declare module '@tiptap/core' {
-  interface Commands<ReturnType> {
-    yt: {
-      insertYouTube: (videoId: string) => ReturnType;
-    };
-    tw: {
-      insertTwitch: (channel: string) => ReturnType;
-    };
-    kick: {
-      insertKick: (username: string) => ReturnType;
-    };
-  }
+// What an editor shows for a video. It is written back as <yt>, <tw> or <kick> by toTags.
+function createEmbedNode(site: VideoSite, getUrl: (embedId: string) => string) {
+  return Node.create({
+    name: site,
+    group: 'block',
+    atom: true,
+    addAttributes() {
+      return { embedId: {}, width: { default: null }, height: { default: null } };
+    },
+    parseHTML() {
+      return [
+        {
+          tag: `iframe[data-${site}]`,
+          getAttrs: (element) => ({
+            embedId: element.getAttribute(`data-${site}`),
+            ...readVideoSize(element.getAttribute('width'), element.getAttribute('height')),
+          }),
+        },
+      ];
+    },
+    renderHTML({ node: { attrs } }) {
+      const size = readVideoSize(attrs.width, attrs.height);
+
+      return [
+        'iframe',
+        {
+          src: getUrl(attrs.embedId),
+          [`data-${site}`]: attrs.embedId,
+          allowfullscreen: 'true',
+          class: 'markdown-embed-video',
+          ...(size && { ...size, style: getVideoStyle(size) }),
+        },
+      ];
+    },
+  });
 }
 
-export const YouTubeNode = Node.create({
-  name: 'yt',
-  group: 'block',
-  atom: true,
-  addAttributes() {
-    return { videoId: {} };
-  },
-  parseHTML() {
-    return [
-      {
-        tag: 'iframe[data-yt]',
-        getAttrs: (element) => ({
-          videoId: (element as HTMLElement).dataset.yt,
-        }),
-      },
-    ];
-  },
-  renderHTML({ node }) {
-    return [
-      'iframe',
-      {
-        'src': `https://www.youtube.com/embed/${node.attrs.videoId}`,
-        'data-yt': node.attrs.videoId,
-        'allowfullscreen': 'true',
-        'class': 'markdown-embed-video',
-      },
-    ];
-  },
-  addCommands() {
-    return {
-      insertYouTube:
-        (videoId) =>
-        ({ chain }) =>
-          chain()
-            .insertContent({ type: this.name, attrs: { videoId: videoId } })
-            .run(),
-    };
-  },
-});
+// YouTube does not start by itself here, unlike in an announcement that is shown.
+export const YouTubeNode = createEmbedNode('yt', (embedId) => `https://www.youtube.com/embed/${embedId}`);
 
-export const TwitchNode = Node.create({
-  name: 'tw',
-  group: 'block',
-  atom: true,
-  addAttributes() {
-    return { channel: {} };
-  },
-  parseHTML() {
-    return [
-      {
-        tag: 'iframe[data-tw]',
-        getAttrs: (element) => ({
-          channel: (element as HTMLElement).dataset.tw,
-        }),
-      },
-    ];
-  },
-  renderHTML({ node }) {
-    return [
-      'iframe',
-      {
-        'src': getTwitchUrl(node.attrs.channel),
-        'data-tw': node.attrs.channel,
-        'allowfullscreen': 'true',
-        'class': 'markdown-embed-video',
-      },
-    ];
-  },
-  addCommands() {
-    return {
-      insertTwitch:
-        (channel) =>
-        ({ chain }) =>
-          chain()
-            .insertContent({ type: this.name, attrs: { channel: channel } })
-            .run(),
-    };
-  },
-});
-
-export const KickNode = Node.create({
-  name: 'kick',
-  group: 'block',
-  atom: true,
-  addAttributes() {
-    return { username: {} };
-  },
-  renderHTML({ node }) {
-    return [
-      'iframe',
-      {
-        'src': `https://player.kick.com/${node.attrs.username}`,
-        'data-kick': node.attrs.username,
-        'allowfullscreen': 'true',
-        'class': 'markdown-embed-video',
-      },
-    ];
-  },
-  addCommands() {
-    return {
-      insertKick:
-        (username) =>
-        ({ chain }) =>
-          chain()
-            .insertContent({ type: this.name, attrs: { username: username } })
-            .run(),
-    };
-  },
-});
+export const TwitchNode = createEmbedNode('tw', getTwitchUrl);
+export const KickNode = createEmbedNode('kick', (embedId) => `https://player.kick.com/${embedId}`);

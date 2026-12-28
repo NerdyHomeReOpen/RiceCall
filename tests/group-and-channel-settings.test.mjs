@@ -69,7 +69,9 @@ async function show(t, screen) {
 
 const blocked = { serverId: 'server', nickname: null, contribution: 0, joinedAt: 1, serverBlockedUntil: -1, channelBlockedUntil: -1, serverPermissionLevel: Guest, channelPermissionLevel: Guest };
 const members = [{ ...getDefaultUser({ userId: 'other', name: 'Other' }), properties: blocked }];
-const server = (level) => getDefaultServer({ serverId: 'server', displayId: '20012607', lobbyId: 'lobby', properties: { ...getDefaultServer().properties, serverPermissionLevel: level } });
+
+const server = (level) =>
+  getDefaultServer({ serverId: 'server', name: 'Group', displayId: '20012607', lobbyId: 'lobby', properties: { ...getDefaultServer().properties, serverPermissionLevel: level } });
 
 const openServer = (t, level) => {
   store.dispatch(setUser(getDefaultUser({ userId: 'me' })));
@@ -186,3 +188,39 @@ test('a click on the edge of a column, which ends its resizing, does not sort th
   await act(async () => list.container.find((node) => node.nodeName === 'TH' || node.nodeName === 'th').dispatch('click'));
   assert.deepEqual(sorted, ['name']);
 });
+
+const press = (popup, name, label) => act(async () => findAll(popup.container, (node) => hasClass(node, name) && textOf(node) === label)[0].dispatch('click'));
+
+const fill = (popup, name, value) =>
+  act(async () => {
+    popup.field(name).value = value;
+    popup.field(name).dispatch('input');
+  });
+
+for (const [name, open, tab, submit, event] of [
+  ['group', openServer, 'server-announcement', 'save', 'editServer'],
+  ['channel', openChannel, 'channel-announcement', 'confirm', 'editChannel'],
+]) {
+  test(`the announcement of a ${name} cannot be saved with a video link that is not recognized`, async (t) => {
+    sent.length = 0;
+    const popup = await open(t, ServerOwner);
+    await press(popup, 'setting-tab', tab);
+    const isDisabled = () => hasClass(findAll(popup.all('popup-footer')[0], (node) => hasClass(node, 'button') && textOf(node) === submit)[0], 'disabled');
+    await fill(popup, 'video-link', 'hello');
+    assert.equal(isDisabled(), true);
+    await press(popup, 'button', submit);
+    assert.equal(sent.length, 0);
+    await fill(popup, 'video-link', 'youtu.be/abc');
+    assert.equal(isDisabled(), false);
+    await press(popup, 'button', submit);
+    assert.equal(sent[0][0], event);
+    assert.equal(sent[0][1].update.announcement, "<yt data-yt='abc'></yt>");
+  });
+
+  test(`who may not change the announcement of a ${name} sees it without the fields`, async (t) => {
+    const popup = await open(t, Guest);
+    await press(popup, 'setting-tab', tab);
+    assert.equal(popup.field('video-link'), null);
+    assert.equal(popup.all('announcement-toolbar').length, 0);
+  });
+}

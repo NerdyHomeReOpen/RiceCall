@@ -43,11 +43,12 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   const [channel, setChannel] = useState<Types.MyChannel>(channelData);
   const [channelMembers, setChannelMembers] = useState<ChannelMemberRow[]>(channelMembersData);
   const [activePage, setActivePage] = useState<Page>('info');
+  const [isVideoLinkValid, setIsVideoLinkValid] = useState<boolean>(true);
   const permissionLevel = Math.max(user.globalPermissionLevel, server.properties.serverPermissionLevel, channelData.properties.channelPermissionLevel);
   const isReadOnly = permissionLevel < Permission.ChannelMod;
   const isLobby = server.lobbyId === channel.channelId;
   const isReceptionLobby = server.receptionLobbyId === channel.channelId;
-  const canSubmit = channel.name.trim().length > 0;
+  const canSubmit = channel.name.trim().length > 0 && isVideoLinkValid;
 
   const moderators = useMemo(
     () => channelMembers.filter((m) => m.properties.channelPermissionLevel >= Permission.ChannelMod && m.properties.channelPermissionLevel < Permission.ServerAdmin),
@@ -81,11 +82,14 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
     setChannel((prev) => ({ ...prev, ...update }));
   };
 
-  const handleAnnouncementChange = (announcement: string) => {
+  const handleAnnouncementChange = (announcement: string, isLinkValid: boolean) => {
     handleChannelChange({ announcement });
+    setIsVideoLinkValid(isLinkValid);
   };
 
   const handleConfirmButtonClick = () => {
+    if (!canSubmit) return;
+
     // The password is null below ChannelMod, so compare it as text; the input shows it the same way.
     const update = objectDiff<Types.Channel & { password: string }>({ ...channel, password: channel.password ?? '' }, { ...channelData, password: channelData.password ?? '' });
 
