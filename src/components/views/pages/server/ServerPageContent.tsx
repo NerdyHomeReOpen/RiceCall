@@ -19,7 +19,6 @@ import { useContextMenu } from '@/providers/ContextMenu';
 import { useAppSelector, useAppDispatch } from '@/hooks/useStore';
 import { useAnnouncementAreaContextMenu } from '@/hooks/context-menus/useAnnouncementAreaContextMenu';
 import { useMessageAreaContextMenu } from '@/hooks/context-menus/useMessageAreaContextMenu';
-import { useVoiceModeContextMenu } from '@/hooks/context-menus/useVoiceModeContextMenu';
 
 import MarkdownContent from '@/components/features/markdown-content';
 import MessageContent from '@/components/features/message-content';
@@ -32,8 +31,7 @@ import MessageInputBox from './MessageInputBox';
 import MicVolumeSlider from './MicVolumeSlider';
 import SpeakerVolumeSlider from './SpeakerVolumeSlider';
 import ShowFrame from './ShowFrame';
-
-const VOICE_MODE_TEXT_KEYS: Record<Types.Channel['voiceMode'], string> = { free: 'free-speech', admin: 'admin-speech', queue: 'queue-speech' };
+import VoiceModeButton from './VoiceModeButton';
 
 const ServerPageContent: React.FC = React.memo(() => {
   const { t } = useTranslation();
@@ -63,14 +61,11 @@ const ServerPageContent: React.FC = React.memo(() => {
       channelId: state.currentChannel.data.channelId,
       properties: state.currentChannel.data.properties,
       announcement: state.currentChannel.data.announcement,
-      voiceMode: state.currentChannel.data.voiceMode,
       bitrate: state.currentChannel.data.bitrate,
-      forbidQueue: state.currentChannel.data.forbidQueue,
     }),
     shallowEqual,
   );
 
-  const isQueueControlled = useAppSelector((state) => state.queueMembers.data.some((q) => q.isQueueControlled), shallowEqual);
   const channelMessages = useAppSelector((state) => state.channelMessages.data, shallowEqual);
   const actionMessages = useAppSelector((state) => state.actionMessages.data, shallowEqual);
   const isMixModeActive = useAppSelector((state) => state.webrtc.isMixModeActive, shallowEqual);
@@ -101,13 +96,6 @@ const ServerPageContent: React.FC = React.memo(() => {
     },
   });
 
-  const { buildContextMenu: buildVoiceModeContextMenu } = useVoiceModeContextMenu({
-    currentServer,
-    currentChannel,
-    permissionLevel: Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel),
-    isQueueControlled,
-  });
-
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isChannelMod = permissionLevel >= Permission.ChannelMod;
   const isCentralAreaNoneMode = centralAreaMode === 'none';
@@ -115,9 +103,6 @@ const ServerPageContent: React.FC = React.memo(() => {
   const isCentralAreaShowMode = centralAreaMode === 'show';
   const isChannelUIClassicMode = channelUIMode === 'classic' || (channelUIMode === 'auto' && isCentralAreaAnnouncementMode);
   const isChannelUIThreeLineMode = channelUIMode === 'three-line' || (channelUIMode === 'auto' && isCentralAreaShowMode);
-
-  // The button of the widget bar hangs over the first line there.
-  const isMessageAreaAtTop = isChannelUIThreeLineMode || isCentralAreaNoneMode;
 
   const clearUnreadMessageNotification = () => {
     setIsAtBottom(true);
@@ -195,13 +180,6 @@ const ServerPageContent: React.FC = React.memo(() => {
     e.stopPropagation();
     const { clientX: x, clientY: y } = e;
     showContextMenu(x, y, 'right-bottom', buildAnnouncementAreaContextMenu());
-  };
-
-  const handleVoiceModeDropdownClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const { clientX: x, clientY: y } = e;
-    showContextMenu(x, y, 'right-top', buildVoiceModeContextMenu());
   };
 
   const handleUnreadMessageAlertClick = () => {
@@ -357,9 +335,15 @@ const ServerPageContent: React.FC = React.memo(() => {
         <div
           className={`channel-messages flex flex-[5] flex-col min-w-[250px] min-h-[200px] overflow-y-hidden ${isChannelUIThreeLineMode ? 'bg-channel-chat [&_.message-box]:pr-[5px]' : 'bg-background'}`}
         >
+          {isChannelUIThreeLineMode && (
+            <div className="flex shrink-0 gap-[5px] items-center h-[30px] pl-[3px] mt-[2px] text-[12px] text-text-channel-chat text-shadow-[0_1px_0_var(--text-shadow-light)] before:w-[20px] before:h-[20px] before:content-[''] before:bg-(image:--tinted-channel-chat)">
+              {t('channel-chat')}
+            </div>
+          )}
+          {/* The button of the widget bar hangs over the first line when nothing is above it. */}
           <div
             ref={messageAreaRef}
-            className={`flex flex-col h-full overflow-x-hidden overflow-y-scroll ${isChannelUIThreeLineMode ? 'pr-[5px]' : 'pr-[8px]'} ${isMessageAreaAtTop ? 'pt-[18px]' : 'pt-px'}`}
+            className={`flex flex-col h-full overflow-x-hidden overflow-y-scroll ${isChannelUIThreeLineMode ? 'pr-[5px]' : `pr-[8px] ${isCentralAreaNoneMode ? 'pt-[18px]' : 'pt-px'}`}`}
             onScroll={handleScroll}
             onContextMenu={handleMessageAreaContextMenu}
           >
@@ -371,7 +355,7 @@ const ServerPageContent: React.FC = React.memo(() => {
             <div className="note-box absolute bottom-full left-0 flex w-full min-h-[32px] pt-[5px] pr-[2px] pl-[4px]" style={!isActionMessageVisible ? { display: 'none' } : {}}>
               <MessageContent messages={actionMessages.length !== 0 ? [actionMessages[actionMessages.length - 1]] : []} />
               <div
-                className="w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/loading_close.png')] bg-[position:0_0] bg-cover hover:bg-[position:-18px_0] active:bg-[position:-36px_0]"
+                className="shrink-0 w-[15px] h-[15px] cursor-pointer bg-[url('/tapCloseBtn.png')] hover:bg-position-[-15px_0] active:bg-position-[-30px_0]"
                 onClick={handleCloseActionMessageButtonClick}
               />
             </div>
@@ -381,15 +365,7 @@ const ServerPageContent: React.FC = React.memo(() => {
       </div>
       {/* The toolbar alone sets the least width of the page. In a narrow window its empty space on the left gives way first, then the mic button. */}
       <div className="flex shrink-0 items-center w-full min-w-[480px] h-[55px] pt-[5px] pr-[5px] pb-[2px] pl-[8px] [border-image:url('/channel/chn_toolbar_bg.png')_0_10_0_0_fill_/_0_10px_0_0]">
-        <div className="flex flex-[1_1000_120px] min-w-min">
-          <div
-            className="flex gap-[10px] items-center min-h-[30px] px-[10px] leading-[15px] break-keep text-text-toolbar cursor-pointer hover:text-text-color-secondary after:shrink-0 after:w-[9px] after:h-[7px] after:content-[''] after:bg-[url('/channel/triangle.png')] hover:after:bg-position-[-9px_0] active:after:bg-position-[-18px_0]"
-            style={isChannelMod ? {} : { display: 'none' }}
-            onClick={handleVoiceModeDropdownClick}
-          >
-            {t(VOICE_MODE_TEXT_KEYS[currentChannel.voiceMode])}
-          </div>
-        </div>
+        <div className="flex flex-[1_1000_120px] min-w-min">{isChannelMod && <VoiceModeButton />}</div>
         <MicButton />
         {/* The time of a recording needs the space between the buttons in a narrow window. */}
         <div className="flex flex-[1_0_195px] items-center justify-end min-w-max">

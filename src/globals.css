@@ -155,6 +155,9 @@
   --color-announcement-border: var(--announcement-border);
   --color-channel-chat: var(--channel-chat);
   --color-channel-chat-border: var(--channel-chat-border);
+  --color-text-channel-chat: var(--text-channel-chat);
+  --color-voice-mode-selected: var(--voice-mode-selected);
+  --color-mic-mode-line: var(--mic-mode-line);
   --color-bottom-bar: var(--bottom-bar);
   --color-bottom-bar-border: var(--bottom-bar-border);
   --color-overlay-backdrop: var(--overlay-backdrop);
@@ -486,6 +489,9 @@
   --announcement-border: #d9dada;
   --channel-chat: #f6f6f6;
   --channel-chat-border: #d5d6d7;
+  --text-channel-chat: #a0a1a3;
+  --voice-mode-selected: #f0f0f0;
+  --mic-mode-line: #f2f2f2;
   --bottom-bar: #eeeff1;
   --bottom-bar-border: #dfe2e5;
   --overlay-backdrop: #00000080;
@@ -541,6 +547,7 @@
   --tinted-recent-list: url('/im/recently_list_page.png');
   --tinted-add-group: url('/im/add_group.png');
   --tinted-add-friend: url('/im/add_friend.png');
+  --tinted-channel-chat: url('/channel/icon_chnchat.png');
   --tinted-user-card-border: #b6cedc;
   --tinted-user-card-badges: #dee5eb;
   --tinted-user-card-nickname: url('/channel/groupcard.png');
@@ -587,8 +594,8 @@
 
   /*
    * Photos and drawings scale smoothly: every <img> (avatars, uploads, emoji), the theme picture and its tiles (whatever carries
-   * --header-image), the profile wallpaper, the secretary's avatar, the loading animations, and the title logo and the home icon, which are
-   * shrunk on every screen. A new one is added here, not in its component.
+   * --header-image), the profile wallpaper, the secretary's avatar, the loading animations, and the title logo, the home icon and the tick,
+   * which are shrunk on every screen. A new one is added here, not in its component.
    */
   img,
   canvas,
@@ -599,7 +606,9 @@
   [class*='/im/SecretaryLogo.png'],
   [class*='/login_logo_title.png'],
   [class*='/icon_home_page.png'],
-  [class*='loading.gif'] {
+  [class*='/pic_ok.png'],
+  [class*='loading.gif'],
+  [class*='loading_small.gif'] {
     image-rendering: auto;
   }
 
@@ -633,7 +642,9 @@
       url('/ctrl/cells/mic-button-menu-active.png'), url('/ctrl/cells/mic-button-queuing-normal.png'), url('/ctrl/cells/mic-button-queuing-hover.png'),
       url('/ctrl/cells/mic-button-queuing-active.png'), url('/ctrl/cells/mic-button-speaking-normal.png'), url('/ctrl/cells/mic-button-speaking-hover.png'),
       url('/ctrl/cells/mic-button-speaking-active.png'), var(--tinted-list-item-hover), var(--tinted-list-item-selected), url('/ctrl/cells/friend-avatar-offline.png'),
-      url('/channel/threshold_frontgrd.png'), url('/channel/threshold_icon.png'), url('/ctrl/cells/message-tool-button-hover.png'), url('/ctrl/cells/message-tool-button-active.png');
+      url('/channel/threshold_frontgrd.png'), url('/channel/threshold_icon.png'), url('/ctrl/cells/message-tool-button-hover.png'), url('/ctrl/cells/message-tool-button-active.png'),
+      url('/ctrl/radiobox_icon.png'), url('/ctrl/checkbox_icon.png'), url('/ctrl/cells/slider-horizontal-track.png'), url('/ctrl/SliderBar_drager.png'), url('/channel/icon_radiobox_styleview.png'),
+      url('/loading_small.gif'), url('/channel/defSetting.png'), url('/audioTest.png'), url('/toolwindow_bg.png'), url('/pic_ok.png');
   }
 
   ::-webkit-scrollbar {
@@ -1604,7 +1615,8 @@
     border-image-source: url('/ctrl/cells/button-hover.png');
   }
 
-  .button:active {
+  .button:active,
+  .button[aria-pressed='true'] {
     border-image-source: url('/ctrl/cells/button-active.png');
   }
 
@@ -1862,6 +1874,12 @@
 
   .emoji-tab[aria-selected='true'] {
     background-position: 0 -32px;
+  }
+
+  .emoji-tab:disabled {
+    @apply pointer-events-none;
+
+    background-position: -126px 0;
   }
 
   /*
@@ -2424,6 +2442,27 @@
 
   .slider-vertical::-webkit-slider-thumb:hover {
     background-position: -16px 0;
+  }
+
+  /* The same lying down. Only a function that does not exist yet has one, so there is no other state. */
+  .slider-horizontal {
+    @apply shrink-0 w-[120px] h-[16px] bg-transparent;
+
+    appearance: none;
+  }
+
+  .slider-horizontal::-webkit-slider-runnable-track {
+    @apply h-[12px];
+
+    border-image: url('/ctrl/cells/slider-horizontal-track.png') 5 fill / 5px;
+  }
+
+  .slider-horizontal::-webkit-slider-thumb {
+    @apply relative w-[16px] h-[16px] mt-[-2px];
+
+    appearance: none;
+    background-image: url('/ctrl/SliderBar_drager.png');
+    background-position: -48px 0;
   }
 
   /*

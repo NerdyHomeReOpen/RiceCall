@@ -22,7 +22,7 @@ registerHooks({
 });
 
 // What the windows ask the main process to do.
-export const calls = { sent: [], opened: [], closed: [], edited: [] };
+export const calls = { sent: [], opened: [], openedWith: [], closed: [], edited: [] };
 
 const listeners = new Map();
 
@@ -32,7 +32,10 @@ export const tell = (channel, ...args) => act(async () => listeners.get(channel)
 window.ipcRenderer = new Proxy(
   {
     socketSend: (event, data) => void calls.sent.push([event, data]),
-    openPopup: (type) => void calls.opened.push(type),
+    openPopup: (type, id, data) => {
+      calls.opened.push(type);
+      calls.openedWith.push(data);
+    },
     closePopup: (id) => void calls.closed.push(id),
     editText: (command) => void calls.edited.push(command),
     getEnv: () => ({ WEBSITE_PUBLIC_URL: 'https://website.example' }),

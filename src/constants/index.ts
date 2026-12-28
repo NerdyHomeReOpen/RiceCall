@@ -84,6 +84,12 @@ export const MAX_BROADCAST_LENGTH = 300;
 export const ALLOWED_MESSAGE_KEYS = ['guest-send-an-external-link', 'message:send-shake-window', 'message:receive-shake-window'];
 export const STATUS_OPTIONS: Types.User['status'][] = ['online', 'dnd', 'idle', 'gn'];
 
+export const VOICE_MODES: { voiceMode: Types.Channel['voiceMode']; translationKey: string }[] = [
+  { voiceMode: 'free', translationKey: 'free-speech' },
+  { voiceMode: 'admin', translationKey: 'admin-speech' },
+  { voiceMode: 'queue', translationKey: 'queue-speech' },
+];
+
 // The widths of a list in the group and channel settings add up to the width of its box.
 export const MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
   {

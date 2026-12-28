@@ -63,6 +63,7 @@ const CELLS = [
   ...cutScrollbar('scrollbar-thumb', 1, ['normal', 'hover', 'active']),
   ...cutScrollbar('scrollbar-track', 3, ['hover']),
   // Columns of the slider: the empty track, a lighter bar that is not used, and the bar up to the thumb. The four states below each other look the same.
+  { name: 'slider-horizontal-track', picture: 'ctrl/SliderBar.png', left: 84, top: 0, width: 28, height: 12 },
   { name: 'slider-vertical-track', picture: 'ctrl/SliderBar_V.png', left: 0, top: 0, width: 12, height: 28 },
   { name: 'slider-vertical-bar', picture: 'ctrl/SliderBar_V.png', left: 24, top: 0, width: 12, height: 28 },
 ];

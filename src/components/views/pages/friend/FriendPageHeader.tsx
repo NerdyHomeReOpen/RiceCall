@@ -58,6 +58,10 @@ const FriendPageHeader: React.FC = React.memo(() => {
     signatureInputRef.current.blur();
   };
 
+  const handleSendClick = () => {
+    signatureInputRef.current?.blur();
+  };
+
   const handleSignatureInputCompositionStart = () => {
     isComposingRef.current = true;
   };
@@ -110,10 +114,18 @@ const FriendPageHeader: React.FC = React.memo(() => {
           onCompositionStart={handleSignatureInputCompositionStart}
           onCompositionEnd={handleSignatureInputCompositionEnd}
         />
-        <div
-          className="hidden group-focus-within/signature:flex w-[18px] h-[18px] before:block before:min-w-[18px] before:min-h-[18px] before:cursor-pointer before:content-[''] before:bg-[url('/channel/FaceButton.png')] before:bg-no-repeat before:bg-position-[0_0] hover:before:bg-position-[-18px_0] active:before:bg-position-[-36px_0]"
-          onMouseDown={handleEmojiPickerClick}
-        />
+        {/* The text keeps the focus while one of these is pressed; without it they would be gone before the click. */}
+        <div className="hidden group-focus-within/signature:flex shrink-0 w-[65px] h-[24px]" onMouseDown={(e) => e.preventDefault()}>
+          <div className="w-[18px] h-[18px] mt-[4px] cursor-pointer bg-[url('/im/icon_vsmile.png')] hover:bg-position-[-18px_0] active:bg-position-[-36px_0]" onMouseDown={handleEmojiPickerClick} />
+          <div className="w-[2px] h-[20px] mt-[2px] mr-[5px] ml-[6px] bg-[url('/channel/icon_v_split.png')]" />
+          <button
+            type="button"
+            aria-label={t('send')}
+            tabIndex={-1}
+            className="button min-w-0 w-[30px] h-[18px] px-0 mt-[4px] before:w-[22px] before:h-[9px] before:content-[''] before:bg-[url('/im/btn_publish.png')]"
+            onClick={handleSendClick}
+          />
+        </div>
       </div>
     </>
   );
