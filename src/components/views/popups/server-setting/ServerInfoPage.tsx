@@ -148,7 +148,7 @@ const ServerInfoPage: React.FC<ServerInfoPageProps> = React.memo(({ isVisible, s
           <div className="truncate">{serverLink.slice(0, -LINK_END_LENGTH)}</div>
           <div>{serverLink.slice(-LINK_END_LENGTH)}</div>
         </div>
-        <div className="link-text shrink-0 px-[3px] ml-[10px] font-normal leading-[15px] text-text-popup-link" onClick={handleCopyLinkClick}>
+        <div className="link-text shrink-0 px-[3px] ml-[10px] leading-[15px] text-text-popup-link" onClick={handleCopyLinkClick}>
           {isLinkCopied ? t('copied') : t('copy')}
         </div>
       </div>

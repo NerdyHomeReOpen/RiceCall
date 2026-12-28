@@ -105,6 +105,16 @@ export function getTitleColor(mainColor: string): string {
   return contrastWithBlack < MIN_TITLE_CONTRAST ? '#ffffff' : '#000000';
 }
 
+// The tabs of the title bar have the colour of the theme, black or white, and the other one only where that would be too hard to read on the main colour.
+export function getTabColor(tabColor: string, mainColor: string): string {
+  const text = parseColor(tabColor);
+  const background = parseColor(mainColor);
+  if (!text || !background) return tabColor;
+  const contrasts = [contrastWithWhite(text), contrastWithWhite(background)];
+  const contrast = Math.max(...contrasts) / Math.min(...contrasts);
+  return contrast < MIN_TITLE_CONTRAST ? toRGBString(getContrastColor(background)) : tabColor;
+}
+
 // Gives a colour the hue and the saturation of the main colour (as in HSL) and leaves it as light as it was, so a grey becomes coloured too.
 export function tintColor({ r, g, b }: RGB, mainColor: RGB): RGB {
   const channels = [mainColor.r, mainColor.g, mainColor.b];

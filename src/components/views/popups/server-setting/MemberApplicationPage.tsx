@@ -118,7 +118,7 @@ const MemberApplicationPage: React.FC<MemberApplicationPageProps> = React.memo((
       <SettingList
         title={`${t('applicants')} (${applications.length})`}
         action={
-          <div className="link-text font-normal leading-[15px] text-text-setting-link" onClick={handleApplySettingButtonClick}>
+          <div className="link-text leading-[15px] text-text-setting-link" onClick={handleApplySettingButtonClick}>
             {t('apply-setting')}
           </div>
         }

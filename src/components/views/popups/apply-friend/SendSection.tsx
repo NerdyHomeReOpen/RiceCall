@@ -43,7 +43,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(
                 <Image src={receiver.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />
               </div>
               <div className="flex flex-1 flex-col gap-[5px] min-w-0 pl-[10px]">
-                <div className="label link-text" onClick={onReceiverNameClick}>
+                <div className="label link-text text-text-color" onClick={onReceiverNameClick}>
                   {receiver.name}
                 </div>
                 <div className="label text-text-popup-hint">{receiver.displayId}</div>
@@ -63,7 +63,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(
                     ))}
                   </select>
                 </div>
-                <div className="link-text text-text-popup-link" onClick={onCreateFriendGroupButtonClick}>
+                <div className="link-text relative -top-[2px] text-text-popup-link" onClick={onCreateFriendGroupButtonClick}>
                   {t('create-friend-group')}
                 </div>
               </div>

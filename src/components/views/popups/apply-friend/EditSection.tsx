@@ -28,7 +28,7 @@ const EditSection: React.FC<EditSectionProps> = React.memo(({ receiver, applicat
               <Image src={receiver.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />
             </div>
             <div className="flex flex-1 flex-col gap-[5px] min-w-0 pl-[10px]">
-              <div className="label link-text" onClick={onReceiverNameClick}>
+              <div className="label link-text text-text-color" onClick={onReceiverNameClick}>
                 {receiver.name}
               </div>
               <div className="label text-text-popup-hint">{receiver.displayId}</div>
