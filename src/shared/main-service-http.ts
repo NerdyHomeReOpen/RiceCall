@@ -40,7 +40,7 @@ export type UserProfileUpdate = {
   birthDay?: number;
   gender?: 'male' | 'female';
   avatar?: string;
-  avatarUrl?: string;
+  avatarUrl?: string | null;
 };
 
 // What the admins of a server may change in the App. Blocking a server has its own paths.
