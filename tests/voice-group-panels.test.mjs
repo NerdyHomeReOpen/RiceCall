@@ -20,6 +20,8 @@ const { default: VoiceModeMenu } = await import('@/components/views/pages/server
 const { default: MicModeMenu } = await import('@/components/views/pages/server/MicModeMenu');
 const { default: ServerPageSidebar } = await import('@/components/views/pages/server/ServerPageSidebar');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
+const { default: InAppPopupProvider } = await import('@/providers/InAppPopup');
+const { eventEmitter } = await import('@/main/event');
 const { buildPopup } = await import('@/components/views/popups/popup-registry');
 const { getDefaultChannel } = await import('@/utils/default');
 const change = (action) => act(async () => void store.dispatch(action));
@@ -152,4 +154,14 @@ test('a broadcast can only be a text', async (t) => {
   const types = popup.all((node) => node.name === 'sendType');
   assert.deepEqual(types.map(isDisabled), [false, true]);
   assert.equal(popup.withText('voice-broadcast').length, 1);
+});
+
+test('the web version opens the settings anew when they are open already', async (t) => {
+  const page = await draw(t, createElement(SoundPlayerProvider, null, createElement(InAppPopupProvider)));
+  const open = (data) => act(async () => void eventEmitter.emit('open-popup', 'systemSetting', 'systemSetting', { userSettings: {}, systemSettings: {}, ...data }));
+  const selected = () => page.all((node) => node.attributes.class?.startsWith('setting-tab ') && node.attributes.class.includes('selected')).map(textOf);
+  await open({});
+  assert.deepEqual(selected(), ['basic-setting']);
+  await open({ page: 'voice' });
+  assert.deepEqual(selected(), ['voice-setting']);
 });
