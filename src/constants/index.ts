@@ -193,6 +193,10 @@ export const SERVER_TYPES: { translationKey: string; value: Types.Server['type']
 ];
 
 export const DEFAULT_FONT_SIZE = 12;
+
+// The sizes that a text in a message or an announcement can have, in pixels.
+export const TEXT_SIZES = Array.from({ length: 17 }, (_, index) => index + 8);
+
 export const DEFAULT_USER_AVATAR_URL = '/default/userAvatar.webp';
 export const DEFAULT_SERVER_AVATAR_URL = '/default/serverAvatar.webp';
 

@@ -1,6 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
 
-import { DEFAULT_EMOJIS, DEFAULT_FONT_SIZE, TW_EMOJIS } from '@/constants';
+import { DEFAULT_EMOJIS, DEFAULT_FONT_SIZE, TEXT_SIZES, TW_EMOJIS } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -161,9 +161,9 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
             <div className="flex-[0_0_12px] w-[12px] h-[12px] mr-[8px] ml-[10px] bg-[url('/channel/FontButton.png')] bg-no-repeat bg-center bg-contain" aria-hidden="true" />
             <div className="select-box w-[65px]!">
               <select value={fontSize} onChange={handleFontSizeChange}>
-                {Array.from({ length: 17 }, (_, i) => (
-                  <option key={i} value={`${i + 8}px`}>
-                    {i + 8}px
+                {TEXT_SIZES.map((size) => (
+                  <option key={size} value={`${size}px`}>
+                    {size}px
                   </option>
                 ))}
               </select>
