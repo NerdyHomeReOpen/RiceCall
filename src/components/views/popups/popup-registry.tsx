@@ -67,7 +67,7 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   dialogInfo: (id, data) => <Dialog id={id} iconType="INFO" {...data} />,
   dialogSuccess: (id, data) => <Dialog id={id} iconType="SUCCESS" {...data} />,
   dialogWarning: (id, data) => <Dialog id={id} iconType="WARNING" {...data} />,
-  directMessage: (_id, data) => <DirectMessage {...data} />,
+  directMessage: (id, data) => <DirectMessage id={id} {...data} />,
   editChannelOrder: (id, data) => <EditChannelOrder id={id} {...data} />,
   editChannelName: (id, data) => <EditChannelName id={id} {...data} />,
   editFriendNote: (id, data) => <EditFriendNote id={id} {...data} />,

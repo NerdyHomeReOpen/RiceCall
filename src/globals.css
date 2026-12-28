@@ -66,6 +66,7 @@
   --color-text-setting-link: var(--text-setting-link);
   --color-popup-line: var(--popup-line);
   --color-popup-line-member: var(--popup-line-member);
+  --color-message-window-line: var(--message-window-line);
   --color-popup-page: var(--popup-page);
   --color-popup-steps: var(--popup-steps);
   --color-popup-step: var(--popup-step);
@@ -365,6 +366,7 @@
   --text-setting-link: #007eff;
   --popup-line: #cdd5e5;
   --popup-line-member: #d6e0f1;
+  --message-window-line: #d0dce6;
   --popup-page: #fff;
   --popup-steps: #f0f0f0;
   --popup-step: #a7c0e9;
@@ -575,7 +577,7 @@
       url('/ctrl/cells/mic-button-menu-active.png'), url('/ctrl/cells/mic-button-queuing-normal.png'), url('/ctrl/cells/mic-button-queuing-hover.png'),
       url('/ctrl/cells/mic-button-queuing-active.png'), url('/ctrl/cells/mic-button-speaking-normal.png'), url('/ctrl/cells/mic-button-speaking-hover.png'),
       url('/ctrl/cells/mic-button-speaking-active.png'), var(--tinted-list-item-hover), var(--tinted-list-item-selected), url('/ctrl/cells/friend-avatar-offline.png'),
-      url('/channel/threshold_frontgrd.png'), url('/channel/threshold_icon.png');
+      url('/channel/threshold_frontgrd.png'), url('/channel/threshold_icon.png'), url('/ctrl/cells/message-tool-button-hover.png'), url('/ctrl/cells/message-tool-button-active.png');
   }
 
   ::-webkit-scrollbar {
@@ -1585,7 +1587,7 @@
 
   /* A button in a toolbar: only its icon and text until the pointer is on it. `.active` keeps it pressed. */
   .tool-button {
-    @apply flex shrink-0 items-center justify-center gap-[5px] h-[26px] px-[4px] text-text-color-secondary cursor-pointer border border-transparent;
+    @apply flex shrink-0 items-center justify-center gap-[5px] h-[26px] px-[4px] text-text-color-secondary bg-transparent cursor-pointer border border-transparent;
   }
 
   .tool-button:hover {
@@ -1595,6 +1597,23 @@
   .tool-button:active,
   .tool-button.active {
     border-image: url('/ctrl/cells/tool-button-active.png') 5 fill / 5px;
+  }
+
+  /* The same above the box for a private message, with a lighter frame. */
+  .message-tool-button {
+    @apply flex shrink-0 items-center justify-center w-[26px] h-[22px] whitespace-nowrap bg-transparent cursor-pointer;
+  }
+
+  .message-tool-button:disabled {
+    @apply opacity-50;
+  }
+
+  .message-tool-button:hover {
+    border-image: url('/ctrl/cells/message-tool-button-hover.png') 5 fill / 5px;
+  }
+
+  .message-tool-button:active {
+    border-image: url('/ctrl/cells/message-tool-button-active.png') 5 fill / 5px;
   }
 
   /* A button of the home page: no frame until the pointer is on it. */

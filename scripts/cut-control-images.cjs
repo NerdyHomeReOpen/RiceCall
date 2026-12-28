@@ -33,6 +33,7 @@ const CELLS = [
   ...cutStates('button-blue', 'im/btn-blue.png', 80, 28, ['normal', 'hover', 'active']),
   ...cutStates('button-green', 'im/btn-green.png', 80, 28, ['normal', 'hover', 'active']),
   ...cutStates('tool-button', 'ctrl/toolbutton_bg.png', 26, 26, ['hover', 'active']),
+  ...cutStates('message-tool-button', 'toolbutton_bg.png', 26, 26, ['hover', 'active']),
   ...cutStates('combobox', 'ctrl/combobox_bg.png', 100, 21),
   ...cutStates('login-combobox', 'login_combobox_bg.png', 100, 21, ['normal', 'hover', 'active']),
   ...cutStates('login-button', 'login_btn_bg.png', 24, 42),

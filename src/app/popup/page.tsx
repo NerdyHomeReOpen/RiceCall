@@ -61,7 +61,7 @@ const PopupPageComponent: React.FC = React.memo(() => {
     <>
       <StoreSyncer.Slave />
       {popup && (
-        <div className={`${popup.hideFrame ? '' : 'popup-frame'} relative flex flex-1 flex-col min-h-0 overflow-hidden`}>
+        <div className={`${popup.hideFrame || isFullscreen ? '' : 'popup-frame'} relative flex flex-1 flex-col min-h-0 overflow-hidden`}>
           {!popup.hideHeader && (
             <PopupHeader
               title={popup.getTitle(t)}

@@ -156,8 +156,13 @@ const handleAnnouncementChange = (value, isValid) => {
 const BOXES = {
   announcement: () => createElement(AnnouncementEditor, { announcement, onChange: handleAnnouncementChange }),
   message: () => createElement(MessageInputBox),
-  directMessage: () => createElement(DirectMessagePopup, { target: getDefaultUser({ userId: 'other' }) }),
+  directMessage: () => createElement(DirectMessagePopup, { id: 'directMessage-other', target }),
 };
+
+let target = getDefaultUser({ userId: 'other' });
+
+// The person that the next window for private messages is opened for.
+export const setTarget = (user) => void (target = getDefaultUser({ userId: 'other', ...user }));
 
 // Opens one of the three boxes, the announcement editor with what was saved before. `saved` is the announcement that would be saved, or what a press of Enter sends.
 export async function openBox(t, name, content = '') {
@@ -190,9 +195,26 @@ export async function openBox(t, name, content = '') {
   // React sets the name of an input as a property.
   const field = (name) => container.find((node) => node.name === name);
 
+  // The buttons with a title in the order of the page. One that cannot be used is grey and takes neither the mouse nor the keyboard.
+  const buttons = () => {
+    const found = [];
+    container.find((node) => void (node.nodeName === 'BUTTON' && node.attributes.title && found.push(node)));
+    return found;
+  };
+
   return {
     press,
     field,
+    buttons: () => buttons().map((node) => `${node.attributes.title}${'disabled' in node.attributes ? ' (grey)' : ''}`),
+    // The last one: a window has its own button to close it in front of all others.
+    pressButton: (title) =>
+      act(async () =>
+        buttons()
+          .findLast((node) => node.attributes.title === title)
+          .dispatch('click'),
+      ),
+    // Every message so far. The window sends other events too.
+    messages: () => sent.filter(Boolean),
     isValid: () => isVideoValid,
     changes: () => changeCount,
     text: () => {

@@ -97,7 +97,7 @@ export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
   dialogInfo: { buttons: ['close'], hideHeader: false },
   dialogSuccess: { buttons: ['close'], hideHeader: false },
   dialogWarning: { buttons: ['close'], hideHeader: false },
-  directMessage: { buttons: ['close', 'minimize', 'maximize'], hideHeader: false },
+  directMessage: { buttons: ['close', 'minimize', 'maximize'], hideHeader: true },
   editChannelOrder: { buttons: ['close'], hideHeader: false },
   editChannelName: { buttons: ['close'], hideHeader: false },
   editFriendNote: { buttons: ['close'], hideHeader: false },

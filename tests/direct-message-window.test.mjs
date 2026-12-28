@@ -1,0 +1,90 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { act } from 'react';
+
+import { openBox, setTarget } from './editor-stubs.mjs';
+
+const { MAX_INPUT_LENGTH } = await import('@/constants');
+const { setFriends, store, updateFriends } = await import('@/store');
+const { RelationStatus } = await import('@/types');
+const { getDefaultUser } = await import('@/utils/default');
+const friend = (relationStatus, isBlocked) => ({ ...getDefaultUser({ userId: 'other', status: 'online' }), properties: { relationStatus, isBlocked, note: '', friendGroupId: null } });
+
+async function open(t, { friends = [], ...target } = {}) {
+  store.dispatch(setFriends(friends));
+  setTarget({ status: 'online', ...target });
+  t.after(() => setTarget({}));
+  return openBox(t, 'directMessage');
+}
+
+const WINDOW_BUTTONS = ['minimize', 'maximize', 'close'];
+const personButtons = (box) => box.buttons().slice(0, box.buttons().indexOf(WINDOW_BUTTONS[0]));
+
+test('the buttons for a friend', async (t) => {
+  const box = await open(t, { friends: [friend(RelationStatus.Friend, false)] });
+  assert.deepEqual(personButtons(box), ['send-file (grey)', 'block', 'temporary-chat (grey)', 'report']);
+});
+
+test('somebody who is no friend can be blocked', async (t) => {
+  const box = await open(t);
+  assert.deepEqual(personButtons(box), ['add-friend', 'block', 'report']);
+});
+
+test('after a friend is blocked, which ends the friendship, the block can be taken back', async (t) => {
+  const box = await open(t, { friends: [friend(RelationStatus.Friend, false)] });
+  await act(async () => store.dispatch(updateFriends([{ targetId: 'other', update: { properties: { relationStatus: RelationStatus.Stranger, isBlocked: true } } }])));
+  assert.deepEqual(personButtons(box), ['add-friend', 'unblock', 'report']);
+});
+
+test('the window has its own buttons to minimize, maximize and close it', async (t) => {
+  const box = await open(t);
+  const first = box.buttons().indexOf(WINDOW_BUTTONS[0]);
+  assert.deepEqual(box.buttons().slice(first, first + 3), WINDOW_BUTTONS);
+});
+
+const sendButton = (box) => box.buttons().find((title) => ['send', 'send (grey)'].includes(title));
+
+test('the button sends what Enter sends and empties the box', async (t) => {
+  const box = await open(t);
+
+  // From the second message on, the text has the size and the colour of the one before.
+  for (const send of [() => box.press('Enter'), () => box.press('Enter'), () => box.pressButton('send')]) {
+    await box.type('hello');
+    await send();
+  }
+
+  const [, withEnter, withButton] = box.messages();
+  assert.match(withEnter, /hello/);
+  assert.equal(withButton, withEnter);
+  assert.equal(sendButton(box), 'send (grey)');
+});
+
+test('the button is grey while there is nothing to send', async (t) => {
+  const box = await open(t);
+  assert.equal(sendButton(box), 'send (grey)');
+  await box.type('   ');
+  assert.equal(sendButton(box), 'send (grey)');
+  await box.type('a');
+  assert.equal(sendButton(box), 'send');
+});
+
+test('the button is grey while the message is too long', async (t) => {
+  const box = await open(t);
+  await box.paste('a'.repeat(MAX_INPUT_LENGTH));
+  assert.equal(sendButton(box), 'send');
+  await box.type('a');
+  assert.equal(sendButton(box), 'send (grey)');
+});
+
+test('an emoji alone can be sent', async (t) => {
+  const box = await open(t);
+  await box.commands((editor) => editor.commands.insertEmoji({ code: 'smile' }));
+  assert.equal(sendButton(box), 'send');
+});
+
+test('the note about somebody who is no friend can be closed', async (t) => {
+  const box = await open(t);
+  assert.match(box.text(), /non-friend-message/);
+  await box.pressButton('close');
+  assert.doesNotMatch(box.text(), /non-friend-message/);
+});

@@ -113,7 +113,9 @@ async function show(t, screen) {
   return container;
 }
 
-const titleOf = (container) => textOf(container.find((node) => node.attributes?.['data-popup-type']).childNodes[0]);
+// The window for private messages has a title of its own.
+const titleOf = (container) => textOf(container.find((node) => node.nodeName === 'H1') ?? container.find((node) => node.attributes?.['data-popup-type']).childNodes[0]);
+
 const server = getDefaultServer({ serverId: 'server', name: 'Server', lobbyId: 'lobby-id' });
 const channel = getDefaultChannel({ channelId: 'channel', serverId: 'server', name: 'Channel' });
 const lobby = getDefaultChannel({ channelId: 'lobby-id', serverId: 'server', name: 'lobby', isLobby: true });
@@ -177,8 +179,8 @@ test('a popup for something without a name has its general title', () => {
 
 test('the button of a minimised popup shows the name as it was typed', async (t) => {
   for (const name of NAMES) {
-    const container = await VERSIONS.web(t, 'directMessage', NAMED_POPUPS.directMessage(name));
-    await perform(() => eventEmitter.emit('minimize-popup', 'directMessage'));
+    const container = await VERSIONS.web(t, 'channelSetting', NAMED_POPUPS.channelSetting(name));
+    await perform(() => eventEmitter.emit('minimize-popup', 'channelSetting'));
     const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes.title !== undefined);
     assert.deepEqual([button.attributes.title, textOf(button)], [name, name]);
   }
