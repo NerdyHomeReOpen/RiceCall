@@ -6,10 +6,12 @@ import { openTab } from './web-page-stubs.mjs';
 
 const { customThemes } = await import('@/main/custom-themes');
 const popup = readFileSync(new URL('../src/components/views/popups/change-theme/index.tsx', import.meta.url), 'utf8');
-const presetImages = [...popup.matchAll(/--header-image:url\('(\/skin\/[^']+)'\)/g)].map((match) => match[1]);
+const presetImages = [...popup.matchAll(/--header-image:url\('(\/skin\/[^']+\.jpg)'\)/g)].map((match) => match[1]);
 
 const OTHER_IMAGES = [
+  // The plain themes were gradients before they got their pictures.
   'linear-gradient(to bottom,#91b719,#729714)',
+  "url('/skin/img_green.png')",
   'url(local-resource://custom_themes/theme-1767225600000.webp)',
   'url(https://ricecall.com/skin/img_love.webp)',
   'url(data:image/webp;base64,UklGRhoAAABXRUJQVlA4TA0AAAAvAAAAEAcQERGIiP4HAA==)',

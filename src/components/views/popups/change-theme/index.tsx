@@ -28,12 +28,12 @@ const PRESET_THEMES = [
   "bg-black bg-[url('/skin/img_hamburger_preview.jpg')] [--header-image:url('/skin/img_hamburger.jpg')] [--main-color:#591234] [--secondary-color:#fff]",
   "bg-black bg-[url('/skin/img_coastline_preview.jpg')] [--header-image:url('/skin/img_coastline.jpg')] [--main-color:#313131] [--secondary-color:#fff]",
   'bg-black bg-[linear-gradient(to_bottom,#0073c6,#0073c6)] [--header-image:linear-gradient(to_bottom,#0073c6,#0073c6)] [--main-color:#0073c6] [--secondary-color:#fff]',
-  "bg-black bg-[url('/skin/img_darkblue_preview.png')] [--header-image:linear-gradient(to_bottom,#6d95da,#6d95da)] [--main-color:#6d95da] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_green_preview.png')] [--header-image:linear-gradient(to_bottom,#91b719,#729714)] [--main-color:#91b719] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_naturals_preview.png')] [--header-image:linear-gradient(to_bottom,#d7aa35,#c79c2d)] [--main-color:#d7aa35] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_paleyellow_preview.png')] [--header-image:linear-gradient(to_bottom,#f3c89a,#edc193)] [--main-color:#f3c89a] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_red_preview.png')] [--header-image:linear-gradient(to_bottom,#d74a33,#c8412b)] [--main-color:#d74a33] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_pink_preview.png')] [--header-image:linear-gradient(to_bottom,#ae6b73,#ab6a72)] [--main-color:#ae6b73] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_darkblue_preview.png')] [--header-image:url('/skin/img_darkblue.png')] [--main-color:#6d95da] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_green_preview.png')] [--header-image:url('/skin/img_green.png')] [--main-color:#91b719] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_naturals_preview.png')] [--header-image:url('/skin/img_naturals.png')] [--main-color:#d7aa35] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_paleyellow_preview.png')] [--header-image:url('/skin/img_paleyellow.png')] [--main-color:#f3c89a] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_red_preview.png')] [--header-image:url('/skin/img_red.png')] [--main-color:#d74a33] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_pink_preview.png')] [--header-image:url('/skin/img_pink.png')] [--main-color:#ae6b73] [--secondary-color:#fff]",
 ];
 
 const TILE_CLASS = 'cursor-pointer bg-no-repeat bg-cover bg-origin-border border border-transparent hover:border-border-highlight';
@@ -53,6 +53,11 @@ const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, cus
     onThemeSelect(e);
   };
 
+  const handleRemoveButtonClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    onThemeRemove(index);
+  };
+
   const handleThemeContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -62,7 +67,7 @@ const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, cus
 
   return customTheme ? (
     <div
-      className={`h-[60px] bg-theme-slot ${TILE_CLASS}`}
+      className={`group relative h-[60px] bg-theme-slot ${TILE_CLASS}`}
       style={
         {
           'backgroundColor': customTheme.mainColor,
@@ -74,7 +79,14 @@ const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, cus
       }
       onClick={handleThemeSelect}
       onContextMenu={handleThemeContextMenu}
-    />
+    >
+      {customTheme.mainColor && (
+        <div
+          className="invisible absolute top-px right-px w-[13px] h-[13px] bg-[url('/icon_del_skin.png')] bg-position-[0_0] group-hover:visible hover:bg-position-[-13px_0] active:bg-position-[-26px_0]"
+          onClick={handleRemoveButtonClick}
+        />
+      )}
+    </div>
   ) : null;
 });
 
@@ -230,7 +242,7 @@ const ChangeThemePopup: React.FC<ChangeThemePopupProps> = React.memo(({ id }) =>
         <div className="flex gap-px">
           {Array.from({ length: 4 }).map((_, i) => (
             <div key={i} className={`group w-[121px] h-[121px] ${TILE_CLASS} ${PRESET_THEMES[i]}`} onClick={handleThemeSelect}>
-              <div className="hidden items-center justify-center w-full h-full text-text-inverse bg-overlay-backdrop group-hover:flex">
+              <div className="invisible flex items-center justify-center w-full h-full text-text-inverse bg-[url('/skin_name_bg.png')] group-hover:visible">
                 {i === 0 && t('pink-memory')}
                 {i === 1 && t('pure-childhood')}
                 {i === 2 && t('cute-cat')}
