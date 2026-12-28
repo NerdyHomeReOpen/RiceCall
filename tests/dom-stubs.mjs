@@ -99,9 +99,9 @@ export class Node {
     this.listeners = this.listeners.filter((entry) => entry.type !== type || entry.listener !== listener);
   }
 
-  dispatch(type, relatedTarget = null) {
+  dispatch(type, relatedTarget = null, details = {}) {
     let isStopped = false;
-    const event = { type, target: this, relatedTarget, bubbles: true, timeStamp: 0, preventDefault: noop, stopPropagation: () => void (isStopped = true) };
+    const event = { ...details, type, target: this, relatedTarget, bubbles: true, timeStamp: 0, preventDefault: noop, stopPropagation: () => void (isStopped = true) };
     const path = [];
     for (let node = this; node; node = node.parentNode) path.push(node);
 

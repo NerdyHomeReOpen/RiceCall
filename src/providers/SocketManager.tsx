@@ -522,7 +522,9 @@ const SocketManager: React.FC = React.memo(() => {
   useEffect(() => {
     const unsubscribe = ipc.socket.on('openPopup', (...args) => {
       args.forEach((popup) => {
-        ipc.popup.openRequest(popup);
+        // Main Service offers the application form when it refuses a guest, who first has to hear why.
+        ipc.popup.openRequest(popup.type === 'applyMember' ? { ...popup, id: 'membersOnlyServer', type: 'membersOnlyServer' } : popup);
+
         popupOffSubmitRef.current?.();
 
         popupOffSubmitRef.current = ipc.popup.onSubmit(popup.id, () => {

@@ -182,32 +182,30 @@ const ServerSearchBar: React.FC = React.memo(() => {
       />
       <div className="w-[16px] h-[16px] bg-[url('/icon_search.png')] bg-position-[0_0]" style={hasInput ? { display: 'none' } : {}} />
       <div
-        className="floating absolute top-full right-0 left-0 z-10000 w-[220px] max-h-[400px] mt-[4px] overflow-y-auto bg-background rounded-[3px] [&::-webkit-scrollbar]:w-0"
+        className="search-results floating absolute top-full right-0 left-0 z-10000 w-[220px] max-h-[400px] mt-[4px] p-px overflow-y-auto bg-card-background outline outline-floating-border -outline-offset-1 rounded-[3px] [&::-webkit-scrollbar]:w-0"
         style={hasResults ? {} : { display: 'none' }}
       >
         {exactMatch && (
-          <>
-            <div className="block items-center w-full p-[10px] truncate bg-hover" style={exactMatch ? {} : { display: 'none' }}>
-              {t('quick-enter-server', { '0': queryRef.current })}
-            </div>
-            <SearchResultItem key={exactMatch.serverId} server={exactMatch} onServerSelect={handleServerSelect} />
-          </>
+          <div>
+            <div className="mb-[4px] px-[9px] py-[8px] leading-[16px] break-words text-text-color-secondary bg-floating-selected">{t('quick-enter-server', { '0': queryRef.current })}</div>
+            <SearchResultItem server={exactMatch} onServerSelect={handleServerSelect} />
+          </div>
         )}
         {personalResults.length > 0 && (
-          <>
-            <div className="block items-center w-full p-[10px] truncate">{t('personal-exclusive')}</div>
+          <div>
+            <div className="h-[32px] mt-px mb-[4px] px-[9px] leading-[32px] truncate text-text-color-secondary">{t('personal-exclusive')}</div>
             {personalResults.map((server) => (
               <SearchResultItem key={server.serverId} server={server} onServerSelect={handleServerSelect} />
             ))}
-          </>
+          </div>
         )}
         {relatedResults.length > 0 && (
-          <>
-            <div className="block items-center w-full p-[10px] truncate">{t('related-search')}</div>
+          <div>
+            <div className="h-[32px] mt-px mb-[4px] px-[9px] leading-[32px] truncate text-text-color-secondary">{t('related-search')}</div>
             {relatedResults.map((server) => (
               <SearchResultItem key={server.serverId} server={server} onServerSelect={handleServerSelect} />
             ))}
-          </>
+          </div>
         )}
       </div>
     </div>

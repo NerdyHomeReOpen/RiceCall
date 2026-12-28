@@ -358,11 +358,11 @@ const ServerPageContent: React.FC = React.memo(() => {
         >
           <div
             ref={messageAreaRef}
-            className={`flex flex-col h-full overflow-x-hidden overflow-y-scroll ${isChannelUIThreeLineMode ? 'px-[5px]' : 'px-[8px]'} ${isMessageAreaAtTop ? 'pt-[18px]' : 'pt-px'}`}
+            className={`flex flex-col h-full overflow-x-hidden overflow-y-scroll ${isChannelUIThreeLineMode ? 'pr-[5px]' : 'pr-[8px]'} ${isMessageAreaAtTop ? 'pt-[18px]' : 'pt-px'}`}
             onScroll={handleScroll}
             onContextMenu={handleMessageAreaContextMenu}
           >
-            <MessageContent messages={channelMessages} />
+            <MessageContent messages={channelMessages} isChannelLog />
             <div className="min-h-[10px]" />
             <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={handleUnreadMessageAlertClick} />
           </div>

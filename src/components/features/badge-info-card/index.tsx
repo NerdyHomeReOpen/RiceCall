@@ -59,20 +59,20 @@ const BadgeInfoCard: React.FC<BadgeInfoCardProps> = React.memo(({ x, y, directio
   return (
     <div
       ref={cardRef}
-      className={`badge-info-card-container user-info-card-container fixed z-10000 flex flex-col gap-[10px] items-center w-[300px] min-h-[145px] p-[10px] bg-background-secondary border border-border`}
+      className="badge-info-card-container user-info-card-container fixed z-10000 flex flex-col gap-[3px] w-[275px] min-h-[135px] px-[10px] pt-[5px] leading-[16px] bg-user-card-background border border-(--tinted-user-card-border) rounded-[3px]"
       style={isVisible ? { top: cardY, left: cardX } : { opacity: 0 }}
     >
-      <div className="flex flex-1 flex-row gap-[10px] items-start w-full">
-        <div className="flex flex-col items-center max-w-[75px]">
+      <div className="flex shrink-0 gap-[10px] min-h-[100px]">
+        <div className="flex shrink-0 flex-col gap-[4px] items-center w-[64px] pt-[5px]">
           <Image src={badge.iconUrl} alt="badge_icon" width={64} height={64} loading="lazy" draggable="false" />
-          <div className="mt-[8px] text-text-vip-name">{`[${t('rare')}]`}</div>
+          <div className="leading-[20px] whitespace-nowrap text-text-vip-name">{`[${t('rare')}]`}</div>
         </div>
-        <div className="flex flex-col gap-[10px] items-start justify-start w-full h-full ml-[10px]">
-          <div className="text-[14px] font-bold text-text-color-quaternary">{t(badge.name)}</div>
-          <div className="text-text-color-quaternary">{t(badge.description, { nickname: badge.properties.displayNickname })}</div>
+        <div className="flex-1 min-w-0 pt-[3px]">
+          <div className="mb-[2px] truncate text-[14px] font-bold leading-[20px] text-badge-card-title">{t(badge.name)}</div>
+          <div className="break-words text-user-card-note">{t(badge.description, { nickname: badge.properties.displayNickname })}</div>
         </div>
       </div>
-      <div className="w-full text-text-color-quaternary">{t('show-to', { '0': isPermanent ? t('permanent') : new Date(badge.properties.showEndsAt).toLocaleDateString() })}</div>
+      <div className="h-[20px] leading-[20px] truncate text-user-card-note">{t('show-to', { '0': isPermanent ? t('permanent') : new Date(badge.properties.showEndsAt).toLocaleDateString() })}</div>
     </div>
   );
 });

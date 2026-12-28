@@ -82,6 +82,12 @@ test('everything that follows the theme has a value of its own in the styles, an
   assert.deepEqual(pictures.sort(), TINTED_VARIABLES.filter((name) => name.startsWith('--tinted-')).sort());
 });
 
+test('the card of a user follows the theme with its frame and its last row, and the card of a VIP keeps its picture', () => {
+  assert.ok(TINTED_VARIABLES.includes('--tinted-user-card-border'));
+  assert.ok(TINTED_VARIABLES.includes('--tinted-user-card-badges'));
+  assert.ok(!TINTED_VARIABLES.some((name) => /ucard_vip/.test(valueInStyles(name))));
+});
+
 // A page whose pictures are one pixel of a colour, or cannot be loaded.
 function openPage(t, colors) {
   const shown = new Map();
@@ -127,8 +133,8 @@ test('a theme colours every picture and colour of the list, and keeps what is se
   assert.deepEqual([...shown.keys()].sort(), [...TINTED_VARIABLES].sort());
 
   for (const [name, value] of shown) {
-    if (name.startsWith('--tinted-')) assert.equal(value, `url(data:${tint([216, 235, 242], '#7464ad')},128)`);
-    else assert.equal(value, `rgb(${tint(Object.values(parseColor(valueInStyles(name))), '#7464ad').join(', ')})`);
+    const color = parseColor(valueInStyles(name));
+    assert.equal(value, color ? `rgb(${tint(Object.values(color), '#7464ad').join(', ')})` : `url(data:${tint([216, 235, 242], '#7464ad')},128)`);
   }
 });
 

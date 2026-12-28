@@ -182,6 +182,7 @@ export type PopupType =
   | 'kickMemberFromServer'
   | 'memberApplicationSetting'
   | 'memberInvitation'
+  | 'membersOnlyServer'
   | 'networkDiagnosis'
   | 'rtcDisconnect'
   | 'searchUser'

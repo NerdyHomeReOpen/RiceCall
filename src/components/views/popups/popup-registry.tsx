@@ -31,6 +31,7 @@ import KickMemberFromChannel from '@/components/views/popups/kick-member-from-ch
 import KickMemberFromServer from '@/components/views/popups/kick-member-from-server';
 import MemberApplicationSetting from '@/components/views/popups/member-application-setting';
 import MemberInvitation from '@/components/views/popups/member-invitation';
+import MembersOnlyServer from '@/components/views/popups/members-only-server';
 import NetworkDiagnosis from '@/components/views/popups/network-diagnosis';
 import RTCDisconnect from '@/components/views/popups/rtc-disconnect';
 import ImageCropper from '@/components/views/popups/image-cropper';
@@ -81,6 +82,7 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   kickMemberFromServer: (id, data) => <KickMemberFromServer id={id} {...data} />,
   memberApplicationSetting: (id, data) => <MemberApplicationSetting id={id} {...data} />,
   memberInvitation: () => <MemberInvitation />,
+  membersOnlyServer: (id, data) => <MembersOnlyServer id={id} {...data} />,
   networkDiagnosis: (id, data) => <NetworkDiagnosis id={id} {...data} />,
   rtcDisconnect: (id, data) => <RTCDisconnect id={id} {...data} />,
   searchUser: (id, data) => <SearchUser id={id} {...data} />,

@@ -37,7 +37,6 @@
   --color-text-color-quinary: var(--text-color-quinary);
   --color-text-color-senary: var(--text-color-senary);
   --color-text-color-septenary: var(--text-color-septenary);
-  --color-text-color-octonary: var(--text-color-octonary);
   --color-text-warning: var(--text-warning);
   --color-text-link: var(--text-link);
   --color-text-link-hover: var(--text-link-hover);
@@ -67,6 +66,16 @@
   --color-popup-line: var(--popup-line);
   --color-popup-line-member: var(--popup-line-member);
   --color-message-window-line: var(--message-window-line);
+  --color-floating-border: var(--floating-border);
+  --color-floating-selected: var(--floating-selected);
+  --color-floating-note: var(--floating-note);
+  --color-floating-line: var(--floating-line);
+  --color-user-card-name: var(--user-card-name);
+  --color-user-card-role: var(--user-card-role);
+  --color-user-card-note: var(--user-card-note);
+  --color-user-card-background: var(--user-card-background);
+  --color-badge-card-title: var(--badge-card-title);
+  --color-event-line: var(--event-line);
   --color-history-title: var(--history-title);
   --color-history-line: var(--history-line);
   --color-history-content-line: var(--history-content-line);
@@ -343,7 +352,6 @@
   --text-color-quinary: #999;
   --text-color-senary: #a8a8a8;
   --text-color-septenary: #ccc;
-  --text-color-octonary: #eee;
   --text-warning: #f00;
   --text-link: #0059a1;
   --text-link-hover: #0059a1;
@@ -372,6 +380,16 @@
   --popup-line: #cdd5e5;
   --popup-line-member: #d6e0f1;
   --message-window-line: #d0dce6;
+  --floating-border: #ababab;
+  --floating-selected: #e9e9e9;
+  --floating-note: #888;
+  --floating-line: #dfdfdf;
+  --user-card-name: #006599;
+  --user-card-role: #004884;
+  --user-card-note: #808080;
+  --user-card-background: #f5f6fa;
+  --badge-card-title: #002945;
+  --event-line: #eeeff1;
   --history-title: #fafcff;
   --history-line: #bcdaf4;
   --history-content-line: #b6cedc;
@@ -461,8 +479,8 @@
   --status-mic-idle: #29a0da;
   --status-success: #0fb11f;
   --status-warning: #f0a020;
-  --status-join: #0f8318;
-  --status-leave: #cc2121;
+  --status-join: #15880f;
+  --status-leave: #b22828;
   --xp-bar-track: #e5e7eb;
   --xp-bar-border: #b6b6b6;
   --xp-bar-fill: #f6b03b;
@@ -499,7 +517,8 @@
   --tinted-recent-list: url('/im/recently_list_page.png');
   --tinted-add-group: url('/im/add_group.png');
   --tinted-add-friend: url('/im/add_friend.png');
-  --tinted-user-card: url('/channel/ucard_vip0_bg.png');
+  --tinted-user-card-border: #b6cedc;
+  --tinted-user-card-badges: #dee5eb;
   --tinted-user-card-nickname: url('/channel/groupcard.png');
 }
 
@@ -1702,6 +1721,48 @@
     background-position: 0 -10px;
   }
 
+  /* What the system says, with an icon in front. */
+  .prompt-message {
+    @apply flex gap-[3px] items-start min-w-0;
+  }
+
+  .prompt-icon {
+    @apply shrink-0 w-[12px] h-[12px] mt-[4px] bg-no-repeat bg-center;
+  }
+
+  /*
+   * The messages in a channel. A line of text is 16px high at the usual size, and the first line of a message has 4px more above it, because the
+   * icon in front of a name stands a little higher than the text.
+   */
+  .channel-log {
+    @apply leading-[calc(4/3)];
+  }
+
+  .channel-log .markdown-content {
+    line-height: inherit;
+  }
+
+  .channel-log .prompt-message {
+    @apply gap-[4px] pt-[4px] pl-[15px];
+  }
+
+  .channel-log .prompt-icon {
+    @apply mt-[-1px];
+  }
+
+  .channel-log .markdown-user-icon {
+    @apply relative top-[-4px] ml-[2px];
+  }
+
+  .channel-log > .prompt-message + .prompt-message {
+    @apply mt-[3px];
+  }
+
+  .channel-log > .prompt-message + :not(.prompt-message),
+  .channel-log > :not(.prompt-message) + .prompt-message {
+    @apply mt-[6px];
+  }
+
   /* Prompts and the names in them have colours of their own in a channel, but not in the window for private messages. */
   .channel-messages .prompt-message {
     @apply text-text-message-prompt;
@@ -1709,6 +1770,63 @@
 
   .channel-messages .markdown-user-name {
     @apply text-text-message-name;
+  }
+
+  /* The two pages of the window with the events of a channel, and their rows. The columns are as wide in one row as in all others. */
+  .event-tab {
+    @apply relative min-w-[80px] h-[28px] px-[10px] pb-[16px] leading-[12px] text-text-color-quinary bg-transparent border-none cursor-pointer;
+  }
+
+  .event-tab[aria-selected='true'] {
+    @apply text-text-color-secondary;
+  }
+
+  .event-tab[aria-selected='true']::after {
+    @apply absolute bottom-0 left-1/2 w-[52px] h-[5px] -translate-x-1/2;
+
+    content: '';
+    background-image: url('/channel/chnEventtab.png');
+    background-position: 0 -5px;
+  }
+
+  .event-list {
+    @apply flex-1 grid content-start min-h-0 overflow-y-auto bg-card-background;
+  }
+
+  .event-row {
+    @apply col-span-full grid grid-cols-subgrid gap-x-[5px] items-center h-[29px] px-[18px] text-text-color-quaternary border-b border-event-line;
+  }
+
+  /* What the search box of the home page finds: up to three parts with a line between them. */
+  .search-results > div {
+    @apply flow-root pb-[5px];
+  }
+
+  .search-results > div + div {
+    @apply border-t border-event-line;
+  }
+
+  /* The menu with the emojis: 10 in a row, and the tabs below them. */
+  .emoji-grid {
+    @apply grid grid-cols-[repeat(10,28px)] auto-rows-[28px] w-[281px] h-[169px] overflow-y-auto border-t border-l border-border-subtle;
+
+    scrollbar-width: none;
+  }
+
+  .emoji-tab {
+    @apply w-[42px] h-[32px] mt-[-1px] border-none cursor-pointer;
+  }
+
+  .emoji-tab:hover {
+    background-position-x: -42px;
+  }
+
+  .emoji-tab[aria-selected='true'] {
+    background-position: 0 -32px;
+  }
+
+  .user-card-avatar {
+    border-image: url('/im/im_photo_box.png') 2 fill / 2px;
   }
 
   /* The box for a message in a channel. It grows with its text. */

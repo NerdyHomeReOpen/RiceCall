@@ -45,9 +45,9 @@ const PromptMessage: React.FC<PromptMessageProps> = React.memo(({ messageGroup, 
   };
 
   return (
-    <div className="prompt-message flex flex-row gap-[3px] items-start justify-start min-w-0" onContextMenu={handleMessageContextMenu}>
+    <div className="prompt-message" onContextMenu={handleMessageContextMenu}>
       <div
-        className={`flex w-[12px] min-w-[12px] h-[12px] min-h-[12px] mt-[4px] bg-no-repeat bg-center ${{ info: "bg-[url('/channel/NT_NOTIFY.png')]", event: "bg-[url('/channel/NT_NOTIFY.png')]", warn: "bg-[url('/channel/NT_WARNING.png')]", alert: "bg-[url('/channel/NT_ANNOUNCEMENT.png')]" }[messageType]}`}
+        className={`prompt-icon ${{ info: "bg-[url('/channel/NT_NOTIFY.png')]", event: "bg-[url('/channel/NT_NOTIFY.png')]", warn: "bg-[url('/channel/NT_WARNING.png')]", alert: "bg-[url('/channel/NT_ANNOUNCEMENT.png')]" }[messageType]}`}
       />
       {formattedMessagesContents.map((content, index) => (
         <MarkdownContent key={index} markdownText={content} />
