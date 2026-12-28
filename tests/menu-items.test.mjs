@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { calls, draw, getDefaultFriendGroup, getDefaultServer, getDefaultUser, tell } from './window-stubs.mjs';
+import { answer, calls, draw, getDefaultFriendGroup, getDefaultServer, getDefaultUser } from './window-stubs.mjs';
 
 const { createElement } = await import('react');
 const { Permission } = await import('@/types');
@@ -136,7 +136,7 @@ test('a friend is invited into the current server after a confirmation, and not 
   const menu = await openFriend(t);
   menu.choose('invite-friend-to-current-server');
   assert.deepEqual([calls.opened, calls.sent], [['dialogAlert'], []]);
-  await tell('popup-submit-dialogAlert');
+  await answer('dialogAlert');
 
   assert.deepEqual(
     calls.sent.map(([event, { targetId, preset }]) => [event, targetId, preset.type]),

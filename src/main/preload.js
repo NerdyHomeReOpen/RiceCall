@@ -163,27 +163,15 @@ const LISTEN_CHANNELS = new Set([
   'userUpdate',
 ]);
 
-// Every popup answers on a channel of its own, named after its id.
-const POPUP_SUBMIT_PREFIX = 'popup-submit-';
-
 /** @type {(channel: string, isAllowed: boolean) => void} */
 function assertAllowed(channel, isAllowed) {
   if (!isAllowed) throw new Error(`Channel is not allowed: ${channel}`);
 }
 
-/** @type {import('@/types/preload').EventEmitterHandlers} */
-const eventEmitterHandlers = {
-  removeAllListeners: (channel) => {
-    assertAllowed(channel, channel.startsWith(POPUP_SUBMIT_PREFIX));
-    ipcRenderer.removeAllListeners(channel);
-  },
-};
-
 /** @type {import('@/types/preload').IpcRendererHandlers} */
 const ipcRendererHandlers = {
-  eventEmitter: eventEmitterHandlers,
   listen: (channel, listener) => {
-    assertAllowed(channel, LISTEN_CHANNELS.has(channel) || channel.startsWith(POPUP_SUBMIT_PREFIX));
+    assertAllowed(channel, LISTEN_CHANNELS.has(channel));
 
     /** @type {(event: import('electron').IpcRendererEvent, ...args: any[]) => void} */
     const wrappedListener = (_, ...args) => listener(.../** @type {Parameters<typeof listener>} */ (args));
@@ -209,6 +197,7 @@ const ipcRendererHandlers = {
   getIsWindowMaximized: () => ipcRenderer.sendSync('get-is-window-maximized'),
   windowClose: () => ipcRenderer.send('window-control-close'),
   openPopup: (...args) => ipcRenderer.send('open-popup', ...args),
+  askPopup: (...args) => ipcRenderer.invoke('ask-popup', ...args),
   closePopup: (...args) => ipcRenderer.send('close-popup', ...args),
   closeAllPopups: () => ipcRenderer.send('close-all-popups'),
   popupSubmit: (...args) => ipcRenderer.send('popup-submit', ...args),

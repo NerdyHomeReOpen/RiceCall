@@ -52,7 +52,10 @@ window.ipcRenderer = new Proxy(
     getInitialData: () => initialData,
     getStoreState: () => null,
     getFontList: () => [],
-    eventEmitter: { removeAllListeners: noop },
+    askPopup: async (type, id, data) => {
+      dialogs.push({ type, data });
+      return null;
+    },
   },
   { get: (calls, name) => calls[name] ?? (String(name).startsWith('fetch') ? async () => ({ ok: true, data: [] }) : () => noop) },
 );

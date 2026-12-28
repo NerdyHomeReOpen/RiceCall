@@ -7,6 +7,7 @@ import { eventEmitter } from '@/main/event';
 
 import { hasWaitingDirectMessages, receiveDirectMessage as _receiveDirectMessage, takeDirectMessages } from './direct-message-queue';
 import { loadPopupData } from './initial-data-loader';
+import { answerPopup, waitForAnswer } from './web-answers';
 
 export { takeDirectMessages };
 
@@ -33,6 +34,13 @@ export async function openPopup<T extends Types.PopupType>(type: T, id: string, 
   createPopup(type, id, popupData, shouldForce);
 }
 
+export async function askPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>): Promise<Types.PopupAnswer> {
+  const popupData = await loadData(type, id, initialData);
+  if (!popupData) return null;
+  createPopup(type, id, popupData);
+  return await waitForAnswer(id);
+}
+
 export function receiveDirectMessage(targetId: string, event: Types.DirectMessageEvent): void {
   void _receiveDirectMessage(targetId, event, {
     raise: raiseDirectMessage,
@@ -49,6 +57,6 @@ export function closeAllPopups(): void {
   eventEmitter.emit('close-all-popups');
 }
 
-export function popupSubmit(to: string, data: unknown | null = null): void {
-  eventEmitter.emit(`popup-submit-${to}`, data);
+export function popupSubmit(id: string, data: unknown | null = null): void {
+  answerPopup(id, { data });
 }

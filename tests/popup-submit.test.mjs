@@ -111,9 +111,10 @@ const reset = () => {
   bridge = {};
 };
 
+// Like the main process, takes one answer for each popup that asks.
 const answerOpener = () => {
   let answer;
-  Object.assign(bridge, { eventEmitter: { removeAllListeners: noop }, listen: (event, callback) => (event.startsWith('popup-submit-') ? (answer = callback) : noop) });
+  bridge.askPopup = () => new Promise((resolve) => (answer = (data) => resolve({ data })));
   return (data) => answer(data);
 };
 

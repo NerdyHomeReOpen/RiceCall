@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act } from 'react';
 
-import { actions, calls, getDefaultFriendGroup, getDefaultServer, getDefaultUser, openWindow, store, tell } from './window-stubs.mjs';
+import { actions, answer, calls, getDefaultFriendGroup, getDefaultServer, getDefaultUser, openWindow, store } from './window-stubs.mjs';
 
 const friend = (name, friendGroupId = null) => ({ ...getDefaultUser({ userId: name, name }), properties: { note: '', friendGroupId, relationStatus: 2, isBlocked: false } });
 
@@ -74,7 +74,7 @@ test('the chosen friends get a link to the server after a confirmation, and the 
   await invitation.choose('Ann');
   await invitation.click('invite');
   assert.deepEqual([calls.opened, calls.sent, calls.closed], [['dialogAlert'], [], []]);
-  await tell('popup-submit-dialogAlert');
+  await answer('dialogAlert');
   const address = `https://website.example/join?serverDisplayId=${getDefaultServer().displayId}`;
   const preset = { type: 'dm', content: `<a href='${address}' type='invitation' customLink='true' >${address}</a>` };
 

@@ -36,7 +36,6 @@ const SocketManager: React.FC = React.memo(() => {
   const hasLostConnectionRef = useRef(false);
   const awaitedAfterReconnectRef = useRef(new Set<'myUser' | 'userUpdate'>());
   const disconnectTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const popupOffSubmitRef = useRef<() => void>(() => {});
 
   const syncs = useMemo(
     () => ({
@@ -528,15 +527,9 @@ const SocketManager: React.FC = React.memo(() => {
     const unsubscribe = ipc.socket.on('openPopup', (...args) => {
       args.forEach((popup) => {
         // Main Service offers the application form when it refuses a guest, who first has to hear why.
-        ipc.popup.openRequest(popup.type === 'applyMember' ? { ...popup, id: 'membersOnlyServer', type: 'membersOnlyServer' } : popup);
-
-        popupOffSubmitRef.current?.();
-
-        popupOffSubmitRef.current = ipc.popup.onSubmit(popup.id, () => {
-          if (popup.id === 'logout') {
-            ipc.auth.logout();
-          }
-        });
+        if (popup.type === 'applyMember') ipc.popup.openRequest({ ...popup, id: 'membersOnlyServer', type: 'membersOnlyServer' });
+        else if (popup.id === 'logout') ipc.popup.ask(popup, () => ipc.auth.logout());
+        else ipc.popup.openRequest(popup);
       });
     });
 

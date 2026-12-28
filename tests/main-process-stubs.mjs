@@ -54,8 +54,9 @@ function createElectron(record, folder) {
     isShown = true;
     isFilling = false;
     isIconic = false;
-    webContents = withDefaults(Object.assign(new EventEmitter(), { mainFrame: {}, navigationHistory: { clear: noop }, send: (channel) => void this.sent.push(channel) }));
+    webContents = withDefaults(Object.assign(new EventEmitter(), { mainFrame: {}, navigationHistory: { clear: noop }, send: (...message) => this.hear(...message) }));
     sent = [];
+    hear = (channel) => void this.sent.push(channel);
 
     constructor(options) {
       super();
@@ -294,6 +295,7 @@ export async function startApp(
     app: electron.app,
     ipc: electron.ipcMain,
     invoke: async (channel, ...args) => await electron.invokeHandlers.get(channel)({}, ...args),
+    invokeFrom: async (event, channel, ...args) => await electron.invokeHandlers.get(channel)(event, ...args),
     requestHandlers: electron.requestHandlers,
     clipboard: electron.clipboard,
     dialog: electron.dialog,
