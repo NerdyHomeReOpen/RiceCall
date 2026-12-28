@@ -202,7 +202,6 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
               popupType={popup.type}
               isFullscreen={false}
               onMinimize={() => minimize(popup.id)}
-              onMaximize={() => restore(popup.id)}
               onRestore={() => restore(popup.id)}
               onClose={() => close(popup.id)}
             />

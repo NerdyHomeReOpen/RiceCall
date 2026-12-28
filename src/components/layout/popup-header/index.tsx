@@ -8,7 +8,8 @@ interface PopupHeaderProps {
   popupType: Types.PopupType;
   isFullscreen: boolean;
   onMinimize: () => void;
-  onMaximize: () => void;
+  // Not there on the web, where a window cannot be maximized.
+  onMaximize?: () => void;
   onRestore: () => void;
   onClose: () => void;
 }
@@ -19,7 +20,7 @@ const PopupHeader: React.FC<PopupHeaderProps> = React.memo(({ title, buttons, po
   };
 
   const handleMaximizeButtonClick = () => {
-    onMaximize();
+    onMaximize?.();
   };
 
   const handleRestoreButtonClick = () => {
@@ -56,7 +57,7 @@ const PopupHeader: React.FC<PopupHeaderProps> = React.memo(({ title, buttons, po
             />
           ) : (
             <div
-              className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0] bg-[url('/Button_Maxsize.png')]"
+              className={`inline-block min-w-[20px] min-h-[20px] bg-no-repeat bg-cover bg-[url('/Button_Maxsize.png')] ${onMaximize ? 'cursor-pointer bg-position-[0_0] hover:bg-position-[-20px_0] active:bg-position-[-40px_0]' : 'disabled bg-position-[-60px_0]'}`}
               onClick={handleMaximizeButtonClick}
             />
           ))}
