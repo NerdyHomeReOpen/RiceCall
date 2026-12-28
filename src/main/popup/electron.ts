@@ -1,3 +1,4 @@
+import type { BrowserWindow } from 'electron';
 import { ipcMain } from 'electron';
 
 import type * as Types from '@/types';
@@ -26,11 +27,14 @@ function raiseDirectMessage(id: string): boolean {
   return true;
 }
 
+export async function openPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>, shouldForce = true): Promise<BrowserWindow | null> {
+  const popupData = await loadData(type, id, initialData);
+  return popupData && (await createPopup(type, id, popupData, shouldForce));
+}
+
 export function registerPopupHandlers(): void {
-  ipcMain.on('open-popup', async (_, type: Types.PopupType, id: string, initialData: Types.PopupOpenData<Types.PopupType>, shouldForce = true) => {
-    const popupData = await loadData(type, id, initialData);
-    if (!popupData) return;
-    createPopup(type, id, popupData, shouldForce);
+  ipcMain.on('open-popup', (_, type: Types.PopupType, id: string, initialData: Types.PopupOpenData<Types.PopupType>, shouldForce?: boolean) => {
+    void openPopup(type, id, initialData, shouldForce);
   });
 
   ipcMain.on('receive-direct-message', (_, targetId: string, event: Types.DirectMessageEvent) => {
