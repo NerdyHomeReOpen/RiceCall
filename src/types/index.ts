@@ -320,6 +320,25 @@ export type SfuCreateConsumerReturnType = {
   rtpParameters: mediasoupClient.types.RtpParameters;
 };
 
+// What StaticJson publishes about its files. It is used as it arrives, so nothing in it is certain.
+export type StaticManifest = {
+  version?: string;
+  files?: { path: string; sha256: string }[];
+};
+
+export type LocaleRequest = {
+  locale: string;
+  namespace: string;
+  // The checksum that the manifest gives for this file.
+  sha256?: string;
+};
+
+export type LocaleFile = {
+  strings: Record<string, unknown>;
+  // The file is not the one that the manifest describes: an update has not reached every server yet.
+  isMismatched: boolean;
+};
+
 export type Staff = {
   title: string;
   contact: string;

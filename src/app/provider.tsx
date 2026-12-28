@@ -32,7 +32,7 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
   const [isI18nLoaded, setIsI18nLoaded] = useState(false);
 
   useEffect(() => {
-    void initI18n({ getManifest: ipc.api.fetchManifest, getLocale: (locale, namespace) => ipc.api.fetchLocale({ locale, namespace }) }).then(() => setIsI18nLoaded(true));
+    void initI18n({ getManifest: ipc.api.fetchManifest, getLocale: ipc.api.fetchLocale }).then(() => setIsI18nLoaded(true));
   }, []);
 
   useEffect(() => {

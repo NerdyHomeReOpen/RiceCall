@@ -1,5 +1,7 @@
 import { ipcMain } from 'electron';
 
+import type * as Types from '@/types';
+
 import {
   fetchUser,
   fetchMyUser,
@@ -157,7 +159,7 @@ export function registerApiHandlers(): void {
     return await fetchManifest();
   });
 
-  ipcMain.handle('fetch-locale', async (_, params: { locale: string; namespace: string }) => {
+  ipcMain.handle('fetch-locale', async (_, params: Types.LocaleRequest) => {
     return await fetchLocale(params);
   });
 

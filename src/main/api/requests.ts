@@ -157,12 +157,12 @@ export async function searchUser(params: Types.MainServiceQuery<'/user/search'>)
   return await get('/user/search', params);
 }
 
-export async function fetchManifest(): Promise<ApiResult<{ version?: string }>> {
+export async function fetchManifest(): Promise<ApiResult<Types.StaticManifest>> {
   return await getManifest();
 }
 
-export async function fetchLocale(params: { locale: string; namespace: string }): Promise<ApiResult<Record<string, unknown>>> {
-  return await getLocale(params.locale, params.namespace);
+export async function fetchLocale(params: Types.LocaleRequest): Promise<ApiResult<Types.LocaleFile>> {
+  return await getLocale(params);
 }
 
 export async function fetchCountries(): Promise<ApiResult<string[]>> {

@@ -160,11 +160,11 @@ export async function searchUser(params: { query: string }): Promise<ApiResult<T
   return await _searchUser(params);
 }
 
-export async function fetchManifest(): Promise<ApiResult<{ version?: string }>> {
+export async function fetchManifest(): Promise<ApiResult<Types.StaticManifest>> {
   return await _fetchManifest();
 }
 
-export async function fetchLocale(params: { locale: string; namespace: string }): Promise<ApiResult<Record<string, unknown>>> {
+export async function fetchLocale(params: Types.LocaleRequest): Promise<ApiResult<Types.LocaleFile>> {
   return await _fetchLocale(params);
 }
 
