@@ -119,31 +119,29 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
       const image = (e.target as HTMLInputElement).files?.[0];
       if (!image || isUploadingRef.current) return;
 
-      image.arrayBuffer().then((arrayBuffer) => {
-        openImageCropper(new Uint8Array(arrayBuffer), async (imageUint8Array) => {
-          isUploadingRef.current = true;
+      openImageCropper(image, async (imageUint8Array) => {
+        isUploadingRef.current = true;
 
-          if (imageUint8Array.length > MAX_FILE_SIZE) {
-            openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
-            isUploadingRef.current = false;
-            return;
+        if (imageUint8Array.length > MAX_FILE_SIZE) {
+          openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
+          isUploadingRef.current = false;
+          return;
+        }
+
+        ipc.api.uploadImage({ folder: 'user', imageName: target.userId, imageUint8Array }).then((result) => {
+          if (!result.ok) {
+            showFailure(result.error);
+          } else if (result.data) {
+            const picture = { avatar: result.data.imageName, avatarUrl: result.data.imageUrl };
+            setTarget((prev) => ({ ...prev, ...picture }));
+
+            // The picture is saved at once, so it is no change that "confirm" still has to send.
+            setEditedTarget((prev) => ({ ...prev, ...picture }));
+
+            editUser(picture);
           }
 
-          ipc.api.uploadImage({ folder: 'user', imageName: target.userId, imageUint8Array }).then((result) => {
-            if (!result.ok) {
-              showFailure(result.error);
-            } else if (result.data) {
-              const picture = { avatar: result.data.imageName, avatarUrl: result.data.imageUrl };
-              setTarget((prev) => ({ ...prev, ...picture }));
-
-              // The picture is saved at once, so it is no change that "confirm" still has to send.
-              setEditedTarget((prev) => ({ ...prev, ...picture }));
-
-              editUser(picture);
-            }
-
-            isUploadingRef.current = false;
-          });
+          isUploadingRef.current = false;
         });
       });
     };

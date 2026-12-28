@@ -51,6 +51,9 @@ window.ipcRenderer = new Proxy(
   { get: (own, name) => own[name] ?? (String(name).startsWith('fetch') ? async () => ({ ok: true, data: [] }) : () => noop) },
 );
 
+// Node cannot read pictures, so here every file is one.
+globalThis.createImageBitmap = async () => ({ close: noop });
+
 window.electronLog = { info: noop, warn: noop, error: noop };
 Object.assign(globalThis.navigator, { userAgent: 'Electron', mediaDevices: { enumerateDevices: async () => [], addEventListener: noop, removeEventListener: noop } });
 

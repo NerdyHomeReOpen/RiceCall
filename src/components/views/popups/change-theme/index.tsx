@@ -171,36 +171,34 @@ const ChangeThemePopup: React.FC<ChangeThemePopupProps> = React.memo(({ id }) =>
     if (!image) return;
     e.target.value = '';
 
-    image.arrayBuffer().then((arrayBuffer) => {
-      openImageCropper(new Uint8Array(arrayBuffer), async (imageUint8Array) => {
-        const dominantColor = await getDominantColor(imageUint8Array).catch((e: unknown) => {
-          const errorMessage = e instanceof Error ? e.message : String(e);
-          new Logger('CHANGE_THEME').error(`Error reading the colours of the image: ${errorMessage}`);
-          return null;
-        });
-
-        // Only a picture that can become the theme is saved, so no file is left without a theme.
-        if (!dominantColor) return openAlertDialog(t('cannot-read-image'), () => {});
-
-        const imageUrl = await ipc.customThemes.saveImage(imageUint8Array).catch((e: unknown) => {
-          const errorMessage = e instanceof Error ? e.message : String(e);
-          new Logger('CHANGE_THEME').error(`Error saving image: ${errorMessage}`);
-          return null;
-        });
-
-        if (!imageUrl) return openAlertDialog(t('message:upload-image-failed'), () => {});
-        const visibleColor = getVisibleColor(dominantColor);
-        const contrastColor = getContrastColor(dominantColor);
-
-        const newTheme: Types.Theme = {
-          headerImage: `url(${imageUrl})`,
-          mainColor: toRGBString(visibleColor),
-          secondaryColor: toRGBString(contrastColor),
-        };
-
-        ipc.customThemes.current.set(newTheme);
-        ipc.customThemes.add(newTheme);
+    openImageCropper(image, async (imageUint8Array) => {
+      const dominantColor = await getDominantColor(imageUint8Array).catch((e: unknown) => {
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        new Logger('CHANGE_THEME').error(`Error reading the colours of the image: ${errorMessage}`);
+        return null;
       });
+
+      // Only a picture that can become the theme is saved, so no file is left without a theme.
+      if (!dominantColor) return openAlertDialog(t('cannot-read-image'), () => {});
+
+      const imageUrl = await ipc.customThemes.saveImage(imageUint8Array).catch((e: unknown) => {
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        new Logger('CHANGE_THEME').error(`Error saving image: ${errorMessage}`);
+        return null;
+      });
+
+      if (!imageUrl) return openAlertDialog(t('message:upload-image-failed'), () => {});
+      const visibleColor = getVisibleColor(dominantColor);
+      const contrastColor = getContrastColor(dominantColor);
+
+      const newTheme: Types.Theme = {
+        headerImage: `url(${imageUrl})`,
+        mainColor: toRGBString(visibleColor),
+        secondaryColor: toRGBString(contrastColor),
+      };
+
+      ipc.customThemes.current.set(newTheme);
+      ipc.customThemes.add(newTheme);
     });
   };
 
