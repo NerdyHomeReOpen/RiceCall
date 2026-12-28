@@ -57,11 +57,7 @@ const NotificationMenu: React.FC<NotificationMenuProps> = React.memo(({ x, y, di
   }, [x, y, direction]);
 
   return (
-    <div
-      ref={menuRef}
-      className={`context-menu-container floating menu-box not-empty:fixed not-empty:z-10000 not-empty:flex not-empty:flex-col not-empty:justify-around not-empty:min-w-[200px] not-empty:overflow-hidden not-empty:rounded-[3px]`}
-      style={isVisible ? { top: menuY, left: menuX } : { opacity: 0 }}
-    >
+    <div ref={menuRef} className="context-menu-container floating notice-menu" style={isVisible ? { top: menuY, left: menuX } : { opacity: 0 }}>
       {filteredItems.map((item) => (
         <NotificationMenuItem key={item.id} item={item} onClose={onClose} />
       ))}

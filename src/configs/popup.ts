@@ -154,7 +154,7 @@ export const POPUP_TITLE_KEYS: Record<Types.PopupType, string> = {
   editNickname: 'edit-nickname',
   friendVerification: 'friend-verification',
   imageCropper: 'image-cropper',
-  inviteFriend: 'invite-friend',
+  inviteFriend: 'invite-friend-to-server',
   inviteMember: 'invite-member',
   kickMemberFromChannel: 'kick-channel',
   kickMemberFromServer: 'kick-server',

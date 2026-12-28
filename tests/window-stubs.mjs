@@ -1,0 +1,88 @@
+// Draws the small windows of the App in Node, for tests that click through them.
+import { registerHooks } from 'node:module';
+import { act, createElement } from 'react';
+
+import { Node, document } from './dom-stubs.mjs';
+
+const noop = () => {};
+
+const STUBS = {
+  'next/image': `import { createElement } from "${import.meta.resolve('react')}"; export default ({ src, alt, onClick }) => createElement('img', { src, alt, onClick });`,
+  '@tiptap/react': `export * from "${import.meta.resolve('@tiptap/react')}"; export const useEditor = () => null; export const EditorContent = () => null;`,
+  '@/components/features/markdown-content': 'export default ({ markdownText }) => markdownText;',
+};
+
+registerHooks({
+  resolve: (specifier, context, nextResolve) => (STUBS[specifier] ? { url: `stub:${specifier}`, format: 'module', shortCircuit: true } : nextResolve(specifier, context)),
+  load: (url, context, nextLoad) => {
+    if (url.startsWith('stub:')) return { format: 'module', source: STUBS[url.slice('stub:'.length)], shortCircuit: true };
+    if (url.endsWith('.css')) return { format: 'module', source: '', shortCircuit: true };
+    return nextLoad(url, context);
+  },
+});
+
+// What the windows ask the main process to do.
+export const calls = { sent: [], opened: [], closed: [] };
+
+window.ipcRenderer = new Proxy(
+  {
+    socketSend: (event, data) => void calls.sent.push([event, data]),
+    openPopup: (type) => void calls.opened.push(type),
+    closePopup: (id) => void calls.closed.push(id),
+    getFontList: () => [],
+  },
+  { get: (own, name) => own[name] ?? (String(name).startsWith('fetch') ? async () => ({ ok: true, data: [] }) : () => noop) },
+);
+
+window.electronLog = { info: noop, warn: noop, error: noop };
+Object.assign(globalThis.navigator, { userAgent: 'Electron', mediaDevices: { enumerateDevices: async () => [], addEventListener: noop, removeEventListener: noop } });
+
+const { createRoot } = await import('react-dom/client');
+const { Provider } = await import('react-redux');
+const { default: ContextMenuProvider } = await import('@/providers/ContextMenu');
+export const { store, ...actions } = await import('@/store');
+export const { getDefaultFriendGroup, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+const { buildPopup } = await import('@/components/views/popups/popup-registry');
+export const textOf = (node) => node.childNodes.map(textOf).join('') || node.nodeValue || node.textContent || '';
+
+export async function draw(t, element) {
+  for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
+  for (const list of Object.values(calls)) list.length = 0;
+  const container = document.body.appendChild(new Node(1, 'DIV'));
+  const root = createRoot(container);
+  await act(async () => root.render(createElement(Provider, { store }, createElement(ContextMenuProvider, null, element))));
+
+  t.after(async () => {
+    await act(async () => root.unmount());
+    document.body.removeChild(container);
+  });
+
+  const all = (matches, parent = container) => {
+    const found = [];
+    parent.find((node) => void (node.nodeType === 1 && matches(node) && found.push(node)));
+    return found;
+  };
+
+  const withText = (text) => all((node) => node.ownText === text);
+
+  return {
+    all,
+    text: () => textOf(container),
+    withText,
+    click: (target) => act(async () => (typeof target === 'string' ? withText(target)[0] : target).dispatch('click')),
+    // The browser turns the box over before the page hears the click.
+    toggle: (box) =>
+      act(async () => {
+        box.checked = !box.checked;
+        box.dispatch('click');
+      }),
+    write: (name, value) =>
+      act(async () => {
+        const [field] = all((node) => (node.attributes.name ?? node.name) === name);
+        field.value = value;
+        field.dispatch('input');
+      }),
+  };
+}
+
+export const openWindow = (t, type, data = {}) => draw(t, buildPopup(type, { type, data }).node());

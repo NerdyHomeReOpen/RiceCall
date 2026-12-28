@@ -45,8 +45,6 @@
   --color-text-vip-name: var(--text-vip-name);
   --color-text-vip-name-hover: var(--text-vip-name-hover);
   --color-text-nickname: var(--text-nickname);
-  --color-notification-toaster-border: var(--notification-toaster-border);
-  --color-notification-toaster-background: var(--notification-toaster-background);
   --color-auth-footer: var(--auth-footer);
   --color-auth-footer-line: var(--auth-footer-line);
   --color-text-auth: var(--text-auth);
@@ -76,6 +74,20 @@
   --color-user-card-background: var(--user-card-background);
   --color-badge-card-title: var(--badge-card-title);
   --color-event-line: var(--event-line);
+  --color-notice-menu: var(--notice-menu);
+  --color-notice-menu-hover: var(--notice-menu-hover);
+  --color-request-background: var(--request-background);
+  --color-request-line: var(--request-line);
+  --color-request-avatar-border: var(--request-avatar-border);
+  --color-request-time: var(--request-time);
+  --color-request-box: var(--request-box);
+  --color-request-box-border: var(--request-box-border);
+  --color-invite-list: var(--invite-list);
+  --color-profile-line: var(--profile-line);
+  --color-profile-card: var(--profile-card);
+  --color-profile-card-border: var(--profile-card-border);
+  --color-profile-arrow: var(--profile-arrow);
+  --color-profile-arrow-disabled: var(--profile-arrow-disabled);
   --color-history-title: var(--history-title);
   --color-history-line: var(--history-line);
   --color-history-content-line: var(--history-content-line);
@@ -360,8 +372,6 @@
   --text-vip-name: #e4493e;
   --text-vip-name-hover: #9c3028;
   --text-nickname: #6e849b;
-  --notification-toaster-border: #f9c55d;
-  --notification-toaster-background: #fefee4;
   --auth-footer: #f4f4f5;
   --auth-footer-line: #e3e3e5;
   --text-auth: #777;
@@ -390,6 +400,20 @@
   --user-card-background: #f5f6fa;
   --badge-card-title: #002945;
   --event-line: #eeeff1;
+  --notice-menu: #f3f3f3;
+  --notice-menu-hover: #e0e1e3;
+  --request-background: #fcfcfc;
+  --request-line: #e2e2e2;
+  --request-avatar-border: #999;
+  --request-time: #b6b6b6;
+  --request-box: #f5f4f4;
+  --request-box-border: #d4d4d4;
+  --invite-list: #f9f9f9;
+  --profile-line: #e5e2df;
+  --profile-card: #f6f6f6;
+  --profile-card-border: #eee;
+  --profile-arrow: #4b7598;
+  --profile-arrow-disabled: #b8b8b8;
   --history-title: #fafcff;
   --history-line: #bcdaf4;
   --history-content-line: #b6cedc;
@@ -594,7 +618,10 @@
     background-image:
       url('/ctrl/edit_focus_bg.png'), url('/ctrl/menu_bg.png'), url('/ctrl/menu_spliter.png'), url('/ctrl/shadow.png'), url('/ctrl/tooltips_bd.png'), url('/ctrl/cells/button-hover.png'),
       url('/ctrl/cells/button-active.png'), url('/ctrl/cells/button-disabled.png'), url('/ctrl/cells/button-blue-hover.png'), url('/ctrl/cells/button-blue-active.png'),
-      url('/ctrl/cells/button-green-hover.png'), url('/ctrl/cells/button-green-active.png'), url('/ctrl/cells/tool-button-hover.png'), url('/ctrl/cells/tool-button-active.png'),
+      url('/ctrl/cells/button-green-hover.png'), url('/ctrl/cells/button-green-active.png'), url('/ctrl/cells/button-silver-hover.png'), url('/ctrl/cells/button-silver-active.png'),
+      url('/ctrl/cells/profile-tab-selected.png'), url('/ctrl/cells/profile-avatar-hover.png'), url('/card/bg_medal_icon.png'), url('/ctrl/cells/invite-button-hover.png'),
+      url('/ctrl/cells/invite-button-active.png'), url('/ctrl/cells/request-button-left-hover.png'), url('/ctrl/cells/request-button-left-active.png'),
+      url('/ctrl/cells/request-button-right-hover.png'), url('/ctrl/cells/request-button-right-active.png'), url('/ctrl/cells/tool-button-hover.png'), url('/ctrl/cells/tool-button-active.png'),
       url('/ctrl/cells/combobox-hover.png'), url('/ctrl/cells/combobox-active.png'), url('/ctrl/cells/combobox-disabled.png'), url('/ctrl/cells/login-combobox-hover.png'),
       url('/ctrl/cells/login-combobox-active.png'), url('/ctrl/cells/login-button-hover.png'), url('/ctrl/cells/login-button-active.png'), url('/ctrl/cells/login-button-disabled.png'),
       url('/ctrl/cells/menu-item-hover.png'), url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'), var(--tinted-setting-tab-selected),
@@ -1609,6 +1636,18 @@
     border-image-source: url('/ctrl/cells/button-green-active.png');
   }
 
+  .button-silver {
+    border-image-source: url('/ctrl/cells/button-silver-normal.png');
+  }
+
+  .button-silver:hover {
+    border-image-source: url('/ctrl/cells/button-silver-hover.png');
+  }
+
+  .button-silver:active {
+    border-image-source: url('/ctrl/cells/button-silver-active.png');
+  }
+
   /* Blue and green have no disabled state of their own. */
   .button:is(:disabled, .disabled, .disabled *) {
     border-image-source: url('/ctrl/cells/button-disabled.png');
@@ -1823,6 +1862,271 @@
 
   .emoji-tab[aria-selected='true'] {
     background-position: 0 -32px;
+  }
+
+  /*
+   * The window with the profile of a user: its tabs over the picture, its buttons, and the cards of the groups. The pages keep the width of
+   * two cards beside each other, in the middle, also while there is a scrollbar.
+   */
+  .profile-tab {
+    @apply flex flex-1 gap-[5px] items-center justify-center min-w-0 h-[38px] px-[5px] pb-[6px] text-text-inverse bg-transparent bg-center bg-no-repeat border-none cursor-pointer;
+
+    background-image: url('/ctrl/cells/profile-tab-normal.png');
+  }
+
+  .profile-tab[aria-selected='true'] {
+    background-image: url('/ctrl/cells/profile-tab-selected.png');
+  }
+
+  /* It waits while the profile is edited, but its name stays readable. */
+  .profile-tab[aria-selected='true']:disabled {
+    --disabled-text: var(--text-inverse);
+  }
+
+  .profile-tab::before {
+    @apply shrink-0 bg-no-repeat;
+
+    content: '';
+  }
+
+  .profile-tab.unavailable::before {
+    @apply opacity-60;
+  }
+
+  .profile-avatar {
+    @apply relative shrink-0 w-[85px] h-[85px] p-[7px];
+  }
+
+  .profile-avatar::after {
+    @apply absolute inset-0 pointer-events-none;
+
+    content: '';
+    border-image: url('/ctrl/cells/profile-avatar-normal.png') 10 / 10px;
+  }
+
+  .profile-avatar.own:hover::after {
+    border-image-source: url('/ctrl/cells/profile-avatar-hover.png');
+  }
+
+  .profile-buttons {
+    @apply flex shrink-0 gap-[5px] justify-end h-[45px] pt-[6px] pr-[10px] bg-size-[100%_100%];
+
+    background-image: url('/im/edit_area_bkrgd.png');
+  }
+
+  .profile-footer {
+    @apply flex shrink-0 gap-[3px] justify-end h-[39px] pt-[6px] pr-[6px] bg-footer-background border-t border-t-profile-line;
+  }
+
+  :is(.profile-buttons, .profile-footer) .button {
+    @apply h-[27px];
+  }
+
+  .profile-page {
+    @apply flex flex-1 flex-col items-center min-h-0 pt-[3px] pr-px pb-[12px] overflow-x-hidden overflow-y-auto bg-card-background;
+  }
+
+  .profile-page > * {
+    @apply shrink-0 w-[405px] max-w-full;
+  }
+
+  .profile-title {
+    @apply mt-[14px] mb-[9px] leading-[18px] text-text-color-secondary;
+  }
+
+  .profile-card {
+    @apply flex gap-[7px] items-center min-w-0 h-[48px] p-[5px] text-text-color-quaternary cursor-pointer bg-profile-card border border-profile-card-border;
+  }
+
+  .profile-field {
+    @apply flex flex-col min-w-0;
+  }
+
+  .profile-field :is(.field, .text-box) {
+    @apply w-full px-[5px];
+  }
+
+  .profile-field .field:not([name='signature']),
+  .profile-field .select-box select {
+    @apply h-[25px];
+  }
+
+  .profile-field .select-box {
+    @apply w-full min-w-0;
+  }
+
+  .profile-field .select-box::after {
+    @apply top-[7px];
+  }
+
+  /* What a page says instead of a list. */
+  .profile-tip {
+    @apply flex flex-col items-center justify-center w-full min-h-[76px] mt-[13px] mb-[4px] text-[16px] leading-[21px] text-text-server-tips text-center bg-no-repeat bg-center;
+
+    background-image: url('/card/bg_list_tips.png');
+  }
+
+  /* The menu below the bell: a title for each kind of notification, and pictures of those who sent them. */
+  .notice-menu {
+    @apply fixed z-10000 flex flex-col w-[229px] pt-[4px] px-[2px] pb-px text-text-color-secondary bg-notice-menu rounded-[3px] outline outline-floating-border -outline-offset-1;
+  }
+
+  .notice-title {
+    @apply flex gap-[5px] items-center h-[26px] pr-[15px] pl-[10px];
+  }
+
+  .notice-item:hover .notice-title {
+    @apply bg-notice-menu-hover;
+  }
+
+  .notice-title::before {
+    @apply shrink-0 w-[16px] h-[16px];
+
+    content: '';
+  }
+
+  .notice-title.friend::before {
+    background-image: url('/icon_notice_friend.png');
+  }
+
+  .notice-title.system::before {
+    background-image: url('/icon_notice_system.png');
+  }
+
+  /* A notice from the system. It rises from below the window and stands above the row with the microphone, at the same place on every page. */
+  .notice-window {
+    @apply absolute right-[10px] bottom-(--notice-window-bottom) z-10000 flex flex-col w-[334px] h-[196px] p-[3px];
+
+    --notice-window-bottom: 65px;
+
+    background-image: url('/notify_bg.png');
+    transition: transform 1s linear;
+  }
+
+  .notice-window.away {
+    transform: translateY(calc(100% + var(--notice-window-bottom)));
+  }
+
+  /*
+   * An application in the window with those of a group. The picture has two states: grey, and in colour. A column only becomes wider for a long
+   * word, and a name of two lines takes room from the empty footer.
+   */
+  .server-app {
+    @apply flex flex-col items-center min-w-0 leading-[15px] text-center wrap-break-word cursor-pointer;
+
+    flex: 0 1 min-content;
+  }
+
+  .server-app > div:first-child {
+    @apply shrink-0 w-[44px] h-[44px] mx-[6px] mb-[4px];
+
+    background-position: -44px 0;
+  }
+
+  .server-app.wide > div:first-child {
+    @apply mx-[11px];
+  }
+
+  .server-app > div:last-child {
+    @apply max-w-full;
+  }
+
+  .server-app.disabled > div:first-child {
+    background-position: 0 0;
+  }
+
+  /*
+   * A request that waits for an answer. Its buttons only show while the pointer is on it or while the keyboard has reached them, and always on a
+   * touch screen, where nothing can point at it.
+   */
+  .request-item {
+    @apply flex gap-[10px] pt-[8px] pr-[5px] pb-[10px] pl-[14px];
+  }
+
+  .request-options {
+    @apply absolute right-[5px] bottom-[-2px] flex opacity-0;
+  }
+
+  .request-item:hover .request-options,
+  .request-options:focus-within {
+    @apply opacity-100;
+  }
+
+  @media (hover: none) {
+    .request-options {
+      @apply opacity-100;
+    }
+  }
+
+  .request-button {
+    @apply relative min-w-[40px] h-[28px] pb-px text-text-color-secondary whitespace-nowrap bg-transparent cursor-pointer;
+  }
+
+  .request-button.left {
+    @apply pr-[8px] pl-[13px];
+
+    border-image: url('/ctrl/cells/request-button-left-normal.png') 7 fill / 7px;
+  }
+
+  .request-button.left:hover {
+    border-image-source: url('/ctrl/cells/request-button-left-hover.png');
+  }
+
+  .request-button.left:active {
+    border-image-source: url('/ctrl/cells/request-button-left-active.png');
+  }
+
+  .request-button.right {
+    @apply pr-[12px] pl-[8px];
+
+    border-image: url('/ctrl/cells/request-button-right-normal.png') 7 fill / 7px;
+  }
+
+  .request-button.right:hover {
+    border-image-source: url('/ctrl/cells/request-button-right-hover.png');
+  }
+
+  .request-button.right:active {
+    border-image-source: url('/ctrl/cells/request-button-right-active.png');
+  }
+
+  /* The line between the two. */
+  .request-button.right::before {
+    @apply absolute top-[6px] left-[-1px] z-1 w-[2px] h-[16px];
+
+    content: '';
+    background-image: url('/channel/icon_v_split.png');
+  }
+
+  /* The window that invites friends: its search box and button, and the friends in its two lists. */
+  .invite-search {
+    @apply flex flex-1 items-center min-w-0 pr-[6px] pb-px pl-[6px];
+
+    border-image: url('/channel/channel_input.png') 5 fill / var(--frame-edge);
+  }
+
+  .invite-search:focus-within {
+    border-image-source: url('/channel/channel_input_focus.png');
+  }
+
+  .invite-button {
+    @apply shrink-0 min-w-[70px] h-[34px] px-[5px] pb-[6px] text-text-color-secondary bg-transparent cursor-pointer;
+
+    --disabled-text: var(--text-color-quinary);
+
+    border-image: url('/ctrl/cells/invite-button-normal.png') 5 fill / 5px;
+  }
+
+  .invite-button:hover {
+    border-image-source: url('/ctrl/cells/invite-button-hover.png');
+  }
+
+  .invite-button:active {
+    border-image-source: url('/ctrl/cells/invite-button-active.png');
+  }
+
+  .invite-row {
+    @apply flex gap-[10px] items-center w-full h-[28px] px-[5px] mb-[2px] text-text-color-quaternary text-left bg-transparent cursor-pointer;
   }
 
   .user-card-avatar {

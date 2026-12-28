@@ -18,14 +18,12 @@ import { useAppSelector } from '@/hooks/useStore';
 import { useCountries } from '@/hooks/useCountries';
 
 import LevelIcon from '@/components/features/level-icon';
-import BadgeItem from '@/components/features/badge-item';
 
 import { objectDiff } from '@/utils';
 import { showFailure } from '@/utils/show-failure';
 
-import RecentServerCard from './RecentServerCard';
-import JoinedServerCard from './JoinedServerCard';
-import FavoriteServerCard from './FavoriteServerCard';
+import BadgeRow from './BadgeRow';
+import ServerCard from './ServerCard';
 
 type UserInfoPopupProps = Types.PopupProps<'userInfo'>;
 
@@ -73,17 +71,10 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const isAboutTab = selectedTabId === 'about';
   const isServersTab = selectedTabId === 'servers';
   const isEditTab = selectedTabId === 'edit';
-  const isJoinedServersView = serversView === 'joined';
-  const isFavoriteServersView = serversView === 'favorite';
   const canSubmit = target.name.trim().length > 0 && target.gender.trim().length > 0 && target.country.trim().length > 0 && target.birthYear > 0 && target.birthMonth > 0 && target.birthDay > 0;
-  const badges = target.badges;
 
   // Main Service filters another user's lists by their share settings; the signed-in user sees all of their own servers.
   const { recentServers, joinedServers, favoriteServers } = useMemo(() => (isSelf ? getOwnServerLists(servers) : targetServers), [isSelf, servers, targetServers]);
-
-  const isRecentServersHidden = recentServers === null;
-  const isJoinedServersHidden = joinedServers === null;
-  const isFavoriteServersHidden = favoriteServers === null;
 
   const getUserAge = () => {
     const birthDate = new Date(target.birthYear, target.birthMonth - 1, target.birthDay);
@@ -255,244 +246,250 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
     }
   }, [target.birthYear, target.birthMonth, target.birthDay, currentYear, currentMonth, currentDay, isFutureDate]);
 
-  const renderServerListContent = (isHidden: boolean, hiddenTipKey: string, emptyTipKey: string, serverCards: React.ReactNode[]) => {
-    if (isHidden) {
-      return (
-        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-text-server-tips text-center bg-[url('/card/bg_list_tips.png')] bg-no-repeat bg-center bg-auto">
-          {t(`${hiddenTipKey}.top`)}
-          <br />
-          {t(`${hiddenTipKey}.bottom`)}
-        </div>
-      );
-    }
+  const renderTip = (lines: string[]) => (
+    <div className="profile-tip">
+      {lines.map((line) => (
+        <div key={line}>{line}</div>
+      ))}
+    </div>
+  );
 
-    if (!serverCards.length)
-      return (
-        <div className="flex items-center justify-center w-full h-[76px] [font-family:'Noto_Sans_TC'] text-[16px] leading-[1.2] text-text-server-tips text-center bg-[url('/card/bg_list_tips.png')] bg-no-repeat bg-center bg-auto">
-          {t(emptyTipKey)}
-        </div>
-      );
+  const renderServerList = (servers: Types.SharedServer[] | null, hiddenTipKey: string, emptyTipKey: string, renderDetails: (server: Types.SharedServer) => React.ReactNode) => {
+    if (!servers) return renderTip([t(`${hiddenTipKey}.top`), t(`${hiddenTipKey}.bottom`)]);
+    if (!servers.length) return renderTip([t(emptyTipKey)]);
 
-    return serverCards;
+    return (
+      <div className="grid grid-cols-2 gap-x-[5px] gap-y-[7px]">
+        {servers.map((server) => (
+          <ServerCard key={server.serverId} server={server} onServerSelect={handleServerSelect}>
+            {renderDetails(server)}
+          </ServerCard>
+        ))}
+      </div>
+    );
   };
 
+  const renderServerId = (server: Types.SharedServer) => (
+    <>
+      {isSelf && server.ownerId === target.userId && server.properties.isOwned && <div className="shrink-0 w-[13px] h-[15px] mr-[5px] bg-[url('/icon_creator.png')] bg-contain" />}
+      <div className="shrink-0 w-[12px] h-[12px] mr-[3px] bg-[url('/card/icon_id.jpg')]" />
+      {server.specialId || server.displayId}
+    </>
+  );
+
+  const renderServerRole = (server: Types.SharedServer) => (
+    <>
+      <div className={`permission-${target.gender} permission-lv-${server.properties.serverPermissionLevel}`} />
+      <div className="shrink-0 w-[12px] h-[12px] mr-[2px] ml-auto bg-[url('/card/icon_contribu.png')]" />
+      {server.properties.contribution}
+    </>
+  );
+
   return (
-    <div className="popup-wrapper flex flex-col justify-between h-full min-h-0 [background-image:unset]!">
-      <div className="flex flex-col justify-between h-full min-h-0 [background-image:unset]!">
-        <div
-          data-draggable
-          className="relative flex flex-col gap-[5px] items-center justify-center w-full min-h-[225px] pt-[30px] pb-[60px] text-text-inverse bg-[url('/im/wallpaper.png')] bg-cover [-webkit-app-region:drag]"
-        >
-          <div className="absolute top-[10px] right-0 flex items-center justify-evenly w-[50px] [-webkit-app-region:no-drag]">
-            <div
-              className="inline-block w-[14px] h-[14px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-14px_0] active:bg-position-[-28px_0] bg-[url('/im/btn-min.png')]"
-              onClick={handleMinimizeButtonClick}
-            />
-            <div
-              className="inline-block w-[14px] h-[14px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-14px_0] active:bg-position-[-28px_0] bg-[url('/im/btn-close.png')]"
-              onClick={handleCloseButtonClick}
-            />
-          </div>
+    <div className="popup-wrapper">
+      <div
+        data-draggable
+        className="relative flex shrink-0 flex-col items-center w-full h-[255px] pt-[24px] text-text-inverse bg-[url('/im/wallpaper.png')] bg-no-repeat bg-position-[-1px_-1px] [-webkit-app-region:drag]"
+      >
+        <div className="absolute top-[6px] right-[7px] flex gap-[10px] [-webkit-app-region:no-drag]">
           <div
-            className={`relative inline-block w-[74px] h-[74px] transition-all duration-300 ease-[ease-in-out] [-webkit-app-region:no-drag] after:absolute after:-top-[7px] after:-left-[7px] after:z-1 after:w-[88px] after:h-[88px] after:content-[''] after:bg-[url('/im/avatar_border.png')] after:bg-no-repeat after:bg-position-[0_0] ${isSelf ? 'cursor-pointer hover:rounded-[3px] hover:shadow-[0_0_3px_6px_var(--text-inverse)]' : ''}`}
-            onClick={handleAvatarClick}
-          >
-            <Image src={target.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="user_avatar" width={74} height={74} loading="lazy" draggable="false" />
-          </div>
-          <div className="row gap-[3px] mt-[5px]">
-            <p className="max-w-[250px] overflow-hidden text-ellipsis text-[20px] font-bold text-text-inverse whitespace-nowrap cursor-text select-text [-webkit-app-region:no-drag]">{target.name}</p>
-            {target.vip > 0 && <div className={`vip-icon vip-${target.vip}`} />}
-            <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={true} />
-            {target.isVerified ? <div className="w-[17px] h-[16px] [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover" title={t('is-official')} /> : null}
-          </div>
-          <p className="text-text-inverse cursor-pointer select-text [-webkit-app-region:no-drag]" onClick={handleAccountTextClick}>
-            @{target.displayId}
-          </p>
-          <p className="text-text-inverse [-webkit-app-region:no-drag]">
-            {t(target.gender.toLowerCase())} · {getUserAge()} · {t(target.country, { ns: 'country' })}
-          </p>
-          <p className="flex flex-wrap items-center justify-center max-w-[75%] overflow-auto [-webkit-line-clamp:2] [line-clamp:2] text-text-inverse text-center cursor-text select-text [-webkit-box-orient:vertical]">
+            className="w-[14px] h-[14px] cursor-pointer bg-no-repeat bg-position-[0_0] hover:bg-position-[-14px_0] active:bg-position-[-28px_0] bg-[url('/im/btn-min.png')]"
+            onClick={handleMinimizeButtonClick}
+          />
+          <div
+            className="w-[14px] h-[14px] cursor-pointer bg-no-repeat bg-position-[0_0] hover:bg-position-[-14px_0] active:bg-position-[-28px_0] bg-[url('/im/btn-close.png')]"
+            onClick={handleCloseButtonClick}
+          />
+        </div>
+        <div className={`profile-avatar -ml-px [-webkit-app-region:no-drag] ${isSelf ? 'own cursor-pointer' : ''}`} onClick={handleAvatarClick}>
+          <Image src={target.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="user_avatar" width={71} height={71} loading="lazy" draggable="false" />
+        </div>
+        <div className="flex shrink-0 gap-[3px] items-center max-w-full h-[27px] px-[20px] mt-[3px]">
+          <p className="min-w-0 truncate text-[19px] leading-[27px] cursor-text select-text [-webkit-app-region:no-drag]">{target.name}</p>
+          {target.vip > 0 && <div className={`vip-icon vip-${target.vip}`} />}
+          <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={true} />
+          {target.isVerified ? <div className="shrink-0 w-[17px] h-[16px] [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover" title={t('is-official')} /> : null}
+        </div>
+        <p className="shrink-0 leading-[18px] cursor-pointer select-text [-webkit-app-region:no-drag]" onClick={handleAccountTextClick}>
+          @{target.displayId}
+        </p>
+        <p className="shrink-0 leading-[20px] pl-[10px] whitespace-pre [-webkit-app-region:no-drag]">
+          {t(target.gender.toLowerCase())} . {getUserAge()} . {t(target.country, { ns: 'country' })}
+        </p>
+        <div className="flex shrink-0 items-center justify-center w-[420px] h-[28px]">
+          <p className="max-w-full line-clamp-2 leading-[14px] text-center wrap-anywhere cursor-text select-text [-webkit-app-region:no-drag]" title={target.signature}>
             {target.signature}
           </p>
-          <div className="absolute bottom-0 flex w-full">
-            <div
-              className={`flex gap-[5px] items-center justify-center w-1/2 h-[38px] pb-[6px] cursor-pointer bg-[url('/im/userpage_tab.png')] bg-repeat bg-auto [-webkit-app-region:no-drag] before:content-[''] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain before:min-w-[13px] before:min-h-[14px] before:bg-[url('/im/icon-about.png')] ${isEditTab || isAboutTab ? 'bg-position-[0_-38px]' : 'bg-position-[0_0]'} ${isEditTab ? 'disabled' : ''}`}
-              onClick={handleAboutTabClick}
+        </div>
+        <div className="absolute bottom-0 flex w-full [-webkit-app-region:no-drag]" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            className="profile-tab before:w-[13px] before:h-[14px] before:bg-[url('/im/icon-about.png')]"
+            aria-selected={isAboutTab || isEditTab}
+            disabled={isEditTab}
+            onClick={handleAboutTabClick}
+          >
+            <span className="truncate">{t('about-me')}</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            className="profile-tab before:w-[18px] before:h-[14px] before:bg-[url('/im/icon-group.png')]"
+            aria-selected={isServersTab}
+            disabled={isEditTab}
+            onClick={handleServersTabClick}
+          >
+            <span className="truncate">{t('servers')}</span>
+          </button>
+          <button type="button" role="tab" className="profile-tab unavailable before:w-[16px] before:h-[14px] before:bg-[url('/im/icon_profile_song.png')]" aria-selected={false} disabled>
+            <span className="truncate">{t('songs')}</span>
+          </button>
+        </div>
+      </div>
+      <div className="profile-buttons" style={isSelf && !isServersTab ? {} : { display: 'none' }}>
+        {isEditTab ? (
+          <>
+            <div className={`button button-primary ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
+              {t('confirm')}
+            </div>
+            <div className="button button-silver" onClick={handleCancelButtonClick}>
+              {t('cancel')}
+            </div>
+          </>
+        ) : (
+          <div className="button button-silver" onClick={handleEditProfileButtonClick}>
+            {t('edit-profile')}
+          </div>
+        )}
+      </div>
+      <div className="profile-page" style={isAboutTab ? {} : { display: 'none' }}>
+        {target.about && (
+          <div className="flex gap-[10px] px-px py-[17px] pb-[20px] mb-[3px] leading-[19px] text-text-color-quinary border-b border-profile-card-border before:shrink-0 before:w-[23px] before:h-[19px] before:content-[''] before:bg-[url('/card/bg_left_quote.png')] after:shrink-0 after:self-end after:w-[23px] after:h-[19px] after:content-[''] after:bg-[url('/card/bg_right_quote.png')]">
+            <div className="flex-1 min-w-0 text-center whitespace-pre-wrap wrap-anywhere cursor-text select-text">{target.about}</div>
+          </div>
+        )}
+        <div className="profile-title">{t('recent-servers')}</div>
+        {renderServerList(recentServers, 'not-public-recent-servers', 'no-recent-servers', renderServerId)}
+        <div className="profile-title">{t('recent-earned')}</div>
+        <BadgeRow badges={target.badges} />
+      </div>
+      <div className="profile-page" style={isServersTab ? {} : { display: 'none' }}>
+        <div className="flex mt-[8px] mb-[13px]">
+          <div className="relative flex max-w-full after:absolute after:top-[5px] after:right-0 after:w-[7px] after:h-[8px] after:pointer-events-none after:content-[''] after:bg-[url('/card/icon_arrow_down.png')]">
+            <select
+              className="max-w-full h-[18px] pr-[14px] text-text-color-secondary appearance-none field-sizing-content cursor-pointer"
+              aria-label={t('servers')}
+              value={serversView}
+              onChange={handleServersViewChange}
             >
-              {t('about-me')}
-            </div>
-            <div
-              className={`flex gap-[5px] items-center justify-center w-1/2 h-[38px] pb-[6px] cursor-pointer bg-[url('/im/userpage_tab.png')] bg-repeat bg-auto [-webkit-app-region:no-drag] before:content-[''] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain before:min-w-[18px] before:min-h-[14px] before:bg-[url('/im/icon-group.png')] ${isServersTab ? 'bg-position-[0_-38px]' : 'bg-position-[0_0]'} ${isEditTab ? 'disabled' : ''}`}
-              onClick={handleServersTabClick}
-            >
-              {t('servers')}
-            </div>
-          </div>
-        </div>
-        <div
-          className="z-1 flex gap-[10px] items-center justify-end min-h-[45px] p-[10px] bg-[linear-gradient(to_bottom,var(--background),var(--sidebar))] border-b border-border"
-          style={isSelf && !isServersTab ? {} : { display: 'none' }}
-        >
-          {isEditTab ? (
-            <>
-              <div className={`button button-primary ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
-                {t('confirm')}
-              </div>
-              <div className="button" onClick={handleCancelButtonClick}>
-                {t('cancel')}
-              </div>
-            </>
-          ) : (
-            <div className="button" onClick={handleEditProfileButtonClick}>
-              {t('edit-profile')}
-            </div>
-          )}
-        </div>
-        <div className="flex flex-[2] flex-col justify-start w-full p-[10px] overflow-y-auto" style={isAboutTab ? {} : { display: 'none' }}>
-          {target.about && (
-            <div className="flex flex-1 items-center justify-between py-[10px] px-[15px] mb-[10px] text-text-color-quaternary border-b border-border before:block before:self-start before:min-w-[23px] before:min-h-[19px] before:mr-[10px] before:content-[''] before:bg-[url('/card/bg_left_quote.png')] before:bg-no-repeat before:bg-cover after:block after:self-end after:min-w-[23px] after:min-h-[19px] after:ml-[10px] after:content-[''] after:bg-[url('/card/bg_right_quote.png')] after:bg-no-repeat after:bg-cover">
-              <div className="flex flex-wrap items-center justify-start break-all cursor-text select-text">{target.about}</div>
-            </div>
-          )}
-          <div className="label">{t('recent-servers')}</div>
-          <div className="flex flex-row flex-wrap gap-[5px] items-center justify-start py-[5px] px-0">
-            {renderServerListContent(
-              isRecentServersHidden,
-              'not-public-recent-servers',
-              'no-recent-servers',
-              (recentServers ?? []).map((server) => <RecentServerCard key={server.serverId} target={target} server={server} onServerSelect={handleServerSelect} />),
-            )}
-          </div>
-          <div className="label">{t('recent-earned')}</div>
-          <div className="flex gap-[2px] items-center min-h-[30px] p-[2px] bg-background-secondary border border-border">
-            {badges.map((badge) => (
-              <div key={badge.badgeId} className="flex p-[2px] border border-transparent hover:bg-hover hover:border-border hover:rounded-[2px]">
-                <BadgeItem key={badge.badgeId} badge={badge} position="left-top" direction="right-top" />
-              </div>
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-[2] flex-col justify-start w-full p-[10px] overflow-y-auto" style={isServersTab ? {} : { display: 'none' }}>
-          <div className="select-box">
-            <select value={serversView} onChange={handleServersViewChange}>
               <option value="joined">{t('joined-servers')}</option>
               <option value="favorite">{t('favorited-servers')}</option>
             </select>
           </div>
-          <div className="flex flex-row flex-wrap gap-[5px] items-center justify-start py-[5px] px-0" style={isJoinedServersView ? {} : { display: 'none' }}>
-            {renderServerListContent(
-              isJoinedServersHidden,
-              'not-public-joined-servers',
-              'no-joined-servers',
-              (joinedServers ?? []).map((server) => <JoinedServerCard key={server.serverId} target={target} server={server} onServerSelect={handleServerSelect} />),
-            )}
-          </div>
-          <div className="flex flex-row flex-wrap gap-[5px] items-center justify-start py-[5px] px-0" style={isFavoriteServersView ? {} : { display: 'none' }}>
-            {renderServerListContent(
-              isFavoriteServersHidden,
-              'not-public-favorite-servers',
-              'no-favorite-servers',
-              (favoriteServers ?? []).map((server) => <FavoriteServerCard key={server.serverId} target={target} server={server} onServerSelect={handleServerSelect} />),
-            )}
-          </div>
         </div>
-        <div className="flex flex-[2] flex-col justify-start w-full p-[10px] overflow-y-auto" style={isEditTab ? {} : { display: 'none' }}>
-          <div className="col">
-            <div className="row">
-              <div className="input-box col">
-                <div className="label">{t('nickname')}</div>
-                <input name="name" type="text" value={editedTarget.name} maxLength={32} onChange={handleNameChange} />
-              </div>
-              <div className="input-box col">
-                <div className="label">{t('gender')}</div>
-                <div className="select-box w-full">
-                  <select value={editedTarget.gender} onChange={handleGenderChange}>
-                    <option value="male">{t('male')}</option>
-                    <option value="female">{t('female')}</option>
-                  </select>
-                </div>
-              </div>
+        {serversView === 'joined'
+          ? renderServerList(joinedServers, 'not-public-joined-servers', 'no-joined-servers', renderServerRole)
+          : renderServerList(favoriteServers, 'not-public-favorite-servers', 'no-favorite-servers', renderServerRole)}
+      </div>
+      <div className="flex-1 min-h-0 px-[19px] pt-[5px] pb-[10px] overflow-x-hidden overflow-y-auto bg-card-background" style={isEditTab ? {} : { display: 'none' }}>
+        <div className="grid grid-cols-[190px_190px] gap-x-[20px] gap-y-[18px] leading-[20px] text-text-color-secondary">
+          <label className="profile-field">
+            <span>{t('nickname')}</span>
+            <input name="name" type="text" className="field" value={editedTarget.name} maxLength={32} onChange={handleNameChange} />
+          </label>
+          <label className="profile-field">
+            <span>{t('gender')}</span>
+            <div className="select-box">
+              <select value={editedTarget.gender} onChange={handleGenderChange}>
+                <option value="male">{t('male')}</option>
+                <option value="female">{t('female')}</option>
+              </select>
             </div>
-            <div className="row">
-              <div className="input-box col">
-                <div className="label">{t('country')}</div>
-                <div className="select-box w-full">
-                  <select value={editedTarget.country} onChange={handleCountryChange}>
-                    {countries.map((country) => (
-                      <option key={country} value={country}>
-                        {t(country, { ns: 'country' })}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-              <div className="w-full">
-                <div className="input-box col">
-                  <div className="label">{t('birthdate')}</div>
-                  <div className="row">
-                    <div className="select-box w-full">
-                      <select id="birthYear" value={editedTarget.birthYear} onChange={handleBirthYearChange}>
-                        {yearOptions.map((year) => (
-                          <option key={year} value={year} disabled={year > currentYear}>
-                            {year}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="select-box w-full">
-                      <select id="birthMonth" value={editedTarget.birthMonth} onChange={handleBirthMonthChange}>
-                        {monthOptions.map((month) => (
-                          <option key={month} value={month} disabled={editedTarget.birthYear === currentYear && month > currentMonth}>
-                            {month.toString().padStart(2, '0')}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                    <div className="select-box w-full">
-                      <select id="birthDay" value={editedTarget.birthDay} onChange={handleBirthDayChange}>
-                        {dayOptions.map((day) => (
-                          <option key={day} value={day} disabled={editedTarget.birthYear === currentYear && editedTarget.birthMonth === currentMonth && day > currentDay}>
-                            {day.toString().padStart(2, '0')}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  </div>
-                </div>
-              </div>
+          </label>
+          <label className="profile-field">
+            <span>{t('country')}</span>
+            <div className="select-box">
+              <select value={editedTarget.country} onChange={handleCountryChange}>
+                {countries.map((country) => (
+                  <option key={country} value={country}>
+                    {t(country, { ns: 'country' })}
+                  </option>
+                ))}
+              </select>
             </div>
-            <div className="input-box col">
-              <div className="label">{t('signature')}</div>
-              <div className="relative flex items-center">
-                <input ref={signatureInputRef} name="signature" type="text" value={editedTarget.signature} maxLength={100} onChange={handleSignatureChange} className="w-full pr-[28px]" />
-                <div
-                  className="absolute right-[5px] w-[18px] h-[18px] cursor-pointer bg-[url('/channel/FaceButton.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-18px_0] active:bg-position-[-36px_0]"
-                  onMouseDown={handleEmojiPickerClick}
-                />
+          </label>
+          <div className="profile-field">
+            <span>{t('birthdate')}</span>
+            <div className="flex gap-[3px]">
+              <div className="select-box flex-[78]">
+                <select id="birthYear" value={editedTarget.birthYear} onChange={handleBirthYearChange}>
+                  {yearOptions.map((year) => (
+                    <option key={year} value={year} disabled={year > currentYear}>
+                      {year}
+                    </option>
+                  ))}
+                </select>
               </div>
-            </div>
-            <div className="input-box col">
-              <div className="label">{t('about-me')}</div>
-              <textarea name="about" value={editedTarget.about} maxLength={200} onChange={handleAboutChange} />
+              <div className="select-box flex-[53]">
+                <select id="birthMonth" value={editedTarget.birthMonth} onChange={handleBirthMonthChange}>
+                  {monthOptions.map((month) => (
+                    <option key={month} value={month} disabled={editedTarget.birthYear === currentYear && month > currentMonth}>
+                      {month.toString().padStart(2, '0')}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="select-box flex-[51]">
+                <select id="birthDay" value={editedTarget.birthDay} onChange={handleBirthDayChange}>
+                  {dayOptions.map((day) => (
+                    <option key={day} value={day} disabled={editedTarget.birthYear === currentYear && editedTarget.birthMonth === currentMonth && day > currentDay}>
+                      {day.toString().padStart(2, '0')}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
+          <div className="profile-field col-span-2">
+            <label htmlFor="signature">{t('signature')}</label>
+            <div className="relative flex items-center">
+              <input
+                ref={signatureInputRef}
+                id="signature"
+                name="signature"
+                type="text"
+                className="field h-[30px] pr-[28px]"
+                value={editedTarget.signature}
+                maxLength={100}
+                onChange={handleSignatureChange}
+              />
+              <div
+                className="absolute right-[5px] w-[18px] h-[18px] cursor-pointer bg-[url('/channel/FaceButton.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-18px_0] active:bg-position-[-36px_0]"
+                onMouseDown={handleEmojiPickerClick}
+              />
+            </div>
+          </div>
+          <label className="profile-field col-span-2">
+            <span>{t('about-me')}</span>
+            <textarea name="about" className="text-box h-[51px] leading-[16px] bg-card-background border-profile-line" value={editedTarget.about} maxLength={200} onChange={handleAboutChange} />
+          </label>
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="profile-footer">
         {!isFriend && !isSelf && (
           <div className="button button-success" onClick={handleApplyFriendButtonClick}>
             {t('add-friend')}
           </div>
         )}
-        {isSelf ? (
-          <div className="button" onClick={handleCloseButtonClick}>
-            {t('close')}
-          </div>
-        ) : (
-          <div className="button" onClick={handleChatButtonClick}>
+        {!isSelf && (
+          <div className="button button-silver" onClick={handleChatButtonClick}>
             {t('chat')}
           </div>
         )}
+        <div className="button button-silver" onClick={handleCloseButtonClick}>
+          {t('close')}
+        </div>
       </div>
     </div>
   );
