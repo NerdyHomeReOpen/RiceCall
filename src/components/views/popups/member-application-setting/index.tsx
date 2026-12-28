@@ -16,11 +16,11 @@ type MemberApplicationSettingPopupProps = Types.PopupProps<'memberApplicationSet
 const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps> = React.memo(({ id, server }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
-  const [canReceiveApplications, setCanReceiveApplications] = useState<boolean>(server.receiveApply);
+  const [isAutoReject, setIsAutoReject] = useState<boolean>(!server.receiveApply);
   const [serverApplyNote, setServerApplyNote] = useState<string>(server.applyNotice);
 
-  const handleReceiveApplicationChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setCanReceiveApplications(e.target.checked);
+  const handleAutoRejectChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setIsAutoReject(e.target.checked);
   };
 
   const handleApplyNoteChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -28,7 +28,7 @@ const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps
   };
 
   const handleConfirmButtonClick = () => {
-    submitAndClose(() => editServer(server.serverId, { receiveApply: !!canReceiveApplications, applyNotice: serverApplyNote }));
+    submitAndClose(() => editServer(server.serverId, { receiveApply: !isAutoReject, applyNotice: serverApplyNote }));
   };
 
   const handleCloseButtonClick = () => {
@@ -41,9 +41,11 @@ const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps
         <div className="dialog-form px-[40px] pt-[15px]">
           <div className="label py-[3px]">{t('apply-member-note')}</div>
           <textarea name="apply-note" className="field w-[336px] h-[76px]" value={serverApplyNote} maxLength={SERVER_APPLY_NOTICE_MAX_LENGTH} onChange={handleApplyNoteChange} />
-          <div className="flex items-center">
-            <input name="receive-apply" type="checkbox" checked={canReceiveApplications} onChange={handleReceiveApplicationChange} />
-            <div className="label shrink min-w-0 py-[3px] pl-[5px]">{t('is-receive-member-application-label')}</div>
+          {/* A translation that takes two lines pushes the check box down. */}
+          <div className="label w-[350px] min-h-[25px] pb-0 mt-[-1px] mb-[-5px] text-text-popup-hint">{t('apply-member-note-description')}</div>
+          <div className="flex items-center h-[22px]">
+            <input name="auto-reject" type="checkbox" checked={isAutoReject} onChange={handleAutoRejectChange} />
+            <div className="label shrink min-w-0 py-[3px] pl-[5px]">{t('auto-reject-applications')}</div>
           </div>
         </div>
       </div>
