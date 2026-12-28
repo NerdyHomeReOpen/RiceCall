@@ -13,9 +13,10 @@ const NotificationToaster: React.FC = React.memo(() => {
   const [closedNotificationIds, setClosedNotificationIds] = useState<Set<number>>(new Set());
   const [showNotificationIndex, setShowNotificationIndex] = useState<number>(0);
   const filteredNotifications = notifications.filter((notification) => !closedNotificationIds.has(notification.notificationId));
+  const shownNotification = filteredNotifications[showNotificationIndex];
 
   const handleCloseButtonClick = () => {
-    const notificationId = filteredNotifications[showNotificationIndex]?.notificationId ?? 0;
+    const notificationId = shownNotification?.notificationId ?? 0;
     setClosedNotificationIds((prev) => prev.add(notificationId));
     setIsVisible(false);
 
@@ -34,7 +35,7 @@ const NotificationToaster: React.FC = React.memo(() => {
   }, [filteredNotifications]);
 
   return (
-    <div className={`notice-window ${isVisible ? '' : 'away'}`}>
+    <div className={`notice-window ${isVisible && shownNotification ? '' : 'away'}`}>
       <div className="flex shrink-0 items-center h-[25px] px-[5px] py-px before:shrink-0 before:w-[20px] before:h-[20px] before:content-[''] before:bg-[url('/rc_logo_small.png')] before:bg-no-repeat before:bg-center">
         <div className="flex-1 min-w-0 px-[3px] truncate">{t('system-notify')}</div>
         <div
@@ -43,7 +44,7 @@ const NotificationToaster: React.FC = React.memo(() => {
         />
       </div>
       <div className="flex-1 min-h-0 mt-[15px] mb-[5px] px-[15px] overflow-y-auto">
-        <MarkdownContent markdownText={filteredNotifications[showNotificationIndex]?.content ?? ''} isSelectable={false} />
+        <MarkdownContent markdownText={shownNotification?.content ?? ''} isSelectable={false} />
       </div>
     </div>
   );

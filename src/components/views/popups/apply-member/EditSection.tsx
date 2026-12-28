@@ -4,7 +4,7 @@ import Image from 'next/image';
 
 import type * as Types from '@/types';
 
-import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
+import { DEFAULT_SERVER_AVATAR_URL, REQUEST_NOTE_MAX_LENGTH } from '@/constants';
 
 interface EditSectionProps {
   server: Types.Server;
@@ -40,7 +40,7 @@ const EditSection: React.FC<EditSectionProps> = React.memo(({ server, applicatio
           <div className="h-px bg-popup-line-member" />
           <div className="flex flex-col">
             <div className="label py-[4px]">{t('note')}</div>
-            <textarea className="field w-[393px] h-[55px]" value={applicationDescription} onChange={onApplicationDescriptionChange} />
+            <textarea className="field w-[393px] h-[55px]" maxLength={REQUEST_NOTE_MAX_LENGTH} value={applicationDescription} onChange={onApplicationDescriptionChange} />
           </div>
         </div>
       </div>

@@ -4,7 +4,7 @@ import Image from 'next/image';
 
 import type * as Types from '@/types';
 
-import { DEFAULT_USER_AVATAR_URL } from '@/constants';
+import { DEFAULT_USER_AVATAR_URL, REQUEST_NOTE_MAX_LENGTH } from '@/constants';
 
 interface SendSectionProps {
   receiverMember: Types.Member;
@@ -38,7 +38,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(({ receiverMember, in
           <div className="h-px bg-popup-line-member" />
           <div className="flex flex-col">
             <div className="label py-[4px]">{t('note')}</div>
-            <textarea className="field w-[393px] h-[55px]" value={invitationDescription} onChange={onInvitationDescriptionChange} />
+            <textarea className="field w-[393px] h-[55px]" maxLength={REQUEST_NOTE_MAX_LENGTH} value={invitationDescription} onChange={onInvitationDescriptionChange} />
           </div>
         </div>
       </div>

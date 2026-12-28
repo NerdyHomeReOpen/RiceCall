@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
@@ -14,6 +14,7 @@ import { openUserInfo } from '@/actions';
 
 import { ALLOWED_MESSAGE_KEYS, DEFAULT_USER_AVATAR_URL } from '@/constants';
 
+import { useResizeHandle } from '@/hooks/useResizeHandle';
 import { useAppSelector } from '@/hooks/useStore';
 
 import MarkdownContent from '@/components/features/markdown-content';
@@ -129,6 +130,8 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   const [keyword, setKeyword] = useState<string>('');
   const [page, setPage] = useState<number>(1);
   const [history, setHistory] = useState<Types.HistoryPage | null>(null);
+  const contactListRef = useRef<HTMLDivElement>(null);
+  const contactListHandle = useResizeHandle(contactListRef, 'width');
   const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: 0 }), [t]);
   const blacklistGroup = useMemo(() => getDefaultFriendGroup({ friendGroupId: 'blacklist', name: t('blacklist'), order: Number.MAX_SAFE_INTEGER }), [t]);
   const contacts = friends.filter((f) => f.properties.relationStatus === RelationStatus.Friend || f.properties.isBlocked);
@@ -277,7 +280,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
           </div>
         </div>
         <div className="flex flex-1 min-h-0">
-          <div className="shrink-0 w-[252px] pt-[5px] overflow-y-auto bg-popup-page border-r border-history-line">
+          <div ref={contactListRef} className="shrink-0 w-[252px] min-w-[200px] max-w-[400px] pt-[5px] overflow-y-auto bg-popup-page border-r border-history-line">
             {[...sortedFriendGroups, blacklistGroup].map((friendGroup) => (
               <ContactGroup
                 key={friendGroup.friendGroupId}
@@ -289,6 +292,8 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
               />
             ))}
           </div>
+          {/* Lies on the border of the list. */}
+          <div className="resize-handle min-w-px -ml-px" {...contactListHandle} />
           <div className="flex flex-1 flex-col min-w-0">
             <div className="flex shrink-0 gap-[10px] items-start justify-between h-[29px] pt-[3px] px-[10px] bg-history-title border-b border-history-content-line">
               <div className="truncate leading-[22px]">{title}</div>
@@ -314,7 +319,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
             </div>
             <div className="flex shrink-0 gap-[5px] items-start h-[33px] pt-[8px] px-[5px] bg-popup-box-title border-t border-history-content-line">
               <div className="leading-[20px]">{`${page}/${totalPages}`}</div>
-              <div className="flex flex-1 justify-center">
+              <div className="flex flex-1 justify-center min-w-0">
                 <PageButtons page={page} totalPages={totalPages} onPageChange={setPage} />
               </div>
             </div>

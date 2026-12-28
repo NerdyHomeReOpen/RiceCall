@@ -19,14 +19,14 @@ const PageButtons: React.FC<PageButtonsProps> = React.memo(({ page, totalPages, 
   const isLastPage = page === totalPages;
 
   return (
-    <div className="flex shrink-0 gap-[5px] items-center">
+    <div className="flex gap-[5px] items-center min-w-0">
       <button type="button" className={`${ARROW_CLASS} before:bg-position-[0_0] disabled:before:bg-position-[-44px_0]`} onClick={() => onPageChange(1)} disabled={isFirstPage} />
       <button type="button" className={`${ARROW_CLASS} before:bg-position-[-11px_0] disabled:before:bg-position-[-55px_0]`} onClick={() => onPageChange(page - 1)} disabled={isFirstPage} />
       {numbers.map((number) => (
         <button
           key={number}
           type="button"
-          className={`w-[40px] h-[20px] text-center cursor-pointer ${number === page ? 'text-title-color bg-main-color' : 'text-text-color bg-transparent hover:bg-history-page-hover'}`}
+          className={`w-[40px] min-w-fit h-[20px] text-center cursor-pointer ${number === page ? 'text-title-color bg-main-color' : 'text-text-color bg-transparent hover:bg-history-page-hover'}`}
           onClick={() => onPageChange(number)}
           aria-current={number === page ? 'page' : undefined}
         >

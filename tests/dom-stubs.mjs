@@ -109,6 +109,10 @@ export class Node {
     return this.attributes[name] ?? null;
   }
 
+  capturedPointers = new Set();
+  setPointerCapture = (pointerId) => void this.capturedPointers.add(pointerId);
+  hasPointerCapture = (pointerId) => this.capturedPointers.has(pointerId);
+
   // None for an element that is hidden or not on the page. Knows the style of an element, not its classes.
   getClientRects() {
     if (this === document.body) return [this.getBoundingClientRect()];
