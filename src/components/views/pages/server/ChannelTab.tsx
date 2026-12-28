@@ -101,7 +101,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
 
   const handleTabDoubleClick = () => {
     if (isInChannel || isReadonlyChannel) return;
-    connectChannel(currentServer.serverId, channel.channelId, isPasswordNeeded);
+    connectChannel(currentServer.serverId, channel, isPasswordNeeded);
   };
 
   const handleTabDragStart = (e: React.DragEvent) => {

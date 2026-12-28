@@ -102,7 +102,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
 
   const handleTabDoubleClick = () => {
     if (isInChannel || isReadonlyChannel) return;
-    connectChannel(currentServer.serverId, category.channelId, isPasswordNeeded);
+    connectChannel(currentServer.serverId, category, isPasswordNeeded);
   };
 
   const handleTabDragStart = (e: React.DragEvent) => {

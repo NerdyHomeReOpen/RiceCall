@@ -645,6 +645,9 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
   });
 
   popups[id].on('ready-to-show', () => {
+    // Whoever enters a channel wants to type its password at once.
+    if (type === 'channelPassword') return popups[id].show();
+
     popups[id].showInactive();
     popups[id].flashFrame(true);
   });

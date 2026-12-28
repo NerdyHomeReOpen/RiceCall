@@ -22,7 +22,7 @@ registerHooks({
 });
 
 // What the windows ask the main process to do.
-export const calls = { sent: [], opened: [], openedWith: [], closed: [], edited: [] };
+export const calls = { sent: [], opened: [], openedWith: [], submitted: [], closed: [], edited: [] };
 
 const listeners = new Map();
 
@@ -36,6 +36,7 @@ window.ipcRenderer = new Proxy(
       calls.opened.push(type);
       calls.openedWith.push(data);
     },
+    popupSubmit: (id, data) => void calls.submitted.push([id, data]),
     closePopup: (id) => void calls.closed.push(id),
     editText: (command) => void calls.edited.push(command),
     getEnv: () => ({ WEBSITE_PUBLIC_URL: 'https://website.example' }),

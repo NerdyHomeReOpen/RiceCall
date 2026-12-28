@@ -11,7 +11,7 @@ interface UseChannelContextMenuProps {
   user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
   currentServer: Pick<Types.MyServer, 'serverId' | 'properties' | 'lobbyId' | 'receptionLobbyId'>;
   currentChannel: Pick<Types.MyChannel, 'channelId' | 'properties'>;
-  channel: Pick<Types.MyChannel, 'channelId' | 'properties' | 'categoryId' | 'visibility' | 'name'>;
+  channel: Pick<Types.MyChannel, 'channelId' | 'properties' | 'categoryId' | 'visibility' | 'name' | 'isLobby'>;
   category?: Pick<Types.MyChannel, 'channelId' | 'properties'>;
   movableChannelMemberIds: string[];
   movableServerMemberIds: string[];
@@ -51,7 +51,7 @@ export const useChannelContextMenu = ({
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addJoinChannelOption({ isShown: !isInChannel, isDisabled: !canJoin }, () => connectChannel(currentServer.serverId, channel.channelId, isPasswordNeeded))
+        .addJoinChannelOption({ isShown: !isInChannel, isDisabled: !canJoin }, () => connectChannel(currentServer.serverId, channel, isPasswordNeeded))
         .addViewOrEditOption(() => openChannelSetting(user.userId, currentServer.serverId, channel.channelId))
         .addSeparator()
         .addCreateChannelOption({ isShown: canCreateChannel }, () => openCreateChannel(user.userId, currentServer.serverId))

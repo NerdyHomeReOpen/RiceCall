@@ -5,6 +5,7 @@ import type * as Types from '@/types';
 import * as ipc from '@/main/ipc';
 
 import { Env } from '@/utils/env';
+import { getChannelDisplayName } from '@/utils/language';
 
 import { openAlertDialog, openApplyMember, openChannelPassword } from './popup';
 
@@ -54,8 +55,10 @@ export function clearQueue(serverId: Types.Server['serverId'], channelId: Types.
   openAlertDialog(t('confirm-clear-queue'), () => ipc.socket.send('clearQueue', { serverId, channelId }));
 }
 
-export function connectChannel(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], isPasswordNeeded: boolean): void {
-  if (isPasswordNeeded) openChannelPassword((password) => ipc.socket.send('connectChannel', { serverId, channelId, password }));
+export function connectChannel(serverId: Types.Server['serverId'], channel: Pick<Types.Channel, 'channelId' | 'name' | 'isLobby'>, isPasswordNeeded: boolean): void {
+  const { channelId } = channel;
+
+  if (isPasswordNeeded) openChannelPassword(getChannelDisplayName(channel, t), (password) => ipc.socket.send('connectChannel', { serverId, channelId, password }));
   else ipc.socket.send('connectChannel', { serverId, channelId });
 }
 
