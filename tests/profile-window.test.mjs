@@ -29,9 +29,9 @@ async function openProfile(t, userId, data = {}) {
 const isDisabled = (node) => node.disabled === true || 'disabled' in node.attributes;
 
 for (const [who, userId, footer] of [
-  ['yourself', 'me', { 'add-friend': false, 'chat': false, 'close': true }],
-  ['a friend', 'friend', { 'add-friend': false, 'chat': true, 'close': true }],
-  ['a stranger', 'stranger', { 'add-friend': true, 'chat': true, 'close': true }],
+  ['yourself', 'me', { 'apply-friend': false, 'chat': false, 'close': true }],
+  ['a friend', 'friend', { 'apply-friend': false, 'chat': true, 'close': true }],
+  ['a stranger', 'stranger', { 'apply-friend': true, 'chat': true, 'close': true }],
 ]) {
   test(`the profile of ${who} has the buttons for them, and one that closes it`, async (t) => {
     const profile = await openProfile(t, userId);

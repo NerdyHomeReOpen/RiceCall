@@ -38,7 +38,7 @@ const EditFriendNotePopup: React.FC<EditFriendNotePopupProps> = React.memo(({ id
       </div>
       <div className="popup-footer large">
         <div className="button" onClick={handleSaveButtonClick}>
-          {t('save')}
+          {t('confirm')}
         </div>
         <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}

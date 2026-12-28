@@ -31,6 +31,7 @@ const MemberInvitationItem: React.FC<MemberInvitationItemProps> = React.memo(({ 
       name={server.name}
       sentAt={invitation.sentAt}
       content={t('invite-you-to-be-member')}
+      noteTitle={t('member-invitation-description')}
       note={invitation.description}
       onAccept={handleAcceptButtonClick}
       onReject={handleRejectButtonClick}

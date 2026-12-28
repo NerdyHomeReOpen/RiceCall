@@ -55,7 +55,7 @@ const MicModeMenu: React.FC<MicModeMenuProps> = React.memo(({ onClose }) => {
           className="flex gap-[2px] items-center pl-[4px] text-floating-note bg-transparent cursor-pointer before:w-[12px] before:h-[12px] before:content-[''] before:bg-[url('/channel/defSetting.png')] hover:text-text-color-secondary hover:before:bg-position-[-12px_0] active:before:bg-position-[-24px_0]"
           onClick={handleAdvancedSettingClick}
         >
-          {t('advanced-setting')}
+          {t('mic-mode-default')}
         </button>
       </div>
       <div className="flex items-center h-[20px] px-[10px] mt-[6px]">
@@ -68,7 +68,7 @@ const MicModeMenu: React.FC<MicModeMenuProps> = React.memo(({ onClose }) => {
       <div className="flex items-center h-[20px] px-[10px] mt-[15px]">
         <label className={`flex gap-[5px] items-center min-w-[75px] pr-[8px] cursor-pointer ${isAutoMode ? 'text-text-color-secondary' : 'text-floating-note'}`}>
           <input name="speaking-mode" type="radio" checked={isAutoMode} onChange={handleAutoModeSelect} />
-          {t('default-speaking-mode-auto-label')}
+          {t('mic-mode-auto')}
         </label>
         {isAutoMode && (
           <div className="flex gap-[3px] items-end">

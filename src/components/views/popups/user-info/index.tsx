@@ -502,7 +502,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
       <div className="profile-footer">
         {!isFriend && !isSelf && (
           <div className="button button-success" onClick={handleApplyFriendButtonClick}>
-            {t('add-friend')}
+            {t('apply-friend')}
           </div>
         )}
         {!isSelf && (

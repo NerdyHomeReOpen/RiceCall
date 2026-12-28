@@ -17,6 +17,13 @@ test('a friend request says who sent it, and can be answered with the keyboard',
   assert.deepEqual(calls.opened, ['approveFriend']);
 });
 
+test('each list names the text that came with a request in its own way', async (t) => {
+  store.dispatch(actions.setFriendApplications([friendApplication('Ann')]));
+  store.dispatch(actions.setMemberInvitations([memberInvitation('Group')]));
+  assert.match((await openWindow(t, 'friendVerification')).text(), /note: Hello/);
+  assert.match((await openWindow(t, 'memberInvitation')).text(), /member-invitation-description: Hello/);
+});
+
 test('an invitation to become a member can be answered with the keyboard', async (t) => {
   store.dispatch(actions.setMemberInvitations([memberInvitation('Group')]));
   const window = await openWindow(t, 'memberInvitation');

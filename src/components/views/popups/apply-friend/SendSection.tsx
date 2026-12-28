@@ -75,7 +75,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(
         </div>
         <div className="popup-footer large">
           <div className="button min-w-[80px]" onClick={onSubmitButtonClick}>
-            {t('submit')}
+            {t('send-request')}
           </div>
           <div className="button" onClick={onCancelButtonClick}>
             {t('cancel')}

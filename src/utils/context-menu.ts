@@ -92,7 +92,7 @@ export class ContextMenu {
   addEditChannelOrderOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'edit-channel-order',
-      label: 'edit-channel-order',
+      label: 'channel-order',
       isShown: params.isShown,
       onClick: onClick,
     });
@@ -411,7 +411,7 @@ export class ContextMenu {
   addUnblockMemberFromServerOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'unblock-server',
-      label: 'unblock',
+      label: 'remove-from-blacklist',
       isShown: params.isShown,
       onClick: onClick,
     });
@@ -422,7 +422,7 @@ export class ContextMenu {
   addUnblockMemberFromChannelOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'unblock-channel',
-      label: 'unblock',
+      label: 'remove-from-blacklist',
       isShown: params.isShown,
       onClick: onClick,
     });
@@ -500,7 +500,7 @@ export class ContextMenu {
   addEditFriendGroupNameOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'edit-friend-group-name',
-      label: 'edit-friend-group-name',
+      label: 'rename-friend-group',
       isShown: params.isShown,
       onClick: onClick,
     });

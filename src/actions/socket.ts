@@ -263,9 +263,9 @@ export function unblockUser(targetId: Types.User['userId'], targetName: Types.Us
 }
 
 export function unblockMemberFromChannel(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], userName: Types.User['name']): void {
-  openAlertDialog(t('confirm-unblock-user', { '0': userName }), () => ipc.socket.send('unblockUserFromChannel', { userId, serverId, channelId }));
+  openAlertDialog(t('confirm-remove-from-blacklist', { '0': userName }), () => ipc.socket.send('unblockUserFromChannel', { userId, serverId, channelId }));
 }
 
 export function unblockMemberFromServer(userId: Types.User['userId'], serverId: Types.Server['serverId'], userName: Types.User['name']): void {
-  openAlertDialog(t('confirm-unblock-user', { '0': userName }), () => ipc.socket.send('unblockUserFromServer', { userId, serverId }));
+  openAlertDialog(t('confirm-remove-from-blacklist', { '0': userName }), () => ipc.socket.send('unblockUserFromServer', { userId, serverId }));
 }

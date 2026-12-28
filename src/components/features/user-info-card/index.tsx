@@ -110,7 +110,7 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
             <div className="truncate text-user-card-role before:content-['['] after:content-[']']">{getPermissionText(member.properties.effectivePermissionLevel)}</div>
           </div>
           <div className="flex items-center h-[20px]">
-            <div>{t('contribution')}:</div>
+            <div>{t('card-contribution')}:</div>
             <div className="text-user-card-note">{member.properties.contribution}</div>
           </div>
         </div>
@@ -159,7 +159,7 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
             </div>
             <div className="min-w-[2px] min-h-[12px] mx-[5px] bg-[url('/icon_v_split.png')] bg-no-repeat bg-position-[0_0] bg-auto" />
             <div className="flex items-center">
-              <div>{t('contribution')}:</div>
+              <div>{t('card-contribution')}:</div>
               <div className="text-text-color-quaternary">{member.properties.contribution}</div>
             </div>
           </div>

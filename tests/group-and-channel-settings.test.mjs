@@ -85,7 +85,7 @@ const openChannel = (t, level, channelId = 'channel', options = {}) => {
 };
 
 test('the settings of a group show the pages that a role may see, and let only admins change something', async (t) => {
-  const info = ['server-info', 'server-announcement'];
+  const info = ['server-info', 'announcement'];
   const all = [...info, 'member-management', 'access-permission', 'member-application-management (0)', 'blacklist-management (1)'];
 
   for (const [level, tabs, footer] of [
@@ -110,8 +110,8 @@ test('the settings of a channel show the pages that a role may see, and let only
   for (const [level, tabs, footer] of [
     [Guest, info, ['close']],
     [Member, info, ['close']],
-    [ChannelMod, all, ['confirm', 'cancel']],
-    [ServerOwner, all, ['confirm', 'cancel']],
+    [ChannelMod, all, ['save', 'cancel']],
+    [ServerOwner, all, ['save', 'cancel']],
   ]) {
     const popup = await openChannel(t, level);
     assert.deepEqual(popup.tabs(), tabs);
@@ -139,7 +139,7 @@ test('the audio quality of a channel can be changed both ways', async (t) => {
     assert.deepEqual([isChosen(from), isChosen(to)], [true, false]);
     await act(async () => popup.field(`bitrate-${to}`).dispatch('click'));
     assert.deepEqual([isChosen(from), isChosen(to)], [false, true]);
-    await act(async () => popup.container.find((node) => hasClass(node, 'button') && textOf(node) === 'confirm').dispatch('click'));
+    await act(async () => popup.container.find((node) => hasClass(node, 'button') && textOf(node) === 'save').dispatch('click'));
     assert.equal(sent.length, 1);
     assert.equal(sent[0][0], 'editChannel');
     assert.equal(sent[0][1].update.bitrate, to);
@@ -204,26 +204,26 @@ test('the announcement of a channel cannot be saved with a video link that is no
   const popup = await openChannel(t, ServerOwner);
   await press(popup, 'setting-tab', 'channel-announcement');
   await fill(popup, 'video-link', 'hello');
-  assert.equal(isGrey(popup, 'confirm'), true);
-  await press(popup, 'button', 'confirm');
+  assert.equal(isGrey(popup, 'save'), true);
+  await press(popup, 'button', 'save');
   assert.equal(sent.length, 0);
   await fill(popup, 'video-link', 'youtu.be/abc');
-  assert.equal(isGrey(popup, 'confirm'), false);
-  await press(popup, 'button', 'confirm');
+  assert.equal(isGrey(popup, 'save'), false);
+  await press(popup, 'button', 'save');
   assert.equal(sent[0][0], 'editChannel');
   assert.equal(sent[0][1].update.announcement, "<yt data-yt='abc'></yt>");
 });
 
 test('the announcement of a group has an editor without fields for a video', async (t) => {
   const popup = await openServer(t, ServerOwner);
-  await press(popup, 'setting-tab', 'server-announcement');
+  await press(popup, 'setting-tab', 'announcement');
   assert.equal(popup.all('announcement-toolbar').length, 1);
   assert.ok(!popup.field('video-link'));
   assert.equal(isGrey(popup, 'save'), false);
 });
 
 for (const [name, open, tab] of [
-  ['group', openServer, 'server-announcement'],
+  ['group', openServer, 'announcement'],
   ['channel', openChannel, 'channel-announcement'],
 ]) {
   test(`who may not change the announcement of a ${name} sees it without the fields and the button`, async (t) => {

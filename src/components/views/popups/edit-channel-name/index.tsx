@@ -40,7 +40,7 @@ const EditChannelNamePopup: React.FC<EditChannelNamePopupProps> = React.memo(({ 
       </div>
       <div className="popup-footer small">
         <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
-          {t('save')}
+          {t('confirm')}
         </div>
         <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}

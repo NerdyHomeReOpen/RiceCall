@@ -112,7 +112,7 @@ test('each button for the queue switches one thing and shows whether it is on', 
 test('the advanced settings open at the voice page and close the panel', async (t) => {
   let closed = 0;
   const menu = await draw(t, createElement(MicModeMenu, { onClose: () => closed++ }));
-  await menu.click('advanced-setting');
+  await menu.click('mic-mode-default');
   assert.deepEqual([calls.opened, calls.openedWith], [['systemSetting'], [{ userId: 'me', page: 'voice' }]]);
   assert.equal(closed, 1);
 });
