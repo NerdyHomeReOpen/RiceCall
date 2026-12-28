@@ -235,10 +235,10 @@ const ServerPageSidebar: React.FC = React.memo(() => {
         <div className="flex flex-col">{isCurrentTab ? <ChannelTab key={currentChannel.channelId} channel={currentChannel} /> : sortedChannels.map(renderChannelListItem)}</div>
       </div>
       {/* Long names take the space between the tabs and around the icons first. */}
-      <div className="flex shrink-0 h-[32px] mt-[3px] [border-image:url('/channel/tab_chn_bg.png')_2_0_0_fill_/_2px_0_0]">
+      <div className="flex shrink-0 h-[34px] mt-[3px] [border-image:url('/channel/tab_chn_bg.png')_2_0_0_fill_/_2px_0_0]">
         <div className="flex flex-1 justify-end">
           <div
-            className={`channel-tab before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/rdb_cur_channel.png')] ${isCurrentTab ? 'selected before:bg-position-[0_-18px] hover:before:bg-position-[-18px_-18px]' : 'before:bg-position-[0_0] hover:before:bg-position-[-18px_0]'}`}
+            className={`channel-tab before:w-[18px] before:h-[18px] before:mr-[-1px] before:ml-[-3px] before:content-[''] before:bg-[url('/channel/rdb_cur_channel.png')] ${isCurrentTab ? 'selected before:bg-position-[0_-18px] hover:before:bg-position-[-18px_-18px]' : 'before:bg-position-[0_0] hover:before:bg-position-[-18px_0]'}`}
             onClick={handleCurrentChannelTabClick}
           >
             {t('current-channel')}
@@ -247,14 +247,14 @@ const ServerPageSidebar: React.FC = React.memo(() => {
         <div className="w-[15px]" />
         <div className="flex flex-1">
           <div
-            className={`channel-tab before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/rdb_all_channel.png')] ${isAllTab ? 'selected before:bg-position-[0_-18px] hover:before:bg-position-[-18px_-18px]' : 'before:bg-position-[0_0] hover:before:bg-position-[-18px_0]'}`}
+            className={`channel-tab before:w-[18px] before:h-[18px] before:mr-[-1px] before:ml-[-3px] before:content-[''] before:bg-[url('/channel/rdb_all_channel.png')] ${isAllTab ? 'selected before:bg-position-[0_-18px] hover:before:bg-position-[-18px_-18px]' : 'before:bg-position-[0_0] hover:before:bg-position-[-18px_0]'}`}
             onClick={handleAllChannelTabClick}
           >
             {t('all-channel')}
           </div>
           {/* The style of the list and the search do not exist yet. */}
-          <div className="disabled flex flex-[1_0_17px] items-center justify-center max-w-[22px] h-[22px] mt-[6px] before:w-[12px] before:h-[14px] before:content-[''] before:bg-[url('/channel/icon_mode_channel_firstlevel.png')] before:opacity-50" />
-          <div className="disabled flex flex-[1_0_16px] items-center justify-center max-w-[22px] h-[22px] mt-[6px] mr-[5px] ml-auto before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_search.png')] before:bg-position-[-48px_0]" />
+          <div className="disabled flex flex-[1_0_17px] items-center justify-center max-w-[22px] h-[22px] mt-[7px] before:w-[12px] before:h-[14px] before:content-[''] before:bg-[url('/channel/icon_mode_channel_firstlevel.png')] before:opacity-50" />
+          <div className="disabled flex flex-[1_0_16px] items-center justify-center max-w-[22px] h-[22px] mt-[6px] mr-[6px] ml-auto before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_search.png')] before:bg-position-[-48px_0]" />
         </div>
       </div>
     </>

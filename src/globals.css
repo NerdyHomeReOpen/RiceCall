@@ -644,7 +644,7 @@
       url('/ctrl/cells/mic-button-speaking-active.png'), var(--tinted-list-item-hover), var(--tinted-list-item-selected), url('/ctrl/cells/friend-avatar-offline.png'),
       url('/channel/threshold_frontgrd.png'), url('/channel/threshold_icon.png'), url('/ctrl/cells/message-tool-button-hover.png'), url('/ctrl/cells/message-tool-button-active.png'),
       url('/ctrl/radiobox_icon.png'), url('/ctrl/checkbox_icon.png'), url('/ctrl/cells/slider-horizontal-track.png'), url('/ctrl/SliderBar_drager.png'), url('/channel/icon_radiobox_styleview.png'),
-      url('/loading_small.gif'), url('/channel/defSetting.png'), url('/audioTest.png'), url('/toolwindow_bg.png'), url('/pic_ok.png');
+      url('/loading_small.gif'), url('/channel/defSetting.png'), url('/toolwindow_bg.png'), url('/pic_ok.png');
   }
 
   ::-webkit-scrollbar {
@@ -1759,7 +1759,7 @@
 
   /* The two tabs below the channel list. The line of the selected one lies over the line of the bar, with an arrow in its middle. */
   .channel-tab {
-    @apply relative flex gap-[2px] items-center justify-center min-w-[70px] h-[32px] pt-[8px] -mt-[3px] text-text-channel-tab whitespace-nowrap cursor-pointer;
+    @apply relative flex items-center h-[32px] pt-[8px] pr-px -mt-[3px] text-text-channel-tab whitespace-nowrap cursor-pointer;
   }
 
   .channel-tab.selected {
@@ -1780,13 +1780,9 @@
     background-position: 0 -10px;
   }
 
-  /* What the system says, with an icon in front. */
-  .prompt-message {
-    @apply flex gap-[3px] items-start min-w-0;
-  }
-
+  /* What the system says, with an icon in front of the first line. The icon is not as high as a line, so the other lines start below it. */
   .prompt-icon {
-    @apply shrink-0 w-[12px] h-[12px] mt-[4px] bg-no-repeat bg-center;
+    @apply float-left w-[12px] h-[12px] mt-[4px] mr-[3px] bg-no-repeat bg-center;
   }
 
   /*
@@ -1802,11 +1798,11 @@
   }
 
   .channel-log .prompt-message {
-    @apply gap-[4px] pt-[4px] pl-[15px];
+    @apply pt-[4px] pl-[10px];
   }
 
   .channel-log .prompt-icon {
-    @apply mt-[-1px];
+    @apply mt-[-1px] mr-[4px];
   }
 
   .channel-log .markdown-user-icon {
@@ -1862,7 +1858,13 @@
   }
 
   .search-results > div + div {
-    @apply border-t border-event-line;
+    @apply relative pt-px;
+  }
+
+  .search-results > div + div::before {
+    @apply absolute top-0 right-[11px] left-[15px] h-px bg-event-line;
+
+    content: '';
   }
 
   /* The menu with the emojis: 10 in a row, and the tabs below them. */
@@ -2179,7 +2181,7 @@
 
   /* The button to take the mic. `menu`: a click opens a menu instead. */
   .mic-button {
-    @apply flex flex-[0_1_208px] gap-[10px] items-center min-w-min h-[50px] pr-[10px] pl-[15px] cursor-pointer;
+    @apply flex flex-[0_1_208px] gap-[10px] items-center min-w-min h-[50px] pr-[13px] pl-[15px] cursor-pointer;
 
     --mic-button: url('/ctrl/cells/mic-button-normal.png');
 
@@ -2262,7 +2264,7 @@
   }
 
   .widget-bar-item {
-    @apply flex gap-[5px] items-center justify-center min-w-[90px] h-[23px] px-[10px] text-[12px] text-text-toolbar whitespace-nowrap cursor-pointer;
+    @apply flex gap-[5px] items-center justify-center min-w-[90px] h-[23px] pr-[10px] pl-[13px] text-[12px] text-text-toolbar whitespace-nowrap cursor-pointer;
   }
 
   .widget-bar-item:hover,

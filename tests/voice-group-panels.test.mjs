@@ -122,8 +122,13 @@ test('the parts of the microphone panel without a function cannot be used', asyn
   const [reverb] = menu.all((node) => node.nodeName === 'LABEL' && textOf(node) === 'mix-effect-label');
   const [voiceTest] = menu.all((node) => node.nodeName === 'BUTTON' && textOf(node) === 'voice-test');
   assert.ok(isDisabled(reverb.find((node) => node.nodeName === 'INPUT')));
-  assert.ok(isDisabled(menu.all((node) => (node.attributes.name ?? node.name) === 'mix-effect')[0]));
   assert.ok(isDisabled(voiceTest));
+});
+
+test('the reverb has no slider while it cannot be turned on', async (t) => {
+  const menu = await draw(t, createElement(MicModeMenu, { onClose: () => {} }));
+  const names = menu.all((node) => node.nodeName === 'INPUT').map((node) => node.attributes.name ?? node.name);
+  assert.deepEqual(names, ['speaking-mode', 'speaking-key', 'speaking-mode', 'mix-effect-enabled']);
 });
 
 for (const [data, page] of [

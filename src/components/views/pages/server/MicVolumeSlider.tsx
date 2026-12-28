@@ -83,7 +83,7 @@ const MicVolumeSlider = React.memo(() => {
           onWheel={handleButtonWheel}
         />
       </div>
-      <div className="relative">
+      <div className="relative ml-px">
         <div
           className="relative w-[11px] h-[24px] cursor-pointer before:absolute before:top-[9px] before:left-px before:w-[9px] before:h-[7px] before:content-[''] before:bg-[url('/channel/triangle.png')] hover:before:bg-position-[-9px_0] active:before:bg-position-[-18px_0]"
           onClick={handleMicModeDropdownButtonClick}
