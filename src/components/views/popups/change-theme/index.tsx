@@ -169,6 +169,7 @@ const ChangeThemePopup: React.FC<ChangeThemePopupProps> = React.memo(({ id }) =>
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const image = e.target.files?.[0];
     if (!image) return;
+    e.target.value = '';
 
     image.arrayBuffer().then((arrayBuffer) => {
       openImageCropper(new Uint8Array(arrayBuffer), async (imageUint8Array) => {

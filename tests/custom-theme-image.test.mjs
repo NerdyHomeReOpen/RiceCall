@@ -133,8 +133,8 @@ const { createRoot } = await import('react-dom/client');
 const { default: ContextMenuProvider } = await import('@/providers/ContextMenu');
 const { default: ChangeThemePopup } = await import('@/components/views/popups/change-theme');
 
-// Chooses a picture in the window, cuts it and waits for what the window does with it.
-async function choosePicture(t, start, picture, change = noop) {
+// Opens the window. Like a browser, the field does not say anything when the file in it is chosen once more.
+async function openThemes(t, start, change = noop) {
   window.electronLog = { info: noop, warn: noop, error: noop };
   const app = await start(t);
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
@@ -151,11 +151,21 @@ async function choosePicture(t, start, picture, change = noop) {
 
   const field = container.find((node) => node.nodeName === 'INPUT');
 
-  await act(async () => {
-    field.files = [new Blob([picture])];
-    field.dispatch('change');
-    await settle();
-  });
+  const choose = (picture) =>
+    act(async () => {
+      if (field.value === 'own.png') return;
+      Object.assign(field, { value: 'own.png', files: [new Blob([picture])] });
+      field.dispatch('change');
+      await settle();
+    });
+
+  return { ...app, choose };
+}
+
+// Chooses a picture in the window, cuts it and waits for what the window does with it.
+async function choosePicture(t, start, picture, change) {
+  const app = await openThemes(t, start, change);
+  await app.choose(picture);
 
   assert.deepEqual(
     app.opened.map(([type]) => type),
@@ -217,3 +227,14 @@ for (const [name, saveImage] of Object.entries(FAILURES)) {
     assert.deepEqual([app.current(), app.themes()], [null, []]);
   });
 }
+
+test('the same picture can be chosen twice in a row, for example after it could not be read', async (t) => {
+  const { opened, choose } = await openThemes(t, versions.desktop);
+  await choose(PICTURE);
+  await choose(PICTURE);
+
+  assert.deepEqual(
+    opened.map(([type]) => type),
+    ['imageCropper', 'imageCropper'],
+  );
+});
