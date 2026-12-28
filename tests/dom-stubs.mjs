@@ -50,6 +50,18 @@ export class Node {
   }
 
   // After a click on a radio button, React looks this way for the others with its name.
+  get selected() {
+    return this.isSelected === true;
+  }
+
+  // As in a browser, choosing an option of a list leaves the one that was chosen before.
+  set selected(isSelected) {
+    let list = this.parentNode;
+    while (list && list.nodeName !== 'SELECT') list = list.parentNode;
+    if (isSelected && !list?.multiple) list?.options.forEach((option) => (option.isSelected = false));
+    this.isSelected = isSelected;
+  }
+
   querySelectorAll(selector) {
     const name = JSON.parse(selector.match(/name=("[^"]*")/)[1]);
     const matches = [];
