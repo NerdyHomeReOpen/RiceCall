@@ -188,3 +188,10 @@ test('servers are entered through the Loading provider only', () => {
 
   assert.deepEqual(senders, ['providers/Loading.tsx']);
 });
+
+test('a server for members only explains itself before it asks for an application', async (t) => {
+  const app = await openApp(t);
+  await app.enter('a');
+  await app.receive(...applicationOffer('a'));
+  assert.deepEqual(app.popups, [['membersOnlyServer', { serverId: 'a', userId: 'me' }]]);
+});

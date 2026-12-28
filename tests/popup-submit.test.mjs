@@ -93,6 +93,7 @@ async function openPopup(t, type, data = {}) {
         await settle();
       }),
     click: (label) => act(async () => button(label).dispatch('click')),
+    press: (key) => act(async () => document.dispatch('keydown', null, { key })),
     // Both clicks reach the page before anything the first one started can answer.
     doubleClick: (label) =>
       act(async () => {
@@ -198,6 +199,32 @@ test('the callback of a confirmation runs once on a double click', async (t) => 
   await popup.click('confirm');
   assert.equal(runs, 1);
 });
+
+test('the notice about a server for members only leads to the application form, once', async (t) => {
+  reset();
+  const opened = [];
+  bridge.openPopup = (type, id, data) => void opened.push([type, id, data]);
+  const popup = await openPopup(t, 'membersOnlyServer', { userId: 'me', serverId: 'server' });
+  await popup.doubleClick('members-only-server-apply.link');
+  assert.deepEqual(opened, [['applyMember', 'applyMember', { userId: 'me', serverId: 'server' }]]);
+  assert.deepEqual(closed, ['membersOnlyServer']);
+});
+
+for (const [name, leave] of [
+  ['its button', (popup) => popup.click('close')],
+  ['Escape', (popup) => popup.press('Escape')],
+]) {
+  test(`the notice about a server for members only is closed with ${name} and opens nothing`, async (t) => {
+    reset();
+    const opened = [];
+    bridge.openPopup = (type) => void opened.push(type);
+    const popup = await openPopup(t, 'membersOnlyServer', { userId: 'me', serverId: 'server' });
+    await popup.press('a');
+    assert.deepEqual(closed, []);
+    await leave(popup);
+    assert.deepEqual([opened, closed, sent], [[], ['membersOnlyServer'], []]);
+  });
+}
 
 test('an invitation goes to each chosen friend once', async (t) => {
   reset();

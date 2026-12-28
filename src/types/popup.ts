@@ -65,6 +65,7 @@ export type PopupInitialData = {
   kickMemberFromServer: { serverId: Server['serverId']; member: Member };
   memberApplicationSetting: { server: MyServer };
   memberInvitation: NoData;
+  membersOnlyServer: { userId: User['userId']; serverId: Server['serverId'] };
   networkDiagnosis: NoData;
   rtcDisconnect: { count?: number };
   searchUser: NoData;

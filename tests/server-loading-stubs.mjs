@@ -61,6 +61,7 @@ export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: 
   const listeners = new Map();
   const sent = [];
   const dialogs = [];
+  const popups = [];
   const user = { userId: 'me', currentServerId: null, currentChannelId: null };
   let loading;
 
@@ -71,7 +72,10 @@ export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: 
       return () => listeners.get(channel).delete(callback);
     },
     socketSend: (event, payload) => sent.push([event, payload]),
-    openPopup: (type, id, data) => dialogs.push([type, data.message]),
+    openPopup: (type, id, data) => {
+      dialogs.push([type, data.message]);
+      popups.push([type, data]);
+    },
     fetchMyUser: async () => ({ ok: true, data: user }),
     fetchServer,
   };
@@ -92,6 +96,7 @@ export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: 
   return {
     sent,
     dialogs,
+    popups,
     enter: (serverId) => act(async () => loading.loadServer(serverId, `display-${serverId}`)),
     receive: (channel, ...args) => act(async () => listeners.get(channel)?.forEach((callback) => callback(...args))),
     close: () => act(async () => overlay.onClose()),
