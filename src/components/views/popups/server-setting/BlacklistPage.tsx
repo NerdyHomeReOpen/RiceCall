@@ -87,7 +87,7 @@ const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, ser
         </div>
         <div className="popup-tab disabled min-w-[120px]">{t('block-ip')}</div>
       </div>
-      <div className="flex flex-1 flex-col min-h-0 pt-[10px] pr-[16px] pb-[11px] pl-[17px]">
+      <div className="flex flex-1 flex-col min-h-0 pt-[10px] pr-[16px] pb-[7px] pl-[17px]">
         <div className="disabled flex shrink-0 gap-[10px] items-center">
           <input name="block-account" type="text" className="field flex-1 min-w-0 h-[24px]" value="" disabled readOnly />
           <div className="button disabled w-[44px] min-w-[44px] h-[24px] px-0">

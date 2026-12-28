@@ -241,5 +241,6 @@ for (const [name, open, tab] of [
     assert.equal(popup.all('announcement-toolbar').length, 0);
     await press(popup, 'button', 'edit');
     assert.equal(popup.all('announcement-toolbar').length, 1);
+    assert.doesNotMatch(textOf(popup.container), /input-announcement/);
   });
 }

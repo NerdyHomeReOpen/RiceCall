@@ -194,8 +194,8 @@ export async function openBox(t, name, content = '') {
     });
   };
 
-  // React sets the name of an input as a property.
-  const field = (name) => container.find((node) => node.name === name);
+  // React sets the name of an input as a property, and the one of a list as an attribute.
+  const field = (name) => container.find((node) => (node.name ?? node.attributes?.name) === name);
 
   // The buttons with a title in the order of the page. One that cannot be used is grey and takes neither the mouse nor the keyboard.
   const buttons = () => {
@@ -235,6 +235,11 @@ export async function openBox(t, name, content = '') {
       act(async () => {
         field(name).value = value;
         field(name).dispatch('input');
+      }),
+    choose: (name, value) =>
+      act(async () => {
+        field(name).value = value;
+        field(name).dispatch('change');
       }),
     leave: (name) => act(async () => field(name).dispatch('focusout')),
     // A browser changes the check box before it reports the click.

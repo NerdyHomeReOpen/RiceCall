@@ -2,9 +2,10 @@ import type * as Types from '@/types';
 
 export const SYSTEM_FONT_LIST = ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', 'LiHei Pro', 'sans-serif'];
 
-export const FONT_LIST = [
+// A font has a name of its own, only the one of the system is translated.
+export const FONT_LIST: ({ label: string; value: string } | { translationKey: string; value: string })[] = [
   {
-    label: 'System Default',
+    translationKey: 'default-font',
     value: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", "LiHei Pro", sans-serif',
   },
   {

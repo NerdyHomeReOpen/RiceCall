@@ -24,14 +24,11 @@ const AnnouncementSettingPage: React.FC<AnnouncementSettingPageProps> = React.me
 
     return (
       <div className={`setting-page pt-[7px] pr-[13px] pl-[15px] ${hasVideoField ? 'pb-[25px]' : 'pb-[31px]'}`} style={isVisible ? {} : { display: 'none' }}>
-        <div className="flex shrink-0 items-center justify-between min-h-[26px] mb-[7px]">
-          <div className="setting-label shrink">{t('input-announcement')}</div>
-          {!isReadOnly && (
-            <div className="button min-w-[74px] h-[26px]" onClick={handleShowPreviewButtonClick}>
-              {isPreviewVisible ? t('edit') : t('preview')}
-            </div>
-          )}
-        </div>
+        {!isReadOnly && (
+          <div className="button shrink-0 self-end min-w-[74px] h-[26px] mb-[7px]" onClick={handleShowPreviewButtonClick}>
+            {isPreviewVisible ? t('edit') : t('preview')}
+          </div>
+        )}
         <div className="flex flex-1 min-h-0 mr-[4px]">
           <AnnouncementEditor
             announcement={announcement}
