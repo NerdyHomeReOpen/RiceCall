@@ -33,6 +33,17 @@ test('editor styles, tables and emojis stay', () => {
   assert.equal(render(`hi :${code}:`), `<p>hi <img data-emoji="${code}" loading="lazy" class="markdown-emoji" alt=":${code}:" src="${path}"/></p>`);
 });
 
+test('a line through text stays, together with other formats', () => {
+  assert.equal(render('<s>a <strong>b</strong></s>'), '<p><s>a <strong>b</strong></s></p>');
+  assert.equal(render('<span style="color:red"><s>text</s></span>'), '<p><span style="color:red"><s>text</s></span></p>');
+});
+
+test('only a list with numbers starts at a number, and only at a whole one', () => {
+  for (const start of ['5', '0', '-3']) assert.equal(render(`<ol start="${start}"><li>text</li></ol>`), `<ol start="${start}"><li>text</li></ol>`);
+  for (const start of ['', '2.5', '5px', 'five']) assert.equal(render(`<ol start="${start}"><li>text</li></ol>`), '<ol><li>text</li></ol>', start);
+  assert.equal(render('<ul start="5"><li start="5">text</li></ul>'), '<ul><li>text</li></ul>');
+});
+
 test('user tags show the name, gender and level', () => {
   assert.equal(
     render('<tag data-tag="Alice-5-female"></tag>'),

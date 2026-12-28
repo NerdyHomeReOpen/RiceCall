@@ -28,6 +28,7 @@ const ALLOWED_TAGS = [
   'blockquote',
   'a',
   'u',
+  's',
   'table',
   'thead',
   'tbody',
@@ -44,7 +45,7 @@ const ALLOWED_TAGS = [
   'time',
 ];
 
-const ALLOWED_ATTR = ['src', 'alt', 'class', 'href', 'width', 'height', 'loading', 'type', 'style', 'customlink'];
+const ALLOWED_ATTR = ['src', 'alt', 'class', 'href', 'width', 'height', 'loading', 'type', 'style', 'customlink', 'start'];
 const ALLOWED_DATA = ['data-yt', 'data-tw', 'data-kick', 'data-tag', 'data-timestamp', 'data-image'];
 
 // Without ADD_URI_SAFE_ATTR, DOMPurify takes the data for an address, and drops a name such as `a:b`.
@@ -59,9 +60,16 @@ export const SANITIZE_OPTIONS = {
 // What is shown in the end: the same, plus what Markdown and fromTags add. The tree spells attributes as properties.
 const SHOWN_ELEMENTS = new Set([...ALLOWED_TAGS, 'h4', 'h5', 'h6', 'iframe']);
 
-const SHOWN_PROPERTIES = new Set(['src', 'alt', 'className', 'href', 'loading', 'type', 'style', 'customlink', 'title', 'start', 'dataName', 'dataEmoji', 'dataImage']);
+const SHOWN_PROPERTIES = new Set(['src', 'alt', 'className', 'href', 'loading', 'type', 'style', 'customlink', 'title', 'dataName', 'dataEmoji', 'dataImage']);
 const PICTURE_PROPERTIES = new Set([...SHOWN_PROPERTIES, 'width']);
+const NUMBERED_LIST_PROPERTIES = new Set([...SHOWN_PROPERTIES, 'start']);
 const EMBED_PROPERTIES = new Set(['dataYt', 'dataTw', 'dataKick', 'className', 'allow', 'src', 'width', 'height', 'style']);
+
+const PROPERTIES_BY_TAG = new Map([
+  ['iframe', EMBED_PROPERTIES],
+  ['img', PICTURE_PROPERTIES],
+  ['ol', NUMBERED_LIST_PROPERTIES],
+]);
 
 // The classes that fromTags writes, and the ones for the colours of code, such as `hljs-title class_ inherited__`.
 const CLASS_REGEX = /^(?:markdown-(?:user-icon|user-name|emoji|embed-video)|permission-(?:male|female|lv-\d+)|hljs(?:-[\w-]+)?|language-.+|[a-z]+_+)$/;
@@ -122,11 +130,12 @@ function limitValue(tagName: string, name: string, value: PropertyValue): Proper
     return classes.length > 0 ? (classes as string[]) : null;
   }
 
+  if (name === 'start') return Number.isInteger(value) ? value : null;
   return name === 'style' && tagName !== 'iframe' ? limitStyle(String(value)) || null : value;
 }
 
 function limitProperties({ tagName, properties }: MarkdownElement): MarkdownElement['properties'] {
-  const names = tagName === 'iframe' ? EMBED_PROPERTIES : tagName === 'img' ? PICTURE_PROPERTIES : SHOWN_PROPERTIES;
+  const names = PROPERTIES_BY_TAG.get(tagName) ?? SHOWN_PROPERTIES;
 
   return Object.fromEntries(
     Object.entries(properties)

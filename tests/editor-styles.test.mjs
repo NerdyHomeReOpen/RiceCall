@@ -4,10 +4,11 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ReactMarkdown from 'react-markdown';
 
+import DOMPurify from './dompurify-stub.mjs';
 import { openBox } from './editor-stubs.mjs';
 
 const { EMOJIS, FONT_LIST, TEXT_SIZES } = await import('@/constants');
-const { REHYPE_PLUGINS } = await import('@/utils/markdown-allowlist');
+const { REHYPE_PLUGINS, SANITIZE_OPTIONS } = await import('@/utils/markdown-allowlist');
 const { fromTags } = await import('@/utils/tag-converter');
 const CODE = '// note\nclass A extends B {\n  run(a) {\n    return this.x(`${a}`);\n  }\n}';
 const PICTURE = { src: 'https://ricecall.com/a.png', alt: 'a.png' };
@@ -43,6 +44,13 @@ const CONTENTS = {
   'a title in the middle': (editor) => editor.chain().insertContent('text').setHeading({ level: 2 }).setTextAlign('center').run(),
   'a list': (editor) => editor.chain().insertContent('text').toggleBulletList().run(),
   'a list with numbers': (editor) => editor.chain().insertContent('text').toggleOrderedList().run(),
+  'a list with numbers from 5': (editor) => editor.chain().insertContent('text').toggleOrderedList().updateAttributes('orderedList', { start: 5 }).run(),
+  'struck text': (editor) => {
+    editor.commands.toggleStrike();
+    write(editor, 'text ');
+    editor.chain().setColor('#ff0000').setFontSize('24px').toggleBold().run();
+    write(editor, 'text');
+  },
   'code with colours': (editor) => {
     editor.commands.setCodeBlock({ language: 'js' });
     write(editor, CODE);
@@ -50,6 +58,9 @@ const CONTENTS = {
   'an emoji': (editor) => editor.chain().insertContent('text').insertEmoji({ code: EMOJIS[0].code }).run(),
   'a picture': (editor) => editor.chain().insertContent('text').insertImage(PICTURE).run(),
 };
+
+// What the editor has to write for these, so that a command that does nothing is noticed.
+const MARKUP = { 'a list with numbers from 5': '<ol start="5"', 'struck text': '<s>' };
 
 const [rehypeRaw, rehypeHighlight] = REHYPE_PLUGINS;
 
@@ -63,7 +74,8 @@ for (const name of ['announcement', 'serverAnnouncement', 'message', 'directMess
       await box.commands(fill);
       const content = await box.saved();
       assert.ok(content, what);
-      assert.equal(show(content, REHYPE_PLUGINS), show(content, [rehypeRaw, rehypeHighlight]), what);
+      if (MARKUP[what]) assert.ok(content.includes(MARKUP[what]), what);
+      assert.equal(show(DOMPurify.sanitize(content, SANITIZE_OPTIONS), REHYPE_PLUGINS), show(content, [rehypeRaw, rehypeHighlight]), what);
     }
   });
 }
