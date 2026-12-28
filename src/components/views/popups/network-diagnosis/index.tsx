@@ -326,7 +326,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
               {result.mtr.hops.map((hop, hopIndex) => (
                 <tr key={hopIndex}>
                   <td>{hop.hop || hopIndex + 1}</td>
-                  <td className="max-w-[180px] overflow-hidden text-ellipsis whitespace-nowrap" title={hop.host || hop.ip}>
+                  <td className="max-w-[180px] overflow-hidden text-ellipsis whitespace-nowrap" data-tooltip={hop.host || hop.ip}>
                     {hop.host || hop.ip}
                   </td>
                   <td className={getLossClassName(hop.loss)}>{hop.loss}%</td>

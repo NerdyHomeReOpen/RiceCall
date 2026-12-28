@@ -52,23 +52,38 @@ const PersonHeader: React.FC<PersonHeaderProps> = React.memo(({ id, userId, targ
         <div className="flex gap-[5px]">
           <div className={`flex gap-[5px] ${isFriend ? 'w-[115px]' : 'w-[73px]'}`}>
             {isFriend ? (
-              <button type="button" className={`${BUTTON_CLASS} ${buttonSize} bg-[url('/im/Fileshare.png')]`} title={t('send-file')} disabled />
+              <button type="button" className={`${BUTTON_CLASS} ${buttonSize} bg-[url('/im/Fileshare.png')]`} aria-label={t('send-file')} data-tooltip={t('send-file')} disabled />
             ) : (
-              <button type="button" className={`${BUTTON_CLASS} ${buttonSize} bg-[url('/im/AddContact.png')]`} title={t('add-friend')} onClick={handleApplyFriendButtonClick} />
+              <button
+                type="button"
+                className={`${BUTTON_CLASS} ${buttonSize} bg-[url('/im/AddContact.png')]`}
+                aria-label={t('add-friend')}
+                data-tooltip={t('add-friend')}
+                onClick={handleApplyFriendButtonClick}
+              />
             )}
             {isBlocked ? (
-              <button type="button" className={`${BUTTON_CLASS} ${buttonSize} bg-[url('/im/UnblockUser.PNG')]`} title={t('unblock')} onClick={handleUnblockUserButtonClick} />
+              <button
+                type="button"
+                className={`${BUTTON_CLASS} ${buttonSize} bg-[url('/im/UnblockUser.PNG')]`}
+                aria-label={t('unblock')}
+                data-tooltip={t('unblock')}
+                onClick={handleUnblockUserButtonClick}
+              />
             ) : (
               <button
                 type="button"
                 className={`${BUTTON_CLASS} ${buttonSize} ${isFriend ? "bg-[url('/im/BlockUser.png')]" : "bg-[url('/im/blacklist.png')]"}`}
-                title={t('block')}
+                aria-label={t('block')}
+                data-tooltip={t('block')}
                 onClick={handleBlockUserButtonClick}
               />
             )}
-            {isFriend && <button type="button" className={`${BUTTON_CLASS} ${buttonSize} bg-[url('/im/InviteTempGroup.png')]`} title={t('temporary-chat')} disabled />}
+            {isFriend && (
+              <button type="button" className={`${BUTTON_CLASS} ${buttonSize} bg-[url('/im/InviteTempGroup.png')]`} aria-label={t('temporary-chat')} data-tooltip={t('temporary-chat')} disabled />
+            )}
           </div>
-          <button type="button" className={`${BUTTON_CLASS} w-[32px] h-[32px] bg-[url('/im/report.png')]`} title={t('report')} onClick={handleReportButtonClick} />
+          <button type="button" className={`${BUTTON_CLASS} w-[32px] h-[32px] bg-[url('/im/report.png')]`} aria-label={t('report')} data-tooltip={t('report')} onClick={handleReportButtonClick} />
         </div>
       </div>
       <WindowButtons id={id} />

@@ -84,7 +84,7 @@ const SettingList: React.FC<SettingListProps> = React.memo(({ title, action, foo
             type="text"
             className="search-input flex-1 min-w-0 p-0 border-0"
             placeholder={t('search-placeholder')}
-            title={t('search-placeholder')}
+            data-tooltip={t('search-placeholder')}
             value={query}
             onChange={handleQueryChange}
           />

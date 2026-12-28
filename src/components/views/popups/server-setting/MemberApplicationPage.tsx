@@ -88,8 +88,8 @@ const ServerSettingApplicationRow: React.FC<ServerSettingApplicationRowProps> = 
 
   return (
     <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td title={application.sender.name}>{application.sender.name}</td>
-      <td title={application.description}>{application.description}</td>
+      <td data-tooltip={application.sender.name}>{application.sender.name}</td>
+      <td data-tooltip={application.description}>{application.description}</td>
       <td>{new Date(application.sentAt).toLocaleDateString()}</td>
     </tr>
   );

@@ -374,7 +374,7 @@ const ServerPageContent: React.FC = React.memo(() => {
           <div
             className={`flex items-center h-[24px] px-[5px] text-text-color-quaternary whitespace-nowrap cursor-pointer before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/music_bkg.png')] ${isMixModeActive ? 'before:bg-position-[-18px_0] before:animate-mixing' : 'before:bg-position-[0_0]'}`}
             onClick={handleMixingButtonClick}
-            title={isMixModeActive ? t('mixing-on') : t('mixing-off')}
+            data-tooltip={isMixModeActive ? t('mixing-on') : t('mixing-off')}
           >
             {t('mixing')}
           </div>

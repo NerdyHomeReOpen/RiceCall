@@ -39,14 +39,21 @@ const WindowButtons: React.FC<WindowButtonsProps> = React.memo(({ id }) => {
 
   return (
     <div className="absolute top-[6px] right-[7px] flex gap-[5px]">
-      <button type="button" className={`${BUTTON_CLASS} bg-[url('/im/icon_Minsize.png')]`} title={t('minimize')} onClick={handleMinimizeButtonClick} />
+      <button type="button" className={`${BUTTON_CLASS} bg-[url('/im/icon_Minsize.png')]`} aria-label={t('minimize')} data-tooltip={t('minimize')} onClick={handleMinimizeButtonClick} />
       {isMaximized ? (
-        <button type="button" className={`${BUTTON_CLASS} bg-[url('/im/icon_Restore.png')]`} title={t('restore')} onClick={handleRestoreButtonClick} />
+        <button type="button" className={`${BUTTON_CLASS} bg-[url('/im/icon_Restore.png')]`} aria-label={t('restore')} data-tooltip={t('restore')} onClick={handleRestoreButtonClick} />
       ) : (
         // On the web a window cannot be maximized.
-        <button type="button" className={`${BUTTON_CLASS} bg-[url('/im/icon_Maxsize.png')]`} title={t('maximize')} onClick={handleMaximizeButtonClick} disabled={!isElectron()} />
+        <button
+          type="button"
+          className={`${BUTTON_CLASS} bg-[url('/im/icon_Maxsize.png')]`}
+          aria-label={t('maximize')}
+          data-tooltip={t('maximize')}
+          onClick={handleMaximizeButtonClick}
+          disabled={!isElectron()}
+        />
       )}
-      <button type="button" className={`${BUTTON_CLASS} bg-[url('/im/icon_Close.png')]`} title={t('close')} onClick={handleCloseButtonClick} />
+      <button type="button" className={`${BUTTON_CLASS} bg-[url('/im/icon_Close.png')]`} aria-label={t('close')} data-tooltip={t('close')} onClick={handleCloseButtonClick} />
     </div>
   );
 });

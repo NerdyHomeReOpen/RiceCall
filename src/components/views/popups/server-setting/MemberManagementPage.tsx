@@ -64,13 +64,13 @@ const ServerSettingMemberRow: React.FC<ServerSettingMemberRowProps> = React.memo
 
   return (
     <tr className={`${isSelected ? 'selected' : ''}`} onClick={handleClick} onContextMenu={handleContextMenu}>
-      <td title={member.properties.nickname || member.name}>
+      <td data-tooltip={member.properties.nickname || member.name}>
         <div className={`member ${member.properties.nickname ? 'highlight' : ''}`}>
           <div className={`permission-${member.gender} permission-lv-${member.properties.serverPermissionLevel}`} />
           <div className="min-w-0 truncate">{member.properties.nickname || member.name}</div>
         </div>
       </td>
-      <td title={getPermissionText(member.properties.serverPermissionLevel)}>{getPermissionText(member.properties.serverPermissionLevel)}</td>
+      <td data-tooltip={getPermissionText(member.properties.serverPermissionLevel)}>{getPermissionText(member.properties.serverPermissionLevel)}</td>
       <td>{member.properties.contribution}</td>
       <td>{new Date(member.properties.joinedAt).toLocaleDateString()}</td>
     </tr>

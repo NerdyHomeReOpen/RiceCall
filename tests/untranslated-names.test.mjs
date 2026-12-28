@@ -181,8 +181,8 @@ test('the button of a minimised popup shows the name as it was typed', async (t)
   for (const name of NAMES) {
     const container = await VERSIONS.web(t, 'channelSetting', NAMED_POPUPS.channelSetting(name));
     await perform(() => eventEmitter.emit('minimize-popup', 'channelSetting'));
-    const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes.title !== undefined);
-    assert.deepEqual([button.attributes.title, textOf(button)], [name, name]);
+    const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes['data-tooltip'] !== undefined);
+    assert.deepEqual([button.attributes['data-tooltip'], textOf(button)], [name, name]);
   }
 });
 
@@ -190,15 +190,15 @@ test('the button of a minimised popup changes with the language', async (t) => {
   const container = await VERSIONS.web(t, 'channelSetting', { server, channel: lobby, channelMembers: [] });
   await perform(() => eventEmitter.emit('minimize-popup', 'channelSetting'));
   await perform(() => changeLocale('en-US'));
-  const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes.title !== undefined);
-  assert.deepEqual([button.attributes.title, textOf(button)], ['Lounge', 'Lounge']);
+  const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes['data-tooltip'] !== undefined);
+  assert.deepEqual([button.attributes['data-tooltip'], textOf(button)], ['Lounge', 'Lounge']);
 });
 
 test('the title bar and the button of a minimised popup do not translate the title they are given', async (t) => {
   for (const title of NAMES) {
     assert.equal(titleOf(await show(t, createElement(PopupHeader, { title, buttons: [], popupType: 'channelSetting' }))), title);
     const button = (await show(t, createElement(MaximizedPopup, { id: 'popup', title, buttons: [] }))).find((node) => node.nodeName === 'BUTTON');
-    assert.deepEqual([button.attributes.title, textOf(button)], [title, title]);
+    assert.deepEqual([button.attributes['data-tooltip'], textOf(button)], [title, title]);
   }
 });
 

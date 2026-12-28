@@ -422,7 +422,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
                 <button
                   type="button"
                   className="shrink-0 w-[11px] h-[10px] mt-[2px] cursor-pointer bg-transparent bg-[url('/im/FileClose.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-11px_0]"
-                  title={t('close')}
+                  aria-label={t('close')}
+                  data-tooltip={t('close')}
                   onClick={handleCloseNoticeButtonClick}
                 />
               </div>
@@ -445,7 +446,13 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
               <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={handleUnreadMessageAlertClick} />
             </div>
             <div className="flex shrink-0 gap-[5px] h-[26px] pt-[2px] pr-[10px] pl-[8px] [border-image:url('/im/font-bar.png')_1_2_1_300_fill/1px_2px_1px_300px]">
-              <button type="button" className="message-tool-button before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/FontButton.png')]" title={t('font')} disabled />
+              <button
+                type="button"
+                className="message-tool-button before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/FontButton.png')]"
+                aria-label={t('font')}
+                data-tooltip={t('font')}
+                disabled
+              />
               <button
                 type="button"
                 className="message-tool-button before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/FaceButton.png')]"
@@ -481,7 +488,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
               <button
                 type="button"
                 className="shrink-0 self-center w-[50px] h-[34px] mr-[-2px] cursor-pointer bg-transparent bg-[url('/im/icon_enter.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-50px_0] active:bg-position-[-100px_0] disabled:opacity-50"
-                title={t('send')}
+                aria-label={t('send')}
+                data-tooltip={t('send')}
                 onClick={handleSendButtonClick}
                 disabled={!canSend}
               />

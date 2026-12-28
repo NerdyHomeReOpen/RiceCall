@@ -77,10 +77,10 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
         <div className={`permission-${event.gender} permission-lv-${event.properties.effectivePermissionLevel}`} />
         <div className="truncate">{event.properties.nickname || event.name}</div>
       </div>
-      <div className={`truncate ${isEntering ? 'text-status-join' : 'text-status-leave'}`} title={actionText}>
+      <div className={`truncate ${isEntering ? 'text-status-join' : 'text-status-leave'}`} data-tooltip={actionText}>
         {actionText}
       </div>
-      <div className="text-text-color-quinary" title={getFormatDate(event.timestamp, 'all')}>
+      <div className="text-text-color-quinary" data-tooltip={getFormatDate(event.timestamp, 'all')}>
         {getFormatDate(event.timestamp, 't')}
       </div>
     </div>

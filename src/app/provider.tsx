@@ -24,6 +24,8 @@ import ImageViewerProvider from '@/providers/ImageViewer';
 import InAppPopupProvider from '@/providers/InAppPopup';
 import TextFieldMenu from '@/providers/TextFieldMenu';
 
+import Tooltip from '@/components/ui/tooltip';
+
 interface ProvidersProps {
   children: React.ReactNode;
 }
@@ -103,6 +105,7 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
           </SoundPlayerProvider>
         </ContextMenuProvider>
       </LoadingProvider>
+      <Tooltip />
     </Provider>
   );
 };

@@ -30,7 +30,7 @@ const RequestItem: React.FC<RequestItemProps> = React.memo(({ avatarUrl, name, a
         <div className="flex gap-[7px] items-center h-[18px] mb-[5px] text-text-color-secondary">
           <div className="truncate">{name}</div>
           {account && <div className="shrink-0">(@{account})</div>}
-          <div className="shrink-0 ml-auto text-request-time" title={getFormatTimestamp(sentAt)}>
+          <div className="shrink-0 ml-auto text-request-time" data-tooltip={getFormatTimestamp(sentAt)}>
             {getFormatTimeDiff(sentAt)}
           </div>
         </div>

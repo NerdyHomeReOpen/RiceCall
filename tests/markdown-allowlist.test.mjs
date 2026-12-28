@@ -21,7 +21,7 @@ test('the message component renders with the allowlist', () => {
 test('Markdown keeps its elements and attributes', () => {
   assert.equal(render('#### Title'), '<h4>Title</h4>');
   assert.equal(render('3. three'), '<ol start="3">\n<li>three</li>\n</ol>');
-  assert.equal(render('[link](https://ricecall.com "tip")'), '<p><a href="https://ricecall.com" title="tip">link</a></p>');
+  assert.equal(render('[link](https://ricecall.com "tip")'), '<p><a href="https://ricecall.com" data-tooltip="tip">link</a></p>');
   assert.equal(render('![image](https://ricecall.com/a.png)'), '<p><img src="https://ricecall.com/a.png" alt="image"/></p>');
   assert.match(render('```js\nconst a = 1;\n```'), /<pre><code class="hljs language-js"><span class="hljs-keyword">const<\/span>/);
 });
@@ -57,7 +57,7 @@ test('the three video embeds keep their address', () => {
 
 test('other elements, attributes and embeds are left out', () => {
   assert.equal(render('<form>a</form>'), '');
-  assert.equal(render('<span title="tip" lang="en">text</span>'), '<p><span title="tip">text</span></p>');
+  assert.equal(render('<span title="tip" lang="en">text</span>'), '<p><span data-tooltip="tip">text</span></p>');
   assert.equal(render('<iframe src="https://ricecall.com"></iframe>'), '');
   assert.equal(render('<iframe data-yt="abc" src="https://ricecall.com"></iframe>'), '');
 });
@@ -83,4 +83,10 @@ test('a video in front of a text that was written in Markdown leaves its format 
   assert.match(shownVideo, /^<iframe data-yt="abc"/);
   assert.equal(shownText.join('').trim(), render(text));
   assert.equal(joinAnnouncement(splitAnnouncement(announcement)), announcement);
+});
+
+test('a title becomes the tooltip of the App, and a text cannot ask for one itself', () => {
+  assert.equal(render('![image](https://ricecall.com/a.png "tip")'), '<p><img src="https://ricecall.com/a.png" alt="image" data-tooltip="tip"/></p>');
+  assert.equal(render('<span data-tooltip="tip">text</span>'), '<p><span>text</span></p>');
+  assert.equal(render('<span title="tip" data-tooltip="other">text</span>'), '<p><span data-tooltip="tip">text</span></p>');
 });
