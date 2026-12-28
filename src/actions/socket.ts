@@ -4,6 +4,8 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { Env } from '@/utils/env';
+
 import { openAlertDialog, openApplyMember, openChannelPassword } from './popup';
 
 export function acceptMemberInvitation(serverId: Types.Server['serverId']): void {
@@ -151,6 +153,19 @@ export function forbidMemberVoiceInChannel(userId: Types.User['userId'], serverI
 
 export function increaseMemberQueueTime(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {
   ipc.socket.send('increaseUserQueueTime', { serverId, channelId, userId });
+}
+
+// submit runs the sending, for a window that has more to do with it.
+export function inviteFriendsToServer(
+  friendIds: Types.User['userId'][],
+  server: Pick<Types.Server, 'name' | 'specialId' | 'displayId'>,
+  submit: (send: () => void) => unknown = (send) => send(),
+): void {
+  openAlertDialog(t('invite-friend-to-server-confirm', { '0': friendIds.length, '1': server.name }), () => {
+    const invitationLink = `${Env.get().WEBSITE_PUBLIC_URL}/join?serverDisplayId=${server.specialId || server.displayId}`;
+    const content = `<a href='${invitationLink}' type='invitation' customLink='true' >${invitationLink}</a>`;
+    submit(() => friendIds.forEach((friendId) => sendMessage(friendId, { type: 'dm', content })));
+  });
 }
 
 export function joinQueue(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], position?: number): void {

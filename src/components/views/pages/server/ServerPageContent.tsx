@@ -92,6 +92,7 @@ const ServerPageContent: React.FC = React.memo(() => {
   });
 
   const { buildContextMenu: buildMessageAreaContextMenu } = useMessageAreaContextMenu({
+    messageAreaRef,
     isAnnouncementVisible: centralAreaMode === 'announcement',
     onOpenAnnouncement: () => setCentralAreaMode('announcement'),
     onClearMessages: () => {

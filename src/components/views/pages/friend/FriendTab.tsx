@@ -43,6 +43,11 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
     shallowEqual,
   );
 
+  const currentServer = useAppSelector((state) => {
+    const { serverId, name, specialId, displayId } = state.currentServer.data;
+    return { serverId, name, specialId, displayId };
+  }, shallowEqual);
+
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `friend-${friend.userId}`, shallowEqual);
   const [friendCurrentServer, setFriendCurrentServer] = useState<Types.Server | null>(null);
@@ -56,13 +61,22 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
   const isSignatureVisible = !isPending && !displayedServer;
   const hasVip = friend.vip > 0;
   const hasNote = friend.properties.note !== '' && friend.properties.note !== null;
-  const { buildContextMenu: buildFriendTabContextMenu } = useFriendTabContextMenu({ user, friend, friendGroups, defaultFriendGroup });
+  const isSameServer = user.currentServerId === friendCurrentServer?.serverId;
 
   const handleServerNameClick = () => {
-    const isSameServer = user.currentServerId === friendCurrentServer?.serverId;
     if (getIsLoading() || !friendCurrentServer || isSameServer) return;
     loadServer(friendCurrentServer.serverId, friendCurrentServer.specialId || friendCurrentServer.displayId);
   };
+
+  const { buildContextMenu: buildFriendTabContextMenu } = useFriendTabContextMenu({
+    user,
+    friend,
+    friendGroups,
+    defaultFriendGroup,
+    currentServer,
+    canJoinFriendServer: !!displayedServer && !isSameServer,
+    onJoinFriendServer: handleServerNameClick,
+  });
 
   const handleTabClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));

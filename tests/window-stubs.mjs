@@ -22,14 +22,26 @@ registerHooks({
 });
 
 // What the windows ask the main process to do.
-export const calls = { sent: [], opened: [], closed: [] };
+export const calls = { sent: [], opened: [], closed: [], edited: [] };
+
+const listeners = new Map();
+
+// What the main process or another window tells the open one.
+export const tell = (channel, ...args) => act(async () => listeners.get(channel)?.forEach((listener) => listener(...args)));
 
 window.ipcRenderer = new Proxy(
   {
     socketSend: (event, data) => void calls.sent.push([event, data]),
     openPopup: (type) => void calls.opened.push(type),
     closePopup: (id) => void calls.closed.push(id),
+    editText: (command) => void calls.edited.push(command),
+    getEnv: () => ({ WEBSITE_PUBLIC_URL: 'https://website.example' }),
     getFontList: () => [],
+    listen: (channel, listener) => {
+      listeners.set(channel, (listeners.get(channel) ?? new Set()).add(listener));
+      return () => listeners.get(channel).delete(listener);
+    },
+    eventEmitter: { removeAllListeners: (channel) => void listeners.delete(channel) },
   },
   { get: (own, name) => own[name] ?? (String(name).startsWith('fetch') ? async () => ({ ok: true, data: [] }) : () => noop) },
 );
@@ -69,6 +81,7 @@ export async function draw(t, element) {
     all,
     text: () => textOf(container),
     withText,
+    rightClick: (target) => act(async () => target.dispatch('contextmenu')),
     click: (target) => act(async () => (typeof target === 'string' ? withText(target)[0] : target).dispatch('click')),
     // The browser turns the box over before the page hears the click.
     toggle: (box) =>

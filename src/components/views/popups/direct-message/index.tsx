@@ -19,6 +19,7 @@ import { DEFAULT_FONT_SIZE, MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN } fr
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
+import { useDirectMessageAreaContextMenu } from '@/hooks/context-menus/useDirectMessageAreaContextMenu';
 
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
@@ -68,7 +69,7 @@ function shakeBody(): void {
 
 const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, target }) => {
   const { t } = useTranslation();
-  const { showEmojiPicker } = useContextMenu();
+  const { showContextMenu, showEmojiPicker } = useContextMenu();
 
   const editor = useEditor({
     extensions: [
@@ -131,6 +132,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   const hasVip = target.vip > 0;
   const badges = target.badges;
   const hasBadges = badges.length > 0;
+  const { buildContextMenu: buildMessageAreaContextMenu } = useDirectMessageAreaContextMenu({ messageAreaRef });
 
   const syncStyles = useCallback(() => {
     fontSizeRef.current = editor?.getAttributes('textStyle').fontSize || `${DEFAULT_FONT_SIZE}px`;
@@ -142,6 +144,15 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
     messageAreaRef.current.scrollTo({ top: messageAreaRef.current.scrollHeight, behavior: 'smooth' });
     setIsAtBottom(true);
   }, []);
+
+  const handleMessageAreaContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+    const items = buildMessageAreaContextMenu();
+    if (!items.some((item) => item.isShown)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const { clientX: x, clientY: y } = e;
+    showContextMenu(x, y, 'right-bottom', items);
+  };
 
   const handleInputPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
     const items = e.clipboardData.items;
@@ -423,7 +434,12 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
                 <div className="ml-[5px] truncate leading-[20px] text-text-official">{t('is-official')}</div>
               </div>
             )}
-            <div ref={messageAreaRef} onScroll={handleScroll} className="flex flex-1 flex-col min-h-0 mt-[10px] ml-[5px] px-[5px] overflow-x-hidden overflow-y-scroll">
+            <div
+              ref={messageAreaRef}
+              className="flex flex-1 flex-col min-h-0 mt-[10px] ml-[5px] px-[5px] overflow-x-hidden overflow-y-scroll"
+              onScroll={handleScroll}
+              onContextMenu={handleMessageAreaContextMenu}
+            >
               <MessageContent messages={directMessages} />
               <div className="min-h-[10px]" />
               <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={handleUnreadMessageAlertClick} />

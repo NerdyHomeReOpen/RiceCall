@@ -101,7 +101,7 @@ export class Node {
 
   dispatch(type, relatedTarget = null, details = {}) {
     let isStopped = false;
-    const event = { ...details, type, target: this, relatedTarget, bubbles: true, timeStamp: 0, preventDefault: noop, stopPropagation: () => void (isStopped = true) };
+    const event = { preventDefault: noop, ...details, type, target: this, relatedTarget, bubbles: true, timeStamp: 0, stopPropagation: () => void (isStopped = true) };
     const path = [];
     for (let node = this; node; node = node.parentNode) path.push(node);
 
