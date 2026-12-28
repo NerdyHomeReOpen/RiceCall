@@ -86,6 +86,7 @@ export async function draw(t, element) {
     withText,
     rightClick: (target) => act(async () => target.dispatch('contextmenu')),
     click: (target) => act(async () => (typeof target === 'string' ? withText(target)[0] : target).dispatch('click')),
+    doubleClick: (target) => act(async () => target.dispatch('dblclick')),
     // The browser turns the box over before the page hears the click.
     toggle: (box) =>
       act(async () => {

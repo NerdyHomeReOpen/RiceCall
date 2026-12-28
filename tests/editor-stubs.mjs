@@ -154,7 +154,9 @@ const handleAnnouncementChange = (value, isValid) => {
 };
 
 const BOXES = {
-  announcement: () => createElement(AnnouncementEditor, { announcement, onChange: handleAnnouncementChange }),
+  // Only the announcement of a channel has a field for a video.
+  announcement: () => createElement(AnnouncementEditor, { announcement, hasVideoField: true, onChange: handleAnnouncementChange }),
+  serverAnnouncement: () => createElement(AnnouncementEditor, { announcement, onChange: handleAnnouncementChange }),
   message: () => createElement(MessageInputBox),
   directMessage: () => createElement(DirectMessagePopup, { id: 'directMessage-other', target }),
 };
@@ -164,7 +166,7 @@ let target = getDefaultUser({ userId: 'other' });
 // The person that the next window for private messages is opened for.
 export const setTarget = (user) => void (target = getDefaultUser({ userId: 'other', ...user }));
 
-// Opens one of the three boxes, the announcement editor with what was saved before. `saved` is the announcement that would be saved, or what a press of Enter sends.
+// Opens one of the boxes, an announcement editor with what was saved before. `saved` is the announcement that would be saved, or what a press of Enter sends.
 export async function openBox(t, name, content = '') {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   const container = document.body.appendChild(new Node(1, 'DIV'));
@@ -192,8 +194,8 @@ export async function openBox(t, name, content = '') {
     });
   };
 
-  // React sets the name of an input as a property.
-  const field = (name) => container.find((node) => node.name === name);
+  // React sets the name of an input as a property, and the one of a list as an attribute.
+  const field = (name) => container.find((node) => (node.name ?? node.attributes?.name) === name);
 
   // The buttons with a title in the order of the page. One that cannot be used is grey and takes neither the mouse nor the keyboard.
   const buttons = () => {
@@ -234,6 +236,11 @@ export async function openBox(t, name, content = '') {
         field(name).value = value;
         field(name).dispatch('input');
       }),
+    choose: (name, value) =>
+      act(async () => {
+        field(name).value = value;
+        field(name).dispatch('change');
+      }),
     leave: (name) => act(async () => field(name).dispatch('focusout')),
     // A browser changes the check box before it reports the click.
     click: (name) =>
@@ -270,7 +277,7 @@ export async function openBox(t, name, content = '') {
     // What the box shows while it is edited.
     shown: () => view.editor.getHTML(),
     saved: async () => {
-      if (name === 'announcement') return announcement;
+      if (/announcement/i.test(name)) return announcement;
       await press('Enter');
       return sent.at(-1) ?? null;
     },

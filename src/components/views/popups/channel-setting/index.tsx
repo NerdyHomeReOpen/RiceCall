@@ -139,6 +139,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
         <AnnouncementSettingPage
           isVisible={activePage === 'announcement'}
           announcement={channel.announcement}
+          hasVideoField
           isReadOnly={isReadOnly}
           targetServerId={server.serverId}
           targetChannelId={channel.channelId}

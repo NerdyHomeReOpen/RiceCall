@@ -32,15 +32,17 @@ import VideoField from './VideoField';
 interface AnnouncementEditorProps {
   announcement: string;
   showPreview?: boolean;
+  // Without it, a video that an announcement already has stays in the text.
+  hasVideoField?: boolean;
   onChange: (announcement: string, isVideoLinkValid: boolean) => void;
   targetServerId?: string;
   targetChannelId?: string;
 }
 
-const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ announcement, showPreview = false, onChange, targetServerId, targetChannelId }) => {
+const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ announcement, showPreview = false, hasVideoField = false, onChange, targetServerId, targetChannelId }) => {
   const { t } = useTranslation();
   const { showColorPicker, showEmojiPicker } = useContextMenu();
-  const [openedParts] = useState(() => splitAnnouncement(announcement));
+  const [openedParts] = useState(() => (hasVideoField ? splitAnnouncement(announcement) : { video: null, text: announcement }));
   const [videoForm, setVideoForm] = useState(() => toVideoForm(openedParts.video));
   const textRef = useRef(openedParts.text);
 
@@ -68,6 +70,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
   const [fontSize, setFontSize] = useState(`${DEFAULT_FONT_SIZE}px`);
   const [fontFamily, setFontFamily] = useState('Arial');
   const [textColor, setTextColor] = useState('#000000');
+  const fonts = FONT_LIST.map((font) => ({ name: 'translationKey' in font ? t(font.translationKey) : font.label, value: font.value }));
 
   const syncStyles = useCallback(() => {
     setIsBold(editor?.isActive('bold') || false);
@@ -214,16 +217,20 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
         <>
           <div className="flex flex-1 flex-col min-h-0 border border-popup-box-border">
             <div className="announcement-toolbar">
-              <div className="select-box w-[8.75em] min-w-0 mr-[3px]" data-tooltip={FONT_LIST.find((font) => font.value === fontFamily)?.label}>
-                <select className="text-ellipsis" value={fontFamily} onChange={handleFontFamilyChange}>
-                  {FONT_LIST.map((font) => (
-                    <option key={font.value} value={font.value}>
-                      {font.label}
+              <div className="select-box grid shrink-0 w-max min-w-[7.75em]" data-tooltip={(fonts.find((font) => font.value === fontFamily) ?? fonts[0]).name}>
+                {/* The box grows for the first name, which is long in some languages, but not for the name of a font. */}
+                <div className="h-0 pr-[20px] pl-[5px] col-start-1 row-start-1 overflow-hidden whitespace-nowrap invisible">{fonts[0].name}</div>
+                <select name="font-family" className="col-start-1 row-start-1 w-0 min-w-full text-ellipsis" value={fontFamily} onChange={handleFontFamilyChange}>
+                  {fonts.map(({ name, value }) => (
+                    <option key={value} value={value}>
+                      {name}
                     </option>
                   ))}
                 </select>
               </div>
-              <div className="select-box w-[4.2em] min-w-0 mr-[6px]">
+              {/* The spaces beside the font sizes give way when the first name needs more room. */}
+              <div className="shrink-99 w-[8px] min-w-[3px]" />
+              <div className="select-box w-[4.2em] min-w-0">
                 <select value={fontSize} onChange={handleFontSizeChange}>
                   {Array.from({ length: 17 }, (_, i) => (
                     <option key={i} value={`${i + 8}px`}>
@@ -232,6 +239,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
                   ))}
                 </select>
               </div>
+              <div className="shrink-99 w-[13px] min-w-[3px]" />
               <div className={`tool-button mr-[6px] ${isBold ? 'active' : ''}`} onClick={handleBoldClick}>
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16">
                   <path d="M8.21 13c2.106 0 3.412-1.087 3.412-2.823 0-1.306-.984-2.283-2.324-2.386v-.055a2.176 2.176 0 0 0 1.852-2.14c0-1.51-1.162-2.46-3.014-2.46H3.843V13zM5.908 4.674h1.696c.963 0 1.517.451 1.517 1.244 0 .834-.629 1.32-1.73 1.32H5.908V4.673zm0 6.788V8.598h1.73c1.217 0 1.88.492 1.88 1.415 0 .943-.643 1.449-1.832 1.449H5.907z" />
@@ -288,7 +296,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               maxLength={1000}
             />
           </div>
-          <VideoField form={videoForm} onFormChange={handleVideoFormChange} />
+          {hasVideoField && <VideoField form={videoForm} onFormChange={handleVideoFormChange} />}
         </>
       ) : (
         <div className="editable-markdown-container bg-card-background border-popup-box-border">

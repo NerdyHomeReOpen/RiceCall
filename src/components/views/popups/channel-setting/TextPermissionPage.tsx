@@ -55,8 +55,8 @@ const TextPermissionPage: React.FC<TextPermissionPageProps> = React.memo(({ isVi
           <input name="forbid-guest-url" type="checkbox" checked={channel.forbidGuestUrl} onChange={handleForbidGuestUrlChange} readOnly={isReadOnly} />
           <div>{t('forbid-guest-url-label')}</div>
         </div>
-        <div className="setting-row min-h-[30px] ml-[20px] px-[3px]">
-          <div>{t('guest-text-max-length-label')}</div>
+        <div className="setting-row gap-0 min-h-[30px] ml-[20px]">
+          <div className="setting-label shrink">{t('guest-text-max-length-label')}:</div>
           <input
             name="guest-text-max-length"
             type="number"
@@ -67,10 +67,10 @@ const TextPermissionPage: React.FC<TextPermissionPageProps> = React.memo(({ isVi
             onChange={handleGuestTextMaxLengthChange}
             readOnly={isReadOnly}
           />
-          <div className="shrink-0">{t('characters')}</div>
+          <div className="shrink-0 pr-[3px] ml-[8px]">{t('characters')}</div>
         </div>
-        <div className="setting-row min-h-[30px] ml-[20px] px-[3px]">
-          <div>{t('guest-text-wait-time-label')}</div>
+        <div className="setting-row gap-0 min-h-[30px] ml-[20px]">
+          <div className="setting-label shrink">{t('guest-text-wait-time-label')}:</div>
           <input
             name="guest-text-wait-time"
             type="number"
@@ -81,10 +81,10 @@ const TextPermissionPage: React.FC<TextPermissionPageProps> = React.memo(({ isVi
             onChange={handleGuestTextWaitTimeChange}
             readOnly={isReadOnly}
           />
-          <div className="shrink-0">{t('second')}</div>
+          <div className="shrink-0 pr-[3px] ml-[8px]">{t('second')}</div>
         </div>
-        <div className="setting-row min-h-[30px] ml-[20px] px-[3px]">
-          <div>{t('guest-text-gap-time-label')}</div>
+        <div className="setting-row gap-0 min-h-[30px] ml-[20px]">
+          <div className="setting-label shrink">{t('guest-text-gap-time-label')}:</div>
           <input
             name="guest-text-gap-time"
             type="number"
@@ -95,7 +95,7 @@ const TextPermissionPage: React.FC<TextPermissionPageProps> = React.memo(({ isVi
             onChange={handleGuestTextGapTimeChange}
             readOnly={isReadOnly}
           />
-          <div className="shrink-0">{t('second')}</div>
+          <div className="shrink-0 pr-[3px] ml-[8px]">{t('second')}</div>
         </div>
       </div>
     </div>

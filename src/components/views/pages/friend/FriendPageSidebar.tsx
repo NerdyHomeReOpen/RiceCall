@@ -2,13 +2,14 @@ import React, { useMemo, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
-import { openCreateFriendGroup, openSearchUser } from '@/actions';
+import { openCreateFriendGroup, openFriendVerification, openSearchUser } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
 
 import { getDefaultFriendGroup } from '@/utils/default';
 
 import FriendGroupTab from './FriendGroupTab';
+import RecentTab from './RecentTab';
 
 const FriendPageSidebar: React.FC = React.memo(() => {
   const { t } = useTranslation();
@@ -21,6 +22,13 @@ const FriendPageSidebar: React.FC = React.memo(() => {
   const blacklistFriendGroup = useMemo(() => getDefaultFriendGroup({ friendGroupId: 'blacklist', name: t('blacklist'), order: 10001 }), [t]);
   const sortedFriendGroups = [defaultFriendGroup, ...friendGroups, strangerFriendGroup, blacklistFriendGroup].sort((a, b) => a.order - b.order);
   const filteredFriends = friends.filter((f) => f.name.toLowerCase().includes(query.toLowerCase()));
+
+  const recentTabs = [
+    { tabId: 'friend-verification', name: t('friend-verification'), iconUrl: '/im/FriendverifyDefault.png', onOpen: openFriendVerification },
+    { tabId: 'system-message', name: t('system-message'), iconUrl: '/im/SysmsgDefault.png' },
+    { tabId: 'stranger-greetings', name: t('stranger-greetings'), iconUrl: '/im/GreetDefault.png' },
+  ].filter(({ name }) => name.toLowerCase().includes(query.toLowerCase()));
+
   const isFriendTab = selectedTabId === 'friend';
   const isRecentTab = selectedTabId === 'recent';
 
@@ -77,8 +85,10 @@ const FriendPageSidebar: React.FC = React.memo(() => {
           ))}
         </div>
       </div>
-      <div className="flex flex-1 flex-col min-w-0 min-h-0 pl-[18px] overflow-y-auto" style={isRecentTab ? {} : { display: 'none' }}>
-        <div className="flex flex-1 flex-col" />
+      <div className="flex-1 min-w-0 min-h-0 pl-[18px] overflow-y-auto [scrollbar-gutter:stable]" style={isRecentTab ? {} : { display: 'none' }} data-list="recent">
+        {recentTabs.map((tab) => (
+          <RecentTab key={tab.tabId} {...tab} />
+        ))}
       </div>
       <div className="flex shrink-0 items-center justify-center min-h-[40px] bg-bottom-bar border-t border-t-bottom-bar-border">
         {/* The space between the buttons shrinks before their texts wrap. */}

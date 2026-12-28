@@ -112,9 +112,9 @@ const SettingList: React.FC<SettingListProps> = React.memo(({ title, action, foo
           <tbody>{children}</tbody>
         </table>
       </div>
-      <div className={`flex shrink-0 gap-[10px] items-center justify-between min-h-[21px] ${footerAction ? '' : 'mt-[5px]'}`}>
+      <div className="flex shrink-0 gap-[10px] items-center justify-between min-h-[22px] mt-[4px]">
         {footerAction}
-        <div className="pr-[2px] ml-auto leading-[15px] text-right">{t('right-click-to-process')}</div>
+        <div className="pr-[2px] ml-auto leading-[16px] text-right">{t('right-click-to-process')}</div>
       </div>
     </div>
   );

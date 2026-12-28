@@ -197,30 +197,50 @@ const fill = (popup, name, value) =>
     popup.field(name).dispatch('input');
   });
 
-for (const [name, open, tab, submit, event] of [
-  ['group', openServer, 'server-announcement', 'save', 'editServer'],
-  ['channel', openChannel, 'channel-announcement', 'confirm', 'editChannel'],
-]) {
-  test(`the announcement of a ${name} cannot be saved with a video link that is not recognized`, async (t) => {
-    sent.length = 0;
-    const popup = await open(t, ServerOwner);
-    await press(popup, 'setting-tab', tab);
-    const isDisabled = () => hasClass(findAll(popup.all('popup-footer')[0], (node) => hasClass(node, 'button') && textOf(node) === submit)[0], 'disabled');
-    await fill(popup, 'video-link', 'hello');
-    assert.equal(isDisabled(), true);
-    await press(popup, 'button', submit);
-    assert.equal(sent.length, 0);
-    await fill(popup, 'video-link', 'youtu.be/abc');
-    assert.equal(isDisabled(), false);
-    await press(popup, 'button', submit);
-    assert.equal(sent[0][0], event);
-    assert.equal(sent[0][1].update.announcement, "<yt data-yt='abc'></yt>");
-  });
+const isGrey = (popup, label) => hasClass(findAll(popup.all('popup-footer')[0], (node) => hasClass(node, 'button') && textOf(node) === label)[0], 'disabled');
 
-  test(`who may not change the announcement of a ${name} sees it without the fields`, async (t) => {
+test('the announcement of a channel cannot be saved with a video link that is not recognized', async (t) => {
+  sent.length = 0;
+  const popup = await openChannel(t, ServerOwner);
+  await press(popup, 'setting-tab', 'channel-announcement');
+  await fill(popup, 'video-link', 'hello');
+  assert.equal(isGrey(popup, 'confirm'), true);
+  await press(popup, 'button', 'confirm');
+  assert.equal(sent.length, 0);
+  await fill(popup, 'video-link', 'youtu.be/abc');
+  assert.equal(isGrey(popup, 'confirm'), false);
+  await press(popup, 'button', 'confirm');
+  assert.equal(sent[0][0], 'editChannel');
+  assert.equal(sent[0][1].update.announcement, "<yt data-yt='abc'></yt>");
+});
+
+test('the announcement of a group has an editor without fields for a video', async (t) => {
+  const popup = await openServer(t, ServerOwner);
+  await press(popup, 'setting-tab', 'server-announcement');
+  assert.equal(popup.all('announcement-toolbar').length, 1);
+  assert.ok(!popup.field('video-link'));
+  assert.equal(isGrey(popup, 'save'), false);
+});
+
+for (const [name, open, tab] of [
+  ['group', openServer, 'server-announcement'],
+  ['channel', openChannel, 'channel-announcement'],
+]) {
+  test(`who may not change the announcement of a ${name} sees it without the fields and the button`, async (t) => {
     const popup = await open(t, Guest);
     await press(popup, 'setting-tab', tab);
-    assert.equal(popup.field('video-link'), null);
+    assert.ok(!popup.field('video-link'));
     assert.equal(popup.all('announcement-toolbar').length, 0);
+    assert.ok(!popup.all('button').some((node) => ['preview', 'edit'].includes(textOf(node))));
+  });
+
+  test(`the preview of the announcement of a ${name} can be opened and closed again`, async (t) => {
+    const popup = await open(t, ServerOwner);
+    await press(popup, 'setting-tab', tab);
+    await press(popup, 'button', 'preview');
+    assert.equal(popup.all('announcement-toolbar').length, 0);
+    await press(popup, 'button', 'edit');
+    assert.equal(popup.all('announcement-toolbar').length, 1);
+    assert.doesNotMatch(textOf(popup.container), /input-announcement/);
   });
 }
