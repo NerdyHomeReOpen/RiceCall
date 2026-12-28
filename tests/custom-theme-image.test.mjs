@@ -43,6 +43,11 @@ globalThis.Image = class {
   }
 };
 
+globalThis.createImageBitmap = async (file) => {
+  if (!file.size || file.size % 4) throw new DOMException('The source image could not be decoded.', 'InvalidStateError');
+  return { close: noop };
+};
+
 globalThis.FileReader = class {
   readAsDataURL(blob) {
     void blob.arrayBuffer().then((buffer) => {
@@ -162,8 +167,8 @@ async function openThemes(t, start, change = noop) {
   return { ...app, choose };
 }
 
-// Chooses a picture in the window, cuts it and waits for what the window does with it.
-async function choosePicture(t, start, picture, change) {
+// Chooses a picture in the window, cuts it to the given result and waits for what the window does with it.
+async function choosePicture(t, start, picture, change, cut = picture) {
   const app = await openThemes(t, start, change);
   await app.choose(picture);
 
@@ -175,7 +180,7 @@ async function choosePicture(t, start, picture, change) {
   app.opened.length = 0;
 
   await act(async () => {
-    app.cut(picture);
+    app.cut(cut);
     await settle();
   });
 
@@ -192,8 +197,15 @@ for (const [version, start] of Object.entries(versions)) {
     assert.deepEqual(app.opened, []);
   });
 
-  test(`${version}: a picture that cannot be read is announced and leaves nothing behind`, async (t) => {
-    const app = await choosePicture(t, start, NO_PICTURE);
+  test(`${version}: a file that is no picture is announced, is not cut and leaves nothing behind`, async (t) => {
+    const app = await openThemes(t, start);
+    await app.choose(NO_PICTURE);
+    assert.deepEqual(app.opened, [['dialogError', { message: 'cannot-read-image', parameter: {} }]]);
+    assert.deepEqual([app.current(), app.themes(), app.files()], [null, [], []]);
+  });
+
+  test(`${version}: a cut picture that cannot be read is announced and leaves nothing behind`, async (t) => {
+    const app = await choosePicture(t, start, PICTURE, noop, NO_PICTURE);
     assert.deepEqual(app.opened, [['dialogAlert', { text: 'cannot-read-image' }]]);
     assert.deepEqual([app.current(), app.themes(), app.files()], [null, [], []]);
   });

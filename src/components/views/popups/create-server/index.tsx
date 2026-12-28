@@ -46,28 +46,27 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const image = e.target.files?.[0];
+    e.target.value = '';
     if (!image || isUploadingRef.current) return;
 
-    image.arrayBuffer().then((arrayBuffer) => {
-      openImageCropper(new Uint8Array(arrayBuffer), async (imageUint8Array) => {
-        isUploadingRef.current = true;
+    openImageCropper(image, async (imageUint8Array) => {
+      isUploadingRef.current = true;
 
-        if (imageUint8Array.length > MAX_FILE_SIZE) {
-          openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
-          isUploadingRef.current = false;
-          return;
+      if (imageUint8Array.length > MAX_FILE_SIZE) {
+        openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
+        isUploadingRef.current = false;
+        return;
+      }
+
+      ipc.api.uploadImage({ folder: 'server', imageName: serverAvatar, imageUint8Array }).then((result) => {
+        if (!result.ok) {
+          showFailure(result.error);
+        } else if (result.data) {
+          setServerAvatar(result.data.imageName);
+          setServerAvatarUrl(result.data.imageUrl);
         }
 
-        ipc.api.uploadImage({ folder: 'server', imageName: serverAvatar, imageUint8Array }).then((result) => {
-          if (!result.ok) {
-            showFailure(result.error);
-          } else if (result.data) {
-            setServerAvatar(result.data.imageName);
-            setServerAvatarUrl(result.data.imageUrl);
-          }
-
-          isUploadingRef.current = false;
-        });
+        isUploadingRef.current = false;
       });
     });
   };

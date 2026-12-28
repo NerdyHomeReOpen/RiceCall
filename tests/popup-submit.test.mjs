@@ -41,6 +41,7 @@ window.ipcRenderer = new Proxy(
 window.electronLog = { info: noop, warn: noop, error: noop };
 Object.assign(globalThis.navigator, { userAgent: 'Electron', mediaDevices: { enumerateDevices: async () => [], addEventListener: noop, removeEventListener: noop } });
 globalThis.Image = class {};
+globalThis.createImageBitmap = async () => ({ close: noop });
 URL.createObjectURL = () => 'blob:test';
 
 const { createRoot } = await import('react-dom/client');

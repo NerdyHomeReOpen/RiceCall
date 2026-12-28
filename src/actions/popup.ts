@@ -3,6 +3,7 @@ import type * as Types from '@/types';
 import * as ipc from '@/main/ipc';
 
 import { getDirectMessagePopupId } from '@/utils/direct-message';
+import { readImage } from '@/utils/image';
 import { showFailure } from '@/utils/show-failure';
 
 export function openAboutUs(): void {
@@ -100,7 +101,14 @@ export function openFriendVerification(): void {
   ipc.popup.open('friendVerification', 'friendVerification');
 }
 
-export function openImageCropper(imageUint8Array: Uint8Array, onSubmit: (imageUint8Array: Uint8Array) => void): void {
+export async function openImageCropper(image: Blob, onSubmit: (imageUint8Array: Uint8Array) => void): Promise<void> {
+  const imageUint8Array = await readImage(image);
+
+  if (!imageUint8Array) {
+    ipc.popup.open('dialogError', 'dialogError', { message: 'cannot-read-image', parameter: {} });
+    return;
+  }
+
   ipc.popup.open('imageCropper', 'imageCropper', { imageUint8Array });
   ipc.popup.onSubmit('imageCropper', onSubmit);
 }
