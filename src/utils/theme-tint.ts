@@ -1,4 +1,4 @@
-import { parseColor, tintColor, toRGBString } from '@/utils/color';
+import { getReadableColor, parseColor, tintColor, toRGBString } from '@/utils/color';
 import type { RGB } from '@/utils/color';
 import Logger from '@/utils/logger';
 
@@ -21,6 +21,9 @@ export const TINTED_VARIABLES = [
   '--tinted-user-card-badges',
   '--tinted-user-card-nickname',
 ];
+
+// The texts of the list, each with the colour it is on, which is the same in every theme.
+const TEXT_BACKGROUNDS: Record<string, string> = { '--text-tab-selected': '--main-tab-selected' };
 
 let latestTint = 0;
 
@@ -45,11 +48,15 @@ async function tintPicture(url: string, mainColor: RGB): Promise<string> {
   return `url(${canvas.toDataURL()})`;
 }
 
-async function tintValue(value: string, mainColor: RGB): Promise<string | null> {
+async function tintValue(name: string, mainColor: RGB, styles: CSSStyleDeclaration): Promise<string | null> {
+  const value = styles.getPropertyValue(name).trim();
   const [, url] = value.match(/^url\(["']?([^"')]+)["']?\)$/) ?? [];
   if (url) return tintPicture(url, mainColor);
   const color = parseColor(value);
-  return color && toRGBString(tintColor(color, mainColor));
+  if (!color) return null;
+  const tinted = tintColor(color, mainColor);
+  const background = TEXT_BACKGROUNDS[name] ? parseColor(styles.getPropertyValue(TEXT_BACKGROUNDS[name])) : null;
+  return toRGBString(background ? getReadableColor(tinted, background) : tinted);
 }
 
 export async function applyThemeTint(themeColor: string): Promise<void> {
@@ -61,7 +68,7 @@ export async function applyThemeTint(themeColor: string): Promise<void> {
   const values = await Promise.all(
     TINTED_VARIABLES.map((name) =>
       isTinted
-        ? tintValue(styles.getPropertyValue(name).trim(), mainColor).catch((e: unknown) => {
+        ? tintValue(name, mainColor, styles).catch((e: unknown) => {
             new Logger('THEME').error(`Error colouring ${name}: ${e instanceof Error ? e.message : String(e)}`);
             return null;
           })

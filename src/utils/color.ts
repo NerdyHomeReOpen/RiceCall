@@ -2,6 +2,7 @@ export type RGB = { r: number; g: number; b: number };
 
 const MAX_RECENT_COLORS = 8;
 const MIN_TITLE_CONTRAST = 3;
+const MIN_TEXT_CONTRAST = 3;
 const PALETTE_IMAGE_URL = '/skin_palette.png';
 
 let paletteCanvas: Promise<CanvasRenderingContext2D> | null = null;
@@ -70,6 +71,12 @@ export function getVisibleColor({ r, g, b }: RGB, minContrast = 3): RGB {
   const to8bit = (x: number) => Math.round(Math.max(0, Math.min(1, linearToSrgb(x))) * 255);
   const out: RGB = { r: to8bit(R2), g: to8bit(G2), b: to8bit(B2) };
   return out;
+}
+
+// A text on a light colour other than white. It becomes darker only if it could not be read, and then a little more than needed, since rounding can make it lighter again.
+export function getReadableColor(color: RGB, background: RGB): RGB {
+  const minContrast = MIN_TEXT_CONTRAST * contrastWithWhite(background);
+  return isTooWhite(color, minContrast) ? getVisibleColor(color, minContrast * 1.01) : color;
 }
 
 export function getContrastColor({ r, g, b }: RGB): RGB {
