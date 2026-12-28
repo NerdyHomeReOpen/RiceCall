@@ -109,6 +109,10 @@ export class Node {
     return this.attributes[name] ?? null;
   }
 
+  focus() {
+    document.activeElement = this;
+  }
+
   capturedPointers = new Set();
   setPointerCapture = (pointerId) => void this.capturedPointers.add(pointerId);
   hasPointerCapture = (pointerId) => this.capturedPointers.has(pointerId);

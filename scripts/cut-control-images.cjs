@@ -40,7 +40,7 @@ const CELLS = [
   ...cutStates('message-tool-button', 'toolbutton_bg.png', 26, 26, ['hover', 'active']),
   ...cutStates('combobox', 'ctrl/combobox_bg.png', 100, 21),
   ...cutStates('login-combobox', 'login_combobox_bg.png', 100, 21, ['normal', 'hover', 'active']),
-  ...cutStates('login-button', 'login_btn_bg.png', 24, 42),
+  ...cutStates('login-button', 'login_btn_bg.png', 24, 42, ['normal', 'hover', 'active']),
   ...cutStates('menu-item', 'ctrl/menu_item_hover_bg.png', 34, 18, ['hover']),
   ...cutStates('tab', 'ctrl/tabitem_bg.png', 34, 28, ['normal', 'hover', 'active', 'selected']),
   // The five states stand below each other. Only the last one, of the chosen page, has anything to see: a line at the top and one at the bottom.

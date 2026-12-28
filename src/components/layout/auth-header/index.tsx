@@ -17,12 +17,14 @@ const AuthHeader: React.FC<AuthHeaderProps> = React.memo(({ title, onMinimize, o
   };
 
   return (
-    <header className="z-10 flex shrink-0 justify-between h-[38px] pt-[3px] pr-[11px] pl-[8px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-[position:0_0] bg-cover [-webkit-app-region:drag]">
+    <header
+      className={`z-10 flex shrink-0 justify-between h-[38px] ${title ? 'pr-[5px] pb-px pl-[6px]' : 'pt-px pr-[11px] pl-[11px]'} text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-[position:0_0] bg-cover [-webkit-app-region:drag]`}
+    >
       <div className="flex gap-px items-center min-w-0 before:inline-block before:min-w-[18px] before:min-h-[18px] before:content-[''] before:bg-[url('/rc_logo_small.png')] before:bg-no-repeat before:bg-center before:bg-auto">
         {title ? (
           <div className="px-[3px] overflow-hidden text-ellipsis text-[12px] text-title-color whitespace-nowrap">{title}</div>
         ) : (
-          <div className="w-[80px] h-[24px] bg-[url('/login_logo_title.png')] bg-no-repeat bg-center bg-contain" />
+          <div className="w-[80px] h-[24px] ml-[-3px] bg-[url('/login_logo_title.png')] bg-no-repeat bg-center bg-contain" />
         )}
       </div>
       <div className="flex gap-[5px] items-center justify-end min-w-fit [-webkit-app-region:no-drag] cursor-pointer">
