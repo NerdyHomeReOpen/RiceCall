@@ -83,3 +83,42 @@ test('the size can be set once the automatic size is off', async (t) => {
   await box.click('video-auto-size');
   assert.equal(await box.saved(), `${KICK}<p>a</p>`);
 });
+
+const SIZED = {
+  YouTube: "<yt data-yt='abc-1_2' width='640' height='360'></yt>",
+  Twitch: "<tw data-tw='some_channel' width='400' height='300'></tw>",
+  Kick: "<kick data-kick='someone' width='1024' height='768'></kick>",
+};
+
+for (const [name, video] of Object.entries(SIZED)) {
+  test(`an old ${name} video in the announcement of a group keeps its place and its size after the text was edited`, async (t) => {
+    const box = await openBox(t, 'serverAnnouncement', `<p>first</p>${video}<p>last</p>`);
+    assert.match(box.shown(), /<iframe/);
+    await box.moveBehind('last');
+    await box.type('!');
+    assert.equal(await box.saved(), `<p>first</p>${video}<p>last!</p>`);
+    assert.equal(box.isValid(), true);
+  });
+}
+
+test('the editor of a group has no fields for a video, and shows a video at the top like any other', async (t) => {
+  const box = await openBox(t, 'serverAnnouncement', `${SIZED.YouTube}<p>a</p>${KICK}`);
+  assert.deepEqual(['video-link', 'video-width', 'video-height', 'video-auto-size'].filter(box.field), []);
+  assert.match(box.shown(), /data-yt="abc-1_2".*data-kick="someone"/);
+  assert.equal(box.changes(), 0);
+  await box.moveBehind('a');
+  await box.type('!');
+  assert.equal(await box.saved(), `${SIZED.YouTube}<p>a!</p>${KICK}`);
+});
+
+test('an old video can be taken out of the announcement of a group', async (t) => {
+  const box = await openBox(t, 'serverAnnouncement', `<p>a</p>${SIZED.Twitch}<p>b</p>`);
+
+  await box.commands((editor) => {
+    let position = 0;
+    editor.state.doc.descendants((node, pos) => void (node.type.name === 'tw' && (position = pos)));
+    editor.chain().setNodeSelection(position).deleteSelection().run();
+  });
+
+  assert.equal(await box.saved(), '<p>a</p><p>b</p>');
+});

@@ -32,15 +32,17 @@ import VideoField from './VideoField';
 interface AnnouncementEditorProps {
   announcement: string;
   showPreview?: boolean;
+  // Without it, a video that an announcement already has stays in the text.
+  hasVideoField?: boolean;
   onChange: (announcement: string, isVideoLinkValid: boolean) => void;
   targetServerId?: string;
   targetChannelId?: string;
 }
 
-const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ announcement, showPreview = false, onChange, targetServerId, targetChannelId }) => {
+const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ announcement, showPreview = false, hasVideoField = false, onChange, targetServerId, targetChannelId }) => {
   const { t } = useTranslation();
   const { showColorPicker, showEmojiPicker } = useContextMenu();
-  const [openedParts] = useState(() => splitAnnouncement(announcement));
+  const [openedParts] = useState(() => (hasVideoField ? splitAnnouncement(announcement) : { video: null, text: announcement }));
   const [videoForm, setVideoForm] = useState(() => toVideoForm(openedParts.video));
   const textRef = useRef(openedParts.text);
 
@@ -288,7 +290,7 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
               maxLength={1000}
             />
           </div>
-          <VideoField form={videoForm} onFormChange={handleVideoFormChange} />
+          {hasVideoField && <VideoField form={videoForm} onFormChange={handleVideoFormChange} />}
         </>
       ) : (
         <div className="editable-markdown-container bg-card-background border-popup-box-border">
