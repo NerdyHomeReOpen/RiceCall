@@ -103,6 +103,16 @@ export const KickNode = Node.create({
   addAttributes() {
     return { username: {} };
   },
+  parseHTML() {
+    return [
+      {
+        tag: 'iframe[data-kick]',
+        getAttrs: (element) => ({
+          username: (element as HTMLElement).dataset.kick,
+        }),
+      },
+    ];
+  },
   renderHTML({ node }) {
     return [
       'iframe',

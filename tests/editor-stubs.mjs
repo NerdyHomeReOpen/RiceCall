@@ -59,7 +59,8 @@ class HtmlNode extends Node {
     super(name === '#text' ? 3 : 1, name.toUpperCase());
     const styles = (attributes.style ?? '').split(';').flatMap((rule) => (rule.trim() ? [rule.split(':').map((part) => part.trim())] : []));
     const camelCase = Object.fromEntries(styles.map(([key, value]) => [key.replace(/-(.)/g, (_, letter) => letter.toUpperCase()), value]));
-    Object.assign(this, { attributes, dataset: { emoji: attributes['data-emoji'] } });
+    const dataset = Object.fromEntries(Object.entries(attributes).flatMap(([key, value]) => (key.startsWith('data-') ? [[key.slice('data-'.length), value]] : [])));
+    Object.assign(this, { attributes, dataset });
     this.style = { ...styles.map(([key]) => key), length: styles.length, getPropertyValue: (key) => styles.find(([name]) => name === key)?.[1] ?? '', ...camelCase };
   }
 
