@@ -49,7 +49,6 @@ export class Node {
     return null;
   }
 
-  // After a click on a radio button, React looks this way for the others with its name.
   get selected() {
     return this.isSelected === true;
   }
@@ -62,6 +61,7 @@ export class Node {
     this.isSelected = isSelected;
   }
 
+  // After a click on a radio button, React looks this way for the others with its name.
   querySelectorAll(selector) {
     const name = JSON.parse(selector.match(/name=("[^"]*")/)[1]);
     const matches = [];
