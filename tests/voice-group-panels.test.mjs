@@ -56,7 +56,7 @@ for (const [label, voiceMode, before] of [
     await menu.choose(label);
     assert.deepEqual(calls.sent, [['editChannel', { serverId: 'server', channelId: 'channel', update: { voiceMode } }]]);
     assert.equal(menu.isSwitching(), true);
-    await change(actions.updateCurrentChannel({ voiceMode }));
+    await change(actions.updateCurrentChannel([{ channelId: 'channel', update: { voiceMode } }]));
     assert.equal(menu.isSwitching(), false);
   });
 }
@@ -75,8 +75,8 @@ test('a refused mode ends the wait, and so does another channel', async (t) => {
 test('a mode that somebody else changes afterwards does not wait again', async (t) => {
   const menu = await openVoiceModeMenu(t);
   await menu.choose('queue-speech');
-  await change(actions.updateCurrentChannel({ voiceMode: 'queue' }));
-  await change(actions.updateCurrentChannel({ voiceMode: 'admin' }));
+  await change(actions.updateCurrentChannel([{ channelId: 'channel', update: { voiceMode: 'queue' } }]));
+  await change(actions.updateCurrentChannel([{ channelId: 'channel', update: { voiceMode: 'admin' } }]));
   assert.equal(menu.isSwitching(), false);
 });
 
@@ -84,9 +84,9 @@ test('the buttons for the queue can only be used in queue mode', async (t) => {
   const menu = await openVoiceModeMenu(t);
   const buttons = () => ['forbid-queue', 'control-queue'].map((label) => isDisabled(menu.button(label)));
   assert.deepEqual(buttons(), [true, true]);
-  await change(actions.updateCurrentChannel({ voiceMode: 'admin' }));
+  await change(actions.updateCurrentChannel([{ channelId: 'channel', update: { voiceMode: 'admin' } }]));
   assert.deepEqual(buttons(), [true, true]);
-  await change(actions.updateCurrentChannel({ voiceMode: 'queue' }));
+  await change(actions.updateCurrentChannel([{ channelId: 'channel', update: { voiceMode: 'queue' } }]));
   assert.deepEqual(buttons(), [false, false]);
 });
 
@@ -102,7 +102,7 @@ test('each button for the queue switches one thing and shows whether it is on', 
     ['controlQueue', { serverId: 'server', channelId: 'channel' }],
   ]);
 
-  await change(actions.updateCurrentChannel({ forbidQueue: true }));
+  await change(actions.updateCurrentChannel([{ channelId: 'channel', update: { forbidQueue: true } }]));
   await change(actions.setQueueMembers([{ userId: 'speaker', position: 0, leftTime: 0, isQueueControlled: true }]));
   assert.deepEqual(isOn(), ['true', 'true']);
   await menu.click(menu.button('forbid-queue'));
