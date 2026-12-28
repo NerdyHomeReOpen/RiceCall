@@ -82,7 +82,7 @@ const { getDefaultChannel, getDefaultFriendGroup, getDefaultServer, getDefaultUs
 
 await initI18n({
   getManifest: async () => ({ ok: false, error: { status: 0, message: '' } }),
-  getLocale: async (locale, namespace) => ({ ok: true, data: LOCALES[locale]?.[namespace] ?? {} }),
+  getLocale: async ({ locale, namespace }) => ({ ok: true, data: { strings: LOCALES[locale]?.[namespace] ?? {}, isMismatched: false } }),
 });
 
 const settle = async () => {

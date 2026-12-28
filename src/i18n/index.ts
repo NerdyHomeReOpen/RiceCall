@@ -14,9 +14,12 @@ const I18N_VERSION_KEY = 'i18n-version';
 const I18N_CACHE_PREFIX = 'i18n-cache:';
 
 export type I18nSource = {
-  getManifest: () => Promise<ApiResult<{ version?: string }>>;
-  getLocale: (locale: string, namespace: string) => Promise<ApiResult<Record<string, unknown>>>;
+  getManifest: () => Promise<ApiResult<Types.StaticManifest>>;
+  getLocale: (request: Types.LocaleRequest) => Promise<ApiResult<Types.LocaleFile>>;
 };
+
+// The path of a file in StaticJson and its checksum.
+type Checksums = Map<string, string>;
 
 function cacheKey(lng: string, ns: string): string {
   return `${I18N_CACHE_PREFIX}${lng}:${ns}`;
@@ -54,15 +57,26 @@ function failureOf(e: unknown): ApiResult<never> {
   return { ok: false, error: { status: 0, message: e instanceof Error ? e.message : String(e) } };
 }
 
-async function checkCacheVersion(source: I18nSource): Promise<void> {
-  const result = await source.getManifest().catch(failureOf);
+function readChecksums(files: Types.StaticManifest['files']): Checksums {
+  const checksums: Checksums = new Map();
+  if (!Array.isArray(files)) return checksums;
 
-  if (!result.ok) {
-    new Logger('I18N').warn(`Fetch manifest.json failed, using existing cache: ${result.error.message}`);
-    return;
+  for (const file of files) {
+    if (typeof file?.path === 'string' && typeof file.sha256 === 'string') checksums.set(file.path, file.sha256);
   }
 
-  const remoteVersion = typeof result.data.version === 'string' ? result.data.version : null;
+  return checksums;
+}
+
+async function readManifest(source: I18nSource): Promise<Types.StaticManifest | null> {
+  const result = await source.getManifest().catch(failureOf);
+  if (result.ok) return result.data;
+  new Logger('I18N').warn(`Fetch manifest.json failed, using existing cache: ${result.error.message}`);
+  return null;
+}
+
+function checkCacheVersion(manifest: Types.StaticManifest): void {
+  const remoteVersion = typeof manifest.version === 'string' ? manifest.version : null;
 
   if (!remoteVersion) {
     new Logger('I18N').warn('Skipped i18n cache invalidation: manifest.json missing version field');
@@ -79,7 +93,11 @@ async function checkCacheVersion(source: I18nSource): Promise<void> {
 
 class HttpBackend {
   type = 'backend' as const;
-  constructor(private source: I18nSource) {}
+
+  constructor(
+    private source: I18nSource,
+    private checksums: Checksums,
+  ) {}
 
   read(lng: string, ns: string, callback: (error: Error | null, data: Record<string, unknown> | null) => void) {
     const cached = readCache(lng, ns);
@@ -90,15 +108,20 @@ class HttpBackend {
     }
 
     // Both outcomes go through one then, so a throw inside callback cannot reach the rejection handler and call it twice.
-    void this.source.getLocale(lng, ns).then(
+    void this.source.getLocale({ locale: lng, namespace: ns, sha256: this.checksums.get(`locales/${lng}/${ns}.json`) }).then(
       (result) => {
         if (!result.ok) {
           callback(new Error(result.error.message), null);
           return;
         }
 
-        writeCache(lng, ns, result.data);
-        callback(null, result.data);
+        const { strings, isMismatched } = result.data;
+
+        // Kept under the new version, the old strings would stay until the next update; without them the next start asks again.
+        if (isMismatched) new Logger('I18N').warn(`Strings of ${lng}:${ns} are not the ones in manifest.json yet, not cached`);
+        else writeCache(lng, ns, strings);
+
+        callback(null, strings);
       },
       (e: unknown) => callback(e instanceof Error ? e : new Error(String(e)), null),
     );
@@ -110,10 +133,12 @@ let initPromise: Promise<void> | null = null;
 // The first call starts i18n and later calls share it: the web build runs main and screens in one place.
 export function initI18n(source: I18nSource): Promise<void> {
   initPromise ??= I18nStorage.load()
-    .then(() => checkCacheVersion(source))
-    .then(() =>
-      i18next
-        .use(new HttpBackend(source))
+    .then(() => readManifest(source))
+    .then((manifest) => {
+      if (manifest) checkCacheVersion(manifest);
+
+      return i18next
+        .use(new HttpBackend(source, readChecksums(manifest?.files)))
         .use(initReactI18next)
         .init({
           lng: DEFAULT_LOCALE,
@@ -125,8 +150,8 @@ export function initI18n(source: I18nSource): Promise<void> {
           interpolation: { escapeValue: false },
           load: 'currentOnly' as const,
           nonExplicitSupportedLngs: false,
-        }),
-    )
+        });
+    })
     .then(() => undefined);
 
   return initPromise;

@@ -9,7 +9,7 @@ export function stubFetch(t, responses) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
 
   t.mock.method(globalThis, 'fetch', async (url, init) => {
-    calls.push({ url: String(url), path: new URL(url).pathname, method: init?.method ?? 'GET', headers: new Headers(init?.headers), signal: init?.signal });
+    calls.push({ url: String(url), path: new URL(url).pathname, method: init?.method ?? 'GET', headers: new Headers(init?.headers), signal: init?.signal, cache: init?.cache });
     const next = responses[Math.min(calls.length, responses.length) - 1];
     if (next instanceof Error) throw next;
     return next();

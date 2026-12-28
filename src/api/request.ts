@@ -12,15 +12,21 @@ export type ApiRequest<T> = {
   init?: RequestInit;
   // Reads give up after this long; the default is GET_TIMEOUT_MS. Writes have no timeout.
   timeoutMs?: number;
+  // How the body is read; the default takes its JSON. A body that cannot be read may throw.
+  readBody?: (response: Response) => Promise<unknown>;
   // The body is null when it is not JSON; returning null marks the answer as unusable.
   toData: (body: unknown) => { data: T; message?: string } | null;
 };
 
 const GET_TIMEOUT_MS = 15_000;
 
+async function readJson(response: Response): Promise<unknown> {
+  return await response.json();
+}
+
 // One attempt. Every outcome resolves to an ApiResult, so a caller never has to catch.
 export async function sendRequest<T>(request: ApiRequest<T>): Promise<ApiResult<T>> {
-  const { method, url, label, init, timeoutMs = GET_TIMEOUT_MS, toData } = request;
+  const { method, url, label, init, timeoutMs = GET_TIMEOUT_MS, readBody = readJson, toData } = request;
   const logger = new Logger('API');
 
   // Each attempt gets its own timeout; writes have none since a lost answer may still mean the write happened.
@@ -33,7 +39,7 @@ export async function sendRequest<T>(request: ApiRequest<T>): Promise<ApiResult<
     response = await fetch(url, { ...init, method, ...timeout });
 
     // A body that is empty, not JSON or cut off reads the same: there is nothing to use.
-    body = await response.json().catch(() => null);
+    body = await readBody(response).catch(() => null);
   } catch (e) {
     const error = noResponseFailure(e);
     logger.error(`HTTP ${method} ${label} [${error.status}]: ${error.message}`);

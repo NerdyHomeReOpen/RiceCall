@@ -54,7 +54,7 @@ const { default: Dialog } = await import('@/components/views/popups/dialog');
 
 await initI18n({
   getManifest: async () => ({ ok: true, data: { version: 'test' } }),
-  getLocale: async (locale, namespace) => ({ ok: true, data: LOCALES[locale]?.[namespace] ?? {} }),
+  getLocale: async ({ locale, namespace }) => ({ ok: true, data: { strings: LOCALES[locale]?.[namespace] ?? {}, isMismatched: false } }),
 });
 
 const textOf = (node) => node.childNodes.map(textOf).join('') || node.nodeValue || node.textContent || '';
