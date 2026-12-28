@@ -38,8 +38,9 @@ const ServerPageComponent: React.FC<ServerPageProps> = React.memo(({ isVisible }
         <aside ref={sidebarRef} className="flex flex-col w-[270px] group-has-[.three-line-layout]/page:w-[250px] min-w-[250px] max-w-[480px] min-h-0 bg-sidebar">
           <ServerPageSidebar />
         </aside>
+        {/* The first column of the picture is empty, so the line begins at the second one. */}
         <div
-          className="resize-handle relative z-1 -ml-[3px] bg-[url('/channel/chn_ver_spliter.png')] bg-size-[100%_100%]"
+          className="resize-handle min-w-[3px] -ml-[3px] bg-[url('/channel/chn_ver_spliter.png')] bg-size-[100%_100%] before:left-px"
           onPointerDown={handleSidebarHandleDown}
           onPointerMove={handleSidebarHandleMove}
         />

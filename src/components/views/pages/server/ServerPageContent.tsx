@@ -328,9 +328,8 @@ const ServerPageContent: React.FC = React.memo(() => {
           onPointerDown={handleAnnouncementAreaHandleDown}
           onPointerMove={handleAnnouncementAreaHandleMove}
         />
-        {/* The line is too thin to take, so the place to drag reaches over the columns beside it, but not over the bar at the top. */}
         <div
-          className="resize-handle relative min-w-[2px] bg-channel-chat-border before:absolute before:inset-y-0 before:-right-[4px] before:-left-[2px] before:z-1 before:content-['']"
+          className="resize-handle min-w-[2px] bg-channel-chat-border"
           style={isChannelUIThreeLineMode && !isCentralAreaNoneMode ? {} : { display: 'none' }}
           onPointerDown={handleAnnouncementAreaHandleDown}
           onPointerMove={handleAnnouncementAreaHandleMove}

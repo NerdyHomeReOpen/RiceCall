@@ -775,13 +775,36 @@
 }
 
 @layer components {
-  /* A place to drag. The line that it moves keeps its own colour all the time; only the pointer changes. */
-  .resize-handle {
-    @apply min-w-[3px] h-full cursor-ew-resize;
+  /*
+   * A line that can be dragged. It keeps its own colour all the time; only the pointer changes. The line itself is thin, so the place to take it is
+   * its ::before, 5 px from the first pixel of the line on. It lies over what comes after the line and moves nothing.
+   */
+  .resize-handle,
+  .resize-handle-vertical {
+    --handle-size: 5px;
+
+    @apply relative pointer-events-none;
+
+    &::before {
+      @apply absolute content-[''] pointer-events-auto;
+    }
   }
 
+  .resize-handle {
+    @apply z-1 h-full cursor-ew-resize;
+
+    &::before {
+      @apply inset-y-0 left-0 w-(--handle-size);
+    }
+  }
+
+  /* The line is the border at the top, which lies outside the box that ::before is placed in. */
   .resize-handle-vertical {
-    @apply w-full min-h-[3px] cursor-ns-resize;
+    @apply w-full cursor-ns-resize;
+
+    &::before {
+      @apply inset-x-0 -top-px h-(--handle-size);
+    }
   }
 
   .hover-text {
