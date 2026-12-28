@@ -133,9 +133,13 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
             if (!result.ok) {
               showFailure(result.error);
             } else if (result.data) {
-              const { imageName, imageUrl } = result.data;
-              setTarget((prev) => ({ ...prev, avatar: imageName, avatarUrl: imageUrl }));
-              editUser({ avatar: imageName, avatarUrl: imageUrl });
+              const picture = { avatar: result.data.imageName, avatarUrl: result.data.imageUrl };
+              setTarget((prev) => ({ ...prev, ...picture }));
+
+              // The picture is saved at once, so it is no change that "confirm" still has to send.
+              setEditedTarget((prev) => ({ ...prev, ...picture }));
+
+              editUser(picture);
             }
 
             isUploadingRef.current = false;
