@@ -15,7 +15,9 @@ import { pickLocale } from '@/shared/locales';
 
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
+import { getTokenUserId } from '@/utils/token';
 
+import { getToken } from '@/api';
 import { onApiFailure } from '@/api/failure-events';
 import { getLocale, getManifest } from '@/api/static-json';
 
@@ -37,12 +39,13 @@ import { registerErrorHandlers } from '@/main/error/electron';
 import { registerLogHandlers } from '@/main/log/electron';
 import { registerNetworkHandlers } from '@/main/network/electron';
 import { clearDirectMessages } from '@/main/popup/direct-message-queue';
-import { registerPopupHandlers } from '@/main/popup/electron';
+import { openPopup, registerPopupHandlers } from '@/main/popup/electron';
 import { registerRecordHandlers } from '@/main/record/electron';
 import { registerSocketHandlers, disconnectSocket, leaveMainService } from '@/main/socket/electron';
 import { registerStoreStateHandlers } from '@/main/store-state/electron';
 import { convertDefaultFontSize } from '@/main/system-settings/default-font-size';
 import { registerSystemHandlers } from '@/main/system-settings/electron';
+import { registerTextFieldHandlers } from '@/main/text-field/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
 import { isWindowMaximized, maximizeWindow, registerWindowHandlers } from '@/main/window/electron';
 import { YOUTUBE_EMBED_FILTER, createEmbedRefererListener } from '@/main/window/embed-referer';
@@ -169,6 +172,18 @@ protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { 
 const handleWindowOpen = createWindowOpenHandler((url) => shell.openExternal(url));
 const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
 
+// A window opens without the focus, but from the tray no other window of the App has it either.
+async function openPopupInFront<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>): Promise<void> {
+  const popup = await openPopup(type, id, initialData);
+  popup?.once('ready-to-show', () => popup.focus());
+}
+
+function openSystemSetting(): void {
+  const token = getToken();
+  const userId = token && getTokenUserId(token);
+  if (userId) void openPopupInFront('systemSetting', 'systemSetting', { userId });
+}
+
 export function setTrayDetail(isLogin?: boolean): void {
   if (!tray) return;
   if (isLogin !== undefined) _isLogin = isLogin;
@@ -180,6 +195,27 @@ export function setTrayDetail(isLogin?: boolean): void {
       label: t('system:open-main-window'),
       type: 'normal',
       click: () => openAppWindow(),
+    },
+    { type: 'separator' },
+    {
+      id: 'system-setting',
+      label: t('system:system-setting'),
+      type: 'normal',
+      enabled: _isLogin,
+      click: () => openSystemSetting(),
+    },
+    { type: 'separator' },
+    {
+      id: 'about-ricecall',
+      label: t('system:about-ricecall'),
+      type: 'normal',
+      click: () => void openPopupInFront('aboutUs', 'aboutUs', {}),
+    },
+    {
+      id: 'official-website',
+      label: t('system:official-website'),
+      type: 'normal',
+      click: () => void handleWindowOpen({ url: Env.get().WEBSITE_PUBLIC_URL }),
     },
     { type: 'separator' },
     {
@@ -712,6 +748,7 @@ app.on('ready', async () => {
   registerSocketHandlers();
   registerStoreStateHandlers();
   registerSystemHandlers();
+  registerTextFieldHandlers();
   registerTrayHandlers();
   registerWindowHandlers();
   registerAppUpdateHandlers();

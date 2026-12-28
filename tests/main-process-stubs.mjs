@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import { registerHooks } from 'node:module';
 
 const STUBS = {
-  'electron': 'export const { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, screen, session, shell, Tray } = globalThis.mainProcessStubs.electron;',
+  'electron': 'export const { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, screen, session, shell, Tray } = globalThis.mainProcessStubs.electron;',
   'electron-updater': 'export default { autoUpdater: globalThis.mainProcessStubs.autoUpdater };',
   'electron-serve': 'export default () => async () => {};',
   'electron-store': 'export default globalThis.mainProcessStubs.Store;',
@@ -46,12 +46,14 @@ export const screen = {
 function createElectron(record) {
   const windows = new Set();
   const requestHandlers = [];
+  const openedLinks = [];
+  const clipboard = { formats: [], availableFormats: () => clipboard.formats };
 
   class Window extends EventEmitter {
     isShown = true;
     isFilling = false;
     isIconic = false;
-    webContents = withDefaults(Object.assign(new EventEmitter(), { navigationHistory: { clear: noop }, send: (channel) => void this.sent.push(channel) }));
+    webContents = withDefaults(Object.assign(new EventEmitter(), { mainFrame: {}, navigationHistory: { clear: noop }, send: (channel) => void this.sent.push(channel) }));
     sent = [];
 
     constructor(options) {
@@ -64,6 +66,7 @@ function createElectron(record) {
 
       this.bounds = { x, y, width: width * scale, height: height * scale };
       windows.add(this);
+      app.emit('web-contents-created', {}, this.webContents);
       return withDefaults(this);
     }
 
@@ -162,6 +165,8 @@ function createElectron(record) {
   return {
     app,
     BrowserWindow: Window,
+    clipboard,
+    openedLinks,
     ipcMain: Object.assign(new EventEmitter(), { handle: noop }),
     Menu: { buildFromTemplate: (items) => items },
     requestHandlers,
@@ -173,7 +178,7 @@ function createElectron(record) {
     safeStorage: withDefaults({}),
     screen,
     session: { defaultSession: { webRequest: { onBeforeSendHeaders: (...handler) => void requestHandlers.push(handler) } } },
-    shell: withDefaults({}),
+    shell: withDefaults({ openExternal: (url) => void openedLinks.push(url) }),
   };
 }
 
@@ -182,7 +187,7 @@ let starts = 0;
 // Starts the App with a user who is logged in. server and discord decide whether each of them answers, and stored is what the last run left on the disk.
 export async function startApp(
   t,
-  { server = 'answers', discord = 'answers', isLoggedIn = true, stored = {}, workAreas = [{ x: 0, y: 0, width: 1920, height: 1040 }], fetch = async () => Response.json({}) } = {},
+  { server = 'answers', discord = 'answers', isLoggedIn = true, token = 'token', stored = {}, workAreas = [{ x: 0, y: 0, width: 1920, height: 1040 }], fetch = async () => Response.json({}) } = {},
 ) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   t.mock.method(globalThis, 'fetch', fetch);
@@ -266,8 +271,9 @@ export async function startApp(
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
 
   const login = () => {
-    setToken('token');
-    connectSocket('token');
+    setToken(token);
+    connectSocket(token);
+    main.setTrayDetail(true);
   };
 
   if (isLoggedIn) login();
@@ -277,6 +283,8 @@ export async function startApp(
     app: electron.app,
     ipc: electron.ipcMain,
     requestHandlers: electron.requestHandlers,
+    clipboard: electron.clipboard,
+    openedLinks: electron.openedLinks,
     windows: () => electron.BrowserWindow.getAllWindows(),
     authWindow: main.authWindow,
     quitApp: main.quitApp,
@@ -286,6 +294,7 @@ export async function startApp(
     stored: (key) => main.store.get(key),
     mainWindow: main.mainWindow,
     popups: () => main.popups,
+    createPopup: main.createPopup,
     tray: () => electron.Tray.current,
     openStartupUpdate: async () => {
       autoUpdater.checkForUpdates = () => new Promise(noop);

@@ -13,5 +13,6 @@ export * from '@/main/record';
 export * from '@/main/socket';
 export * from '@/main/system-settings';
 export * from '@/main/custom-themes';
+export * from '@/main/text-field';
 export * from '@/main/tray';
 export * from '@/main/window';

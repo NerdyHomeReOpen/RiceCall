@@ -2513,7 +2513,7 @@
 
   /* The line fades at both ends, so only its middle is stretched. */
   .menu-separator {
-    @apply w-full min-h-px my-[2px];
+    @apply w-full min-h-px mt-[5px] mb-[4px];
 
     border-image: url('/ctrl/menu_spliter.png') 0 35 0 30 fill / 0 35px 0 30px;
   }

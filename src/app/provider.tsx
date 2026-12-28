@@ -22,6 +22,7 @@ import LoadingProvider from '@/providers/Loading';
 import SoundPlayerProvider from '@/providers/SoundPlayer';
 import ImageViewerProvider from '@/providers/ImageViewer';
 import InAppPopupProvider from '@/providers/InAppPopup';
+import TextFieldMenu from '@/providers/TextFieldMenu';
 
 interface ProvidersProps {
   children: React.ReactNode;
@@ -94,6 +95,7 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
     <Provider store={store}>
       <LoadingProvider>
         <ContextMenuProvider>
+          <TextFieldMenu />
           <SoundPlayerProvider>
             <ImageViewerProvider>
               <InAppPopupProvider>{children}</InAppPopupProvider>

@@ -289,7 +289,16 @@ test('the menu that moves a friend to another group shows the names of the group
   let menu;
 
   const Screen = () => {
-    const { buildContextMenu } = useFriendTabContextMenu({ user: getDefaultUser({ userId: 'me' }), friend, friendGroups, defaultFriendGroup: getDefaultFriendGroup() });
+    const { buildContextMenu } = useFriendTabContextMenu({
+      user: getDefaultUser({ userId: 'me' }),
+      friend,
+      friendGroups,
+      defaultFriendGroup: getDefaultFriendGroup(),
+      currentServer: getDefaultServer(),
+      canJoinFriendServer: false,
+      onJoinFriendServer: () => {},
+    });
+
     const { showContextMenu } = useContextMenu();
     menu = { open: () => showContextMenu(0, 0, 'right-bottom', buildContextMenu()) };
     return null;
@@ -297,7 +306,7 @@ test('the menu that moves a friend to another group shows the names of the group
 
   const container = await show(t, createElement(Screen));
   await perform(() => menu.open());
-  const groups = () => container.find((node) => node.attributes?.['data-type'] === 'submenu' && textOf(node).startsWith('edit-friend-friend-group'));
+  const groups = () => container.find((node) => node.attributes?.['data-has-submenu'] && textOf(node).startsWith('edit-friend-friend-group'));
   await perform(() => groups().dispatch('mouseover'));
   assert.deepEqual(groups().childNodes.at(-1).childNodes.map(textOf), NAMES);
 });

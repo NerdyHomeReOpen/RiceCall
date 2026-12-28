@@ -46,6 +46,7 @@ export const useChannelContextMenu = ({
   const canKickChannelMembersFromServer = movableChannelMemberIds.length > 0 && permissionLevel >= Permission.Staff;
   const canKickAllMembersFromServer = movableServerMemberIds.length > 0 && permissionLevel >= Permission.Staff;
   const canSetReceptionLobby = !isReceptionLobby && permissionLevel >= Permission.ServerAdmin;
+  const canSetNavigationChannel = permissionLevel >= Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(
     () =>
@@ -58,7 +59,6 @@ export const useChannelContextMenu = ({
         .addDeleteChannelOption({ isShown: canDeleteChannel }, () => deleteChannel(currentServer.serverId, channel.channelId, channel.name))
         .addSeparator()
         .addBroadcastOption({ isShown: canBroadcast }, () => openServerBroadcast(currentServer.serverId, channel.channelId))
-        .addSeparator()
         .addMoveAllMembersToChannelOption({ isShown: canMoveAllMembersToChannel }, () => moveAllMembersToChannel(movableChannelMemberIds, currentServer.serverId, currentChannel.channelId))
         .addEditChannelOrderOption({ isShown: canEditChannelOrder }, () => openEditChannelOrder(user.userId, currentServer.serverId))
         .addSeparator()
@@ -68,6 +68,7 @@ export const useChannelContextMenu = ({
         .addSetReceptionLobbyOption({ isShown: canSetReceptionLobby, isDisabled: isPrivateChannel || isReadonlyChannel }, () =>
           editServer(currentServer.serverId, { receptionLobbyId: channel.channelId }),
         )
+        .addSetNavigationChannelOption({ isShown: canSetNavigationChannel })
         .build(),
     [
       user,
@@ -90,6 +91,7 @@ export const useChannelContextMenu = ({
       canKickChannelMembersFromServer,
       canKickAllMembersFromServer,
       canSetReceptionLobby,
+      canSetNavigationChannel,
     ],
   );
 

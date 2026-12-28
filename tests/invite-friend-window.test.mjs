@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { actions, getDefaultFriendGroup, getDefaultServer, getDefaultUser, openWindow, store } from './window-stubs.mjs';
+import { actions, calls, getDefaultFriendGroup, getDefaultServer, getDefaultUser, openWindow, store, tell } from './window-stubs.mjs';
 
 const friend = (name, friendGroupId = null) => ({ ...getDefaultUser({ userId: name, name }), properties: { note: '', friendGroupId, relationStatus: 2, isBlocked: false } });
 
@@ -75,4 +75,22 @@ test('a search that finds nobody does not check "select all" either', async (t) 
   await invitation.choose('Ann');
   await invitation.write('query', 'nobody');
   assert.deepEqual([invitation.listed(), invitation.chosen(), invitation.isAllChecked()], [[], ['Ann'], false]);
+});
+
+test('the chosen friends get a link to the server after a confirmation, and the window closes', async (t) => {
+  const invitation = await openInvitation(t, [friend('Ann'), friend('Bob'), friend('Cid')]);
+  await invitation.choose('Bob');
+  await invitation.choose('Ann');
+  await invitation.click('invite');
+  assert.deepEqual([calls.opened, calls.sent, calls.closed], [['dialogAlert'], [], []]);
+  await tell('popup-submit-dialogAlert');
+  const address = `https://website.example/join?serverDisplayId=${getDefaultServer().displayId}`;
+  const preset = { type: 'dm', content: `<a href='${address}' type='invitation' customLink='true' >${address}</a>` };
+
+  assert.deepEqual(calls.sent, [
+    ['sendDirectMessage', { targetId: 'Bob', preset }],
+    ['sendDirectMessage', { targetId: 'Ann', preset }],
+  ]);
+
+  assert.deepEqual(calls.closed, ['inviteFriend']);
 });

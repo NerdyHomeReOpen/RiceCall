@@ -136,6 +136,42 @@ for (const [name, show] of Object.entries(MENUS)) {
   });
 }
 
+test('only items with a submenu have the arrow, next to their own icon', async (t) => {
+  await openMenu(t, 'showContextMenu', () => [
+    { id: 'plain', label: 'plain', icon: 'report' },
+    { id: 'parent', label: 'parent', icon: 'help-center', hasSubmenu: true, submenuItems: [{ id: 'child', label: 'child' }] },
+  ]);
+
+  const shown = (label) => [findItem(label).attributes['data-type'], !!findItem(label).attributes['data-has-submenu']];
+  assert.deepEqual(shown('parent'), ['help-center', true]);
+  assert.deepEqual(shown('plain'), ['report', false]);
+});
+
+test('a submenu waits for the pointer that crosses another item on the way, and closes when it stays away', async (t) => {
+  const group = (id, child) => ({ id, label: id, hasSubmenu: true, submenuItems: [{ id: child, label: child }] });
+  const menu = await openMenu(t, 'showContextMenu', () => [group('first', 'child of first'), group('second', 'child of second'), { id: 'plain', label: 'plain' }]);
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const wait = (ms) => act(async () => t.mock.timers.tick(ms));
+  const open = () => ['child of first', 'child of second'].filter(findItem);
+  await menu.hover('first');
+  assert.deepEqual(open(), ['child of first']);
+
+  for (const crossed of ['second', 'plain']) {
+    await menu.hover(crossed);
+    await wait(100);
+    await menu.hover('child of first');
+    await wait(1_000);
+    assert.deepEqual(open(), ['child of first'], crossed);
+  }
+
+  await menu.hover('second');
+  await wait(1_000);
+  assert.deepEqual(open(), ['child of second']);
+  await menu.hover('plain');
+  await wait(1_000);
+  assert.deepEqual(open(), []);
+});
+
 for (const [label, sent] of Object.entries({
   'forbid-queue': ['editChannel', { serverId: 'server', channelId: 'channel', update: { forbidQueue: true } }],
   'control-queue': ['controlQueue', { serverId: 'server', channelId: 'channel' }],

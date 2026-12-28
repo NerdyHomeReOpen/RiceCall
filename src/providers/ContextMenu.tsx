@@ -12,6 +12,8 @@ import EmojiPicker from '@/components/ui/emoji-picker';
 import ColorPicker from '@/components/ui/color-picker';
 import StatusDropdown from '@/components/features/status-dropdown';
 
+import { getMenuPosition } from '@/utils/menu-position';
+
 interface ContextMenuContextType {
   showContextMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => void;
   showMicContextMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => void;
@@ -70,7 +72,7 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
 
   const showContextMenu = useCallback(
     (x: number, y: number, direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => {
-      setContextMenu(<ContextMenu x={x} y={y} direction={direction} items={items} onClose={closeContextMenu} />);
+      setContextMenu(<ContextMenu getPosition={(menu, window) => getMenuPosition({ x, y, direction }, menu, window)} items={items} onClose={closeContextMenu} />);
     },
     [closeContextMenu],
   );

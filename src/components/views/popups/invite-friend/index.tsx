@@ -5,15 +5,12 @@ import { useTranslation } from 'react-i18next';
 import type * as Types from '@/types';
 import { RelationStatus } from '@/types';
 
-import * as ipc from '@/main/ipc';
-
-import { openAlertDialog } from '@/actions';
+import { inviteFriendsToServer } from '@/actions';
 
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
 import { getDefaultFriendGroup } from '@/utils/default';
-import { Env } from '@/utils/env';
 
 import FriendGroup from './FriendGroup';
 import FriendRow from './FriendRow';
@@ -63,16 +60,11 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
   const handleInviteFriendButtonClick = () => {
     if (selectedFriends.length === 0) return;
 
-    openAlertDialog(t('invite-friend-to-server-confirm', { 0: selectedFriends.length, 1: server.name }), () => {
-      const invitationLink = `${Env.get().WEBSITE_PUBLIC_URL}/join?serverDisplayId=${server.specialId || server.displayId}`;
-      const formattedMessage = `<a href='${invitationLink}' type='invitation' customLink='true' >${invitationLink}</a>`;
-
-      submitAndClose(() => {
-        for (const { userId } of selectedFriends) {
-          ipc.socket.send('sendDirectMessage', { targetId: userId, preset: { type: 'dm', content: formattedMessage } });
-        }
-      });
-    });
+    inviteFriendsToServer(
+      selectedFriends.map((friend) => friend.userId),
+      server,
+      submitAndClose,
+    );
   };
 
   return (

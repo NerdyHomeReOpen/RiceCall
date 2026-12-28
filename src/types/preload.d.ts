@@ -44,6 +44,7 @@ export type IpcRendererHandlers = {
   updateDiscordPresence: (presence: Types.DiscordPresence) => void;
   saveRecord: (record: ArrayBuffer) => void;
   setTrayTitle: (title: string) => void;
+  editText: (command: Types.TextFieldCommand) => void;
   hideDisclaimerNextTime: () => void;
   checkForUpdates: () => void;
   getAppUpdateState: () => Types.AppUpdateState;
