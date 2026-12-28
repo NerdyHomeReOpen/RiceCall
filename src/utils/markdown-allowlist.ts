@@ -8,6 +8,8 @@ type MarkdownElement = Parameters<AllowElement>[0];
 type MarkdownNode = MarkdownElement['children'][number];
 type MarkdownRoot = { children: { type: string }[] };
 
+export const VIDEO_TAGS = ['yt', 'tw', 'kick'];
+
 // What a message or announcement may contain before Markdown runs.
 export const ALLOWED_TAGS = [
   'span',
@@ -34,9 +36,7 @@ export const ALLOWED_TAGS = [
   'em',
   'code',
   'pre',
-  'yt',
-  'tw',
-  'kick',
+  ...VIDEO_TAGS,
   'tag',
   'time',
 ];

@@ -10,7 +10,7 @@ import ActionLink from '@/components/features/action-link';
 
 import { separateCodeBlocks } from '@/utils/code-block';
 import { isInviteLink } from '@/utils/invite-link';
-import { ALLOWED_ATTR, ALLOWED_TAGS, REHYPE_PLUGINS } from '@/utils/markdown-allowlist';
+import { ALLOWED_ATTR, ALLOWED_TAGS, REHYPE_PLUGINS, VIDEO_TAGS } from '@/utils/markdown-allowlist';
 import { fromTags } from '@/utils/tag-converter';
 
 import 'highlight.js/styles/github.css';
@@ -19,9 +19,15 @@ interface MarkdownContentProps {
   markdownText: string;
   isSelectable?: boolean;
   imageSize?: 'small' | 'medium' | 'big';
+  hasVideos?: boolean;
 }
 
-const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownText, isSelectable = true, imageSize = 'small' }) => {
+// DOMPurify drops an attribute whose text looks like the end of a comment or an element, so the escapes in a name are escaped once more until it is done.
+const protectUser = (user: string): string => user.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+
+const restoreUsers = (html: string): string => html.replace(/(?<=<tag data-tag=")[^"]*/g, (user) => user.replace(/&amp;/g, '&'));
+
+const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownText, isSelectable = true, imageSize = 'small', hasVideos = true }) => {
   const { selectImage } = useImageViewer();
 
   const components: Components = {
@@ -60,9 +66,9 @@ const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownTe
     pre: ({ ...props }: React.HTMLAttributes<HTMLPreElement>) => <pre {...props} />,
   };
 
-  const parsed = markdownText.replace(/<@([^>]+)-([^>]+)-([^>]+)>/g, '<tag data-tag="$1-$2-$3"></tag>').replace(/<t:(\d+):(.*?)>/g, '<time data-timestamp="$1"></time>');
-  const sanitized = useMemo(() => DOMPurify.sanitize(parsed, { ALLOWED_TAGS, ALLOWED_ATTR }), [parsed]);
-  const converted = useMemo(() => separateCodeBlocks(fromTags(sanitized)), [sanitized]);
+  const parsed = markdownText.replace(/<@([^>]+-[^>]+-[^>]+)>/g, (_, user: string) => `<tag data-tag="${protectUser(user)}"></tag>`).replace(/<t:(\d+):(.*?)>/g, '<time data-timestamp="$1"></time>');
+  const sanitized = useMemo(() => DOMPurify.sanitize(parsed, { ALLOWED_TAGS, ALLOWED_ATTR, FORBID_TAGS: hasVideos ? [] : VIDEO_TAGS }), [parsed, hasVideos]);
+  const converted = useMemo(() => separateCodeBlocks(fromTags(restoreUsers(sanitized))), [sanitized]);
 
   return (
     <div className={`markdown-content image-size-${imageSize}`} style={{ userSelect: isSelectable ? 'text' : 'none' }}>

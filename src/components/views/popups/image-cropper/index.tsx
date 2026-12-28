@@ -110,7 +110,7 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
     submitAndClose(async () => {
       const blob = await new Promise<Blob | null>((resolve) => (previewRef.current ? previewRef.current.toBlob(resolve, 'image/webp') : resolve(null)));
       if (!blob) return false;
-      ipc.popup.submit(id, await blob.arrayBuffer());
+      ipc.popup.submit(id, new Uint8Array(await blob.arrayBuffer()));
       return true;
     });
   };

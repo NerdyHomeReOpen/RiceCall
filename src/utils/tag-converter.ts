@@ -6,11 +6,12 @@ import { isWebsite } from '@/utils/platform';
 
 const EMOJI_REGEX = /(?<![a-zA-Z0-9]):([^:]+):(?![a-zA-Z0-9])/g;
 const DISCORD_TIMESTAMP_REGEX = /<time[^>]+data-timestamp=['"]([^'"]+)['"][^>]*><\/time>/g;
-const USER_TAG_REGEX = /<tag[^>]+data-tag=['"](.+?)(-(\d+))?(-(\w+))?['"][^>]*><\/tag>/g;
+const USER_TAG_REGEX = /<tag[^>]+data-tag=(['"])((?:(?!\1).)+?)(?:-(\d+))?(?:-(\w+))?\1[^>]*><\/tag>/g;
 const VIDEO_TAG_REGEX = /<(yt|tw|kick)[^>]+data-\1=['"]([^'"]+)['"][^>]*><\/\1>/g;
 const EMOJI_BACK_REGEX = /<img[^>]+data-emoji=['"]([^'"]+)['"][^>]*>/g;
-const USER_TAG_BACK_REGEX = /<span[^>]+data-name=['"]([^'"]+)['"][^>]*>(?:<span[^>]*?permission-([a-z]+)[^>]*?permission-lv-(\d+)[^>]*><\/span>)?[\s\S]*?<\/span><\/span>/g;
+const USER_TAG_BACK_REGEX = /<span[^>]+data-name=(['"])((?:(?!\1).)+)\1[^>]*>(?:<span[^>]*?permission-([a-z]+)[^>]*?permission-lv-(\d+)[^>]*><\/span>)?[\s\S]*?<\/span><\/span>/g;
 const VIDEO_TAG_BACK_REGEX = /<iframe[^>]+data-(yt|tw|kick)=['"]([^'"]+)['"][^>]*><\/iframe>/g;
+const NAME_SYMBOL_REGEX = /["'`*_[\]\\:]/g;
 const P_TAG_REGEX = /<p><\/p>/g;
 const EMBED_ID_REGEX = /^[\w-]+$/;
 const WIDTH_REGEX = /\swidth=['"]([^'"]*)['"]/;
@@ -54,17 +55,15 @@ export function getVideoStyle({ width, height }: VideoSize): string {
 
 export function escapeHtml(value: unknown): string {
   if (typeof value !== 'string') return value as string;
-
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/(^|\n)&gt;\s/g, '$1> ');
+  return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
-// The value comes from an attribute, where & is escaped already.
-function escapeAttributeValue(value: string): string {
-  return value.replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+// A name is text, also where it would end the attribute it is in, or mean something to Markdown or as an emoji. It comes from an attribute, where & is escaped already.
+function escapeName(name: string): string {
+  return name
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(NAME_SYMBOL_REGEX, (symbol) => `&#${symbol.charCodeAt(0)};`);
 }
 
 export function getEmbedUrl(site: VideoSite, id: unknown): string | null {
@@ -91,8 +90,13 @@ export function findVideo(raw: string): { video: Video; tag: string; index: numb
   return null;
 }
 
+// Names come first here and in toTags, so nothing in them is taken for one of the others.
 export function fromTags(raw: string): string {
   return raw
+    .replace(USER_TAG_REGEX, (_, _quote, name, level = String(Permission.Member), gender = 'male') => {
+      const safeName = escapeName(name);
+      return `<span data-name='${safeName}'><span class='markdown-user-icon permission-${gender} permission-lv-${level}'></span><span class='markdown-user-name'>${safeName}</span></span>`;
+    })
     .replace(EMOJI_REGEX, (match, code) => {
       const emoji = EMOJIS.find((e) => e.code === code);
       if (!emoji) return match;
@@ -102,23 +106,19 @@ export function fromTags(raw: string): string {
       const date = new Date(parseInt(timestamp) * 1000);
       return date.toLocaleString();
     })
-    .replace(USER_TAG_REGEX, (_, name, _level, level = String(Permission.Member), _gender, gender = 'male') => {
-      const safeName = escapeAttributeValue(name);
-      return `<span data-name='${safeName}'><span class='markdown-user-icon permission-${gender} permission-lv-${level}'></span><span class='markdown-user-name'>${safeName}</span></span>`;
-    })
     .replace(VIDEO_TAG_REGEX, (tag, site, id) => createEmbed({ site, id, size: readTagSize(tag) }));
 }
 
 export function toTags(raw: string): string {
   return raw
+    .replace(USER_TAG_BACK_REGEX, (_: string, _quote: string, name: string, gender: string = 'male', level: string = String(Permission.Member)) => {
+      return `<tag data-tag='${escapeName(name)}-${level}-${gender}'></tag>`;
+    })
     .replace(EMOJI_BACK_REGEX, (_: string, code: string) => {
       return `:${escapeHtml(code)}:`;
     })
     .replace(DISCORD_TIMESTAMP_REGEX, (_, timestamp) => {
       return `<time data-timestamp='${escapeHtml(timestamp)}'></time>`;
-    })
-    .replace(USER_TAG_BACK_REGEX, (_: string, name: string, gender: string = 'male', level: string = String(Permission.Member)) => {
-      return `<tag data-tag='${escapeHtml(name)}-${escapeHtml(level)}-${escapeHtml(gender)}'></tag>`;
     })
     .replace(VIDEO_TAG_BACK_REGEX, (tag, site, id) => createVideoTag({ site, id, size: readTagSize(tag) }))
     .replace(P_TAG_REGEX, '');
