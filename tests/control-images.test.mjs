@@ -70,3 +70,10 @@ test('every state is used, and loaded before it is needed', () => {
     if (/-(?:hover|active|disabled|selected)$/.test(name)) assert.ok(loaded.includes(url), `${name} is not loaded early`);
   }
 });
+
+test('the shadow of the bar at the top of a group begins right below the title bar', async () => {
+  const [, top] = STYLES.match(/widgetbar_shadow\.png'\) (\d+) /) ?? [];
+  const shadow = await readPixels('channel/widgetbar_shadow.png');
+  const isEmpty = (y) => Array.from({ length: shadow.width }, (_, x) => shadow.at(x, y) & 0xff).every((alpha) => alpha === 0);
+  assert.equal(isEmpty(Number(top)), false, `row ${top}, the first one that is drawn`);
+});

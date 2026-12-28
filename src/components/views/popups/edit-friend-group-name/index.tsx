@@ -33,7 +33,7 @@ const EditFriendGroupNamePopup: React.FC<EditFriendGroupNamePopupProps> = React.
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-form">
+        <div className="dialog-form gap-0 px-[20px]">
           <div className="label">{t('please-input-friend-group-name')}</div>
           <input name="friend-group-name" className="field" type="text" value={friendGroupName} maxLength={32} onChange={handleFriendGroupNameChange} />
         </div>

@@ -273,14 +273,16 @@ const ServerPageContent: React.FC = React.memo(() => {
 
   return (
     <>
-      <div className={`flex flex-1 w-0 min-w-full min-h-0 ${isChannelUIThreeLineMode ? 'flex-row' : 'flex-col'}`}>
-        <div className="widget-bar absolute right-[15px] z-1 bg-card-background rounded-b-[5px]">
-          <div className="group/item flex cursor-pointer" onClick={handleWidgetMoreButtonClick}>
-            <div className="w-[20px] h-[16px] bg-[url('/channel/widgetBar_Stretch.png')] bg-position-[0_0] group-hover/item:bg-position-[-20px_0]" />
+      <div className={`flex flex-1 w-0 min-w-full min-h-0 ${isChannelUIThreeLineMode ? 'three-line-layout flex-row' : 'flex-col'}`}>
+        {/* Hidden once the open bar covers it, or its shadow would show beside the one of the bar. */}
+        <div className={`widget-bar absolute right-[15px] z-2 bg-card-background rounded-b-[5px] transition-[visibility] duration-500 ${isWidgetExpanded ? 'invisible' : ''}`}>
+          <div className="group/item flex pt-px cursor-pointer" onClick={handleWidgetMoreButtonClick}>
+            {/* Without the first row of the picture, a grey line that would lie below the title bar. */}
+            <div className="w-[20px] h-[15px] bg-[url('/channel/widgetBar_Stretch.png')] bg-position-[0_-1px] group-hover/item:bg-position-[-20px_-1px]" />
           </div>
         </div>
         <div
-          className={`widget-bar absolute right-[10px] z-1 flex items-center bg-card-background rounded-b-[5px] transition-transform duration-500 ease-linear ${isWidgetExpanded ? 'translate-y-[0%]' : 'translate-y-[-130%]'}`}
+          className={`widget-bar absolute right-[13px] z-2 flex items-center bg-card-background rounded-b-[5px] transition-transform duration-500 ease-linear ${isWidgetExpanded ? 'translate-y-[0%]' : 'translate-y-[-130%]'}`}
         >
           <div className={`widget-bar-item group/item min-w-[100px] ${isCentralAreaAnnouncementMode ? 'selected' : ''}`} onClick={handleWidgetAnnouncementClick}>
             <div
@@ -321,13 +323,14 @@ const ServerPageContent: React.FC = React.memo(() => {
           </div>
         )}
         <div
-          className="resize-handle-vertical min-h-[8px] bg-background border-t border-t-announcement-border hover:bg-background hover:border-t-border-secondary active:bg-background"
+          className="resize-handle-vertical min-h-[8px] bg-background border-t border-t-announcement-border"
           style={isChannelUIClassicMode && !isCentralAreaNoneMode ? {} : { display: 'none' }}
           onPointerDown={handleAnnouncementAreaHandleDown}
           onPointerMove={handleAnnouncementAreaHandleMove}
         />
+        {/* The line is too thin to take, so the place to drag reaches over the columns beside it, but not over the bar at the top. */}
         <div
-          className="resize-handle min-w-[2px] bg-channel-chat-border"
+          className="resize-handle relative min-w-[2px] bg-channel-chat-border before:absolute before:inset-y-0 before:-right-[4px] before:-left-[2px] before:z-1 before:content-['']"
           style={isChannelUIThreeLineMode && !isCentralAreaNoneMode ? {} : { display: 'none' }}
           onPointerDown={handleAnnouncementAreaHandleDown}
           onPointerMove={handleAnnouncementAreaHandleMove}

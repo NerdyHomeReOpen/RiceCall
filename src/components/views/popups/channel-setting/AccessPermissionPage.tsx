@@ -24,7 +24,7 @@ const AccessPermissionPage: React.FC<AccessPermissionPageProps> = React.memo(({ 
   };
 
   return (
-    <div className="setting-page pt-[10px] pr-[17px] pl-[17px]" style={isVisible ? {} : { display: 'none' }}>
+    <div className="setting-page pt-[10px] pr-[13px] pl-[15px]" style={isVisible ? {} : { display: 'none' }}>
       <div className="setting-title">{t('access-permission')}</div>
       <div className="setting-group pt-[15px]">
         <div className={`setting-row min-h-[30px] ${isLobby ? 'disabled' : ''}`}>

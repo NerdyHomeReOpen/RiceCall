@@ -41,11 +41,7 @@ const FriendPageComponent: React.FC<FriendPageProps> = React.memo(({ isVisible }
         <aside ref={sidebarRef} className="flex shrink-0 flex-col w-[270px] min-w-[200px] max-w-[500px] min-h-0">
           <FriendPageSidebar />
         </aside>
-        <div
-          className="resize-handle relative z-1 border-r border-r-bottom-bar-border -ml-[2px] not-hover:not-active:bg-transparent"
-          onPointerDown={handleSidebarHandleDown}
-          onPointerMove={handleSidebarHandleMove}
-        />
+        <div className="resize-handle relative z-1 border-r border-r-bottom-bar-border -ml-[2px]" onPointerDown={handleSidebarHandleDown} onPointerMove={handleSidebarHandleMove} />
         <main className="flex flex-1 flex-col min-w-0 min-h-0">
           <FriendPageContent />
         </main>

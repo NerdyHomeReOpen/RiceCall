@@ -384,7 +384,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   }, [target.userId]);
 
   return (
-    <div className="popup-wrapper">
+    <div className="popup-wrapper direct-message">
       <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileInputChange} />
       <PersonHeader id={id} userId={user.userId} target={target} isFriend={isFriend} isBlocked={isBlocked} />
       <div className="relative flex flex-1 flex-col min-h-0">

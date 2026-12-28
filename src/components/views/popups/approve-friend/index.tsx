@@ -56,7 +56,7 @@ const ApproveFriendPopup: React.FC<ApproveFriendPopupProps> = React.memo(({ id, 
                 ))}
               </select>
             </div>
-            <div className="link-text text-text-popup-link" onClick={handleCreateFriendGroupButtonClick}>
+            <div className="link-text relative -top-[2px] text-text-popup-link" onClick={handleCreateFriendGroupButtonClick}>
               {t('create-friend-group')}
             </div>
           </div>

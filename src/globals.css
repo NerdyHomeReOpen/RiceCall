@@ -427,7 +427,7 @@
   --popup-step: #a7c0e9;
   --popup-tip: #fdfde3;
   --popup-tip-border: #fec551;
-  --popup-announcement-border: #93b8cd;
+  --popup-announcement-border: #b3b9c2;
   --popup-announcement-bar: #f2f5fa;
   --popup-announcement-line: #d6dce8;
   --text-popup-hint: #777;
@@ -775,26 +775,13 @@
 }
 
 @layer components {
+  /* A place to drag. The line that it moves keeps its own colour all the time; only the pointer changes. */
   .resize-handle {
-    @apply min-w-[3px] h-full cursor-ew-resize bg-border;
-
-    transition: background-color 0.1s ease-in-out;
-  }
-
-  .resize-handle:active,
-  .resize-handle:hover {
-    @apply bg-border-secondary;
+    @apply min-w-[3px] h-full cursor-ew-resize;
   }
 
   .resize-handle-vertical {
-    @apply w-full min-h-[3px] cursor-ns-resize bg-border;
-
-    transition: background-color 0.1s ease-in-out;
-  }
-
-  .resize-handle-vertical:active,
-  .resize-handle-vertical:hover {
-    @apply bg-border-secondary;
+    @apply w-full min-h-[3px] cursor-ns-resize;
   }
 
   .hover-text {
@@ -888,7 +875,7 @@
   }
 
   .markdown-content a {
-    @apply font-medium text-text-link whitespace-pre-wrap no-underline underline-offset-[2px] cursor-pointer;
+    @apply text-text-link whitespace-pre-wrap no-underline underline-offset-[2px] cursor-pointer;
 
     &:hover {
       @apply text-text-link-hover underline;
@@ -1208,6 +1195,11 @@
 
     content: '';
     border-image: url('/win_border.png') 5 15 / var(--frame-edge) calc(var(--frame-edge) * 3);
+  }
+
+  /* The window of a private chat has a line of its own colour. */
+  .popup-frame:has(> .direct-message)::after {
+    border-image-source: url('/im/win_border.png');
   }
 
   /* The main window on the desktop has the same frame, on top of its menus too, but not while it fills the screen. */
@@ -1592,7 +1584,7 @@
   }
 
   .link-text {
-    @apply font-medium text-text-link whitespace-pre-wrap cursor-pointer;
+    @apply text-text-link whitespace-pre-wrap cursor-pointer;
   }
 
   .link-text:hover {
@@ -2245,9 +2237,12 @@
     border-image: url('/channel/volume_frame.png') 10 fill / 10px;
   }
 
-  /* The bar with the announcement, Show and more, at the top of the page. It has a shadow on three sides. */
+  /*
+   * The bar with the announcement, Show and more, which hangs from the title bar. It has a shadow on three sides. The first 5 rows of the picture
+   * are empty: they are left out, so the shadow begins right below the title bar.
+   */
   .widget-bar {
-    border-image: url('/channel/widgetbar_shadow.png') 0 10 10 / 0 10px 10px / 0 5px 5px;
+    border-image: url('/channel/widgetbar_shadow.png') 5 10 10 / 0 10px 10px / 0 5px 5px;
   }
 
   .widget-bar-item {
