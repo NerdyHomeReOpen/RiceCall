@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import { act } from 'react';
 
 import { document } from './dom-stubs.mjs';
-import { actions, calls, getDefaultUser, openWindow, store, tell } from './window-stubs.mjs';
+import { actions, answer, calls, getDefaultUser, openWindow, store } from './window-stubs.mjs';
 
 const NOW = new Date(2026, 5, 15);
 const COUNTRIES = ['afghanistan', 'japan', 'taiwan'];
@@ -45,8 +45,8 @@ async function editProfile(t, saved = {}) {
     picture: () => profile.all((node) => node.attributes.alt === 'user_avatar')[0].attributes.src,
     // Chooses another picture and cuts it. The upload is over once the function this returns is called with an answer.
     changePicture: async () => {
-      let answer;
-      window.ipcRenderer.uploadImage = () => new Promise((resolve) => (answer = resolve));
+      let finish;
+      window.ipcRenderer.uploadImage = () => new Promise((resolve) => (finish = resolve));
       const field = { click: () => {} };
       const mock = t.mock.method(document, 'createElement', () => field);
       await profile.click(profile.all((node) => node.attributes.class?.split(' ').includes('profile-avatar'))[0]);
@@ -57,11 +57,11 @@ async function editProfile(t, saved = {}) {
         await settle();
       });
 
-      await tell('popup-submit-imageCropper', new Uint8Array(1));
+      await answer('imageCropper', new Uint8Array(1));
 
       return (result) =>
         act(async () => {
-          answer(result);
+          finish(result);
           await settle();
         });
     },

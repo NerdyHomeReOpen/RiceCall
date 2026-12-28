@@ -11,8 +11,7 @@ export function openAboutUs(): void {
 }
 
 export function openAlertDialog(text: string, callback: () => void): void {
-  ipc.popup.open('dialogAlert', 'dialogAlert', { text });
-  ipc.popup.onSubmit('dialogAlert', callback);
+  ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { text } }, callback);
 }
 
 export async function openApplyFriend(senderId: Types.User['userId'], receiverId: Types.User['userId']): Promise<void> {
@@ -44,8 +43,7 @@ export function openChannelEvent(): void {
 }
 
 export function openChannelPassword(channelName: string, onSubmit: (password: string) => void): void {
-  ipc.popup.open('channelPassword', 'channelPassword', { channelName });
-  ipc.popup.onSubmit('channelPassword', onSubmit);
+  ipc.popup.ask({ type: 'channelPassword', id: 'channelPassword', initialData: { channelName } }, onSubmit);
 }
 
 export function openChannelSetting(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {
@@ -93,8 +91,7 @@ export function openEditNickname(userId: Types.User['userId'], serverId: Types.S
 }
 
 export function openErrorDialog(error: Error, callback: () => void): void {
-  ipc.popup.open('dialogError', 'dialogError', { error });
-  ipc.popup.onSubmit('dialogError', callback);
+  ipc.popup.ask({ type: 'dialogError', id: 'dialogError', initialData: { error } }, callback);
 }
 
 export function openFriendVerification(): void {
@@ -109,8 +106,7 @@ export async function openImageCropper(image: Blob, onSubmit: (imageUint8Array: 
     return;
   }
 
-  ipc.popup.open('imageCropper', 'imageCropper', { imageUint8Array });
-  ipc.popup.onSubmit('imageCropper', onSubmit);
+  ipc.popup.ask({ type: 'imageCropper', id: 'imageCropper', initialData: { imageUint8Array } }, onSubmit);
 }
 
 export function openInviteFriend(userId: Types.User['userId'], serverId: Types.Server['serverId']): void {
@@ -150,8 +146,7 @@ export function openServerAnnouncement(serverAnnouncement: Types.Server['announc
 }
 
 export function openServerApp(userId: Types.User['userId'], serverId: Types.Server['serverId'], onSubmit: (action: string) => void): void {
-  ipc.popup.open('serverApp', 'serverApp', { userId, serverId });
-  ipc.popup.onSubmit('serverApp', onSubmit);
+  ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: { userId, serverId } }, onSubmit);
 }
 
 export function openServerBroadcast(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {

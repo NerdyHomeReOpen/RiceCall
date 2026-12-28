@@ -113,6 +113,12 @@ export type PopupLoaders = {
 export type PopupOpenArgs<T extends PopupType> =
   Record<string, never> extends PopupOpenData<T> ? [initialData?: PopupOpenData<T>, shouldForce?: boolean] : [initialData: PopupOpenData<T>, shouldForce?: boolean];
 
-export type PopupOpenRequest = { [T in PopupType]: { type: T; id: string; initialData: PopupOpenData<T>; shouldForce?: boolean } }[PopupType];
+// Whoever asks something always gets a popup of their own, so an open one with the same ID is replaced.
+export type PopupQuestion = { [T in PopupType]: { type: T; id: string; initialData: PopupOpenData<T> } }[PopupType];
+
+// null when that popup was closed or replaced without an answer.
+export type PopupAnswer = { data: unknown } | null;
+
+export type PopupOpenRequest = PopupQuestion & { shouldForce?: boolean };
 export type PopupProps<T extends PopupType> = { id: string } & PopupInitialData[T];
 export type PopupData = { [T in PopupType]: { type: T; data: PopupInitialData[T] } }[PopupType];

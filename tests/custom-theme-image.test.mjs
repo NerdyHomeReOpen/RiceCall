@@ -97,11 +97,11 @@ const versions = {
       setCurrentTheme: (theme) => void (current = theme),
       saveImage: async (image) => saveThemeImage(userDataPath, image),
       openPopup: (type, _, data) => void opened.push([type, data]),
-      listen: (channel, listener) => {
-        if (channel === 'popup-submit-imageCropper') answer = listener;
-        return noop;
+      askPopup: (type, _, data) => {
+        opened.push([type, data]);
+        return new Promise((resolve) => (answer = (picture) => resolve({ data: picture })));
       },
-      eventEmitter: { removeAllListeners: noop },
+      listen: () => noop,
     };
 
     const directory = join(userDataPath, 'custom_themes');

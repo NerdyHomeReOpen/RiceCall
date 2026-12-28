@@ -45,10 +45,8 @@ test('the preload script listens on exactly the channels the screens use', () =>
   assert.deepEqual(list('LISTEN_CHANNELS'), [...LISTENED].sort());
 });
 
-// A new dynamic channel has to be allowed in the preload script first, then added here.
-test('popup-submit is the only channel name built at runtime', () => {
-  const names = new Set(literals(/modules\.default\.(?:listen|eventEmitter\.removeAllListeners)\(\s*`([^`]+)`/g));
-  assert.deepEqual([...names], ['popup-submit-${popupId}']);
+test('no channel name is built at runtime, so that the lists of the preload script are complete', () => {
+  assert.deepEqual(literals(/modules\.default\.listen\(\s*`([^`]+)`/g), []);
 });
 
 test('listed channels reach the main process', () => {
@@ -56,16 +54,12 @@ test('listed channels reach the main process', () => {
   bridge.socketSend('editUser', {});
   bridge.socketEmit('getShowViewer', {});
   bridge.listen('userUpdate', noop)();
-  bridge.listen('popup-submit-dialogInfo', noop);
-  bridge.eventEmitter.removeAllListeners('popup-submit-dialogInfo');
 
   assert.deepEqual(calls, [
     ['send', 'editUser'],
     ['invoke', 'getShowViewer'],
     ['on', 'userUpdate'],
     ['removeListener', 'userUpdate'],
-    ['on', 'popup-submit-dialogInfo'],
-    ['removeAllListeners', 'popup-submit-dialogInfo'],
   ]);
 });
 
@@ -77,9 +71,7 @@ test('a channel outside the lists is refused', () => {
     assert.throws(() => bridge.socketSend(channel), refused);
     assert.throws(() => bridge.socketEmit(channel), refused);
     assert.throws(() => bridge.listen(channel, noop), refused);
-    assert.throws(() => bridge.eventEmitter.removeAllListeners(channel), refused);
   }
 
-  assert.throws(() => bridge.eventEmitter.removeAllListeners('userUpdate'), { message: 'Channel is not allowed: userUpdate' });
   assert.deepEqual(calls, []);
 });

@@ -3,11 +3,11 @@ import { test } from 'node:test';
 import { act } from 'react';
 
 import { Node, document } from './dom-stubs.mjs';
-import { calls, getDefaultServer, getDefaultUser, openWindow, store, tell, actions } from './window-stubs.mjs';
+import { answer, calls, getDefaultServer, getDefaultUser, openWindow, store, actions } from './window-stubs.mjs';
 
 const LIMIT = 5 * 1024 * 1024;
 
-let answer;
+let cutPicture;
 let uploads = [];
 
 const settle = async () => {
@@ -27,7 +27,7 @@ globalThis.Image = class {};
 URL.createObjectURL = () => 'blob:test';
 Node.prototype.getContext = () => null;
 window.ipcRenderer.getCustomThemes = () => [];
-window.ipcRenderer.popupSubmit = (_, data) => void (answer = data);
+window.ipcRenderer.popupSubmit = (_, data) => void (cutPicture = data);
 
 window.ipcRenderer.uploadImage = async ({ imageUint8Array }) => {
   uploads.push(imageUint8Array);
@@ -76,7 +76,7 @@ async function cut(t, size) {
   const window = await openWindow(t, 'imageCropper', { imageUint8Array: new Uint8Array(1) });
   await window.click('upload');
   await act(settle);
-  return answer;
+  return cutPicture;
 }
 
 for (const [name, { open, choose }] of Object.entries(PLACES)) {
@@ -86,7 +86,7 @@ for (const [name, { open, choose }] of Object.entries(PLACES)) {
     const window = await open(t);
     await choose(window, t, picture);
     assert.deepEqual(calls.opened, ['imageCropper']);
-    await tell('popup-submit-imageCropper', tooLarge);
+    await answer('imageCropper', tooLarge);
     assert.deepEqual([uploads.length, calls.opened.at(-1), calls.openedWith.at(-1)], [0, 'dialogAlert', { text: 'image-too-large' }]);
   });
 
@@ -95,7 +95,7 @@ for (const [name, { open, choose }] of Object.entries(PLACES)) {
     const allowed = await cut(t, LIMIT);
     const window = await open(t);
     await choose(window, t, picture);
-    await tell('popup-submit-imageCropper', allowed);
+    await answer('imageCropper', allowed);
     assert.deepEqual([uploads.map((upload) => upload.byteLength), calls.opened], [[LIMIT], ['imageCropper']]);
   });
 }
@@ -139,7 +139,7 @@ for (const name of ['the settings of a group', 'a new group']) {
     const other = new Blob(['picture']);
     const page = await open(t);
     await choose(page, t, picture);
-    await tell('popup-submit-imageCropper', new Uint8Array(1));
+    await answer('imageCropper', new Uint8Array(1));
     await choose(page, t, other);
     assert.deepEqual(calls.opened, ['imageCropper']);
 

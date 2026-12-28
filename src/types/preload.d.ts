@@ -4,10 +4,6 @@ import type { EnvType } from '@/utils/env';
 
 import type * as Types from './index';
 
-export type EventEmitterHandlers = {
-  removeAllListeners: (channel: string) => void;
-};
-
 export type ElectronLogHandlers = {
   info: (...messages: string[]) => void;
   warn: (...messages: string[]) => void;
@@ -15,7 +11,6 @@ export type ElectronLogHandlers = {
 };
 
 export type IpcRendererHandlers = {
-  eventEmitter: EventEmitterHandlers;
   listen: <A extends unknown[]>(channel: string, listener: (...args: A) => void) => () => void;
   socketSend: <T extends keyof Types.ClientToServerEvents>(event: T, ...args: Parameters<Types.ClientToServerEvents[T]>) => void;
   socketEmit: <T extends keyof Types.ClientToServerEventsWithAck>(
@@ -30,9 +25,10 @@ export type IpcRendererHandlers = {
   getIsWindowMaximized: () => boolean;
   windowClose: () => void;
   openPopup: <T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>, shouldForce?: boolean) => void;
+  askPopup: <T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>) => Promise<Types.PopupAnswer>;
   closePopup: (id: string) => void;
   closeAllPopups: () => void;
-  popupSubmit: (to: string, data?: unknown) => void;
+  popupSubmit: (id: string, data?: unknown) => void;
   receiveDirectMessage: (targetId: Types.User['userId'], event: Types.DirectMessageEvent) => void;
   takeDirectMessages: (popupId: string) => Types.DirectMessageEvent[];
   addAccount: (account: string, data: Types.RememberedAccount & { password: string }) => void;

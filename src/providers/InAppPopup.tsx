@@ -7,6 +7,7 @@ import type * as Types from '@/types';
 import Logger from '@/utils/logger';
 
 import { eventEmitter } from '@/main/event';
+import { answerPopup } from '@/main/popup/web-answers';
 import { loginPageDialog } from '@/main/web-store';
 
 import PopupHeader from '@/components/layout/popup-header';
@@ -36,8 +37,11 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
     setPopups(popupsRef.current);
   }, []);
 
+  // Every way out of a popup passes here: its buttons, the cross and a new popup with the same ID.
   const close = useCallback(
     (id: string) => {
+      answerPopup(id, null);
+
       setMinimizedIds((prev) => {
         const next = new Set(prev);
         next.delete(id);

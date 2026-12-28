@@ -29,12 +29,21 @@ const listeners = new Map();
 // What the main process or another window tells the open one.
 export const tell = (channel, ...args) => act(async () => listeners.get(channel)?.forEach((listener) => listener(...args)));
 
+const questions = new Map();
+
+// What the user confirms in a popup that the open window has asked with.
+export const answer = (id, data = null) => act(async () => questions.get(id)({ data }));
+
 window.ipcRenderer = new Proxy(
   {
     socketSend: (event, data) => void calls.sent.push([event, data]),
     openPopup: (type, id, data) => {
       calls.opened.push(type);
       calls.openedWith.push(data);
+    },
+    askPopup: async (type, id, data) => {
+      window.ipcRenderer.openPopup(type, id, data);
+      return await new Promise((resolve) => questions.set(id, resolve));
     },
     popupSubmit: (id, data) => void calls.submitted.push([id, data]),
     closePopup: (id) => void calls.closed.push(id),
@@ -46,7 +55,6 @@ window.ipcRenderer = new Proxy(
       listeners.set(channel, (listeners.get(channel) ?? new Set()).add(listener));
       return () => listeners.get(channel).delete(listener);
     },
-    eventEmitter: { removeAllListeners: (channel) => void listeners.delete(channel) },
   },
   { get: (own, name) => own[name] ?? (String(name).startsWith('fetch') ? async () => ({ ok: true, data: [] }) : () => noop) },
 );

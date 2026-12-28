@@ -195,3 +195,35 @@ test('a server for members only explains itself before it asks for an applicatio
   await app.receive(...applicationOffer('a'));
   assert.deepEqual(app.popups, [['membersOnlyServer', { serverId: 'a', userId: 'me' }]]);
 });
+
+const LOGOUT_NOTICE = ['openPopup', { id: 'logout', type: 'dialogAlert', initialData: { message: 'message:others-device-login' } }];
+
+test('the notice about a login on another device logs out once it is confirmed, also when another notice came after it', async (t) => {
+  const app = await openApp(t);
+  await app.receive(...LOGOUT_NOTICE);
+  await app.receive(...refusal('message:server-is-blocked'));
+
+  assert.deepEqual(app.dialogs, [
+    ['dialogAlert', 'message:others-device-login'],
+    ['dialogAlert', 'message:server-is-blocked'],
+  ]);
+
+  assert.equal(
+    app.sent.some(([event]) => event === 'logout'),
+    false,
+  );
+
+  await app.answer('logout', { data: null });
+  assert.equal(app.sent.filter(([event]) => event === 'logout').length, 1);
+});
+
+test('the notice about a login on another device does not log out when it is closed', async (t) => {
+  const app = await openApp(t);
+  await app.receive(...LOGOUT_NOTICE);
+  await app.answer('logout', null);
+
+  assert.equal(
+    app.sent.some(([event]) => event === 'logout'),
+    false,
+  );
+});
