@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act } from 'react';
 
-import { actions, calls, getDefaultUser, openWindow, store } from './window-stubs.mjs';
+import { document } from './dom-stubs.mjs';
+import { actions, calls, getDefaultUser, openWindow, store, tell } from './window-stubs.mjs';
 
 const NOW = new Date(2026, 5, 15);
 const COUNTRIES = ['afghanistan', 'japan', 'taiwan'];
@@ -10,6 +11,14 @@ const SAVED = { userId: 'me', name: 'Somebody', gender: 'male', country: 'taiwan
 
 window.ipcRenderer.fetchCountries = async () => ({ ok: true, data: COUNTRIES });
 store.dispatch(actions.setUser(getDefaultUser({ userId: 'me' })));
+
+const OLD_PICTURE = { avatar: 'old', avatarUrl: 'https://example.com/old.webp' };
+const NEW_PICTURE = { avatar: 'new', avatarUrl: 'https://example.com/new.webp' };
+const UPLOADED = { ok: true, data: { imageName: NEW_PICTURE.avatar, imageUrl: NEW_PICTURE.avatarUrl } };
+
+const settle = async () => {
+  for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
+};
 
 async function editProfile(t, saved = {}) {
   t.mock.timers.enable({ apis: ['Date'], now: NOW });
@@ -33,6 +42,29 @@ async function editProfile(t, saved = {}) {
     canConfirm: () => !profile.withText('confirm')[0].attributes.class.split(' ').includes('disabled'),
     // What the profile says about its owner, below the name.
     summary: () => profile.text().match(/male \. -?\d+ \. \w+/)[0],
+    picture: () => profile.all((node) => node.attributes.alt === 'user_avatar')[0].attributes.src,
+    // Chooses another picture and cuts it. The upload is over once the function this returns is called with an answer.
+    changePicture: async () => {
+      let answer;
+      window.ipcRenderer.uploadImage = () => new Promise((resolve) => (answer = resolve));
+      const field = { click: () => {} };
+      const mock = t.mock.method(document, 'createElement', () => field);
+      await profile.click(profile.all((node) => node.attributes.class?.split(' ').includes('profile-avatar'))[0]);
+      mock.mock.restore();
+
+      await act(async () => {
+        field.onchange({ target: { files: [new Blob(['picture'])] } });
+        await settle();
+      });
+
+      await tell('popup-submit-imageCropper', new Uint8Array(1));
+
+      return (result) =>
+        act(async () => {
+          answer(result);
+          await settle();
+        });
+    },
     sent: () => calls.sent.filter(([event]) => event === 'editUser').map(([, data]) => data.update),
   };
 }
@@ -116,4 +148,78 @@ test('a stored date that does not exist is put right and saved with the next cha
   await profile.write('name', 'Somebody else');
   await profile.click('confirm');
   assert.deepEqual(profile.sent(), [{ name: 'Somebody else', birthDay: 28 }]);
+});
+
+test('a picture that was changed while the profile is edited stays after "confirm"', async (t) => {
+  const profile = await editProfile(t, OLD_PICTURE);
+  await profile.write('name', 'Somebody else');
+  const finishUpload = await profile.changePicture();
+  await finishUpload(UPLOADED);
+  assert.deepEqual([profile.picture(), profile.field('name').value], [NEW_PICTURE.avatarUrl, 'Somebody else']);
+  await profile.choose('country', 'japan');
+  await profile.click('confirm');
+  assert.equal(profile.picture(), NEW_PICTURE.avatarUrl);
+  assert.deepEqual(profile.sent(), [NEW_PICTURE, { name: 'Somebody else', country: 'japan' }]);
+});
+
+test('a picture that was changed while the profile is edited stays after "cancel", and nothing else does', async (t) => {
+  const profile = await editProfile(t, OLD_PICTURE);
+  await profile.write('name', 'Somebody else');
+  const finishUpload = await profile.changePicture();
+  await finishUpload(UPLOADED);
+  await profile.click('cancel');
+  assert.equal(profile.picture(), NEW_PICTURE.avatarUrl);
+  await profile.click('edit-profile');
+  assert.equal(profile.field('name').value, 'Somebody');
+  assert.deepEqual(profile.sent(), [NEW_PICTURE]);
+});
+
+for (const [button, name] of Object.entries({ confirm: 'Somebody else', cancel: 'Somebody' })) {
+  test(`a picture is changed although "${button}" was pressed before the upload was over`, async (t) => {
+    const profile = await editProfile(t, OLD_PICTURE);
+    await profile.write('name', 'Somebody else');
+    const finishUpload = await profile.changePicture();
+    await profile.click(button);
+    assert.equal(profile.picture(), OLD_PICTURE.avatarUrl);
+    await finishUpload(UPLOADED);
+    assert.equal(profile.picture(), NEW_PICTURE.avatarUrl);
+    await profile.click('edit-profile');
+    assert.equal(profile.field('name').value, name);
+    await profile.write('name', 'Another');
+    await profile.click('confirm');
+    assert.equal(profile.picture(), NEW_PICTURE.avatarUrl);
+    assert.deepEqual(profile.sent(), [...(button === 'confirm' ? [{ name }] : []), NEW_PICTURE, { name: 'Another' }]);
+  });
+}
+
+test('a profile that is edited again before the upload is over keeps the new picture', async (t) => {
+  const profile = await editProfile(t, OLD_PICTURE);
+  const finishUpload = await profile.changePicture();
+  await profile.click('cancel');
+  await profile.click('edit-profile');
+  await profile.write('name', 'Somebody else');
+  await finishUpload(UPLOADED);
+  await profile.click('confirm');
+  assert.equal(profile.picture(), NEW_PICTURE.avatarUrl);
+  assert.deepEqual(profile.sent(), [NEW_PICTURE, { name: 'Somebody else' }]);
+});
+
+test('an upload that fails changes nothing', async (t) => {
+  const profile = await editProfile(t, OLD_PICTURE);
+  await profile.write('name', 'Somebody else');
+  const finishUpload = await profile.changePicture();
+  await finishUpload({ ok: false, error: { message: 'failed' } });
+  assert.deepEqual([profile.picture(), profile.field('name').value], [OLD_PICTURE.avatarUrl, 'Somebody else']);
+  await profile.click('confirm');
+  assert.equal(profile.picture(), OLD_PICTURE.avatarUrl);
+  assert.deepEqual(profile.sent(), [{ name: 'Somebody else' }]);
+});
+
+test('a picture can be changed without editing the profile', async (t) => {
+  const profile = await editProfile(t, OLD_PICTURE);
+  await profile.click('cancel');
+  const finishUpload = await profile.changePicture();
+  await finishUpload(UPLOADED);
+  assert.equal(profile.picture(), NEW_PICTURE.avatarUrl);
+  assert.deepEqual(profile.sent(), [NEW_PICTURE]);
 });
