@@ -55,8 +55,8 @@ const { default: SocketManager } = await import('@/providers/SocketManager');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
 const { clearCurrentServer, setUser, store } = await import('@/store');
 
-// Opens the App for a user who is in no server. Main Service is the test: it reads what was sent and answers with receive().
-export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: true, data: { serverId, properties: { serverPermissionLevel: 1 } } }) } = {}) {
+// Opens the App for a user who is in no server, unless fetchMyUser says otherwise. Main Service is the test: it reads what was sent and answers with receive().
+export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: true, data: { serverId, properties: { serverPermissionLevel: 1 } } }), ...reads } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
   const listeners = new Map();
   const sent = [];
@@ -78,6 +78,7 @@ export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: 
     },
     fetchMyUser: async () => ({ ok: true, data: user }),
     fetchServer,
+    ...reads,
   };
 
   store.dispatch(setUser(user));

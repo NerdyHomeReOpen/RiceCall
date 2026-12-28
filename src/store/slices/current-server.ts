@@ -21,8 +21,8 @@ export const currentServerSlice = createSlice({
     setCurrentServer: (state, action: PayloadAction<Types.MyServer>) => {
       state.data = action.payload;
     },
-    updateCurrentServer: (state, action: PayloadAction<Types.MyServerUpdate>) => {
-      state.data = applyEntityUpdate(state.data, action.payload);
+    updateCurrentServer: (state, action: PayloadAction<{ serverId: string; update: Types.MyServerUpdate }[]>) => {
+      state.data = action.payload.reduce<Types.MyServer>((server, i) => (server.serverId === i.serverId ? applyEntityUpdate(server, i.update) : server), state.data);
     },
     clearCurrentServer: (state) => {
       state.data = getDefaultServer();

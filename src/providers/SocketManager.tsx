@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { shallowEqual } from 'react-redux';
 
 import type * as Types from '@/types';
@@ -17,6 +17,7 @@ import { getDirectMessageTargetId } from '@/utils/direct-message';
 import { startMyUserSync } from '@/utils/my-user-sync';
 import { CONNECT_SERVER_FAILURE } from '@/utils/server-entry';
 import { showFailure } from '@/utils/show-failure';
+import { createStoreSync } from '@/utils/store-sync';
 
 import { useLoading } from './Loading';
 import { useSoundPlayer } from './SoundPlayer';
@@ -27,16 +28,42 @@ const SocketManager: React.FC = React.memo(() => {
   const dispatch = useAppDispatch();
   const user = useAppSelector((state) => state.user.data, shallowEqual);
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
-  const server = useAppSelector((state) => state.currentServer.data, shallowEqual);
   const onlineMembers = useAppSelector((state) => state.onlineMembers.data, shallowEqual);
-  const channel = useAppSelector((state) => state.currentChannel.data, shallowEqual);
+  const reconnectCount = useAppSelector((state) => state.socket.reconnectCount);
   const userRef = useRef(user);
   const friendsRef = useRef(friends);
-  const serverRef = useRef(server);
   const onlineMembersRef = useRef(onlineMembers);
-  const channelRef = useRef(channel);
+  const hasLostConnectionRef = useRef(false);
+  const awaitedAfterReconnectRef = useRef(new Set<'myUser' | 'userUpdate'>());
   const disconnectTimerRef = useRef<NodeJS.Timeout | null>(null);
   const popupOffSubmitRef = useRef<() => void>(() => {});
+
+  const syncs = useMemo(
+    () => ({
+      servers: createStoreSync(dispatch, Store.setServers),
+      friends: createStoreSync(dispatch, Store.setFriends),
+      friendActivities: createStoreSync(dispatch, Store.setFriendActivities),
+      friendGroups: createStoreSync(dispatch, Store.setFriendGroups),
+      friendApplications: createStoreSync(dispatch, Store.setFriendApplications),
+      memberInvitations: createStoreSync(dispatch, Store.setMemberInvitations),
+      currentServer: createStoreSync(dispatch, Store.setCurrentServer),
+      memberApplications: createStoreSync(dispatch, Store.setMemberApplications),
+      channels: createStoreSync(dispatch, Store.setChannels),
+      onlineMembers: createStoreSync(dispatch, Store.setOnlineMembers),
+      currentChannel: createStoreSync(dispatch, Store.setCurrentChannel),
+    }),
+    [dispatch],
+  );
+
+  // Main Service sends a userUpdate on every connection, right when it lets the socket into the rooms of the user's server and channel.
+  // Lists read before that miss what changes in between, and lists read before the signed-in user may be those of a server that the user has left.
+  const handleReconnectStep = useCallback(
+    (step: 'myUser' | 'userUpdate') => {
+      const awaited = awaitedAfterReconnectRef.current;
+      if (awaited.delete(step) && awaited.size === 0) dispatch(Store.countReconnect());
+    },
+    [dispatch],
+  );
 
   useEffect(() => {
     userRef.current = user;
@@ -47,16 +74,8 @@ const SocketManager: React.FC = React.memo(() => {
   }, [friends]);
 
   useEffect(() => {
-    serverRef.current = server;
-  }, [server]);
-
-  useEffect(() => {
     onlineMembersRef.current = onlineMembers;
   }, [onlineMembers]);
-
-  useEffect(() => {
-    channelRef.current = channel;
-  }, [channel]);
 
   useEffect(() => {
     return startMyUserSync({
@@ -66,6 +85,7 @@ const SocketManager: React.FC = React.memo(() => {
       onLoad: (user) => {
         localStorage.setItem('user-id', user.userId);
         dispatch(Store.setUser(user));
+        handleReconnectStep('myUser');
 
         // A window that opened after the socket connected never heard it connect.
         dispatch(Store.setIsSocketConnected(true));
@@ -76,39 +96,27 @@ const SocketManager: React.FC = React.memo(() => {
         else void ipc.auth.logout(failure);
       },
     });
-  }, [dispatch]);
+  }, [dispatch, handleReconnectStep]);
 
   useEffect(() => {
     if (!user.userId) return;
+    const userId = user.userId;
+    void syncs.servers.load(() => ipc.api.fetchServers({ userId }));
+    void syncs.friends.load(() => ipc.api.fetchFriends({ userId }));
+    void syncs.friendActivities.load(() => ipc.api.fetchFriendActivities({ userId }));
+    void syncs.friendGroups.load(() => ipc.api.fetchFriendGroups({ userId }));
+    void syncs.friendApplications.load(() => ipc.api.fetchFriendApplications({ receiverId: userId }));
+    void syncs.memberInvitations.load(() => ipc.api.fetchMemberInvitations({ receiverId: userId }));
 
-    const refresh = async () => {
-      ipc.api.fetchServers({ userId: user.userId }).then((result) => {
-        if (result.ok) dispatch(Store.setServers(result.data));
-      });
-
-      ipc.api.fetchFriends({ userId: user.userId }).then((result) => {
-        if (result.ok) dispatch(Store.setFriends(result.data));
-      });
-
-      ipc.api.fetchFriendActivities({ userId: user.userId }).then((result) => {
-        if (result.ok) dispatch(Store.setFriendActivities(result.data));
-      });
-
-      ipc.api.fetchFriendGroups({ userId: user.userId }).then((result) => {
-        if (result.ok) dispatch(Store.setFriendGroups(result.data));
-      });
-
-      ipc.api.fetchFriendApplications({ receiverId: user.userId }).then((result) => {
-        if (result.ok) dispatch(Store.setFriendApplications(result.data));
-      });
-
-      ipc.api.fetchMemberInvitations({ receiverId: user.userId }).then((result) => {
-        if (result.ok) dispatch(Store.setMemberInvitations(result.data));
-      });
+    return () => {
+      syncs.servers.cancel();
+      syncs.friends.cancel();
+      syncs.friendActivities.cancel();
+      syncs.friendGroups.cancel();
+      syncs.friendApplications.cancel();
+      syncs.memberInvitations.cancel();
     };
-
-    refresh();
-  }, [user.userId, dispatch]);
+  }, [user.userId, reconnectCount, syncs]);
 
   useEffect(() => {
     if (!user.userId) return;
@@ -149,36 +157,35 @@ const SocketManager: React.FC = React.memo(() => {
       return;
     }
 
-    const refresh = async () => {
-      const userId = user.userId;
-      const serverId = user.currentServerId;
-      if (!serverId) return;
+    const userId = user.userId;
+    const serverId = user.currentServerId;
 
-      ipc.api.fetchServer({ userId, serverId }).then((result) => {
-        if (!result.ok || !result.data) return stopLoading(serverId, result.ok ? CONNECT_SERVER_FAILURE : result.error);
-        const server = result.data;
-        dispatch(Store.setCurrentServer(server));
-        stopLoading(serverId);
+    const loadServer = async () => {
+      const result = await syncs.currentServer.load(() => ipc.api.fetchServer({ userId, serverId }));
 
-        // Main Service shows a server's member applications to its admins only.
-        if (server.properties.serverPermissionLevel < Permission.ServerAdmin) return;
+      // A reconnect reads the server again, and that answer ends the loading; a server that was left has no other answer.
+      if (!result && userRef.current.currentServerId !== serverId) stopLoading(serverId);
 
-        ipc.api.fetchMemberApplications({ serverId: server.serverId }).then((applicationsResult) => {
-          if (applicationsResult.ok) dispatch(Store.setMemberApplications(applicationsResult.data));
-        });
-      });
+      if (!result) return;
+      if (!result.ok || !result.data) return stopLoading(serverId, result.ok ? CONNECT_SERVER_FAILURE : result.error);
+      stopLoading(serverId);
 
-      ipc.api.fetchChannels({ userId, serverId }).then((result) => {
-        if (result.ok) dispatch(Store.setChannels(result.data));
-      });
-
-      ipc.api.fetchServerOnlineMembers({ serverId }).then((result) => {
-        if (result.ok) dispatch(Store.setOnlineMembers(result.data));
-      });
+      // Main Service shows a server's member applications to its admins only.
+      if (result.data.properties.serverPermissionLevel < Permission.ServerAdmin) dispatch(Store.clearMemberApplications());
+      else void syncs.memberApplications.load(() => ipc.api.fetchMemberApplications({ serverId }));
     };
 
-    refresh();
-  }, [user.userId, user.currentServerId, dispatch, stopLoading]);
+    void loadServer();
+    void syncs.channels.load(() => ipc.api.fetchChannels({ userId, serverId }));
+    void syncs.onlineMembers.load(() => ipc.api.fetchServerOnlineMembers({ serverId }));
+
+    return () => {
+      syncs.currentServer.cancel();
+      syncs.memberApplications.cancel();
+      syncs.channels.cancel();
+      syncs.onlineMembers.cancel();
+    };
+  }, [user.userId, user.currentServerId, reconnectCount, syncs, dispatch, stopLoading]);
 
   useEffect(() => {
     if (!user.userId) return;
@@ -188,22 +195,17 @@ const SocketManager: React.FC = React.memo(() => {
       return;
     }
 
-    const refresh = async () => {
-      const userId = user.userId;
-      const serverId = user.currentServerId;
-      const channelId = user.currentChannelId;
-      if (!serverId || !channelId) return;
-
-      ipc.api.fetchChannel({ userId, serverId, channelId }).then((result) => {
-        if (result.ok && result.data) dispatch(Store.setCurrentChannel(result.data));
-      });
-    };
-
-    refresh();
-  }, [user.userId, user.currentServerId, user.currentChannelId, dispatch]);
+    const userId = user.userId;
+    const serverId = user.currentServerId;
+    const channelId = user.currentChannelId;
+    void syncs.currentChannel.load(() => ipc.api.fetchChannel({ userId, serverId, channelId }));
+    return () => syncs.currentChannel.cancel();
+  }, [user.userId, user.currentServerId, user.currentChannelId, reconnectCount, syncs, dispatch]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('connect', () => {
+      if (hasLostConnectionRef.current) awaitedAfterReconnectRef.current = new Set(['myUser', 'userUpdate']);
+      hasLostConnectionRef.current = false;
       ipc.popup.close('errorDialog');
       if (disconnectTimerRef.current) clearTimeout(disconnectTimerRef.current);
       dispatch(Store.setIsSocketConnected(true));
@@ -214,6 +216,8 @@ const SocketManager: React.FC = React.memo(() => {
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('disconnect', () => {
+      hasLostConnectionRef.current = true;
+      awaitedAfterReconnectRef.current.clear();
       if (disconnectTimerRef.current) clearTimeout(disconnectTimerRef.current);
       disconnectTimerRef.current = setTimeout(() => dispatch(Store.setIsSocketConnected(false)), 30000);
     });
@@ -239,7 +243,7 @@ const SocketManager: React.FC = React.memo(() => {
         return activities;
       }, []);
 
-      dispatch(Store.addFriendActivities(newActivities));
+      syncs.friendActivities.update(Store.addFriendActivities(newActivities), Store.addMissingFriendActivities(newActivities));
       const hasServerChanged = args.some(({ update }) => update.currentServerId !== undefined && update.currentServerId !== userRef.current.currentServerId);
 
       if (hasServerChanged) {
@@ -253,18 +257,19 @@ const SocketManager: React.FC = React.memo(() => {
       }
 
       args.forEach(({ update }) => dispatch(Store.updateUser(update)));
+      handleReconnectStep('userUpdate');
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs, dispatch, handleReconnectStep]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('friendAdd', (...args) => {
-      dispatch(Store.addFriends(args));
+      syncs.friends.update(Store.addFriends(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('friendUpdate', (...args) => {
@@ -279,77 +284,77 @@ const SocketManager: React.FC = React.memo(() => {
         return activities;
       }, []);
 
-      dispatch(Store.addFriendActivities(newActivities));
-      dispatch(Store.updateFriends(args));
+      syncs.friendActivities.update(Store.addFriendActivities(newActivities), Store.addMissingFriendActivities(newActivities));
+      syncs.friends.update(Store.updateFriends(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('friendGroupAdd', (...args) => {
-      dispatch(Store.addFriendGroups(args));
+      syncs.friendGroups.update(Store.addFriendGroups(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('friendGroupUpdate', (...args) => {
-      dispatch(Store.updateFriendGroups(args));
+      syncs.friendGroups.update(Store.updateFriendGroups(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('friendGroupRemove', (...args) => {
-      dispatch(Store.removeFriendGroups(args));
+      syncs.friendGroups.update(Store.removeFriendGroups(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('friendApplicationAdd', (...args) => {
-      dispatch(Store.addFriendApplications(args));
+      syncs.friendApplications.update(Store.addFriendApplications(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('friendApplicationUpdate', (...args) => {
-      dispatch(Store.updateFriendApplications(args));
+      syncs.friendApplications.update(Store.updateFriendApplications(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('friendApplicationRemove', (...args) => {
-      dispatch(Store.removeFriendApplications(args));
+      syncs.friendApplications.update(Store.removeFriendApplications(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverAdd', (...args) => {
-      dispatch(Store.addServers(args));
+      syncs.servers.update(Store.addServers(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverUpdate', (...args) => {
-      args.filter((item) => item.serverId === serverRef.current.serverId).forEach((item) => dispatch(Store.updateCurrentServer(item.update)));
-      dispatch(Store.updateServers(args));
+      syncs.currentServer.update(Store.updateCurrentServer(args));
+      syncs.servers.update(Store.updateServers(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverOnlineMemberAdd', (...args) => {
@@ -364,11 +369,11 @@ const SocketManager: React.FC = React.memo(() => {
       }, []);
 
       dispatch(Store.addChannelEvents(newChannelEvents));
-      dispatch(Store.addOnlineMembers(args));
+      syncs.onlineMembers.update(Store.addOnlineMembers(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs, dispatch]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverOnlineMemberUpdate', (...args) => {
@@ -389,11 +394,11 @@ const SocketManager: React.FC = React.memo(() => {
       }, []);
 
       dispatch(Store.addChannelEvents(newChannelEvents));
-      dispatch(Store.updateOnlineMembers(args));
+      syncs.onlineMembers.update(Store.updateOnlineMembers(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs, dispatch]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverOnlineMemberRemove', (...args) => {
@@ -408,84 +413,84 @@ const SocketManager: React.FC = React.memo(() => {
       }, []);
 
       dispatch(Store.addChannelEvents(newChannelEvents));
-      dispatch(Store.removeOnlineMembers(args));
+      syncs.onlineMembers.update(Store.removeOnlineMembers(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs, dispatch]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverMemberApplicationAdd', (...args) => {
-      dispatch(Store.addMemberApplications(args));
+      syncs.memberApplications.update(Store.addMemberApplications(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverMemberApplicationUpdate', (...args) => {
-      dispatch(Store.updateMemberApplications(args));
+      syncs.memberApplications.update(Store.updateMemberApplications(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverMemberApplicationRemove', (...args) => {
-      dispatch(Store.removeMemberApplications(args));
+      syncs.memberApplications.update(Store.removeMemberApplications(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('channelAdd', (...args) => {
-      dispatch(Store.addChannels(args));
+      syncs.channels.update(Store.addChannels(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('channelUpdate', (...args) => {
-      args.filter((item) => item.channelId === channelRef.current.channelId).forEach((item) => dispatch(Store.updateCurrentChannel(item.update)));
-      dispatch(Store.updateChannels(args));
+      syncs.currentChannel.update(Store.updateCurrentChannel(args));
+      syncs.channels.update(Store.updateChannels(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('channelRemove', (...args) => {
-      dispatch(Store.removeChannels(args));
+      syncs.channels.update(Store.removeChannels(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('memberInvitationAdd', (...args) => {
-      dispatch(Store.addMemberInvitations(args));
+      syncs.memberInvitations.update(Store.addMemberInvitations(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('memberInvitationUpdate', (...args) => {
-      dispatch(Store.updateMemberInvitations(args));
+      syncs.memberInvitations.update(Store.updateMemberInvitations(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('memberInvitationRemove', (...args) => {
-      dispatch(Store.removeMemberInvitations(args));
+      syncs.memberInvitations.update(Store.removeMemberInvitations(args));
     });
 
     return () => unsubscribe();
-  }, [dispatch]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('channelMessage', (...args) => {
