@@ -33,28 +33,13 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
 
   const selectedUserIdSet = new Set(selectedUserIds);
   const sortedFriendGroups = [defaultFriendGroup, ...friendGroups].sort((a, b) => a.order - b.order);
-  const isAllSelected = listedFriends.length > 0 && listedFriends.every((f) => selectedUserIdSet.has(f.userId));
 
-  const handleSelectMany = (changedFriends: Types.MyFriend[], isSelected: boolean) => {
-    const changedUserIds = new Set(changedFriends.map((f) => f.userId));
-
-    setSelectedUserIds((prev) => {
-      const others = prev.filter((userId) => !changedUserIds.has(userId));
-      if (!isSelected) return others;
-      return [...prev, ...[...changedUserIds].filter((userId) => !prev.includes(userId))];
-    });
-  };
-
-  const handleSelect = (friend: Types.MyFriend) => {
-    handleSelectMany([friend], !selectedUserIdSet.has(friend.userId));
+  const handleSelect = ({ userId }: Types.MyFriend) => {
+    setSelectedUserIds((prev) => (prev.includes(userId) ? prev.filter((id) => id !== userId) : [...prev, userId]));
   };
 
   const handleQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setQuery(e.target.value);
-  };
-
-  const handleSelectAllChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    handleSelectMany(listedFriends, e.target.checked);
   };
 
   const handleInviteFriendButtonClick = () => {
@@ -68,7 +53,7 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
   };
 
   return (
-    <div className="popup-wrapper pt-[14px] pr-[16px] pl-[13px] bg-background">
+    <div className="popup-wrapper pt-[14px] pr-[16px] pb-[12px] pl-[13px] bg-background">
       <div className="flex shrink-0 gap-[10px] h-[34px]">
         <div className="invite-search">
           <input
@@ -94,7 +79,6 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
               friends={listedFriends.filter((f) => (f.properties.friendGroupId || '') === (friendGroup.friendGroupId || ''))}
               selectedUserIdSet={selectedUserIdSet}
               onSelect={handleSelect}
-              onSelectMany={handleSelectMany}
             />
           ))}
         </div>
@@ -104,13 +88,6 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
             <FriendRow key={friend.userId} friend={friend} isSelected={false} onSelect={handleSelect} />
           ))}
         </div>
-      </div>
-      <div className="flex shrink-0 gap-[10px] items-center justify-between h-[30px] text-text-color-secondary">
-        <label className="flex gap-[3px] items-center min-w-0">
-          <input name="select-all" type="checkbox" checked={isAllSelected} disabled={!listedFriends.length} onChange={handleSelectAllChange} />
-          <span className="truncate">{t('select-all')}</span>
-        </label>
-        <div className="shrink-0">{t('invite-total-for', { 0: selectedFriends.length })}</div>
       </div>
     </div>
   );
