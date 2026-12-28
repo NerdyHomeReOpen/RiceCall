@@ -79,7 +79,7 @@ const AudioSettingPage: React.FC<AudioSettingPageProps> = React.memo(({ isVisibl
       <div className="setting-group">
         <div className="setting-row disabled min-h-[23px] pb-px">
           <input name="mix-effect" type="checkbox" checked={false} disabled readOnly />
-          <div className="min-w-[52px]">{t('mix-effect-label')}</div>
+          <div className="min-w-[47px]">{t('mix-effect-label')}</div>
           <div className="select-box w-[150px]">
             <select name="mix-effect-type" disabled />
           </div>

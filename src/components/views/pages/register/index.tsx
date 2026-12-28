@@ -1,5 +1,5 @@
 import dynamic from 'next/dynamic';
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import * as ipc from '@/main/ipc';
@@ -29,6 +29,11 @@ interface RegisterPageProps {
 
 const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisible, onBackToLoginButtonClick }) => {
   const { t } = useTranslation();
+  const accountRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
+  const confirmPasswordRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const usernameRef = useRef<HTMLInputElement>(null);
   const [account, setAccount] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [username, setUsername] = useState<string>('');
@@ -40,18 +45,6 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
   const [emailError, setEmailError] = useState<string>('');
   const [usernameError, setUsernameError] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
-
-  const canSubmit =
-    !!account.trim() &&
-    !!password.trim() &&
-    !!username.trim() &&
-    !!email.trim() &&
-    !!confirmPassword.trim() &&
-    !accountError &&
-    !passwordError &&
-    !confirmPasswordError &&
-    !usernameError &&
-    !emailError;
 
   function validateAccount(value: string): string {
     const trimmed = value.trim();
@@ -132,27 +125,23 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement> | React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
 
-    if (!account.trim()) {
-      setAccountError(t('please-input-account'));
+    // From top to bottom, as the fields stand on the page.
+    const checks = [
+      { ref: accountRef, setError: setAccountError, error: account.trim() ? validateAccount(account) : t('please-input-account') },
+      { ref: passwordRef, setError: setPasswordError, error: password.trim() ? validatePassword(password) : t('please-input-password') },
+      { ref: confirmPasswordRef, setError: setConfirmPasswordError, error: confirmPassword.trim() ? validateConfirmPassword(confirmPassword, password) : t('please-input-password-again') },
+      { ref: emailRef, setError: setEmailError, error: email.trim() ? validateEmail(email) : t('please-input-email') },
+      { ref: usernameRef, setError: setUsernameError, error: username.trim() ? validateUsername(username) : t('please-input-nickname') },
+    ];
+
+    checks.forEach(({ setError, error }) => setError(error));
+    const firstWrong = checks.find(({ error }) => error);
+
+    if (firstWrong) {
+      firstWrong.ref.current?.focus();
+      return;
     }
 
-    if (!password.trim()) {
-      setPasswordError(t('please-input-password'));
-    }
-
-    if (!username.trim()) {
-      setUsernameError(t('please-input-nickname'));
-    }
-
-    if (!confirmPassword.trim()) {
-      setConfirmPasswordError(t('please-input-password-again'));
-    }
-
-    if (!email.trim()) {
-      setEmailError(t('please-input-email'));
-    }
-
-    if (!canSubmit) return;
     setIsLoading(true);
     const result = await ipc.auth.register({ account, password, email, name: username, locale: ipc.systemSettings.locale.get() });
 
@@ -178,6 +167,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
           <form className="auth-body justify-evenly" onSubmit={handleSubmit}>
             <div className="flex flex-col gap-[6px] w-[610px] max-w-full">
               <RegisterField
+                ref={accountRef}
                 name="account"
                 label={t('account')}
                 value={account}
@@ -189,6 +179,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                 onBlur={handleInputBlur}
               />
               <RegisterField
+                ref={passwordRef}
                 name="password"
                 type="password"
                 label={t('password')}
@@ -201,6 +192,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                 onBlur={handleInputBlur}
               />
               <RegisterField
+                ref={confirmPasswordRef}
                 name="confirmPassword"
                 type="password"
                 label={t('confirm-password')}
@@ -213,6 +205,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                 onBlur={handleInputBlur}
               />
               <RegisterField
+                ref={emailRef}
                 name="email"
                 type="email"
                 label={t('email')}
@@ -225,6 +218,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                 onBlur={handleInputBlur}
               />
               <RegisterField
+                ref={usernameRef}
                 name="username"
                 label={t('nickname')}
                 value={username}
@@ -236,7 +230,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                 onBlur={handleInputBlur}
               />
             </div>
-            <button className="auth-button" onClick={handleSubmit} disabled={!canSubmit}>
+            <button className="auth-button" onClick={handleSubmit}>
               {t('register')}
             </button>
           </form>

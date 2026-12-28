@@ -206,13 +206,20 @@ export async function openBox(t, name, content = '') {
     press,
     field,
     buttons: () => buttons().map((node) => `${node.attributes['aria-label']}${'disabled' in node.attributes ? ' (grey)' : ''}`),
-    // The last one: a window has its own button to close it in front of all others.
+    // The last one: a window has its own button to close it in front of all others. A grey button does not take the mouse, so the press reaches what lies around
+    // it. Tells whether the cursor stays where it was.
     pressButton: (title) =>
-      act(async () =>
-        buttons()
-          .findLast((node) => node.attributes['aria-label'] === title)
-          .dispatch('click'),
-      ),
+      act(async () => {
+        const button = buttons().findLast((node) => node.attributes['aria-label'] === title);
+        const pressed = 'disabled' in button.attributes ? button.parentNode : button;
+        let isCursorKept = false;
+        pressed.dispatch('mousedown', null, { preventDefault: () => void (isCursorKept = true) });
+        pressed.dispatch('click');
+        return isCursorKept;
+      }),
+    // An input method starts and ends to compose a text.
+    startComposing: () => act(async () => globalThis.editorBox.onCompositionStart()),
+    endComposing: () => act(async () => globalThis.editorBox.onCompositionEnd()),
     // Every message so far. The window sends other events too.
     messages: () => sent.filter(Boolean),
     isValid: () => isVideoValid,

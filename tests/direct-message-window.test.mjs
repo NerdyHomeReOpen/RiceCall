@@ -59,6 +59,21 @@ test('the button sends what Enter sends and empties the box', async (t) => {
   assert.equal(sendButton(box), 'send (grey)');
 });
 
+test('the cursor stays in the box when the button is pressed, grey or not', async (t) => {
+  const box = await open(t);
+  assert.equal(await box.pressButton('send'), true);
+  await box.type('hello');
+  assert.equal(await box.pressButton('send'), true);
+});
+
+test('nothing is sent while an input method composes a text', async (t) => {
+  const box = await open(t);
+  await box.startComposing();
+  await box.type('hello');
+  await box.pressButton('send');
+  assert.deepEqual(box.messages(), []);
+});
+
 test('the button is grey while there is nothing to send', async (t) => {
   const box = await open(t);
   assert.equal(sendButton(box), 'send (grey)');

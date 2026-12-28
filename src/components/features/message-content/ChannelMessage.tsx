@@ -90,7 +90,7 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
 
   return (
     <div className="flex flex-col items-start min-w-0">
-      <div className={`flex items-end max-w-full pl-[18px] overflow-hidden ${hasPermissionIcon || hasVip ? 'min-h-[20px]' : ''}`} onContextMenu={handleMessageContextMenu}>
+      <div className={`flex items-end max-w-full pl-[13px] overflow-hidden ${hasPermissionIcon || hasVip ? 'min-h-[20px]' : ''}`} onContextMenu={handleMessageContextMenu}>
         {hasPermissionIcon && <div className={`self-start mt-px permission-${sender.gender} permission-lv-${sender.properties.effectivePermissionLevel}`} />}
         {hasVip && <div className={`self-start mt-[2px] mr-[5px] vip-icon vip-${sender.vip}`} />}
         <div
@@ -101,7 +101,7 @@ const ChannelMessage: React.FC<ChannelMessageProps> = React.memo(({ messageGroup
         </div>
         <div className="min-w-fit ml-[5px] text-text-message-time select-text">{formattedTimestamp}</div>
       </div>
-      <div className="flex flex-col gap-[3px] items-start max-w-full pl-[35px]">
+      <div className="flex flex-col gap-[3px] items-start max-w-full pl-[30px]">
         {formattedMessageContents.map((content, index) => (
           <MarkdownContent key={index} markdownText={content} />
         ))}

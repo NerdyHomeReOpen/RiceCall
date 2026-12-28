@@ -19,6 +19,8 @@ interface LoginPageProps {
 const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, onRegisterButtonClick, onChangeEnvironmentButtonClick }) => {
   const { t } = useTranslation();
   const comboRef = useRef<HTMLDivElement>(null);
+  const accountRef = useRef<HTMLInputElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
   const [account, setAccount] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [rememberAccount, setRememberAccount] = useState<boolean>(false);
@@ -70,7 +72,12 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!account || !password) return;
+
+    if (!account || !password) {
+      (account ? passwordRef : accountRef).current?.focus();
+      return;
+    }
+
     setIsLoading(true);
     const result = await ipc.auth.login({ account, password });
 
@@ -134,9 +141,10 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
             </>
           ) : (
             <>
-              <div className="flex shrink-0 items-center w-[226px] h-[20px] text-[13px] text-text-color-secondary">{t('account')}</div>
+              <div className="flex shrink-0 items-center w-[226px] h-[20px] pl-[3px] text-[12px] text-text-color-secondary">{t('account')}</div>
               <div className="account-box relative flex shrink-0 w-[226px] h-[31px]" ref={comboRef}>
                 <input
+                  ref={accountRef}
                   type="text"
                   name="account"
                   autoComplete="username"
@@ -174,8 +182,9 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                   ))}
                 </div>
               </div>
-              <div className="flex shrink-0 items-center w-[226px] h-[20px] mt-[11px] text-[13px] text-text-color-secondary">{t('password')}</div>
+              <div className="flex shrink-0 items-center w-[226px] h-[20px] pl-[3px] mt-[11px] text-[12px] text-text-color-secondary">{t('password')}</div>
               <input
+                ref={passwordRef}
                 type="password"
                 name="password"
                 autoComplete="current-password"
@@ -184,17 +193,17 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
                 placeholder={t('please-input-password')}
                 className="field shrink-0 w-[226px] h-[31px] px-[4px] text-text-color-secondary"
               />
-              <div className="flex shrink-0 gap-[15px] items-center justify-between w-max min-w-[226px] h-[20px] pr-[10px] pl-[3px] mt-[10px] text-[12px] text-text-auth">
-                <div className="flex items-center">
+              <div className="flex shrink-0 gap-[15px] items-center justify-between w-max min-w-[226px] h-[20px] pr-[10px] pl-[8px] mt-[10px] text-[12px] text-text-auth">
+                <div className="flex gap-[5px] items-center">
                   <input type="checkbox" name="rememberAccount" checked={rememberAccount} onChange={handleInputChange} tabIndex={-1} />
                   {t('remember-account')}
                 </div>
-                <div className="flex items-center">
+                <div className="flex gap-[5px] items-center">
                   <input type="checkbox" name="isAutoLoginEnabled" checked={isAutoLoginEnabled} onChange={handleInputChange} tabIndex={-1} />
                   {t('auto-login')}
                 </div>
               </div>
-              <button className="auth-button mt-[18px]" type="submit" tabIndex={-1} disabled={!account || !password}>
+              <button className="auth-button mt-[18px]" type="submit" tabIndex={-1}>
                 {t('login')}
               </button>
             </>

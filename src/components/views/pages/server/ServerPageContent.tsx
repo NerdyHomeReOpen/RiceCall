@@ -243,14 +243,14 @@ const ServerPageContent: React.FC = React.memo(() => {
     <>
       <div className={`flex flex-1 w-0 min-w-full min-h-0 ${isChannelUIThreeLineMode ? 'three-line-layout flex-row' : 'flex-col'}`}>
         {/* Hidden once the open bar covers it, or its shadow would show beside the one of the bar. */}
-        <div className={`widget-bar absolute right-[15px] z-2 bg-card-background rounded-b-[5px] transition-[visibility] duration-500 ${isWidgetExpanded ? 'invisible' : ''}`}>
+        <div className={`widget-bar absolute right-[13px] z-2 bg-card-background rounded-b-[5px] transition-[visibility] duration-500 ${isWidgetExpanded ? 'invisible' : ''}`}>
           <div className="group/item flex pt-px cursor-pointer" onClick={handleWidgetMoreButtonClick}>
             {/* Without the first row of the picture, a grey line that would lie below the title bar. */}
             <div className="w-[20px] h-[15px] bg-[url('/channel/widgetBar_Stretch.png')] bg-position-[0_-1px] group-hover/item:bg-position-[-20px_-1px]" />
           </div>
         </div>
         <div
-          className={`widget-bar absolute right-[13px] z-2 flex items-center bg-card-background rounded-b-[5px] transition-transform duration-500 ease-linear ${isWidgetExpanded ? 'translate-y-[0%]' : 'translate-y-[-130%]'}`}
+          className={`widget-bar absolute right-[13px] z-2 flex items-center min-w-[305px] bg-card-background rounded-b-[5px] transition-transform duration-500 ease-linear ${isWidgetExpanded ? 'translate-y-[0%]' : 'translate-y-[-130%]'}`}
         >
           <div className={`widget-bar-item group/item min-w-[100px] ${isCentralAreaAnnouncementMode ? 'selected' : ''}`} onClick={handleWidgetAnnouncementClick}>
             <div
@@ -296,18 +296,16 @@ const ServerPageContent: React.FC = React.memo(() => {
           {...centralAreaHeightHandle}
         />
         <div className="resize-handle min-w-[2px] bg-channel-chat-border" style={isChannelUIThreeLineMode && !isCentralAreaNoneMode ? {} : { display: 'none' }} {...centralAreaWidthHandle} />
-        <div
-          className={`channel-messages flex flex-[5] flex-col min-w-[250px] min-h-[200px] overflow-y-hidden ${isChannelUIThreeLineMode ? 'bg-channel-chat [&_.message-box]:pr-[5px]' : 'bg-background'}`}
-        >
+        <div className={`channel-messages flex flex-[5] flex-col min-w-[250px] min-h-[200px] overflow-y-hidden ${isChannelUIThreeLineMode ? 'bg-channel-chat' : 'bg-background'}`}>
           {isChannelUIThreeLineMode && (
-            <div className="flex shrink-0 gap-[5px] items-center h-[30px] pl-[3px] mt-[2px] text-[12px] text-text-channel-chat text-shadow-[0_1px_0_var(--text-shadow-light)] before:w-[20px] before:h-[20px] before:content-[''] before:bg-(image:--tinted-channel-chat)">
+            <div className="flex shrink-0 gap-[3px] items-center h-[30px] pl-[3px] mt-[2px] text-[12px] text-text-channel-chat text-shadow-[0_1px_0_var(--text-shadow-light)] before:w-[20px] before:h-[20px] before:content-[''] before:bg-(image:--tinted-channel-chat)">
               {t('channel-chat')}
             </div>
           )}
           {/* The button of the widget bar hangs over the first line when nothing is above it. */}
           <div
             ref={messageAreaRef}
-            className={`flex flex-col h-full overflow-x-hidden overflow-y-scroll ${isChannelUIThreeLineMode ? 'pr-[5px]' : `pr-[8px] ${isCentralAreaNoneMode ? 'pt-[18px]' : 'pt-px'}`}`}
+            className={`flex flex-col h-full overflow-x-hidden overflow-y-scroll ${isChannelUIThreeLineMode ? '' : `pr-[8px] pl-[5px] ${isCentralAreaNoneMode ? 'pt-[18px]' : 'pt-px'}`}`}
             onScroll={handleScroll}
             onContextMenu={handleMessageAreaContextMenu}
           >
@@ -334,18 +332,18 @@ const ServerPageContent: React.FC = React.memo(() => {
         {/* The time of a recording needs the space between the buttons in a narrow window. */}
         <div className="flex flex-[1_0_195px] items-center justify-end min-w-max">
           <div
-            className={`flex items-center h-[24px] px-[5px] text-text-color-quaternary whitespace-nowrap cursor-pointer before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/music_bkg.png')] ${isMixModeActive ? 'before:bg-position-[-18px_0] before:animate-mixing' : 'before:bg-position-[0_0]'}`}
+            className={`flex gap-[5px] items-center h-[24px] px-[5px] text-text-color-quaternary whitespace-nowrap cursor-pointer before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/music_bkg.png')] ${isMixModeActive ? 'before:bg-position-[-18px_0] before:animate-mixing' : 'before:bg-position-[0_0]'}`}
             onClick={handleMixingButtonClick}
             data-tooltip={isMixModeActive ? t('mixing-on') : t('mixing-off')}
           >
             {t('mixing')}
           </div>
-          <div className={`w-[2px] h-[20px] mr-[10px] ml-px bg-[url('/channel/icon_v_split.png')] bg-no-repeat ${isRecording ? 'max-[850px]:mr-[4px]' : ''}`} />
+          <div className={`w-[2px] h-[20px] mr-[9px] ml-px bg-[url('/channel/icon_v_split.png')] bg-no-repeat ${isRecording ? 'max-[850px]:mr-[4px]' : ''}`} />
           <MicVolumeSlider />
-          <div className={`ml-[12px] ${isRecording ? 'max-[850px]:ml-[4px]' : ''}`}>
+          <div className={`ml-[11px] ${isRecording ? 'max-[850px]:ml-[4px]' : ''}`}>
             <SpeakerVolumeSlider />
           </div>
-          <div className={`flex items-center mr-[10px] ml-[13px] ${isRecording ? 'max-[850px]:mr-[3px] max-[850px]:ml-[3px]' : ''}`}>
+          <div className={`flex items-center mr-[12px] ml-[15px] ${isRecording ? 'max-[850px]:mr-[3px] max-[850px]:ml-[3px]' : ''}`}>
             <div
               className={`relative w-[30px] h-[28px] cursor-pointer before:absolute before:top-0 before:left-px before:w-[28px] before:h-[28px] before:content-[''] after:absolute after:top-[5px] after:left-[6px] after:w-[18px] after:h-[18px] after:content-[''] after:bg-[url('/channel/recorder.png')] ${isRecording ? "before:bg-[url('/channel/recorder_bg.png')] after:bg-position-[-18px_0]" : 'after:bg-position-[0_0]'}`}
               onClick={handleRecordModeButtonClick}

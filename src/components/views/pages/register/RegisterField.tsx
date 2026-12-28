@@ -1,6 +1,7 @@
 import React from 'react';
 
 interface RegisterFieldProps {
+  ref?: React.Ref<HTMLInputElement>;
   name: string;
   type?: 'text' | 'password' | 'email';
   label: string;
@@ -13,11 +14,12 @@ interface RegisterFieldProps {
   onBlur: (e: React.FocusEvent<HTMLInputElement>) => void;
 }
 
-const RegisterField: React.FC<RegisterFieldProps> = React.memo(({ name, type = 'text', label, value, placeholder, hint, error, isValid, onChange, onBlur }) => (
+const RegisterField: React.FC<RegisterFieldProps> = React.memo(({ ref, name, type = 'text', label, value, placeholder, hint, error, isValid, onChange, onBlur }) => (
   <div>
     <div className="flex items-center h-[30px]">
-      <div className="w-[200px] text-[13px] text-text-color-secondary text-right whitespace-nowrap">{`${label}：`}</div>
+      <div className="w-[200px] pr-[4px] text-[13px] text-text-color-secondary text-right whitespace-nowrap">{`${label}：`}</div>
       <input
+        ref={ref}
         type={type}
         name={name}
         value={value}

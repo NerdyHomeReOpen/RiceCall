@@ -29,7 +29,7 @@ The Blueprint has no module specification for the App; its shared rules apply (c
 Component layout (`src/components/` & `src/providers/`):
 
 - `src/components/layout/`: Shell frames shared across pages and popups (`auth-header`, `header`, `popup-header`, `window-frame`).
-- `src/components/ui/`: Domain-agnostic reusable UI components (`color-picker`, `context-menu`, `emoji-picker`, `image-viewer`, `loading-spinner`, `setting-list`, `tooltip`). Must not import from `features/` or domain-specific `ipc`/`store`.
+- `src/components/ui/`: Domain-agnostic reusable UI components (`color-picker`, `context-menu`, `emoji-picker`, `image-viewer`, `loading-spinner`, `send-button`, `setting-list`, `tooltip`). Must not import from `features/` or domain-specific `ipc`/`store`.
 - `src/components/features/`: Business-coupled components (`action-link`, `announcement-*`, `badge-*`, `favorite-tip`, `level-icon`, `loading-overlay`, `markdown-content`, `maximized-popup`, `message-content`, `mic-context-menu`, `notification-*`, `request-list`, `status-dropdown`, `unread-message-alert`, `user-info-card`).
 - `src/components/views/pages/`: Page view components (`change-environment`, `friend`, `home`, `login`, `register`, `server`).
 - `src/components/views/popups/`: Electron/in-app popup view components and `popup-registry.tsx`.

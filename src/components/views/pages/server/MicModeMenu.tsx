@@ -66,12 +66,12 @@ const MicModeMenu: React.FC<MicModeMenuProps> = React.memo(({ onClose }) => {
         {isKeyMode && <input name="speaking-key" type="text" value={defaultSpeakingKey} className="field w-[120px] h-[20px] px-[5px]" readOnly />}
       </div>
       <div className="flex items-center h-[20px] px-[10px] mt-[15px]">
-        <label className={`flex gap-[5px] items-center min-w-[75px] pr-[5px] cursor-pointer ${isAutoMode ? 'text-text-color-secondary' : 'text-floating-note'}`}>
+        <label className={`flex gap-[5px] items-center min-w-[75px] pr-[8px] cursor-pointer ${isAutoMode ? 'text-text-color-secondary' : 'text-floating-note'}`}>
           <input name="speaking-mode" type="radio" checked={isAutoMode} onChange={handleAutoModeSelect} />
           {t('default-speaking-mode-auto-label')}
         </label>
         {isAutoMode && (
-          <div className="flex gap-[6px] items-end">
+          <div className="flex gap-[3px] items-end">
             <input
               className={`threshold-bar ${isActive ? 'speaking' : ''}`}
               type="range"
@@ -88,19 +88,14 @@ const MicModeMenu: React.FC<MicModeMenuProps> = React.memo(({ onClose }) => {
       <div className="h-px mt-[5px] mr-[30px] ml-[25px] bg-mic-mode-line" />
       <div className="flex items-center h-[20px] pl-[13px] mt-[4px] text-text-color-quinary">{t('audio-effect')}</div>
       {/* The reverb and the voice test do not exist yet. */}
-      <div className="flex gap-[10px] items-center h-[27px] pr-[10px] pl-[14px] disabled">
+      <div className="flex items-center h-[27px] pr-[10px] pl-[14px] disabled">
         <label className="flex gap-[5px] items-center">
           <input name="mix-effect-enabled" type="checkbox" checked={false} disabled readOnly />
           {t('mix-effect-label')}
         </label>
-        <input name="mix-effect" type="range" value={0} className="slider-horizontal" disabled readOnly />
       </div>
       <div className="h-px mr-[30px] ml-[25px] bg-mic-mode-line" />
-      <button
-        type="button"
-        className="flex gap-[3px] items-center self-end h-[33px] pr-[14px] pl-[10px] bg-transparent before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/audioTest.png')] before:opacity-50 disabled"
-        disabled
-      >
+      <button type="button" className="flex items-center self-end h-[33px] pr-[14px] pl-[10px] bg-transparent disabled" disabled>
         {t('voice-test')}
       </button>
     </div>
