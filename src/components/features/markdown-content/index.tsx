@@ -10,7 +10,7 @@ import ActionLink from '@/components/features/action-link';
 
 import { separateCodeBlocks } from '@/utils/code-block';
 import { isInviteLink } from '@/utils/invite-link';
-import { ALLOWED_ATTR, ALLOWED_TAGS, REHYPE_PLUGINS, VIDEO_TAGS } from '@/utils/markdown-allowlist';
+import { REHYPE_PLUGINS, SANITIZE_OPTIONS, VIDEO_TAGS } from '@/utils/markdown-allowlist';
 import { fromTags } from '@/utils/tag-converter';
 
 import 'highlight.js/styles/github.css';
@@ -67,7 +67,7 @@ const MarkdownContent: React.FC<MarkdownContentProps> = React.memo(({ markdownTe
   };
 
   const parsed = markdownText.replace(/<@([^>]+-[^>]+-[^>]+)>/g, (_, user: string) => `<tag data-tag="${protectUser(user)}"></tag>`).replace(/<t:(\d+):(.*?)>/g, '<time data-timestamp="$1"></time>');
-  const sanitized = useMemo(() => DOMPurify.sanitize(parsed, { ALLOWED_TAGS, ALLOWED_ATTR, FORBID_TAGS: hasVideos ? [] : VIDEO_TAGS }), [parsed, hasVideos]);
+  const sanitized = useMemo(() => DOMPurify.sanitize(parsed, { ...SANITIZE_OPTIONS, FORBID_TAGS: hasVideos ? [] : VIDEO_TAGS }), [parsed, hasVideos]);
   const converted = useMemo(() => separateCodeBlocks(fromTags(restoreUsers(sanitized))), [sanitized]);
 
   return (
