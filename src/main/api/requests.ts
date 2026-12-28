@@ -3,7 +3,7 @@ import type { ApiResult } from '@/shared/http';
 import type * as Types from '@/types';
 
 import { getToken, post, get } from '@/api';
-import { getCountries, getLocale, getManifest, getStaffList } from '@/api/static-json';
+import { getCountries, getStaffList } from '@/api/static-json';
 
 import { getTokenUserId } from '@/utils/token';
 
@@ -155,14 +155,6 @@ export async function searchServer(params: Types.MainServiceQuery<'/server/searc
 
 export async function searchUser(params: Types.MainServiceQuery<'/user/search'>): Promise<ApiResult<Types.MainServiceData<'/user/search'>>> {
   return await get('/user/search', params);
-}
-
-export async function fetchManifest(): Promise<ApiResult<Types.StaticManifest>> {
-  return await getManifest();
-}
-
-export async function fetchLocale(params: Types.LocaleRequest): Promise<ApiResult<Types.LocaleFile>> {
-  return await getLocale(params);
 }
 
 export async function fetchCountries(): Promise<ApiResult<string[]>> {

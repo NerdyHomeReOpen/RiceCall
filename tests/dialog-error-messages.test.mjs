@@ -49,13 +49,11 @@ const LOCALES = {
 window.electronLog = { info: noop, warn: noop, error: noop };
 
 const { createRoot } = await import('react-dom/client');
-const { initI18n } = await import('@/i18n');
+const { initReactI18next } = await import('react-i18next');
 const { default: Dialog } = await import('@/components/views/popups/dialog');
+const { startI18n } = await import('@/utils/i18n');
 
-await initI18n({
-  getManifest: async () => ({ ok: true, data: { version: 'test' } }),
-  getLocale: async ({ locale, namespace }) => ({ ok: true, data: { strings: LOCALES[locale]?.[namespace] ?? {}, isMismatched: false } }),
-});
+await startI18n('zh-TW', async ({ locale, namespace }) => ({ ok: true, data: LOCALES[locale]?.[namespace] ?? {} }), [initReactI18next]);
 
 const textOf = (node) => node.childNodes.map(textOf).join('') || node.nodeValue || node.textContent || '';
 

@@ -1,6 +1,5 @@
 import { ipcMain } from 'electron';
-
-import { t } from '@/i18n';
+import { t } from 'i18next';
 
 import { broadcast, checkForUpdates, createPopup, store } from '@/main/electron';
 

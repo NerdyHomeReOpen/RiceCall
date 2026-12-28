@@ -8,6 +8,7 @@ import serve from 'electron-serve';
 import Store from 'electron-store';
 import log from 'electron-log';
 import { initMain } from 'electron-audio-loopback-josh';
+import { t } from 'i18next';
 
 import type * as Types from '@/types';
 
@@ -19,9 +20,6 @@ import { getTokenUserId } from '@/utils/token';
 
 import { getToken } from '@/api';
 import { onApiFailure } from '@/api/failure-events';
-import { getLocale, getManifest } from '@/api/static-json';
-
-import { initI18n, t } from '@/i18n';
 
 import { convertSavedPasswords, registerAccountHandlers } from '@/main/accounts/electron';
 import { registerApiHandlers } from '@/main/api/electron';
@@ -36,6 +34,7 @@ import { findThemeImage } from '@/main/custom-themes/images';
 import { registerDiscordRPCHandlers, configureDiscordRPC, clearDiscordPresence } from '@/main/discord/electron';
 import { registerEnvHandlers } from '@/main/env/electron';
 import { registerErrorHandlers } from '@/main/error/electron';
+import { loadMainLocale, registerI18nHandlers } from '@/main/i18n/electron';
 import { registerLogHandlers } from '@/main/log/electron';
 import { registerNetworkHandlers } from '@/main/network/electron';
 import { clearDirectMessages } from '@/main/popup/direct-message-queue';
@@ -711,7 +710,7 @@ export function openApp(): void {
 
 app.on('ready', async () => {
   await Env.load(store.get('env', 'prod'));
-  await initI18n({ getManifest, getLocale });
+  await loadMainLocale();
 
   protocol.handle('local-resource', (request) => {
     const filePath = findThemeImage(app.getPath('userData'), request.url);
@@ -744,6 +743,7 @@ app.on('ready', async () => {
   registerDiscordRPCHandlers();
   registerEnvHandlers();
   registerErrorHandlers();
+  registerI18nHandlers();
   registerLogHandlers();
   registerNetworkHandlers();
   registerPopupHandlers();

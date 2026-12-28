@@ -4,10 +4,9 @@ import { Readable } from 'stream';
 import ffmpeg from 'fluent-ffmpeg';
 import ffmpegPath from 'ffmpeg-static';
 import { app, ipcMain, dialog } from 'electron';
+import { t } from 'i18next';
 
 import Logger from '@/utils/logger';
-
-import { t } from '@/i18n';
 
 import { createPopup, store } from '@/main/electron';
 

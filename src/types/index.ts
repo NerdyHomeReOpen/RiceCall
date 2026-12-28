@@ -326,15 +326,20 @@ export type StaticManifest = {
   files?: { path: string; sha256: string }[];
 };
 
-export type LocaleRequest = {
+export type StringsRequest = {
   locale: string;
   namespace: string;
+};
+
+export type LocaleStrings = Record<string, unknown>;
+
+export type LocaleRequest = StringsRequest & {
   // The checksum that the manifest gives for this file.
   sha256?: string;
 };
 
 export type LocaleFile = {
-  strings: Record<string, unknown>;
+  strings: LocaleStrings;
   // The file is not the one that the manifest describes: an update has not reached every server yet.
   isMismatched: boolean;
 };

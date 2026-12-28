@@ -56,7 +56,7 @@ function findLoadedPackages() {
   return [...new Set(packages)].filter((name) => name !== 'electron');
 }
 
-// electron-builder does not add the peers of a package, so they have to be in `dependencies` themselves: react-i18next does not load without react.
+// electron-builder does not add the peers of a package, so they have to be in `dependencies` themselves.
 function findPeers(name) {
   const { peerDependencies = {}, peerDependenciesMeta = {} } = readPackage(`node_modules/${name}/`);
   return Object.keys(peerDependencies).filter((peer) => peer !== 'electron' && !peerDependenciesMeta[peer]?.optional);
