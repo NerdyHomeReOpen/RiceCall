@@ -30,6 +30,7 @@ import MessageContent from '@/components/features/message-content';
 import BadgeList from '@/components/features/badge-list';
 import LevelIcon from '@/components/features/level-icon';
 import UnreadMessageAlert from '@/components/features/unread-message-alert';
+import SendButton from '@/components/ui/send-button';
 
 import { getDirectMessagePopupId } from '@/utils/direct-message';
 import { getEditorHtml } from '@/utils/editor-html';
@@ -188,7 +189,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   };
 
   const sendInput = () => {
-    if (!canSend) return;
+    if (!canSend || isComposingRef.current) return;
     sendMessage(target.userId, { type: 'dm', content: messageInput });
     editor?.chain().setContent('').setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
     syncStyles();
@@ -485,14 +486,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
                 onCompositionEnd={handleInputCompositionEnd}
                 maxLength={MAX_INPUT_LENGTH}
               />
-              <button
-                type="button"
-                className="shrink-0 self-center w-[50px] h-[34px] mr-[-2px] cursor-pointer bg-transparent bg-[url('/im/icon_enter.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-50px_0] active:bg-position-[-100px_0] disabled:opacity-50"
-                aria-label={t('send')}
-                data-tooltip={t('send')}
-                onClick={handleSendButtonClick}
-                disabled={!canSend}
-              />
+              <SendButton className="self-center mr-[-2px]" isDisabled={!canSend} onClick={handleSendButtonClick} />
             </div>
             <div className="shrink-0 h-[26px] bg-[url('/im/textad_bkg.png')] bg-size-[100%_100%]" />
           </div>

@@ -2161,7 +2161,7 @@
 
   /* The box for a message in a channel. It grows with its text. */
   .message-box {
-    @apply relative flex flex-1 items-start min-w-0 max-w-full pt-px pr-[15px] pb-px pl-[2px];
+    @apply relative flex flex-1 items-start min-w-0 max-w-full pt-px pr-[5px] pb-px pl-[2px];
 
     border-image: url('/channel/channel_input.png') 5 fill / var(--frame-edge);
   }

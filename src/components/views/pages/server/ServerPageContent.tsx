@@ -296,9 +296,7 @@ const ServerPageContent: React.FC = React.memo(() => {
           {...centralAreaHeightHandle}
         />
         <div className="resize-handle min-w-[2px] bg-channel-chat-border" style={isChannelUIThreeLineMode && !isCentralAreaNoneMode ? {} : { display: 'none' }} {...centralAreaWidthHandle} />
-        <div
-          className={`channel-messages flex flex-[5] flex-col min-w-[250px] min-h-[200px] overflow-y-hidden ${isChannelUIThreeLineMode ? 'bg-channel-chat [&_.message-box]:pr-[5px]' : 'bg-background'}`}
-        >
+        <div className={`channel-messages flex flex-[5] flex-col min-w-[250px] min-h-[200px] overflow-y-hidden ${isChannelUIThreeLineMode ? 'bg-channel-chat' : 'bg-background'}`}>
           {isChannelUIThreeLineMode && (
             <div className="flex shrink-0 gap-[5px] items-center h-[30px] pl-[3px] mt-[2px] text-[12px] text-text-channel-chat text-shadow-[0_1px_0_var(--text-shadow-light)] before:w-[20px] before:h-[20px] before:content-[''] before:bg-(image:--tinted-channel-chat)">
               {t('channel-chat')}
