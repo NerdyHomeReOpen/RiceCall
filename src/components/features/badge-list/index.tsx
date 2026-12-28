@@ -19,7 +19,7 @@ const BadgeList: React.FC<BadgeListProps> = React.memo(({ badges, position = 'le
     .slice(0, maxDisplay);
 
   return (
-    <div className={`gap-[2px] ${isGridLayout ? 'grid grid-cols-[repeat(auto-fill,minmax(17px,1fr))] auto-rows-[17px] w-full' : 'flex'}`}>
+    <div className={`gap-[var(--badge-gap,2px)] ${isGridLayout ? 'grid grid-cols-[repeat(auto-fill,minmax(17px,1fr))] auto-rows-[17px] w-full' : 'flex'}`}>
       {sortedBadges.map((badge) => (
         <BadgeItem key={badge.badgeId} badge={badge} position={position} direction={direction} />
       ))}

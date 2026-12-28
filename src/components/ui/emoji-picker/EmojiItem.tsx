@@ -14,8 +14,12 @@ const EmojiItem: React.FC<EmojiItemProps> = React.memo(({ emoji, onEmojiSelect }
   };
 
   return (
-    <div className="flex items-center justify-center p-0 overflow-hidden cursor-pointer border-r border-b border-r-border-subtle border-b-border-subtle hover:shadow-[inset_0_0_0_1px_var(--main-color)]">
-      <Image src={emoji.path} alt="emoji" width={16} height={16} loading="lazy" draggable="false" onMouseDown={(e) => e.preventDefault()} onClick={handleClick} />
+    <div
+      className="flex items-center justify-center cursor-pointer border-r border-b border-border-subtle hover:shadow-[inset_0_0_0_1px_var(--main-color)]"
+      onMouseDown={(e) => e.preventDefault()}
+      onClick={handleClick}
+    >
+      <Image src={emoji.path} alt="emoji" width={19} height={19} loading="lazy" draggable="false" />
     </div>
   );
 });

@@ -102,7 +102,7 @@ async function openMessage(t, { viewer, sentAs, now }) {
   store.dispatch(setOnlineMembers(now === null ? [] : [{ ...other, currentChannelId: 'channel', properties }]));
   const sender = { ...other, properties: { nickname: null, effectivePermissionLevel: sentAs } };
   const screen = await show(t, createElement(ChannelMessage, { messageGroup: { type: 'general', sender, contents: ['hi'], sentAt: 1 } }));
-  const header = () => screen.container.find((node) => node.attributes?.class?.startsWith('flex flex-row'));
+  const header = () => screen.container.find((node) => node.childNodes.some((child) => child.nodeType === 1 && child.ownText === other.name));
 
   return {
     ...screen,
