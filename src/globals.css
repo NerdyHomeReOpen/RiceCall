@@ -475,6 +475,18 @@
   --box-shadow-focus: 0 0 0 2px var(--focus-ring);
   --box-shadow-marker: 0 0 0 1px #0009;
   --frame-edge: 5px;
+
+  /* The pictures that follow the theme. src/utils/theme-tint.ts has the list of them, and gives them the colour of the theme on <body>. */
+  --tinted-setting-tabs: url('/setting_left_bg.png');
+  --tinted-setting-tab-selected: url('/ctrl/cells/setting-tab-selected.png');
+  --tinted-list-item-hover: url('/ctrl/cells/channel-item-hover.png');
+  --tinted-list-item-selected: url('/ctrl/cells/channel-item-selected.png');
+  --tinted-friend-list: url('/im/friend_list_page.png');
+  --tinted-recent-list: url('/im/recently_list_page.png');
+  --tinted-add-group: url('/im/add_group.png');
+  --tinted-add-friend: url('/im/add_friend.png');
+  --tinted-user-card: url('/channel/ucard_vip0_bg.png');
+  --tinted-user-card-nickname: url('/channel/groupcard.png');
 }
 
 /*
@@ -503,7 +515,7 @@
  * The controls are drawn with the pictures in public/ctrl, and those of the title bar and the pages with theirs in public.
  * `border-image` keeps the corners as they are and stretches the middle, on top of a transparent border of 1px that gives the control its size.
  * It takes a whole file, so a picture with several states side by side is cut into public/ctrl/cells by scripts/cut-control-images.cjs. Pictures
- * do not follow the theme.
+ * do not follow the theme, except those with a --tinted-* variable in :root.
  */
 @layer base {
   * {
@@ -552,7 +564,7 @@
       url('/ctrl/cells/button-green-hover.png'), url('/ctrl/cells/button-green-active.png'), url('/ctrl/cells/tool-button-hover.png'), url('/ctrl/cells/tool-button-active.png'),
       url('/ctrl/cells/combobox-hover.png'), url('/ctrl/cells/combobox-active.png'), url('/ctrl/cells/combobox-disabled.png'), url('/ctrl/cells/login-combobox-hover.png'),
       url('/ctrl/cells/login-combobox-active.png'), url('/ctrl/cells/login-button-hover.png'), url('/ctrl/cells/login-button-active.png'), url('/ctrl/cells/login-button-disabled.png'),
-      url('/ctrl/cells/menu-item-hover.png'), url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'), url('/ctrl/cells/setting-tab-selected.png'),
+      url('/ctrl/cells/menu-item-hover.png'), url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'), var(--tinted-setting-tab-selected),
       url('/ctrl/cells/scrollbar-thumb-vertical-hover.png'), url('/ctrl/cells/scrollbar-thumb-vertical-active.png'), url('/ctrl/cells/scrollbar-thumb-horizontal-hover.png'),
       url('/ctrl/cells/scrollbar-thumb-horizontal-active.png'), url('/ctrl/cells/scrollbar-track-vertical-hover.png'), url('/ctrl/cells/scrollbar-track-horizontal-hover.png'),
       url('/ctrl/cells/home-button-hover.png'), url('/ctrl/cells/home-button-active.png'), url('/ctrl/cells/main-tab-selected.png'), url('/ctrl/cells/home-tab-selected.png'),
@@ -560,7 +572,7 @@
       url('/ctrl/cells/mic-button-hover.png'), url('/ctrl/cells/mic-button-active.png'), url('/ctrl/cells/mic-button-menu-normal.png'), url('/ctrl/cells/mic-button-menu-hover.png'),
       url('/ctrl/cells/mic-button-menu-active.png'), url('/ctrl/cells/mic-button-queuing-normal.png'), url('/ctrl/cells/mic-button-queuing-hover.png'),
       url('/ctrl/cells/mic-button-queuing-active.png'), url('/ctrl/cells/mic-button-speaking-normal.png'), url('/ctrl/cells/mic-button-speaking-hover.png'),
-      url('/ctrl/cells/mic-button-speaking-active.png'), url('/ctrl/cells/channel-item-hover.png'), url('/ctrl/cells/channel-item-selected.png'), url('/ctrl/cells/friend-avatar-offline.png'),
+      url('/ctrl/cells/mic-button-speaking-active.png'), var(--tinted-list-item-hover), var(--tinted-list-item-selected), url('/ctrl/cells/friend-avatar-offline.png'),
       url('/channel/threshold_frontgrd.png'), url('/channel/threshold_icon.png');
   }
 
@@ -1264,7 +1276,7 @@
   .setting-tabs {
     @apply flex shrink-0 flex-col w-[160px] pt-[15px];
 
-    border-image: url('/setting_left_bg.png') 5 1 130 5 fill / 5px 1px 130px 5px;
+    border-image: var(--tinted-setting-tabs) 5 1 130 5 fill / 5px 1px 130px 5px;
   }
 
   .setting-tab {
@@ -1274,7 +1286,7 @@
   .setting-tab.selected {
     @apply bg-popup-background;
 
-    border-image: url('/ctrl/cells/setting-tab-selected.png') 1 0 / 1px 0;
+    border-image: var(--tinted-setting-tab-selected) 1 0 / 1px 0;
   }
 
   .setting-page {
@@ -1603,12 +1615,12 @@
   /* The picture behind these rows, and behind the friends and their groups. */
   .channel-item:hover,
   .friend-item:hover {
-    border-image: url('/ctrl/cells/channel-item-hover.png') 0 fill / 0;
+    border-image: var(--tinted-list-item-hover) 0 fill / 0;
   }
 
   .channel-item.selected,
   .friend-item.selected {
-    border-image: url('/ctrl/cells/channel-item-selected.png') 0 fill / 0;
+    border-image: var(--tinted-list-item-selected) 0 fill / 0;
   }
 
   /* The avatar in the friend list, with its frame on top. */

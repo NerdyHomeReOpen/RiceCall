@@ -19,7 +19,7 @@ interface UserInfoCardProps {
 }
 
 const VIP_BACKGROUNDS: Record<number, string> = {
-  0: "bg-[url('/channel/ucard_vip0_bg.png')]",
+  0: 'bg-(image:--tinted-user-card)',
   1: "bg-[url('/channel/ucard_vip1_bg.png')]",
   2: "bg-[url('/channel/ucard_vip2_bg.png')]",
   3: "bg-[url('/channel/ucard_vip3_bg.png')]",
@@ -102,7 +102,7 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
           </div>
         </div>
         <div className="flex flex-col">
-          <div className="flex items-center mb-[5px] not-empty:before:block not-empty:before:min-w-[16px] not-empty:before:min-h-[16px] not-empty:before:mr-[5px] not-empty:before:content-[''] not-empty:before:object-cover not-empty:before:bg-[url('/channel/groupcard.png')] not-empty:before:bg-no-repeat not-empty:before:bg-position-[0_0] not-empty:before:bg-contain">
+          <div className="flex items-center mb-[5px] not-empty:before:block not-empty:before:min-w-[16px] not-empty:before:min-h-[16px] not-empty:before:mr-[5px] not-empty:before:content-[''] not-empty:before:object-cover not-empty:before:bg-(image:--tinted-user-card-nickname) not-empty:before:bg-no-repeat not-empty:before:bg-position-[0_0] not-empty:before:bg-contain">
             {member.properties.nickname && <div className="truncate text-text-username">{member.properties.nickname}</div>}
           </div>
           <div className="flex items-center">
