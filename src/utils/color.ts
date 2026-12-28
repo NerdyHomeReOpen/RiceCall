@@ -45,6 +45,15 @@ function loadPaletteCanvas(): Promise<CanvasRenderingContext2D> {
   return paletteCanvas;
 }
 
+function loadImage(url: string): Promise<HTMLImageElement> {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('The image could not be loaded'));
+    img.src = url;
+  });
+}
+
 export function contrastWithWhite({ r, g, b }: RGB): number {
   const R = srgbToLinear(norm(r));
   const G = srgbToLinear(norm(g));
@@ -132,38 +141,36 @@ export function tintColor({ r, g, b }: RGB, mainColor: RGB): RGB {
   return { r: tintChannel(mainColor.r), g: tintChannel(mainColor.g), b: tintChannel(mainColor.b) };
 }
 
-export function getDominantColor(url: string): Promise<RGB> {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.crossOrigin = 'anonymous';
-    img.src = url;
+// The colour that most pixels of a picture have. It is read from the picture itself and not from the address it is saved under, which needs no permission.
+export async function getDominantColor(picture: Uint8Array): Promise<RGB> {
+  const url = URL.createObjectURL(new Blob([picture as unknown as ArrayBuffer]));
 
-    img.onload = () => {
-      const canvas = document.createElement('canvas');
-      canvas.width = img.width;
-      canvas.height = img.height;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return reject(new Error('No canvas context'));
-      ctx.drawImage(img, 0, 0);
-      const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-      const data = imageData.data;
-      const colorCount: Record<string, number> = {};
+  try {
+    const img = await loadImage(url);
+    const canvas = document.createElement('canvas');
+    canvas.width = img.width;
+    canvas.height = img.height;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) throw new Error('No canvas context');
+    ctx.drawImage(img, 0, 0);
+    const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = imageData.data;
+    const colorCount: Record<string, number> = {};
 
-      for (let i = 0; i < data.length; i += 4) {
-        const r = data[i];
-        const g = data[i + 1];
-        const b = data[i + 2];
-        const key = `${r},${g},${b}`;
-        colorCount[key] = (colorCount[key] || 0) + 1;
-      }
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+      const key = `${r},${g},${b}`;
+      colorCount[key] = (colorCount[key] || 0) + 1;
+    }
 
-      const dominant = Object.entries(colorCount).sort((a, b) => b[1] - a[1])[0][0];
-      const [r, g, b] = dominant.split(',').map(Number);
-      resolve({ r, g, b });
-    };
-
-    img.onerror = reject;
-  });
+    const dominant = Object.entries(colorCount).sort((a, b) => b[1] - a[1])[0][0];
+    const [r, g, b] = dominant.split(',').map(Number);
+    return { r, g, b };
+  } finally {
+    URL.revokeObjectURL(url);
+  }
 }
 
 export function toRGBString({ r, g, b }: RGB): string {
