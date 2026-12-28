@@ -9,7 +9,7 @@ import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 type ChannelPasswordPopupProps = Types.PopupProps<'channelPassword'>;
 
-const ChannelPasswordPopup: React.FC<ChannelPasswordPopupProps> = React.memo(({ id }) => {
+const ChannelPasswordPopup: React.FC<ChannelPasswordPopupProps> = React.memo(({ id, channelName }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
   const [password, setPassword] = useState<string>('');
@@ -22,6 +22,10 @@ const ChannelPasswordPopup: React.FC<ChannelPasswordPopupProps> = React.memo(({ 
     submitAndClose(() => ipc.popup.submit(id, password));
   };
 
+  const handlePasswordKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleSubmitButtonClick();
+  };
+
   const handleCloseButtonClick = () => {
     ipc.popup.close(id);
   };
@@ -29,9 +33,14 @@ const ChannelPasswordPopup: React.FC<ChannelPasswordPopupProps> = React.memo(({ 
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-rows grid-cols-[minmax(62px,max-content)_minmax(0,150px)] gap-x-[5px] pt-[20px] pl-[30px]">
-          <div className="label">{t('please-enter-the-channel-password')}</div>
-          <input className="field" type="text" maxLength={4} onChange={handlePasswordChange} />
+        <div className="dialog-form gap-[13px] px-[24px]">
+          <div className="label flex items-center min-h-[30px] py-0 leading-[15px]">{t('please-enter-password-to-join')}</div>
+          <div className="grid grid-cols-[fit-content(124px)_1fr] gap-y-[8px] items-center ml-[51px]">
+            <div className="label min-w-[62px]">{t('channel-name')}</div>
+            <div className="label w-auto truncate">{channelName}</div>
+            <div className="label min-w-[62px]">{t('please-enter-the-channel-password')}</div>
+            <input name="channel-password" className="field w-[150px] h-[22px]" type="text" maxLength={4} autoFocus onChange={handlePasswordChange} onKeyDown={handlePasswordKeyDown} />
+          </div>
         </div>
       </div>
       <div className="popup-footer small h-[35px] pr-[8px] pb-0">

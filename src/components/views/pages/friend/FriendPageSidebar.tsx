@@ -105,7 +105,7 @@ const FriendPageSidebar: React.FC = React.memo(() => {
             datatype="addFriend"
             onClick={handleAddFriendButtonClick}
           >
-            {t('add-friend')}
+            {t('apply-friend')}
           </div>
         </div>
       </div>

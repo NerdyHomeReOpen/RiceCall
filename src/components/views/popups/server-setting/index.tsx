@@ -51,7 +51,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   const getTabs = (): { page: Page; title: string }[] => {
     const tabs: { page: Page; title: string }[] = [
       { page: 'info', title: t('server-info') },
-      { page: 'announcement', title: t('server-announcement') },
+      { page: 'announcement', title: t('announcement') },
     ];
 
     if (permissionLevel >= Permission.Member) tabs.push({ page: 'member-management', title: t('member-management') });

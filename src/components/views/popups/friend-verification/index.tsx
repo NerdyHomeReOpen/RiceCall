@@ -44,6 +44,7 @@ const FriendApplicationItem: React.FC<FriendApplicationItemProps> = React.memo((
       account={sender.displayId}
       sentAt={application.sentAt}
       content={t('request-to-add-you-as-a-friend')}
+      noteTitle={t('note')}
       note={application.description}
       onAvatarClick={handleSenderAvatarClick}
       onAccept={handleAcceptButtonClick}

@@ -39,14 +39,14 @@ const SendSection: React.FC<SendSectionProps> = React.memo(({ server, applicatio
           </div>
           <div className="h-px bg-popup-line-member" />
           <div className="flex flex-col">
-            <div className="label py-[4px]">{t('note')}</div>
+            <div className="label py-[4px]">{t('member-application-description')}</div>
             <textarea className="field w-[393px] h-[55px]" maxLength={REQUEST_NOTE_MAX_LENGTH} value={applicationDescription} onChange={onApplicationDescriptionChange} />
           </div>
         </div>
       </div>
       <div className="popup-footer small gap-[22px] pr-[22px] pb-0">
         <div className="button" onClick={onSubmitButtonClick}>
-          {t('submit')}
+          {t('send-application')}
         </div>
         <div className="button" onClick={onCancelButtonClick}>
           {t('cancel')}

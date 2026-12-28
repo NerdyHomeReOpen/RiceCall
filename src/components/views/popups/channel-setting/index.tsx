@@ -161,7 +161,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
       <div className="popup-footer setting h-[41px] pb-px px-[30px]">
         {!isReadOnly && (
           <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
-            {t('confirm')}
+            {t('save')}
           </div>
         )}
         <div className="button" onClick={handleCloseButtonClick}>

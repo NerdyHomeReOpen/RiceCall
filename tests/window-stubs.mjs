@@ -22,7 +22,7 @@ registerHooks({
 });
 
 // What the windows ask the main process to do.
-export const calls = { sent: [], opened: [], openedWith: [], closed: [], edited: [] };
+export const calls = { sent: [], opened: [], openedWith: [], submitted: [], closed: [], edited: [] };
 
 const listeners = new Map();
 
@@ -36,10 +36,12 @@ window.ipcRenderer = new Proxy(
       calls.opened.push(type);
       calls.openedWith.push(data);
     },
+    popupSubmit: (id, data) => void calls.submitted.push([id, data]),
     closePopup: (id) => void calls.closed.push(id),
     editText: (command) => void calls.edited.push(command),
     getEnv: () => ({ WEBSITE_PUBLIC_URL: 'https://website.example' }),
     getFontList: () => [],
+    searchUser: async () => ({ ok: true, data: [] }),
     listen: (channel, listener) => {
       listeners.set(channel, (listeners.get(channel) ?? new Set()).add(listener));
       return () => listeners.get(channel).delete(listener);
@@ -79,9 +81,11 @@ export async function draw(t, element) {
   };
 
   const withText = (text) => all((node) => node.ownText === text);
+  const field = (name) => all((node) => (node.attributes.name ?? node.name) === name)[0];
 
   return {
     all,
+    field,
     text: () => textOf(container),
     withText,
     rightClick: (target) => act(async () => target.dispatch('contextmenu')),
@@ -95,10 +99,11 @@ export async function draw(t, element) {
       }),
     write: (name, value) =>
       act(async () => {
-        const [field] = all((node) => (node.attributes.name ?? node.name) === name);
-        field.value = value;
-        field.dispatch('input');
+        field(name).value = value;
+        field(name).dispatch('input');
       }),
+    // `isComposing` is a press that belongs to an input method.
+    press: (name, key, { isComposing = false } = {}) => act(async () => field(name).dispatch('keydown', null, { key, isComposing })),
   };
 }
 

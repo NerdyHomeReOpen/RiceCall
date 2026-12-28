@@ -231,7 +231,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
               />
             </div>
             <button className="auth-button" onClick={handleSubmit}>
-              {t('register')}
+              {t('register-now')}
             </button>
           </form>
         )}

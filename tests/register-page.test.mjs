@@ -27,9 +27,9 @@ async function openRegisterPage(t) {
   const page = await draw(t, createElement(RegisterPage, { isVisible: true, onBackToLoginButtonClick: () => {} }));
 
   // The page is loaded on its own, after the first drawing.
-  for (let i = 0; i < 20 && !page.withText('register').length; i++) await act(async () => await new Promise((resolve) => setImmediate(resolve)));
+  for (let i = 0; i < 20 && !page.withText('register-now').length; i++) await act(async () => await new Promise((resolve) => setImmediate(resolve)));
 
-  const button = () => page.withText('register')[0];
+  const button = () => page.withText('register-now')[0];
 
   return {
     ...page,

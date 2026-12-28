@@ -50,7 +50,7 @@ async function openFontMenu(t, font) {
         menu.value = menu.options.find((option) => option.ownText === text).value;
         menu.dispatch('change');
       }),
-    confirm: () => act(async () => container.find((node) => node.ownText === 'confirm').dispatch('click')),
+    save: () => act(async () => container.find((node) => node.ownText === 'save').dispatch('click')),
   };
 }
 
@@ -64,7 +64,7 @@ test('choosing the default font again saves an empty font', async (t) => {
   const menu = await openFontMenu(t, 'Georgia');
   assert.deepEqual(menu.shown(), ['Georgia']);
   await menu.choose('default-font');
-  await menu.confirm();
+  await menu.save();
   assert.deepEqual(globalThis.saved, [{ font: '' }]);
 });
 

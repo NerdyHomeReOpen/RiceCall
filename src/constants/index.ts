@@ -94,7 +94,7 @@ export const VOICE_MODES: { voiceMode: Types.Channel['voiceMode']; translationKe
 // The widths of a list in the group and channel settings add up to the width of its box.
 export const MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
   {
-    translationKey: 'name',
+    translationKey: 'nickname',
     key: 'name',
     minWidth: 151,
   },
@@ -117,12 +117,12 @@ export const MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: stri
 
 export const MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
   {
-    translationKey: 'name',
+    translationKey: 'nickname',
     key: 'name',
     minWidth: 135,
   },
   {
-    translationKey: 'description',
+    translationKey: 'member-application-description',
     key: 'description',
     minWidth: 188,
   },
@@ -135,7 +135,7 @@ export const MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS: { translationKey: strin
 
 export const BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
   {
-    translationKey: 'name',
+    translationKey: 'nickname',
     key: 'name',
     minWidth: 180,
   },

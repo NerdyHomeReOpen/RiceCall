@@ -42,8 +42,8 @@ export function openChannelEvent(): void {
   ipc.popup.open('channelEvent', 'channelEvent');
 }
 
-export function openChannelPassword(onSubmit: (password: string) => void): void {
-  ipc.popup.open('channelPassword', 'channelPassword');
+export function openChannelPassword(channelName: string, onSubmit: (password: string) => void): void {
+  ipc.popup.open('channelPassword', 'channelPassword', { channelName });
   ipc.popup.onSubmit('channelPassword', onSubmit);
 }
 

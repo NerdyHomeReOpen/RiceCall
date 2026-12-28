@@ -87,7 +87,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
       </div>
       <div className="popup-footer setting">
         <div className="button" onClick={handleConfirmButtonClick}>
-          {t('confirm')}
+          {t('save')}
         </div>
         <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}

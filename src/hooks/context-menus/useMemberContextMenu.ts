@@ -29,7 +29,7 @@ interface UseMemberContextMenuProps {
   user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
   currentServer: Pick<Types.MyServer, 'serverId' | 'properties' | 'lobbyId'>;
   currentChannel: Pick<Types.MyChannel, 'channelId' | 'properties'>;
-  channel: Pick<Types.MyChannel, 'channelId' | 'properties' | 'categoryId'>;
+  channel: Pick<Types.MyChannel, 'channelId' | 'name' | 'isLobby' | 'properties' | 'categoryId'>;
   member: Pick<Types.OnlineMember, 'userId' | 'name' | 'currentChannelId' | 'properties'>;
   isMuted: boolean;
   isFriend: boolean;
@@ -82,7 +82,7 @@ export const useMemberContextMenu = ({
     const canOpenMemberManagement = canManageMember && memberManagementItems.some((item) => item.isShown);
 
     return new ContextMenu()
-      .addJoinMemberChannelOption({ isShown: canJoinMemberChannel }, () => connectChannel(currentServer.serverId, channel.channelId, isPasswordNeeded))
+      .addJoinMemberChannelOption({ isShown: canJoinMemberChannel }, () => connectChannel(currentServer.serverId, channel, isPasswordNeeded))
       .addAddToQueueOption({ isShown: canAddToQueue, isDisabled: isInQueue }, () => addMemberToQueue(member.userId, currentServer.serverId, channel.channelId))
       .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(member.userId))
       .addViewProfileOption({ isShown: true }, () => openUserInfo(member.userId))

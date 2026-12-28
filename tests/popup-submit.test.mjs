@@ -131,30 +131,30 @@ const POPUPS = {
   'createServer': { before: (popup) => popup.write('server-name', 'Room'), button: 'confirm', sends: ['createServer'] },
   'createFriendGroup': { before: (popup) => popup.write('friend-group-name', 'Group'), button: 'confirm', sends: ['createFriendGroup'] },
   'serverBroadcast': { data: { serverId: 'server', channelId: 'channel' }, before: (popup) => popup.write('content', 'Hello'), button: 'confirm', sends: ['sendActionMessage'] },
-  'applyMember': { data: { server, memberApplication: null }, button: 'submit', sends: ['sendMemberApplication'] },
-  'applyMember, changing it': { data: { server, memberApplication: { description: '' } }, before: (popup) => popup.click('modify'), button: 'submit', sends: ['editMemberApplication'] },
-  'applyFriend': { data: { receiver: user, friendApplication: null }, button: 'submit', sends: ['sendFriendApplication'] },
-  'applyFriend, changing it': { data: { receiver: user, friendApplication: { description: '' } }, before: (popup) => popup.click('modify'), button: 'submit', sends: ['editFriendApplication'] },
+  'applyMember': { data: { server, memberApplication: null }, button: 'send-application', sends: ['sendMemberApplication'] },
+  'applyMember, changing it': { data: { server, memberApplication: { description: '' } }, before: (popup) => popup.click('modify'), button: 'send-application', sends: ['editMemberApplication'] },
+  'applyFriend': { data: { receiver: user, friendApplication: null }, button: 'send-request', sends: ['sendFriendApplication'] },
+  'applyFriend, changing it': { data: { receiver: user, friendApplication: { description: '' } }, before: (popup) => popup.click('modify'), button: 'send-request', sends: ['editFriendApplication'] },
   'approveFriend': { data: { senderId: 'other' }, button: 'add', sends: ['approveFriendApplication'] },
-  'inviteMember': { data: { serverId: 'server', receiverMember: member, memberInvitation: null }, button: 'submit', sends: ['sendMemberInvitation'] },
+  'inviteMember': { data: { serverId: 'server', receiverMember: member, memberInvitation: null }, button: 'send-invitation', sends: ['sendMemberInvitation'] },
   'inviteMember, changing it': {
     data: { serverId: 'server', receiverMember: member, memberInvitation: { description: '' } },
     before: (popup) => popup.click('modify'),
-    button: 'submit',
+    button: 'send-invitation',
     sends: ['editMemberInvitation'],
   },
   'blockMember': { data: { serverId: 'server', member }, button: 'confirm', sends: ['blockUserFromServer', 'terminateMember'] },
   'kickMemberFromServer': { data: { serverId: 'server', member }, button: 'confirm', sends: ['blockUserFromServer', 'terminateMember'] },
   'kickMemberFromChannel': { data: { serverId: 'server', channel, member }, button: 'confirm', sends: ['blockUserFromChannel'] },
-  'channelPassword': { button: 'confirm', sends: ['submit channelPassword '] },
-  'channelSetting': { data: { server, channel, channelMembers: [] }, button: 'confirm', sends: ['editChannel'] },
+  'channelPassword': { data: { channelName: 'Room' }, button: 'confirm', sends: ['submit channelPassword '] },
+  'channelSetting': { data: { server, channel, channelMembers: [] }, button: 'save', sends: ['editChannel'] },
   'serverSetting': { data: { server, serverMembers: [], memberApplications: [] }, button: 'save', sends: ['editServer'] },
-  'systemSetting': { data: { userSettings: {}, systemSettings: {} }, button: 'confirm', sends: ['editUserSetting'] },
+  'systemSetting': { data: { userSettings: {}, systemSettings: {} }, button: 'save', sends: ['editUserSetting'] },
   'memberApplicationSetting': { data: { server }, button: 'confirm', sends: ['editServer'] },
-  'editChannelName': { data: { serverId: 'server', channel }, button: 'save', sends: ['editChannel'] },
+  'editChannelName': { data: { serverId: 'server', channel }, button: 'confirm', sends: ['editChannel'] },
   'editChannelOrder': { data: { serverId: 'server' }, button: 'confirm', sends: ['editChannel'] },
   'editFriendGroupName': { data: { friendGroup: getDefaultFriendGroup({ friendGroupId: 'group', name: 'Group' }) }, button: 'confirm', sends: ['editFriendGroup'] },
-  'editFriendNote': { data: { friend }, button: 'save', sends: ['editFriend'] },
+  'editFriendNote': { data: { friend }, button: 'confirm', sends: ['editFriend'] },
   'editNickname': { data: { serverId: 'server', member }, button: 'confirm', sends: ['editMember'] },
   'serverApp': { data: { server }, button: 'send-flower', sends: ['submit serverApp openShowFrame'] },
   'imageCropper': { data: { imageUint8Array: new Uint8Array(1) }, button: 'upload', sends: ['submit imageCropper'] },
@@ -253,10 +253,10 @@ test('a search that finds nobody leaves the popup open for another try', async (
 
   const popup = await openPopup(t, 'searchUser');
   await popup.write('search-query', 'other');
-  await popup.doubleClick('confirm');
+  await popup.doubleClick('next');
   assert.deepEqual([searches.length, closed.length], [1, 0]);
   found = [user];
-  await popup.doubleClick('confirm');
+  await popup.doubleClick('next');
   assert.deepEqual([searches.length, closed.length], [2, 1]);
 });
 

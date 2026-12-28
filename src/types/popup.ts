@@ -39,7 +39,7 @@ export type PopupInitialData = {
   blockMember: { serverId: Server['serverId']; member: Member };
   channelEvent: NoData;
   changeTheme: NoData;
-  channelPassword: NoData;
+  channelPassword: { channelName: string };
   channelSetting: { server: MyServer; channel: MyChannel; channelMembers: Member<ServerMember & ChannelMember>[] };
   chatHistory: { targetId?: User['userId'] };
   createChannel: { serverId: Server['serverId']; parent: MyChannel | null };

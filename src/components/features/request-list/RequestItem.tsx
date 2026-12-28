@@ -11,6 +11,8 @@ interface RequestItemProps {
   account?: string;
   sentAt: number;
   content: string;
+  // What the list calls the text that came with a request.
+  noteTitle: string;
   note: string;
   children?: React.ReactNode;
   onAvatarClick?: () => void;
@@ -18,7 +20,7 @@ interface RequestItemProps {
   onReject: () => void;
 }
 
-const RequestItem: React.FC<RequestItemProps> = React.memo(({ avatarUrl, name, account, sentAt, content, note, children, onAvatarClick, onAccept, onReject }) => {
+const RequestItem: React.FC<RequestItemProps> = React.memo(({ avatarUrl, name, account, sentAt, content, noteTitle, note, children, onAvatarClick, onAccept, onReject }) => {
   const { t } = useTranslation();
 
   return (
@@ -37,7 +39,7 @@ const RequestItem: React.FC<RequestItemProps> = React.memo(({ avatarUrl, name, a
         <div className="relative px-[8px] pt-[8px] pb-[24px] leading-[17px] text-text-color-quaternary wrap-anywhere bg-request-box border border-request-box-border rounded-[1px]">
           <div>{content}</div>
           <div>
-            {t('note')}: {note}
+            {noteTitle}: {note}
           </div>
           <div className="request-options">
             <button type="button" className="request-button left" onClick={onAccept}>
