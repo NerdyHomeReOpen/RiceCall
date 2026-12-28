@@ -16,6 +16,7 @@ export const TINTED_VARIABLES = [
   '--tinted-recent-list',
   '--tinted-add-group',
   '--tinted-add-friend',
+  '--tinted-channel-chat',
   '--tinted-user-card-border',
   '--tinted-user-card-badges',
   '--tinted-user-card-nickname',

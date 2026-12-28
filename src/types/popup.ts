@@ -73,10 +73,12 @@ export type PopupInitialData = {
   serverApp: { server: MyServer };
   serverBroadcast: { serverId: Server['serverId']; channelId: Channel['channelId'] };
   serverSetting: { server: MyServer; serverMembers: Member[]; memberApplications: MemberApplication[] };
-  systemSetting: { userSettings: MyUserSetting; systemSettings: SystemSettings };
+  systemSetting: { userSettings: MyUserSetting; systemSettings: SystemSettings; page?: SystemSettingPage };
   userInfo: { target: User; targetServers: SharedServerLists };
   userSetting: { target: User; targetServers: SharedServerLists };
 };
+
+export type SystemSettingPage = 'basic' | 'audio' | 'voice' | 'privacy' | 'hot-key' | 'file' | 'sound' | 'update';
 
 export type PopupRequestData = {
   applyFriend: { senderId: User['userId']; receiverId: User['userId'] };
@@ -97,7 +99,7 @@ export type PopupRequestData = {
   memberApplicationSetting: { userId: User['userId']; serverId: Server['serverId'] };
   serverApp: { userId: User['userId']; serverId: Server['serverId'] };
   serverSetting: { userId: User['userId']; serverId: Server['serverId'] };
-  systemSetting: { userId: User['userId'] };
+  systemSetting: { userId: User['userId']; page?: SystemSettingPage };
   userInfo: { targetId: User['userId'] };
 };
 

@@ -19,10 +19,9 @@ import UpdateSettingPage from './UpdateSettingPage';
 import VoiceSettingPage from './VoiceSettingPage';
 
 type SystemSettingPopupProps = Types.PopupProps<'systemSetting'>;
-type Page = 'basic' | 'audio' | 'voice' | 'privacy' | 'hot-key' | 'file' | 'sound' | 'update';
 
 // A tab without a page belongs to a feature that does not exist yet.
-const TABS: { title: string; page?: Page }[] = [
+const TABS: { title: string; page?: Types.SystemSettingPage }[] = [
   { title: 'basic-setting', page: 'basic' },
   { title: 'audio-setting', page: 'audio' },
   { title: 'voice-setting', page: 'voice' },
@@ -35,12 +34,12 @@ const TABS: { title: string; page?: Page }[] = [
   { title: 'update-setting', page: 'update' },
 ];
 
-const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, userSettings: userSettingsData, systemSettings: systemSettingsData }) => {
+const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, userSettings: userSettingsData, systemSettings: systemSettingsData, page: firstPage = 'basic' }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
   const [systemSettings, setSystemSettings] = useState<Types.SystemSettings>(systemSettingsData);
   const [userSettings, setUserSettings] = useState<Types.MyUserSetting>(userSettingsData);
-  const [activePage, setActivePage] = useState<Page>('basic');
+  const [activePage, setActivePage] = useState<Types.SystemSettingPage>(firstPage);
 
   const handleSystemSettingsChange = (update: Partial<Types.SystemSettings>) => {
     setSystemSettings((prev) => ({ ...prev, ...update }));

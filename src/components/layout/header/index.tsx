@@ -219,8 +219,9 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
         ))}
       </div>
       <div className="flex shrink-0 gap-[6px] items-center [-webkit-app-region:no-drag]">
-        <div className="w-[28px] h-[28px] cursor-pointer bg-[url('/gift.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-28px_0] active:bg-position-[-56px_0]" />
-        <div className="w-[28px] h-[28px] cursor-pointer bg-[url('/game.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-28px_0] active:bg-position-[-56px_0]" />
+        {/* The gifts and the games do not exist yet. */}
+        <div className="w-[28px] h-[28px] bg-[url('/gift.png')] bg-position-[-84px_0]" />
+        <div className="w-[28px] h-[28px] bg-[url('/game.png')] bg-position-[-84px_0]" />
         <div className="group/notice flex items-center justify-center w-[28px] h-[28px] cursor-pointer" onClick={handleNotificationMenuClick}>
           <div className="w-[24px] h-[24px] bg-[url('/icon_notice.png')] bg-no-repeat bg-position-[0_0] group-hover/notice:bg-position-[-24px_0] group-active/notice:bg-position-[-48px_0]">
             <div className={`w-[24px] h-[24px] bg-[url('/icon_notice_overlay.png')] bg-no-repeat ${hasNotification ? 'bg-position-[-24px_0]' : 'bg-position-[0_0]'}`} />

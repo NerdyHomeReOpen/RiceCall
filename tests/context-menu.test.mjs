@@ -5,9 +5,7 @@ import { act, createElement } from 'react';
 import { Node, document } from './dom-stubs.mjs';
 
 const { createRoot } = await import('react-dom/client');
-const { modules } = await import('@/main/modules');
 const { default: ContextMenuProvider, useContextMenu } = await import('@/providers/ContextMenu');
-const { useVoiceModeContextMenu } = await import('@/hooks/context-menus/useVoiceModeContextMenu');
 const MENUS = { 'context menu': 'showContextMenu', 'mic menu': 'showMicContextMenu' };
 const isMenu = (node) => node.attributes.class?.includes('context-menu-container');
 const isDisabled = (node) => node.attributes.class?.split(' ').includes('disabled');
@@ -171,27 +169,3 @@ test('a submenu waits for the pointer that crosses another item on the way, and 
   await wait(1_000);
   assert.deepEqual(open(), []);
 });
-
-for (const [label, sent] of Object.entries({
-  'forbid-queue': ['editChannel', { serverId: 'server', channelId: 'channel', update: { forbidQueue: true } }],
-  'control-queue': ['controlQueue', { serverId: 'server', channelId: 'channel' }],
-  'queue-speech': ['editChannel', { serverId: 'server', channelId: 'channel', update: { voiceMode: 'queue' } }],
-})) {
-  test(`choosing ${label} in the voice mode menu sends one change`, async (t) => {
-    const requests = [];
-    t.mock.getter(modules, 'default', () => ({ socketSend: (...args) => requests.push(args) }));
-
-    const menu = await openMenu(t, 'showContextMenu', () =>
-      useVoiceModeContextMenu({
-        currentServer: { serverId: 'server' },
-        currentChannel: { channelId: 'channel', voiceMode: 'queue', forbidQueue: false },
-        permissionLevel: 8,
-        isQueueControlled: false,
-      }).buildContextMenu(),
-    );
-
-    await menu.hover('queue-speech');
-    await menu.click(label);
-    assert.deepEqual(requests, [sent]);
-  });
-}

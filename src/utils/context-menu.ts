@@ -798,67 +798,6 @@ export class ContextMenu {
     return this;
   }
 
-  addFreeSpeechOption(params: { isShown: boolean; isFreeMode: boolean }, onClick: () => void): this {
-    this.options.push({
-      id: 'free-speech',
-      label: 'free-speech',
-      icon: params.isFreeMode ? 'checked' : '',
-      isShown: params.isShown,
-      onClick: onClick,
-    });
-
-    return this;
-  }
-
-  addAdminSpeechOption(params: { isShown: boolean; isAdminMode: boolean }, onClick: () => void): this {
-    this.options.push({
-      id: 'admin-speech',
-      label: 'admin-speech',
-      icon: params.isAdminMode ? 'checked' : '',
-      isShown: params.isShown,
-      onClick: onClick,
-    });
-
-    return this;
-  }
-
-  addQueueSpeechOption(params: { isShown: boolean; isQueueMode: boolean }, onClick: () => void, submenuItems: Types.ContextMenuItem[]): this {
-    this.options.push({
-      id: 'queue-speech',
-      label: 'queue-speech',
-      isShown: params.isShown,
-      hasSubmenu: params.isQueueMode,
-      submenuItems: submenuItems,
-      onClick: onClick,
-    });
-
-    return this;
-  }
-
-  addForbidQueueOption(params: { isShown: boolean; isQueueForbidden: boolean }, onClick: () => void): this {
-    this.options.push({
-      id: 'forbid-queue',
-      label: 'forbid-queue',
-      icon: params.isQueueForbidden ? 'checked' : '',
-      isShown: params.isShown,
-      onClick: onClick,
-    });
-
-    return this;
-  }
-
-  addControlQueueOption(params: { isShown: boolean; isQueueControlled: boolean }, onClick: () => void): this {
-    this.options.push({
-      id: 'control-queue',
-      label: 'control-queue',
-      icon: params.isQueueControlled ? 'checked' : '',
-      isShown: params.isShown,
-      onClick: onClick,
-    });
-
-    return this;
-  }
-
   addIncreaseQueueTimeOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'increase-queue-time',

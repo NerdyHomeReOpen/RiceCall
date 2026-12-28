@@ -34,6 +34,10 @@ const MicVolumeSlider = React.memo(() => {
     setIsMicModeMenuVisible(true);
   };
 
+  const handleMicModeMenuClose = () => {
+    setIsMicModeMenuVisible(false);
+  };
+
   const handleButtonWheel = (e: React.WheelEvent<HTMLInputElement>) => {
     if (!isButtonHoveredRef.current || !sliderRef.current) return;
     const newValue = parseInt(sliderRef.current.value);
@@ -79,11 +83,12 @@ const MicVolumeSlider = React.memo(() => {
           onWheel={handleButtonWheel}
         />
       </div>
-      <div
-        className="relative w-[11px] h-[24px] cursor-pointer before:absolute before:top-[9px] before:left-px before:w-[9px] before:h-[7px] before:content-[''] before:bg-[url('/channel/triangle.png')] hover:before:bg-position-[-9px_0] active:before:bg-position-[-18px_0]"
-        onClick={handleMicModeDropdownButtonClick}
-      >
-        {isMicModeMenuVisible ? <MicModeMenu /> : ''}
+      <div className="relative">
+        <div
+          className="relative w-[11px] h-[24px] cursor-pointer before:absolute before:top-[9px] before:left-px before:w-[9px] before:h-[7px] before:content-[''] before:bg-[url('/channel/triangle.png')] hover:before:bg-position-[-9px_0] active:before:bg-position-[-18px_0]"
+          onClick={handleMicModeDropdownButtonClick}
+        />
+        {isMicModeMenuVisible && <MicModeMenu onClose={handleMicModeMenuClose} />}
       </div>
     </div>
   );

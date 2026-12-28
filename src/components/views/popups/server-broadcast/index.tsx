@@ -16,7 +16,6 @@ type ServerBroadcastPopupProps = Types.PopupProps<'serverBroadcast'>;
 const ServerBroadcastPopup: React.FC<ServerBroadcastPopupProps> = React.memo(({ id, serverId, channelId }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
-  const [sendType, setSendType] = useState<'text' | 'voice'>('text');
   const [broadcastType, setBroadcastType] = useState<'channel' | 'server'>('channel');
   const [broadcastContent, setBroadcastContent] = useState<string>('');
   const canSend = broadcastContent.trim().length > 0 && broadcastContent.length <= MAX_BROADCAST_LENGTH;
@@ -27,14 +26,6 @@ const ServerBroadcastPopup: React.FC<ServerBroadcastPopupProps> = React.memo(({ 
 
   const handleBroadcastServerClick = () => {
     setBroadcastType('server');
-  };
-
-  const handleSendTextClick = () => {
-    setSendType('text');
-  };
-
-  const handleSendVoiceClick = () => {
-    setSendType('voice');
   };
 
   const handleBroadcastContentChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
@@ -69,11 +60,11 @@ const ServerBroadcastPopup: React.FC<ServerBroadcastPopupProps> = React.memo(({ 
             </div>
             <div className="label">{t('broadcast-type')}</div>
             <div className="flex items-center min-h-[30px]">
-              <input name="sendType" type="radio" checked={sendType === 'text'} onChange={handleSendTextClick} />
+              <input name="sendType" type="radio" checked readOnly />
               <div className="label pl-[5px]">{t('text-broadcast')}</div>
               <div className="disabled flex items-center">
-                <input name="sendType" type="radio" checked={sendType === 'voice'} onChange={handleSendVoiceClick} />
-                <div className="label pl-[5px]">{`${t('voice-broadcast')} ${t('soon')}`}</div>
+                <input name="sendType" type="radio" checked={false} disabled readOnly />
+                <div className="label pl-[5px]">{t('voice-broadcast')}</div>
               </div>
             </div>
           </div>
