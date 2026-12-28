@@ -48,10 +48,10 @@ const FriendPageSidebar: React.FC = React.memo(() => {
     <>
       <div className="flex gap-px w-full bg-friend-tabs">
         <div className={`friend-tab ${isFriendTab ? 'selected' : ''}`} onClick={handleFriendTabClick}>
-          <div className={`w-[16px] h-[16px] bg-[url('/im/friend_list_page.png')] ${isFriendTab ? 'bg-position-[-64px_0]' : 'bg-position-[0_0]'}`} />
+          <div className={`w-[16px] h-[16px] ${isFriendTab ? 'bg-(image:--tinted-friend-list) bg-position-[-64px_0]' : "bg-[url('/im/friend_list_page.png')] bg-position-[0_0]"}`} />
         </div>
         <div className={`friend-tab ${isRecentTab ? 'selected' : ''}`} onClick={handleRecentTabClick}>
-          <div className={`w-[16px] h-[16px] bg-[url('/im/recently_list_page.png')] ${isRecentTab ? 'bg-position-[-64px_0]' : 'bg-position-[0_0]'}`} />
+          <div className={`w-[16px] h-[16px] ${isRecentTab ? 'bg-(image:--tinted-recent-list) bg-position-[-64px_0]' : "bg-[url('/im/recently_list_page.png')] bg-position-[0_0]"}`} />
         </div>
       </div>
       <div className="mt-[2px] mb-[15px]">
@@ -84,14 +84,14 @@ const FriendPageSidebar: React.FC = React.memo(() => {
         {/* The space between the buttons shrinks before their texts wrap. */}
         <div className="flex gap-[5px] items-center justify-between min-w-[min(230px,100%)] max-w-full">
           <div
-            className="button shrink min-w-[min(100px,calc(50%-3px))] h-auto min-h-[25px] px-[4px] text-text-bottom-bar before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-[url('/im/add_group.png')]"
+            className="button shrink min-w-[min(100px,calc(50%-3px))] h-auto min-h-[25px] px-[4px] text-text-bottom-bar before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-(image:--tinted-add-group)"
             datatype="addGroup"
             onClick={handleCreateFriendGroupButtonClick}
           >
             {t('create-friend-group')}
           </div>
           <div
-            className="button shrink min-w-[min(100px,calc(50%-3px))] h-auto min-h-[25px] px-[4px] text-text-bottom-bar before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-[url('/im/add_friend.png')]"
+            className="button shrink min-w-[min(100px,calc(50%-3px))] h-auto min-h-[25px] px-[4px] text-text-bottom-bar before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-(image:--tinted-add-friend)"
             datatype="addFriend"
             onClick={handleAddFriendButtonClick}
           >

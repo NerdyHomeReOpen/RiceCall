@@ -13,6 +13,7 @@ import { changeLocale, initI18n } from '@/i18n';
 import { getTitleColor } from '@/utils/color';
 import { getFontFamily } from '@/utils/default-font';
 import Logger from '@/utils/logger';
+import { applyThemeTint } from '@/utils/theme-tint';
 
 import { store } from '@/store';
 
@@ -65,6 +66,7 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
       document.body.style.setProperty('--main-color', theme.mainColor, 'important');
       document.body.style.setProperty('--secondary-color', theme.secondaryColor, 'important');
       document.body.style.setProperty('--title-color', getTitleColor(theme.mainColor), 'important');
+      void applyThemeTint(theme.mainColor);
     };
 
     changeTheme(ipc.customThemes.current.get());

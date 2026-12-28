@@ -61,9 +61,12 @@ test('every state is used, and loaded before it is needed', () => {
   assert.ok(preloaded, 'no rule loads the pictures');
   const rules = STYLES.replace(preloaded, '');
 
+  // A picture that follows the theme is loaded in its colour, through its variable.
+  const loaded = preloaded.replace(/var\((--[\w-]+)\)/g, (_, name) => STYLES.match(new RegExp(`${name}: ([^;]+);`))[1]);
+
   for (const { name } of CELLS) {
     const url = `url('/${CELL_FOLDER}/${name}.png')`;
     assert.ok(rules.includes(url), `${name} is not used`);
-    if (/-(?:hover|active|disabled|selected)$/.test(name)) assert.ok(preloaded.includes(url), `${name} is not loaded early`);
+    if (/-(?:hover|active|disabled|selected)$/.test(name)) assert.ok(loaded.includes(url), `${name} is not loaded early`);
   }
 });

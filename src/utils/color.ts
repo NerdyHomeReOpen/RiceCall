@@ -77,7 +77,7 @@ export function getContrastColor({ r, g, b }: RGB): RGB {
 }
 
 // Reads the two ways in which a theme writes a colour: #rrggbb (or #rgb) and rgb(r, g, b).
-function parseColor(color: string): RGB | null {
+export function parseColor(color: string): RGB | null {
   const [, hex] = color.trim().match(/^#([\da-f]{3}|[\da-f]{6})$/i) ?? [];
 
   if (hex) {
@@ -96,6 +96,23 @@ export function getTitleColor(mainColor: string): string {
   if (!color) return '#000000';
   const contrastWithBlack = (luminance(srgbToLinear(norm(color.r)), srgbToLinear(norm(color.g)), srgbToLinear(norm(color.b))) + 0.05) / 0.05;
   return contrastWithBlack < MIN_TITLE_CONTRAST ? '#ffffff' : '#000000';
+}
+
+// Gives a colour the hue and the saturation of the main colour (as in HSL) and leaves it as light as it was, so a grey becomes coloured too.
+export function tintColor({ r, g, b }: RGB, mainColor: RGB): RGB {
+  const channels = [mainColor.r, mainColor.g, mainColor.b];
+  const mainSum = Math.min(...channels) + Math.max(...channels);
+  const mainRange = Math.max(...channels) - Math.min(...channels);
+  const sum = Math.min(r, g, b) + Math.max(r, g, b);
+
+  const tintChannel = (channel: number) => {
+    // The main colour at a lightness of 50%, from 0 to 1. Every other lightness lies on a straight line from it to black or to white.
+    const middle = mainRange === 0 ? 0.5 : 0.5 + (channel - mainSum / 2) / (255 - Math.abs(mainSum - 255));
+
+    return Math.round(sum <= 255 ? sum * middle : 255 - (510 - sum) * (1 - middle));
+  };
+
+  return { r: tintChannel(mainColor.r), g: tintChannel(mainColor.g), b: tintChannel(mainColor.b) };
 }
 
 export function getDominantColor(url: string): Promise<RGB> {
