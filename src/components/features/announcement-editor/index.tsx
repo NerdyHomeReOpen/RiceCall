@@ -281,12 +281,17 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
                 </svg>
               </div>
             </div>
-            <EditorContent editor={editor} className="editable-markdown-container markdown-content break-all border-0 border-t border-t-popup-box-border" onPaste={handlePaste} maxLength={1000} />
+            <EditorContent
+              editor={editor}
+              className="editable-markdown-container markdown-content break-all bg-card-background border-0 border-t border-t-popup-box-border"
+              onPaste={handlePaste}
+              maxLength={1000}
+            />
           </div>
           <VideoField form={videoForm} onFormChange={handleVideoFormChange} />
         </>
       ) : (
-        <div className="editable-markdown-container border-popup-box-border">
+        <div className="editable-markdown-container bg-card-background border-popup-box-border">
           <MarkdownContent markdownText={announcement} />
         </div>
       )}

@@ -36,6 +36,7 @@ const OTHERS = [
   'https://youtube.com@evil.example/watch?v=x',
   'https://evil.example#youtube.com/watch?v=x',
   'https://nottwitch.tv/someone',
+  'https://m.twitch.tv.evil.example/someone',
   'https://kick.com.evil.example/someone',
   'javascript://youtube.com/watch?v=x',
   'https://vimeo.com/123',
@@ -66,6 +67,11 @@ test('the address of a Twitch or Kick channel is recognized', () => {
   for (const [site, urls] of Object.entries(CHANNEL_URLS)) {
     for (const url of urls) for (const start of ['https://', 'https://www.', 'www.', '']) assert.deepEqual(parseVideoUrl(start + url), { site, id: 'some_Channel' }, start + url);
   }
+});
+
+test('the address of a Twitch channel on a phone is recognized', () => {
+  for (const url of ['m.twitch.tv/some_Channel', 'https://m.twitch.tv/some_Channel/', 'https://M.Twitch.tv/some_Channel?sr=a'])
+    assert.deepEqual(parseVideoUrl(url), { site: 'tw', id: 'some_Channel' }, url);
 });
 
 test('spaces around an address do not matter', () => {

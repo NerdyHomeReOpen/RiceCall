@@ -56,7 +56,7 @@ export function getFormatTimeDiff(timestamp: number): string {
   return t('just-now');
 }
 
-export function getFormatDate(timestamp: number, type: string = 'd' as 'd' | 't' | 'all'): string {
+export function getFormatDate(timestamp: number, type: 'd' | 't' | 'minute' | 'all' = 'd'): string {
   const date = new Date(timestamp);
   const year = date.getFullYear();
   const month = (date.getMonth() + 1).toString().padStart(2, '0');
@@ -70,6 +70,8 @@ export function getFormatDate(timestamp: number, type: string = 'd' as 'd' | 't'
       return `${year}-${month}-${day}`;
     case 't':
       return `${hours}:${minutes}:${seconds}`;
+    case 'minute':
+      return `${hours}:${minutes}`;
     default:
       return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
   }

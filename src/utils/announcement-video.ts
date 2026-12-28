@@ -8,7 +8,7 @@ export type VideoForm = { link: string; isAutoSize: boolean; width: string; heig
 
 const YOUTUBE_HOSTS = ['youtube.com', 'www.youtube.com', 'm.youtube.com', 'music.youtube.com'];
 const SHORT_YOUTUBE_HOSTS = ['youtu.be', 'www.youtu.be'];
-const TWITCH_HOSTS = ['twitch.tv', 'www.twitch.tv'];
+const TWITCH_HOSTS = ['twitch.tv', 'www.twitch.tv', 'm.twitch.tv'];
 const KICK_HOSTS = ['kick.com', 'www.kick.com'];
 const YOUTUBE_PATHS = ['shorts', 'live', 'embed'];
 const DEFAULT_WIDTH = 400;
