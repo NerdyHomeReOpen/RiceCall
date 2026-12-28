@@ -252,8 +252,8 @@ const ServerPageSidebar: React.FC = React.memo(() => {
             {t('all-channel')}
           </div>
           {/* The style of the list and the search do not exist yet. */}
-          <div className="disabled flex flex-[1_0_17px] items-center justify-center max-w-[22px] h-[22px] mt-[5px] before:w-[12px] before:h-[14px] before:content-[''] before:bg-[url('/channel/icon_mode_channel_firstlevel.png')] before:opacity-50" />
-          <div className="disabled flex flex-[1_0_16px] items-center justify-center max-w-[22px] h-[22px] mt-[4px] mr-[5px] ml-auto before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_search.png')] before:bg-position-[-48px_0]" />
+          <div className="disabled flex flex-[1_0_17px] items-center justify-center max-w-[22px] h-[22px] mt-[6px] before:w-[12px] before:h-[14px] before:content-[''] before:bg-[url('/channel/icon_mode_channel_firstlevel.png')] before:opacity-50" />
+          <div className="disabled flex flex-[1_0_16px] items-center justify-center max-w-[22px] h-[22px] mt-[6px] mr-[5px] ml-auto before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_search.png')] before:bg-position-[-48px_0]" />
         </div>
       </div>
     </>
