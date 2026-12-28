@@ -286,7 +286,7 @@ test('an emoji, a picture or a video can be sent without any text', async (t) =>
   for (const add of [
     (editor) => editor.commands.insertEmoji({ code: '1' }),
     (editor) => editor.commands.insertImage({ src: 'https://ricecall.com/a.png', alt: '' }),
-    (editor) => editor.commands.insertYouTube('abc'),
+    (editor) => editor.commands.insertContent({ type: 'yt', attrs: { embedId: 'abc' } }),
   ]) {
     const box = await openBox(t, 'message');
     await box.commands(add);

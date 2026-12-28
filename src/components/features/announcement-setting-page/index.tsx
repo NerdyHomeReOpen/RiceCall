@@ -9,7 +9,7 @@ interface AnnouncementSettingPageProps {
   isReadOnly: boolean;
   targetServerId: string;
   targetChannelId?: string;
-  onAnnouncementChange: (announcement: string) => void;
+  onAnnouncementChange: (announcement: string, isVideoLinkValid: boolean) => void;
 }
 
 const AnnouncementSettingPage: React.FC<AnnouncementSettingPageProps> = React.memo(({ isVisible, announcement, isReadOnly, targetServerId, targetChannelId, onAnnouncementChange }) => {
@@ -21,7 +21,7 @@ const AnnouncementSettingPage: React.FC<AnnouncementSettingPageProps> = React.me
   };
 
   return (
-    <div className="setting-page pt-[7px] pr-[13px] pb-[29px] pl-[15px]" style={isVisible ? {} : { display: 'none' }}>
+    <div className="setting-page pt-[7px] pr-[13px] pb-[25px] pl-[15px]" style={isVisible ? {} : { display: 'none' }}>
       <div className="flex shrink-0 items-center justify-between min-h-[26px] mb-[7px]">
         <div className="setting-label shrink">{t('input-announcement')}</div>
         {!isReadOnly && (

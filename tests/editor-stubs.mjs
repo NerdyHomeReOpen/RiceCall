@@ -11,7 +11,8 @@ const STUBS = {
   '@tiptap/react': `
     import { useRef } from "${import.meta.resolve('react')}";
     export * from "${import.meta.resolve('@tiptap/react')}";
-    export const useEditor = (options) => { const ref = useRef(null); ref.current ??= globalThis.createEditor(options); return ref.current; };
+    // The library calls the onUpdate of the latest render.
+    export const useEditor = (options) => { const ref = useRef(null), latest = useRef(options); latest.current = options; ref.current ??= globalThis.createEditor({ ...options, onUpdate: (event) => latest.current.onUpdate?.(event) }); return ref.current; };
     export const EditorContent = (props) => { globalThis.editorBox = props; return null; };
   `,
   'next/image': 'export default () => null;',
@@ -143,9 +144,17 @@ globalThis.createEditor = (options) => {
 };
 
 let announcement = '';
+let isVideoValid = true;
+let changeCount = 0;
+
+const handleAnnouncementChange = (value, isValid) => {
+  announcement = value;
+  isVideoValid = isValid;
+  changeCount++;
+};
 
 const BOXES = {
-  announcement: () => createElement(AnnouncementEditor, { announcement, onChange: (value) => void (announcement = value) }),
+  announcement: () => createElement(AnnouncementEditor, { announcement, onChange: handleAnnouncementChange }),
   message: () => createElement(MessageInputBox),
   directMessage: () => createElement(DirectMessagePopup, { target: getDefaultUser({ userId: 'other' }) }),
 };
@@ -156,6 +165,8 @@ export async function openBox(t, name, content = '') {
   const container = document.body.appendChild(new Node(1, 'DIV'));
   const root = createRoot(container);
   announcement = content;
+  isVideoValid = true;
+  changeCount = 0;
   sent = [];
   await act(async () => root.render(createElement(Provider, { store }, createElement(ContextMenuProvider, null, BOXES[name]()))));
 
@@ -176,8 +187,31 @@ export async function openBox(t, name, content = '') {
     });
   };
 
+  // React sets the name of an input as a property.
+  const field = (name) => container.find((node) => node.name === name);
+
   return {
     press,
+    field,
+    isValid: () => isVideoValid,
+    changes: () => changeCount,
+    text: () => {
+      const texts = [];
+      container.find((node) => void texts.push(node.childNodes.length ? '' : (node.nodeValue ?? node.textContent ?? '')));
+      return texts.join(' ');
+    },
+    fill: (name, value) =>
+      act(async () => {
+        field(name).value = value;
+        field(name).dispatch('input');
+      }),
+    leave: (name) => act(async () => field(name).dispatch('focusout')),
+    // A browser changes the check box before it reports the click.
+    click: (name) =>
+      act(async () => {
+        field(name).checked = !field(name).checked;
+        field(name).dispatch('click');
+      }),
     commands: (run) => act(async () => run(view.editor)),
     type: (text) =>
       act(async () => {

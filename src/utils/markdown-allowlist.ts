@@ -2,7 +2,7 @@ import type { AllowElement, Options } from 'react-markdown';
 import rehypeHighlight from 'rehype-highlight';
 import rehypeRaw from 'rehype-raw';
 
-import { getEmbedUrl } from '@/utils/tag-converter';
+import { getEmbedUrl, getVideoStyle, readVideoSize } from '@/utils/tag-converter';
 
 type MarkdownElement = Parameters<AllowElement>[0];
 type MarkdownNode = MarkdownElement['children'][number];
@@ -66,12 +66,13 @@ export const ALLOWED_ATTR = [
 const SHOWN_ELEMENTS = new Set([...ALLOWED_TAGS, 'h4', 'h5', 'h6', 'iframe']);
 
 const SHOWN_PROPERTIES = new Set(['id', 'src', 'alt', 'className', 'href', 'controls', 'width', 'height', 'allowFullScreen', 'loading', 'type', 'style', 'customlink', 'title', 'start']);
-const EMBED_PROPERTIES = new Set(['dataYt', 'dataTw', 'dataKick', 'className', 'allow', 'src']);
+const EMBED_PROPERTIES = new Set(['dataYt', 'dataTw', 'dataKick', 'className', 'allow', 'src', 'width', 'height', 'style']);
 const DATA_PROPERTY_REGEX = /^(data|aria)[A-Z]/;
 
 function isEmbed({ properties }: MarkdownElement): boolean {
   const url = getEmbedUrl('yt', properties.dataYt) ?? getEmbedUrl('tw', properties.dataTw) ?? getEmbedUrl('kick', properties.dataKick);
-  return url !== null && properties.src === url;
+  const size = readVideoSize(properties.width, properties.height);
+  return url !== null && properties.src === url && properties.style === (size ? getVideoStyle(size) : undefined);
 }
 
 function isShown(node: MarkdownNode): boolean {

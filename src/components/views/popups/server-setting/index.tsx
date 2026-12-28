@@ -42,9 +42,10 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   const [serverMembers, setServerMembers] = useState<Types.Member[]>(serverMembersData);
   const [memberApplications, setMemberApplications] = useState<Types.MemberApplication[]>(memberApplicationsData);
   const [activePage, setActivePage] = useState<Page>('info');
+  const [isVideoLinkValid, setIsVideoLinkValid] = useState<boolean>(true);
   const permissionLevel = Math.max(user.globalPermissionLevel, serverData.properties.serverPermissionLevel);
   const isReadOnly = permissionLevel < Permission.ServerAdmin;
-  const canSubmit = server.name.trim().length > 0;
+  const canSubmit = server.name.trim().length > 0 && isVideoLinkValid;
   const members = useMemo(() => serverMembers.filter((m) => m.properties.serverPermissionLevel >= Permission.Member && m.properties.serverPermissionLevel <= Permission.ServerOwner), [serverMembers]);
   const blockedMembers = useMemo(() => serverMembers.filter((m) => m.properties.serverBlockedUntil === -1 || m.properties.serverBlockedUntil > Date.now()), [serverMembers]);
 
@@ -73,8 +74,9 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
     setServer((prev) => ({ ...prev, ...update }));
   };
 
-  const handleAnnouncementChange = (announcement: string) => {
+  const handleAnnouncementChange = (announcement: string, isLinkValid: boolean) => {
     handleServerChange({ announcement });
+    setIsVideoLinkValid(isLinkValid);
   };
 
   const handleSaveButtonClick = () => {

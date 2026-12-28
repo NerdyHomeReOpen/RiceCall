@@ -58,6 +58,7 @@
   --color-text-field-error: var(--text-field-error);
   --color-popup-background: var(--popup-background);
   --color-popup-box-border: var(--popup-box-border);
+  --color-popup-box-title: var(--popup-box-title);
   --color-setting-line: var(--setting-line);
   --color-setting-table-header: var(--setting-table-header);
   --color-setting-table-line: var(--setting-table-line);
@@ -356,6 +357,7 @@
   --text-auth-hint: #acacac;
   --popup-background: #f7f7f7;
   --popup-box-border: #b6cadc;
+  --popup-box-title: #f4f7fc;
   --setting-line: #d3d8db;
   --setting-table-header: #e9ebec;
   --setting-table-line: #dcdcdc;
@@ -989,7 +991,7 @@
   }
 
   .markdown-embed-video {
-    @apply w-[90%] max-w-[min(90%,1024px)] aspect-video m-[5px] rounded-[5px];
+    @apply w-[90%] h-auto max-w-[min(90%,1024px)] aspect-video m-[5px] rounded-[5px];
 
     border: 0;
     box-shadow: var(--box-shadow-soft);
@@ -1001,6 +1003,11 @@
       box-shadow: var(--box-shadow-soft);
       transform: scale(1.01);
     }
+  }
+
+  /* A size that was set, instead of the one above. Only a text that is narrower makes the video smaller. */
+  .markdown-embed-video[width] {
+    @apply max-w-[calc(100%-10px)];
   }
 
   .markdown-emoji {
@@ -1412,7 +1419,7 @@
 
   /* The tools of the announcement editor. */
   .announcement-toolbar {
-    @apply flex shrink-0 flex-wrap items-center pt-[7px] pb-[6px] pl-[9px];
+    @apply flex shrink-0 items-center pt-[7px] pb-[6px] pl-[9px] bg-popup-box-title;
   }
 
   .announcement-toolbar .tool-button {
