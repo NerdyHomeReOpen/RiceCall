@@ -168,3 +168,80 @@ test('a picture that cannot be loaded stays as it is, and the others still follo
   await applied;
   assert.equal(shown.size, TINTED_VARIABLES.length - 1);
 });
+
+const PRESET_COLORS = [...readFileSync(new URL('../src/components/views/popups/change-theme/index.tsx', import.meta.url), 'utf8').matchAll(/\[--main-color:(#[\da-f]+)\]/g)].map(([, color]) => color);
+
+// The definition of WCAG 2, apart from the one the App uses.
+const luminance = (color) =>
+  Object.values(color)
+    .map((channel) => channel / 255)
+    .map((channel) => (channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4))
+    .reduce((sum, channel, i) => sum + channel * [0.2126, 0.7152, 0.0722][i], 0);
+
+const contrastOnTab = (color) => (luminance(parseColor(valueInStyles('--main-tab-selected'))) + 0.05) / (luminance(color) + 0.05);
+const TAB_TEXT = parseColor(valueInStyles('--text-tab-selected'));
+
+// As the hue of HSL, in degrees.
+const hue = ({ r, g, b }) => (Math.atan2(Math.sqrt(3) * (g - b), 2 * r - g - b) * 180) / Math.PI;
+
+async function tabText(t, mainColor) {
+  const { shown, load } = openPage(t, () => [216, 235, 242]);
+  const applied = applyThemeTint(mainColor);
+  load();
+  await applied;
+  t.mock.restoreAll();
+  return parseColor(shown.get('--text-tab-selected') ?? valueInStyles('--text-tab-selected'));
+}
+
+test('the text of the selected tab can be read in every theme of the list', async (t) => {
+  assert.equal(PRESET_COLORS.length, 19);
+  const changed = [];
+
+  for (const mainColor of PRESET_COLORS) {
+    const text = await tabText(t, mainColor);
+    const tinted = mainColor === '#0073c6' ? TAB_TEXT : tintColor(TAB_TEXT, parseColor(mainColor));
+    assert.ok(contrastOnTab(text) >= 3, `${mainColor}: ${contrastOnTab(text)}`);
+
+    if (contrastOnTab(tinted) >= 3) {
+      assert.deepEqual(text, tinted, mainColor);
+    } else {
+      changed.push(mainColor);
+      assert.ok(Math.abs(hue(text) - hue(tinted)) < 3, `${mainColor}: ${hue(text)} instead of ${hue(tinted)}`);
+    }
+  }
+
+  assert.deepEqual(changed, ['#efd1ab', '#d4be99', '#89c68b', '#edd569', '#a4cfd5', '#91b719', '#d7aa35', '#f3c89a']);
+});
+
+test('the text of the selected tab keeps its blue in the default theme', async (t) => {
+  assert.deepEqual(await tabText(t, '#0073c6'), { r: 55, g: 144, b: 206 });
+});
+
+test('the text of the selected tab can be read on any colour that a user chooses, and changes only where it could not', async () => {
+  const { getReadableColor } = await import('@/utils/color');
+  const tab = parseColor(valueInStyles('--main-tab-selected'));
+
+  for (let r = 0; r <= 255; r += 5) {
+    for (let g = 0; g <= 255; g += 5) {
+      for (let b = 0; b <= 255; b += 5) {
+        const tinted = tintColor(TAB_TEXT, { r, g, b });
+        const text = getReadableColor(tinted, tab);
+        if (contrastOnTab(text) < 3) assert.fail(`${r}, ${g}, ${b}: ${contrastOnTab(text)}`);
+        if (contrastOnTab(tinted) >= 3) assert.deepEqual(text, tinted);
+      }
+    }
+  }
+});
+
+test('nothing but the text of the selected tab is darkened in a light theme', async (t) => {
+  const { shown, load } = openPage(t, () => [216, 235, 242]);
+  const applied = applyThemeTint('#91b719');
+  load();
+  await applied;
+
+  for (const [name, value] of shown) {
+    const color = parseColor(valueInStyles(name));
+    const plain = color ? `rgb(${tint(Object.values(color), '#91b719').join(', ')})` : `url(data:${tint([216, 235, 242], '#91b719')},128)`;
+    assert[name === '--text-tab-selected' ? 'notEqual' : 'equal'](value, plain, name);
+  }
+});
