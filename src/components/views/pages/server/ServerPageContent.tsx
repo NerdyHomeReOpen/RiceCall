@@ -16,6 +16,7 @@ import { MESSAGE_VIEWER_DEVIATION } from '@/constants';
 import { useWebRTC } from '@/providers/WebRTC';
 import { useContextMenu } from '@/providers/ContextMenu';
 
+import { useResizeHandle } from '@/hooks/useResizeHandle';
 import { useAppSelector, useAppDispatch } from '@/hooks/useStore';
 import { useAnnouncementAreaContextMenu } from '@/hooks/context-menus/useAnnouncementAreaContextMenu';
 import { useMessageAreaContextMenu } from '@/hooks/context-menus/useMessageAreaContextMenu';
@@ -71,10 +72,10 @@ const ServerPageContent: React.FC = React.memo(() => {
   const isMixModeActive = useAppSelector((state) => state.webrtc.isMixModeActive, shallowEqual);
   const isRecording = useAppSelector((state) => state.webrtc.isRecording, shallowEqual);
   const recordTime = useAppSelector((state) => state.webrtc.recordTime, shallowEqual);
-  const announcementAreaRef = useRef<HTMLDivElement>(null);
-  const showAreaRef = useRef<HTMLIFrameElement>(null);
+  const centralAreaRef = useRef<HTMLDivElement>(null);
   const messageAreaRef = useRef<HTMLDivElement>(null);
-  const isResizingAnnouncementAreaRef = useRef<boolean>(false);
+  const centralAreaWidthHandle = useResizeHandle(centralAreaRef, 'width');
+  const centralAreaHeightHandle = useResizeHandle(centralAreaRef, 'height');
   const [isActionMessageVisible, setIsActionMessageVisible] = useState<boolean>(false);
   const [channelUIMode, setChannelUIMode] = useState<Types.ChannelUIMode>('three-line');
   const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
@@ -114,30 +115,6 @@ const ServerPageContent: React.FC = React.memo(() => {
     messageAreaRef.current.scrollTo({ top: messageAreaRef.current.scrollHeight, behavior: 'smooth' });
     clearUnreadMessageNotification();
   }, []);
-
-  const getResizableAreaRef = () => {
-    if (isCentralAreaAnnouncementMode) return announcementAreaRef;
-    if (isCentralAreaShowMode) return showAreaRef;
-    return null;
-  };
-
-  const handleAnnouncementAreaHandleDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    const targetRef = getResizableAreaRef();
-    if (!targetRef?.current) return;
-    e.currentTarget.setPointerCapture(e.pointerId);
-    isResizingAnnouncementAreaRef.current = true;
-  };
-
-  const handleAnnouncementAreaHandleMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const targetRef = getResizableAreaRef();
-    if (!isResizingAnnouncementAreaRef.current || !targetRef?.current) return;
-
-    if (isChannelUIClassicMode) {
-      targetRef.current.style.height = `${e.clientY - targetRef.current.offsetTop}px`;
-    } else if (isChannelUIThreeLineMode) {
-      targetRef.current.style.width = `${e.clientX - targetRef.current.offsetLeft}px`;
-    }
-  };
 
   const handleScroll = () => {
     if (!messageAreaRef.current) return;
@@ -220,15 +197,6 @@ const ServerPageContent: React.FC = React.memo(() => {
   }, [isAtBottom]);
 
   useEffect(() => {
-    const onPointerup = () => {
-      isResizingAnnouncementAreaRef.current = false;
-    };
-
-    document.addEventListener('pointerup', onPointerup);
-    return () => document.removeEventListener('pointerup', onPointerup);
-  }, []);
-
-  useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
       if (!(e.target as HTMLElement).closest('.widget-bar')) {
         setIsWidgetExpanded(false);
@@ -305,7 +273,7 @@ const ServerPageContent: React.FC = React.memo(() => {
         </div>
         {isCentralAreaAnnouncementMode && (
           <div
-            ref={announcementAreaRef}
+            ref={centralAreaRef}
             className={`w-full min-w-[200px] min-h-[60px] p-[10px] overflow-y-auto bg-background ${isChannelUIClassicMode ? 'h-[165px]' : 'h-full'}`}
             style={isChannelUIClassicMode ? { minWidth: '100%', minHeight: '60px' } : { minWidth: '200px', minHeight: '100%' }}
             onContextMenu={handleAnnouncementAreaContextMenu}
@@ -315,7 +283,7 @@ const ServerPageContent: React.FC = React.memo(() => {
         )}
         {isCentralAreaShowMode && (
           <div
-            ref={showAreaRef}
+            ref={centralAreaRef}
             className="w-full min-w-[200px] h-full min-h-[60px] p-0 overflow-hidden"
             style={isChannelUIClassicMode ? { minWidth: '100%', minHeight: '60px' } : { minWidth: '200px', minHeight: '100%' }}
           >
@@ -325,15 +293,9 @@ const ServerPageContent: React.FC = React.memo(() => {
         <div
           className="resize-handle-vertical min-h-[8px] bg-background border-t border-t-announcement-border"
           style={isChannelUIClassicMode && !isCentralAreaNoneMode ? {} : { display: 'none' }}
-          onPointerDown={handleAnnouncementAreaHandleDown}
-          onPointerMove={handleAnnouncementAreaHandleMove}
+          {...centralAreaHeightHandle}
         />
-        <div
-          className="resize-handle min-w-[2px] bg-channel-chat-border"
-          style={isChannelUIThreeLineMode && !isCentralAreaNoneMode ? {} : { display: 'none' }}
-          onPointerDown={handleAnnouncementAreaHandleDown}
-          onPointerMove={handleAnnouncementAreaHandleMove}
-        />
+        <div className="resize-handle min-w-[2px] bg-channel-chat-border" style={isChannelUIThreeLineMode && !isCentralAreaNoneMode ? {} : { display: 'none' }} {...centralAreaWidthHandle} />
         <div
           className={`channel-messages flex flex-[5] flex-col min-w-[250px] min-h-[200px] overflow-y-hidden ${isChannelUIThreeLineMode ? 'bg-channel-chat [&_.message-box]:pr-[5px]' : 'bg-background'}`}
         >
