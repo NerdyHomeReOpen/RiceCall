@@ -63,7 +63,8 @@ Node.prototype.scrollTo = noop;
 
 const { createRoot } = await import('react-dom/client');
 const { Provider } = await import('react-redux');
-const { changeLocale, initI18n, t: translate } = await import('@/i18n');
+const { default: i18next, t: translate } = await import('i18next');
+const { initReactI18next } = await import('react-i18next');
 const { eventEmitter } = await import('@/main/event');
 const { default: PopupPage } = await import('@/app/popup/page');
 const { default: ContextMenuProvider, useContextMenu } = await import('@/providers/ContextMenu');
@@ -79,11 +80,9 @@ const { buildPopup } = await import('@/components/views/popups/popup-registry');
 const { deleteChannel } = await import('@/actions');
 const { setChannelEvents, setChannels, setCurrentChannel, setCurrentServer, setUser, store } = await import('@/store');
 const { getDefaultChannel, getDefaultFriendGroup, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+const { startI18n } = await import('@/utils/i18n');
 
-await initI18n({
-  getManifest: async () => ({ ok: false, error: { status: 0, message: '' } }),
-  getLocale: async ({ locale, namespace }) => ({ ok: true, data: { strings: LOCALES[locale]?.[namespace] ?? {}, isMismatched: false } }),
-});
+await startI18n('zh-TW', async ({ locale, namespace }) => ({ ok: true, data: LOCALES[locale]?.[namespace] ?? {} }), [initReactI18next]);
 
 const settle = async () => {
   for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
@@ -107,7 +106,7 @@ async function show(t, screen) {
   t.after(async () => {
     await perform(() => root.unmount());
     document.body.removeChild(container);
-    await perform(() => changeLocale('zh-TW'));
+    await perform(() => i18next.changeLanguage('zh-TW'));
   });
 
   return container;
@@ -151,20 +150,20 @@ for (const [version, open] of Object.entries(VERSIONS)) {
   test(`${version}: the setting of the lobby has the translated name as its title, in the language chosen while it is open`, async (t) => {
     const container = await open(t, 'channelSetting', { server, channel: lobby, channelMembers: [] });
     assert.equal(titleOf(container), '大廳');
-    await perform(() => changeLocale('en-US'));
+    await perform(() => i18next.changeLanguage('en-US'));
     assert.equal(titleOf(container), 'Lounge');
   });
 
   test(`${version}: a popup without a name keeps its translated title, in the language chosen while it is open`, async (t) => {
     const container = await open(t, 'createServer', {});
     assert.equal(titleOf(container), '建立語音群');
-    await perform(() => changeLocale('en-US'));
+    await perform(() => i18next.changeLanguage('en-US'));
     assert.equal(titleOf(container), 'Create server');
   });
 
   test(`${version}: a name stays the same when the language changes`, async (t) => {
     const container = await open(t, 'channelSetting', NAMED_POPUPS.channelSetting('confirm'));
-    await perform(() => changeLocale('en-US'));
+    await perform(() => i18next.changeLanguage('en-US'));
     assert.equal(titleOf(container), 'confirm');
   });
 }
@@ -189,7 +188,7 @@ test('the button of a minimised popup shows the name as it was typed', async (t)
 test('the button of a minimised popup changes with the language', async (t) => {
   const container = await VERSIONS.web(t, 'channelSetting', { server, channel: lobby, channelMembers: [] });
   await perform(() => eventEmitter.emit('minimize-popup', 'channelSetting'));
-  await perform(() => changeLocale('en-US'));
+  await perform(() => i18next.changeLanguage('en-US'));
   const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes['data-tooltip'] !== undefined);
   assert.deepEqual([button.attributes['data-tooltip'], textOf(button)], ['Lounge', 'Lounge']);
 });
@@ -259,7 +258,7 @@ for (const [place, { open, read = textOf }] of Object.entries(PLACES)) {
   test(`${place}: the name of the lobby changes with the language`, async (t) => {
     enter(lobby);
     const container = await open(t, lobby);
-    await perform(() => changeLocale('en-US'));
+    await perform(() => i18next.changeLanguage('en-US'));
     assert.match(read(container), /Lounge/);
     assert.doesNotMatch(read(container), /大廳/);
   });

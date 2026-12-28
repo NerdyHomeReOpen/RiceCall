@@ -105,12 +105,6 @@ export const api = {
   searchUser: async (params: { query: string }): Promise<ApiResult<Types.MainServiceData<'/user/search'>>> => {
     return await modules.default.searchUser(params);
   },
-  fetchManifest: async (): Promise<ApiResult<Types.StaticManifest>> => {
-    return await modules.default.fetchManifest();
-  },
-  fetchLocale: async (params: Types.LocaleRequest): Promise<ApiResult<Types.LocaleFile>> => {
-    return await modules.default.fetchLocale(params);
-  },
   fetchCountries: async (): Promise<ApiResult<string[]>> => {
     return await modules.default.fetchCountries();
   },

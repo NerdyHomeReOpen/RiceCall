@@ -3,12 +3,11 @@ import fontList from 'font-list';
 
 import type * as Types from '@/types';
 
-import { changeLocale } from '@/i18n';
-
 import Logger from '@/utils/logger';
 
 import { DEFAULT_FONT_SIZE, SYSTEM_FONT_LIST } from '@/constants';
 
+import { changeMainLocale } from '@/main/i18n/electron';
 import { store, getSettings, broadcast, isAutoLaunchEnabled, setIsAutoLaunchEnabled, mainWindow, getSystemLocale, setTrayDetail, startCheckForUpdates, stopCheckForUpdates } from '@/main/electron';
 
 export function registerSystemHandlers(): void {
@@ -395,10 +394,13 @@ export function registerSystemHandlers(): void {
     broadcast('update-channel', channel);
   });
 
-  ipcMain.on('set-locale', (_, locale: Types.Locale = getSystemLocale()) => {
+  ipcMain.on('set-locale', async (_, locale: Types.Locale = getSystemLocale()) => {
     store.set('locale', locale);
-    changeLocale(locale);
-    setTrayDetail();
     broadcast('locale', locale);
+
+    // Its menu shows the strings that are there when it is drawn.
+    await changeMainLocale(locale);
+
+    setTrayDetail();
   });
 }

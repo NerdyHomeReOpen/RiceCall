@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
+import { json } from './api-stubs.mjs';
 import { NO_ANSWER, openTab } from './web-page-stubs.mjs';
 
 const UNAVAILABLE = ['dialogError', 'message:service-unavailable'];
@@ -50,6 +51,40 @@ test('a login page that fails before its popups are there still says so', async 
   page.mountPopups();
   assert.deepEqual([page.shown, page.sentTo], [[UNAVAILABLE], null]);
 });
+
+// Main Service tells a user only once, right after the connection, which channel to join again. The screens that hear it are drawn once their strings are there.
+test('the login waits for the strings of the chosen language and of the default one', async (t) => {
+  const waiting = [];
+  const tab = openTab(t, { token: 'kept', strings: (path) => new Promise((resolve) => waiting.push({ path, send: () => resolve(json(200, { path })) })) });
+  localStorage.setItem('locale', JSON.stringify('en-US'));
+  await tab.load('/');
+  assert.deepEqual([waiting.map(({ path }) => path), tab.requests.length], [['/manifest.json'], 0]);
+  waiting.shift().send();
+  await tab.settle();
+  const last = waiting.pop();
+  assert.deepEqual([...new Set([...waiting, last].map(({ path }) => path.split('/')[2]))], ['en-US', 'zh-TW']);
+  waiting.forEach(({ send }) => send());
+  await tab.settle();
+  assert.equal(tab.requests.length, 0);
+  last.send();
+  await tab.settle();
+  assert.equal(tab.requests.length, 1);
+  await tab.answer(...accept('kept'));
+  assert.deepEqual(tab.connections, ['kept']);
+});
+
+for (const [name, strings] of Object.entries({
+  'the manifest cannot be read': async (path) => (path === '/manifest.json' ? json(404, {}) : json(200, {})),
+  'a file cannot be read': async (path) => (path.endsWith('/rpc.json') ? json(404, {}) : json(200, { version: 'v1' })),
+  'nothing can be read': () => Promise.reject(NO_ANSWER),
+})) {
+  test(`the login goes on when ${name}`, async (t) => {
+    const tab = openTab(t, { token: 'kept', strings });
+    await tab.load('/');
+    await tab.answer(...accept('kept'));
+    assert.deepEqual(tab.connections, ['kept']);
+  });
+}
 
 for (const path of ['/', '/auth']) {
   test(`reloading ${path} again and again before the answer keeps the login`, async (t) => {

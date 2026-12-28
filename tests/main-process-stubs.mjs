@@ -43,10 +43,11 @@ export const screen = {
   getDisplayMatching: ({ x, width }) => ({ workArea: screen.workAreas.find((area) => x < area.x + area.width && x + width > area.x) ?? screen.workAreas[0] }),
 };
 
-function createElectron(record) {
+function createElectron(record, folder) {
   const windows = new Set();
   const requestHandlers = [];
   const openedLinks = [];
+  const invokeHandlers = new Map();
   const clipboard = { formats: [], availableFormats: () => clipboard.formats };
 
   class Window extends EventEmitter {
@@ -132,7 +133,7 @@ function createElectron(record) {
     isPackaged: false,
     commandLine: withDefaults({}),
     getAppPath: () => '/app',
-    getPath: () => '/data',
+    getPath: () => folder,
     getVersion: () => '0.5.0',
     getLocale: () => 'zh-TW',
     getPreferredSystemLanguages: () => ['zh-TW'],
@@ -167,7 +168,8 @@ function createElectron(record) {
     BrowserWindow: Window,
     clipboard,
     openedLinks,
-    ipcMain: Object.assign(new EventEmitter(), { handle: noop }),
+    invokeHandlers,
+    ipcMain: Object.assign(new EventEmitter(), { handle: (channel, handler) => void invokeHandlers.set(channel, handler) }),
     Menu: { buildFromTemplate: (items) => items },
     requestHandlers,
     Tray,
@@ -184,10 +186,19 @@ function createElectron(record) {
 
 let starts = 0;
 
-// Starts the App with a user who is logged in. server and discord decide whether each of them answers, and stored is what the last run left on the disk.
+// Starts the App with a user who is logged in. server and discord decide whether each of them answers, and stored is what the last run left in the settings, folder is where the App keeps its files.
 export async function startApp(
   t,
-  { server = 'answers', discord = 'answers', isLoggedIn = true, token = 'token', stored = {}, workAreas = [{ x: 0, y: 0, width: 1920, height: 1040 }], fetch = async () => Response.json({}) } = {},
+  {
+    server = 'answers',
+    discord = 'answers',
+    isLoggedIn = true,
+    token = 'token',
+    stored = {},
+    folder = '/data',
+    workAreas = [{ x: 0, y: 0, width: 1920, height: 1040 }],
+    fetch = async () => Response.json({}),
+  } = {},
 ) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   t.mock.method(globalThis, 'fetch', fetch);
@@ -197,7 +208,7 @@ export async function startApp(
   const events = [];
   const record = (event) => void events.push(event);
   screen.workAreas = workAreas;
-  const electron = createElectron(record);
+  const electron = createElectron(record, folder);
 
   const socket = Object.assign(new EventEmitter(), {
     connected: server !== 'unreachable',
@@ -282,8 +293,10 @@ export async function startApp(
     events,
     app: electron.app,
     ipc: electron.ipcMain,
+    invoke: async (channel, ...args) => await electron.invokeHandlers.get(channel)({}, ...args),
     requestHandlers: electron.requestHandlers,
     clipboard: electron.clipboard,
+    dialog: electron.dialog,
     openedLinks: electron.openedLinks,
     windows: () => electron.BrowserWindow.getAllWindows(),
     authWindow: main.authWindow,

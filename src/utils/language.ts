@@ -1,6 +1,5 @@
+import { t } from 'i18next';
 import type { TFunction } from 'i18next';
-
-import { t } from '@/i18n';
 
 import type * as Types from '@/types';
 import { Permission } from '@/types';
