@@ -100,6 +100,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
     } else if (name === 'password') {
       setPassword(value);
       setPasswordError(validatePassword(value));
+      if (confirmPassword) setConfirmPasswordError(validateConfirmPassword(confirmPassword, value));
     } else if (name === 'confirmPassword') {
       setConfirmPassword(value);
       setConfirmPasswordError(validateConfirmPassword(value, password));

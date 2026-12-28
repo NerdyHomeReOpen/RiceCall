@@ -65,13 +65,20 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const currentDay = new Date().getDate();
   const yearOptions = Array.from({ length: currentYear - 1900 + 1 }, (_, i) => currentYear - i);
   const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1);
-  const dayOptions = Array.from({ length: new Date(target.birthYear, target.birthMonth, 0).getDate() }, (_, i) => i + 1);
+  const dayOptions = Array.from({ length: new Date(editedTarget.birthYear, editedTarget.birthMonth, 0).getDate() }, (_, i) => i + 1);
   const isSelf = user.userId === target.userId;
   const isFriend = friends.find((f) => f.userId === target.userId && f.properties.relationStatus === RelationStatus.Friend) !== undefined;
   const isAboutTab = selectedTabId === 'about';
   const isServersTab = selectedTabId === 'servers';
   const isEditTab = selectedTabId === 'edit';
-  const canSubmit = target.name.trim().length > 0 && target.gender.trim().length > 0 && target.country.trim().length > 0 && target.birthYear > 0 && target.birthMonth > 0 && target.birthDay > 0;
+
+  const canSubmit =
+    editedTarget.name.trim().length > 0 &&
+    editedTarget.gender.trim().length > 0 &&
+    editedTarget.country.trim().length > 0 &&
+    editedTarget.birthYear > 0 &&
+    editedTarget.birthMonth > 0 &&
+    editedTarget.birthDay > 0;
 
   // Main Service filters another user's lists by their share settings; the signed-in user sees all of their own servers.
   const { recentServers, joinedServers, favoriteServers } = useMemo(() => (isSelf ? getOwnServerLists(servers) : targetServers), [isSelf, servers, targetServers]);
@@ -82,7 +89,9 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
     const monthDiff = currentMonth - birthDate.getMonth();
     const isBeforeBirthdayThisYear = monthDiff < 0 || (monthDiff === 0 && currentDay < birthDate.getDate());
     if (isBeforeBirthdayThisYear) age--;
-    return age;
+
+    // The date that is stored can be in the future.
+    return Math.max(0, age);
   };
 
   const isFutureDate = useCallback(
@@ -156,11 +165,13 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   };
 
   const handleCancelButtonClick = () => {
-    setTarget(target);
+    setEditedTarget(target);
     setSelectedTabId('about');
   };
 
   const handleConfirmButtonClick = () => {
+    if (!canSubmit) return;
+
     if (!countries.includes(editedTarget.country)) {
       openErrorDialog(new Error('invalid-country'), () => {});
       return;
@@ -235,16 +246,16 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   };
 
   useEffect(() => {
-    const daysInMonth = new Date(target.birthYear, target.birthMonth, 0).getDate();
+    const daysInMonth = new Date(editedTarget.birthYear, editedTarget.birthMonth, 0).getDate();
 
-    if (target.birthDay > daysInMonth) {
-      setTarget((prev) => ({ ...prev, birthDay: daysInMonth }));
+    if (editedTarget.birthDay > daysInMonth) {
+      setEditedTarget((prev) => ({ ...prev, birthDay: daysInMonth }));
     }
 
-    if (isFutureDate(target.birthYear, target.birthMonth, target.birthDay)) {
-      setTarget((prev) => ({ ...prev, birthYear: currentYear, birthMonth: currentMonth, birthDay: currentDay }));
+    if (isFutureDate(editedTarget.birthYear, editedTarget.birthMonth, editedTarget.birthDay)) {
+      setEditedTarget((prev) => ({ ...prev, birthYear: currentYear, birthMonth: currentMonth, birthDay: currentDay }));
     }
-  }, [target.birthYear, target.birthMonth, target.birthDay, currentYear, currentMonth, currentDay, isFutureDate]);
+  }, [editedTarget.birthYear, editedTarget.birthMonth, editedTarget.birthDay, currentYear, currentMonth, currentDay, isFutureDate]);
 
   const renderTip = (lines: string[]) => (
     <div className="profile-tip">
@@ -411,6 +422,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
             <span>{t('country')}</span>
             <div className="select-box">
               <select value={editedTarget.country} onChange={handleCountryChange}>
+                {/* Without it the browser would show the first country as if it had been chosen. */}
+                {!editedTarget.country && <option value="" hidden />}
                 {countries.map((country) => (
                   <option key={country} value={country}>
                     {t(country, { ns: 'country' })}
