@@ -1394,11 +1394,11 @@
   }
 
   .setting-list tbody tr:hover td {
-    @apply bg-hover;
+    @apply bg-list-hover;
   }
 
   .setting-list tbody tr.selected td {
-    @apply bg-selected;
+    @apply bg-list-selected;
   }
 
   /* The icon and the name of a member. */
