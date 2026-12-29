@@ -187,6 +187,7 @@ const ipcRendererHandlers = {
     assertAllowed(event, SOCKET_EMIT_CHANNELS.has(event));
     return ipcRenderer.invoke(event, ...args);
   },
+  startReceivingSocketEvents: () => ipcRenderer.send('start-receiving-socket-events'),
   getInitialData: (id) => ipcRenderer.sendSync(`get-initial-data?id=${id}`),
   syncStoreState: (state) => ipcRenderer.send('sync-store-state', state),
   getStoreState: () => ipcRenderer.sendSync('get-store-state'),

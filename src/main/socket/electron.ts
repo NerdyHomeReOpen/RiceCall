@@ -20,6 +20,7 @@ const openError = (dialog: FailureDialog): void => void createPopup('dialogError
 export let socket: Socket | null = null;
 export let seq: number = 0;
 export let interval: NodeJS.Timeout | null = null;
+let isReceiving = false;
 
 function sendHeartbeat() {
   const start = Date.now();
@@ -102,7 +103,19 @@ export function connectSocket(token: string): void {
     broadcast('reconnect_error', e);
   });
 
-  socket.connect();
+  if (isReceiving) socket.connect();
+}
+
+// The page of the main window listens now. The first page lets the connection begin that a login before it has prepared.
+function startReceiving(): void {
+  if (!isReceiving) {
+    isReceiving = true;
+    socket?.connect();
+    return;
+  }
+
+  // The page was reloaded. Closed without a goodbye, the user keeps the channel and the place in the mic queue, and Socket.IO connects again by itself.
+  if (socket?.connected) socket.io.engine.close();
 }
 
 // Reconnects use the query of the first connection, so a renewed token must replace it.
@@ -131,6 +144,8 @@ export async function leaveMainService(): Promise<void> {
 }
 
 export function registerSocketHandlers(): void {
+  ipcMain.on('start-receiving-socket-events', startReceiving);
+
   EMIT_EVENTS.forEach((event) => {
     ipcMain.handle(event, (_, payload) => {
       new Logger('SOCKET').info(`Socket emitting ${event}`);

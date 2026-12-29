@@ -64,6 +64,9 @@ const SocketManager: React.FC = React.memo(() => {
     [dispatch],
   );
 
+  // The answer comes after every effect of this render, so also the listeners of the other components are there.
+  useEffect(() => ipc.socket.startReceiving(), []);
+
   useEffect(() => {
     userRef.current = user;
   }, [user]);

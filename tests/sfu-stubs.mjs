@@ -15,6 +15,7 @@ export const ME = 'me';
 export const CHANNEL = 'channel-1';
 const NOT_FOUND = { ok: false, error: { status: 404, message: 'message:data-not-found' } };
 const NO_CONNECTION = { ok: false, error: { status: 0, message: 'message:network-error' } };
+const NO_CHANNEL_GIVEN = { ok: false, error: { status: 400, message: 'message:invalid-request' } };
 const NOT_IN_CHANNEL = { ok: false, error: { status: 403, message: 'message:permission-denied' } };
 
 const settle = async () => {
@@ -72,9 +73,9 @@ class TransportStub {
   }
 
   async produce() {
+    await this.changeState('connected');
     const { id } = await new Promise((resolve, reject) => this.listeners.produce({ kind: 'audio', rtpParameters: {} }, resolve, reject));
     if (this.closed) throw new Error('transport closed');
-    await this.changeState('connected');
     return this.addChild({ id });
   }
 
@@ -113,8 +114,7 @@ class MainServiceStub {
   // The order of Main Service: the change is made first, then the App gets the answer.
   answer = async (event, payload) => {
     this.requests.push({ event, ...payload });
-    if (!this.isOnline || event === this.failing) return NO_CONNECTION;
-    const result = this.handle(event, payload);
+    const result = !this.isOnline || event === this.failing ? NO_CONNECTION : this.handle(event, payload);
     if (this.held?.event === event) await this.held.promise;
     return result;
   };
@@ -133,6 +133,7 @@ class MainServiceStub {
 
   handle(event, payload) {
     if (event === 'connectSfuTransport') return { ok: true, data: null };
+    if (!payload.channelId) return NO_CHANNEL_GIVEN;
     if (payload.channelId !== this.channelId) return NOT_IN_CHANNEL;
 
     if (event === 'createSfuTransport') {
@@ -185,6 +186,11 @@ export async function openVoice(t) {
   const service = new MainServiceStub();
   const transports = [];
   const audio = new Map();
+  let microphoneStarts = 0;
+
+  // The sound of the browser is ready at once, unless a test puts another promise here.
+  const audioContext = { promise: Promise.resolve() };
+
   const ref = (current) => ({ current });
 
   const createTransport = ({ id }) => {
@@ -195,7 +201,7 @@ export async function openVoice(t) {
 
   const refs = {
     audioProducerRef: ref(null),
-    inputDestinationRef: ref({ stream: { getAudioTracks: () => [{}] } }),
+    inputDestinationRef: ref(null),
     bitrateRef: ref(64000),
     deviceRef: ref({ loaded: true, rtpCapabilities: {}, createSendTransport: createTransport, createRecvTransport: createTransport }),
     sendTransportRef: ref(null),
@@ -204,10 +210,16 @@ export async function openVoice(t) {
   };
 
   const dependencies = {
-    initAudioContext: async () => {},
+    initAudioContext: async () => {
+      await audioContext.promise;
+      refs.inputDestinationRef.current = { stream: { getAudioTracks: () => [{}] } };
+    },
     initSpeakerAudio: (userId, { tracks: [track] }) => audio.set(userId, track.consumer),
     removeSpeakerAudio: (userId) => audio.delete(userId),
-    startSpeaking: () => store.dispatch(setWebRTC({ isMicTaken: true })),
+    startSpeaking: () => {
+      microphoneStarts++;
+      store.dispatch(setWebRTC({ isMicTaken: true }));
+    },
     stopSpeaking: () => store.dispatch(setWebRTC({ isMicTaken: false })),
   };
 
@@ -250,7 +262,8 @@ export async function openVoice(t) {
         service.emit('userUpdate', { update: { currentServerId: null, currentChannelId: null } });
         service.emit('leaveSfuChannel');
       }),
-    takeMic: () => run(() => hook.takeMic(service.channelId)),
+    // The mic button hands over the channel that is loaded, which is none for a moment after a start.
+    takeMic: (channelId = service.channelId) => run(() => void hook.takeMic(channelId)),
     releaseMic: () => run(() => hook.releaseMic()),
     speak: async (userId) => {
       let producerId;
@@ -308,5 +321,11 @@ export async function openVoice(t) {
         .map(({ producerId }) => producerId),
     openTransports: () => transports.filter(({ closed }) => !closed).map(({ id }) => id),
     isMicTaken: () => store.getState().webrtc.isMicTaken,
+    countMicrophoneStarts: () => microphoneStarts,
+    holdAudioContext: () => {
+      let release;
+      audioContext.promise = new Promise((resolve) => (release = resolve));
+      return () => run(() => release());
+    },
   };
 }

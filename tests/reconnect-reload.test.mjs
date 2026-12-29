@@ -415,3 +415,13 @@ test('a reconnect while a server is being entered keeps loading until the newer 
   assert.equal(app.loading(), null);
   assert.equal(shown('currentServer').name, 'new');
 });
+
+test('the page says once that it can hear the socket, not again after a reconnect', async (t) => {
+  let count = 0;
+  const app = await openApp(t, { startReceivingSocketEvents: () => void count++ });
+  assert.equal(count, 1);
+  await app.receive('disconnect', 'transport close');
+  await app.receive('connect', null);
+  await app.receive('userUpdate', { update: { status: 'online' } });
+  assert.equal(count, 1);
+});
