@@ -1,0 +1,312 @@
+// Runs the App's own useSFUTransport against a small Main Service: both ends keep their transports, producers and consumers, as mediasoup does.
+import { act, createElement } from 'react';
+
+import { emitToApp, mount } from './web-rtc-stubs.mjs';
+
+globalThis.MediaStream = class {
+  constructor(tracks) {
+    this.tracks = tracks;
+  }
+};
+
+const { useSFUTransport } = await import('@/hooks/web-rtc/useSFUTransport');
+const { clearUser, setWebRTC, store, updateUser } = await import('@/store');
+export const ME = 'me';
+export const CHANNEL = 'channel-1';
+const NOT_FOUND = { ok: false, error: { status: 404, message: 'message:data-not-found' } };
+const NO_CONNECTION = { ok: false, error: { status: 0, message: 'message:network-error' } };
+const NOT_IN_CHANNEL = { ok: false, error: { status: 403, message: 'message:permission-denied' } };
+
+const settle = async () => {
+  for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve));
+};
+
+// The transport of the App's side. Closing it closes the one of Main Service, as the DTLS alert does.
+class TransportStub {
+  closed = false;
+  connectionState = 'new';
+  listeners = {};
+  children = [];
+
+  constructor(id, service) {
+    this.id = id;
+    this.service = service;
+  }
+
+  on(event, listener) {
+    this.listeners[event] = listener;
+  }
+
+  getStats = async () => new Map();
+
+  async changeState(state) {
+    this.connectionState = state;
+    await this.listeners.connectionstatechange?.(state);
+  }
+
+  close() {
+    if (this.closed) return;
+    this.closed = true;
+    this.children.forEach((child) => child.closeWithTransport());
+    this.service.closeTransport(this.id);
+  }
+
+  addChild(fields) {
+    const listeners = {};
+
+    const child = {
+      ...fields,
+      closed: false,
+      on: (event, listener) => (listeners[event] = listener),
+      pause: () => {},
+      resume: () => {},
+      close: () => void (child.closed = true),
+      closeWithTransport: () => {
+        child.closed = true;
+        listeners.transportclose?.();
+      },
+    };
+
+    this.children.push(child);
+    return child;
+  }
+
+  async produce() {
+    const { id } = await new Promise((resolve, reject) => this.listeners.produce({ kind: 'audio', rtpParameters: {} }, resolve, reject));
+    if (this.closed) throw new Error('transport closed');
+    await this.changeState('connected');
+    return this.addChild({ id });
+  }
+
+  async consume({ id, producerId, appData }) {
+    if (this.closed) throw new Error('transport closed');
+    const consumer = this.addChild({ id, producerId, appData });
+    consumer.track = { consumer };
+    if (this.connectionState === 'new') await this.changeState('connected');
+    return consumer;
+  }
+}
+
+class MainServiceStub {
+  isOnline = true;
+  channelId = null;
+  transports = new Map();
+  producers = new Map();
+  requests = [];
+
+  // Holds back the answers to these events until release is called.
+  held = null;
+
+  // The connection is lost while the App asks for this.
+  failing = null;
+
+  nextId = 1;
+
+  createId(name) {
+    return `${name}-${this.nextId++}`;
+  }
+
+  emit(event, ...args) {
+    if (this.isOnline) emitToApp(event, ...args);
+  }
+
+  // The order of Main Service: the change is made first, then the App gets the answer.
+  answer = async (event, payload) => {
+    this.requests.push({ event, ...payload });
+    if (!this.isOnline || event === this.failing) return NO_CONNECTION;
+    const result = this.handle(event, payload);
+    if (this.held?.event === event) await this.held.promise;
+    return result;
+  };
+
+  hold(event) {
+    let release;
+    const promise = new Promise((resolve) => (release = resolve));
+    this.held = { event, promise };
+
+    return async () => {
+      this.held = null;
+      await act(async () => release());
+      await act(settle);
+    };
+  }
+
+  handle(event, payload) {
+    if (event === 'connectSfuTransport') return { ok: true, data: null };
+    if (payload.channelId !== this.channelId) return NOT_IN_CHANNEL;
+
+    if (event === 'createSfuTransport') {
+      for (const [id, { direction }] of this.transports) if (direction === payload.direction) this.closeTransport(id);
+      const id = this.createId(payload.direction);
+      this.transports.set(id, { direction: payload.direction });
+      const producers = [...this.producers].filter(([, { userId }]) => userId !== ME).map(([producerId, { userId }]) => ({ id: producerId, kind: 'audio', userId }));
+      return { ok: true, data: payload.direction === 'recv' ? { id, producers } : { id } };
+    }
+
+    if (!this.transports.has(payload.transportId)) return NOT_FOUND;
+    if (event === 'createSfuProducer') return { ok: true, data: { id: this.addProducer(ME, payload.transportId), userId: ME, kind: 'audio' } };
+    const producer = this.producers.get(payload.producerId);
+    if (!producer) return NOT_FOUND;
+    return { ok: true, data: { id: this.createId('consumer'), producerId: payload.producerId, userId: producer.userId, kind: 'audio', rtpParameters: {} } };
+  }
+
+  addProducer(userId, transportId = null) {
+    const id = this.createId(`producer-${userId}`);
+    this.producers.set(id, { userId, transportId });
+    if (userId !== ME) this.emit('sfuProducerAdd', { producerId: id, userId, channelId: this.channelId });
+    return id;
+  }
+
+  removeProducer(id) {
+    const { userId } = this.producers.get(id);
+    this.producers.delete(id);
+    this.emit('sfuProducerRemove', { producerId: id, userId });
+  }
+
+  closeTransport(id) {
+    this.transports.delete(id);
+    for (const [producerId, { transportId }] of this.producers) if (transportId === id) this.removeProducer(producerId);
+  }
+
+  getProducerIds(userId) {
+    return [...this.producers].filter(([, producer]) => producer.userId === userId).map(([id]) => id);
+  }
+
+  getSpeakers() {
+    return [...this.producers].map(([producerId, { userId }]) => ({ producerId, userId }));
+  }
+
+  countRequests(event, direction) {
+    return this.requests.filter((request) => request.event === event && (!direction || request.direction === direction)).length;
+  }
+}
+
+export async function openVoice(t) {
+  const service = new MainServiceStub();
+  const transports = [];
+  const audio = new Map();
+  const ref = (current) => ({ current });
+
+  const createTransport = ({ id }) => {
+    const transport = new TransportStub(id, service);
+    transports.push(transport);
+    return transport;
+  };
+
+  const refs = {
+    audioProducerRef: ref(null),
+    inputDestinationRef: ref({ stream: { getAudioTracks: () => [{}] } }),
+    bitrateRef: ref(64000),
+    deviceRef: ref({ loaded: true, rtpCapabilities: {}, createSendTransport: createTransport, createRecvTransport: createTransport }),
+    sendTransportRef: ref(null),
+    receiveTransportRef: ref(null),
+    consumersRef: ref({}),
+  };
+
+  const dependencies = {
+    initAudioContext: async () => {},
+    initSpeakerAudio: (userId, { tracks: [track] }) => audio.set(userId, track.consumer),
+    removeSpeakerAudio: (userId) => audio.delete(userId),
+    startSpeaking: () => store.dispatch(setWebRTC({ isMicTaken: true })),
+    stopSpeaking: () => store.dispatch(setWebRTC({ isMicTaken: false })),
+  };
+
+  let hook;
+
+  const Voice = () => {
+    hook = useSFUTransport(refs, dependencies);
+    return null;
+  };
+
+  window.ipcRenderer.socketEmit = service.answer;
+  store.dispatch(setWebRTC({ isMicTaken: false }));
+  store.dispatch(updateUser({ userId: ME }));
+  t.after(() => store.dispatch(clearUser()));
+  await mount(t, createElement(Voice));
+
+  const run = async (action) => {
+    await act(async () => action());
+    await act(settle);
+  };
+
+  const join = (producers) => service.emit('joinSfuChannel', { channelId: service.channelId, ...(producers && { producers }) });
+
+  return {
+    service,
+    transports,
+    run,
+    enter: (channelId = CHANNEL) =>
+      run(() => {
+        if (service.channelId) service.emit('leaveSfuChannel');
+        service.transports.forEach((_, id) => service.closeTransport(id));
+        service.producers.clear();
+        service.channelId = channelId;
+        join([]);
+      }),
+    leave: () =>
+      run(() => {
+        service.channelId = null;
+        service.transports.forEach((_, id) => service.closeTransport(id));
+        service.emit('userUpdate', { update: { currentServerId: null, currentChannelId: null } });
+        service.emit('leaveSfuChannel');
+      }),
+    takeMic: () => run(() => hook.takeMic(service.channelId)),
+    releaseMic: () => run(() => hook.releaseMic()),
+    speak: async (userId) => {
+      let producerId;
+      await run(() => void (producerId = service.addProducer(userId)));
+      return producerId;
+    },
+    stopSpeaking: (userId) => run(() => service.getProducerIds(userId).forEach((id) => service.removeProducer(id))),
+    loseConnection: () => run(() => void (service.isOnline = false)),
+    // hasProducers is false for Main Service up to 0.5.2.
+    reconnect: ({ hasProducers = true } = {}) =>
+      run(() => {
+        service.isOnline = true;
+        join(hasProducers ? service.getSpeakers() : undefined);
+      }),
+    // Everything about voice is only in the memory of Main Service, and the App does not notice at once that the other end of its transports is gone.
+    restartService: () =>
+      run(() => {
+        service.isOnline = false;
+        service.transports.clear();
+        service.producers.clear();
+      }),
+    // Somebody with the right to do so moved the user during the break: the leaveSfuChannel of that moment never arrives.
+    reconnectInChannel: (channelId) =>
+      run(() => {
+        service.transports.clear();
+        service.producers.clear();
+        service.channelId = channelId;
+        service.isOnline = true;
+        join([]);
+      }),
+    // Main Service has taken the user out of the channel during the break, and says so with the first userUpdate.
+    reconnectOutsideChannel: () =>
+      run(() => {
+        service.channelId = null;
+        service.transports.clear();
+        service.producers.clear();
+        service.isOnline = true;
+        service.emit('userUpdate', { update: { status: 'online', currentServerId: null, currentChannelId: null } });
+      }),
+    breakTransport: (direction, state = 'disconnected') => run(() => (direction === 'send' ? refs.sendTransportRef : refs.receiveTransportRef).current.changeState(state)),
+    // Whose voice really arrives: the audio plays, and both ends of its transport and its producer are there.
+    hears: () =>
+      [...audio]
+        .filter(([, consumer]) => {
+          const transport = transports.find(({ children }) => children.includes(consumer));
+          return !consumer.closed && !transport.closed && service.transports.has(transport.id) && service.producers.has(consumer.producerId);
+        })
+        .map(([userId]) => userId)
+        .sort(),
+    // Consumers that are still open on the App's side.
+    openConsumers: () =>
+      transports
+        .flatMap(({ children }) => children)
+        .filter((child) => 'producerId' in child && !child.closed)
+        .map(({ producerId }) => producerId),
+    openTransports: () => transports.filter(({ closed }) => !closed).map(({ id }) => id),
+    isMicTaken: () => store.getState().webrtc.isMicTaken,
+  };
+}
