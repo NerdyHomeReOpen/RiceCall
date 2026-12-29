@@ -134,6 +134,11 @@ export async function socketEmit<T extends keyof Types.ClientToServerEventsWithA
   return ack;
 }
 
+// The connection and the page begin and end together here.
+export function startReceivingSocketEvents(): void {
+  return;
+}
+
 export function socketSend(event: string, ...args: unknown[]): void {
   new Logger('SOCKET').info(`Socket emitting ${event}`);
   socket?.emit(event, ...args);

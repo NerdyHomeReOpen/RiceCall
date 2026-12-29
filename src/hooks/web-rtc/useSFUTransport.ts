@@ -53,6 +53,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
   const receiveSetupIdRef = useRef<number>(0);
 
+  // The mic queue gives the user the mic; webrtc.isMicTaken follows once the connection for it is there.
+  const isMicWantedRef = useRef<boolean>(false);
+
   // The consumers being created, by producer, with their transport. One that is taken out of here is no longer wanted.
   const pendingConsumersRef = useRef<Map<string, mediasoupClient.types.Transport>>(new Map());
 
@@ -135,21 +138,11 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
     [removeSpeakerAudio, consumersRef],
   );
 
-  const setupSend = useCallback(
-    async (channelId: string) => {
-      if (!inputDestinationRef.current) {
-        await initAudioContext();
-        return await setupSend(channelId);
-      }
-
-      const track = inputDestinationRef.current.stream.getAudioTracks()[0];
-
-      if (!track) {
-        new Logger('WEB_RTC').error('Setup send transport failed: no input track available');
-        return;
-      }
-
-      const setupId = ++sendSetupIdRef.current;
+  // Throws when the connection cannot be made. onBroken is called when it was made and is to be set up again.
+  const openSend = useCallback(
+    async (channelId: string, isCurrent: () => boolean, onBroken: () => void) => {
+      const track = inputDestinationRef.current?.stream.getAudioTracks()[0];
+      if (!track) throw new Error('no input track available');
 
       if (sendTransportRef.current) {
         const old = sendTransportRef.current;
@@ -161,19 +154,14 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       }
 
       const transportResult = await ipc.socket.emit('createSfuTransport', { direction: 'send', channelId });
-
-      if (!transportResult.ok) {
-        new Logger('WEB_RTC').error(`Error creating send transport: ${transportResult.error.message}`);
-        return;
-      }
-
+      if (!transportResult.ok) throw new Error(transportResult.error.message);
       const transport = transportResult.data;
 
       if (!deviceRef.current.loaded) {
         await deviceRef.current.load({ routerRtpCapabilities: transport.routerRtpCapabilities });
       }
 
-      if (sendSetupIdRef.current !== setupId) return;
+      if (!isCurrent()) return;
       const sendTransport = deviceRef.current.createSendTransport(transport);
 
       sendTransport.on('connect', ({ dtlsParameters }, callback, errorCallback) => {
@@ -247,9 +235,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
             sendRetryTimerRef.current = setTimeout(() => {
               sendRetryTimerRef.current = null;
-              const channelId = currentChannelIdRef.current;
-              if (!channelId) return;
-              setupSend(channelId).catch(logFailure('Retry send transport'));
+              onBroken();
             }, delay);
 
             new Logger('WEB_RTC').info(`Retrying send transport in ${delay}ms (attempt ${sendRetryCountRef.current})`);
@@ -292,7 +278,41 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       audioProducerRef.current = producer;
     },
-    [audioProducerRef, inputDestinationRef, bitrateRef, deviceRef, sendTransportRef, initAudioContext],
+    [audioProducerRef, inputDestinationRef, bitrateRef, deviceRef, sendTransportRef],
+  );
+
+  // The mic queue does not ask again, so this tries until the connection is there or the mic is left.
+  const setupSend = useCallback(
+    async (channelId: string, failureCount = 0) => {
+      const setupId = ++sendSetupIdRef.current;
+      const isCurrent = () => sendSetupIdRef.current === setupId;
+
+      try {
+        if (!inputDestinationRef.current) await initAudioContext();
+        if (isCurrent()) await openSend(channelId, isCurrent, () => void setupSend(channelId));
+      } catch (e) {
+        if (!isCurrent()) return;
+        logFailure('Set up send transport')(e);
+
+        // A connection without a voice must not pass for a good one at the next joinSfuChannel.
+        sendTransportRef.current?.close();
+
+        if (sendRetryTimerRef.current) clearTimeout(sendRetryTimerRef.current);
+        const attempt = failureCount + 1;
+        const delay = 2000 * Math.min(attempt, MAX_TRANSPORT_RETRY_COUNT);
+
+        sendRetryTimerRef.current = setTimeout(() => {
+          sendRetryTimerRef.current = null;
+          void setupSend(channelId, attempt);
+        }, delay);
+
+        new Logger('WEB_RTC').info(`Retrying send transport in ${delay}ms (attempt ${attempt})`);
+        return;
+      }
+
+      if (isCurrent() && !Store.store.getState().webrtc.isMicTaken) startSpeaking();
+    },
+    [inputDestinationRef, sendTransportRef, initAudioContext, openSend, startSpeaking],
   );
 
   const setupReceive = useCallback(
@@ -489,7 +509,10 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
   const takeMic = useCallback(
     async (channelId: string) => {
-      if (Store.store.getState().webrtc.isMicTaken) return;
+      // After a start the mic queue can be there before the channel; the mic button calls again with its id.
+      if (!channelId || Store.store.getState().webrtc.isMicTaken) return;
+
+      isMicWantedRef.current = true;
       currentChannelIdRef.current = channelId;
       sendRetryCountRef.current = 0;
 
@@ -499,13 +522,12 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       }
 
       await setupSend(channelId);
-      startSpeaking();
     },
-    [setupSend, startSpeaking],
+    [setupSend],
   );
 
   const releaseMic = useCallback(async () => {
-    if (!Store.store.getState().webrtc.isMicTaken) return;
+    isMicWantedRef.current = false;
     await closeSend();
     stopSpeaking();
   }, [closeSend, stopSpeaking]);
@@ -573,9 +595,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         await setupReceive(channelId).catch(logFailure('Set up recv transport'));
       }
 
-      if (Store.store.getState().webrtc.isMicTaken && !isSendKept) {
-        await setupSend(channelId).catch(logFailure('Set up send transport'));
-      }
+      if (isMicWantedRef.current && !isSendKept) await setupSend(channelId).catch(logFailure('Set up send transport'));
     });
 
     return () => unsubscribe();
