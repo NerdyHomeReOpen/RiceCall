@@ -151,7 +151,8 @@ export type ServerToClientEvents = {
   actionMessage: (...args: PromptMessage[]) => void;
   directMessage: (...args: (DirectMessage | DirectMessageNotice)[]) => void;
   shakeWindow: (...args: (DirectMessage | DirectMessageNotice)[]) => void;
-  joinSfuChannel: (...args: { channelId: string }[]) => void;
+  // producers: everybody who speaks in the channel right now, the receiver included; Main Service up to 0.5.2 does not send it.
+  joinSfuChannel: (...args: { channelId: string; producers?: { producerId: string; userId: string }[] }[]) => void;
   leaveSfuChannel: () => void;
   sfuProducerAdd: (...args: { userId: string; producerId: string; channelId: string }[]) => void;
   sfuProducerRemove: (...args: { userId: string; producerId: string }[]) => void;

@@ -89,6 +89,17 @@ const { default: WebRTCProvider, useWebRTC } = await import('@/providers/WebRTC'
 const { setWebRTC, store } = await import('@/store');
 const initialState = store.getState().webrtc;
 
+// Calls the App's listener as an event of the main process or the socket would.
+export function emitToApp(event, ...args) {
+  listeners.get(event)?.(...args);
+}
+
+export async function mount(t, element) {
+  const root = createRoot({ nodeType: 1, tagName: 'DIV', ownerDocument: document, addEventListener: noop, removeEventListener: noop });
+  await act(async () => root.render(element));
+  t.after(() => act(async () => root.unmount()));
+}
+
 // Opens the App with what an earlier run left in localStorage.
 export async function openApp(t, localStorageBefore, { isMicrophoneAmplificationEnabled = false } = {}) {
   stored = { ...localStorageBefore };
@@ -101,10 +112,10 @@ export async function openApp(t, localStorageBefore, { isMicrophoneAmplification
     return null;
   };
 
-  const root = createRoot({ nodeType: 1, tagName: 'DIV', ownerDocument: document, addEventListener: noop, removeEventListener: noop });
-  const elements = [SoundPlayerProvider, LoadingProvider, WebRTCProvider, Screen].reduceRight((children, component) => createElement(component, null, children), null);
-  await act(async () => root.render(elements));
-  t.after(() => act(async () => root.unmount()));
+  await mount(
+    t,
+    [SoundPlayerProvider, LoadingProvider, WebRTCProvider, Screen].reduceRight((children, component) => createElement(component, null, children), null),
+  );
 
   return {
     webRTC,
@@ -118,6 +129,6 @@ export async function openApp(t, localStorageBefore, { isMicrophoneAmplification
       await act(async () => webRTC.startSpeaking());
       return gains.at(-1);
     },
-    changeMicrophoneAmplification: (isEnabled) => act(async () => listeners.get('is-microphone-amplification-enabled')(isEnabled)),
+    changeMicrophoneAmplification: (isEnabled) => act(async () => emitToApp('is-microphone-amplification-enabled', isEnabled)),
   };
 }
