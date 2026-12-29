@@ -60,9 +60,13 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
     setQuery(e.target.value);
   };
 
-  const handleConfirmButtonClick = () => {
+  const handleNextButtonClick = () => {
     if (!canSubmit) return;
     submitAndClose(() => searchUser(query));
+  };
+
+  const handleQueryKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleNextButtonClick();
   };
 
   const handleCloseButtonClick = () => {
@@ -76,19 +80,17 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-content">
-          <div className="input-box col relative">
-            <div className="label">{t('please-input-user-account')}</div>
-            <input name="search-query" type="text" value={query} onChange={handleQueryChange} required />
-            {error && <div className="error-text absolute top-[26px] right-[5px]">{`(${t(error)})`}</div>}
-          </div>
+        <div className="dialog-form">
+          <div className="label">{t('please-input-user-account')}</div>
+          <input name="search-query" className="field" type="text" value={query} onChange={handleQueryChange} onKeyDown={handleQueryKeyDown} required />
+          {error && <div className="label text-text-popup-error">{`(${t(error)})`}</div>}
         </div>
       </div>
-      <div className="popup-footer">
-        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
-          {t('confirm')}
+      <div className="popup-footer large">
+        <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleNextButtonClick}>
+          {t('next')}
         </div>
-        <div className="button" onClick={handleCloseButtonClick}>
+        <div className="button min-w-[65px]" onClick={handleCloseButtonClick}>
           {t('cancel')}
         </div>
       </div>

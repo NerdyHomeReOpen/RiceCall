@@ -52,7 +52,10 @@ window.ipcRenderer = new Proxy(
     getInitialData: () => initialData,
     getStoreState: () => null,
     getFontList: () => [],
-    eventEmitter: { removeAllListeners: noop },
+    askPopup: async (type, id, data) => {
+      dialogs.push({ type, data });
+      return null;
+    },
   },
   { get: (calls, name) => calls[name] ?? (String(name).startsWith('fetch') ? async () => ({ ok: true, data: [] }) : () => noop) },
 );
@@ -63,7 +66,8 @@ Node.prototype.scrollTo = noop;
 
 const { createRoot } = await import('react-dom/client');
 const { Provider } = await import('react-redux');
-const { changeLocale, initI18n, t: translate } = await import('@/i18n');
+const { default: i18next, t: translate } = await import('i18next');
+const { initReactI18next } = await import('react-i18next');
 const { eventEmitter } = await import('@/main/event');
 const { default: PopupPage } = await import('@/app/popup/page');
 const { default: ContextMenuProvider, useContextMenu } = await import('@/providers/ContextMenu');
@@ -79,11 +83,9 @@ const { buildPopup } = await import('@/components/views/popups/popup-registry');
 const { deleteChannel } = await import('@/actions');
 const { setChannelEvents, setChannels, setCurrentChannel, setCurrentServer, setUser, store } = await import('@/store');
 const { getDefaultChannel, getDefaultFriendGroup, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+const { startI18n } = await import('@/utils/i18n');
 
-await initI18n({
-  getManifest: async () => ({ ok: false, error: { status: 0, message: '' } }),
-  getLocale: async (locale, namespace) => ({ ok: true, data: LOCALES[locale]?.[namespace] ?? {} }),
-});
+await startI18n('zh-TW', async ({ locale, namespace }) => ({ ok: true, data: LOCALES[locale]?.[namespace] ?? {} }), [initReactI18next]);
 
 const settle = async () => {
   for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
@@ -107,13 +109,15 @@ async function show(t, screen) {
   t.after(async () => {
     await perform(() => root.unmount());
     document.body.removeChild(container);
-    await perform(() => changeLocale('zh-TW'));
+    await perform(() => i18next.changeLanguage('zh-TW'));
   });
 
   return container;
 }
 
-const titleOf = (container) => textOf(container.find((node) => node.attributes?.['data-popup-type']).childNodes[0]);
+// The window for private messages has a title of its own.
+const titleOf = (container) => textOf(container.find((node) => node.nodeName === 'H1') ?? container.find((node) => node.attributes?.['data-popup-type']).childNodes[0]);
+
 const server = getDefaultServer({ serverId: 'server', name: 'Server', lobbyId: 'lobby-id' });
 const channel = getDefaultChannel({ channelId: 'channel', serverId: 'server', name: 'Channel' });
 const lobby = getDefaultChannel({ channelId: 'lobby-id', serverId: 'server', name: 'lobby', isLobby: true });
@@ -149,20 +153,20 @@ for (const [version, open] of Object.entries(VERSIONS)) {
   test(`${version}: the setting of the lobby has the translated name as its title, in the language chosen while it is open`, async (t) => {
     const container = await open(t, 'channelSetting', { server, channel: lobby, channelMembers: [] });
     assert.equal(titleOf(container), '大廳');
-    await perform(() => changeLocale('en-US'));
+    await perform(() => i18next.changeLanguage('en-US'));
     assert.equal(titleOf(container), 'Lounge');
   });
 
   test(`${version}: a popup without a name keeps its translated title, in the language chosen while it is open`, async (t) => {
     const container = await open(t, 'createServer', {});
     assert.equal(titleOf(container), '建立語音群');
-    await perform(() => changeLocale('en-US'));
+    await perform(() => i18next.changeLanguage('en-US'));
     assert.equal(titleOf(container), 'Create server');
   });
 
   test(`${version}: a name stays the same when the language changes`, async (t) => {
     const container = await open(t, 'channelSetting', NAMED_POPUPS.channelSetting('confirm'));
-    await perform(() => changeLocale('en-US'));
+    await perform(() => i18next.changeLanguage('en-US'));
     assert.equal(titleOf(container), 'confirm');
   });
 }
@@ -177,26 +181,26 @@ test('a popup for something without a name has its general title', () => {
 
 test('the button of a minimised popup shows the name as it was typed', async (t) => {
   for (const name of NAMES) {
-    const container = await VERSIONS.web(t, 'directMessage', NAMED_POPUPS.directMessage(name));
-    await perform(() => eventEmitter.emit('minimize-popup', 'directMessage'));
-    const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes.title !== undefined);
-    assert.deepEqual([button.attributes.title, textOf(button)], [name, name]);
+    const container = await VERSIONS.web(t, 'channelSetting', NAMED_POPUPS.channelSetting(name));
+    await perform(() => eventEmitter.emit('minimize-popup', 'channelSetting'));
+    const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes['data-tooltip'] !== undefined);
+    assert.deepEqual([button.attributes['data-tooltip'], textOf(button)], [name, name]);
   }
 });
 
 test('the button of a minimised popup changes with the language', async (t) => {
   const container = await VERSIONS.web(t, 'channelSetting', { server, channel: lobby, channelMembers: [] });
   await perform(() => eventEmitter.emit('minimize-popup', 'channelSetting'));
-  await perform(() => changeLocale('en-US'));
-  const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes.title !== undefined);
-  assert.deepEqual([button.attributes.title, textOf(button)], ['Lounge', 'Lounge']);
+  await perform(() => i18next.changeLanguage('en-US'));
+  const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes['data-tooltip'] !== undefined);
+  assert.deepEqual([button.attributes['data-tooltip'], textOf(button)], ['Lounge', 'Lounge']);
 });
 
 test('the title bar and the button of a minimised popup do not translate the title they are given', async (t) => {
   for (const title of NAMES) {
     assert.equal(titleOf(await show(t, createElement(PopupHeader, { title, buttons: [], popupType: 'channelSetting' }))), title);
     const button = (await show(t, createElement(MaximizedPopup, { id: 'popup', title, buttons: [] }))).find((node) => node.nodeName === 'BUTTON');
-    assert.deepEqual([button.attributes.title, textOf(button)], [title, title]);
+    assert.deepEqual([button.attributes['data-tooltip'], textOf(button)], [title, title]);
   }
 });
 
@@ -257,7 +261,7 @@ for (const [place, { open, read = textOf }] of Object.entries(PLACES)) {
   test(`${place}: the name of the lobby changes with the language`, async (t) => {
     enter(lobby);
     const container = await open(t, lobby);
-    await perform(() => changeLocale('en-US'));
+    await perform(() => i18next.changeLanguage('en-US'));
     assert.match(read(container), /Lounge/);
     assert.doesNotMatch(read(container), /大廳/);
   });
@@ -287,7 +291,16 @@ test('the menu that moves a friend to another group shows the names of the group
   let menu;
 
   const Screen = () => {
-    const { buildContextMenu } = useFriendTabContextMenu({ user: getDefaultUser({ userId: 'me' }), friend, friendGroups, defaultFriendGroup: getDefaultFriendGroup() });
+    const { buildContextMenu } = useFriendTabContextMenu({
+      user: getDefaultUser({ userId: 'me' }),
+      friend,
+      friendGroups,
+      defaultFriendGroup: getDefaultFriendGroup(),
+      currentServer: getDefaultServer(),
+      canJoinFriendServer: false,
+      onJoinFriendServer: () => {},
+    });
+
     const { showContextMenu } = useContextMenu();
     menu = { open: () => showContextMenu(0, 0, 'right-bottom', buildContextMenu()) };
     return null;
@@ -295,7 +308,7 @@ test('the menu that moves a friend to another group shows the names of the group
 
   const container = await show(t, createElement(Screen));
   await perform(() => menu.open());
-  const groups = () => container.find((node) => node.attributes?.['data-type'] === 'submenu' && textOf(node).startsWith('edit-friend-friend-group'));
+  const groups = () => container.find((node) => node.attributes?.['data-has-submenu'] && textOf(node).startsWith('edit-friend-friend-group'));
   await perform(() => groups().dispatch('mouseover'));
   assert.deepEqual(groups().childNodes.at(-1).childNodes.map(textOf), NAMES);
 });

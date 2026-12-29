@@ -37,7 +37,7 @@ const DirectMessage: React.FC<DirectMessageProps> = React.memo(({ messageGroup }
 
   return (
     <div className="flex flex-col gap-[3px] items-start justify-start min-w-0">
-      <div className="flex flex-row gap-[3px] items-center overflow-hidden">
+      <div className="flex flex-row gap-[3px] items-center max-w-full overflow-hidden">
         <div
           className={`overflow-hidden text-ellipsis whitespace-nowrap cursor-pointer select-text hover:underline ${hasVip ? 'text-text-vip-name hover:text-text-vip-name-hover' : 'text-text-username'}`}
           onClick={handleUsernameClick}

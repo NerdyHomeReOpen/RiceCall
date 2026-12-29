@@ -4,7 +4,7 @@ import Image from 'next/image';
 
 import type * as Types from '@/types';
 
-import { DEFAULT_USER_AVATAR_URL } from '@/constants';
+import { DEFAULT_USER_AVATAR_URL, REQUEST_NOTE_MAX_LENGTH } from '@/constants';
 
 interface EditSectionProps {
   receiver: Types.User;
@@ -21,29 +21,30 @@ const EditSection: React.FC<EditSectionProps> = React.memo(({ receiver, applicat
   return (
     <>
       <div className="popup-body">
-        <div className="popup-content col">
+        <div className="dialog-form pt-[15px]">
           <div className="label">{t('apply-friend-label')}</div>
-          <div className="row">
-            <div className="relative self-center w-[40px] h-[40px] mr-[5px] before:absolute before:-top-px before:-left-px before:z-1 before:min-w-[42px] before:min-h-[42px] before:content-[''] before:bg-[url('/channel/server_logo_border.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-cover">
+          <div className="flex min-h-[50px] pl-[5px]">
+            <div className="dialog-avatar">
               <Image src={receiver.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />
             </div>
-            <div className="flex flex-1 flex-col justify-around h-full">
-              <div className="link-text" onClick={onReceiverNameClick}>
+            <div className="flex flex-1 flex-col gap-[5px] min-w-0 pl-[10px]">
+              <div className="label link-text text-text-color" onClick={onReceiverNameClick}>
                 {receiver.name}
               </div>
-              <div className="sub-text">{receiver.displayId}</div>
+              <div className="label text-text-popup-hint">{receiver.displayId}</div>
             </div>
           </div>
-          <div className="w-full my-[5px] border-b border-b-border" />
-          <div className="input-box col">
+          <div className="h-px bg-popup-line" />
+          <div className="flex flex-col gap-[5px] pt-[12px] pl-[5px]">
             <div className="label">{t('note')}</div>
-            <textarea rows={2} value={applicationDescription} onChange={onApplicationDescriptionChange} />
+            <textarea className="field w-auto h-[40px] ml-[2px]" maxLength={REQUEST_NOTE_MAX_LENGTH} value={applicationDescription} onChange={onApplicationDescriptionChange} />
+            <div className="label self-end text-text-popup-hint">{t('input-max-length', { max: REQUEST_NOTE_MAX_LENGTH })}</div>
           </div>
         </div>
       </div>
-      <div className="popup-footer">
-        <div className="button" onClick={onSubmitButtonClick}>
-          {t('submit')}
+      <div className="popup-footer large">
+        <div className="button min-w-[80px]" onClick={onSubmitButtonClick}>
+          {t('send-request')}
         </div>
         <div className="button" onClick={onCancelButtonClick}>
           {t('cancel')}

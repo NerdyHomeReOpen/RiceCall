@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-import Image from 'next/image';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Color from '@tiptap/extension-color';
@@ -13,13 +12,14 @@ import { RelationStatus } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { sendMessage, openApplyFriend, blockUser, unblockUser, openUserInfo, openChatHistory, openAlertDialog } from '@/actions';
+import { sendMessage, openUserInfo, openChatHistory, openAlertDialog } from '@/actions';
 
-import { MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN, DEFAULT_USER_AVATAR_URL } from '@/constants';
+import { DEFAULT_FONT_SIZE, MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
+import { useDirectMessageAreaContextMenu } from '@/hooks/context-menus/useDirectMessageAreaContextMenu';
 
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
@@ -30,13 +30,19 @@ import MessageContent from '@/components/features/message-content';
 import BadgeList from '@/components/features/badge-list';
 import LevelIcon from '@/components/features/level-icon';
 import UnreadMessageAlert from '@/components/features/unread-message-alert';
+import SendButton from '@/components/ui/send-button';
 
 import { getDirectMessagePopupId } from '@/utils/direct-message';
 import { getEditorHtml } from '@/utils/editor-html';
-import { Env } from '@/utils/env';
 import { showFailure } from '@/utils/show-failure';
 
-type DirectMessagePopupProps = Types.PopupInitialData['directMessage'];
+import PersonAvatar from './PersonAvatar';
+import PersonHeader from './PersonHeader';
+
+type DirectMessagePopupProps = Types.PopupProps<'directMessage'>;
+
+// The rows above the messages with an icon.
+const INFO_ROW_CLASS = "flex shrink-0 items-start h-[25px] pt-[2px] pr-[5px] pl-[10px] [border-image:url('/im/serverin_bkg.png')_7_100_10_fill/7px_100px_10px]";
 
 function getIsNearBottom(messageArea: HTMLDivElement | null): boolean {
   return !messageArea || messageArea.scrollHeight - messageArea.scrollTop - messageArea.clientHeight <= 100;
@@ -62,9 +68,9 @@ function shakeBody(): void {
   requestAnimationFrame(shake);
 }
 
-const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ target }) => {
+const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, target }) => {
   const { t } = useTranslation();
-  const { showEmojiPicker } = useContextMenu();
+  const { showContextMenu, showEmojiPicker } = useContextMenu();
 
   const editor = useEditor({
     extensions: [
@@ -88,7 +94,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
 
   const isUploadingRef = useRef<boolean>(false);
   const isComposingRef = useRef<boolean>(false);
-  const fontSizeRef = useRef<string>('13px');
+  const fontSizeRef = useRef<string>(`${DEFAULT_FONT_SIZE}px`);
   const textColorRef = useRef<string>('#000000');
   const messageAreaRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -111,8 +117,10 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   const [canShakeWindow, setCanShakeWindow] = useState<boolean>(true);
   const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
   const [unreadMessageCount, setUnreadMessageCount] = useState<number>(0);
+  const [isNoticeClosed, setIsNoticeClosed] = useState<boolean>(false);
   const textLength = editor?.getText().length || 0;
   const isWarning = textLength > MAX_INPUT_LENGTH;
+  const canSend = !isWarning && messageInput.trim().length > 0;
   const friend = friends.find((f) => f.userId === target.userId);
   const isFriend = friend?.properties.relationStatus === RelationStatus.Friend;
   const isBlocked = friend?.properties.isBlocked === true;
@@ -125,9 +133,10 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   const hasVip = target.vip > 0;
   const badges = target.badges;
   const hasBadges = badges.length > 0;
+  const { buildContextMenu: buildMessageAreaContextMenu } = useDirectMessageAreaContextMenu({ messageAreaRef });
 
   const syncStyles = useCallback(() => {
-    fontSizeRef.current = editor?.getAttributes('textStyle').fontSize || '13px';
+    fontSizeRef.current = editor?.getAttributes('textStyle').fontSize || `${DEFAULT_FONT_SIZE}px`;
     textColorRef.current = editor?.getAttributes('textStyle').color || '#000000';
   }, [editor]);
 
@@ -136,6 +145,15 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     messageAreaRef.current.scrollTo({ top: messageAreaRef.current.scrollHeight, behavior: 'smooth' });
     setIsAtBottom(true);
   }, []);
+
+  const handleMessageAreaContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
+    const items = buildMessageAreaContextMenu();
+    if (!items.some((item) => item.isShown)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    const { clientX: x, clientY: y } = e;
+    showContextMenu(x, y, 'right-bottom', items);
+  };
 
   const handleInputPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
     const items = e.clipboardData.items;
@@ -170,6 +188,13 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     }
   };
 
+  const sendInput = () => {
+    if (!canSend || isComposingRef.current) return;
+    sendMessage(target.userId, { type: 'dm', content: messageInput });
+    editor?.chain().setContent('').setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
+    syncStyles();
+  };
+
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (isWarning) return;
     if (isComposingRef.current) return;
@@ -177,11 +202,12 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
 
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (messageInput.trim().length === 0) return;
-      sendMessage(target.userId, { type: 'dm', content: messageInput });
-      editor?.chain().setContent('').setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
-      syncStyles();
+      sendInput();
     }
+  };
+
+  const handleSendButtonClick = () => {
+    sendInput();
   };
 
   const handleInputCompositionStart = () => {
@@ -241,20 +267,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     scrollToBottom();
   };
 
-  const handleApplyFriendButtonClick = () => {
-    openApplyFriend(user.userId, target.userId);
-  };
-
-  const handleBlockUserButtonClick = () => {
-    blockUser(target.userId, target.name);
-  };
-
-  const handleUnblockUserButtonClick = () => {
-    unblockUser(target.userId, target.name);
-  };
-
-  const handleReportButtonClick = () => {
-    window.open(`${Env.get().WEBSITE_PUBLIC_URL}/report?type=user&id=${encodeURIComponent(target.userId)}`, '_blank');
+  const handleCloseNoticeButtonClick = () => {
+    setIsNoticeClosed(true);
   };
 
   const handleTargetAvatarClick = () => {
@@ -305,11 +319,9 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
     });
   };
 
-  const handleEmojiPickerClick = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
+  const handleEmojiPickerClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     const { left: x, top: y } = e.currentTarget.getBoundingClientRect();
-    showEmojiPicker(x, y, 'right-top', e.currentTarget as HTMLElement, true, fontSizeRef.current, textColorRef.current, handleEmojiSelect, handleFontSizeChange, handleTextColorChange);
+    showEmojiPicker(x, y, 'right-top', e.currentTarget, true, fontSizeRef.current, textColorRef.current, handleEmojiSelect, handleFontSizeChange, handleTextColorChange);
   };
 
   useEffect(() => {
@@ -373,120 +385,110 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ targ
   }, [target.userId]);
 
   return (
-    <div className="popup-wrapper">
+    <div className="popup-wrapper direct-message">
       <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileInputChange} />
-      <div className="flex flex-col items-start w-full px-[10px] pb-[5px] text-secondary-color bg-main-color bg-(image:--header-image) bg-no-repeat bg-position-[0_-30px] bg-cover">
-        <div className="min-h-[20px] ml-[18px]">{target.signature}</div>
-        <div className="flex gap-[5px] [justify-content:left] ml-[18px] [-webkit-app-region:no-drag]">
-          {!isFriend ? (
-            <div
-              className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/AddContact.svg')]"
-              onClick={handleApplyFriendButtonClick}
-            />
-          ) : (
-            <>
-              {!isBlocked ? (
-                <div
-                  className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/BlockUser.svg')]"
-                  onClick={handleBlockUserButtonClick}
-                />
-              ) : (
-                <div
-                  className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/UnblockUser.svg')]"
-                  onClick={handleUnblockUserButtonClick}
-                />
-              )}
-            </>
-          )}
-          <div className="inline-block min-w-[30px] min-h-[30px] align-middle cursor-pointer bg-no-repeat bg-center bg-contain bg-[url('/im/report.svg')]" onClick={handleReportButtonClick} />
-        </div>
-      </div>
-      <div className="popup-body">
-        <div className="flex flex-col items-center justify-between w-fit h-full p-[10px] border-r border-border">
-          <div className="flex flex-col gap-[5px]">
-            <div
-              className={`relative w-[100px] h-[100px] m-[10px] cursor-pointer before:absolute before:-top-[10px] before:-left-[10px] before:z-1 before:min-w-[120px] before:min-h-[120px] before:content-[''] before:bg-[url('/im/logoframe.svg')] before:bg-no-repeat before:bg-center before:bg-cover ${isFriend && !isOffline ? '' : 'grayscale'}`}
-              onClick={handleTargetAvatarClick}
-            >
-              <Image src={target.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="target_avatar" width={100} height={100} loading="lazy" draggable="false" />
+      <PersonHeader id={id} userId={user.userId} target={target} isFriend={isFriend} isBlocked={isBlocked} />
+      <div className="relative flex flex-1 flex-col min-h-0">
+        <div className="absolute inset-x-0 -top-px h-[50px] bg-card-background [border-image:url('/im/jianbian_bkg.png')_18_10_2_fill/18px_10px_2px]" />
+        <div className="relative flex flex-1 min-h-0 [border-image:url('/im/normal_bkg.png')_23_10_10_fill/23px_10px_10px]">
+          <div className="flex shrink-0 flex-col justify-between w-[140px] pt-[10px] px-[10px] pb-[11px]">
+            <div className="flex flex-col gap-[5px]">
+              <PersonAvatar avatarUrl={target.avatarUrl} alt="target_avatar" isGray={!isOnlineFriend} onClick={handleTargetAvatarClick} />
+              {hasVip && <div className={`vip-icon-big vip-${target.vip} h-[16px] ml-[8px]`} />}
+              <div className="flex w-[120px] min-h-[65px] pl-[8px]">
+                <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={false} />
+                {hasBadges && (
+                  <>
+                    <div className="shrink-0 w-px h-[14px] mr-[5px] ml-[7px] bg-[url('/im/vsplitter.png')]" />
+                    <BadgeList badges={badges} position="left-bottom" direction="right-bottom" maxDisplay={13} isGridLayout={true} />
+                  </>
+                )}
+              </div>
             </div>
-            {hasVip && <div className={`vip-icon-big vip-${target.vip}`} />}
-            <div className="flex flex-nowrap">
-              <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={false} />
-              {hasBadges ? <div className="w-[2px] h-[15px] mx-[10px] bg-[url('/mf_spliter.svg')] bg-cover" /> : ''}
-              <BadgeList badges={target.badges} position="left-bottom" direction="right-bottom" maxDisplay={13} isGridLayout={true} />
-            </div>
+            <PersonAvatar avatarUrl={user.avatarUrl} alt="user_avatar" onClick={handleUserAvatarClick} />
           </div>
-          <div>
-            <div
-              className="relative w-[100px] h-[100px] m-[10px] cursor-pointer before:absolute before:-top-[10px] before:-left-[10px] before:z-1 before:min-w-[120px] before:min-h-[120px] before:content-[''] before:bg-[url('/im/logoframe.svg')] before:bg-no-repeat before:bg-center before:bg-cover"
-              onClick={handleUserAvatarClick}
-            >
-              <Image src={user.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="user_avatar" width={100} height={100} loading="lazy" draggable="false" />
-            </div>
-          </div>
-        </div>
-        <div className="flex flex-1 flex-col min-w-0 min-h-0">
-          <div className="relative">
+          <div className="shrink-0 w-px mt-[2px] bg-message-window-line" />
+          <div className="flex flex-1 flex-col min-w-0">
             {isOnlineFriend && targetCurrentServer && (
-              <div
-                className="group flex items-center w-full h-[22px] after:absolute after:-bottom-px after:left-1/2 after:w-full after:h-[22px] after:content-[''] after:bg-[url('/im/serverin_bkg.svg')] after:bg-no-repeat after:bg-center after:bg-contain after:[transform:translateX(-50%)] cursor-pointer"
-                onClick={handleServerNameClick}
-              >
-                <div className="min-w-[14px] min-h-[14px] ml-[10px] bg-no-repeat bg-position-[0_0] bg-contain bg-[url('/im/server_in.svg')]" />
-                <div className="w-full ml-[5px] group-hover:underline">{targetCurrentServer.name}</div>
-              </div>
-            )}
-            {!isOnlineFriend && (
-              <div className="flex items-center w-full h-[22px] after:absolute after:-bottom-px after:left-1/2 after:w-full after:h-[22px] after:content-[''] after:bg-[url('/im/serverin_bkg.svg')] after:bg-no-repeat after:bg-center after:bg-contain after:[transform:translateX(-50%)]">
-                {!isFriend && <div className="w-full ml-[5px]">{t('non-friend-message')}</div>}
-                {isFriend && isOffline && <div className="w-full ml-[5px]">{t('non-online-message')}</div>}
-              </div>
-            )}
-            {target.isVerified ? (
-              <div className="flex items-center w-full h-[22px] after:absolute after:-bottom-px after:left-1/2 after:w-full after:h-[22px] after:content-[''] after:bg-[url('/im/serverin_bkg.svg')] after:bg-no-repeat after:bg-center after:bg-contain after:[transform:translateX(-50%)]">
-                <div className="w-[17px] h-[16px] min-w-[14px] min-h-[14px] ml-[10px] [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover" />
-                <div className="flex items-center w-full ml-[5px]">
-                  <span className="text-text-color-quaternary">{t('official-title')}</span>
-                  <span className="ml-[10px] text-text-official">{t('is-official')}</span>
+              <div className={`${INFO_ROW_CLASS} gap-[7px]`}>
+                <div className="shrink-0 w-[12px] h-[12px] mt-[3px] bg-[url('/im/server_in.png')] bg-no-repeat" />
+                <div className="mr-[60px] truncate leading-[20px] cursor-pointer hover:underline" onClick={handleServerNameClick}>
+                  {targetCurrentServer.name}
                 </div>
               </div>
-            ) : null}
-          </div>
-          <div ref={messageAreaRef} onScroll={handleScroll} className="flex flex-[5] flex-col pt-[10px] px-[10px] pb-0 overflow-x-hidden overflow-y-scroll">
-            <MessageContent messages={directMessages} />
-            <div className="min-h-[10px]" />
-            <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={handleUnreadMessageAlertClick} />
-          </div>
-          <div className="flex flex-col w-full h-[150px] overflow-hidden">
-            <div className="flex justify-between min-w-full min-h-[30px] bg-[url('/tool_bkg.svg')] bg-no-repeat bg-position-[0_0] bg-size-[100%] border-y border-border">
-              <div className="flex items-center ml-[5px]">
-                <div className="min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/FaceButton.svg')]" onMouseDown={handleEmojiPickerClick} />
-                <div className="min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/ScreenShot.svg')]" onClick={handleScreenShotButtonClick} />
-                <div
-                  className={`min-w-[18px] min-h-[18px] mr-[10px] cursor-pointer bg-position-[0_0] bg-[url('/im/Nudge.svg')] ${!isFriend || !canShakeWindow ? 'disabled' : ''}`}
-                  onClick={handleShakeWindowButtonClick}
+            )}
+            {!isOnlineFriend && !isNoticeClosed && (
+              <div className="flex shrink-0 gap-[5px] items-start min-h-[28px] pt-[10px] px-[5px] pb-[2px] text-text-color-secondary">
+                <div className="flex-1 min-w-0 leading-[16px]">{t(isFriend ? 'non-online-message' : 'non-friend-message')}</div>
+                <button
+                  type="button"
+                  className="shrink-0 w-[11px] h-[10px] mt-[2px] cursor-pointer bg-transparent bg-[url('/im/FileClose.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-11px_0]"
+                  aria-label={t('close')}
+                  data-tooltip={t('close')}
+                  onClick={handleCloseNoticeButtonClick}
                 />
               </div>
-              <div className="flex items-center ml-[5px]">
-                <div
-                  className="flex items-center w-auto h-full mr-[15px] cursor-pointer before:min-w-[18px] before:min-h-[18px] before:mr-[3px] before:content-[''] before:bg-[url('/im/history.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-contain"
-                  onClick={handleMessageHistoryButtonClick}
-                >
-                  {t('message-history')}
-                </div>
+            )}
+            {target.isVerified && (
+              <div className={`${INFO_ROW_CLASS} gap-[5px]`}>
+                <div className="shrink-0 w-[17px] h-[16px] mt-px [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover" />
+                <div className="shrink-0 leading-[20px] text-text-color-quaternary">{t('official-title')}</div>
+                <div className="ml-[5px] truncate leading-[20px] text-text-official">{t('is-official')}</div>
               </div>
+            )}
+            <div
+              ref={messageAreaRef}
+              className="flex flex-1 flex-col min-h-0 mt-[10px] ml-[5px] px-[5px] overflow-x-hidden overflow-y-scroll"
+              onScroll={handleScroll}
+              onContextMenu={handleMessageAreaContextMenu}
+            >
+              <MessageContent messages={directMessages} />
+              <div className="min-h-[10px]" />
+              <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={handleUnreadMessageAlertClick} />
             </div>
-            <EditorContent
-              editor={editor}
-              placeholder={t('input-message')}
-              className={`block flex-1 p-[8px] overflow-auto resize-none [&_div]:h-full markdown-content break-all ${isWarning ? 'border! border-text-warning!' : 'border-none!'}`}
-              onPaste={handleInputPaste}
-              onKeyDown={handleInputKeyDown}
-              onCompositionStart={handleInputCompositionStart}
-              onCompositionEnd={handleInputCompositionEnd}
-              maxLength={MAX_INPUT_LENGTH}
-            />
+            <div className="flex shrink-0 gap-[5px] h-[26px] pt-[2px] pr-[10px] pl-[8px] [border-image:url('/im/font-bar.png')_1_2_1_300_fill/1px_2px_1px_300px]">
+              <button
+                type="button"
+                className="message-tool-button before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/FontButton.png')]"
+                aria-label={t('font')}
+                data-tooltip={t('font')}
+                disabled
+              />
+              <button
+                type="button"
+                className="message-tool-button before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/FaceButton.png')]"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={handleEmojiPickerClick}
+              />
+              <button type="button" className="message-tool-button before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/ScreenShot.png')]" onClick={handleScreenShotButtonClick} />
+              <button
+                type="button"
+                className="message-tool-button before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/im/Nudge.png')]"
+                onClick={handleShakeWindowButtonClick}
+                disabled={!isFriend || !canShakeWindow}
+              />
+              <button
+                type="button"
+                className="message-tool-button gap-[5px] w-auto h-[24px] px-[4px] ml-auto text-text-toolbar hover:text-text-color-secondary before:shrink-0 before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/im/history.png')]"
+                onClick={handleMessageHistoryButtonClick}
+              >
+                {t('message-history')}
+              </button>
+            </div>
+            <div className="flex shrink-0 gap-[5px] h-[91px] py-[3px] pr-[10px] [border-image:url('/im/input_bkg.png')_10_fill/10px]">
+              <EditorContent
+                editor={editor}
+                placeholder={t('input-message')}
+                className={`block flex-1 min-w-0 px-[8px] py-[5px] overflow-auto resize-none [&_div]:h-full markdown-content break-all ${isWarning ? 'border! border-text-warning!' : 'border-none!'}`}
+                onPaste={handleInputPaste}
+                onKeyDown={handleInputKeyDown}
+                onCompositionStart={handleInputCompositionStart}
+                onCompositionEnd={handleInputCompositionEnd}
+                maxLength={MAX_INPUT_LENGTH}
+              />
+              <SendButton className="self-center mr-[-2px]" isDisabled={!canSend} onClick={handleSendButtonClick} />
+            </div>
+            <div className="shrink-0 h-[26px] bg-[url('/im/textad_bkg.png')] bg-size-[100%_100%]" />
           </div>
         </div>
       </div>

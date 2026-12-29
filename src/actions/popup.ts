@@ -3,6 +3,7 @@ import type * as Types from '@/types';
 import * as ipc from '@/main/ipc';
 
 import { getDirectMessagePopupId } from '@/utils/direct-message';
+import { readImage } from '@/utils/image';
 import { showFailure } from '@/utils/show-failure';
 
 export function openAboutUs(): void {
@@ -10,8 +11,7 @@ export function openAboutUs(): void {
 }
 
 export function openAlertDialog(text: string, callback: () => void): void {
-  ipc.popup.open('dialogAlert', 'dialogAlert', { text });
-  ipc.popup.onSubmit('dialogAlert', callback);
+  ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { text } }, callback);
 }
 
 export async function openApplyFriend(senderId: Types.User['userId'], receiverId: Types.User['userId']): Promise<void> {
@@ -42,9 +42,8 @@ export function openChannelEvent(): void {
   ipc.popup.open('channelEvent', 'channelEvent');
 }
 
-export function openChannelPassword(onSubmit: (password: string) => void): void {
-  ipc.popup.open('channelPassword', 'channelPassword');
-  ipc.popup.onSubmit('channelPassword', onSubmit);
+export function openChannelPassword(channelName: string, onSubmit: (password: string) => void): void {
+  ipc.popup.ask({ type: 'channelPassword', id: 'channelPassword', initialData: { channelName } }, onSubmit);
 }
 
 export function openChannelSetting(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {
@@ -92,17 +91,22 @@ export function openEditNickname(userId: Types.User['userId'], serverId: Types.S
 }
 
 export function openErrorDialog(error: Error, callback: () => void): void {
-  ipc.popup.open('dialogError', 'dialogError', { error });
-  ipc.popup.onSubmit('dialogError', callback);
+  ipc.popup.ask({ type: 'dialogError', id: 'dialogError', initialData: { error } }, callback);
 }
 
 export function openFriendVerification(): void {
   ipc.popup.open('friendVerification', 'friendVerification');
 }
 
-export function openImageCropper(imageUint8Array: Uint8Array, onSubmit: (imageUint8Array: Uint8Array) => void): void {
-  ipc.popup.open('imageCropper', 'imageCropper', { imageUint8Array });
-  ipc.popup.onSubmit('imageCropper', onSubmit);
+export async function openImageCropper(image: Blob, onSubmit: (imageUint8Array: Uint8Array) => void): Promise<void> {
+  const imageUint8Array = await readImage(image);
+
+  if (!imageUint8Array) {
+    ipc.popup.open('dialogError', 'dialogError', { message: 'cannot-read-image', parameter: {} });
+    return;
+  }
+
+  ipc.popup.ask({ type: 'imageCropper', id: 'imageCropper', initialData: { imageUint8Array } }, onSubmit);
 }
 
 export function openInviteFriend(userId: Types.User['userId'], serverId: Types.Server['serverId']): void {
@@ -142,8 +146,7 @@ export function openServerAnnouncement(serverAnnouncement: Types.Server['announc
 }
 
 export function openServerApp(userId: Types.User['userId'], serverId: Types.Server['serverId'], onSubmit: (action: string) => void): void {
-  ipc.popup.open('serverApp', 'serverApp', { userId, serverId });
-  ipc.popup.onSubmit('serverApp', onSubmit);
+  ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: { userId, serverId } }, onSubmit);
 }
 
 export function openServerBroadcast(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {
@@ -154,8 +157,8 @@ export function openServerSetting(userId: Types.User['userId'], serverId: Types.
   ipc.popup.open('serverSetting', 'serverSetting', { userId, serverId });
 }
 
-export function openSystemSetting(userId: Types.User['userId']): void {
-  ipc.popup.open('systemSetting', 'systemSetting', { userId });
+export function openSystemSetting(userId: Types.User['userId'], page?: Types.SystemSettingPage): void {
+  ipc.popup.open('systemSetting', 'systemSetting', { userId, page });
 }
 
 export function openUserInfo(targetId: Types.User['userId']): void {

@@ -55,25 +55,35 @@ const { default: SocketManager } = await import('@/providers/SocketManager');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
 const { clearCurrentServer, setUser, store } = await import('@/store');
 
-// Opens the App for a user who is in no server. Main Service is the test: it reads what was sent and answers with receive().
-export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: true, data: { serverId, properties: { serverPermissionLevel: 1 } } }) } = {}) {
+// Opens the App for a user who is in no server, unless fetchMyUser says otherwise. Main Service is the test: it reads what was sent and answers with receive().
+export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: true, data: { serverId, properties: { serverPermissionLevel: 1 } } }), ...reads } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
   const listeners = new Map();
   const sent = [];
   const dialogs = [];
+  const popups = [];
+  const questions = {};
   const user = { userId: 'me', currentServerId: null, currentChannelId: null };
   let loading;
 
   bridge = {
-    eventEmitter: { removeAllListeners: noop },
     listen: (channel, callback) => {
       listeners.set(channel, (listeners.get(channel) ?? new Set()).add(callback));
       return () => listeners.get(channel).delete(callback);
     },
     socketSend: (event, payload) => sent.push([event, payload]),
-    openPopup: (type, id, data) => dialogs.push([type, data.message]),
+    openPopup: (type, id, data) => {
+      dialogs.push([type, data.message]);
+      popups.push([type, data]);
+    },
+    askPopup: (type, id, data) => {
+      bridge.openPopup(type, id, data);
+      return new Promise((resolve) => (questions[id] = resolve));
+    },
+    logout: () => void sent.push(['logout']),
     fetchMyUser: async () => ({ ok: true, data: user }),
     fetchServer,
+    ...reads,
   };
 
   store.dispatch(setUser(user));
@@ -92,6 +102,9 @@ export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: 
   return {
     sent,
     dialogs,
+    popups,
+    // What the user does with a popup that asked something: null closes it.
+    answer: (id, answer) => act(async () => questions[id](answer)),
     enter: (serverId) => act(async () => loading.loadServer(serverId, `display-${serverId}`)),
     receive: (channel, ...args) => act(async () => listeners.get(channel)?.forEach((callback) => callback(...args))),
     close: () => act(async () => overlay.onClose()),

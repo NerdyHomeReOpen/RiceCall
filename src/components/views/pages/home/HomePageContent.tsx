@@ -82,7 +82,7 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
 
   return (
     <>
-      <div className="w-full max-w-[900px]">
+      <div className="w-full max-w-[808px]">
         <div className="group/banner relative flex aspect-[3/1] overflow-hidden rounded-[5px] transition-all duration-200 ease-[ease-in-out] hover:shadow-soft hover:transform-[scale(1.01)]">
           <div ref={containerRef} className="flex flex-row w-full h-full overflow-x-auto scroll-smooth snap-x snap-mandatory [&::-webkit-scrollbar]:hidden">
             {sortedAnnouncements.length > 0 ? (
@@ -120,12 +120,8 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
           )}
         </div>
       </div>
-      <div className="w-full max-w-[900px]">
-        <ServerList title={t('recommend-server')} servers={filteredRecommendServers} />
-      </div>
-      <div className="w-full max-w-[900px]">
-        <ServerList title={t('official-server')} servers={filteredOfficialServers} />
-      </div>
+      <ServerList title={t('recommend-server')} servers={filteredRecommendServers} />
+      <ServerList title={t('official-server')} servers={filteredOfficialServers} />
     </>
   );
 });

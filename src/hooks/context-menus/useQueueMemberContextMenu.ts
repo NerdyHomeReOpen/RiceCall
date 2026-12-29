@@ -27,6 +27,9 @@ import { ContextMenu } from '@/utils/context-menu';
 
 import { useMemberManagementContextMenu } from './useMemberManagementContextMenu';
 
+// Positions count from the one who is speaking, at 0.
+const SECOND_QUEUE_POSITION = 1;
+
 interface UseQueueMemberContextMenuProps {
   user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
   currentServer: Pick<Types.MyServer, 'serverId' | 'properties' | 'lobbyId'>;
@@ -79,8 +82,11 @@ export const useQueueMemberContextMenu = ({
       .addIncreaseQueueTimeOption({ isShown: canIncreaseQueueTime }, () => increaseMemberQueueTime(queueMember.userId, currentServer.serverId, currentChannel.channelId))
       .addMoveUpQueueOption({ isShown: canMoveUpQueue }, () => moveMemberQueuePositionUp(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.position - 1))
       .addMoveDownQueueOption({ isShown: canMoveDownQueue }, () => moveMemberQueuePositionDown(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.position + 1))
+      .addMoveToSecondQueuePositionOption({ isShown: canMoveUpQueue }, () => moveMemberQueuePositionUp(queueMember.userId, currentServer.serverId, currentChannel.channelId, SECOND_QUEUE_POSITION))
       .addRemoveFromQueueOption({ isShown: isChannelMod }, () => removeMemberFromQueue(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.name))
       .addClearQueueOption({ isShown: isChannelMod }, () => clearQueue(currentServer.serverId, currentChannel.channelId))
+      .addSeparator()
+      .addShareMicWithUserOption({ isShown: isChannelMod })
       .addSeparator()
       .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(queueMember.userId))
       .addViewProfileOption({ isShown: true }, () => openUserInfo(queueMember.userId))

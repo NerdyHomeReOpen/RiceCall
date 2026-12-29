@@ -19,12 +19,11 @@ interface UserInfoCardProps {
 }
 
 const VIP_BACKGROUNDS: Record<number, string> = {
-  0: "bg-[url('/channel/ucard_vip0_bg.svg')]",
-  1: "bg-[url('/channel/ucard_vip1_bg.svg')]",
-  2: "bg-[url('/channel/ucard_vip2_bg.svg')]",
-  3: "bg-[url('/channel/ucard_vip3_bg.svg')]",
-  4: "bg-[url('/channel/ucard_vip4_bg.svg')]",
-  5: "bg-[url('/channel/ucard_vip5_bg.svg')]",
+  1: "bg-[url('/channel/ucard_vip1_bg.png')]",
+  2: "bg-[url('/channel/ucard_vip2_bg.png')]",
+  3: "bg-[url('/channel/ucard_vip3_bg.png')]",
+  4: "bg-[url('/channel/ucard_vip4_bg.png')]",
+  5: "bg-[url('/channel/ucard_vip5_bg.png')]",
 };
 
 const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction, member }) => {
@@ -74,6 +73,54 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
     setIsVisible(true);
   }, [x, y, direction]);
 
+  if (!hasVip) {
+    return (
+      <div
+        ref={cardRef}
+        className="user-info-card-container absolute z-10000 flex flex-col w-[275px] h-[190px] pt-[11px] overflow-hidden bg-user-card-background border border-(--tinted-user-card-border) rounded-[3px]"
+        style={isVisible ? { top: cardY, left: cardX } : { opacity: 0 }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="flex shrink-0 gap-[5px] items-start h-[85px] px-[10px]">
+          <Image
+            className="shrink-0 box-border w-[72px] h-[72px] p-px user-card-avatar"
+            src={member.avatarUrl || DEFAULT_USER_AVATAR_URL}
+            alt="user_avatar"
+            width={70}
+            height={70}
+            loading="lazy"
+            draggable="false"
+          />
+          <div className="shrink-0 w-[157px] pl-[5px] leading-[16px]">
+            <div className="h-[20px] truncate text-user-card-name">{member.name}</div>
+            <div className="line-clamp-3 break-words text-user-card-note">{member.signature}</div>
+          </div>
+          <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} />
+        </div>
+        <div className="shrink-0 h-px mx-[5px] bg-popup-line" />
+        <div className="shrink-0 h-[65px] px-[10px] pt-[5px]">
+          {member.properties.nickname && (
+            <div className="flex gap-[5px] items-start h-[20px] leading-[16px]">
+              <div className="shrink-0 w-[16px] h-[16px] bg-[url('/groupcard.png')] bg-no-repeat bg-center" />
+              <div className="truncate text-user-card-name">{member.properties.nickname}</div>
+            </div>
+          )}
+          <div className="flex gap-[5px] items-center h-[20px]">
+            <div className={`shrink-0 mr-[2px] permission-${member.gender} permission-lv-${member.properties.effectivePermissionLevel}`} />
+            <div className="truncate text-user-card-role before:content-['['] after:content-[']']">{getPermissionText(member.properties.effectivePermissionLevel)}</div>
+          </div>
+          <div className="flex items-center h-[20px]">
+            <div>{t('card-contribution')}:</div>
+            <div className="text-user-card-note">{member.properties.contribution}</div>
+          </div>
+        </div>
+        <div className="shrink-0 h-[26px] p-[5px] bg-(--tinted-user-card-badges) [--badge-gap:5px]">
+          <BadgeList badges={badges} position="left-bottom" direction="right-bottom" maxDisplay={12} />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div
       ref={cardRef}
@@ -87,11 +134,11 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
           <div className="flex flex-1 flex-col justify-between h-full pl-[10px] overflow-hidden">
             <div className="flex flex-col gap-[5px]">
               <div className="flex items-center justify-between">
-                <div className={`truncate ${hasVip ? 'text-text-vip-name' : 'text-text-username'}`}>{member.name}</div>
+                <div className="truncate text-text-vip-name">{member.name}</div>
                 <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} showTooltip={false} />
               </div>
               <div className={`vip-icon-big vip-${member.vip}`} />
-              {hasVip && <div className="text-text-warning">{t('vip-upgrade-boost-message', { '0': vipBoost.toString() })}</div>}
+              <div className="text-text-warning">{t('vip-upgrade-boost-message', { '0': vipBoost.toString() })}</div>
             </div>
             <div className="flex flex-col">
               <div className="text-text-color-quaternary">{`${t('level')} ${member.level} (${member.xp}/${member.requiredXp})`}</div>
@@ -102,7 +149,7 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
           </div>
         </div>
         <div className="flex flex-col">
-          <div className="flex items-center mb-[5px] not-empty:before:block not-empty:before:min-w-[16px] not-empty:before:min-h-[16px] not-empty:before:mr-[5px] not-empty:before:content-[''] not-empty:before:object-cover not-empty:before:bg-[url('/channel/groupcard.svg')] not-empty:before:bg-no-repeat not-empty:before:bg-position-[0_0] not-empty:before:bg-contain">
+          <div className="flex items-center mb-[5px] not-empty:before:block not-empty:before:min-w-[16px] not-empty:before:min-h-[16px] not-empty:before:mr-[5px] not-empty:before:content-[''] not-empty:before:object-cover not-empty:before:bg-(image:--tinted-user-card-nickname) not-empty:before:bg-no-repeat not-empty:before:bg-position-[0_0] not-empty:before:bg-contain">
             {member.properties.nickname && <div className="truncate text-text-username">{member.properties.nickname}</div>}
           </div>
           <div className="flex items-center">
@@ -110,9 +157,9 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
               <div className={`permission-${member.gender} permission-lv-${member.properties.effectivePermissionLevel}`} />
               <div className="text-text-permission before:content-['['] after:content-[']']">{getPermissionText(member.properties.effectivePermissionLevel)}</div>
             </div>
-            <div className="min-w-[2px] min-h-[12px] mx-[5px] bg-[url('/icon_v_split.svg')] bg-no-repeat bg-position-[0_0] bg-auto" />
+            <div className="min-w-[2px] min-h-[12px] mx-[5px] bg-[url('/icon_v_split.png')] bg-no-repeat bg-position-[0_0] bg-auto" />
             <div className="flex items-center">
-              <div>{t('contribution')}:</div>
+              <div>{t('card-contribution')}:</div>
               <div className="text-text-color-quaternary">{member.properties.contribution}</div>
             </div>
           </div>

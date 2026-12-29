@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import type * as Types from '@/types';
 import { RelationStatus } from '@/types';
 
-import { openDirectMessage, openUserInfo, openApplyFriend, openEditFriendNote, editFriend, unblockUser, blockUser, deleteFriend, deleteFriendApplication } from '@/actions';
+import { openDirectMessage, openUserInfo, openApplyFriend, openEditFriendNote, editFriend, inviteFriendsToServer, unblockUser, blockUser, deleteFriend, deleteFriendApplication } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 
@@ -12,9 +12,20 @@ interface UseFriendTabContextMenuProps {
   friend: Pick<Types.MyFriend, 'userId' | 'name' | 'properties'>;
   friendGroups: Types.MyFriendGroup[];
   defaultFriendGroup: Types.MyFriendGroup;
+  currentServer: Pick<Types.MyServer, 'serverId' | 'name' | 'specialId' | 'displayId'>;
+  canJoinFriendServer: boolean;
+  onJoinFriendServer: () => void;
 }
 
-export const useFriendTabContextMenu = ({ user, friend, friendGroups, defaultFriendGroup }: UseFriendTabContextMenuProps): Types.ContextMenuBuilder => {
+export const useFriendTabContextMenu = ({
+  user,
+  friend,
+  friendGroups,
+  defaultFriendGroup,
+  currentServer,
+  canJoinFriendServer,
+  onJoinFriendServer,
+}: UseFriendTabContextMenuProps): Types.ContextMenuBuilder => {
   const isSelf = friend.userId === user.userId;
   const isFriend = friend.properties.relationStatus === RelationStatus.Friend;
   const isStranger = friend.properties.relationStatus === RelationStatus.Stranger;
@@ -22,7 +33,9 @@ export const useFriendTabContextMenu = ({ user, friend, friendGroups, defaultFri
   const canAddFriend = !isSelf && !isFriend;
   const canEditNote = !isSelf && isFriend;
   const canSetPermission = !isSelf && isFriend;
+  const canInviteToServer = !isSelf && isFriend && !friend.properties.isBlocked;
   const canEditFriendGroup = !isSelf && !isStranger && !friend.properties.isBlocked;
+  const canRemoveFromFriendGroup = canEditFriendGroup && !!friend.properties.friendGroupId;
   const canDeleteFriend = !isSelf && isFriend;
   const canDeleteFriendApplication = !isSelf && isPending;
 
@@ -39,19 +52,42 @@ export const useFriendTabContextMenu = ({ user, friend, friendGroups, defaultFri
 
     return new ContextMenu()
       .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(friend.userId))
+      .addStartTemporaryChatOption({ isShown: !isSelf && isFriend })
       .addViewProfileOption({ isShown: true }, () => openUserInfo(friend.userId))
       .addAddFriendOption({ isShown: canAddFriend }, () => openApplyFriend(user.userId, friend.userId))
       .addEditNoteOption({ isShown: canEditNote }, () => openEditFriendNote(user.userId, friend.userId))
       .addSeparator()
+      .addJoinFriendServerOption({ isShown: !isSelf && isFriend, isDisabled: !canJoinFriendServer }, onJoinFriendServer)
+      .addInviteFriendToCurrentServerOption({ isShown: canInviteToServer, isDisabled: !currentServer.serverId }, () => inviteFriendsToServer([friend.userId], currentServer))
+      .addSeparator()
       .addPermissionSettingOption({ isShown: canSetPermission, isDisabled: true, onHideOrShowOnlineClick: () => {}, onNotifyFriendOnlineClick: () => {} })
       .addEditFriendFriendGroupOption({ isShown: canOpenFriendGroups }, friendGroupItems)
+      .addRemoveFromFriendGroupOption({ isShown: canRemoveFromFriendGroup }, () => editFriend(friend.userId, { friendGroupId: null }))
       .addBlockUserOption({ isShown: !isSelf, isBlocked: friend.properties.isBlocked }, () =>
         friend.properties.isBlocked ? unblockUser(friend.userId, friend.name) : blockUser(friend.userId, friend.name),
       )
       .addDeleteFriendOption({ isShown: canDeleteFriend }, () => deleteFriend(friend.userId, friend.name))
       .addDeleteFriendApplicationOption({ isShown: canDeleteFriendApplication }, () => deleteFriendApplication(friend.userId))
       .build();
-  }, [user, friend, friendGroups, defaultFriendGroup, isSelf, canAddFriend, canEditNote, canSetPermission, canEditFriendGroup, canDeleteFriend, canDeleteFriendApplication]);
+  }, [
+    user,
+    friend,
+    friendGroups,
+    defaultFriendGroup,
+    currentServer,
+    canJoinFriendServer,
+    onJoinFriendServer,
+    isSelf,
+    isFriend,
+    canAddFriend,
+    canEditNote,
+    canSetPermission,
+    canInviteToServer,
+    canEditFriendGroup,
+    canRemoveFromFriendGroup,
+    canDeleteFriend,
+    canDeleteFriendApplication,
+  ]);
 
   return { buildContextMenu };
 };

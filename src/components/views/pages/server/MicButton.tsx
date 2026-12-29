@@ -15,6 +15,9 @@ import { useContextMenu } from '@/providers/ContextMenu';
 import { useAppSelector } from '@/hooks/useStore';
 import { logFailure } from '@/hooks/web-rtc/log-failure';
 
+// The menu has the width of the button, with its shadow on both sides.
+const MENU_SHADOW_WIDTH = 8;
+
 const VOLUME_LEVEL_POSITIONS: Record<number, string> = {
   1: 'bg-[position:-24px_0]',
   2: 'bg-[position:-48px_0]',
@@ -97,24 +100,25 @@ const MicButton: React.FC = React.memo(() => {
   const isSelectionHidden = !isCurrentChannelQueueMode || (permissionLevel < Permission.ChannelMod && isIdling);
 
   const getMicButtonClass = () => {
-    let className =
-      "flex items-center justify-between min-w-[154px] max-w-[154px] min-h-[50px] max-h-[50px] px-[10px] font-[Arial] cursor-pointer bg-no-repeat bg-[position:0_2px] bg-auto hover:bg-[position:-154px_2px] active:bg-[position:-308px_2px] after:block after:min-w-[11px] after:min-h-[7px] after:cursor-pointer after:content-[''] after:bg-no-repeat";
+    // The arrow keeps its place when it is not shown, so that the text stays where it is in every mode. A long text, as in Russian, needs the space
+    // beside it in a narrow window.
+    let className = "mic-button font-[Arial] max-[850px]:gap-[2px] after:shrink-0 after:w-[11px] after:h-[7px] after:content-['']";
 
-    if (isMicTaken) className += " bg-[url('/channel/mic_state_speaking.svg')] after:bg-[position:-22px_0]";
-    else if (isQueuing) className += " bg-[url('/channel/mic_state_queuing.svg')] after:bg-[position:-11px_0]";
-    else className += " bg-[url('/channel/mic_state_menu.svg')] after:bg-[position:0_0]";
+    if (isMicTaken) className += ' speaking after:bg-position-[-22px_0]';
+    else if (isQueuing) className += ' queuing after:bg-position-[-11px_0]';
+    else if (!isSelectionHidden) className += ' menu after:bg-position-[0_0]';
 
-    className += isSelectionHidden ? ' after:bg-none' : " after:bg-[url('/channel/icon_mic_triangle.svg')]";
+    if (!isSelectionHidden) className += " after:bg-[url('/channel/icon_mic_triangle.png')]";
     return className;
   };
 
   const getMicIconClass = () => {
-    let className = 'min-w-[24px] min-h-[30px] bg-no-repeat bg-cover';
+    let className = 'shrink-0 w-[24px] h-[30px] bg-no-repeat';
 
-    if (isMicTaken && !isMicMutedByChannel) className += ` bg-[url('/channel/icon_speaking_vol.svg')] ${VOLUME_LEVEL_POSITIONS[volumeLevel] ?? ''}`;
-    else if (isMicMutedByChannel) className += " bg-[url('/channel/icon_mic_state.svg')] bg-[position:-72px_0]";
-    else if (isQueuing) className += " bg-[url('/channel/icon_mic_state.svg')] bg-[position:-24px_0]";
-    else className += " bg-[url('/channel/icon_mic_state.svg')]";
+    if (isMicTaken && !isMicMutedByChannel) className += ` bg-[url('/channel/icon_speaking_vol.png')] ${VOLUME_LEVEL_POSITIONS[volumeLevel] ?? ''}`;
+    else if (isMicMutedByChannel) className += " bg-[url('/channel/icon_mic_state.png')] bg-[position:-72px_0]";
+    else if (isQueuing) className += " bg-[url('/channel/icon_mic_state.png')] bg-[position:-24px_0]";
+    else className += " bg-[url('/channel/icon_mic_state.png')]";
 
     return className;
   };
@@ -124,7 +128,7 @@ const MicButton: React.FC = React.memo(() => {
       if (!isIdling) {
         const { left: x, top: y } = e.currentTarget.getBoundingClientRect();
 
-        showMicContextMenu(x, y, 'right-top', [
+        showMicContextMenu(x - MENU_SHADOW_WIDTH, y, 'right-top', [
           {
             id: 'untake-mic',
             label: t('untake-mic'),
@@ -135,7 +139,7 @@ const MicButton: React.FC = React.memo(() => {
       } else if (permissionLevel >= Permission.ChannelMod) {
         const { left: x, top: y } = e.currentTarget.getBoundingClientRect();
 
-        showMicContextMenu(x, y, 'right-top', [
+        showMicContextMenu(x - MENU_SHADOW_WIDTH, y, 'right-top', [
           {
             id: 'take-mic-in-queue',
             label: t('take-mic-in-queue'),
@@ -188,18 +192,18 @@ const MicButton: React.FC = React.memo(() => {
   }, []);
 
   const getMicStatusTextClass = () => {
-    if (isMicTaken) return 'text-status-mic-taken';
-    if (isQueuing) return 'text-status-mic-queuing';
-    return 'text-status-mic-idle';
+    if (isMicTaken) return 'text-[14px] text-status-mic-taken';
+    if (isQueuing) return 'text-[14px] text-status-mic-queuing';
+
+    // A long text, as in Spanish, only fits in the smaller size.
+    return `${getMicText().length > 24 ? 'text-[13px] leading-[15px]' : 'text-[18px] leading-[20px]'} font-bold text-status-mic-idle`;
   };
 
   return (
     <div className={getMicButtonClass()} onClick={handleMicButtonClick}>
       <div className={getMicIconClass()} />
-      <div className="flex flex-col items-center">
-        <div className={getMicStatusTextClass()} style={{ fontSize: isIdling ? '17px' : '14px' }}>
-          {getMicText()}
-        </div>
+      <div className="flex-1 min-w-[94px] text-center max-[850px]:min-w-[110px]">
+        <div className={getMicStatusTextClass()}>{getMicText()}</div>
         <div className="text-[12px] text-text-muted">{getMicSubText()}</div>
       </div>
     </div>

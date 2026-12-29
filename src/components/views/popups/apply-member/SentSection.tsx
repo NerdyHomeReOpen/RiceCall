@@ -19,27 +19,30 @@ const SentSection: React.FC<SentSectionProps> = React.memo(({ server, onServerNa
   return (
     <>
       <div className="popup-body">
-        <div className="popup-content col">
-          <div className="row">
-            <div className="relative self-center w-[40px] h-[40px] mr-[5px] before:absolute before:-top-px before:-left-px before:z-1 before:min-w-[42px] before:min-h-[42px] before:content-[''] before:bg-[url('/channel/server_logo_border.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-cover">
+        <div className="dialog-form pr-[15px] pl-[30px]">
+          <div className="flex min-h-[45px]">
+            <div className="dialog-avatar">
               <Image src={server.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={40} height={40} loading="lazy" draggable="false" />
             </div>
-            <div className="flex flex-1 flex-col justify-around h-full">
-              <div className="link-text" onClick={onServerNameLinkClick}>
+            <div className="flex flex-1 flex-col min-w-0 -mb-[4px] pl-[10px]">
+              <div className="label link-text py-[4px] text-text-popup-name" onClick={onServerNameLinkClick}>
                 {server.name}
               </div>
-              <div className="sub-text">{`ID: ${server.specialId || server.displayId}`}</div>
+              <div className="label pt-[5px] pb-[4px] text-text-color-quaternary">{`ID: ${server.specialId || server.displayId}`}</div>
             </div>
           </div>
-          <div className="input-box col">
-            <div className="label">{t('apply-member-note')}</div>
-            <div className="hint-text">{server.applyNotice || t('none')}</div>
+          <div className="flex flex-col">
+            <div className="label py-px">{t('apply-member-note')}</div>
+            <div className="label py-px text-text-popup-hint">{server.applyNotice || t('none')}</div>
           </div>
-          <div className="w-full my-[5px] border-b border-b-border" />
-          <div className="hint-text">{t('member-application-sent')}</div>
+          <div className="h-px bg-popup-line-member" />
+          <div className="flex gap-[4px] mt-[20px]">
+            <div className="dialog-icon success" />
+            <div className="label shrink self-start min-w-0 py-[7px]">{t('member-application-sent')}</div>
+          </div>
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer small gap-[22px] pr-[22px] pb-0">
         <div className="button" onClick={onModifyButtonClick}>
           {t('modify')}
         </div>

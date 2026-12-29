@@ -1,0 +1,104 @@
+import type { BrowserWindow, Rectangle } from 'electron';
+import { screen } from 'electron';
+
+import type * as Types from '@/types';
+
+import Logger from '@/utils/logger';
+
+import { isWindowMaximized } from './electron';
+
+export const MAIN_WINDOW_MIN_SIZE = { width: 806, height: 606 };
+const MAIN_WINDOW_SIZE = { width: 900, height: 620 };
+const HEADER_HEIGHT = 43;
+
+// A user can drag the window with this much of its header.
+const MIN_REACHABLE_WIDTH = 100;
+
+// Windows counts the invisible border for resizing as part of the window, so one that touches the edge of the screen reaches past it.
+const INVISIBLE_BORDER = 16;
+
+const SAVE_DELAY_MS = 500;
+
+type MainWindowState = NonNullable<Types.StoreType['mainWindowState']>;
+
+type MainWindowStore = {
+  get: (key: 'mainWindowState') => MainWindowState | null;
+  set: (key: 'mainWindowState', state: MainWindowState) => void;
+};
+
+const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+
+function isReachable({ x, y, width }: Rectangle, area: Rectangle): boolean {
+  const reachableWidth = Math.min(x + width, area.x + area.width) - Math.max(x, area.x);
+  return reachableWidth >= MIN_REACHABLE_WIDTH && y >= area.y - INVISIBLE_BORDER && y + HEADER_HEIGHT <= area.y + area.height;
+}
+
+// Stays as the user left it unless a screen is gone or got smaller; then the whole window moves onto the nearest one.
+function toVisibleBounds(bounds: Rectangle): Rectangle {
+  const { workArea } = screen.getDisplayMatching(bounds);
+  const isFitting = bounds.width <= workArea.width + INVISIBLE_BORDER && bounds.height <= workArea.height + INVISIBLE_BORDER;
+  if (isFitting && screen.getAllDisplays().some((display) => isReachable(bounds, display.workArea))) return bounds;
+  const width = clamp(bounds.width, MAIN_WINDOW_MIN_SIZE.width, Math.max(MAIN_WINDOW_MIN_SIZE.width, workArea.width));
+  const height = clamp(bounds.height, MAIN_WINDOW_MIN_SIZE.height, Math.max(MAIN_WINDOW_MIN_SIZE.height, workArea.height));
+
+  return {
+    x: clamp(bounds.x, workArea.x, Math.max(workArea.x, workArea.x + workArea.width - width)),
+    y: clamp(bounds.y, workArea.y, Math.max(workArea.y, workArea.y + workArea.height - height)),
+    width,
+    height,
+  };
+}
+
+// Remembers the size and place of the main window, and whether it is maximized, for the next start.
+export class MainWindowStateKeeper {
+  private state: MainWindowState | null;
+  private saveTimer: NodeJS.Timeout | null = null;
+
+  constructor(private store: MainWindowStore) {
+    this.state = store.get('mainWindowState');
+  }
+
+  // Without a place Electron opens the window in the middle of the screen.
+  public getInitialBounds(): Partial<Rectangle> {
+    return this.state ? toVisibleBounds(this.state.bounds) : MAIN_WINDOW_SIZE;
+  }
+
+  public isMaximized(): boolean {
+    return this.state?.isMaximized ?? false;
+  }
+
+  public watch(window: BrowserWindow): void {
+    // Electron sizes a new window with the scale of the main screen, which is wrong on a screen with another one.
+    if (this.state) window.setBounds(toVisibleBounds(this.state.bounds));
+
+    const remember = () => this.remember(window);
+    window.on('resize', remember);
+    window.on('move', remember);
+    window.on('maximize', remember);
+    window.on('unmaximize', remember);
+    window.on('enter-full-screen', remember);
+    window.on('leave-full-screen', remember);
+  }
+
+  // Dragging reports every step, so the file is written once it has ended, and at the latest when the App quits.
+  public save(): void {
+    if (!this.saveTimer || !this.state) return;
+    clearTimeout(this.saveTimer);
+    this.saveTimer = null;
+
+    try {
+      this.store.set('mainWindowState', this.state);
+    } catch (e) {
+      new Logger('SYSTEM').error(`Saving the main window state failed: ${e instanceof Error ? e.message : String(e)}`);
+    }
+  }
+
+  // A hidden or minimized window is not where the user put it.
+  private remember(window: BrowserWindow): void {
+    if (!window.isVisible() || window.isMinimized()) return;
+    const isMaximized = isWindowMaximized(window);
+    this.state = { bounds: isMaximized ? window.getNormalBounds() : window.getBounds(), isMaximized };
+    if (this.saveTimer) clearTimeout(this.saveTimer);
+    this.saveTimer = setTimeout(() => this.save(), SAVE_DELAY_MS);
+  }
+}

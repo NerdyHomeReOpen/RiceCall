@@ -49,6 +49,33 @@ export class Node {
     return null;
   }
 
+  get selected() {
+    return this.isSelected === true;
+  }
+
+  // As in a browser, choosing an option of a list leaves the one that was chosen before.
+  set selected(isSelected) {
+    let list = this.parentNode;
+    while (list && list.nodeName !== 'SELECT') list = list.parentNode;
+    if (isSelected && !list?.multiple) list?.options.forEach((option) => (option.isSelected = false));
+    this.isSelected = isSelected;
+  }
+
+  // After a click on a radio button, React looks this way for the others with its name. Knows selectors like [name] too.
+  querySelectorAll(selector) {
+    const name = selector.match(/name=("[^"]*")/)?.[1];
+    const attribute = selector.slice(1, -1);
+    const isMatch = name ? (node) => node.nodeName === 'INPUT' && node.name === JSON.parse(name) : (node) => attribute in node.attributes;
+    const matches = [];
+
+    this.find((node) => {
+      if (isMatch(node)) matches.push(node);
+      return false;
+    });
+
+    return matches;
+  }
+
   insertBefore(node, before) {
     node.parentNode?.removeChild(node);
     const index = before ? this.childNodes.indexOf(before) : this.childNodes.length;
@@ -69,10 +96,40 @@ export class Node {
 
   setAttribute(name, value) {
     this.attributes[name] = String(value);
+
+    // React looks for the chosen option by this property.
+    if (this.nodeName === 'OPTION' && name === 'value') this.value = String(value);
   }
 
   removeAttribute(name) {
     delete this.attributes[name];
+  }
+
+  getAttribute(name) {
+    return this.attributes[name] ?? null;
+  }
+
+  focus() {
+    document.activeElement = this;
+  }
+
+  capturedPointers = new Set();
+  setPointerCapture = (pointerId) => void this.capturedPointers.add(pointerId);
+  hasPointerCapture = (pointerId) => this.capturedPointers.has(pointerId);
+
+  // None for an element that is hidden or not on the page. Knows the style of an element, not its classes.
+  getClientRects() {
+    if (this === document.body) return [this.getBoundingClientRect()];
+    return this.style.display !== 'none' && this.parentNode?.getClientRects().length ? [this.getBoundingClientRect()] : [];
+  }
+
+  contains(node) {
+    return !!node && (node === this || this === document || this.contains(node.parentNode));
+  }
+
+  // Knows selectors like [name] only.
+  closest(selector) {
+    return selector.slice(1, -1) in this.attributes ? this : (this.parentNode?.closest(selector) ?? null);
   }
 
   addEventListener(type, listener, options) {
@@ -83,9 +140,9 @@ export class Node {
     this.listeners = this.listeners.filter((entry) => entry.type !== type || entry.listener !== listener);
   }
 
-  dispatch(type, relatedTarget = null) {
+  dispatch(type, relatedTarget = null, details = {}) {
     let isStopped = false;
-    const event = { type, target: this, relatedTarget, bubbles: true, timeStamp: 0, preventDefault: noop, stopPropagation: () => void (isStopped = true) };
+    const event = { preventDefault: noop, ...details, type, target: this, relatedTarget, bubbles: true, timeStamp: 0, stopPropagation: () => void (isStopped = true) };
     const path = [];
     for (let node = this; node; node = node.parentNode) path.push(node);
 

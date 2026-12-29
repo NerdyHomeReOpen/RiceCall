@@ -156,33 +156,22 @@ const LISTEN_CHANNELS = new Set([
   'speaking-mode',
   'status-auto-idle-minutes',
   'store-state',
+  'text-field-menu',
   'unmaximize',
   'update-channel',
   'update-check-interval',
   'userUpdate',
 ]);
 
-// Every popup answers on a channel of its own, named after its id.
-const POPUP_SUBMIT_PREFIX = 'popup-submit-';
-
 /** @type {(channel: string, isAllowed: boolean) => void} */
 function assertAllowed(channel, isAllowed) {
   if (!isAllowed) throw new Error(`Channel is not allowed: ${channel}`);
 }
 
-/** @type {import('@/types/preload').EventEmitterHandlers} */
-const eventEmitterHandlers = {
-  removeAllListeners: (channel) => {
-    assertAllowed(channel, channel.startsWith(POPUP_SUBMIT_PREFIX));
-    ipcRenderer.removeAllListeners(channel);
-  },
-};
-
 /** @type {import('@/types/preload').IpcRendererHandlers} */
 const ipcRendererHandlers = {
-  eventEmitter: eventEmitterHandlers,
   listen: (channel, listener) => {
-    assertAllowed(channel, LISTEN_CHANNELS.has(channel) || channel.startsWith(POPUP_SUBMIT_PREFIX));
+    assertAllowed(channel, LISTEN_CHANNELS.has(channel));
 
     /** @type {(event: import('electron').IpcRendererEvent, ...args: any[]) => void} */
     const wrappedListener = (_, ...args) => listener(.../** @type {Parameters<typeof listener>} */ (args));
@@ -205,8 +194,10 @@ const ipcRendererHandlers = {
   windowMinimize: () => ipcRenderer.send('window-control-minimize'),
   windowMaximize: () => ipcRenderer.send('window-control-maximize'),
   windowUnmaximize: () => ipcRenderer.send('window-control-unmaximize'),
+  getIsWindowMaximized: () => ipcRenderer.sendSync('get-is-window-maximized'),
   windowClose: () => ipcRenderer.send('window-control-close'),
   openPopup: (...args) => ipcRenderer.send('open-popup', ...args),
+  askPopup: (...args) => ipcRenderer.invoke('ask-popup', ...args),
   closePopup: (...args) => ipcRenderer.send('close-popup', ...args),
   closeAllPopups: () => ipcRenderer.send('close-all-popups'),
   popupSubmit: (...args) => ipcRenderer.send('popup-submit', ...args),
@@ -221,6 +212,7 @@ const ipcRendererHandlers = {
   updateDiscordPresence: (...args) => ipcRenderer.send('update-discord-presence', ...args),
   saveRecord: (...args) => ipcRenderer.send('save-record', ...args),
   setTrayTitle: (...args) => ipcRenderer.send('set-tray-title', ...args),
+  editText: (...args) => ipcRenderer.send('edit-text', ...args),
   hideDisclaimerNextTime: () => ipcRenderer.send('hide-disclaimer-next-time'),
   checkForUpdates: () => ipcRenderer.send('check-for-updates'),
   getAppUpdateState: () => ipcRenderer.sendSync('app-update-get-state'),
@@ -307,8 +299,7 @@ const ipcRendererHandlers = {
   uploadImage: (...args) => ipcRenderer.invoke('upload-image', ...args),
   searchServer: (...args) => ipcRenderer.invoke('search-server', ...args),
   searchUser: (...args) => ipcRenderer.invoke('search-user', ...args),
-  fetchManifest: () => ipcRenderer.invoke('fetch-manifest'),
-  fetchLocale: (...args) => ipcRenderer.invoke('fetch-locale', ...args),
+  fetchStrings: (...args) => ipcRenderer.invoke('fetch-strings', ...args),
   fetchCountries: () => ipcRenderer.invoke('fetch-countries'),
   fetchStaffList: () => ipcRenderer.invoke('fetch-staff-list'),
   saveImage: (...args) => ipcRenderer.invoke('save-image', ...args),

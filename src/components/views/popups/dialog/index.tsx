@@ -10,7 +10,6 @@ import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import MarkdownContent from '@/components/features/markdown-content';
 
 import Logger from '@/utils/logger';
-import { fromTags } from '@/utils/tag-converter';
 
 enum DialogIcon {
   ALERT = 'alert',
@@ -26,7 +25,7 @@ type DialogPopupProps = Types.PopupProps<'dialogInfo'> & { iconType: keyof typeo
 const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, text, message, parameter, error }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
-  const formattedMessageContents = fromTags(text ?? t(message ?? error?.message ?? '', parameter));
+  const content = text ?? t(message ?? error?.message ?? '', parameter);
 
   // crypto.randomUUID only exists in secure contexts; getRandomValues also works on plain http.
   const errorId = error ? Array.from(crypto.getRandomValues(new Uint8Array(4)), (byte) => byte.toString(16).padStart(2, '0')).join('') : undefined;
@@ -51,7 +50,7 @@ const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, text
         <div className="dialog-content max-h-full overflow-y-auto">
           <div className={`dialog-icon ${DialogIcon[iconType]}`} />
           <div className="dialog-message">
-            <MarkdownContent markdownText={`${error ? `(${errorId}) ` : ''}${formattedMessageContents}`} />
+            <MarkdownContent markdownText={`${error ? `(${errorId}) ` : ''}${content}`} hasVideos={false} />
           </div>
         </div>
       </div>

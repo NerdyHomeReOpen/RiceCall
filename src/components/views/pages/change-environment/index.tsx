@@ -35,20 +35,19 @@ const ChangeEnvironmentPageComponent: React.FC<ChangeEnvironmentPageProps> = Rea
   };
 
   return (
-    <main className="flex flex-1 flex-col items-center justify-center bg-background-secondary" style={isVisible ? {} : { display: 'none' }}>
-      <main className="flex flex-col gap-[10px] items-center justify-center w-[226px] h-full">
-        <div className="block min-w-[226px] min-h-[54px] bg-[url('/login_logo.svg')] bg-no-repeat bg-center bg-contain" />
-        <div className="grid grid-cols-[repeat(1,1fr)] gap-[10px] justify-items-center w-full max-w-[400px]">
-          {ENVIRONMENT_OPTIONS.map((option) => (
-            <EnvironmentOption key={option.value} option={option} onEnvironmentSelect={handleEnvironmentSelect} />
-          ))}
+    <main className="auth-page" style={isVisible ? {} : { display: 'none' }}>
+      <div className="auth-scroll">
+        <div className="auth-body">
+          <div className="shrink-0 w-[226px] h-[54px] mt-[40px] bg-[url('/login_logo.png')]" />
+          <div className="flex flex-col gap-[18px] mt-[51px]">
+            {ENVIRONMENT_OPTIONS.map((option) => (
+              <EnvironmentOption key={option.value} option={option} onEnvironmentSelect={handleEnvironmentSelect} />
+            ))}
+          </div>
         </div>
-      </main>
-      <div className="flex items-center justify-start w-full px-[15px] py-[10px] mt-auto text-[12px] text-text-color-quaternary bg-footer-background border-t border-t-border">
-        <div
-          className="flex items-end no-underline cursor-pointer hover:text-main-color before:min-w-[14px] before:min-h-[14px] before:mr-[5px] before:align-middle before:content-[''] before:bg-no-repeat before:bg-[position:0_0]"
-          onClick={handleBackToLoginButtonClick}
-        >
+      </div>
+      <div className="auth-footer">
+        <div className="auth-link" onClick={handleBackToLoginButtonClick}>
           {t('back-to-login')}
         </div>
       </div>

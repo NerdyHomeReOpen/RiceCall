@@ -4,10 +4,6 @@ import type { EnvType } from '@/utils/env';
 
 import type * as Types from './index';
 
-export type EventEmitterHandlers = {
-  removeAllListeners: (channel: string) => void;
-};
-
 export type ElectronLogHandlers = {
   info: (...messages: string[]) => void;
   warn: (...messages: string[]) => void;
@@ -15,7 +11,6 @@ export type ElectronLogHandlers = {
 };
 
 export type IpcRendererHandlers = {
-  eventEmitter: EventEmitterHandlers;
   listen: <A extends unknown[]>(channel: string, listener: (...args: A) => void) => () => void;
   socketSend: <T extends keyof Types.ClientToServerEvents>(event: T, ...args: Parameters<Types.ClientToServerEvents[T]>) => void;
   socketEmit: <T extends keyof Types.ClientToServerEventsWithAck>(
@@ -27,11 +22,13 @@ export type IpcRendererHandlers = {
   windowMinimize: (popupId?: string) => void;
   windowMaximize: () => void;
   windowUnmaximize: () => void;
+  getIsWindowMaximized: () => boolean;
   windowClose: () => void;
   openPopup: <T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>, shouldForce?: boolean) => void;
+  askPopup: <T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>) => Promise<Types.PopupAnswer>;
   closePopup: (id: string) => void;
   closeAllPopups: () => void;
-  popupSubmit: (to: string, data?: unknown) => void;
+  popupSubmit: (id: string, data?: unknown) => void;
   receiveDirectMessage: (targetId: Types.User['userId'], event: Types.DirectMessageEvent) => void;
   takeDirectMessages: (popupId: string) => Types.DirectMessageEvent[];
   addAccount: (account: string, data: Types.RememberedAccount & { password: string }) => void;
@@ -43,6 +40,7 @@ export type IpcRendererHandlers = {
   updateDiscordPresence: (presence: Types.DiscordPresence) => void;
   saveRecord: (record: ArrayBuffer) => void;
   setTrayTitle: (title: string) => void;
+  editText: (command: Types.TextFieldCommand) => void;
   hideDisclaimerNextTime: () => void;
   checkForUpdates: () => void;
   getAppUpdateState: () => Types.AppUpdateState;
@@ -135,8 +133,7 @@ export type IpcRendererHandlers = {
   }) => Promise<ApiResult<{ imageName: string; imageUrl: string } | null>>;
   searchServer: (params: { query: string }) => Promise<ApiResult<Types.MainServiceData<'/server/search'>>>;
   searchUser: (params: { query: string }) => Promise<ApiResult<Types.MainServiceData<'/user/search'>>>;
-  fetchManifest: () => Promise<ApiResult<{ version?: string }>>;
-  fetchLocale: (params: { locale: string; namespace: string }) => Promise<ApiResult<Record<string, unknown>>>;
+  fetchStrings: (request: Types.StringsRequest) => Promise<ApiResult<Types.LocaleStrings>>;
   fetchCountries: () => Promise<ApiResult<string[]>>;
   fetchStaffList: () => Promise<ApiResult<Types.Staff[]>>;
   saveImage: (image: Uint8Array) => Promise<string | null>;

@@ -29,16 +29,14 @@ const MainTabItem = React.memo(({ tab, currentServerId, isSelected, onTabSelect 
 
   return (
     <div
-      key={`tabs-${tab.id}`}
       data-tab-id={tab.id}
-      className={`relative flex items-center justify-center w-max max-w-[200px] h-[30px] px-[13px] overflow-hidden text-[14px] whitespace-nowrap [-webkit-app-region:no-drag] cursor-pointer before:absolute before:top-0 before:left-0 before:z-2 before:min-w-[10px] before:min-h-[31px] before:content-[''] before:bg-[url('/tab_item_mainframe.svg')] before:bg-no-repeat after:absolute after:top-0 after:right-0 after:z-2 after:min-w-[10px] after:min-h-[31px] after:content-[''] after:bg-[url('/tab_item_mainframe.svg')] after:bg-no-repeat ${isSelected ? 'before:bg-position-[0_-32px] after:bg-position-[-11px_-32px]' : 'before:bg-position-[0_0] after:bg-position-[0_0]'}`}
+      className={`main-tab [-webkit-app-region:no-drag] ${tab.id === 'server' ? 'shrink max-w-[200px] px-[26px]' : ''} ${isSelected ? 'selected' : ''}`}
       onClick={handleTabClick}
     >
-      <div className={`z-1 w-full mx-[20px] truncate text-center ${isSelected ? 'text-main-color' : 'text-secondary-color'}`}>{tab.label}</div>
-      <div className={`absolute bottom-0 left-[10px] w-[calc(100%-20px)] h-[30px] overflow-hidden ${isSelected ? 'bg-background' : ''}`} />
+      <div className="truncate">{tab.label}</div>
       {tab.id === 'server' && (
         <svg
-          className={`relative z-2 flex items-center justify-center min-w-[12px] min-h-[12px] cursor-pointer bg-main-color rounded-[50%] shadow-[0_0_2px_var(--tab-close-shadow)] ${isSelected ? 'text-main-color' : ''}`}
+          className="absolute right-[10px] w-[12px] h-[12px] rounded-[50%] shadow-[0_0_2px_var(--tab-close-shadow)]"
           onClick={handleCloseButtonClick}
           xmlns="http://www.w3.org/2000/svg"
           width="12"

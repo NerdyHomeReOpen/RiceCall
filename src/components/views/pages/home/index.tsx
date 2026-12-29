@@ -77,7 +77,7 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ isVisible }) =>
           </div>
         )}
       </div>
-      <header className="flex items-center justify-between px-[8px] py-[4px] bg-background border-b border-b-border">
+      <header className="top-bar items-center h-[36px] min-h-[36px] px-[5px]">
         <HomePageHeader
           isHomeSection={isHomeSection}
           isPersonalExclusiveSection={isPersonalExclusiveSection}
@@ -89,19 +89,19 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ isVisible }) =>
       </header>
       <main className="flex flex-1 min-h-0">
         <main
-          className="relative flex flex-col gap-[10px] items-center justify-start w-full h-full max-h-full p-[25px] overflow-y-scroll bg-background-secondary"
+          className="relative flex flex-col gap-[20px] items-center justify-start w-full h-full max-h-full px-[5px] pt-[26px] pb-[20px] overflow-y-scroll bg-home-background"
           style={isHomeSection ? {} : { display: 'none' }}
         >
           <HomePageContent onAnnouncementSelect={handleAnnouncementSelect} />
         </main>
         <main
-          className="relative flex flex-col gap-[10px] items-center justify-start w-full h-full max-h-full p-[25px] overflow-y-scroll bg-background-secondary"
+          className="relative flex flex-col gap-[20px] items-center justify-start w-full h-full max-h-full px-[5px] pt-[26px] pb-[20px] overflow-y-scroll bg-home-background"
           style={isPersonalExclusiveSection ? {} : { display: 'none' }}
         >
           <HomePagePersonalExclusive />
         </main>
         <main
-          className="relative flex flex-col gap-[10px] items-center justify-start w-full h-full max-h-full p-[25px] overflow-y-scroll bg-background-secondary"
+          className="relative flex flex-col gap-[20px] items-center justify-start w-full h-full max-h-full px-[5px] pt-[26px] pb-[20px] overflow-y-scroll bg-home-background"
           style={!isHomeSection && !isPersonalExclusiveSection ? {} : { display: 'none' }}
         >
           <HomePageNotAvailable />

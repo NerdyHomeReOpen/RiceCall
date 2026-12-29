@@ -9,32 +9,34 @@ import Logger from '@/utils/logger';
 import type { RGB } from '@/utils/color';
 import { getDominantColor, getVisibleColor, getContrastColor, getPaletteColor, toRGBString } from '@/utils/color';
 
-import { openImageCropper } from '@/actions';
+import { openAlertDialog, openImageCropper } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
 // Preset theme tiles: handleThemeSelect reads --header-image / --main-color / --secondary-color back with getComputedStyle.
 const PRESET_THEMES = [
-  "bg-black bg-[url('/skin/57KJ57SF5Zue5oa2_preview.svg')] [--header-image:url('/skin/57KJ57SF5Zue5oa2.svg')] [--main-color:#f6e6d7] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/57SU55yf56ul5bm0_preview.svg')] [--header-image:url('/skin/57SU55yf56ul5bm0.svg')] [--main-color:#1b71ac] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/5Y+v5oSb6LKT5ZKq_preview.svg')] [--header-image:url('/skin/5Y+v5oSb6LKT5ZKq.svg')] [--main-color:#efd1ab] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/6YKj5LiA5bm0_preview.svg')] [--header-image:url('/skin/6YKj5LiA5bm0.svg')] [--main-color:#d4be99] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_greenmood_preview.svg')] [--header-image:url('/skin/img_greenmood.svg')] [--main-color:#89c68b] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_sunflower_preview.svg')] [--header-image:url('/skin/img_sunflower.svg')] [--main-color:#edd569] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_sunset_preview.svg')] [--header-image:url('/skin/img_sunset.svg')] [--main-color:#7464ad] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_colddrink_preview.svg')] [--header-image:url('/skin/img_colddrink.svg')] [--main-color:#e3908f] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_pebble_preview.svg')] [--header-image:url('/skin/img_pebble.svg')] [--main-color:#a4cfd5] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_love_preview.svg')] [--header-image:url('/skin/img_love.svg')] [--main-color:#aa7a52] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_hamburger_preview.svg')] [--header-image:url('/skin/img_hamburger.svg')] [--main-color:#591234] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_coastline_preview.svg')] [--header-image:url('/skin/img_coastline.svg')] [--main-color:#313131] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/57KJ57SF5Zue5oa2_preview.jpg')] [--header-image:url('/skin/57KJ57SF5Zue5oa2.jpg')] [--main-color:#f6e6d7] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/57SU55yf56ul5bm0_preview.jpg')] [--header-image:url('/skin/57SU55yf56ul5bm0.jpg')] [--main-color:#1b71ac] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/5Y+v5oSb6LKT5ZKq_preview.jpg')] [--header-image:url('/skin/5Y+v5oSb6LKT5ZKq.jpg')] [--main-color:#efd1ab] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/6YKj5LiA5bm0_preview.jpg')] [--header-image:url('/skin/6YKj5LiA5bm0.jpg')] [--main-color:#d4be99] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_greenmood_preview.jpg')] [--header-image:url('/skin/img_greenmood.jpg')] [--main-color:#89c68b] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_sunflower_preview.jpg')] [--header-image:url('/skin/img_sunflower.jpg')] [--main-color:#edd569] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_sunset_preview.jpg')] [--header-image:url('/skin/img_sunset.jpg')] [--main-color:#7464ad] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_colddrink_preview.jpg')] [--header-image:url('/skin/img_colddrink.jpg')] [--main-color:#e3908f] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_pebble_preview.jpg')] [--header-image:url('/skin/img_pebble.jpg')] [--main-color:#a4cfd5] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_love_preview.jpg')] [--header-image:url('/skin/img_love.jpg')] [--main-color:#aa7a52] [--secondary-color:#000]",
+  "bg-black bg-[url('/skin/img_hamburger_preview.jpg')] [--header-image:url('/skin/img_hamburger.jpg')] [--main-color:#591234] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_coastline_preview.jpg')] [--header-image:url('/skin/img_coastline.jpg')] [--main-color:#313131] [--secondary-color:#fff]",
   'bg-black bg-[linear-gradient(to_bottom,#0073c6,#0073c6)] [--header-image:linear-gradient(to_bottom,#0073c6,#0073c6)] [--main-color:#0073c6] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#6d95da,#6d95da)] [--header-image:linear-gradient(to_bottom,#6d95da,#6d95da)] [--main-color:#6d95da] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#91b719,#729714)] [--header-image:linear-gradient(to_bottom,#91b719,#729714)] [--main-color:#91b719] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#d7aa35,#c79c2d)] [--header-image:linear-gradient(to_bottom,#d7aa35,#c79c2d)] [--main-color:#d7aa35] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#f3c89a,#edc193)] [--header-image:linear-gradient(to_bottom,#f3c89a,#edc193)] [--main-color:#f3c89a] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#d74a33,#c8412b)] [--header-image:linear-gradient(to_bottom,#d74a33,#c8412b)] [--main-color:#d74a33] [--secondary-color:#fff]',
-  'bg-black bg-[linear-gradient(to_bottom,#ae6b73,#ab6a72)] [--header-image:linear-gradient(to_bottom,#ae6b73,#ab6a72)] [--main-color:#ae6b73] [--secondary-color:#fff]',
+  "bg-black bg-[url('/skin/img_darkblue_preview.png')] [--header-image:url('/skin/img_darkblue.png')] [--main-color:#6d95da] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_green_preview.png')] [--header-image:url('/skin/img_green.png')] [--main-color:#91b719] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_naturals_preview.png')] [--header-image:url('/skin/img_naturals.png')] [--main-color:#d7aa35] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_paleyellow_preview.png')] [--header-image:url('/skin/img_paleyellow.png')] [--main-color:#f3c89a] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_red_preview.png')] [--header-image:url('/skin/img_red.png')] [--main-color:#d74a33] [--secondary-color:#fff]",
+  "bg-black bg-[url('/skin/img_pink_preview.png')] [--header-image:url('/skin/img_pink.png')] [--main-color:#ae6b73] [--secondary-color:#fff]",
 ];
+
+const TILE_CLASS = 'cursor-pointer bg-no-repeat bg-cover bg-origin-border border border-transparent hover:border-border-highlight';
 
 interface CustomThemeItemProps {
   index: number;
@@ -51,6 +53,11 @@ const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, cus
     onThemeSelect(e);
   };
 
+  const handleRemoveButtonClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    e.stopPropagation();
+    onThemeRemove(index);
+  };
+
   const handleThemeContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
     e.stopPropagation();
@@ -60,7 +67,7 @@ const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, cus
 
   return customTheme ? (
     <div
-      className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight"
+      className={`group relative h-[60px] bg-theme-slot ${TILE_CLASS}`}
       style={
         {
           'backgroundColor': customTheme.mainColor,
@@ -72,13 +79,22 @@ const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, cus
       }
       onClick={handleThemeSelect}
       onContextMenu={handleThemeContextMenu}
-    />
+    >
+      {customTheme.mainColor && (
+        <div
+          className="invisible absolute top-px right-px w-[13px] h-[13px] bg-[url('/icon_del_skin.png')] bg-position-[0_0] group-hover:visible hover:bg-position-[-13px_0] active:bg-position-[-26px_0]"
+          onClick={handleRemoveButtonClick}
+        />
+      )}
+    </div>
   ) : null;
 });
 
 CustomThemeItem.displayName = 'CustomThemeItem';
 
-const ChangeThemePopup: React.FC = React.memo(() => {
+type ChangeThemePopupProps = Types.PopupProps<'changeTheme'>;
+
+const ChangeThemePopup: React.FC<ChangeThemePopupProps> = React.memo(({ id }) => {
   const { t } = useTranslation();
   const isSelectingColorRef = useRef<boolean>(false);
   const imageInputRef = useRef<HTMLInputElement>(null);
@@ -86,6 +102,10 @@ const ChangeThemePopup: React.FC = React.memo(() => {
   const [isColorPickerVisible, setIsColorPickerVisible] = useState<boolean>(false);
   const [pickedColor, setPickedColor] = useState<RGB>({ r: 0, g: 0, b: 0 });
   const [customThemes, setCustomThemes] = useState<Types.Theme[]>(Array.from({ length: 7 }));
+
+  const handleCloseButtonClick = () => {
+    ipc.popup.close(id);
+  };
 
   const handleThemeSelect = (event: React.MouseEvent<HTMLDivElement>) => {
     const clickedElement = event.currentTarget;
@@ -149,30 +169,36 @@ const ChangeThemePopup: React.FC = React.memo(() => {
   const handleImageChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const image = e.target.files?.[0];
     if (!image) return;
+    e.target.value = '';
 
-    image.arrayBuffer().then((arrayBuffer) => {
-      openImageCropper(new Uint8Array(arrayBuffer), async (imageUint8Array) => {
-        const imageUrl = await ipc.customThemes.saveImage(imageUint8Array).catch((e: unknown) => {
-          const errorMessage = e instanceof Error ? e.message : String(e);
-          new Logger('CHANGE_THEME').error(`Error saving image: ${errorMessage}`);
-          return null;
-        });
-
-        if (imageUrl) {
-          const dominantColor = await getDominantColor(imageUrl);
-          const visibleColor = getVisibleColor(dominantColor);
-          const contrastColor = getContrastColor(dominantColor);
-
-          const newTheme: Types.Theme = {
-            headerImage: `url(${imageUrl})`,
-            mainColor: toRGBString(visibleColor),
-            secondaryColor: toRGBString(contrastColor),
-          };
-
-          ipc.customThemes.current.set(newTheme);
-          ipc.customThemes.add(newTheme);
-        }
+    openImageCropper(image, async (imageUint8Array) => {
+      const dominantColor = await getDominantColor(imageUint8Array).catch((e: unknown) => {
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        new Logger('CHANGE_THEME').error(`Error reading the colours of the image: ${errorMessage}`);
+        return null;
       });
+
+      // Only a picture that can become the theme is saved, so no file is left without a theme.
+      if (!dominantColor) return openAlertDialog(t('cannot-read-image'), () => {});
+
+      const imageUrl = await ipc.customThemes.saveImage(imageUint8Array).catch((e: unknown) => {
+        const errorMessage = e instanceof Error ? e.message : String(e);
+        new Logger('CHANGE_THEME').error(`Error saving image: ${errorMessage}`);
+        return null;
+      });
+
+      if (!imageUrl) return openAlertDialog(t('message:upload-image-failed'), () => {});
+      const visibleColor = getVisibleColor(dominantColor);
+      const contrastColor = getContrastColor(dominantColor);
+
+      const newTheme: Types.Theme = {
+        headerImage: `url(${imageUrl})`,
+        mainColor: toRGBString(visibleColor),
+        secondaryColor: toRGBString(contrastColor),
+      };
+
+      ipc.customThemes.current.set(newTheme);
+      ipc.customThemes.add(newTheme);
     });
   };
 
@@ -208,77 +234,57 @@ const ChangeThemePopup: React.FC = React.memo(() => {
   }, []);
 
   return (
-    <div className="popup-wrapper">
-      <div className="popup-body">
-        <div className="flex flex-col h-full bg-[url('/channel/dialog_body_bg.svg')] bg-no-repeat bg-center bg-cover">
-          <div className="flex w-full mr-[30px]">
-            <div className="w-full m-px rounded-[8px]">
-              <div>
-                <div className="grid grid-cols-[repeat(4,1fr)]">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <div
-                      key={i}
-                      className={`group relative h-[120px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight ${PRESET_THEMES[i]}`}
-                      onClick={handleThemeSelect}
-                    >
-                      <div className="relative h-[120px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight hidden items-center justify-center w-full text-text-inverse bg-overlay-backdrop group-hover:flex">
-                        {i === 0 && t('pink-memory')}
-                        {i === 1 && t('pure-childhood')}
-                        {i === 2 && t('cute-cat')}
-                        {i === 3 && t('that-year')}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <div className="grid grid-cols-[repeat(8,1fr)] gap-px w-full mt-px">
-                  {Array.from({ length: 15 }, (_, i) => (
-                    <div
-                      key={i + 4}
-                      className={`relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight ${PRESET_THEMES[i + 4]}`}
-                      onClick={handleThemeSelect}
-                    />
-                  ))}
-                  <div
-                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight bg-[url('/palette.svg')]"
-                    onClick={handleColorSelectButtonClick}
-                  />
-                  {customThemes.slice(0, 7).map((customTheme, i) => (
-                    <CustomThemeItem key={`custom-${i}`} index={i} customTheme={customTheme} onThemeSelect={handleThemeSelect} onThemeRemove={handleThemeRemove} />
-                  ))}
-                  <div
-                    className="relative h-[60px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover border border-border hover:border-border-highlight min-w-[60px] min-h-[60px] bg-[url('/user_defined.svg')] hover:bg-position-[-58px_0] active:bg-position-[-116px_0]"
-                    onClick={handleUploadImageButtonClick}
-                  />
-                  <input type="file" ref={imageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
-                </div>
-                {isColorPickerVisible && (
-                  <div className="absolute top-[100px] left-[100px] p-[5px] bg-background shadow-box-shadow">
-                    <div
-                      ref={colorSelectorRef}
-                      className="w-[270px] h-[105px] cursor-crosshair bg-[url('/skin_palette.svg')] bg-no-repeat bg-position-[0_0] bg-cover"
-                      onMouseDown={handleColorSelect}
-                      onMouseMove={handleColorSelect}
-                    />
-                    <div className="flex items-center justify-between mt-[5px]">
-                      <div className="w-[60px] h-[25px]" style={{ backgroundColor: toRGBString(pickedColor) }} />
-                      <div className="flex items-center justify-between">
-                        <div
-                          className="w-[56px] h-[25px] mr-[3px] cursor-pointer border border-border bg-[url('/palette_ok.svg')] bg-no-repeat bg-center bg-auto hover:bg-hover"
-                          onClick={handleColorSaveButtonClick}
-                        />
-                        <div
-                          className="w-[56px] h-[25px] cursor-pointer border border-border bg-[url('/palette_cancel.svg')] bg-no-repeat bg-center bg-auto hover:bg-hover"
-                          onClick={handleColorCancelButtonClick}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                )}
+    <div className="relative flex flex-1 flex-col min-h-0 p-px -m-px [border-image:url('/skinview_bg.png')_50_3_3_fill/50px_3px_3px]">
+      <header className="flex shrink-0 items-center justify-between h-[40px] pr-[8px] pl-[5px] text-title-color [-webkit-app-region:drag]" data-draggable>
+        <div className="flex items-center min-w-0 before:shrink-0 before:w-[20px] before:h-[20px] before:content-[''] before:bg-[url('/icon_skin.png')] before:bg-no-repeat before:bg-center">
+          <div className="px-[3px] overflow-hidden text-ellipsis text-[15px] whitespace-nowrap">{t('change-theme')}</div>
+        </div>
+        <div
+          className="shrink-0 w-[20px] h-[20px] cursor-pointer bg-[url('/Button_Close.png')] bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0] [-webkit-app-region:no-drag]"
+          onClick={handleCloseButtonClick}
+        />
+      </header>
+      <div className="flex flex-col gap-px pt-[5px] pl-[5px]">
+        <div className="flex gap-px">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className={`group w-[121px] h-[121px] ${TILE_CLASS} ${PRESET_THEMES[i]}`} onClick={handleThemeSelect}>
+              <div className="invisible flex items-center justify-center w-full h-full text-text-inverse bg-[url('/skin_name_bg.png')] group-hover:visible">
+                {i === 0 && t('pink-memory')}
+                {i === 1 && t('pure-childhood')}
+                {i === 2 && t('cute-cat')}
+                {i === 3 && t('that-year')}
               </div>
             </div>
-          </div>
+          ))}
+        </div>
+        <div className="grid grid-cols-[repeat(8,60px)] gap-px">
+          {Array.from({ length: 15 }, (_, i) => (
+            <div key={i + 4} className={`h-[60px] ${TILE_CLASS} ${PRESET_THEMES[i + 4]}`} onClick={handleThemeSelect} />
+          ))}
+          <div className={`h-[60px] bg-[url('/palette.png')] ${TILE_CLASS}`} onClick={handleColorSelectButtonClick} />
+          {customThemes.slice(0, 7).map((customTheme, i) => (
+            <CustomThemeItem key={`custom-${i}`} index={i} customTheme={customTheme} onThemeSelect={handleThemeSelect} onThemeRemove={handleThemeRemove} />
+          ))}
+          <div className="h-[60px] cursor-pointer bg-[url('/user_defined.png')] bg-position-[0_0] hover:bg-position-[-60px_0] active:bg-position-[-120px_0]" onClick={handleUploadImageButtonClick} />
+          <input type="file" ref={imageInputRef} className="hidden" accept="image/png, image/jpg, image/jpeg, image/webp" onChange={handleImageChange} />
         </div>
       </div>
+      {isColorPickerVisible && (
+        <div className="absolute top-[105px] left-[109px] w-[280px] h-[145px] p-[4px] bg-palette-background border border-palette-border">
+          <div ref={colorSelectorRef} className="w-[270px] h-[105px] cursor-crosshair bg-[url('/skin_palette.png')] bg-no-repeat" onMouseDown={handleColorSelect} onMouseMove={handleColorSelect} />
+          <div className="flex gap-[5px] items-center mt-[4px]">
+            <div className="w-[76px] h-[25px] mr-auto" style={{ backgroundColor: toRGBString(pickedColor) }} />
+            <div
+              className="w-[56px] h-[25px] cursor-pointer bg-[url('/palette_ok.png')] bg-no-repeat bg-center border border-palette-border hover:bg-palette-button-hover"
+              onClick={handleColorSaveButtonClick}
+            />
+            <div
+              className="w-[56px] h-[25px] cursor-pointer bg-[url('/palette_cancel.png')] bg-no-repeat bg-center border border-palette-border hover:bg-palette-button-hover"
+              onClick={handleColorCancelButtonClick}
+            />
+          </div>
+        </div>
+      )}
     </div>
   );
 });

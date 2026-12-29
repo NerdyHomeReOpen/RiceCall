@@ -139,13 +139,13 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   const getNameClass = () => {
     if (hasVip) return 'text-text-vip-name';
     if (member.properties.nickname) return 'text-text-nickname';
-    return 'text-text-color-quaternary';
+    return 'text-text-channel-user';
   };
 
   return (
     <div
       ref={userTabRef}
-      className={`user-info-card-container relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] mr-[5px] text-shadow-[0_1px_var(--text-shadow-light)] pl-[25px] ${isSelected ? 'bg-selected' : 'hover:bg-hover'}`}
+      className={`user-info-card-container channel-item h-[24px] text-shadow-[0_1px_var(--text-shadow-light)] ${isSelected ? 'selected' : ''}`}
       onClick={handleTabClick}
       onDoubleClick={handleTabDoubleClick}
       onMouseEnter={handleTabMouseEnter}
@@ -154,14 +154,16 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
       onDragStart={handleTabDragStart}
       onContextMenu={handleTabContextMenu}
     >
-      <div className={`min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${member.properties.isTextMuted ? 'bg-[position:0_0]' : 'bg-[position:-36px_0]'}`} />
-      <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
+      <div className="flex shrink-0 -mr-[2px]">
+        <div className={`w-[12px] h-[12px] bg-[url('/channel/audioState.png')] bg-no-repeat bg-auto ${member.properties.isTextMuted ? 'bg-[position:0_0]' : 'bg-[position:-36px_0]'}`} />
+        <div className={`w-[12px] h-[12px] bg-[url('/channel/audioState.png')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
+      </div>
       <div className={`permission-${member.gender} permission-lv-${member.properties.effectivePermissionLevel}`} />
       {hasVip && <div className={`vip-icon vip-${member.vip}`} />}
-      <div className={`truncate ${getNameClass()}`}>{member.properties.nickname || member.name}</div>
+      <div className={`mr-[6px] truncate ${getNameClass()}`}>{member.properties.nickname || member.name}</div>
       <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} showTooltip={false} />
       <BadgeList badges={member.badges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
-      {isSelf && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.svg')] bg-no-repeat bg-cover" />}
+      {isSelf && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat" />}
     </div>
   );
 });

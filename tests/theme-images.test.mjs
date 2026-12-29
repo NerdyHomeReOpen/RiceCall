@@ -30,12 +30,24 @@ test('local-resource serves the saved theme images', (t) => {
 });
 
 test('local-resource serves nothing but theme images', () => {
-  const others = ['other/theme-1.webp', 'custom_themes', 'custom_themes/', 'custom_themes/notes.txt', 'custom_themes/other/theme-1.webp', 'custom_themes/theme-1.webp?a=1'];
+  const others = [
+    'other/theme-1.webp',
+    'custom_themes',
+    'custom_themes/',
+    'custom_themes/notes.txt',
+    'custom_themes/other/theme-1.webp',
+    'custom_themes/theme-1.webp?a=1',
+    'custom_themes/../config.json',
+    'custom_themes/..%2Fconfig.json',
+    'custom_themes/theme-1.webp/../../config.json',
+    'custom_themes/..%5Cconfig.json',
+  ];
+
   for (const address of others) assert.equal(findThemeImage('/data', `local-resource://${address}`), null, address);
   assert.equal(findThemeImage('/data', 'https://custom_themes/theme-1.webp'), null);
 });
 
-// Showing an image and reading its pixels needs neither, checked in Electron 39 from http://localhost and app://.
+// Showing an image needs no more than these, checked in Electron 39 from http://localhost and app://. The theme window reads the colours before it saves the image.
 test('local-resource has only the privileges images need', () => {
   const main = readFileSync(new URL('../src/main/electron.ts', import.meta.url), 'utf8');
   const [, privileges] = main.match(/scheme: 'local-resource', privileges: \{([^}]*)\}/);

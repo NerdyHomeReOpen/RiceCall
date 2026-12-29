@@ -1,47 +1,45 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
 import { Provider } from 'react-redux';
 
 import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { changeLocale, initI18n } from '@/i18n';
-
+import { getTabColor, getTitleColor } from '@/utils/color';
+import { getFontFamily } from '@/utils/default-font';
 import Logger from '@/utils/logger';
+import { applyThemeTint } from '@/utils/theme-tint';
 
 import { store } from '@/store';
 
 import ContextMenuProvider from '@/providers/ContextMenu';
+import I18nProvider from '@/providers/I18n';
 import LoadingProvider from '@/providers/Loading';
 import SoundPlayerProvider from '@/providers/SoundPlayer';
 import ImageViewerProvider from '@/providers/ImageViewer';
 import InAppPopupProvider from '@/providers/InAppPopup';
+import TextFieldMenu from '@/providers/TextFieldMenu';
+
+import Tooltip from '@/components/ui/tooltip';
 
 interface ProvidersProps {
   children: React.ReactNode;
 }
 
 const ProvidersComponent = ({ children }: ProvidersProps) => {
-  const [isI18nLoaded, setIsI18nLoaded] = useState(false);
-
   useEffect(() => {
-    void initI18n({ getManifest: ipc.api.fetchManifest, getLocale: (locale, namespace) => ipc.api.fetchLocale({ locale, namespace }) }).then(() => setIsI18nLoaded(true));
-  }, []);
-
-  useEffect(() => {
-    const changeFont = (font: string | null) => {
-      new Logger('FONT').info(`Font updated: ${font}`);
-      if (!font) return;
-      document.body.style.setProperty('font-family', font, 'important');
-      document.body.style.setProperty('--font-family', font, 'important');
+    const changeFont = () => {
+      const fontFamily = getFontFamily(ipc.systemSettings.font.get(), ipc.systemSettings.locale.get());
+      new Logger('FONT').info(`Font updated: ${fontFamily}`);
+      for (const property of ['font-family', '--font-family']) document.body.style.setProperty(property, fontFamily, 'important');
     };
 
-    changeFont(ipc.systemSettings.font.get());
-    const unsubscribe = ipc.systemSettings.font.onUpdate(changeFont);
-    return () => unsubscribe();
+    changeFont();
+    const unsubs = [ipc.systemSettings.font.onUpdate(changeFont), ipc.systemSettings.locale.onUpdate(changeFont)];
+    return () => unsubs.forEach((unsub) => unsub());
   }, []);
 
   useEffect(() => {
@@ -62,7 +60,9 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
       if (!theme) return;
       document.body.style.setProperty('--header-image', theme.headerImage, 'important');
       document.body.style.setProperty('--main-color', theme.mainColor, 'important');
-      document.body.style.setProperty('--secondary-color', theme.secondaryColor, 'important');
+      document.body.style.setProperty('--secondary-color', getTabColor(theme.secondaryColor, theme.mainColor), 'important');
+      document.body.style.setProperty('--title-color', getTitleColor(theme.mainColor), 'important');
+      void applyThemeTint(theme.mainColor);
     };
 
     changeTheme(ipc.customThemes.current.get());
@@ -70,34 +70,22 @@ const ProvidersComponent = ({ children }: ProvidersProps) => {
     return () => unsubscribe();
   }, []);
 
-  useEffect(() => {
-    if (!isI18nLoaded) return;
-
-    const applyLocale = (locale: Types.Locale) => {
-      new Logger('LOCALE').info(`Locale updated: ${locale}`);
-      if (!locale) return;
-      changeLocale(locale);
-    };
-
-    applyLocale(ipc.systemSettings.locale.get());
-    const unsubscribe = ipc.systemSettings.locale.onUpdate(applyLocale);
-    return () => unsubscribe();
-  }, [isI18nLoaded]);
-
-  if (!isI18nLoaded) return null;
-
   return (
-    <Provider store={store}>
-      <LoadingProvider>
-        <ContextMenuProvider>
-          <SoundPlayerProvider>
-            <ImageViewerProvider>
-              <InAppPopupProvider>{children}</InAppPopupProvider>
-            </ImageViewerProvider>
-          </SoundPlayerProvider>
-        </ContextMenuProvider>
-      </LoadingProvider>
-    </Provider>
+    <I18nProvider>
+      <Provider store={store}>
+        <LoadingProvider>
+          <ContextMenuProvider>
+            <TextFieldMenu />
+            <SoundPlayerProvider>
+              <ImageViewerProvider>
+                <InAppPopupProvider>{children}</InAppPopupProvider>
+              </ImageViewerProvider>
+            </SoundPlayerProvider>
+          </ContextMenuProvider>
+        </LoadingProvider>
+        <Tooltip />
+      </Provider>
+    </I18nProvider>
   );
 };
 

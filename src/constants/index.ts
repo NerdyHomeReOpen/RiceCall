@@ -2,9 +2,10 @@ import type * as Types from '@/types';
 
 export const SYSTEM_FONT_LIST = ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', 'LiHei Pro', 'sans-serif'];
 
-export const FONT_LIST = [
+// A font has a name of its own, only the one of the system is translated.
+export const FONT_LIST: ({ label: string; value: string } | { translationKey: string; value: string })[] = [
   {
-    label: 'System Default',
+    translationKey: 'default-font',
     value: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", "LiHei Pro", sans-serif',
   },
   {
@@ -84,39 +85,46 @@ export const MAX_BROADCAST_LENGTH = 300;
 export const ALLOWED_MESSAGE_KEYS = ['guest-send-an-external-link', 'message:send-shake-window', 'message:receive-shake-window'];
 export const STATUS_OPTIONS: Types.User['status'][] = ['online', 'dnd', 'idle', 'gn'];
 
+export const VOICE_MODES: { voiceMode: Types.Channel['voiceMode']; translationKey: string }[] = [
+  { voiceMode: 'free', translationKey: 'free-speech' },
+  { voiceMode: 'admin', translationKey: 'admin-speech' },
+  { voiceMode: 'queue', translationKey: 'queue-speech' },
+];
+
+// The widths of a list in the group and channel settings add up to the width of its box.
 export const MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
   {
-    translationKey: 'name',
+    translationKey: 'nickname',
     key: 'name',
-    minWidth: 150,
+    minWidth: 151,
   },
   {
     translationKey: 'permission',
     key: 'permission',
-    minWidth: 120,
+    minWidth: 98,
   },
   {
     translationKey: 'contribution',
     key: 'contribution',
-    minWidth: 70,
+    minWidth: 56,
   },
   {
     translationKey: 'join-date',
     key: 'joinedAt',
-    minWidth: 100,
+    minWidth: 108,
   },
 ];
 
 export const MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
   {
-    translationKey: 'name',
+    translationKey: 'nickname',
     key: 'name',
-    minWidth: 150,
+    minWidth: 135,
   },
   {
-    translationKey: 'description',
+    translationKey: 'member-application-description',
     key: 'description',
-    minWidth: 200,
+    minWidth: 188,
   },
   {
     translationKey: 'create-at',
@@ -127,14 +135,14 @@ export const MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS: { translationKey: strin
 
 export const BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
   {
-    translationKey: 'name',
+    translationKey: 'nickname',
     key: 'name',
-    minWidth: 220,
+    minWidth: 180,
   },
   {
     translationKey: 'unblock-date',
     key: 'blockedUntil',
-    minWidth: 220,
+    minWidth: 233,
   },
 ];
 
@@ -150,6 +158,9 @@ export const RECOMMEND_SERVER_CATEGORY_TABS = [
 export const ANNOUNCEMENT_SLIDE_INTERVAL = 8000;
 export const REFRESH_REGION_INFO_INTERVAL = 1000 * 60 * 10;
 export const MESSAGE_VIEWER_DEVIATION = 100;
+
+// Main Service refuses a longer note of a friend request, a member application or a member invitation.
+export const REQUEST_NOTE_MAX_LENGTH = 200;
 
 export const ENVIRONMENT_OPTIONS: { translationKey: string; value: 'prod' | 'dev' }[] = [
   { translationKey: 'prod-server', value: 'prod' },
@@ -181,7 +192,12 @@ export const SERVER_TYPES: { translationKey: string; value: Types.Server['type']
   { translationKey: 'other', value: 'other' },
 ];
 
-export const DEFAULT_USER_AVATAR_URL = '/default/userAvatar.svg';
-export const DEFAULT_SERVER_AVATAR_URL = '/default/serverAvatar.svg';
+export const DEFAULT_FONT_SIZE = 12;
+
+// The sizes that a text in a message or an announcement can have, in pixels.
+export const TEXT_SIZES = Array.from({ length: 17 }, (_, index) => index + 8);
+
+export const DEFAULT_USER_AVATAR_URL = '/default/userAvatar.webp';
+export const DEFAULT_SERVER_AVATAR_URL = '/default/serverAvatar.webp';
 
 export * from './emojis';

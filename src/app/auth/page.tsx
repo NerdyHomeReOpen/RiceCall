@@ -6,7 +6,10 @@ import { useTranslation } from 'react-i18next';
 
 import * as ipc from '@/main/ipc';
 
+import { isElectron } from '@/utils/platform';
+
 import AuthHeader from '@/components/layout/auth-header';
+import WindowFrame from '@/components/layout/window-frame';
 import LoginPage from '@/components/views/pages/login';
 import RegisterPage from '@/components/views/pages/register';
 import ChangeEnvironmentPage from '@/components/views/pages/change-environment';
@@ -58,10 +61,11 @@ const AuthPageComponent: React.FC = React.memo(() => {
 
   return (
     <>
-      <AuthHeader onMinimize={handleMinimizeButtonClick} onClose={handleCloseButtonClick} />
+      <AuthHeader title={isRegisterPageVisible ? t('register-account') : undefined} onMinimize={handleMinimizeButtonClick} onClose={handleCloseButtonClick} />
       <LoginPage isVisible={isLoginPageVisible} onRegisterButtonClick={handleRegisterButtonClick} onChangeEnvironmentButtonClick={handleChangeEnvironmentButtonClick} />
       <RegisterPage isVisible={isRegisterPageVisible} onBackToLoginButtonClick={handleBackToLoginButtonClick} />
       <ChangeEnvironmentPage isVisible={isChangeEnvironmentPageVisible} onBackToLoginButtonClick={handleBackToLoginButtonClick} />
+      {isElectron() && <WindowFrame />}
     </>
   );
 });

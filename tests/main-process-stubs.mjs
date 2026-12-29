@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import { registerHooks } from 'node:module';
 
 const STUBS = {
-  'electron': 'export const { app, BrowserWindow, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, session, shell, Tray } = globalThis.mainProcessStubs.electron;',
+  'electron': 'export const { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, screen, session, shell, Tray } = globalThis.mainProcessStubs.electron;',
   'electron-updater': 'export default { autoUpdater: globalThis.mainProcessStubs.autoUpdater };',
   'electron-serve': 'export default () => async () => {};',
   'electron-store': 'export default globalThis.mainProcessStubs.Store;',
@@ -36,24 +36,84 @@ const settle = async () => {
 // Any method a test does not care about exists and does nothing.
 const withDefaults = (target) => new Proxy(target, { get: (object, name) => (name in object || typeof name === 'symbol' || name === 'then' ? object[name] : noop) });
 
-function createElectron(record) {
+// The part of each screen that windows can use, the main one first.
+export const screen = {
+  workAreas: [],
+  getAllDisplays: () => screen.workAreas.map((workArea) => ({ workArea })),
+  getDisplayMatching: ({ x, width }) => ({ workArea: screen.workAreas.find((area) => x < area.x + area.width && x + width > area.x) ?? screen.workAreas[0] }),
+};
+
+function createElectron(record, folder) {
   const windows = new Set();
   const requestHandlers = [];
+  const openedLinks = [];
+  const invokeHandlers = new Map();
+  const clipboard = { formats: [], availableFormats: () => clipboard.formats };
 
   class Window extends EventEmitter {
     isShown = true;
-    webContents = withDefaults(Object.assign(new EventEmitter(), { navigationHistory: { clear: noop } }));
+    isFilling = false;
+    isIconic = false;
+    webContents = withDefaults(Object.assign(new EventEmitter(), { mainFrame: {}, navigationHistory: { clear: noop }, send: (...message) => this.hear(...message) }));
+    sent = [];
+    hear = (channel) => void this.sent.push(channel);
 
-    constructor() {
+    constructor(options) {
       super();
+      this.options = options;
+      const { x = 0, y = 0, width, height } = options;
+
+      // Electron measures the size of a new window with the scale of the main screen, wherever the window opens.
+      const { scale = 1 } = screen.workAreas.find((area) => x >= area.x && x < area.x + area.width) ?? {};
+
+      this.bounds = { x, y, width: width * scale, height: height * scale };
       windows.add(this);
+      app.emit('web-contents-created', {}, this.webContents);
       return withDefaults(this);
     }
 
     static getAllWindows = () => [...windows];
+    static fromWebContents = (webContents) => [...windows].find((window) => window.webContents === webContents) ?? null;
     show = () => void (this.isShown = true);
     showInactive = this.show;
     hide = () => void (this.isShown = false);
+    isVisible = () => this.isShown;
+    isMinimized = () => this.isIconic;
+    getNormalBounds = () => this.bounds;
+    setBounds = (bounds) => void (this.bounds = bounds);
+    getBounds = () => (this.isFilling ? screen.workAreas[0] : this.isIconic ? { ...this.bounds, x: -32000, y: -32000 } : this.bounds);
+
+    // What the user does with the frame of the window; Electron reports a change of the size and one of the place on their own.
+    drag = (bounds) => {
+      this.bounds = { ...this.bounds, ...bounds };
+      this.emit('resize');
+      this.emit('move');
+    };
+
+    fill = (isFilling, event) => {
+      if (this.isFilling === isFilling) return;
+      this.isFilling = isFilling;
+      this.emit('resize');
+      this.emit(event);
+    };
+
+    isMaximized = () => this.isFilling && process.platform !== 'darwin';
+    isFullScreen = () => this.isFilling && process.platform === 'darwin';
+
+    // Maximizing a hidden window shows it.
+    maximize = () => {
+      this.isShown = true;
+      this.fill(true, 'maximize');
+    };
+
+    unmaximize = () => this.fill(false, 'unmaximize');
+    setFullScreen = (isFilling) => this.fill(isFilling, isFilling ? 'enter-full-screen' : 'leave-full-screen');
+
+    minimize = () => {
+      this.isIconic = true;
+      this.emit('move');
+    };
+
     isDestroyed = () => !windows.has(this);
 
     // As in Electron: a close can be refused, destroy cannot, and the App hears when the last window is gone.
@@ -74,7 +134,7 @@ function createElectron(record) {
     isPackaged: false,
     commandLine: withDefaults({}),
     getAppPath: () => '/app',
-    getPath: () => '/data',
+    getPath: () => folder,
     getVersion: () => '0.5.0',
     getLocale: () => 'zh-TW',
     getPreferredSystemLanguages: () => ['zh-TW'],
@@ -107,7 +167,10 @@ function createElectron(record) {
   return {
     app,
     BrowserWindow: Window,
-    ipcMain: Object.assign(new EventEmitter(), { handle: noop }),
+    clipboard,
+    openedLinks,
+    invokeHandlers,
+    ipcMain: Object.assign(new EventEmitter(), { handle: (channel, handler) => void invokeHandlers.set(channel, handler) }),
     Menu: { buildFromTemplate: (items) => items },
     requestHandlers,
     Tray,
@@ -116,15 +179,28 @@ function createElectron(record) {
     net: withDefaults({}),
     protocol: withDefaults({}),
     safeStorage: withDefaults({}),
+    screen,
     session: { defaultSession: { webRequest: { onBeforeSendHeaders: (...handler) => void requestHandlers.push(handler) } } },
-    shell: withDefaults({}),
+    shell: withDefaults({ openExternal: (url) => void openedLinks.push(url) }),
   };
 }
 
 let starts = 0;
 
-// Starts the App with a user who is logged in. server and discord decide whether each of them answers, and stored is what the last run left on the disk.
-export async function startApp(t, { server = 'answers', discord = 'answers', isLoggedIn = true, stored = {}, fetch = async () => Response.json({}) } = {}) {
+// Starts the App with a user who is logged in. server and discord decide whether each of them answers, and stored is what the last run left in the settings, folder is where the App keeps its files.
+export async function startApp(
+  t,
+  {
+    server = 'answers',
+    discord = 'answers',
+    isLoggedIn = true,
+    token = 'token',
+    stored = {},
+    folder = '/data',
+    workAreas = [{ x: 0, y: 0, width: 1920, height: 1040 }],
+    fetch = async () => Response.json({}),
+  } = {},
+) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   t.mock.method(globalThis, 'fetch', fetch);
   const argv = process.argv;
@@ -132,7 +208,8 @@ export async function startApp(t, { server = 'answers', discord = 'answers', isL
   t.after(() => void (process.argv = argv));
   const events = [];
   const record = (event) => void events.push(event);
-  const electron = createElectron(record);
+  screen.workAreas = workAreas;
+  const electron = createElectron(record, folder);
 
   const socket = Object.assign(new EventEmitter(), {
     connected: server !== 'unreachable',
@@ -206,8 +283,9 @@ export async function startApp(t, { server = 'answers', discord = 'answers', isL
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
 
   const login = () => {
-    setToken('token');
-    connectSocket('token');
+    setToken(token);
+    connectSocket(token);
+    main.setTrayDetail(true);
   };
 
   if (isLoggedIn) login();
@@ -216,7 +294,12 @@ export async function startApp(t, { server = 'answers', discord = 'answers', isL
     events,
     app: electron.app,
     ipc: electron.ipcMain,
+    invoke: async (channel, ...args) => await electron.invokeHandlers.get(channel)({}, ...args),
+    invokeFrom: async (event, channel, ...args) => await electron.invokeHandlers.get(channel)(event, ...args),
     requestHandlers: electron.requestHandlers,
+    clipboard: electron.clipboard,
+    dialog: electron.dialog,
+    openedLinks: electron.openedLinks,
     windows: () => electron.BrowserWindow.getAllWindows(),
     authWindow: main.authWindow,
     quitApp: main.quitApp,
@@ -226,6 +309,7 @@ export async function startApp(t, { server = 'answers', discord = 'answers', isL
     stored: (key) => main.store.get(key),
     mainWindow: main.mainWindow,
     popups: () => main.popups,
+    createPopup: main.createPopup,
     tray: () => electron.Tray.current,
     openStartupUpdate: async () => {
       autoUpdater.checkForUpdates = () => new Promise(noop);

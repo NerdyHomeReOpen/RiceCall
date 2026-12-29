@@ -21,6 +21,7 @@
 @theme inline {
   --color-main-color: var(--main-color);
   --color-secondary-color: var(--secondary-color);
+  --color-title-color: var(--title-color);
   --color-background: var(--background);
   --color-background-secondary: var(--background-secondary);
   --color-sidebar: var(--sidebar);
@@ -36,7 +37,6 @@
   --color-text-color-quinary: var(--text-color-quinary);
   --color-text-color-senary: var(--text-color-senary);
   --color-text-color-septenary: var(--text-color-septenary);
-  --color-text-color-octonary: var(--text-color-octonary);
   --color-text-warning: var(--text-warning);
   --color-text-link: var(--text-link);
   --color-text-link-hover: var(--text-link-hover);
@@ -45,36 +45,124 @@
   --color-text-vip-name: var(--text-vip-name);
   --color-text-vip-name-hover: var(--text-vip-name-hover);
   --color-text-nickname: var(--text-nickname);
-  --color-notification-toaster-border: var(--notification-toaster-border);
-  --color-notification-toaster-background: var(--notification-toaster-background);
-  --color-button-background: var(--button-background);
-  --color-button-background-end: var(--button-background-end);
-  --color-button-primary: var(--button-primary);
-  --color-button-primary-hover: var(--button-primary-hover);
-  --color-button-primary-active: var(--button-primary-active);
-  --color-button-primary-border: var(--button-primary-border);
-  --color-button-success: var(--button-success);
-  --color-button-success-hover: var(--button-success-hover);
-  --color-button-success-active: var(--button-success-active);
-  --color-button-success-border: var(--button-success-border);
-  --color-button-auth: var(--button-auth);
-  --color-button-auth-hover: var(--button-auth-hover);
+  --color-auth-footer: var(--auth-footer);
+  --color-auth-footer-line: var(--auth-footer-line);
+  --color-text-auth: var(--text-auth);
+  --color-text-auth-loading: var(--text-auth-loading);
+  --color-text-auth-link: var(--text-auth-link);
+  --color-text-auth-link-hover: var(--text-auth-link-hover);
+  --color-text-auth-hint: var(--text-auth-hint);
+  --color-text-field-error: var(--text-field-error);
   --color-popup-background: var(--popup-background);
-  --color-popup-tab-active: var(--popup-tab-active);
-  --color-popup-sidebar-border: var(--popup-sidebar-border);
+  --color-popup-box-border: var(--popup-box-border);
+  --color-popup-box-title: var(--popup-box-title);
+  --color-setting-line: var(--setting-line);
+  --color-setting-table-header: var(--setting-table-header);
+  --color-setting-table-line: var(--setting-table-line);
+  --color-setting-avatar-border: var(--setting-avatar-border);
+  --color-text-setting-link: var(--text-setting-link);
+  --color-popup-line: var(--popup-line);
+  --color-popup-line-member: var(--popup-line-member);
+  --color-message-window-line: var(--message-window-line);
+  --color-floating-border: var(--floating-border);
+  --color-floating-selected: var(--floating-selected);
+  --color-floating-note: var(--floating-note);
+  --color-floating-line: var(--floating-line);
+  --color-user-card-name: var(--user-card-name);
+  --color-user-card-role: var(--user-card-role);
+  --color-user-card-note: var(--user-card-note);
+  --color-user-card-background: var(--user-card-background);
+  --color-badge-card-title: var(--badge-card-title);
+  --color-event-line: var(--event-line);
+  --color-notice-menu: var(--notice-menu);
+  --color-notice-menu-hover: var(--notice-menu-hover);
+  --color-request-background: var(--request-background);
+  --color-request-line: var(--request-line);
+  --color-request-avatar-border: var(--request-avatar-border);
+  --color-request-time: var(--request-time);
+  --color-request-box: var(--request-box);
+  --color-request-box-border: var(--request-box-border);
+  --color-invite-list: var(--invite-list);
+  --color-profile-line: var(--profile-line);
+  --color-profile-card: var(--profile-card);
+  --color-profile-card-border: var(--profile-card-border);
+  --color-profile-arrow: var(--profile-arrow);
+  --color-profile-arrow-disabled: var(--profile-arrow-disabled);
+  --color-history-title: var(--history-title);
+  --color-history-line: var(--history-line);
+  --color-history-content-line: var(--history-content-line);
+  --color-history-message-hover: var(--history-message-hover);
+  --color-history-page-hover: var(--history-page-hover);
+  --color-popup-page: var(--popup-page);
+  --color-popup-steps: var(--popup-steps);
+  --color-popup-step: var(--popup-step);
+  --color-popup-tip: var(--popup-tip);
+  --color-popup-tip-border: var(--popup-tip-border);
+  --color-popup-announcement-border: var(--popup-announcement-border);
+  --color-popup-announcement-bar: var(--popup-announcement-bar);
+  --color-popup-announcement-line: var(--popup-announcement-line);
+  --color-text-popup-hint: var(--text-popup-hint);
+  --color-text-popup-link: var(--text-popup-link);
+  --color-text-popup-name: var(--text-popup-name);
+  --color-text-popup-error: var(--text-popup-error);
+  --color-text-popup-step: var(--text-popup-step);
+  --color-text-popup-question: var(--text-popup-question);
   --color-text-inverse: var(--text-inverse);
   --color-text-muted: var(--text-muted);
   --color-text-permission: var(--text-permission);
   --color-text-official: var(--text-official);
   --color-text-friend-server: var(--text-friend-server);
   --color-text-server-tips: var(--text-server-tips);
+  --color-text-menu: var(--text-menu);
+  --color-text-tooltip: var(--text-tooltip);
+  --color-text-tab-selected: var(--text-tab-selected);
+  --color-text-toolbar: var(--text-toolbar);
+  --color-text-bottom-bar: var(--text-bottom-bar);
+  --color-text-section-title: var(--text-section-title);
+  --color-text-server-search: var(--text-server-search);
+  --color-text-friend-search: var(--text-friend-search);
+  --color-text-friend-name: var(--text-friend-name);
+  --color-text-channel-tab: var(--text-channel-tab);
+  --color-text-channel-tab-hover: var(--text-channel-tab-hover);
+  --color-text-channel-tab-selected: var(--text-channel-tab-selected);
+  --color-text-channel-user: var(--text-channel-user);
+  --color-text-message-name: var(--text-message-name);
+  --color-text-message-time: var(--text-message-time);
+  --color-text-message-prompt: var(--text-message-prompt);
   --color-border-subtle: var(--border-subtle);
   --color-border-highlight: var(--border-highlight);
+  --color-list-border: var(--list-border);
+  --color-list-hover: var(--list-hover);
+  --color-list-selected: var(--list-selected);
+  --color-theme-slot: var(--theme-slot);
+  --color-palette-background: var(--palette-background);
+  --color-palette-border: var(--palette-border);
+  --color-palette-button-hover: var(--palette-button-hover);
+  --color-main-tab-selected: var(--main-tab-selected);
+  --color-home-background: var(--home-background);
+  --color-card-background: var(--card-background);
+  --color-card-border: var(--card-border);
+  --color-expand-button: var(--expand-button);
+  --color-expand-button-border: var(--expand-button-border);
+  --color-avatar-frame: var(--avatar-frame);
+  --color-friend-background: var(--friend-background);
+  --color-friend-tabs: var(--friend-tabs);
+  --color-friend-activity-title: var(--friend-activity-title);
+  --color-friend-activity-line: var(--friend-activity-line);
+  --color-server-card: var(--server-card);
+  --color-server-card-border: var(--server-card-border);
+  --color-server-card-edge: var(--server-card-edge);
+  --color-announcement-border: var(--announcement-border);
+  --color-channel-chat: var(--channel-chat);
+  --color-channel-chat-border: var(--channel-chat-border);
+  --color-text-channel-chat: var(--text-channel-chat);
+  --color-voice-mode-selected: var(--voice-mode-selected);
+  --color-mic-mode-line: var(--mic-mode-line);
+  --color-bottom-bar: var(--bottom-bar);
+  --color-bottom-bar-border: var(--bottom-bar-border);
   --color-overlay-backdrop: var(--overlay-backdrop);
   --color-overlay-control: var(--overlay-control);
   --color-overlay-control-hover: var(--overlay-control-hover);
-  --color-surface-light-hover: var(--surface-light-hover);
-  --color-surface-light-active: var(--surface-light-active);
   --color-header-hover: var(--header-hover);
   --color-header-active: var(--header-active);
   --color-banner-background: var(--banner-background);
@@ -105,18 +193,15 @@
   --color-badge-staff-default: var(--badge-staff-default);
   --color-brand-github: var(--brand-github);
   --color-brand-discord: var(--brand-discord);
-  --shadow-box-shadow: var(--box-shadow);
   --shadow-soft: var(--box-shadow-soft);
   --shadow-drop: var(--box-shadow-drop);
   --shadow-card: var(--box-shadow-card);
-  --shadow-input-inset: var(--box-shadow-inset);
-  --shadow-focus: var(--box-shadow-focus);
   --shadow-marker: var(--box-shadow-marker);
   --font-app: var(--font-family);
 }
 
 /*
- * The root font size is 13px, so Tailwind's rem-based spacing scale would be off; one step is 4px here.
+ * The root font size is 12px, so Tailwind's rem-based spacing scale would be off; one step is 4px here.
  * Animations: animate-visibility and animate-fade-in open overlays, before:animate-mixing plays the mixing button sprite.
  */
 @theme {
@@ -265,13 +350,13 @@
 :root {
   --main-color: #0073c6;
   --secondary-color: #fff;
+  --title-color: #000;
   --header-image: none;
   --background: #fbfbfb;
   --background-secondary: #f4f4f4;
-  --sidebar: #f0f2f4;
+  --sidebar: #f1f2f5;
   --border: #d6d6d6;
   --border-secondary: #999;
-  --box-shadow: 0 0 4px 0.5px #00000080;
   --hover: #00000010;
   --selected: #00000020;
   --footer-background: #eeeff1;
@@ -282,7 +367,6 @@
   --text-color-quinary: #999;
   --text-color-senary: #a8a8a8;
   --text-color-septenary: #ccc;
-  --text-color-octonary: #eee;
   --text-warning: #f00;
   --text-link: #0059a1;
   --text-link-hover: #0059a1;
@@ -291,43 +375,128 @@
   --text-vip-name: #e4493e;
   --text-vip-name-hover: #9c3028;
   --text-nickname: #6e849b;
-  --notification-toaster-border: #f9c55d;
-  --notification-toaster-background: #fefee4;
-  --button-background: #fdfdfd;
-  --button-background-end: #ededed;
-  --button-primary: #4aabf0;
-  --button-primary-hover: #53b6f3;
-  --button-primary-active: #49aaef;
-  --button-primary-border: #50a1db;
-  --button-success: #0fb11f;
-  --button-success-hover: #12bc23;
-  --button-success-active: #0fac1e;
-  --button-success-border: #0d9e1b;
-  --button-auth: #1680ce;
-  --button-auth-hover: #419ddd;
+  --auth-footer: #f4f4f5;
+  --auth-footer-line: #e3e3e5;
+  --text-auth: #777;
+  --text-auth-loading: #555;
+  --text-auth-link: #888;
+  --text-auth-link-hover: #0073c6;
+  --text-auth-hint: #acacac;
   --popup-background: #f7f7f7;
-  --popup-tab-active: #a7c0e9;
-  --popup-sidebar-border: #b4dbec;
-  --select-gradient-start: #fff;
-  --select-gradient-mid: #f3f3f3;
-  --select-gradient-end: #e0e0e0;
+  --popup-box-border: #b6cadc;
+  --popup-box-title: #f4f7fc;
+  --setting-line: #d3d8db;
+  --setting-table-header: #e9ebec;
+  --setting-table-line: #dcdcdc;
+  --setting-avatar-border: #b7cceb;
+  --text-setting-link: #007eff;
+  --popup-line: #cdd5e5;
+  --popup-line-member: #d6e0f1;
+  --message-window-line: #d0dce6;
+  --floating-border: #ababab;
+  --floating-selected: #e9e9e9;
+  --floating-note: #888;
+  --floating-line: #dfdfdf;
+  --user-card-name: #006599;
+  --user-card-role: #004884;
+  --user-card-note: #808080;
+  --user-card-background: #f5f6fa;
+  --badge-card-title: #002945;
+  --event-line: #eeeff1;
+  --notice-menu: #f3f3f3;
+  --notice-menu-hover: #e0e1e3;
+  --request-background: #fcfcfc;
+  --request-line: #e2e2e2;
+  --request-avatar-border: #999;
+  --request-time: #b6b6b6;
+  --request-box: #f5f4f4;
+  --request-box-border: #d4d4d4;
+  --invite-list: #f9f9f9;
+  --profile-line: #e5e2df;
+  --profile-card: #f6f6f6;
+  --profile-card-border: #eee;
+  --profile-arrow: #4b7598;
+  --profile-arrow-disabled: #b8b8b8;
+  --history-title: #fafcff;
+  --history-line: #bcdaf4;
+  --history-content-line: #b6cedc;
+  --history-message-hover: #e5effd;
+  --history-page-hover: #bbefff;
+  --popup-page: #fff;
+  --popup-steps: #f0f0f0;
+  --popup-step: #a7c0e9;
+  --popup-tip: #fdfde3;
+  --popup-tip-border: #fec551;
+  --popup-announcement-border: #b3b9c2;
+  --popup-announcement-bar: #f2f5fa;
+  --popup-announcement-line: #d6dce8;
+  --text-popup-hint: #777;
+  --text-popup-link: #3a91d0;
+  --text-popup-name: #215693;
+  --text-popup-error: #fe3301;
+  --text-popup-step: #002842;
+  --text-popup-question: #646464;
   --text-inverse: #fff;
   --text-muted: #808080;
   --text-permission: #25476a;
   --text-official: #0084e3;
-  --text-friend-server: #3a9abe;
+  --text-friend-server: #3a91d0;
   --text-server-tips: #436da1;
+  --text-menu: #1e1e1e;
+  --text-menu-disabled: #b4b4b4;
+  --text-button-disabled: #c5c5c5;
+  --text-field-disabled: #777;
+  --text-field-error: #f23939;
+  --text-tooltip: #5f5f5f;
+  --text-tab-selected: #3790ce;
+  --text-toolbar: #888;
+  --text-bottom-bar: #6e7c7e;
+  --text-section-title: #2f2f31;
+  --text-server-search: #828282;
+  --text-friend-search: #777;
+  --text-friend-name: #002945;
+  --text-channel-tab: #a0a0a0;
+  --text-channel-tab-hover: #5b94b6;
+  --text-channel-tab-selected: #555;
+  --text-channel-user: #777;
+  --text-message-name: #4873bd;
+  --text-message-time: #888;
+  --text-message-prompt: #333;
   --text-shadow-light: #fff;
   --border-subtle: #0000001f;
   --border-highlight: #20a5d8;
-  --scrollbar-thumb: #6d6d6d0f;
-  --scrollbar-thumb-border: #6d6d6d26;
-  --scrollbar-thumb-hover: #6d6d6d38;
+  --list-border: #d3d8db;
+  --list-hover: #e9eef3;
+  --list-selected: #dee5eb;
+  --theme-slot: #ebebeb;
+  --palette-background: #fff;
+  --palette-border: #323232;
+  --palette-button-hover: #c8c8c8;
+  --main-tab-selected: #fdfdfd;
+  --home-background: #f5f6fa;
+  --card-background: #fff;
+  --card-border: #d8d9db;
+  --expand-button: #f0f1f5;
+  --expand-button-border: #e1e1e8;
+  --avatar-frame: #b6cce9;
+  --friend-background: #f5f6fa;
+  --friend-tabs: #dfe2e5;
+  --friend-activity-title: #f4f7fc;
+  --friend-activity-line: #e8eaee;
+  --server-card: #ecedf1;
+  --server-card-border: #d6d9db;
+  --server-card-edge: #fbfcfc;
+  --announcement-border: #d9dada;
+  --channel-chat: #f6f6f6;
+  --channel-chat-border: #d5d6d7;
+  --text-channel-chat: #a0a1a3;
+  --voice-mode-selected: #f0f0f0;
+  --mic-mode-line: #f2f2f2;
+  --bottom-bar: #eeeff1;
+  --bottom-bar-border: #dfe2e5;
   --overlay-backdrop: #00000080;
   --overlay-control: #0006;
   --overlay-control-hover: #000000b3;
-  --surface-light-hover: #ffffff4d;
-  --surface-light-active: #ffffff96;
   --header-hover: #ffffff1f;
   --header-active: #ffffff36;
   --header-text-glow: #fff9;
@@ -337,11 +506,11 @@
   --unread-badge-hover: #cc2121;
   --status-mic-taken: #62a35b;
   --status-mic-queuing: #dda11e;
-  --status-mic-idle: #2594ca;
+  --status-mic-idle: #29a0da;
   --status-success: #0fb11f;
   --status-warning: #f0a020;
-  --status-join: #0f8318;
-  --status-leave: #cc2121;
+  --status-join: #15880f;
+  --status-leave: #b22828;
   --xp-bar-track: #e5e7eb;
   --xp-bar-border: #b6b6b6;
   --xp-bar-fill: #f6b03b;
@@ -365,9 +534,34 @@
   --box-shadow-soft: 0 0 5px 0 #0000003f;
   --box-shadow-drop: 0 1px 1px #00000080;
   --box-shadow-card: 0 0 5px 1px rgb(0 0 0 / 10%);
-  --box-shadow-inset: 1px 1px 3px #0000001f inset;
   --box-shadow-focus: 0 0 0 2px var(--focus-ring);
   --box-shadow-marker: 0 0 0 1px #0009;
+  --frame-edge: 5px;
+
+  /* The pictures that follow the theme. src/utils/theme-tint.ts has the list of them, and gives them the colour of the theme on <body>. */
+  --tinted-setting-tabs: url('/setting_left_bg.png');
+  --tinted-setting-tab-selected: url('/ctrl/cells/setting-tab-selected.png');
+  --tinted-list-item-hover: url('/ctrl/cells/channel-item-hover.png');
+  --tinted-list-item-selected: url('/ctrl/cells/channel-item-selected.png');
+  --tinted-friend-list: url('/im/friend_list_page.png');
+  --tinted-recent-list: url('/im/recently_list_page.png');
+  --tinted-add-group: url('/im/add_group.png');
+  --tinted-add-friend: url('/im/add_friend.png');
+  --tinted-channel-chat: url('/channel/icon_chnchat.png');
+  --tinted-user-card-border: #b6cedc;
+  --tinted-user-card-badges: #dee5eb;
+  --tinted-user-card-nickname: url('/channel/groupcard.png');
+}
+
+/*
+ * How wide the edges of a frame picture are drawn, for the windows and the fields. On a screen scaled to 150%, for example, the middle of a
+ * pixel lies exactly between two lines of the picture, and each part of the frame could take another one of them. A slightly smaller width
+ * prevents that.
+ */
+@media (1.01dppx <= resolution <= 1.99dppx) {
+  :root {
+    --frame-edge: 4.9px;
+  }
 }
 
 /*
@@ -376,77 +570,160 @@
  *   --tw-outline-style to none on every element and break the `border` / `outline` utilities.
  * - box-shadow and transition values (clearer as written; Tailwind's shadow and transform utilities compose
  *   other properties, e.g. `scale-*` sets `scale`, which a `transform` transition would not animate).
- * - background shorthands (`.button*` reset background-image on purpose), background-image URLs and sprite
- *   background-position values, `content`, `appearance`, `-webkit-*`, scrollbar pseudo-elements.
+ * - background-image URLs and sprite background-position values, `border-image`, `content`, `appearance`, `-webkit-*`,
+ *   scrollbar pseudo-elements.
  * - `font-weight: unset` (`font-[unset]` would be read as a font family), `hr`'s dashed top border
  *   (`border-dashed` sets every side's style) and `border*: 0` (`border-0` also sets border-style to solid).
  * Lengths are px arbitrary values, as in the rest of the app.
+ *
+ * The controls are drawn with the pictures in public/ctrl, and those of the title bar and the pages with theirs in public.
+ * `border-image` keeps the corners as they are and stretches the middle, on top of a transparent border of 1px that gives the control its size.
+ * It takes a whole file, so a picture with several states side by side is cut into public/ctrl/cells by scripts/cut-control-images.cjs. Pictures
+ * do not follow the theme, except those with a --tinted-* variable in :root.
  */
 @layer base {
   * {
     @apply box-border p-0 m-0;
 
     outline: none;
+
+    /* The icons and frames in public/ are drawn pixel by pixel, so a scaled screen repeats their pixels instead of blurring them. */
+    image-rendering: pixelated;
     border: none;
+  }
+
+  /*
+   * Photos and drawings scale smoothly: every <img> (avatars, uploads, emoji), the theme picture and its tiles (whatever carries
+   * --header-image), the profile wallpaper, the secretary's avatar, the loading animations, and the title logo, the home icon and the tick,
+   * which are shrunk on every screen. A new one is added here, not in its component.
+   */
+  img,
+  canvas,
+  video,
+  [class*='--header-image'],
+  [style*='--header-image'],
+  [class*='/im/wallpaper.png'],
+  [class*='/im/SecretaryLogo.png'],
+  [class*='/login_logo_title.png'],
+  [class*='/icon_home_page.png'],
+  [class*='/pic_ok.png'],
+  [class*='loading.gif'],
+  [class*='loading_small.gif'] {
+    image-rendering: auto;
   }
 
   html,
   body {
-    @apply relative flex flex-col w-full h-full p-0 m-0 overflow-clip font-app text-[13px] text-text-color select-none bg-background;
+    @apply relative flex flex-col w-full h-full p-0 m-0 overflow-clip font-app text-[12px] text-text-color select-none bg-background;
 
     --font-family: arial, sans-serif;
   }
 
+  /* Loads the pictures that a control only needs later. Without it the frame would be missing for a moment at the first hover or click. */
+  body::after {
+    @apply absolute w-0 h-0;
+
+    content: '';
+    background-image:
+      url('/ctrl/edit_focus_bg.png'), url('/ctrl/menu_bg.png'), url('/ctrl/menu_spliter.png'), url('/ctrl/shadow.png'), url('/ctrl/tooltips_bd.png'), url('/ctrl/cells/button-hover.png'),
+      url('/ctrl/cells/button-active.png'), url('/ctrl/cells/button-disabled.png'), url('/ctrl/cells/button-blue-hover.png'), url('/ctrl/cells/button-blue-active.png'),
+      url('/ctrl/cells/button-green-hover.png'), url('/ctrl/cells/button-green-active.png'), url('/ctrl/cells/button-silver-hover.png'), url('/ctrl/cells/button-silver-active.png'),
+      url('/ctrl/cells/profile-tab-selected.png'), url('/ctrl/cells/profile-avatar-hover.png'), url('/card/bg_medal_icon.png'), url('/ctrl/cells/invite-button-hover.png'),
+      url('/ctrl/cells/invite-button-active.png'), url('/ctrl/cells/request-button-left-hover.png'), url('/ctrl/cells/request-button-left-active.png'),
+      url('/ctrl/cells/request-button-right-hover.png'), url('/ctrl/cells/request-button-right-active.png'), url('/ctrl/cells/tool-button-hover.png'), url('/ctrl/cells/tool-button-active.png'),
+      url('/ctrl/cells/combobox-hover.png'), url('/ctrl/cells/combobox-active.png'), url('/ctrl/cells/combobox-disabled.png'), url('/ctrl/cells/login-combobox-hover.png'),
+      url('/ctrl/cells/login-combobox-active.png'), url('/ctrl/cells/login-button-hover.png'), url('/ctrl/cells/login-button-active.png'), url('/ctrl/cells/menu-item-hover.png'),
+      url('/ctrl/cells/tab-hover.png'), url('/ctrl/cells/tab-active.png'), url('/ctrl/cells/tab-selected.png'), var(--tinted-setting-tab-selected),
+      url('/ctrl/cells/scrollbar-thumb-vertical-hover.png'), url('/ctrl/cells/scrollbar-thumb-vertical-active.png'), url('/ctrl/cells/scrollbar-thumb-horizontal-hover.png'),
+      url('/ctrl/cells/scrollbar-thumb-horizontal-active.png'), url('/ctrl/cells/scrollbar-track-vertical-hover.png'), url('/ctrl/cells/scrollbar-track-horizontal-hover.png'),
+      url('/ctrl/cells/home-button-hover.png'), url('/ctrl/cells/home-button-active.png'), url('/ctrl/cells/main-tab-selected.png'), url('/ctrl/cells/home-tab-selected.png'),
+      url('/ctrl/cells/friend-tab-selected.png'), url('/ctrl/cells/channel-tab-selected.png'), url('/channel/channel_input_focus.png'), url('/ctrl/cells/mic-button-normal.png'),
+      url('/ctrl/cells/mic-button-hover.png'), url('/ctrl/cells/mic-button-active.png'), url('/ctrl/cells/mic-button-menu-normal.png'), url('/ctrl/cells/mic-button-menu-hover.png'),
+      url('/ctrl/cells/mic-button-menu-active.png'), url('/ctrl/cells/mic-button-queuing-normal.png'), url('/ctrl/cells/mic-button-queuing-hover.png'),
+      url('/ctrl/cells/mic-button-queuing-active.png'), url('/ctrl/cells/mic-button-speaking-normal.png'), url('/ctrl/cells/mic-button-speaking-hover.png'),
+      url('/ctrl/cells/mic-button-speaking-active.png'), var(--tinted-list-item-hover), var(--tinted-list-item-selected), url('/ctrl/cells/friend-avatar-offline.png'),
+      url('/channel/threshold_frontgrd.png'), url('/channel/threshold_icon.png'), url('/ctrl/cells/message-tool-button-hover.png'), url('/ctrl/cells/message-tool-button-active.png'),
+      url('/ctrl/radiobox_icon.png'), url('/ctrl/checkbox_icon.png'), url('/ctrl/cells/slider-horizontal-track.png'), url('/ctrl/SliderBar_drager.png'), url('/channel/icon_radiobox_styleview.png'),
+      url('/loading_small.gif'), url('/channel/defSetting.png'), url('/toolwindow_bg.png'), url('/pic_ok.png');
+  }
+
   ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+    width: 12px;
+    height: 12px;
   }
 
-  ::-webkit-scrollbar-track {
-    border-radius: 4px;
+  ::-webkit-scrollbar:vertical:hover {
+    border-image: url('/ctrl/cells/scrollbar-track-vertical-hover.png') 5 fill / 5px;
   }
 
-  ::-webkit-scrollbar-thumb {
-    background-color: var(--scrollbar-thumb);
-    border: 1px solid var(--scrollbar-thumb-border);
-    border-radius: 4px;
+  ::-webkit-scrollbar:horizontal:hover {
+    border-image: url('/ctrl/cells/scrollbar-track-horizontal-hover.png') 5 fill / 5px;
   }
 
-  ::-webkit-scrollbar-thumb:hover {
-    background-color: var(--scrollbar-thumb-hover);
+  ::-webkit-scrollbar-thumb:vertical {
+    border-image: url('/ctrl/cells/scrollbar-thumb-vertical-normal.png') 5 fill / 5px;
+  }
+
+  ::-webkit-scrollbar-thumb:horizontal {
+    border-image: url('/ctrl/cells/scrollbar-thumb-horizontal-normal.png') 5 fill / 5px;
+  }
+
+  ::-webkit-scrollbar-thumb:vertical:hover {
+    border-image-source: url('/ctrl/cells/scrollbar-thumb-vertical-hover.png');
+  }
+
+  ::-webkit-scrollbar-thumb:vertical:active {
+    border-image-source: url('/ctrl/cells/scrollbar-thumb-vertical-active.png');
+  }
+
+  ::-webkit-scrollbar-thumb:horizontal:hover {
+    border-image-source: url('/ctrl/cells/scrollbar-thumb-horizontal-hover.png');
+  }
+
+  ::-webkit-scrollbar-thumb:horizontal:active {
+    border-image-source: url('/ctrl/cells/scrollbar-thumb-horizontal-active.png');
   }
 
   input[type='radio'] {
-    background-image: url('/ctrl/radiobox_icon.svg');
+    background-image: url('/ctrl/radiobox_icon.png');
   }
 
   input[type='checkbox'] {
-    background-image: url('/ctrl/checkbox_icon.svg');
+    background-image: url('/ctrl/checkbox_icon.png');
   }
 
   input[type='radio'],
   input[type='checkbox'] {
-    @apply min-w-[19px] min-h-[19px] cursor-pointer;
+    @apply w-[18px] min-w-[18px] h-[18px] cursor-pointer;
 
     appearance: none;
     background-position: 0 0;
-    background-size: inherit;
     border: none;
-  }
-
-  input[type='radio']:checked,
-  input[type='checkbox']:checked {
-    background-position: 0 -18px;
   }
 
   input[type='radio']:hover,
   input[type='checkbox']:hover {
-    background-position: -18px 0;
+    background-position-x: -18px;
   }
 
-  input[type='radio']:checked:hover,
-  input[type='checkbox']:checked:hover {
-    background-position: -18px -18px;
+  input[type='radio']:active,
+  input[type='checkbox']:active {
+    background-position-x: -36px;
+  }
+
+  input[type='radio']:is(:disabled, .disabled *),
+  input[type='checkbox']:is(:disabled, .disabled *) {
+    background-position-x: -54px;
+  }
+
+  input[type='radio']:checked,
+  input[type='checkbox']:checked {
+    background-position-y: -18px;
+  }
+
+  /* Reached with the keyboard. Text fields have a picture for it instead. */
+  :is(button, select, input[type='radio'], input[type='checkbox'], input[type='range']):focus-visible {
+    box-shadow: var(--box-shadow-focus);
   }
 
   input,
@@ -457,11 +734,16 @@
   textarea::placeholder,
   button {
     @apply font-app;
+
+    /* Browsers give these a size of their own, which does not follow the font size setting. */
+    font-size: inherit;
   }
 
   *:disabled,
   .disabled {
-    @apply text-text-color-senary! pointer-events-none! cursor-not-allowed! grayscale!;
+    @apply pointer-events-none! cursor-not-allowed! grayscale!;
+
+    color: var(--disabled-text, var(--text-color-senary)) !important;
   }
 
   *[datatype='read-only'] {
@@ -481,44 +763,57 @@
   textarea {
     @apply text-text-color bg-transparent;
   }
+
+  input:placeholder-shown {
+    @apply text-ellipsis;
+  }
+
+  /* The list belongs to the system: it takes these colours where the system lets it, but no frame or hover colour. */
+  option:checked {
+    @apply bg-list-selected;
+  }
 }
 
 @layer components {
-  .resize-handle {
-    @apply min-w-[3px] h-full cursor-ew-resize bg-border;
-
-    transition: background-color 0.1s ease-in-out;
-  }
-
-  .resize-handle:active,
-  .resize-handle:hover {
-    @apply bg-border-secondary;
-  }
-
+  /*
+   * A line that can be dragged. It keeps its own colour all the time; only the pointer changes. The line itself is thin, so the place to take it is
+   * its ::before, 5 px from the first pixel of the line on. It lies over what comes after the line and moves nothing.
+   */
+  .resize-handle,
   .resize-handle-vertical {
-    @apply w-full min-h-[3px] cursor-ns-resize bg-border;
+    --handle-size: 5px;
 
-    transition: background-color 0.1s ease-in-out;
+    @apply relative pointer-events-none;
+
+    &::before {
+      @apply absolute content-[''] pointer-events-auto;
+    }
   }
 
-  .resize-handle-vertical:active,
-  .resize-handle-vertical:hover {
-    @apply bg-border-secondary;
+  .resize-handle {
+    @apply z-1 h-full cursor-ew-resize;
+
+    &::before {
+      @apply inset-y-0 left-0 w-(--handle-size);
+    }
   }
 
-  .hover-text {
-    @apply absolute bottom-full left-0 z-1 flex items-center h-fit px-[3px] text-text-color-quinary whitespace-nowrap bg-background border border-border rounded-[3px] opacity-0;
+  /* The line is the border at the top, which lies outside the box that ::before is placed in. */
+  .resize-handle-vertical {
+    @apply w-full cursor-ns-resize;
+
+    &::before {
+      @apply inset-x-0 -top-px h-(--handle-size);
+    }
   }
 
-  .has-hover-text {
-    @apply relative cursor-pointer;
+  /* The words about the element below the pointer. One element draws it for the whole window, above everything else. */
+  .tooltip {
+    @apply fixed z-10002 w-max max-w-full px-[4px] py-[2px] leading-[calc(1em+3px)] text-text-tooltip whitespace-pre-wrap wrap-anywhere border border-transparent pointer-events-none;
+
+    border-image: url('/ctrl/tooltips_bd.png') 5 fill / 5px;
   }
 
-  .has-hover-text:hover .hover-text {
-    @apply opacity-100;
-  }
-
-  /* Tables: `.input-box table` (settings lists) comes before `.markdown-content table`, lowest specificity first. */
   .input-box {
     @apply flex w-full;
   }
@@ -528,90 +823,36 @@
     @apply gap-0;
   }
 
-  .input-box table {
-    @apply flex flex-col overflow-y-auto bg-background border border-border;
-  }
-
-  .input-box table thead {
-    @apply sticky top-0 flex w-full min-w-max;
-  }
-
-  .input-box table tbody {
-    @apply flex flex-col w-full min-w-max;
-  }
-
-  .input-box table tr {
-    @apply flex flex-1 flex-row border-b border-b-border;
-  }
-
-  .input-box table thead tr {
-    @apply bg-background-secondary;
-  }
-
-  .input-box table td {
-    @apply flex items-center justify-start w-full p-[5px] overflow-hidden break-all border-r border-r-border;
-  }
-
-  .input-box table tbody tr.selected td {
-    @apply bg-selected;
-  }
-
-  .input-box table tbody tr:not(.selected):hover td {
-    @apply bg-hover;
-  }
-
-  .input-box table td .name {
-    @apply truncate text-text-color-quaternary;
-  }
-
-  .input-box table td .name.highlight {
-    @apply text-text-nickname;
-  }
-
-  .input-box table th {
-    @apply relative flex items-center w-full p-[5px] text-left bg-background-secondary border-r border-r-border;
-
-    font-weight: unset;
-
-    & .resizer {
-      @apply absolute top-0 right-0 self-stretch w-[5px] h-full cursor-col-resize;
-    }
-
-    & .resizer:hover {
-      @apply bg-hover;
-    }
-  }
-
-  .input-box table th:hover {
-    @apply cursor-pointer bg-hover;
-  }
-
-  .input-box table .p1 {
-    @apply truncate;
-  }
-
-  .input-box input[type='text'],
-  .input-box input[type='number'] {
-    @apply relative inline-block w-full h-[26px] p-[2px] bg-background border border-border;
-
-    &:not([datatype='read-only'], [readOnly]) {
-      box-shadow: var(--box-shadow-inset);
-
-      &:hover {
-        @apply border-border-secondary;
-      }
-    }
+  .input-box :is(input[type='text'], input[type='number']):not(.search-input) {
+    @apply relative inline-block w-full h-[23px] px-[4px] py-[2px];
   }
 
   .input-box textarea {
-    @apply relative inline-block w-full h-[52px] p-[2px] resize-none bg-background border border-border;
+    @apply relative inline-block w-full h-[52px] px-[4px] py-[2px] resize-none;
+  }
 
-    &:not([datatype='read-only'], [readOnly]) {
-      box-shadow: var(--box-shadow-inset);
+  /* `.field` is for a field outside of `.input-box`, or for a box with a field in it. */
+  .field,
+  .search-box,
+  .input-box :is(input[type='text'], input[type='number'], textarea):not(.search-input) {
+    @apply border border-transparent;
 
-      &:hover {
-        @apply border-border-secondary;
-      }
+    --disabled-text: var(--text-field-disabled);
+
+    border-image: url('/ctrl/edit_bg.png') 5 fill / var(--frame-edge);
+
+    &:is(.disabled *) {
+      color: var(--disabled-text);
+    }
+
+    &:focus-within:not([datatype='read-only'], [readonly]) {
+      border-image-source: url('/ctrl/edit_focus_bg.png');
+    }
+
+    /* The line lies on the edge of the picture. */
+    &[aria-invalid='true'] {
+      outline: 1px solid var(--text-field-error);
+      outline-offset: -1px;
     }
   }
 
@@ -650,7 +891,7 @@
   }
 
   .markdown-content a {
-    @apply font-medium text-text-link whitespace-pre-wrap no-underline underline-offset-[2px] cursor-pointer;
+    @apply text-text-link whitespace-pre-wrap no-underline underline-offset-[2px] cursor-pointer;
 
     &:hover {
       @apply text-text-link-hover underline;
@@ -822,7 +1063,7 @@
   }
 
   .markdown-embed-video {
-    @apply w-[90%] max-w-[min(90%,1024px)] aspect-video m-[5px] rounded-[5px];
+    @apply w-[90%] h-auto max-w-[min(90%,1024px)] aspect-video m-[5px] rounded-[5px];
 
     border: 0;
     box-shadow: var(--box-shadow-soft);
@@ -836,6 +1077,11 @@
     }
   }
 
+  /* A size that was set, instead of the one above. Only a text that is narrower makes the video smaller. */
+  .markdown-embed-video[width] {
+    @apply max-w-[calc(100%-10px)];
+  }
+
   .markdown-emoji {
     @apply w-[19px] h-[19px];
   }
@@ -843,14 +1089,14 @@
   .permission-male {
     @apply w-[14px] min-w-[14px] h-[16px] min-h-[16px] mr-[2px] bg-no-repeat bg-auto;
 
-    background-image: url('/channel/UserIconsMale.svg');
+    background-image: url('/channel/UserIconsMale.png');
     background-position: 0 0;
   }
 
   .permission-female {
     @apply w-[14px] min-w-[14px] h-[16px] min-h-[16px] mr-[2px] bg-no-repeat bg-auto;
 
-    background-image: url('/channel/UserIconsFemale.svg');
+    background-image: url('/channel/UserIconsFemale.png');
     background-position: 0 0;
   }
 
@@ -889,7 +1135,7 @@
   .vip-icon {
     @apply min-w-[14px] min-h-[14px] mr-[2px] bg-no-repeat bg-auto;
 
-    background-image: url('/channel/vip_icons.svg');
+    background-image: url('/channel/vip_icons.png');
     background-position: 0 0;
   }
 
@@ -951,8 +1197,39 @@
     @apply flex! flex-row! gap-[5px] items-center;
   }
 
+  /*
+   * The frame of every small window, which is a window of its own on the desktop and a box in the page in the web version. The line lies on top
+   * of the content and lets the pointer through.
+   */
+  .popup-frame {
+    @apply isolate p-px bg-main-color;
+  }
+
+  .popup-frame::after,
+  .window-frame {
+    @apply absolute inset-0 z-20 pointer-events-none;
+
+    content: '';
+    border-image: url('/win_border.png') 5 15 / var(--frame-edge) calc(var(--frame-edge) * 3);
+  }
+
+  /* The window of a private chat has a line of its own colour. */
+  .popup-frame:has(> .direct-message)::after {
+    border-image-source: url('/im/win_border.png');
+  }
+
+  /* The main window on the desktop has the same frame, on top of its menus too, but not while it fills the screen. */
+  .window-frame {
+    @apply fixed z-10001;
+  }
+
   .popup-wrapper {
     @apply flex flex-1 flex-col overflow-hidden bg-popup-background;
+  }
+
+  /* The lower corners of the picture of the footer are round. */
+  .popup-frame > .popup-wrapper {
+    @apply rounded-b-[3px];
   }
 
   .popup-wrapper:focus {
@@ -960,25 +1237,89 @@
   }
 
   .popup-tabs {
-    @apply flex h-[40px] bg-sidebar;
+    @apply flex h-[40px];
+
+    border-image: url('/ctrl/cells/tab-normal.png') 3 fill / 3px;
   }
 
   .popup-tab {
-    @apply flex items-center justify-center w-max min-w-[100px] h-full px-[10px] text-[12px] text-center;
+    @apply flex items-center justify-center w-max min-w-[100px] h-full px-[10px] text-[12px] text-center cursor-pointer;
+
+    border-image: url('/ctrl/cells/tab-normal.png') 3 fill / 3px;
   }
 
-  .popup-tab.active {
-    @apply bg-popup-tab-active;
+  .popup-tab[aria-selected='true'] {
+    border-image-source: url('/ctrl/cells/tab-selected.png');
+  }
+
+  .popup-tab:hover {
+    border-image-source: url('/ctrl/cells/tab-hover.png');
+  }
+
+  .popup-tab:active {
+    border-image-source: url('/ctrl/cells/tab-active.png');
+  }
+
+  /* The steps of a popup, up to the current one. */
+  .popup-steps {
+    @apply flex shrink-0 h-[40px] bg-popup-steps;
+  }
+
+  .popup-step {
+    @apply flex items-center justify-center px-[10px] text-text-popup-step whitespace-nowrap bg-popup-step;
+  }
+
+  /* The tabs of the title bar, the home page and the friend page. Only the selected one has a frame, except on the friend page. */
+  .main-tab {
+    @apply relative isolate flex shrink-0 items-center justify-center w-max min-w-[100px] h-[32px] px-[10px] text-[15px] text-secondary-color whitespace-nowrap cursor-pointer;
+  }
+
+  .main-tab.selected {
+    @apply text-text-tab-selected;
+
+    border-image: url('/ctrl/cells/main-tab-selected.png') 0 8 fill / 0 8px;
+  }
+
+  /* On a screen scaled to 125% or 150% the title bar would show through between the parts of the picture and above the page. */
+  .main-tab.selected::before {
+    @apply absolute top-[2px] right-[7px] -bottom-px left-[7px] -z-1 bg-main-tab-selected;
+
+    content: '';
+  }
+
+  .home-tab {
+    @apply flex shrink-0 gap-[5px] items-center justify-center w-max min-w-[80px] h-[36px] text-[13px] text-text-toolbar whitespace-nowrap cursor-pointer;
+  }
+
+  .home-tab:hover {
+    @apply text-text-color-secondary;
+  }
+
+  .home-tab.selected {
+    border-image: url('/ctrl/cells/home-tab-selected.png') 0 0 2 / 0 0 2px;
+  }
+
+  .friend-tab {
+    @apply flex flex-1 items-center justify-center h-[36px] cursor-pointer;
+
+    border-image: url('/ctrl/cells/friend-tab-normal.png') 0 0 2 fill / 0 0 2px;
+  }
+
+  .friend-tab.selected {
+    border-image-source: url('/ctrl/cells/friend-tab-selected.png');
+  }
+
+  /* The bar at the top of a page, with a line below it. */
+  .top-bar {
+    @apply flex gap-[5px] w-full;
+
+    border-image: url('/channel/channel_top_bg.png') 5 5 1 fill / 5px 5px 1px;
   }
 
   .popup-body {
     @apply flex flex-1 min-h-0;
-  }
 
-  .popup-sidebar {
-    @apply flex h-full min-h-0 bg-no-repeat bg-cover border-r border-r-popup-sidebar-border;
-
-    background-image: url('/setting_left_bg.svg');
+    border-image: url('/dialog_body_bg.png') 5 fill / 5px;
   }
 
   .popup-content {
@@ -986,57 +1327,280 @@
   }
 
   .popup-footer {
-    @apply flex gap-[10px] items-center justify-end px-[8px] py-[6px] bg-footer-background border-t border-t-border;
+    @apply flex shrink-0 gap-[10px] items-center justify-end h-[40px] px-[10px] bg-footer-background;
+
+    border-image: url('/dialog_bottom_bg.png') 1 5 5 fill / 1px 5px 5px;
   }
 
-  .dialog-content {
-    @apply flex w-full h-fit px-[30px] py-[20px];
+  /* The buttons of a dialog with fields are a little smaller than those of a message, or a little higher in the dialogs about friends. */
+  .popup-footer.small {
+    @apply pb-[2px];
   }
 
-  .popup-sidebar-tabs {
-    @apply flex flex-col w-[145px] h-full;
+  .popup-footer.small .button {
+    @apply min-w-[76px] h-[24px];
   }
 
-  .popup-sidebar-tab {
-    @apply flex items-center justify-center w-[calc(100%+2px)] min-w-full min-h-[28px] px-[10px] py-[5px] text-center cursor-pointer border-y border-r border-y-transparent border-r-transparent;
+  .popup-footer.large .button {
+    @apply min-w-[70px] h-[26px];
   }
 
-  .popup-sidebar-tab:first-child {
-    @apply mt-[15px];
+  .popup-footer.setting {
+    @apply h-[38px];
   }
 
-  .popup-sidebar-tab.active {
-    @apply bg-popup-background border-y-popup-sidebar-border;
+  .popup-footer.setting .button {
+    @apply min-w-[79px] h-[26px];
   }
 
-  .label {
-    @apply inline-block min-w-max py-[5px] pr-[5px] leading-[13px] wrap-break-word whitespace-normal;
+  /*
+   * A window with settings: `.setting-tabs` lists its pages at the left, and `.setting-page` stands beside it. A page has titles with a line to its
+   * right edge, and below each of them a `.setting-group` with rows of 22px, or with labels and the fields below them.
+   */
+  .setting-tabs {
+    @apply flex shrink-0 flex-col w-[160px] pt-[15px];
+
+    border-image: var(--tinted-setting-tabs) 5 1 130 5 fill / 5px 1px 130px 5px;
   }
 
-  .label-header {
-    @apply flex items-center;
+  .setting-tab {
+    @apply flex shrink-0 items-center justify-center min-h-[30px] px-[10px] py-[7px] leading-[15px] text-center cursor-pointer;
   }
 
-  .label-header::after {
-    @apply block self-center w-full h-px ml-[5px] bg-main-color;
+  .setting-tab.selected {
+    @apply bg-popup-background;
+
+    border-image: var(--tinted-setting-tab-selected) 1 0 / 1px 0;
+  }
+
+  .setting-page {
+    @apply flex flex-1 flex-col min-w-0 px-[20px] pt-[15px] overflow-x-hidden overflow-y-auto;
+  }
+
+  .setting-title {
+    @apply flex shrink-0 gap-[8px] items-center min-h-[22px] pl-[3px] leading-[15px];
+  }
+
+  /* The margin keeps the line on a whole pixel in a row with an even height. */
+  .setting-title::after {
+    @apply flex-1 min-w-[20px] h-px mb-px bg-setting-line;
 
     content: '';
   }
 
-  .label-header .label {
-    @apply min-w-max;
+  .setting-group {
+    @apply flex shrink-0 flex-col pt-[5px] pl-[10px];
+  }
+
+  /* A text of several lines keeps the distance to the next row, except in a `.small` one of 20px. */
+  .setting-row {
+    @apply flex shrink-0 gap-[5px] items-center min-h-[22px] leading-[15px];
+  }
+
+  .setting-row:not(.small) > div:not(.select-box) {
+    @apply py-[3px];
+  }
+
+  .setting-row.small {
+    @apply min-h-[20px];
+  }
+
+  .setting-row > :is(input[type='radio'], input[type='checkbox']) {
+    @apply ml-[5px];
+  }
+
+  .setting-label {
+    @apply flex shrink-0 items-center min-h-[22px] px-[3px] py-[3px] leading-[15px];
+  }
+
+  .setting-page .field {
+    @apply h-[22px] px-[5px];
+  }
+
+  .setting-page .select-box select {
+    @apply h-[22px];
+  }
+
+  .setting-page .button {
+    @apply h-[23px];
+  }
+
+  /*
+   * A list in a window with settings: a box with a table, whose header stays in view. The header has the widths of the columns, and a column is never
+   * narrower than its title; a text that is too long for its column ends with "…". The first row stands 1px below the header.
+   */
+  .setting-list {
+    @apply flex-1 min-h-0 overflow-auto bg-popup-page border border-setting-table-line;
+  }
+
+  .setting-list table {
+    @apply min-w-full border-separate border-spacing-0;
+  }
+
+  .setting-list :is(th, td) {
+    @apply h-[28px] leading-[15px] whitespace-nowrap border-r border-r-setting-table-line;
+  }
+
+  .setting-list :is(th, td):last-child {
+    @apply border-r-0;
+  }
+
+  .setting-list :is(th, td).check {
+    @apply w-[29px] min-w-[29px] p-0 text-center;
+  }
+
+  .setting-list :is(th, td).check input {
+    @apply block mx-auto;
+  }
+
+  .setting-list th {
+    @apply sticky top-0 z-1 pr-[3px] pl-[7px] font-normal text-left bg-setting-table-header cursor-pointer;
+  }
+
+  .setting-list th:not(.check):hover {
+    background-image: linear-gradient(var(--hover), var(--hover));
+  }
+
+  .setting-list .resizer {
+    @apply absolute top-0 right-0 w-[5px] h-full cursor-col-resize;
+  }
+
+  .setting-list .resizer:hover {
+    @apply bg-hover;
+  }
+
+  .setting-list td {
+    @apply max-w-0 px-[3px] truncate border-b border-b-setting-table-line;
+  }
+
+  .setting-list tbody tr:first-child td {
+    @apply h-[29px] pt-px;
+  }
+
+  .setting-list tbody tr:hover td {
+    @apply bg-list-hover;
+  }
+
+  .setting-list tbody tr.selected td {
+    @apply bg-list-selected;
+  }
+
+  /* The icon and the name of a member. */
+  .setting-list .member {
+    @apply flex gap-[7px] items-center pl-[3px] text-text-color-quaternary;
+  }
+
+  .setting-list .member.highlight {
+    @apply text-text-nickname;
+  }
+
+  /* The tools of the announcement editor. */
+  .announcement-toolbar {
+    @apply flex shrink-0 items-center pt-[7px] pb-[6px] pl-[9px] bg-popup-box-title;
+  }
+
+  .announcement-toolbar .tool-button {
+    @apply w-[22px] h-[22px] px-0;
+  }
+
+  .announcement-toolbar .select-box select {
+    @apply h-[22px] pr-[18px] pl-[3px];
+  }
+
+  /*
+   * What a small dialog shows: `.dialog-content` a message beside its icon, `.dialog-form` fields below their labels, and `.dialog-rows` fields
+   * beside their labels, where a label that is too long for its column takes room from the field.
+   */
+  .dialog-content {
+    @apply flex gap-[15px] items-center w-full h-fit min-h-[100px] px-[20px];
+  }
+
+  .dialog-form,
+  .dialog-rows {
+    @apply flex-1 min-w-0 overflow-x-hidden overflow-y-auto;
+  }
+
+  .dialog-form {
+    @apply flex flex-col gap-[5px] px-[25px] pt-[20px];
+  }
+
+  .dialog-rows {
+    @apply grid grid-cols-[minmax(62px,max-content)_minmax(0,210px)] gap-y-[5px] content-center-safe justify-center pt-[30px] px-[40px] pb-[20px];
+  }
+
+  /* The text of a label starts where that of a field does. */
+  .dialog-form .label {
+    @apply px-[3px] py-[2px] leading-[16px];
+  }
+
+  .dialog-rows .label {
+    @apply w-auto px-[3px] py-[3px] leading-[16px];
+  }
+
+  .dialog-form > * {
+    @apply shrink-0;
+  }
+
+  .dialog-form .field {
+    @apply w-full h-[26px] px-[5px];
+  }
+
+  .dialog-rows .field {
+    @apply w-full h-[22px] px-[5px];
+  }
+
+  .dialog-form textarea.field {
+    @apply py-[3px] resize-none;
+  }
+
+  .dialog-form .select-box select {
+    @apply h-[26px];
+  }
+
+  .dialog-form .select-box::after {
+    @apply top-[7px];
+  }
+
+  /* The icon and the question at the top of a dialog that has fields too. */
+  .dialog-question {
+    @apply flex items-center min-h-[36px] pr-[20px] pl-[65px];
+  }
+
+  /* A question of several lines makes the row higher, so the text never touches what is below it. */
+  .dialog-question .label {
+    @apply py-[7px];
+  }
+
+  /* A text area with a plain line around it. While it has the focus it looks like the other fields. */
+  .text-box {
+    @apply px-[3px] py-[2px] resize-none border border-popup-box-border;
+  }
+
+  .text-box:focus {
+    border-image: url('/ctrl/edit_focus_bg.png') 5 fill / var(--frame-edge);
+  }
+
+  /* An avatar of 40px with a line around it. */
+  .dialog-avatar {
+    @apply shrink-0 w-[42px] h-[42px] border border-popup-box-border;
+  }
+
+  /* Wraps once the line is full; a field next to it gives way first. */
+  .label {
+    @apply inline-block shrink-0 w-fit py-[4px] pr-[5px] leading-[15px] wrap-break-word whitespace-normal;
+  }
+
+  input[type='radio'] + .label,
+  input[type='checkbox'] + .label {
+    @apply shrink;
   }
 
   .sub-text {
     @apply text-text-color-quaternary;
   }
 
-  .hint-text {
-    @apply text-[12px] text-text-color-quaternary;
-  }
-
   .link-text {
-    @apply font-medium text-text-link whitespace-pre-wrap cursor-pointer;
+    @apply text-text-link whitespace-pre-wrap cursor-pointer;
   }
 
   .link-text:hover {
@@ -1047,47 +1611,680 @@
     @apply text-text-warning;
   }
 
-  .note-text {
-    @apply mt-[3px] text-right;
-  }
-
-  /* `background` shorthands on purpose: the variants reset the base gradient (background-image). */
   .button {
-    @apply flex items-center justify-center w-max min-w-[80px] h-[27px] px-[10px] text-text-color-secondary text-center cursor-pointer border border-border rounded-[5px];
+    @apply flex shrink-0 items-center justify-center w-max min-w-[80px] h-[25px] px-[10px] text-text-color-secondary text-center cursor-pointer border border-transparent;
 
-    background: linear-gradient(var(--button-background), var(--button-background-end));
+    --disabled-text: var(--text-button-disabled);
+
+    border-image: url('/ctrl/cells/button-normal.png') 5 fill / 5px;
   }
 
   .button:hover {
-    background: linear-gradient(var(--button-background-end), var(--button-background));
+    border-image-source: url('/ctrl/cells/button-hover.png');
+  }
+
+  .button:active,
+  .button[aria-pressed='true'] {
+    border-image-source: url('/ctrl/cells/button-active.png');
   }
 
   .button-primary {
-    @apply text-text-inverse border border-button-primary-border;
+    @apply text-text-inverse;
 
-    background: var(--button-primary);
+    border-image-source: url('/ctrl/cells/button-blue-normal.png');
   }
 
   .button-primary:hover {
-    background: var(--button-primary-hover);
+    border-image-source: url('/ctrl/cells/button-blue-hover.png');
   }
 
   .button-primary:active {
-    background: var(--button-primary-active);
+    border-image-source: url('/ctrl/cells/button-blue-active.png');
   }
 
   .button-success {
-    @apply text-text-inverse border border-button-success-border;
+    @apply text-text-inverse;
 
-    background: var(--button-success);
+    border-image-source: url('/ctrl/cells/button-green-normal.png');
   }
 
   .button-success:hover {
-    background: var(--button-success-hover);
+    border-image-source: url('/ctrl/cells/button-green-hover.png');
   }
 
   .button-success:active {
-    background: var(--button-success-active);
+    border-image-source: url('/ctrl/cells/button-green-active.png');
+  }
+
+  .button-silver {
+    border-image-source: url('/ctrl/cells/button-silver-normal.png');
+  }
+
+  .button-silver:hover {
+    border-image-source: url('/ctrl/cells/button-silver-hover.png');
+  }
+
+  .button-silver:active {
+    border-image-source: url('/ctrl/cells/button-silver-active.png');
+  }
+
+  /* Blue and green have no disabled state of their own. */
+  .button:is(:disabled, .disabled, .disabled *) {
+    border-image-source: url('/ctrl/cells/button-disabled.png');
+  }
+
+  /* A button in a toolbar: only its icon and text until the pointer is on it. `.active` keeps it pressed. */
+  .tool-button {
+    @apply flex shrink-0 items-center justify-center gap-[5px] h-[26px] px-[4px] text-text-color-secondary bg-transparent cursor-pointer border border-transparent;
+  }
+
+  .tool-button:hover {
+    border-image: url('/ctrl/cells/tool-button-hover.png') 5 fill / 5px;
+  }
+
+  .tool-button:active,
+  .tool-button.active {
+    border-image: url('/ctrl/cells/tool-button-active.png') 5 fill / 5px;
+  }
+
+  /* The same above the box for a private message, with a lighter frame. */
+  .message-tool-button {
+    @apply flex shrink-0 items-center justify-center w-[26px] h-[22px] whitespace-nowrap bg-transparent cursor-pointer;
+  }
+
+  .message-tool-button:disabled {
+    @apply opacity-50;
+  }
+
+  .message-tool-button:hover {
+    border-image: url('/ctrl/cells/message-tool-button-hover.png') 5 fill / 5px;
+  }
+
+  .message-tool-button:active {
+    border-image: url('/ctrl/cells/message-tool-button-active.png') 5 fill / 5px;
+  }
+
+  /* A button of the home page: no frame until the pointer is on it. */
+  .home-button {
+    @apply flex shrink-0 gap-[5px] items-center justify-center w-max min-w-[81px] h-[24px] px-[7px] text-text-toolbar whitespace-nowrap cursor-pointer border border-transparent;
+  }
+
+  .home-button:hover {
+    @apply text-text-color-secondary;
+
+    border-image: url('/ctrl/cells/home-button-hover.png') 5 fill / 5px;
+  }
+
+  .home-button:active {
+    border-image: url('/ctrl/cells/home-button-active.png') 5 fill / 5px;
+  }
+
+  /* A row of the channel list or the mic queue. The channels of a category, and their members, start `--channel-indent` further in. */
+  .channel-item {
+    @apply relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] mr-[5px];
+
+    padding-left: calc(10px + var(--channel-indent, 0px));
+  }
+
+  /* The picture behind these rows, and behind the friends and their groups. */
+  .channel-item:hover,
+  .friend-item:hover {
+    border-image: var(--tinted-list-item-hover) 0 fill / 0;
+  }
+
+  .channel-item.selected,
+  .friend-item.selected {
+    border-image: var(--tinted-list-item-selected) 0 fill / 0;
+  }
+
+  /* The avatar in the friend list, with its frame on top. */
+  .friend-avatar {
+    @apply relative shrink-0 w-[42px] h-[42px] p-px;
+  }
+
+  .friend-avatar::before {
+    @apply absolute inset-0 z-1 pointer-events-none;
+
+    content: '';
+    background-image: url('/ctrl/cells/friend-avatar-online.png');
+  }
+
+  .friend-avatar.offline::before {
+    background-image: url('/ctrl/cells/friend-avatar-offline.png');
+  }
+
+  .friend-avatar.offline > img {
+    filter: grayscale(100%);
+  }
+
+  /* The two tabs below the channel list. The line of the selected one lies over the line of the bar, with an arrow in its middle. */
+  .channel-tab {
+    @apply relative flex items-center h-[32px] pt-[8px] pr-px -mt-[3px] text-text-channel-tab whitespace-nowrap cursor-pointer;
+  }
+
+  .channel-tab.selected {
+    @apply text-text-channel-tab-selected;
+
+    border-image: url('/ctrl/cells/channel-tab-selected.png') 5 4 0 / 5px 4px 0;
+  }
+
+  .channel-tab:hover {
+    @apply text-text-channel-tab-hover;
+  }
+
+  .channel-tab.selected::after {
+    @apply absolute top-0 left-1/2 w-[70px] h-[10px] ml-[-35px] pointer-events-none;
+
+    content: '';
+    background-image: url('/channel/switch_arrow.png');
+    background-position: 0 -10px;
+  }
+
+  /* What the system says, with an icon in front of the first line. The icon is not as high as a line, so the other lines start below it. */
+  .prompt-icon {
+    @apply float-left w-[12px] h-[12px] mt-[4px] mr-[3px] bg-no-repeat bg-center;
+  }
+
+  /*
+   * The messages in a channel. A line of text is 16px high at the usual size, and the first line of a message has 4px more above it, because the
+   * icon in front of a name stands a little higher than the text.
+   */
+  .channel-log {
+    @apply leading-[calc(4/3)];
+  }
+
+  .channel-log .markdown-content {
+    line-height: inherit;
+  }
+
+  .channel-log .prompt-message {
+    @apply pt-[4px] pl-[10px];
+  }
+
+  .channel-log .prompt-icon {
+    @apply mt-[-1px] mr-[4px];
+  }
+
+  .channel-log .markdown-user-icon {
+    @apply relative top-[-4px] ml-[2px];
+  }
+
+  .channel-log > .prompt-message + .prompt-message {
+    @apply mt-[3px];
+  }
+
+  .channel-log > .prompt-message + :not(.prompt-message),
+  .channel-log > :not(.prompt-message) + .prompt-message {
+    @apply mt-[6px];
+  }
+
+  /* Prompts and the names in them have colours of their own in a channel, but not in the window for private messages. */
+  .channel-messages .prompt-message {
+    @apply text-text-message-prompt;
+  }
+
+  .channel-messages .markdown-user-name {
+    @apply text-text-message-name;
+  }
+
+  /* The two pages of the window with the events of a channel, and their rows. The columns are as wide in one row as in all others. */
+  .event-tab {
+    @apply relative min-w-[80px] h-[28px] px-[10px] pb-[16px] leading-[12px] text-text-color-quinary bg-transparent border-none cursor-pointer;
+  }
+
+  .event-tab[aria-selected='true'] {
+    @apply text-text-color-secondary;
+  }
+
+  .event-tab[aria-selected='true']::after {
+    @apply absolute bottom-0 left-1/2 w-[52px] h-[5px] -translate-x-1/2;
+
+    content: '';
+    background-image: url('/channel/chnEventtab.png');
+    background-position: 0 -5px;
+  }
+
+  .event-list {
+    @apply flex-1 grid content-start min-h-0 overflow-y-auto bg-card-background;
+  }
+
+  .event-row {
+    @apply col-span-full grid grid-cols-subgrid gap-x-[5px] items-center h-[29px] px-[18px] text-text-color-quaternary border-b border-event-line;
+  }
+
+  /* What the search box of the home page finds: up to three parts with a line between them. */
+  .search-results > div {
+    @apply flow-root pb-[5px];
+  }
+
+  .search-results > div + div {
+    @apply relative pt-px;
+  }
+
+  .search-results > div + div::before {
+    @apply absolute top-0 right-[11px] left-[15px] h-px bg-event-line;
+
+    content: '';
+  }
+
+  /* The menu with the emojis: 10 in a row, and the tabs below them. */
+  .emoji-grid {
+    @apply grid grid-cols-[repeat(10,28px)] auto-rows-[28px] w-[281px] h-[169px] overflow-y-auto border-t border-l border-border-subtle;
+
+    scrollbar-width: none;
+  }
+
+  .emoji-tab {
+    @apply w-[42px] h-[32px] mt-[-1px] border-none cursor-pointer;
+  }
+
+  .emoji-tab:hover {
+    background-position-x: -42px;
+  }
+
+  .emoji-tab[aria-selected='true'] {
+    background-position: 0 -32px;
+  }
+
+  .emoji-tab:disabled {
+    @apply pointer-events-none;
+
+    background-position: -126px 0;
+  }
+
+  /*
+   * The window with the profile of a user: its tabs over the picture, its buttons, and the cards of the groups. The pages keep the width of
+   * two cards beside each other, in the middle, also while there is a scrollbar.
+   */
+  .profile-tab {
+    @apply flex flex-1 gap-[5px] items-center justify-center min-w-0 h-[38px] px-[5px] pb-[6px] text-text-inverse bg-transparent bg-center bg-no-repeat border-none cursor-pointer;
+
+    background-image: url('/ctrl/cells/profile-tab-normal.png');
+  }
+
+  .profile-tab[aria-selected='true'] {
+    background-image: url('/ctrl/cells/profile-tab-selected.png');
+  }
+
+  /* It waits while the profile is edited, but its name stays readable. */
+  .profile-tab[aria-selected='true']:disabled {
+    --disabled-text: var(--text-inverse);
+  }
+
+  .profile-tab::before {
+    @apply shrink-0 bg-no-repeat;
+
+    content: '';
+  }
+
+  .profile-tab.unavailable::before {
+    @apply opacity-60;
+  }
+
+  .profile-avatar {
+    @apply relative shrink-0 w-[85px] h-[85px] p-[7px];
+  }
+
+  .profile-avatar::after {
+    @apply absolute inset-0 pointer-events-none;
+
+    content: '';
+    border-image: url('/ctrl/cells/profile-avatar-normal.png') 10 / 10px;
+  }
+
+  .profile-avatar.own:hover::after {
+    border-image-source: url('/ctrl/cells/profile-avatar-hover.png');
+  }
+
+  .profile-buttons {
+    @apply flex shrink-0 gap-[5px] justify-end h-[45px] pt-[6px] pr-[10px] bg-size-[100%_100%];
+
+    background-image: url('/im/edit_area_bkrgd.png');
+  }
+
+  .profile-footer {
+    @apply flex shrink-0 gap-[3px] justify-end h-[39px] pt-[6px] pr-[6px] bg-footer-background border-t border-t-profile-line;
+  }
+
+  :is(.profile-buttons, .profile-footer) .button {
+    @apply h-[27px];
+  }
+
+  .profile-page {
+    @apply flex flex-1 flex-col items-center min-h-0 pt-[3px] pr-px pb-[12px] overflow-x-hidden overflow-y-auto bg-card-background;
+  }
+
+  .profile-page > * {
+    @apply shrink-0 w-[405px] max-w-full;
+  }
+
+  .profile-title {
+    @apply mt-[14px] mb-[9px] leading-[18px] text-text-color-secondary;
+  }
+
+  .profile-card {
+    @apply flex gap-[7px] items-center min-w-0 h-[48px] p-[5px] text-text-color-quaternary cursor-pointer bg-profile-card border border-profile-card-border;
+  }
+
+  .profile-field {
+    @apply flex flex-col min-w-0;
+  }
+
+  .profile-field :is(.field, .text-box) {
+    @apply w-full px-[5px];
+  }
+
+  .profile-field .field:not([name='signature']),
+  .profile-field .select-box select {
+    @apply h-[25px];
+  }
+
+  .profile-field .select-box {
+    @apply w-full min-w-0;
+  }
+
+  .profile-field .select-box::after {
+    @apply top-[7px];
+  }
+
+  /* What a page says instead of a list. */
+  .profile-tip {
+    @apply flex flex-col items-center justify-center w-full min-h-[76px] mt-[13px] mb-[4px] text-[16px] leading-[21px] text-text-server-tips text-center bg-no-repeat bg-center;
+
+    background-image: url('/card/bg_list_tips.png');
+  }
+
+  /* The menu below the bell: a title for each kind of notification, and pictures of those who sent them. */
+  .notice-menu {
+    @apply fixed z-10000 flex flex-col w-[229px] pt-[4px] px-[2px] pb-px text-text-color-secondary bg-notice-menu rounded-[3px] outline outline-floating-border -outline-offset-1;
+  }
+
+  .notice-title {
+    @apply flex gap-[5px] items-center h-[26px] pr-[15px] pl-[10px];
+  }
+
+  .notice-item:hover .notice-title {
+    @apply bg-notice-menu-hover;
+  }
+
+  .notice-title::before {
+    @apply shrink-0 w-[16px] h-[16px];
+
+    content: '';
+  }
+
+  .notice-title.friend::before {
+    background-image: url('/icon_notice_friend.png');
+  }
+
+  .notice-title.system::before {
+    background-image: url('/icon_notice_system.png');
+  }
+
+  /* A notice from the system. It rises from below the window and stands above the row with the microphone, at the same place on every page. */
+  .notice-window {
+    @apply absolute right-[10px] bottom-(--notice-window-bottom) z-10000 flex flex-col w-[334px] h-[196px] p-[3px];
+
+    --notice-window-bottom: 65px;
+
+    background-image: url('/notify_bg.png');
+    transition: transform 1s linear;
+  }
+
+  .notice-window.away {
+    transform: translateY(calc(100% + var(--notice-window-bottom)));
+  }
+
+  /*
+   * An application in the window with those of a group. The picture has two states: grey, and in colour. A column only becomes wider for a long
+   * word, and a name of two lines takes room from the empty footer.
+   */
+  .server-app {
+    @apply flex flex-col items-center min-w-0 leading-[15px] text-center wrap-break-word cursor-pointer;
+
+    flex: 0 1 min-content;
+  }
+
+  .server-app > div:first-child {
+    @apply shrink-0 w-[44px] h-[44px] mx-[6px] mb-[4px];
+
+    background-position: -44px 0;
+  }
+
+  .server-app.wide > div:first-child {
+    @apply mx-[11px];
+  }
+
+  .server-app > div:last-child {
+    @apply max-w-full;
+  }
+
+  .server-app.disabled > div:first-child {
+    background-position: 0 0;
+  }
+
+  /*
+   * A request that waits for an answer. Its buttons only show while the pointer is on it or while the keyboard has reached them, and always on a
+   * touch screen, where nothing can point at it.
+   */
+  .request-item {
+    @apply flex gap-[10px] pt-[8px] pr-[5px] pb-[10px] pl-[14px];
+  }
+
+  .request-options {
+    @apply absolute right-[5px] bottom-[-2px] flex opacity-0;
+  }
+
+  .request-item:hover .request-options,
+  .request-options:focus-within {
+    @apply opacity-100;
+  }
+
+  @media (hover: none) {
+    .request-options {
+      @apply opacity-100;
+    }
+  }
+
+  .request-button {
+    @apply relative min-w-[40px] h-[28px] pb-px text-text-color-secondary whitespace-nowrap bg-transparent cursor-pointer;
+  }
+
+  .request-button.left {
+    @apply pr-[8px] pl-[13px];
+
+    border-image: url('/ctrl/cells/request-button-left-normal.png') 7 fill / 7px;
+  }
+
+  .request-button.left:hover {
+    border-image-source: url('/ctrl/cells/request-button-left-hover.png');
+  }
+
+  .request-button.left:active {
+    border-image-source: url('/ctrl/cells/request-button-left-active.png');
+  }
+
+  .request-button.right {
+    @apply pr-[12px] pl-[8px];
+
+    border-image: url('/ctrl/cells/request-button-right-normal.png') 7 fill / 7px;
+  }
+
+  .request-button.right:hover {
+    border-image-source: url('/ctrl/cells/request-button-right-hover.png');
+  }
+
+  .request-button.right:active {
+    border-image-source: url('/ctrl/cells/request-button-right-active.png');
+  }
+
+  /* The line between the two. */
+  .request-button.right::before {
+    @apply absolute top-[6px] left-[-1px] z-1 w-[2px] h-[16px];
+
+    content: '';
+    background-image: url('/channel/icon_v_split.png');
+  }
+
+  /* The window that invites friends: its search box and button, and the friends in its two lists. */
+  .invite-search {
+    @apply flex flex-1 items-center min-w-0 pr-[6px] pb-px pl-[6px];
+
+    border-image: url('/channel/channel_input.png') 5 fill / var(--frame-edge);
+  }
+
+  .invite-search:focus-within {
+    border-image-source: url('/channel/channel_input_focus.png');
+  }
+
+  .invite-button {
+    @apply shrink-0 min-w-[70px] h-[34px] px-[5px] pb-[6px] text-text-color-secondary bg-transparent cursor-pointer;
+
+    --disabled-text: var(--text-color-quinary);
+
+    border-image: url('/ctrl/cells/invite-button-normal.png') 5 fill / 5px;
+  }
+
+  .invite-button:hover {
+    border-image-source: url('/ctrl/cells/invite-button-hover.png');
+  }
+
+  .invite-button:active {
+    border-image-source: url('/ctrl/cells/invite-button-active.png');
+  }
+
+  .invite-row {
+    @apply flex gap-[10px] items-center w-full h-[28px] px-[5px] mb-[2px] text-text-color-quaternary text-left bg-transparent cursor-pointer;
+  }
+
+  .user-card-avatar {
+    border-image: url('/im/im_photo_box.png') 2 fill / 2px;
+  }
+
+  /* The box for a message in a channel. It grows with its text. */
+  .message-box {
+    @apply relative flex flex-1 items-start min-w-0 max-w-full pt-px pr-[5px] pb-px pl-[2px];
+
+    border-image: url('/channel/channel_input.png') 5 fill / var(--frame-edge);
+  }
+
+  .message-box:focus-within {
+    border-image-source: url('/channel/channel_input_focus.png');
+  }
+
+  .message-box[aria-invalid='true'] {
+    @apply bg-background border border-text-warning rounded-[5px];
+
+    /* The build drops `border-image: none`. */
+    border-image-source: none;
+  }
+
+  /* The button to take the mic. `menu`: a click opens a menu instead. */
+  .mic-button {
+    @apply flex flex-[0_1_208px] gap-[10px] items-center min-w-min h-[50px] pr-[13px] pl-[15px] cursor-pointer;
+
+    --mic-button: url('/ctrl/cells/mic-button-normal.png');
+
+    border-image: var(--mic-button) 10 fill / 10px;
+  }
+
+  .mic-button:hover {
+    --mic-button: url('/ctrl/cells/mic-button-hover.png');
+  }
+
+  .mic-button:active {
+    --mic-button: url('/ctrl/cells/mic-button-active.png');
+  }
+
+  .mic-button.menu {
+    --mic-button: url('/ctrl/cells/mic-button-menu-normal.png');
+  }
+
+  .mic-button.menu:hover {
+    --mic-button: url('/ctrl/cells/mic-button-menu-hover.png');
+  }
+
+  .mic-button.menu:active {
+    --mic-button: url('/ctrl/cells/mic-button-menu-active.png');
+  }
+
+  .mic-button.queuing {
+    --mic-button: url('/ctrl/cells/mic-button-queuing-normal.png');
+  }
+
+  .mic-button.queuing:hover {
+    --mic-button: url('/ctrl/cells/mic-button-queuing-hover.png');
+  }
+
+  .mic-button.queuing:active {
+    --mic-button: url('/ctrl/cells/mic-button-queuing-active.png');
+  }
+
+  .mic-button.speaking {
+    --mic-button: url('/ctrl/cells/mic-button-speaking-normal.png');
+  }
+
+  .mic-button.speaking:hover {
+    --mic-button: url('/ctrl/cells/mic-button-speaking-hover.png');
+  }
+
+  .mic-button.speaking:active {
+    --mic-button: url('/ctrl/cells/mic-button-speaking-active.png');
+  }
+
+  /* The menu of that button stands on it. The picture has the shadow around it and an empty part of 13px below its last line. */
+  .mic-menu-box:not(:empty) {
+    @apply w-[224px] pt-[9px] px-[9px] pb-[2px];
+  }
+
+  .mic-menu-box:not(:empty)::before {
+    @apply absolute inset-0 -bottom-[13px] -z-1 pointer-events-none;
+
+    content: '';
+    border-image: url('/channel/mic_menu_bg.png') 15 fill / 15px;
+  }
+
+  .mic-menu-separator {
+    @apply w-full min-h-px;
+
+    border-image: url('/channel/spliter_SpecialMenu.png') 0 45 fill / 0 45px;
+  }
+
+  /* The box with a volume slider. */
+  .volume-box {
+    border-image: url('/channel/volume_frame.png') 10 fill / 10px;
+  }
+
+  /*
+   * The bar with the announcement, Show and more, which hangs from the title bar. It has a shadow on three sides. The first 5 rows of the picture
+   * are empty: they are left out, so the shadow begins right below the title bar.
+   */
+  .widget-bar {
+    border-image: url('/channel/widgetbar_shadow.png') 5 10 10 / 0 10px 10px / 0 5px 5px;
+  }
+
+  .widget-bar-item {
+    @apply flex gap-[5px] items-center justify-center min-w-[90px] h-[23px] pr-[10px] pl-[13px] text-[12px] text-text-toolbar whitespace-nowrap cursor-pointer;
+  }
+
+  .widget-bar-item:hover,
+  .widget-bar-item.selected {
+    @apply text-text-color-secondary;
+  }
+
+  /* A yellow note over the messages. */
+  .note-box {
+    border-image: url('/channel/textblock_bkg.png') 10 fill / 10px;
+  }
+
+  /* The time that a speaker has left. */
+  .mic-time {
+    border-image: url('/channel/bkgrd_mic_time.png') 3 fill / 3px;
+  }
+
+  /* Shows the rest of a list, or hides it again. */
+  .expand-button {
+    @apply flex shrink-0 gap-[5px] items-center justify-center w-max min-w-[92px] h-[30px] px-[7px] text-text-color-secondary cursor-pointer bg-expand-button border border-expand-button-border;
   }
 
   .select-box {
@@ -1095,67 +2292,293 @@
   }
 
   .select-box select {
-    @apply relative flex w-full h-[26px] p-[2px] pr-[25px] no-underline bg-background border border-border;
+    @apply relative flex w-full h-[23px] py-0 pr-[24px] pl-[4px] no-underline;
 
     appearance: none;
+  }
 
-    &:not([datatype='read-only'], [readOnly]) {
-      box-shadow: var(--box-shadow-inset);
+  /* The part with the split line and the triangle is not stretched. `.color-box` shows a colour in place of the text. */
+  .select-box select,
+  .color-box {
+    @apply border border-transparent;
 
-      &:hover {
-        @apply border-border-secondary;
-      }
+    --disabled-text: var(--text-field-disabled);
+
+    border-image: url('/ctrl/cells/combobox-normal.png') 3 18 2 2 fill / 3px 18px 2px 2px;
+
+    &:is(.disabled *) {
+      color: var(--disabled-text);
+    }
+
+    &:hover {
+      border-image-source: url('/ctrl/cells/combobox-hover.png');
+    }
+
+    &:active {
+      border-image-source: url('/ctrl/cells/combobox-active.png');
+    }
+
+    &:is(:disabled, .disabled *) {
+      border-image-source: url('/ctrl/cells/combobox-disabled.png');
     }
   }
 
-  /* The arrow area matches the login account combo box: a split line, then the triangle; a gradient while hovered or pressed. */
-  .select-box::before {
-    @apply absolute top-[1px] right-[1px] bottom-[1px] z-1 w-[25px] pointer-events-none bg-no-repeat;
-
-    content: '';
-    background-image: url('/channel/icon_v_split.svg');
-    background-position: 0 center;
-    background-size: 2px 20px;
-  }
-
-  .select-box:hover::before {
-    background-image: url('/channel/icon_v_split.svg'), linear-gradient(to bottom, var(--select-gradient-start) 0%, var(--select-gradient-mid) 50%, var(--select-gradient-end) 100%);
-    background-position:
-      0 center,
-      0 0;
-    background-size:
-      2px 20px,
-      auto;
-  }
-
-  .select-box:active::before {
-    background-image: url('/channel/icon_v_split.svg'), linear-gradient(to bottom, var(--select-gradient-end) 0%, var(--select-gradient-mid) 50%, var(--select-gradient-start) 100%);
-  }
-
   .select-box::after {
-    @apply absolute top-1/2 right-[1px] z-1 w-[20px] h-[12px] -translate-y-1/2 pointer-events-none bg-no-repeat;
+    @apply absolute top-[5px] right-0 z-1 w-[26px] h-[12px] pointer-events-none;
 
     content: '';
-    background-image: url('/login_combobox_triangle.svg');
-    background-position: -7px 0;
+    background-image: url('/ctrl/combobox_triangle.png');
   }
 
   .select-box:hover::after {
-    background-position: -33px 0;
+    background-position: -26px 0;
   }
 
   .select-box:active::after {
-    background-position: -59px 0;
+    background-position: -52px 0;
+  }
+
+  .select-box:is(:has(select:disabled), .disabled *)::after {
+    background-position: -78px 0;
+  }
+
+  /* The account field of the login window: a field and a button for its list in one frame. The part of the button is wider than in `.select-box`. */
+  .account-box {
+    @apply border border-transparent;
+
+    border-image: url('/ctrl/cells/login-combobox-normal.png') 5 30 3 5 fill / 5px 30px 3px 5px;
+
+    &:is(:hover, :focus-within) {
+      border-image-source: url('/ctrl/cells/login-combobox-hover.png');
+    }
+
+    &:has(.account-box-button:active) {
+      border-image-source: url('/ctrl/cells/login-combobox-active.png');
+    }
+  }
+
+  .account-box-button {
+    @apply flex items-center w-[26px] cursor-pointer;
+
+    &::before {
+      @apply relative top-[-1px] left-px w-full h-[12px];
+
+      content: '';
+      background-image: url('/login_combobox_triangle.png');
+    }
+
+    &:active::before {
+      background-position: -52px 0;
+    }
+  }
+
+  .account-box:hover .account-box-button:not(:active)::before {
+    background-position: -26px 0;
+  }
+
+  /*
+   * The pages of the login window: `.auth-page` is a page with its footer, and `.auth-body` what stands above the footer. The body has the height
+   * of the desktop window, so that it stays in the middle of a larger browser window.
+   */
+  .auth-page {
+    @apply flex flex-1 flex-col min-h-0 bg-background;
+  }
+
+  .auth-scroll {
+    @apply flex flex-1 flex-col min-h-0 overflow-y-auto;
+  }
+
+  .auth-body {
+    @apply flex flex-col items-center w-full h-full max-h-[373px] my-auto;
+  }
+
+  .auth-footer {
+    @apply flex shrink-0 items-center justify-between w-full h-[39px] pt-[2px] pr-[15px] pl-[16px] text-[12px] text-text-auth-link bg-auth-footer border-t border-t-auth-footer-line;
+  }
+
+  .auth-link {
+    @apply flex gap-[5px] items-center cursor-pointer;
+  }
+
+  .auth-link:hover {
+    @apply text-text-auth-link-hover;
+  }
+
+  .auth-button {
+    @apply shrink-0 w-[200px] h-[42px] text-[13px] text-text-inverse cursor-pointer border border-transparent;
+
+    border-image: url('/ctrl/cells/login-button-normal.png') 7 fill / 7px;
+
+    &:hover {
+      border-image-source: url('/ctrl/cells/login-button-hover.png');
+    }
+
+    &:active {
+      border-image-source: url('/ctrl/cells/login-button-active.png');
+    }
+  }
+
+  /* The volume. `--slider-value` is its value from 0 to 1; the bar ends at the middle of the thumb. */
+  .slider-vertical {
+    @apply relative w-[16px] h-[120px] bg-transparent cursor-pointer;
+
+    appearance: none;
+    direction: rtl;
+    writing-mode: vertical-lr;
+  }
+
+  .slider-vertical::-webkit-slider-runnable-track {
+    @apply w-[12px];
+
+    border-image: url('/ctrl/cells/slider-vertical-track.png') 5 fill / 5px;
+  }
+
+  .slider-vertical::before {
+    @apply absolute bottom-0 left-[2px] w-[12px] h-[calc(8px+(100%-16px)*var(--slider-value))] pointer-events-none;
+
+    content: '';
+    border-image: url('/ctrl/cells/slider-vertical-bar.png') 5 fill / 5px;
+  }
+
+  .slider-vertical::-webkit-slider-thumb {
+    @apply relative w-[16px] h-[16px] ml-[-2px];
+
+    appearance: none;
+    background-image: url('/ctrl/SliderBar_drager.png');
+  }
+
+  .slider-vertical::-webkit-slider-thumb:hover {
+    background-position: -16px 0;
+  }
+
+  /* The same lying down. Only a function that does not exist yet has one, so there is no other state. */
+  .slider-horizontal {
+    @apply shrink-0 w-[120px] h-[16px] bg-transparent;
+
+    appearance: none;
+  }
+
+  .slider-horizontal::-webkit-slider-runnable-track {
+    @apply h-[12px];
+
+    border-image: url('/ctrl/cells/slider-horizontal-track.png') 5 fill / 5px;
+  }
+
+  .slider-horizontal::-webkit-slider-thumb {
+    @apply relative w-[16px] h-[16px] mt-[-2px];
+
+    appearance: none;
+    background-image: url('/ctrl/SliderBar_drager.png');
+    background-position: -48px 0;
+  }
+
+  /*
+   * How loud the microphone has to be. While it is louder, the bar shows its volume, `--volume` from 0 to 1, up to the right side of the thumb
+   * for that value.
+   */
+  .threshold-bar {
+    @apply relative isolate shrink-0 w-[120px] h-[20px] appearance-none cursor-pointer;
+
+    background-image: url('/channel/ThresholdBg.png');
+  }
+
+  .threshold-bar::before,
+  .threshold-bar::after {
+    @apply absolute left-0 bottom-[3px] w-full h-[6px] pointer-events-none;
+
+    content: '';
+  }
+
+  /* Round at both ends, which are the halves of one picture. */
+  .threshold-bar.speaking::before {
+    @apply box-border px-[7px] bg-clip-content bg-origin-content bg-size-[100%_100%];
+
+    background-image: url('/channel/threshold_frontgrd.png');
+    border-image: url('/channel/threshold_icon.png') 0 7 / 0 7px;
+    clip-path: inset(0 calc(112px * (1 - var(--volume))) 0 0);
+  }
+
+  /* No line over the round end. */
+  .threshold-bar::after {
+    @apply w-[105px];
+
+    background-image: url('/channel/ThresholdLine.png');
+  }
+
+  .threshold-bar::-webkit-slider-runnable-track {
+    @apply h-full;
+  }
+
+  .threshold-bar::-webkit-slider-thumb {
+    @apply relative z-1 w-[8px] h-[20px] appearance-none;
+
+    background-image: url('/channel/Thresholdslider.png');
+  }
+
+  .threshold-speaking {
+    @apply shrink-0 w-[12px] h-[12px];
+
+    background-image: url('/channel/ThresholdSpeaking.png');
+    background-position: -12px 0;
+  }
+
+  .threshold-speaking.active {
+    background-position: 0 0;
+  }
+
+  .slider-vertical::-webkit-slider-thumb:active {
+    background-position: -32px 0;
+  }
+
+  /* The shadow around whatever lies over the window. The picture is only the shadow, so the element has a background of its own. */
+  .floating:not(:empty) {
+    border-image: url('/ctrl/shadow.png') 12 / 12px / 5px;
+  }
+
+  /* The frame of a menu, behind its items: the element itself carries the shadow. The left 26px are the column of the icons. */
+  .menu-box:not(:empty) {
+    @apply px-[1px] py-[3px];
+  }
+
+  .menu-box:not(:empty)::before {
+    @apply absolute inset-0 -z-1;
+
+    content: '';
+    border-image: url('/ctrl/menu_bg.png') 5 5 5 26 fill / 5px 5px 5px 26px;
+  }
+
+  .menu-item {
+    @apply text-text-menu;
+
+    --disabled-text: var(--text-menu-disabled);
+  }
+
+  .menu-item:hover {
+    border-image: url('/ctrl/cells/menu-item-hover.png') 3 3 3 27 fill / 3px 3px 3px 27px;
+  }
+
+  /* The line fades at both ends, so only its middle is stretched. */
+  .menu-separator {
+    @apply w-full min-h-px mt-[5px] mb-[4px];
+
+    border-image: url('/ctrl/menu_spliter.png') 0 35 0 30 fill / 0 35px 0 30px;
   }
 
   .search-box {
-    @apply flex items-center w-max bg-background border border-border;
+    @apply flex items-center w-fit min-w-[150px] h-[30px];
+  }
+
+  /* The search box of the home page. */
+  .server-search-box {
+    @apply relative flex gap-[2px] items-center w-max min-w-[180px] h-[25px] pt-[3px] pr-[8px] pb-[2px] pl-[8px];
+
+    border-image: url('/channel/channel_input.png') 2 15 fill / 2px calc(var(--frame-edge) * 3);
   }
 
   .search-icon {
     @apply min-w-[17px] min-h-[17px] m-[5px] bg-cover;
 
-    background-image: url('/channel/channel_search.svg');
+    background-image: url('/channel/channel_search.png');
     background-position: 0 0;
   }
 
@@ -1163,43 +2586,39 @@
     background-position: -17px 0;
   }
 
-  /* Plain on purpose: `border-none` would set --tw-border-style: none and hide the left border. */
   .search-input {
-    @apply w-full h-full p-[5px];
-
-    border: none !important;
-    border-left: 1px solid var(--border) !important;
+    @apply w-full h-full p-[5px] border-l border-l-border;
   }
 
   .dialog-icon {
-    @apply inline-block w-[36px] min-w-[36px] h-[36px] mr-[10px] bg-no-repeat bg-contain;
+    @apply inline-block w-[36px] min-w-[36px] h-[36px] bg-no-repeat bg-contain;
 
     content: '';
-    background-image: url('/pic_alert.svg');
+    background-image: url('/pic_alert.png');
   }
 
   .dialog-icon.alert {
-    background-image: url('/pic_alert.svg');
+    background-image: url('/pic_alert.png');
   }
 
   .dialog-icon.alert2 {
-    background-image: url('/pic_alert2.svg');
+    background-image: url('/pic_alert2.png');
   }
 
   .dialog-icon.error {
-    background-image: url('/pic_error.svg');
+    background-image: url('/pic_error.png');
   }
 
   .dialog-icon.warning {
-    background-image: url('/pic_warning.svg');
+    background-image: url('/pic_warning.png');
   }
 
   .dialog-icon.info {
-    background-image: url('/pic_information.svg');
+    background-image: url('/pic_information.png');
   }
 
   .dialog-icon.success {
-    background-image: url('/pic_ok.svg');
+    background-image: url('/pic_ok.png');
   }
 
   .dialog-message {

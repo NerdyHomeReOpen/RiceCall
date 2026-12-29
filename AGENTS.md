@@ -28,12 +28,12 @@ The Blueprint has no module specification for the App; its shared rules apply (c
 
 Component layout (`src/components/` & `src/providers/`):
 
-- `src/components/layout/`: Shell frames shared across pages and popups (`auth-header`, `header`, `popup-header`).
-- `src/components/ui/`: Domain-agnostic reusable UI components (`color-picker`, `context-menu`, `embed-link-input`, `emoji-picker`, `image-viewer`, `loading-spinner`). Must not import from `features/` or domain-specific `ipc`/`store`.
-- `src/components/features/`: Business-coupled components (`action-link`, `announcement-*`, `badge-*`, `level-icon`, `loading-overlay`, `markdown-content`, `maximized-popup`, `message-content`, `mic-context-menu`, `notification-*`, `status-dropdown`, `unread-message-alert`, `user-info-card`).
+- `src/components/layout/`: Shell frames shared across pages and popups (`auth-header`, `header`, `popup-header`, `window-frame`).
+- `src/components/ui/`: Domain-agnostic reusable UI components (`color-picker`, `context-menu`, `emoji-picker`, `image-viewer`, `loading-spinner`, `send-button`, `setting-list`, `tooltip`). Must not import from `features/` or domain-specific `ipc`/`store`.
+- `src/components/features/`: Business-coupled components (`action-link`, `announcement-*`, `badge-*`, `favorite-tip`, `level-icon`, `loading-overlay`, `markdown-content`, `maximized-popup`, `message-content`, `mic-context-menu`, `notification-*`, `request-list`, `status-dropdown`, `unread-message-alert`, `user-info-card`).
 - `src/components/views/pages/`: Page view components (`change-environment`, `friend`, `home`, `login`, `register`, `server`).
 - `src/components/views/popups/`: Electron/in-app popup view components and `popup-registry.tsx`.
-- `src/providers/`: Renderless lifecycle/context providers and runtime managers (`ActionScanner`, `ContextMenu`, `ImageViewer`, `InAppPopup`, `Loading`, `LocateMe`, `SocketManager`, `SoundPlayer`, `StoreSyncer`, `WebRTC`).
+- `src/providers/`: Renderless lifecycle/context providers and runtime managers (`ActionScanner`, `ContextMenu`, `I18n`, `ImageViewer`, `InAppPopup`, `Loading`, `LocateMe`, `SocketManager`, `SoundPlayer`, `StoreSyncer`, `WebRTC`).
 
 File names (`yarn check-names`):
 
@@ -45,8 +45,12 @@ File names (`yarn check-names`):
 Styling (Tailwind CSS v4):
 
 - `src/globals.css` is the only stylesheet; components use Tailwind utilities in `className` and add no CSS files or CSS Modules. Conditional classes use template strings; there is no class-merging helper.
-- Classes shared by many components (`row`, `col`, `popup-*`, `button`, `input-box`, …) live in `@layer components` of `globals.css`, element defaults in `@layer base`, animations as `--animate-*` in `@theme`. Only the highlight.js overrides stay outside the layers.
-- Theme colours come from runtime CSS variables: use their tokens (`bg-background`, `text-text-color`, `border-border`, `bg-hover`, `bg-selected`, `text-text-link`, `shadow-box-shadow`, `font-app`) and never hard-code a theme colour.
-  Exception: `views/pages/home/index.tsx`, `home/HomePageContent.tsx`, `views/pages/server/MicButton.tsx` and `views/popups/user-info/index.tsx` set fixed display fonts such as `font-[Noto_Sans_TC]` without fallbacks, for the voice statistics, the home tagline and the card badges; every other component uses `font-app`.
-- The root font size is 13px and `--spacing` is 4px; write font sizes in px (`text-[13px]`), since `text-sm` and friends are rem-based. Keyword easings are `ease-[ease]`; `grid-cols-[repeat(n,1fr)]` keeps `1fr`.
+- Classes shared by many components (`row`, `col`, `popup-*`, `dialog-*`, `setting-*`, `button`, `tool-button`, `input-box`, `field`, `select-box`, `menu-box`, `floating`, …) live in `@layer components` of `globals.css`, element defaults in `@layer base`, animations as `--animate-*` in `@theme`. Only the highlight.js overrides stay outside the layers.
+- Theme colours come from runtime CSS variables: use their tokens (`bg-background`, `text-text-color`, `border-border`, `bg-hover`, `bg-selected`, `text-text-link`, `font-app`) and never hard-code a theme colour.
+  Exception: `views/pages/home/index.tsx`, `home/HomePageContent.tsx` and `views/pages/server/MicButton.tsx` set the fixed display font `font-[Arial]` without fallbacks, for the home tagline and the mic button; every other component uses `font-app`.
+- Buttons, fields, combo boxes, menus, tabs, tooltips, sliders, scrollbars and the shadow of layers are drawn with the pictures in `public/ctrl`, and the tabs, bars, boxes and buttons of the title bar and the pages (home, friend, server) with theirs in `public/`, all through the shared classes; do not draw one of these controls in a component. The pictures do not follow the theme, except the ones listed in `src/utils/theme-tint.ts`: they are recoloured when the theme changes, so use them through their `--tinted-*` variable of `globals.css` and add a new one to both.
+  A picture with several states is cut into `public/ctrl/cells` by `node scripts/cut-control-images.cjs`: add a state to its list, run it, and use the new file in `globals.css`, also in the rule of `body::after` that loads the states in advance (`tests/control-images.test.mjs` checks all of it).
+- Every picture in `public/` is used: `yarn check-pictures`, which `yarn test` also runs, fails for one that nothing names, for a path that is not there and for one put together at run time. A picture that waits for a feature stays only with its reason in `scripts/unused-pictures.json`; take the row out when the feature uses it.
+- The root font size is 12px and `--spacing` is 4px; write font sizes in px (`text-[13px]`), since `text-sm` and friends are rem-based. Keyword easings are `ease-[ease]`; `grid-cols-[repeat(n,1fr)]` keeps `1fr`.
+- `globals.css` scales every picture with `image-rendering: pixelated`, so the pixel-drawn icons and frames stay sharp on a scaled screen; photos, avatars and drawings scale smoothly and are listed in one rule there. Add a new one to that rule, not to its component.
 - `row`, `col`, `disabled` and a few markdown classes use `!important`; a utility overrides them only with the important suffix (`flex-row!`).

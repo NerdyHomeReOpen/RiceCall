@@ -25,6 +25,7 @@ export const useServerCardContextMenu = ({ user, server, onJoinServer }: UseServ
         .addViewServerInfoOption(() => openServerSetting(user.userId, server.serverId))
         .addFavoriteServerOption({ isFavorite: server.properties.isFavorite }, () => favoriteServer(server.serverId))
         .addTerminateSelfMembershipOption({ isShown: canTerminateSelfMembership }, () => terminateMember(user.userId, server.serverId, t('self')))
+        .addRemoveServerFromListOption()
         .build(),
     [user, server, onJoinServer, canTerminateSelfMembership, t],
   );

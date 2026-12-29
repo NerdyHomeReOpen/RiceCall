@@ -34,6 +34,10 @@ const MicVolumeSlider = React.memo(() => {
     setIsMicModeMenuVisible(true);
   };
 
+  const handleMicModeMenuClose = () => {
+    setIsMicModeMenuVisible(false);
+  };
+
   const handleButtonWheel = (e: React.WheelEvent<HTMLInputElement>) => {
     if (!isButtonHoveredRef.current || !sliderRef.current) return;
     const newValue = parseInt(sliderRef.current.value);
@@ -56,35 +60,35 @@ const MicVolumeSlider = React.memo(() => {
   }, []);
 
   return (
-    <div className="relative flex gap-[5px] items-center">
+    <div className="relative flex items-center">
       <div
-        className={`peer relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/Mic.svg')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/Mic.svg')] after:bg-no-repeat after:bg-[position:-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+        className={`peer relative w-[20px] h-[20px] cursor-pointer before:absolute before:top-px before:left-[2px] before:w-[16px] before:h-[18px] before:content-[''] before:bg-[url('/channel/Mic.png')] after:absolute after:top-px after:left-[2px] after:w-[16px] after:h-[18px] after:content-[''] after:bg-[url('/channel/Mic.png')] after:bg-position-[-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
       />
-      <div className="absolute bottom-[-3px] left-[-3px] z-10000 hidden flex-col items-center justify-end w-[24px] h-fit p-[3px] bg-background rounded-[3px] shadow-box-shadow peer-hover:flex hover:flex">
-        <div className="relative flex w-[4px] h-[120px] m-[10px] rounded-[2px]">
-          <input
-            ref={sliderRef}
-            type="range"
-            min="0"
-            max="100"
-            value={micVolume}
-            onChange={handleSliderChange}
-            className="absolute top-[calc(50%-4px)] left-[-58px] w-[120px] h-[4px] appearance-none bg-border rounded-[2px] -rotate-90 [&::-webkit-slider-thumb]:w-[14px] [&::-webkit-slider-thumb]:h-[14px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:bg-background [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-border-secondary [&::-webkit-slider-thumb]:rounded-full"
-          />
-        </div>
+      <div className="volume-box absolute bottom-0 -left-[4px] z-10000 hidden flex-col items-center justify-between w-[28px] h-[136px] pt-[4px] pb-[2px] peer-hover:flex hover:flex">
+        <input
+          ref={sliderRef}
+          type="range"
+          min="0"
+          max="100"
+          value={micVolume}
+          onChange={handleSliderChange}
+          className="slider-vertical h-[102px]"
+          style={{ '--slider-value': micVolume / 100 } as React.CSSProperties}
+        />
         <div
-          className={`relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/Mic.svg')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/Mic.svg')] after:bg-no-repeat after:bg-[position:-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+          className={`relative w-[20px] h-[20px] cursor-pointer before:absolute before:top-px before:left-[2px] before:w-[16px] before:h-[18px] before:content-[''] before:bg-[url('/channel/Mic.png')] after:absolute after:top-px after:left-[2px] after:w-[16px] after:h-[18px] after:content-[''] after:bg-[url('/channel/Mic.png')] after:bg-position-[-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
           onClick={handleButtonClick}
           onMouseEnter={handleButtonMouseDown}
           onMouseLeave={handleButtonMouseUp}
           onWheel={handleButtonWheel}
         />
       </div>
-      <div
-        className="relative w-[8px] min-w-[8px] h-[8px] min-h-[8px] cursor-pointer after:absolute after:min-w-[8px] after:min-h-[8px] after:content-[''] after:bg-[url('/channel/triangle.svg')] after:bg-no-repeat after:bg-[position:0_0] after:rotate-180 hover:after:bg-[position:-9px_0] active:after:bg-[position:-18px_0]"
-        onClick={handleMicModeDropdownButtonClick}
-      >
-        {isMicModeMenuVisible ? <MicModeMenu /> : ''}
+      <div className="relative ml-px">
+        <div
+          className="relative w-[11px] h-[24px] cursor-pointer before:absolute before:top-[9px] before:left-px before:w-[9px] before:h-[7px] before:content-[''] before:bg-[url('/channel/triangle.png')] hover:before:bg-position-[-9px_0] active:before:bg-position-[-18px_0]"
+          onClick={handleMicModeDropdownButtonClick}
+        />
+        {isMicModeMenuVisible && <MicModeMenu onClose={handleMicModeMenuClose} />}
       </div>
     </div>
   );

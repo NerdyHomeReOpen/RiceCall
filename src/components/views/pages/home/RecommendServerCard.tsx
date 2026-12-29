@@ -49,15 +49,19 @@ const RecommendServerCard: React.FC<RecommendServerCardProps> = React.memo(({ re
   };
 
   return (
-    <div className="flex items-center w-[270px] h-[90px] p-[10px] cursor-pointer bg-background border border-border" onClick={handleServerCardClick} onContextMenu={handleServerCardContextMenu}>
-      <div className="w-[70px] h-[70px]">
-        <Image src={recommendServer.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={70} height={70} loading="lazy" draggable="false" />
+    <div
+      className="flex items-center w-[256px] h-[84px] p-[9px] cursor-pointer bg-card-background border border-card-border"
+      onClick={handleServerCardClick}
+      onContextMenu={handleServerCardContextMenu}
+    >
+      <div className="shrink-0 w-[60px] h-[60px]">
+        <Image src={recommendServer.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={60} height={60} loading="lazy" draggable="false" />
       </div>
-      <div className="flex flex-1 flex-col justify-between w-full h-full ml-[10px] truncate">
+      <div className="flex flex-1 flex-col justify-between min-w-0 h-full ml-[10px] leading-[16px]">
         <div className="truncate text-text-link">{recommendServer.name}</div>
         <div className="flex items-center text-text-color-quaternary">{`ID: ${recommendServer.specialId || recommendServer.displayId}`}</div>
-        <div className="flex items-center h-[13px] text-text-color-quaternary">{recommendServer.slogan}</div>
-        <div className="flex items-center h-[13px] text-text-color-quaternary">
+        <div className="min-h-[16px] truncate text-text-color-quaternary">{recommendServer.slogan}</div>
+        <div className="truncate text-text-color-quaternary">
           {t('online')}: {recommendServer.online}
         </div>
       </div>

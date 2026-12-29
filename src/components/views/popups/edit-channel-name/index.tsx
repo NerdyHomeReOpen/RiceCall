@@ -33,16 +33,14 @@ const EditChannelNamePopup: React.FC<EditChannelNamePopupProps> = React.memo(({ 
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-content">
-          <div className="input-box col">
-            <div className="label">{t('channel-name-label')}</div>
-            <input name="channel-name" type="text" value={channelName} maxLength={32} onChange={handleChannelNameChange} />
-          </div>
+        <div className="dialog-rows gap-x-[5px]">
+          <div className="label">{t('channel-name-label')}</div>
+          <input name="channel-name" className="field" type="text" value={channelName} maxLength={32} onChange={handleChannelNameChange} />
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer small">
         <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
-          {t('save')}
+          {t('confirm')}
         </div>
         <div className="button" onClick={handleCloseButtonClick}>
           {t('cancel')}

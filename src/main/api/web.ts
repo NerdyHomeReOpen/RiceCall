@@ -32,8 +32,6 @@ import {
   uploadImage as _uploadImage,
   searchServer as _searchServer,
   searchUser as _searchUser,
-  fetchManifest as _fetchManifest,
-  fetchLocale as _fetchLocale,
   fetchCountries as _fetchCountries,
   fetchStaffList as _fetchStaffList,
 } from './requests';
@@ -158,14 +156,6 @@ export async function searchServer(params: { query: string }): Promise<ApiResult
 
 export async function searchUser(params: { query: string }): Promise<ApiResult<Types.MainServiceData<'/user/search'>>> {
   return await _searchUser(params);
-}
-
-export async function fetchManifest(): Promise<ApiResult<{ version?: string }>> {
-  return await _fetchManifest();
-}
-
-export async function fetchLocale(params: { locale: string; namespace: string }): Promise<ApiResult<Record<string, unknown>>> {
-  return await _fetchLocale(params);
 }
 
 export async function fetchCountries(): Promise<ApiResult<string[]>> {

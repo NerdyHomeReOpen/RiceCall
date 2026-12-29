@@ -8,7 +8,6 @@ const SOURCE = new URL('../src/', import.meta.url).href;
 
 const STUBS = {
   'socket.io-client': 'export const io = (...args) => globalThis.webPageStubs.connect(...args);',
-  '@/i18n': 'export const initI18n = async () => {}; export const t = (key) => key; export const changeLocale = () => {};',
 };
 
 // A page load starts with modules of its own: the number is handed from importer to imported file.
@@ -27,6 +26,8 @@ Object.assign(process.env, {
   MAIN_SERVICE_WS_URL: 'https://api.example',
   MAIN_SERVICE_DEV_URL: 'https://api-dev.example',
   MAIN_SERVICE_WS_DEV_URL: 'https://api-dev.example',
+  DOCS_BASE_URL: 'https://docs.example',
+  DOCS_BASE_DEV_URL: 'https://docs-dev.example',
 });
 
 const noop = () => {};
@@ -38,6 +39,10 @@ const createStorage = (values = new Map()) => ({
   getItem: (key) => values.get(key) ?? null,
   setItem: (key, value) => void values.set(key, value),
   removeItem: (key) => void values.delete(key),
+  key: (index) => [...values.keys()][index] ?? null,
+  get length() {
+    return values.size;
+  },
 });
 
 const settle = async () => {
@@ -46,8 +51,8 @@ const settle = async () => {
 
 let pageCount = 0;
 
-// requests holds every login request that Main Service got; each waits until the test answers it.
-export function openTab(t, { token = '', env = 'prod' } = {}) {
+// requests holds every login request that Main Service got; each waits until the test answers it. strings answers what is asked of StaticJson.
+export function openTab(t, { token = '', env = 'prod', strings = async () => json(200, {}) } = {}) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const requests = [];
@@ -56,6 +61,7 @@ export function openTab(t, { token = '', env = 'prod' } = {}) {
 
   t.mock.method(globalThis, 'fetch', async (url, init) => {
     const { origin, pathname } = new URL(url);
+    if (origin.startsWith('https://docs')) return await strings(pathname);
     if (!LOGIN_PATHS.includes(pathname)) return json(200, {});
     return await new Promise((resolve, reject) => requests.push({ origin, pathname, body: JSON.parse(init.body), resolve, reject }));
   });
@@ -77,6 +83,7 @@ export function openTab(t, { token = '', env = 'prod' } = {}) {
   const tab = {
     requests,
     connections,
+    settle,
     storedToken: () => JSON.parse(localStorage.getItem('token') ?? '""'),
     // What another tab of the same browser does.
     storeToken: (value) => localStorage.setItem('token', JSON.stringify(value)),

@@ -3,36 +3,55 @@ import Image from 'next/image';
 
 import type * as Types from '@/types';
 
+const MAX_PICTURES = 3;
+
 interface NotificationMenuItemProps {
   item: Types.NotificationMenuItem;
   onClose: () => void;
 }
 
 const NotificationMenuItem: React.FC<NotificationMenuItemProps> = React.memo(({ item, onClose }) => {
+  const { label, icon, count, pictures = [], onClick } = item;
+
   const handleClick = () => {
     if (item.isDisabled) return;
-    item.onClick?.();
+    onClick?.();
     onClose();
   };
 
-  return (
-    <>
-      <div
-        className={`relative flex flex-col gap-[6px] items-start justify-start w-full px-[30px] py-[6px] text-text-color rounded-[3px] before:absolute before:left-[6px] before:self-center before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-no-repeat before:bg-center before:bg-auto data-[type=notification]:before:bg-[url('/icon_notice_friend.svg')] ${item.className === 'readonly' ? '' : 'hover:cursor-pointer hover:bg-hover'} ${item.isDisabled ? 'disabled' : ''}`}
-        data-type={item.icon || ''}
-        onClick={handleClick}
-      >
-        {item.showContentLength ? `${item.label} (${item.contents?.length ?? 0})` : item.label}
+  // Without a kind it only says that there is nothing.
+  if (!icon) {
+    return (
+      <div className="flex items-center h-[46px] px-[9px]" onClick={handleClick}>
+        {label}
       </div>
-      {item.showContent && item.contents && (
-        <div className="flex flex-row gap-[5px] items-center justify-start w-full px-[30px] py-[3px]">
-          {item.contents
-            .slice(0, 3)
-            .map((content, index) => (item.contentType === 'image' ? <Image key={index} src={content} alt="notification_image" width={32} height={32} loading="lazy" draggable="false" /> : content))}
-          {item.contents.length > 3 && <span className="my-[5px]">...({item.contents.length - 3})</span>}
+    );
+  }
+
+  return (
+    <div className={`notice-item ${onClick ? 'cursor-pointer' : ''} ${item.isDisabled ? 'disabled' : ''}`} onClick={handleClick}>
+      <div className={`notice-title ${icon}`}>
+        <div className="flex-1 min-w-0 truncate">
+          {label} ({count})
         </div>
-      )}
-    </>
+        {onClick && <div className="shrink-0 w-[16px] h-[16px] bg-[url('/icon_notice_nore.png')]" />}
+      </div>
+      <div className="flex gap-[5px] items-center h-[48px] pb-[10px] pl-[34px]">
+        {pictures.slice(0, MAX_PICTURES).map((picture, index) => (
+          <Image
+            key={index}
+            className={icon === 'friend' ? 'border border-request-avatar-border' : ''}
+            src={picture}
+            alt="notification_image"
+            width={32}
+            height={32}
+            loading="lazy"
+            draggable="false"
+          />
+        ))}
+        {pictures.length > MAX_PICTURES && <span>...({pictures.length - MAX_PICTURES})</span>}
+      </div>
+    </div>
   );
 });
 

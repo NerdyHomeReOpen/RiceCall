@@ -85,19 +85,19 @@ export type ContextMenuItem = {
 };
 
 export type ContextMenuBuilder = { buildContextMenu: () => ContextMenuItem[] };
+export type TextFieldCommand = 'cut' | 'copy' | 'paste' | 'delete' | 'selectAll';
+
+// Where the user right-clicked in a text field, and what the field can do there.
+export type TextFieldMenuState = { x: number; y: number; canCut: boolean; canCopy: boolean; canPaste: boolean; canDelete: boolean };
 
 export type NotificationMenuItem = {
   id: string;
   label: string;
   isShown?: boolean;
   isDisabled?: boolean;
-  showContentLength?: boolean;
-  showContent?: boolean;
-  contentType?: string;
-  contents?: string[];
-  icon?: string;
-  className?: string;
-  style?: React.CSSProperties;
+  icon?: 'friend' | 'system';
+  count?: number;
+  pictures?: string[];
   onClick?: () => void;
 };
 
@@ -142,6 +142,7 @@ export type Popup = {
   position: { top: number; left: number };
   getTitle: (t: TFunction) => string;
   hideHeader: boolean;
+  hideFrame?: boolean;
   buttons: ('close' | 'minimize' | 'maximize')[];
   node: () => React.ReactNode | null;
 };
@@ -181,6 +182,7 @@ export type PopupType =
   | 'kickMemberFromServer'
   | 'memberApplicationSetting'
   | 'memberInvitation'
+  | 'membersOnlyServer'
   | 'networkDiagnosis'
   | 'rtcDisconnect'
   | 'searchUser'
@@ -232,6 +234,7 @@ export type StoreType = {
   channelUIMode: ChannelUIMode;
   font: string;
   fontSize: number;
+  isFontSizeConverted: boolean;
   inputAudioDevice: string;
   outputAudioDevice: string;
   recordFormat: RecordFormat;
@@ -265,6 +268,7 @@ export type StoreType = {
   updateCheckInterval: number;
   updateChannel: string;
   pendingUpdateVersion: string | null;
+  mainWindowState: { bounds: { x: number; y: number; width: number; height: number }; isMaximized: boolean } | null;
   env: 'prod' | 'dev';
   token: string;
 };
@@ -314,6 +318,30 @@ export type SfuCreateConsumerReturnType = {
   producerId: string;
   kind: mediasoupClient.types.MediaKind;
   rtpParameters: mediasoupClient.types.RtpParameters;
+};
+
+// What StaticJson publishes about its files. It is used as it arrives, so nothing in it is certain.
+export type StaticManifest = {
+  version?: string;
+  files?: { path: string; sha256: string }[];
+};
+
+export type StringsRequest = {
+  locale: string;
+  namespace: string;
+};
+
+export type LocaleStrings = Record<string, unknown>;
+
+export type LocaleRequest = StringsRequest & {
+  // The checksum that the manifest gives for this file.
+  sha256?: string;
+};
+
+export type LocaleFile = {
+  strings: LocaleStrings;
+  // The file is not the one that the manifest describes: an update has not reached every server yet.
+  isMismatched: boolean;
 };
 
 export type Staff = {

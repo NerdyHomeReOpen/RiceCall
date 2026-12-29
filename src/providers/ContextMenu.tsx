@@ -11,7 +11,8 @@ import BadgeInfoCard from '@/components/features/badge-info-card';
 import EmojiPicker from '@/components/ui/emoji-picker';
 import ColorPicker from '@/components/ui/color-picker';
 import StatusDropdown from '@/components/features/status-dropdown';
-import EmbedLinkInput from '@/components/ui/embed-link-input';
+
+import { getMenuPosition } from '@/utils/menu-position';
 
 interface ContextMenuContextType {
   showContextMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => void;
@@ -33,7 +34,6 @@ interface ContextMenuContextType {
   ) => void;
   showColorPicker: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', onColorSelect: (color: string) => void) => void;
   showStatusDropdown: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', onStatusSelect: (status: Types.User['status']) => void) => void;
-  showEmbedLinkInput: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', onSubmit: (linkUrl: string) => void) => void;
   closeContextMenu: () => void;
   closeMicContextMenu: () => void;
   closeNotificationMenu: () => void;
@@ -42,7 +42,6 @@ interface ContextMenuContextType {
   closeEmojiPicker: () => void;
   closeColorPicker: () => void;
   closeStatusDropdown: () => void;
-  closeEmbedLinkInput: () => void;
 }
 
 const ContextMenuContext = createContext<ContextMenuContextType | null>(null);
@@ -66,7 +65,6 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
   const [emojiPicker, setEmojiPicker] = React.useState<React.ReactNode | null>(null);
   const [colorPicker, setColorPicker] = React.useState<React.ReactNode | null>(null);
   const [statusDropdown, setStatusDropdown] = React.useState<React.ReactNode | null>(null);
-  const [embedLinkInput, setEmbedLinkInput] = React.useState<React.ReactNode | null>(null);
 
   const closeContextMenu = useCallback(() => {
     setContextMenu(null);
@@ -74,7 +72,7 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
 
   const showContextMenu = useCallback(
     (x: number, y: number, direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => {
-      setContextMenu(<ContextMenu x={x} y={y} direction={direction} items={items} onClose={closeContextMenu} />);
+      setContextMenu(<ContextMenu getPosition={(menu, window) => getMenuPosition({ x, y, direction }, menu, window)} items={items} onClose={closeContextMenu} />);
     },
     [closeContextMenu],
   );
@@ -174,17 +172,6 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
     [closeStatusDropdown],
   );
 
-  const closeEmbedLinkInput = useCallback(() => {
-    setEmbedLinkInput(null);
-  }, []);
-
-  const showEmbedLinkInput = useCallback(
-    (x: number, y: number, direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', onSubmit: (linkUrl: string) => void) => {
-      setEmbedLinkInput(<EmbedLinkInput x={x} y={y} direction={direction} onSubmit={onSubmit} onClose={closeEmbedLinkInput} />);
-    },
-    [closeEmbedLinkInput],
-  );
-
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
       if (!(e.target as HTMLElement).closest('.user-info-card-container')) {
@@ -203,7 +190,6 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
         closeEmojiPicker();
         closeNotificationMenu();
         closeStatusDropdown();
-        closeEmbedLinkInput();
       }
 
       if (!(e.target as HTMLElement).closest('.color-picker-container')) {
@@ -218,7 +204,7 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('mousemove', onMouseMove);
     };
-  }, [closeContextMenu, closeMicContextMenu, closeNotificationMenu, closeUserInfoBlock, closeBadgeInfoCard, closeEmojiPicker, closeColorPicker, closeStatusDropdown, closeEmbedLinkInput]);
+  }, [closeContextMenu, closeMicContextMenu, closeNotificationMenu, closeUserInfoBlock, closeBadgeInfoCard, closeEmojiPicker, closeColorPicker, closeStatusDropdown]);
 
   const contextValue = useMemo(
     () => ({
@@ -230,7 +216,6 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
       showEmojiPicker,
       showColorPicker,
       showStatusDropdown,
-      showEmbedLinkInput,
       closeContextMenu,
       closeMicContextMenu,
       closeNotificationMenu,
@@ -239,7 +224,6 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
       closeEmojiPicker,
       closeColorPicker,
       closeStatusDropdown,
-      closeEmbedLinkInput,
     }),
     [
       showContextMenu,
@@ -250,7 +234,6 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
       showEmojiPicker,
       showColorPicker,
       showStatusDropdown,
-      showEmbedLinkInput,
       closeContextMenu,
       closeMicContextMenu,
       closeNotificationMenu,
@@ -259,7 +242,6 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
       closeEmojiPicker,
       closeColorPicker,
       closeStatusDropdown,
-      closeEmbedLinkInput,
     ],
   );
 
@@ -274,7 +256,6 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
       {emojiPicker}
       {colorPicker}
       {statusDropdown}
-      {embedLinkInput}
     </ContextMenuContext.Provider>
   );
 };

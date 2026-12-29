@@ -102,7 +102,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
 
   const handleTabDoubleClick = () => {
     if (isInChannel || isReadonlyChannel) return;
-    connectChannel(currentServer.serverId, category.channelId, isPasswordNeeded);
+    connectChannel(currentServer.serverId, category, isPasswordNeeded);
   };
 
   const handleTabDragStart = (e: React.DragEvent) => {
@@ -158,7 +158,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   return (
     <>
       <div
-        className={`relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] pl-[10px] mr-[5px] ${isSelected ? 'bg-selected' : 'hover:bg-hover'}`}
+        className={`channel-item ${isSelected ? 'selected' : ''}`}
         onClick={handleTabClick}
         onDoubleClick={handleTabDoubleClick}
         draggable={isDraggable}
@@ -168,19 +168,19 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
         onContextMenu={handleTabContextMenu}
       >
         <div
-          className={`inline-block min-w-[14px] min-h-[14px] cursor-pointer bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${(ICON_POSITIONS[category.visibility] ?? DEFAULT_ICON_POSITIONS)[isExpanded ? 1 : 0]}`}
+          className={`inline-block min-w-[14px] min-h-[14px] cursor-pointer bg-[url('/channel/channelIcon.png')] bg-no-repeat bg-auto ${(ICON_POSITIONS[category.visibility] ?? DEFAULT_ICON_POSITIONS)[isExpanded ? 1 : 0]}`}
           onClick={handleTabExpandedClick}
         />
         <div className={`truncate ${isReceptionLobby ? 'text-text-warning' : 'text-text-color-secondary'}`}>{category.name}</div>
-        {!isReadonlyChannel && <div className="text-text-muted">{`(${categoryMembers.length}${category.userLimit > 0 ? `/${category.userLimit}` : ''})`}</div>}
-        {!isExpanded && isInCategory && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.svg')] bg-no-repeat bg-cover" />}
+        {!isReadonlyChannel && <div className="ml-[2px] text-text-muted">{`(${categoryMembers.length}${category.userLimit > 0 ? `/${category.userLimit}` : ''})`}</div>}
+        {!isExpanded && isInCategory && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat" />}
       </div>
       <div style={isExpanded ? {} : { display: 'none' }}>
         {sortedCategoryMembers.map((member) => (
           <UserTab key={member.userId} member={member} channel={category} isPasswordNeeded={isPasswordNeeded} />
         ))}
       </div>
-      <div className="flex flex-col [&>*]:pl-[25px]" style={isExpanded ? {} : { display: 'none' }}>
+      <div className="flex flex-col [--channel-indent:15px]" style={isExpanded ? {} : { display: 'none' }}>
         {sortedCategoryChannels.map((channel) => (
           <ChannelTab key={channel.channelId} channel={channel} />
         ))}

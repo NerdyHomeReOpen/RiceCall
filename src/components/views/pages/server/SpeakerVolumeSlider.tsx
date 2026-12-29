@@ -38,24 +38,23 @@ const SpeakerVolumeSlider = React.memo(() => {
   };
 
   return (
-    <div className="relative flex gap-[5px] items-center">
+    <div className="relative flex items-center">
       <div
-        className={`peer relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/speaker.svg')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/speaker.svg')] after:bg-no-repeat after:bg-[position:-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+        className={`peer relative w-[20px] h-[20px] cursor-pointer before:absolute before:top-px before:left-px before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/speaker.png')] after:absolute after:top-px after:left-px after:w-[18px] after:h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-position-[-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
       />
-      <div className="absolute bottom-[-3px] left-[-3px] z-10000 hidden flex-col items-center justify-end w-[24px] h-fit p-[3px] bg-background rounded-[3px] shadow-box-shadow peer-hover:flex hover:flex">
-        <div className="relative flex w-[4px] h-[120px] m-[10px] rounded-[2px]">
-          <input
-            ref={sliderRef}
-            type="range"
-            min="0"
-            max="100"
-            value={speakerVolume}
-            onChange={handleSliderChange}
-            className="absolute top-[calc(50%-4px)] left-[-58px] w-[120px] h-[4px] appearance-none bg-border rounded-[2px] -rotate-90 [&::-webkit-slider-thumb]:w-[14px] [&::-webkit-slider-thumb]:h-[14px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:bg-background [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-border-secondary [&::-webkit-slider-thumb]:rounded-full"
-          />
-        </div>
+      <div className="volume-box absolute -bottom-[2px] -left-[4px] z-10000 hidden flex-col items-center justify-between w-[28px] h-[136px] pt-[4px] pb-[2px] peer-hover:flex hover:flex">
+        <input
+          ref={sliderRef}
+          type="range"
+          min="0"
+          max="100"
+          value={speakerVolume}
+          onChange={handleSliderChange}
+          className="slider-vertical h-[102px]"
+          style={{ '--slider-value': speakerVolume / 100 } as React.CSSProperties}
+        />
         <div
-          className={`relative w-[18px] min-w-[18px] h-[18px] min-h-[18px] cursor-pointer bg-[url('/channel/speaker.svg')] bg-no-repeat bg-[position:0_0] after:absolute after:min-w-[18px] after:min-h-[18px] after:content-[''] after:bg-[url('/channel/speaker.svg')] after:bg-no-repeat after:bg-[position:-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+          className={`relative w-[20px] h-[20px] cursor-pointer before:absolute before:top-px before:left-px before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/speaker.png')] after:absolute after:top-px after:left-px after:w-[18px] after:h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-position-[-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
           onClick={handleButtonClick}
           onMouseEnter={handleButtonMouseDown}
           onMouseLeave={handleButtonMouseUp}

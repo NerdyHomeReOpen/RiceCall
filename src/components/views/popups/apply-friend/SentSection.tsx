@@ -19,25 +19,25 @@ const SentSection: React.FC<SentSectionProps> = React.memo(({ receiver, onReceiv
   return (
     <>
       <div className="popup-body">
-        <div className="popup-content col">
+        <div className="dialog-form pt-[15px]">
           <div className="label">{t('apply-friend-label')}</div>
-          <div className="row">
-            <div className="relative self-center w-[40px] h-[40px] mr-[5px] before:absolute before:-top-px before:-left-px before:z-1 before:min-w-[42px] before:min-h-[42px] before:content-[''] before:bg-[url('/channel/server_logo_border.svg')] before:bg-no-repeat before:bg-position-[0_0] before:bg-cover">
+          <div className="flex min-h-[50px] pl-[5px]">
+            <div className="dialog-avatar">
               <Image src={receiver.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />
             </div>
-            <div className="flex flex-1 flex-col justify-around h-full">
-              <div className="link-text" onClick={onReceiverNameClick}>
+            <div className="flex flex-1 flex-col gap-[5px] min-w-0 pl-[10px]">
+              <div className="label link-text text-text-color" onClick={onReceiverNameClick}>
                 {receiver.name}
               </div>
-              <div className="sub-text">{receiver.displayId}</div>
+              <div className="label text-text-popup-hint">{receiver.displayId}</div>
             </div>
           </div>
-          <div className="w-full my-[5px] border-b border-b-border" />
-          <div className="hint-text">{t('friend-application-sent')}</div>
+          <div className="h-px bg-popup-line" />
+          <div className="label mt-[12px] ml-[5px] text-text-popup-hint">{t('friend-application-sent')}</div>
         </div>
       </div>
-      <div className="popup-footer">
-        <div className="button" onClick={onModifyButtonClick}>
+      <div className="popup-footer large">
+        <div className="button min-w-[80px]" onClick={onModifyButtonClick}>
           {t('modify')}
         </div>
         <div className="button" onClick={onConfirmButtonClick}>

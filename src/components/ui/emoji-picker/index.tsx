@@ -1,7 +1,6 @@
 import React, { useLayoutEffect, useRef, useState } from 'react';
-import { useTranslation } from 'react-i18next';
 
-import { DEFAULT_EMOJIS, TW_EMOJIS } from '@/constants';
+import { DEFAULT_EMOJIS, DEFAULT_FONT_SIZE, TEXT_SIZES, TW_EMOJIS } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -21,14 +20,24 @@ interface EmojiPickerProps {
 }
 
 const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
-  ({ x, y, direction, anchorElement, shouldShowFontbar = false, fontSize: propFontSize = '13px', textColor: propTextColor = '#000000', onEmojiSelect, onFontSizeChange, onTextColorChange }) => {
+  ({
+    x,
+    y,
+    direction,
+    anchorElement,
+    shouldShowFontbar = false,
+    fontSize: propFontSize = `${DEFAULT_FONT_SIZE}px`,
+    textColor: propTextColor = '#000000',
+    onEmojiSelect,
+    onFontSizeChange,
+    onTextColorChange,
+  }) => {
     const { showColorPicker } = useContextMenu();
-    const { t } = useTranslation();
     const emojiPickerRef = useRef<HTMLDivElement>(null);
     const [isVisible, setIsVisible] = useState(false);
     const [pickerX, setPickerX] = useState<number>(x);
     const [pickerY, setPickerY] = useState<number>(y);
-    const [activeTab, setActiveTab] = useState<'def' | 'other' | 'vip'>('def');
+    const [activeTab, setActiveTab] = useState<'def' | 'other'>('def');
     const [fontSize, setFontSize] = useState<string>(propFontSize);
     const [selectedColor, setSelectedColor] = useState<string>(propTextColor);
 
@@ -55,10 +64,6 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
 
     const handleOtherTabClick = () => {
       setActiveTab('other');
-    };
-
-    const handleVipTabClick = () => {
-      setActiveTab('vip');
     };
 
     const handleEmojiSelect = (code: string, full: string) => {
@@ -147,84 +152,45 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
     return (
       <div
         ref={emojiPickerRef}
-        className={`context-menu-container absolute z-10000 box-border flex flex-col pr-px pb-px overflow-hidden bg-background rounded-[2px] shadow-box-shadow ${!shouldShowFontbar ? 'h-[200px]' : ''}`}
+        className="context-menu-container floating absolute z-10000 flex flex-col gap-[5px] w-[300px] px-px pt-[11px] pb-px bg-background outline outline-floating-border -outline-offset-1 rounded-[2px]"
         style={isVisible ? { left: pickerX, top: pickerY, position: 'fixed' } : { opacity: 0, position: 'fixed' }}
         onMouseDown={(e) => e.stopPropagation()}
       >
         {shouldShowFontbar && (
-          <div className="flex gap-[5px] items-center h-[34px] pt-[10px] pl-[10px]">
-            <div className="flex-[0_0_12px] w-[12px] h-[12px] mr-[8px] ml-[10px] bg-[url('/channel/FontButton.svg')] bg-no-repeat bg-center bg-contain" aria-hidden="true" />
+          <div className="flex gap-[5px] items-center h-[24px] pl-[10px]">
+            <div className="flex-[0_0_12px] w-[12px] h-[12px] mr-[8px] ml-[10px] bg-[url('/channel/FontButton.png')] bg-no-repeat bg-center bg-contain" aria-hidden="true" />
             <div className="select-box w-[65px]!">
-              <div className="select-box w-full">
-                <select value={fontSize} onChange={handleFontSizeChange}>
-                  {Array.from({ length: 17 }, (_, i) => (
-                    <option key={i} value={`${i + 8}px`}>
-                      {i + 8}px
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <select value={fontSize} onChange={handleFontSizeChange}>
+                {TEXT_SIZES.map((size) => (
+                  <option key={size} value={`${size}px`}>
+                    {size}px
+                  </option>
+                ))}
+              </select>
             </div>
-            <div className="group select-box w-[90px]! ml-[8px] cursor-pointer" onMouseDown={handleColorPickerClick}>
-              <div className="flex items-center w-full h-[28px] pr-[25px] bg-background border border-border shadow-input-inset group-hover:border-border-secondary">
-                <div className="w-[50px] h-[17px] ml-[6px] border border-border" style={{ backgroundColor: selectedColor }} />
+            <div className="select-box w-[90px]! ml-[8px] cursor-pointer" onMouseDown={handleColorPickerClick}>
+              <div className="color-box flex items-center w-full h-[23px] pl-[5px]">
+                <div className="w-[50px] h-[13px] border border-border" style={{ backgroundColor: selectedColor }} />
               </div>
             </div>
           </div>
         )}
-        <div className="relative box-border self-center w-[250px] h-[145px] m-[10px] overflow-hidden">
-          <div
-            className={`w-full h-full overflow-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar]:h-0 ${activeTab === 'def' ? 'block' : 'hidden'}`}
-            aria-labelledby="btn-def"
-            tabIndex={0}
-          >
-            <div className="grid grid-cols-[repeat(10,1fr)] auto-rows-[24px] gap-0 w-full h-full p-0 overflow-auto bg-background border-t border-l border-t-border-subtle border-l-border-subtle">
-              {DEFAULT_EMOJIS.map((e) => (
-                <EmojiItem key={`def-${e.code}`} emoji={e} onEmojiSelect={handleEmojiSelect} />
-              ))}
-            </div>
+        <div className="h-[170px] pl-[8px]">
+          <div className="emoji-grid" style={activeTab === 'def' ? {} : { display: 'none' }} role="tabpanel" aria-labelledby="btn-def" tabIndex={0}>
+            {DEFAULT_EMOJIS.map((e) => (
+              <EmojiItem key={`def-${e.code}`} emoji={e} onEmojiSelect={handleEmojiSelect} />
+            ))}
           </div>
-          <div
-            className={`w-full h-full overflow-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar]:h-0 ${activeTab === 'other' ? 'block' : 'hidden'}`}
-            aria-labelledby="btn-other"
-            tabIndex={0}
-          >
-            <div className="grid grid-cols-[repeat(10,1fr)] auto-rows-[24px] gap-0 w-full h-full p-0 overflow-auto bg-background border-t border-l border-t-border-subtle border-l-border-subtle">
-              {TW_EMOJIS.map((e) => (
-                <EmojiItem key={`other-${e.code}`} emoji={e} onEmojiSelect={handleEmojiSelect} />
-              ))}
-            </div>
-          </div>
-          <div
-            className={`w-full h-full overflow-auto [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:w-0 [&::-webkit-scrollbar]:h-0 ${activeTab === 'vip' ? 'block' : 'hidden'}`}
-            aria-labelledby="btn-vip"
-            tabIndex={0}
-          >
-            <div className="grid place-items-center w-full h-full text-text-color-quaternary">{t('soon')}</div>
+          <div className="emoji-grid" style={activeTab === 'other' ? {} : { display: 'none' }} role="tabpanel" aria-labelledby="btn-other" tabIndex={0}>
+            {TW_EMOJIS.map((e) => (
+              <EmojiItem key={`other-${e.code}`} emoji={e} onEmojiSelect={handleEmojiSelect} />
+            ))}
           </div>
         </div>
-        <div className="flex gap-[8px] items-center h-[32px] bg-background-secondary border-t border-t-border" role="tablist">
-          <button
-            id="btn-def"
-            className="relative w-[42px] h-[32px] p-0 cursor-pointer bg-transparent border-none before:block before:w-[42px] before:h-[32px] before:content-[''] before:bg-no-repeat before:bg-position-[0_-1px] before:opacity-85 hover:before:bg-position-[-42px_-1px] aria-selected:before:bg-position-[0_-32px] ml-[15px] before:bg-[url('/im/deftab.svg')]"
-            role="tab"
-            aria-selected={activeTab === 'def'}
-            onClick={handleDefTabClick}
-          />
-          <button
-            id="btn-other"
-            className="relative w-[42px] h-[32px] p-0 cursor-pointer bg-transparent border-none before:block before:w-[42px] before:h-[32px] before:content-[''] before:bg-no-repeat before:bg-position-[0_-1px] before:opacity-85 hover:before:bg-position-[-42px_-1px] aria-selected:before:bg-position-[0_-32px] before:bg-[url('/im/vipEm_Sign.svg')]"
-            role="tab"
-            aria-selected={activeTab === 'other'}
-            onClick={handleOtherTabClick}
-          />
-          <button
-            id="btn-vip"
-            className="relative w-[42px] h-[32px] p-0 cursor-pointer bg-transparent border-none before:block before:w-[42px] before:h-[32px] before:content-[''] before:bg-no-repeat before:bg-position-[0_-1px] before:opacity-85 hover:before:bg-position-[-42px_-1px] aria-selected:before:bg-position-[0_-32px] before:bg-[url('/im/viptab.svg')]"
-            role="tab"
-            aria-selected={activeTab === 'vip'}
-            onClick={handleVipTabClick}
-          />
+        <div className="flex gap-[8px] h-[32px] mt-[6px] pl-[10px] bg-background-secondary border-t border-floating-line" role="tablist">
+          <button id="btn-def" type="button" className="emoji-tab bg-[url('/im/deftab.png')]" role="tab" aria-selected={activeTab === 'def'} onClick={handleDefTabClick} />
+          <button id="btn-other" type="button" className="emoji-tab bg-[url('/im/vipEm_Sign.png')]" role="tab" aria-selected={activeTab === 'other'} onClick={handleOtherTabClick} />
+          <button id="btn-vip" type="button" className="emoji-tab bg-[url('/im/viptab.png')]" role="tab" aria-selected={false} disabled />
         </div>
       </div>
     );

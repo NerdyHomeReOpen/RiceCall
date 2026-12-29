@@ -18,8 +18,12 @@ import StoreSyncer from '@/providers/StoreSyncer';
 
 import { useAppSelector } from '@/hooks/useStore';
 
+import { isElectron } from '@/utils/platform';
+
 import Header from '@/components/layout/header';
+import WindowFrame from '@/components/layout/window-frame';
 import LoadingSpinner from '@/components/ui/loading-spinner';
+import FavoriteTip from '@/components/features/favorite-tip';
 import NotificationToaster from '@/components/features/notification-toaster';
 import FriendPage from '@/components/views/pages/friend';
 import HomePage from '@/components/views/pages/home';
@@ -126,6 +130,7 @@ const RootPageComponent: React.FC = React.memo(() => {
           <SocketManager />
           <StoreSyncer.Master />
           <Header selectedTab={selectedTab} onTabSelect={handleTabSelect} />
+          {isElectron() && <WindowFrame />}
           {!user.userId || !isSocketConnected ? (
             <LoadingSpinner />
           ) : (
@@ -134,6 +139,7 @@ const RootPageComponent: React.FC = React.memo(() => {
               <FriendPage isVisible={isSelectedFriendsPage} />
               <ServerPage isVisible={isSelectedServerPage} />
               <NotificationToaster />
+              <FavoriteTip />
             </>
           )}
         </ExpandedProvider>

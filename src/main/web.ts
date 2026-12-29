@@ -6,14 +6,15 @@ import { Env } from '@/utils/env';
 
 import { onApiFailure } from '@/api/failure-events';
 import { setTokenRenewer } from '@/api';
-import { getLocale, getManifest } from '@/api/static-json';
-
-import { initI18n } from '@/i18n';
 
 import { convertAccounts } from '@/main/accounts/saved-accounts';
 import { createApiFailureListener } from '@/main/api/failures';
 import { appUpdateStartRequired } from '@/main/app-update/web';
 import { autoLogin, logout, renewToken } from '@/main/auth/web';
+import { waitForStrings } from '@/main/i18n/web';
+import { convertDefaultFontSize } from '@/main/system-settings/default-font-size';
+
+import { DEFAULT_FONT_SIZE } from '@/constants';
 
 import packageJson from '../../package.json';
 import { type LoginPageDialogData, WebStore, loginPageDialog } from './web-store';
@@ -41,7 +42,8 @@ export const store = new WebStore({
     isStatusAutoDndEnabled: false,
     channelUIMode: 'classic',
     font: '',
-    fontSize: 13,
+    fontSize: DEFAULT_FONT_SIZE,
+    isFontSizeConverted: false,
     inputAudioDevice: '',
     outputAudioDevice: '',
     recordFormat: 'wav',
@@ -75,6 +77,7 @@ export const store = new WebStore({
     updateCheckInterval: 1 * 60 * 1000,
     updateChannel: 'latest',
     pendingUpdateVersion: null,
+    mainWindowState: null,
     env: 'prod',
     token: '',
   },
@@ -186,12 +189,14 @@ export * from '@/main/custom-themes/web';
 export * from '@/main/discord/web';
 export * from '@/main/env/web';
 export * from '@/main/error/web';
+export * from '@/main/i18n/web';
 export * from '@/main/network/web';
 export * from '@/main/popup/web';
 export * from '@/main/record/web';
 export * from '@/main/socket/web';
 export * from '@/main/system-settings/web';
 export * from '@/main/store-state/web';
+export * from '@/main/text-field/web';
 export * from '@/main/tray/web';
 export * from '@/main/window/web';
 export { eventEmitter };
@@ -201,6 +206,7 @@ async function onReady() {
   const hasJustFailed = isLoginPage() && loginPageDialog.isKept();
 
   convertAccounts(store, () => null);
+  convertDefaultFontSize(store);
 
   // Back can restore the page that was left for the login page, with its state intact.
   window.addEventListener('pageshow', (e) => {
@@ -217,7 +223,10 @@ async function onReady() {
 
   setTokenRenewer(renewToken);
   await Env.load(store.get('env'));
-  await initI18n({ getManifest, getLocale });
+
+  // Main Service tells a user once, right after the connection, which channel to join again. The screens that hear it need their strings first.
+  await waitForStrings(store.get('locale'));
+
   const token = store.get('token');
 
   if (!token) {

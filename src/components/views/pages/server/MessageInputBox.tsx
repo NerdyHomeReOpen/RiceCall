@@ -15,13 +15,15 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog, sendChannelMessage } from '@/actions';
 
-import { MAX_FILE_SIZE } from '@/constants';
+import { DEFAULT_FONT_SIZE, MAX_FILE_SIZE } from '@/constants';
 
 import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
+
+import SendButton from '@/components/ui/send-button';
 
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
@@ -58,7 +60,7 @@ const MessageInputBox: React.FC = React.memo(() => {
     ],
     content: '',
     onUpdate: ({ editor }) => {
-      messageInputRef.current = getEditorHtml(editor);
+      setMessageInput(getEditorHtml(editor));
       setTextLength(getTextLength(editor));
     },
     immediatelyRender: true,
@@ -93,14 +95,15 @@ const MessageInputBox: React.FC = React.memo(() => {
     shallowEqual,
   );
 
-  const messageInputRef = useRef<string>('');
   const isUploadingRef = useRef<boolean>(false);
   const isComposingRef = useRef<boolean>(false);
-  const fontSizeRef = useRef<string>('13px');
+  const fontSizeRef = useRef<string>(`${DEFAULT_FONT_SIZE}px`);
   const textColorRef = useRef<string>('#000000');
   const [lastJoinChannelTime, setLastJoinChannelTime] = useState<number>(0);
   const [lastMessageTime, setLastMessageTime] = useState<number>(0);
+  const [messageInput, setMessageInput] = useState<string>('');
   const [textLength, setTextLength] = useState<number>(0);
+  const [isWaiting, setIsWaiting] = useState<boolean>(false);
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const maxLength = permissionLevel < Permission.Member ? currentChannel.guestTextMaxLength : MEMBER_TEXT_MAX_LENGTH;
   const isCloseToMaxLength = textLength >= maxLength - 100;
@@ -109,6 +112,10 @@ const MessageInputBox: React.FC = React.memo(() => {
   const isForbidByForbidText = permissionLevel < Permission.ChannelMod && currentChannel.forbidText;
   const isForbidByForbidGuestText = permissionLevel < Permission.Member && currentChannel.forbidGuestText;
   const isDisabled = isForbidByMutedText || isForbidByForbidText || isForbidByForbidGuestText;
+  const canSend = !isDisabled && !isWarning && messageInput.trim().length > 0;
+
+  // A guest waits after entering the channel and after each message.
+  const waitEndTime = permissionLevel < Permission.Member ? Math.max(lastJoinChannelTime + currentChannel.guestTextWaitSeconds * 1000, lastMessageTime + currentChannel.guestTextGapSeconds * 1000) : 0;
 
   const setStyles = useCallback(() => {
     editor?.chain().setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
@@ -169,6 +176,17 @@ const MessageInputBox: React.FC = React.memo(() => {
     }
   };
 
+  const sendInput = () => {
+    // Measured again, since the timer only decides how the button looks.
+    const now = Date.now();
+
+    if (!canSend || isComposingRef.current || now < waitEndTime) return;
+    sendChannelMessage(currentServer.serverId, currentChannel.channelId, { type: 'general', content: messageInput });
+    setLastMessageTime(now);
+    editor?.chain().setContent('').setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
+    setStyles();
+  };
+
   const handleInputKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
     if (isDisabled) return;
     if (isWarning) return;
@@ -177,20 +195,12 @@ const MessageInputBox: React.FC = React.memo(() => {
 
     if (e.key === 'Enter') {
       e.preventDefault();
-      if (messageInputRef.current.trim().length === 0) return;
-
-      // Nothing re-renders this component as time passes, so the guest wait and gap times are measured when the message is sent.
-      const now = Date.now();
-
-      const isForbidByForbidGuestTextWait = permissionLevel < Permission.Member && now - lastJoinChannelTime < currentChannel.guestTextWaitSeconds * 1000;
-      const isForbidByForbidGuestTextGap = permissionLevel < Permission.Member && now - lastMessageTime < currentChannel.guestTextGapSeconds * 1000;
-      const isForbidByGuestTextTime = isForbidByForbidGuestTextWait || isForbidByForbidGuestTextGap;
-      if (isForbidByGuestTextTime) return;
-      sendChannelMessage(currentServer.serverId, currentChannel.channelId, { type: 'general', content: messageInputRef.current });
-      setLastMessageTime(now);
-      editor?.chain().setContent('').setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
-      setStyles();
+      sendInput();
     }
+  };
+
+  const handleSendButtonClick = () => {
+    sendInput();
   };
 
   const handleInputCompositionStart = () => {
@@ -212,23 +222,33 @@ const MessageInputBox: React.FC = React.memo(() => {
     }
   }, [currentChannel.channelId]);
 
+  useEffect(() => {
+    const remainingTime = waitEndTime - Date.now();
+    setIsWaiting(remainingTime > 0);
+    if (remainingTime <= 0) return;
+    const timer = setTimeout(() => setIsWaiting(false), remainingTime);
+    return () => clearTimeout(timer);
+  }, [waitEndTime]);
+
   return (
-    <div className={`flex flex-1 flex-row gap-[5px] justify-start max-w-full p-[5px] bg-background border rounded-[5px] shadow-input-inset ${isWarning ? 'border-text-warning' : 'border-border'}`}>
+    <div className="message-box group/box" aria-invalid={isWarning}>
       <div
-        className="w-[18px] h-[18px] bg-no-repeat bg-center bg-contain before:block before:min-w-[18px] before:min-h-[18px] before:cursor-pointer before:content-[''] before:bg-[url('/channel/FaceButton.svg')] before:bg-no-repeat before:bg-[position:0_0] hover:before:bg-[position:-18px_0] active:before:bg-[position:-36px_0]"
+        className="shrink-0 w-[26px] h-[26px] pt-[4px] pl-[5px] cursor-pointer before:block before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/FaceButton.png')] hover:before:bg-position-[-18px_0] active:before:bg-position-[-36px_0]"
         onMouseDown={handleEmojiPickerClick}
       />
       <EditorContent
         editor={editor}
-        className="flex-1 overflow-auto resize-none [&_div]:h-full markdown-content break-all border-none"
+        className="flex-1 h-full py-[5px] overflow-auto resize-none [&_div]:h-full markdown-content break-all border-none"
         onPaste={handleInputPaste}
         onKeyDown={handleInputKeyDown}
         onCompositionStart={handleInputCompositionStart}
         onCompositionEnd={handleInputCompositionEnd}
         maxLength={maxLength}
       />
+      {/* Its place stays free while it is hidden, so that the lines of a text do not change with the focus. */}
+      <SendButton className="invisible mt-[3px] group-focus-within/box:visible" isDisabled={!canSend || isWaiting} onClick={handleSendButtonClick} />
       {isCloseToMaxLength && (
-        <div className="absolute right-[5px] bottom-[5px] text-[12px] text-text-color-senary">
+        <div className="absolute right-[5px] bottom-[3px] text-[12px] text-text-color-senary">
           {textLength}/{maxLength}
         </div>
       )}

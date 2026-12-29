@@ -41,6 +41,7 @@ window.ipcRenderer = new Proxy(
 window.electronLog = { info: noop, warn: noop, error: noop };
 Object.assign(globalThis.navigator, { userAgent: 'Electron', mediaDevices: { enumerateDevices: async () => [], addEventListener: noop, removeEventListener: noop } });
 globalThis.Image = class {};
+globalThis.createImageBitmap = async () => ({ close: noop });
 URL.createObjectURL = () => 'blob:test';
 
 const { createRoot } = await import('react-dom/client');
@@ -85,7 +86,15 @@ async function openPopup(t, type, data = {}) {
         field.value = value;
         field.dispatch('input');
       }),
+    choose: (id, file) =>
+      act(async () => {
+        const field = container.find((node) => node.attributes?.id === id || node.id === id);
+        field.files = [file];
+        field.dispatch('change');
+        await settle();
+      }),
     click: (label) => act(async () => button(label).dispatch('click')),
+    press: (key) => act(async () => document.dispatch('keydown', null, { key })),
     // Both clicks reach the page before anything the first one started can answer.
     doubleClick: (label) =>
       act(async () => {
@@ -102,13 +111,16 @@ const reset = () => {
   bridge = {};
 };
 
+// Like the main process, takes one answer for each popup that asks.
 const answerOpener = () => {
   let answer;
-  Object.assign(bridge, { eventEmitter: { removeAllListeners: noop }, listen: (event, callback) => (event.startsWith('popup-submit-') ? (answer = callback) : noop) });
-  return () => answer();
+  bridge.askPopup = () => new Promise((resolve) => (answer = (data) => resolve({ data })));
+  return (data) => answer(data);
 };
 
-const server = getDefaultServer({ serverId: 'server', name: 'Server' });
+// The settings can only be saved by someone who may change them.
+const server = getDefaultServer({ serverId: 'server', name: 'Server', properties: { ...getDefaultServer().properties, serverPermissionLevel: 6 } });
+
 const channel = getDefaultChannel({ channelId: 'channel', name: 'Channel', order: 5 });
 const user = getDefaultUser({ userId: 'other', name: 'Other' });
 const member = { ...user, properties: { serverId: 'server', nickname: '', effectivePermissionLevel: 2 } };
@@ -121,30 +133,30 @@ const POPUPS = {
   'createServer': { before: (popup) => popup.write('server-name', 'Room'), button: 'confirm', sends: ['createServer'] },
   'createFriendGroup': { before: (popup) => popup.write('friend-group-name', 'Group'), button: 'confirm', sends: ['createFriendGroup'] },
   'serverBroadcast': { data: { serverId: 'server', channelId: 'channel' }, before: (popup) => popup.write('content', 'Hello'), button: 'confirm', sends: ['sendActionMessage'] },
-  'applyMember': { data: { server, memberApplication: null }, button: 'submit', sends: ['sendMemberApplication'] },
-  'applyMember, changing it': { data: { server, memberApplication: { description: '' } }, before: (popup) => popup.click('modify'), button: 'submit', sends: ['editMemberApplication'] },
-  'applyFriend': { data: { receiver: user, friendApplication: null }, button: 'submit', sends: ['sendFriendApplication'] },
-  'applyFriend, changing it': { data: { receiver: user, friendApplication: { description: '' } }, before: (popup) => popup.click('modify'), button: 'submit', sends: ['editFriendApplication'] },
+  'applyMember': { data: { server, memberApplication: null }, button: 'send-application', sends: ['sendMemberApplication'] },
+  'applyMember, changing it': { data: { server, memberApplication: { description: '' } }, before: (popup) => popup.click('modify'), button: 'send-application', sends: ['editMemberApplication'] },
+  'applyFriend': { data: { receiver: user, friendApplication: null }, button: 'send-request', sends: ['sendFriendApplication'] },
+  'applyFriend, changing it': { data: { receiver: user, friendApplication: { description: '' } }, before: (popup) => popup.click('modify'), button: 'send-request', sends: ['editFriendApplication'] },
   'approveFriend': { data: { senderId: 'other' }, button: 'add', sends: ['approveFriendApplication'] },
-  'inviteMember': { data: { serverId: 'server', receiverMember: member, memberInvitation: null }, button: 'submit', sends: ['sendMemberInvitation'] },
+  'inviteMember': { data: { serverId: 'server', receiverMember: member, memberInvitation: null }, button: 'send-invitation', sends: ['sendMemberInvitation'] },
   'inviteMember, changing it': {
     data: { serverId: 'server', receiverMember: member, memberInvitation: { description: '' } },
     before: (popup) => popup.click('modify'),
-    button: 'submit',
+    button: 'send-invitation',
     sends: ['editMemberInvitation'],
   },
   'blockMember': { data: { serverId: 'server', member }, button: 'confirm', sends: ['blockUserFromServer', 'terminateMember'] },
   'kickMemberFromServer': { data: { serverId: 'server', member }, button: 'confirm', sends: ['blockUserFromServer', 'terminateMember'] },
   'kickMemberFromChannel': { data: { serverId: 'server', channel, member }, button: 'confirm', sends: ['blockUserFromChannel'] },
-  'channelPassword': { button: 'confirm', sends: ['submit channelPassword '] },
-  'channelSetting': { data: { server, channel, channelMembers: [] }, button: 'confirm', sends: ['editChannel'] },
+  'channelPassword': { data: { channelName: 'Room' }, button: 'confirm', sends: ['submit channelPassword '] },
+  'channelSetting': { data: { server, channel, channelMembers: [] }, button: 'save', sends: ['editChannel'] },
   'serverSetting': { data: { server, serverMembers: [], memberApplications: [] }, button: 'save', sends: ['editServer'] },
-  'systemSetting': { data: { userSettings: {}, systemSettings: {} }, button: 'confirm', sends: ['editUserSetting'] },
+  'systemSetting': { data: { userSettings: {}, systemSettings: {} }, button: 'save', sends: ['editUserSetting'] },
   'memberApplicationSetting': { data: { server }, button: 'confirm', sends: ['editServer'] },
-  'editChannelName': { data: { serverId: 'server', channel }, button: 'save', sends: ['editChannel'] },
+  'editChannelName': { data: { serverId: 'server', channel }, button: 'confirm', sends: ['editChannel'] },
   'editChannelOrder': { data: { serverId: 'server' }, button: 'confirm', sends: ['editChannel'] },
   'editFriendGroupName': { data: { friendGroup: getDefaultFriendGroup({ friendGroupId: 'group', name: 'Group' }) }, button: 'confirm', sends: ['editFriendGroup'] },
-  'editFriendNote': { data: { friend }, button: 'save', sends: ['editFriend'] },
+  'editFriendNote': { data: { friend }, button: 'confirm', sends: ['editFriend'] },
   'editNickname': { data: { serverId: 'server', member }, button: 'confirm', sends: ['editMember'] },
   'serverApp': { data: { server }, button: 'send-flower', sends: ['submit serverApp openShowFrame'] },
   'imageCropper': { data: { imageUint8Array: new Uint8Array(1) }, button: 'upload', sends: ['submit imageCropper'] },
@@ -190,11 +202,37 @@ test('the callback of a confirmation runs once on a double click', async (t) => 
   assert.equal(runs, 1);
 });
 
+test('the notice about a server for members only leads to the application form, once', async (t) => {
+  reset();
+  const opened = [];
+  bridge.openPopup = (type, id, data) => void opened.push([type, id, data]);
+  const popup = await openPopup(t, 'membersOnlyServer', { userId: 'me', serverId: 'server' });
+  await popup.doubleClick('members-only-server-apply.link');
+  assert.deepEqual(opened, [['applyMember', 'applyMember', { userId: 'me', serverId: 'server' }]]);
+  assert.deepEqual(closed, ['membersOnlyServer']);
+});
+
+for (const [name, leave] of [
+  ['its button', (popup) => popup.click('close')],
+  ['Escape', (popup) => popup.press('Escape')],
+]) {
+  test(`the notice about a server for members only is closed with ${name} and opens nothing`, async (t) => {
+    reset();
+    const opened = [];
+    bridge.openPopup = (type) => void opened.push(type);
+    const popup = await openPopup(t, 'membersOnlyServer', { userId: 'me', serverId: 'server' });
+    await popup.press('a');
+    assert.deepEqual(closed, []);
+    await leave(popup);
+    assert.deepEqual([opened, closed, sent], [[], ['membersOnlyServer'], []]);
+  });
+}
+
 test('an invitation goes to each chosen friend once', async (t) => {
   reset();
   const answer = answerOpener();
   const popup = await openPopup(t, 'inviteFriend', { server });
-  await popup.click('Other ');
+  await popup.click('Other');
   await popup.click('invite');
   await act(async () => [answer(), answer()]);
   assert.deepEqual(sent, ['sendDirectMessage']);
@@ -217,10 +255,10 @@ test('a search that finds nobody leaves the popup open for another try', async (
 
   const popup = await openPopup(t, 'searchUser');
   await popup.write('search-query', 'other');
-  await popup.doubleClick('confirm');
+  await popup.doubleClick('next');
   assert.deepEqual([searches.length, closed.length], [1, 0]);
   found = [user];
-  await popup.doubleClick('confirm');
+  await popup.doubleClick('next');
   assert.deepEqual([searches.length, closed.length], [2, 1]);
 });
 
@@ -234,4 +272,37 @@ test('a picture that cannot be cut leaves the popup open for another try', async
   blob = new Blob(['picture']);
   await popup.doubleClick('upload');
   assert.deepEqual([sent.length, closed.length], [1, 1]);
+});
+
+test('a new server without a picture is sent without an address, and with the address of the picture that was uploaded', async (t) => {
+  reset();
+  const presets = [];
+  const answer = answerOpener();
+  bridge.socketSend = (event, { preset }) => void presets.push(preset);
+  bridge.uploadImage = async () => ({ ok: true, data: { imageName: 'picture', imageUrl: 'https://example.com/picture.webp' } });
+
+  for (const isUploading of [false, true]) {
+    const popup = await openPopup(t, 'createServer');
+    await popup.write('server-name', 'Room');
+
+    if (isUploading) {
+      await popup.choose('avatar-upload', new Blob(['picture']));
+
+      await act(async () => {
+        answer(new Uint8Array(1));
+        await settle();
+      });
+    }
+
+    await popup.click('confirm');
+    await popup.close();
+  }
+
+  assert.deepEqual(
+    presets.map(({ name, avatarUrl }) => ({ name, avatarUrl })),
+    [
+      { name: 'Room', avatarUrl: null },
+      { name: 'Room', avatarUrl: 'https://example.com/picture.webp' },
+    ],
+  );
 });

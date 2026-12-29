@@ -39,7 +39,7 @@ export type PopupInitialData = {
   blockMember: { serverId: Server['serverId']; member: Member };
   channelEvent: NoData;
   changeTheme: NoData;
-  channelPassword: NoData;
+  channelPassword: { channelName: string };
   channelSetting: { server: MyServer; channel: MyChannel; channelMembers: Member<ServerMember & ChannelMember>[] };
   chatHistory: { targetId?: User['userId'] };
   createChannel: { serverId: Server['serverId']; parent: MyChannel | null };
@@ -65,6 +65,7 @@ export type PopupInitialData = {
   kickMemberFromServer: { serverId: Server['serverId']; member: Member };
   memberApplicationSetting: { server: MyServer };
   memberInvitation: NoData;
+  membersOnlyServer: { userId: User['userId']; serverId: Server['serverId'] };
   networkDiagnosis: NoData;
   rtcDisconnect: { count?: number };
   searchUser: NoData;
@@ -72,10 +73,12 @@ export type PopupInitialData = {
   serverApp: { server: MyServer };
   serverBroadcast: { serverId: Server['serverId']; channelId: Channel['channelId'] };
   serverSetting: { server: MyServer; serverMembers: Member[]; memberApplications: MemberApplication[] };
-  systemSetting: { userSettings: MyUserSetting; systemSettings: SystemSettings };
+  systemSetting: { userSettings: MyUserSetting; systemSettings: SystemSettings; page?: SystemSettingPage };
   userInfo: { target: User; targetServers: SharedServerLists };
   userSetting: { target: User; targetServers: SharedServerLists };
 };
+
+export type SystemSettingPage = 'basic' | 'audio' | 'voice' | 'privacy' | 'hot-key' | 'file' | 'sound' | 'update';
 
 export type PopupRequestData = {
   applyFriend: { senderId: User['userId']; receiverId: User['userId'] };
@@ -96,7 +99,7 @@ export type PopupRequestData = {
   memberApplicationSetting: { userId: User['userId']; serverId: Server['serverId'] };
   serverApp: { userId: User['userId']; serverId: Server['serverId'] };
   serverSetting: { userId: User['userId']; serverId: Server['serverId'] };
-  systemSetting: { userId: User['userId'] };
+  systemSetting: { userId: User['userId']; page?: SystemSettingPage };
   userInfo: { targetId: User['userId'] };
 };
 
@@ -110,6 +113,12 @@ export type PopupLoaders = {
 export type PopupOpenArgs<T extends PopupType> =
   Record<string, never> extends PopupOpenData<T> ? [initialData?: PopupOpenData<T>, shouldForce?: boolean] : [initialData: PopupOpenData<T>, shouldForce?: boolean];
 
-export type PopupOpenRequest = { [T in PopupType]: { type: T; id: string; initialData: PopupOpenData<T>; shouldForce?: boolean } }[PopupType];
+// Whoever asks something always gets a popup of their own, so an open one with the same ID is replaced.
+export type PopupQuestion = { [T in PopupType]: { type: T; id: string; initialData: PopupOpenData<T> } }[PopupType];
+
+// null when that popup was closed or replaced without an answer.
+export type PopupAnswer = { data: unknown } | null;
+
+export type PopupOpenRequest = PopupQuestion & { shouldForce?: boolean };
 export type PopupProps<T extends PopupType> = { id: string } & PopupInitialData[T];
 export type PopupData = { [T in PopupType]: { type: T; data: PopupInitialData[T] } }[PopupType];

@@ -43,33 +43,29 @@ const ApproveFriendPopup: React.FC<ApproveFriendPopupProps> = React.memo(({ id, 
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="dialog-content col">
-          <div className="input-box col">
-            <div className="label">{t('select-friend-group')}</div>
-            <div className="row">
-              <div className="select-box max-w-[100px] min-w-0">
-                <select className="select" onChange={handleFriendGroupIdChange}>
-                  <option value={''}>{t('none')}</option>
-                  {friendGroups.map((group) => (
-                    <option key={group.friendGroupId} value={group.friendGroupId}>
-                      {group.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div className="link-text" onClick={handleCreateFriendGroupButtonClick}>
-                {t('create-friend-group')}
-              </div>
+        <div className="dialog-form pt-[10px] pl-[30px]">
+          <div className="label">{t('select-friend-group')}</div>
+          <div className="flex gap-[10px] items-center">
+            <div className="select-box shrink-9999 w-[180px] min-w-[100px]">
+              <select onChange={handleFriendGroupIdChange}>
+                <option value={''}>{t('none')}</option>
+                {friendGroups.map((group) => (
+                  <option key={group.friendGroupId} value={group.friendGroupId}>
+                    {group.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="link-text relative -top-[2px] text-text-popup-link" onClick={handleCreateFriendGroupButtonClick}>
+              {t('create-friend-group')}
             </div>
           </div>
-          <div className="input-box col">
-            <div className="label">{t('friend-note-name')}</div>
-            <input className="input max-w-[60%]" type="text" onChange={handleFriendNotesChange} />
-          </div>
+          <div className="label">{t('friend-note-name')}</div>
+          <input className="field w-[178px] ml-[2px]" type="text" onChange={handleFriendNotesChange} />
         </div>
       </div>
-      <div className="popup-footer">
-        <div className="button" onClick={handleAddButtonClick}>
+      <div className="popup-footer large">
+        <div className="button min-w-[80px]" onClick={handleAddButtonClick}>
           {t('add')}
         </div>
         <div className="button" onClick={handleCloseButtonClick}>

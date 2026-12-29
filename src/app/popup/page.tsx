@@ -60,19 +60,23 @@ const PopupPageComponent: React.FC = React.memo(() => {
   return (
     <>
       <StoreSyncer.Slave />
-      {popup && !popup.hideHeader && (
-        <PopupHeader
-          title={popup.getTitle(t)}
-          buttons={popup.buttons}
-          popupType={popup.type}
-          isFullscreen={isFullscreen}
-          onMinimize={handleMinimize}
-          onMaximize={handleMaximize}
-          onRestore={handleUnmaximize}
-          onClose={handleClose}
-        />
+      {popup && (
+        <div className={`${popup.hideFrame || isFullscreen ? '' : 'popup-frame'} relative flex flex-1 flex-col min-h-0 overflow-hidden`}>
+          {!popup.hideHeader && (
+            <PopupHeader
+              title={popup.getTitle(t)}
+              buttons={popup.buttons}
+              popupType={popup.type}
+              isFullscreen={isFullscreen}
+              onMinimize={handleMinimize}
+              onMaximize={handleMaximize}
+              onRestore={handleUnmaximize}
+              onClose={handleClose}
+            />
+          )}
+          {popup.node()}
+        </div>
       )}
-      {popup && popup.node()}
     </>
   );
 });

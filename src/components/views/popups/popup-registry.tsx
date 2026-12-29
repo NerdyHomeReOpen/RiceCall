@@ -31,6 +31,7 @@ import KickMemberFromChannel from '@/components/views/popups/kick-member-from-ch
 import KickMemberFromServer from '@/components/views/popups/kick-member-from-server';
 import MemberApplicationSetting from '@/components/views/popups/member-application-setting';
 import MemberInvitation from '@/components/views/popups/member-invitation';
+import MembersOnlyServer from '@/components/views/popups/members-only-server';
 import NetworkDiagnosis from '@/components/views/popups/network-diagnosis';
 import RTCDisconnect from '@/components/views/popups/rtc-disconnect';
 import ImageCropper from '@/components/views/popups/image-cropper';
@@ -53,7 +54,7 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   appUpdate: (id, data) => <AppUpdate id={id} {...data} />,
   approveFriend: (id, data) => <ApproveFriend id={id} {...data} />,
   blockMember: (id, data) => <BlockMember id={id} {...data} />,
-  changeTheme: () => <ChangeTheme />,
+  changeTheme: (id) => <ChangeTheme id={id} />,
   channelEvent: () => <ChannelEvent />,
   channelPassword: (id, data) => <ChannelPassword id={id} {...data} />,
   channelSetting: (id, data) => <ChannelSetting id={id} {...data} />,
@@ -67,7 +68,7 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   dialogInfo: (id, data) => <Dialog id={id} iconType="INFO" {...data} />,
   dialogSuccess: (id, data) => <Dialog id={id} iconType="SUCCESS" {...data} />,
   dialogWarning: (id, data) => <Dialog id={id} iconType="WARNING" {...data} />,
-  directMessage: (_id, data) => <DirectMessage {...data} />,
+  directMessage: (id, data) => <DirectMessage id={id} {...data} />,
   editChannelOrder: (id, data) => <EditChannelOrder id={id} {...data} />,
   editChannelName: (id, data) => <EditChannelName id={id} {...data} />,
   editFriendNote: (id, data) => <EditFriendNote id={id} {...data} />,
@@ -81,6 +82,7 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   kickMemberFromServer: (id, data) => <KickMemberFromServer id={id} {...data} />,
   memberApplicationSetting: (id, data) => <MemberApplicationSetting id={id} {...data} />,
   memberInvitation: () => <MemberInvitation />,
+  membersOnlyServer: (id, data) => <MembersOnlyServer id={id} {...data} />,
   networkDiagnosis: (id, data) => <NetworkDiagnosis id={id} {...data} />,
   rtcDisconnect: (id, data) => <RTCDisconnect id={id} {...data} />,
   searchUser: (id, data) => <SearchUser id={id} {...data} />,

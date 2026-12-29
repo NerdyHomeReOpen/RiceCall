@@ -39,19 +39,19 @@ const StaffCard: React.FC<StaffCardProps> = React.memo(({ staff }) => {
         </span>
         <span>{staff.contact}</span>
         {staff.ricecall && (
-          <div className="inline-block mr-[8px] text-text-link text-center select-text" title="RiceCall" onClick={handleRiceCallIdClick}>
+          <div className="inline-block mr-[8px] text-text-link text-center select-text" data-tooltip="RiceCall" onClick={handleRiceCallIdClick}>
             (@{staff.ricecall})
           </div>
         )}
       </div>
       <div className="flex gap-[10px] items-center [&_svg]:align-middle [&_svg]:transition-[color] [&_svg]:duration-300 [&_svg]:ease-[ease]">
         {staff.github && (
-          <div className="hover:[&_svg]:text-brand-github" title="GitHub" onClick={handleGitHubIconClick}>
+          <div className="hover:[&_svg]:text-brand-github" aria-label="GitHub" data-tooltip="GitHub" onClick={handleGitHubIconClick}>
             <FaGithub size={20} />
           </div>
         )}
         {staff.discord && (
-          <div className="hover:[&_svg]:text-brand-discord" title="Discord" onClick={handleDiscordIconClick}>
+          <div className="hover:[&_svg]:text-brand-discord" aria-label="Discord" data-tooltip="Discord" onClick={handleDiscordIconClick}>
             <FaDiscord size={20} />
           </div>
         )}

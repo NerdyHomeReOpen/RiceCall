@@ -12,6 +12,10 @@ export function windowUnmaximize(): void {
   eventEmitter.emit('unmaximize-popup');
 }
 
+export function getIsWindowMaximized(): boolean {
+  return false;
+}
+
 export function windowClose(): void {
   eventEmitter.emit('close-popup');
 }

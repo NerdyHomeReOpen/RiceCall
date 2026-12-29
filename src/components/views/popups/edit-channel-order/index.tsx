@@ -168,51 +168,52 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
 
   return (
     <div className="popup-wrapper">
-      <div className="sticky top-0 z-1 flex justify-between w-full px-[5px] py-[8px] bg-[url('/channel/chn_toolbar_bg.svg')]">
+      <div className="flex shrink-0 flex-wrap items-center min-h-[40px] py-[5px] pl-[6px] [border-image:url('/dialog_body_bg.png')_5_fill/5px]">
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_add.svg')] ${!canAdd ? 'disabled' : ''}`}
+          className={`tool-button h-[30px] before:w-[16px] before:h-[16px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_add.png')] ${!canAdd ? 'disabled' : ''}`}
           onClick={handleAddChannelButtonClick}
         >
           {t('create')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_rename.svg')] ${!canRename ? 'disabled' : ''}`}
+          className={`tool-button h-[30px] before:w-[16px] before:h-[16px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_rename.png')] ${!canRename ? 'disabled' : ''}`}
           onClick={handleChangeChannelNameButtonClick}
         >
           {t('change-name')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_delete.svg')] ${!canDelete ? 'disabled' : ''}`}
+          className={`tool-button h-[30px] before:w-[16px] before:h-[16px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_delete.png')] ${!canDelete ? 'disabled' : ''}`}
           onClick={handleDeleteChannelButtonClick}
         >
           {t('delete')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_up.svg')] ${!canMoveUp ? 'disabled' : ''}`}
+          className={`tool-button h-[30px] before:w-[16px] before:h-[16px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_up.png')] ${!canMoveUp ? 'disabled' : ''}`}
           onClick={handleMoveUpButtonClick}
         >
           {t('move-up')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_down.svg')] ${!canMoveDown ? 'disabled' : ''}`}
+          className={`tool-button h-[30px] before:w-[16px] before:h-[16px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_down.png')] ${!canMoveDown ? 'disabled' : ''}`}
           onClick={handleMoveDownButtonClick}
         >
           {t('move-down')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_head.svg')] ${!canTop ? 'disabled' : ''}`}
+          className={`tool-button h-[30px] before:w-[16px] before:h-[16px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_head.png')] ${!canTop ? 'disabled' : ''}`}
           onClick={handleTopButtonClick}
         >
           {t('move-top')}
         </div>
         <div
-          className={`flex px-[8px] py-[5px] cursor-pointer border border-transparent hover:bg-surface-light-hover hover:border-border active:bg-surface-light-active before:block before:w-[16px] before:h-[16px] before:mr-[5px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_end.svg')] ${!canBottom ? 'disabled' : ''}`}
+          className={`tool-button h-[30px] before:w-[16px] before:h-[16px] before:content-[''] before:bg-position-[0_0] before:bg-auto before:bg-no-repeat before:bg-[url('/channel/channel_end.png')] ${!canBottom ? 'disabled' : ''}`}
           onClick={handleBottomButtonClick}
         >
           {t('move-bottom')}
         </div>
       </div>
-      <div className="popup-body">
+      <div className="shrink-0 h-px bg-popup-box-border" />
+      <div className="flex flex-1 min-h-0 bg-popup-page">
         <div className="flex flex-col justify-start w-full h-full overflow-y-auto">
           <div className="flex flex-col" onClick={(e) => e.stopPropagation()}>
             {sortedChannels.map((c) =>
@@ -221,7 +222,7 @@ const EditChannelOrderPopup: React.FC<EditChannelOrderPopupProps> = React.memo((
           </div>
         </div>
       </div>
-      <div className="popup-footer">
+      <div className="popup-footer small">
         <div className={`button ${!canSubmit ? 'disabled' : ''}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>

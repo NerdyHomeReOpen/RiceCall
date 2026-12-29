@@ -110,7 +110,7 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
     submitAndClose(async () => {
       const blob = await new Promise<Blob | null>((resolve) => (previewRef.current ? previewRef.current.toBlob(resolve, 'image/webp') : resolve(null)));
       if (!blob) return false;
-      ipc.popup.submit(id, await blob.arrayBuffer());
+      ipc.popup.submit(id, new Uint8Array(await blob.arrayBuffer()));
       return true;
     });
   };
@@ -148,11 +148,11 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
   return (
     <div className="popup-wrapper">
       <div className="popup-body">
-        <div className="popup-content row items-center justify-between">
+        <div className="popup-content row items-center justify-between py-[14px]">
           <canvas
             ref={canvasRef}
-            width={400}
-            height={400}
+            width={340}
+            height={340}
             className="border border-text-color"
             onMouseDown={handleMouseDown}
             onMouseMove={handleMouseMove}

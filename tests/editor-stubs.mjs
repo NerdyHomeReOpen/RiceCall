@@ -11,7 +11,8 @@ const STUBS = {
   '@tiptap/react': `
     import { useRef } from "${import.meta.resolve('react')}";
     export * from "${import.meta.resolve('@tiptap/react')}";
-    export const useEditor = (options) => { const ref = useRef(null); ref.current ??= globalThis.createEditor(options); return ref.current; };
+    // The library calls the onUpdate of the latest render.
+    export const useEditor = (options) => { const ref = useRef(null), latest = useRef(options); latest.current = options; ref.current ??= globalThis.createEditor({ ...options, onUpdate: (event) => latest.current.onUpdate?.(event) }); return ref.current; };
     export const EditorContent = (props) => { globalThis.editorBox = props; return null; };
   `,
   'next/image': 'export default () => null;',
@@ -40,7 +41,11 @@ const toHtml = (node) => {
   const content = node.childNodes.map(toHtml).join('');
   if (node.nodeType === 11) return content;
   const name = node.nodeName.toLowerCase();
-  const attributes = Object.entries({ ...node.attributes, ...(node.style.cssText && { style: node.style.cssText }) }).map(([key, value]) => ` ${key}="${value}"`);
+
+  const attributes = Object.entries({ ...node.attributes, ...(node.style.cssText && { style: node.style.cssText }) }).map(
+    ([key, value]) => ` ${key}="${String(value).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"`,
+  );
+
   return `<${name}${attributes.join('')}>${VOID_ELEMENTS.includes(name) ? '' : `${content}</${name}>`}`;
 };
 
@@ -59,7 +64,8 @@ class HtmlNode extends Node {
     super(name === '#text' ? 3 : 1, name.toUpperCase());
     const styles = (attributes.style ?? '').split(';').flatMap((rule) => (rule.trim() ? [rule.split(':').map((part) => part.trim())] : []));
     const camelCase = Object.fromEntries(styles.map(([key, value]) => [key.replace(/-(.)/g, (_, letter) => letter.toUpperCase()), value]));
-    Object.assign(this, { attributes, dataset: { emoji: attributes['data-emoji'] } });
+    const dataset = Object.fromEntries(Object.entries(attributes).flatMap(([key, value]) => (key.startsWith('data-') ? [[key.slice('data-'.length), value]] : [])));
+    Object.assign(this, { attributes, dataset });
     this.style = { ...styles.map(([key]) => key), length: styles.length, getPropertyValue: (key) => styles.find(([name]) => name === key)?.[1] ?? '', ...camelCase };
   }
 
@@ -142,19 +148,36 @@ globalThis.createEditor = (options) => {
 };
 
 let announcement = '';
+let isVideoValid = true;
+let changeCount = 0;
 
-const BOXES = {
-  announcement: () => createElement(AnnouncementEditor, { announcement, onChange: (value) => void (announcement = value) }),
-  message: () => createElement(MessageInputBox),
-  directMessage: () => createElement(DirectMessagePopup, { target: getDefaultUser({ userId: 'other' }) }),
+const handleAnnouncementChange = (value, isValid) => {
+  announcement = value;
+  isVideoValid = isValid;
+  changeCount++;
 };
 
-// Opens one of the three boxes, the announcement editor with what was saved before. `saved` is the announcement that would be saved, or what a press of Enter sends.
+const BOXES = {
+  // Only the announcement of a channel has a field for a video.
+  announcement: () => createElement(AnnouncementEditor, { announcement, hasVideoField: true, onChange: handleAnnouncementChange }),
+  serverAnnouncement: () => createElement(AnnouncementEditor, { announcement, onChange: handleAnnouncementChange }),
+  message: () => createElement(MessageInputBox),
+  directMessage: () => createElement(DirectMessagePopup, { id: 'directMessage-other', target }),
+};
+
+let target = getDefaultUser({ userId: 'other' });
+
+// The person that the next window for private messages is opened for.
+export const setTarget = (user) => void (target = getDefaultUser({ userId: 'other', ...user }));
+
+// Opens one of the boxes, an announcement editor with what was saved before. `saved` is the announcement that would be saved, or what a press of Enter sends.
 export async function openBox(t, name, content = '') {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   const container = document.body.appendChild(new Node(1, 'DIV'));
   const root = createRoot(container);
   announcement = content;
+  isVideoValid = true;
+  changeCount = 0;
   sent = [];
   await act(async () => root.render(createElement(Provider, { store }, createElement(ContextMenuProvider, null, BOXES[name]()))));
 
@@ -175,8 +198,60 @@ export async function openBox(t, name, content = '') {
     });
   };
 
+  // React sets the name of an input as a property, and the one of a list as an attribute.
+  const field = (name) => container.find((node) => (node.name ?? node.attributes?.name) === name);
+
+  // The buttons with a title in the order of the page. One that cannot be used is grey and takes neither the mouse nor the keyboard.
+  const buttons = () => {
+    const found = [];
+    container.find((node) => void (node.nodeName === 'BUTTON' && node.attributes['aria-label'] && found.push(node)));
+    return found;
+  };
+
   return {
     press,
+    field,
+    buttons: () => buttons().map((node) => `${node.attributes['aria-label']}${'disabled' in node.attributes ? ' (grey)' : ''}`),
+    // The last one: a window has its own button to close it in front of all others. A grey button does not take the mouse, so the press reaches what lies around
+    // it. Tells whether the cursor stays where it was.
+    pressButton: (title) =>
+      act(async () => {
+        const button = buttons().findLast((node) => node.attributes['aria-label'] === title);
+        const pressed = 'disabled' in button.attributes ? button.parentNode : button;
+        let isCursorKept = false;
+        pressed.dispatch('mousedown', null, { preventDefault: () => void (isCursorKept = true) });
+        pressed.dispatch('click');
+        return isCursorKept;
+      }),
+    // An input method starts and ends to compose a text.
+    startComposing: () => act(async () => globalThis.editorBox.onCompositionStart()),
+    endComposing: () => act(async () => globalThis.editorBox.onCompositionEnd()),
+    // Every message so far. The window sends other events too.
+    messages: () => sent.filter(Boolean),
+    isValid: () => isVideoValid,
+    changes: () => changeCount,
+    text: () => {
+      const texts = [];
+      container.find((node) => void texts.push(node.childNodes.length ? '' : (node.nodeValue ?? node.textContent ?? '')));
+      return texts.join(' ');
+    },
+    fill: (name, value) =>
+      act(async () => {
+        field(name).value = value;
+        field(name).dispatch('input');
+      }),
+    choose: (name, value) =>
+      act(async () => {
+        field(name).value = value;
+        field(name).dispatch('change');
+      }),
+    leave: (name) => act(async () => field(name).dispatch('focusout')),
+    // A browser changes the check box before it reports the click.
+    click: (name) =>
+      act(async () => {
+        field(name).checked = !field(name).checked;
+        field(name).dispatch('click');
+      }),
     commands: (run) => act(async () => run(view.editor)),
     type: (text) =>
       act(async () => {
@@ -206,7 +281,7 @@ export async function openBox(t, name, content = '') {
     // What the box shows while it is edited.
     shown: () => view.editor.getHTML(),
     saved: async () => {
-      if (name === 'announcement') return announcement;
+      if (/announcement/i.test(name)) return announcement;
       await press('Enter');
       return sent.at(-1) ?? null;
     },

@@ -4,6 +4,9 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { Env } from '@/utils/env';
+import { getChannelDisplayName } from '@/utils/language';
+
 import { openAlertDialog, openApplyMember, openChannelPassword } from './popup';
 
 export function acceptMemberInvitation(serverId: Types.Server['serverId']): void {
@@ -52,8 +55,10 @@ export function clearQueue(serverId: Types.Server['serverId'], channelId: Types.
   openAlertDialog(t('confirm-clear-queue'), () => ipc.socket.send('clearQueue', { serverId, channelId }));
 }
 
-export function connectChannel(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], isPasswordNeeded: boolean): void {
-  if (isPasswordNeeded) openChannelPassword((password) => ipc.socket.send('connectChannel', { serverId, channelId, password }));
+export function connectChannel(serverId: Types.Server['serverId'], channel: Pick<Types.Channel, 'channelId' | 'name' | 'isLobby'>, isPasswordNeeded: boolean): void {
+  const { channelId } = channel;
+
+  if (isPasswordNeeded) openChannelPassword(getChannelDisplayName(channel, t), (password) => ipc.socket.send('connectChannel', { serverId, channelId, password }));
   else ipc.socket.send('connectChannel', { serverId, channelId });
 }
 
@@ -153,6 +158,19 @@ export function increaseMemberQueueTime(userId: Types.User['userId'], serverId: 
   ipc.socket.send('increaseUserQueueTime', { serverId, channelId, userId });
 }
 
+// submit runs the sending, for a window that has more to do with it.
+export function inviteFriendsToServer(
+  friendIds: Types.User['userId'][],
+  server: Pick<Types.Server, 'name' | 'specialId' | 'displayId'>,
+  submit: (send: () => void) => unknown = (send) => send(),
+): void {
+  openAlertDialog(t('invite-friend-to-server-confirm', { '0': friendIds.length, '1': server.name }), () => {
+    const invitationLink = `${Env.get().WEBSITE_PUBLIC_URL}/join?serverDisplayId=${server.specialId || server.displayId}`;
+    const content = `<a href='${invitationLink}' type='invitation' customLink='true' >${invitationLink}</a>`;
+    submit(() => friendIds.forEach((friendId) => sendMessage(friendId, { type: 'dm', content })));
+  });
+}
+
 export function joinQueue(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], position?: number): void {
   ipc.socket.send('joinQueue', { serverId, channelId, position });
 }
@@ -248,9 +266,9 @@ export function unblockUser(targetId: Types.User['userId'], targetName: Types.Us
 }
 
 export function unblockMemberFromChannel(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], userName: Types.User['name']): void {
-  openAlertDialog(t('confirm-unblock-user', { '0': userName }), () => ipc.socket.send('unblockUserFromChannel', { userId, serverId, channelId }));
+  openAlertDialog(t('confirm-remove-from-blacklist', { '0': userName }), () => ipc.socket.send('unblockUserFromChannel', { userId, serverId, channelId }));
 }
 
 export function unblockMemberFromServer(userId: Types.User['userId'], serverId: Types.Server['serverId'], userName: Types.User['name']): void {
-  openAlertDialog(t('confirm-unblock-user', { '0': userName }), () => ipc.socket.send('unblockUserFromServer', { userId, serverId }));
+  openAlertDialog(t('confirm-remove-from-blacklist', { '0': userName }), () => ipc.socket.send('unblockUserFromServer', { userId, serverId }));
 }

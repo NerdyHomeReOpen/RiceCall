@@ -101,7 +101,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
 
   const handleTabDoubleClick = () => {
     if (isInChannel || isReadonlyChannel) return;
-    connectChannel(currentServer.serverId, channel.channelId, isPasswordNeeded);
+    connectChannel(currentServer.serverId, channel, isPasswordNeeded);
   };
 
   const handleTabDragStart = (e: React.DragEvent) => {
@@ -157,7 +157,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
   return (
     <>
       <div
-        className={`relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] pl-[10px] mr-[5px] ${isSelected ? 'bg-selected' : 'hover:bg-hover'}`}
+        className={`channel-item ${isSelected ? 'selected' : ''}`}
         onClick={handleTabClick}
         onDoubleClick={handleTabDoubleClick}
         draggable={isDraggable}
@@ -167,14 +167,14 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
         onContextMenu={handleTabContextMenu}
       >
         <div
-          className={`inline-block min-w-[14px] min-h-[14px] cursor-pointer bg-[url('/channel/channelIcon.svg')] bg-no-repeat bg-auto ${(ICON_POSITIONS[isLobby ? 'lobby' : channel.visibility] ?? DEFAULT_ICON_POSITIONS)[isExpanded ? 1 : 0]}`}
+          className={`inline-block min-w-[14px] min-h-[14px] cursor-pointer bg-[url('/channel/channelIcon.png')] bg-no-repeat bg-auto ${(ICON_POSITIONS[isLobby ? 'lobby' : channel.visibility] ?? DEFAULT_ICON_POSITIONS)[isExpanded ? 1 : 0]}`}
           onClick={handleTabExpandedClick}
         />
         <div className={`truncate ${isReceptionLobby ? 'text-text-warning' : 'text-text-color-secondary'}`}>{getChannelDisplayName(channel, t)}</div>
-        {!isReadonlyChannel && <div className="text-text-muted">{`(${channelMembers.length}${channel.userLimit > 0 ? `/${channel.userLimit}` : ''})`}</div>}
-        {isInChannel && !isExpanded && <div className="absolute right-[2px] min-w-[15px] min-h-[15px] cursor-pointer bg-[url('/mylocation.svg')] bg-no-repeat bg-cover" />}
+        {!isReadonlyChannel && <div className="ml-[2px] text-text-muted">{`(${channelMembers.length}${channel.userLimit > 0 ? `/${channel.userLimit}` : ''})`}</div>}
+        {isInChannel && !isExpanded && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat" />}
       </div>
-      <div className="pl-0!" style={isExpanded ? {} : { display: 'none' }}>
+      <div style={isExpanded ? {} : { display: 'none' }}>
         {sortedChannelMembers.map((member) => (
           <UserTab key={member.userId} member={member} channel={channel} isPasswordNeeded={isPasswordNeeded} />
         ))}

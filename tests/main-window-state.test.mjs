@@ -1,0 +1,143 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
+import { startApp } from './main-process-stubs.mjs';
+
+const SCREEN = { x: 0, y: 0, width: 1920, height: 1040 };
+const SECOND_SCREEN = { x: 1920, y: 0, width: 1600, height: 860 };
+const SAVE_DELAY_MS = 500;
+
+const usePlatform = (t, platform) => {
+  const { value } = Object.getOwnPropertyDescriptor(process, 'platform');
+  Object.defineProperty(process, 'platform', { value: platform, configurable: true });
+  t.after(() => Object.defineProperty(process, 'platform', { value, configurable: true }));
+};
+
+// The user logs in, and the main window takes the place of the login window.
+async function openMainWindow(t, stored, workAreas = [SCREEN]) {
+  t.mock.timers.reset();
+  const app = await startApp(t, { isLoggedIn: false, stored, workAreas, fetch: async () => Response.json({ message: 'ok', data: { token: 'token' } }) });
+  await app.loginByHand({ account: 'qa', password: 'password' });
+  await app.settle();
+  assert.equal(app.mainWindow.isShown, true);
+  return app;
+}
+
+// What the settings file holds after the App has quit.
+async function quit(app) {
+  const isQuit = app.quitApp();
+  await app.wait(2000);
+  await isQuit;
+  return { mainWindowState: app.stored('mainWindowState') };
+}
+
+const placeOf = ({ mainWindow }) => mainWindow.getNormalBounds();
+
+test('the main window opens at 900 x 620 the first time and cannot get smaller than 806 x 606', async (t) => {
+  const { mainWindow } = await openMainWindow(t);
+  const { width, height, x, y, minWidth, minHeight } = mainWindow.options;
+  assert.deepEqual({ width, height, x, y, minWidth, minHeight }, { width: 900, height: 620, x: undefined, y: undefined, minWidth: 806, minHeight: 606 });
+  assert.equal(mainWindow.isFilling, false);
+});
+
+test('the main window opens again where it was left', async (t) => {
+  const place = { x: 300, y: 120, width: 1200, height: 800 };
+  const app = await openMainWindow(t);
+  app.mainWindow.drag(place);
+  assert.deepEqual(placeOf(await openMainWindow(t, await quit(app))), place);
+});
+
+test('a move is saved a moment later, so a crash does not lose it', async (t) => {
+  const app = await openMainWindow(t);
+  app.mainWindow.drag({ x: 40, y: 50 });
+  assert.equal(app.stored('mainWindowState'), null);
+  await app.wait(SAVE_DELAY_MS);
+  assert.deepEqual(app.stored('mainWindowState'), { bounds: { x: 40, y: 50, width: 900, height: 620 }, isMaximized: false });
+});
+
+test('neither a minimized nor a hidden window changes what is remembered', async (t) => {
+  const place = { x: 300, y: 120, width: 1200, height: 800 };
+  const app = await openMainWindow(t);
+  app.mainWindow.drag(place);
+  app.mainWindow.minimize();
+  app.mainWindow.isIconic = false;
+  app.mainWindow.hide();
+  app.mainWindow.drag({ x: 0, y: 0 });
+  assert.deepEqual((await quit(app)).mainWindowState, { bounds: place, isMaximized: false });
+});
+
+// The button in the header maximizes on Windows and Linux and fills the screen on macOS.
+for (const platform of ['win32', 'darwin']) {
+  test(`${platform}: a maximized main window opens maximized and goes back to its size from before`, async (t) => {
+    usePlatform(t, platform);
+    const place = { x: 300, y: 120, width: 1200, height: 800 };
+    const press = (app, button) => app.ipc.emit(`window-control-${button}`, { sender: app.mainWindow.webContents });
+
+    const isMaximizedFor = (app) => {
+      const event = { sender: app.mainWindow.webContents };
+      app.ipc.emit('get-is-window-maximized', event);
+      return event.returnValue;
+    };
+
+    const first = await openMainWindow(t);
+    first.mainWindow.drag(place);
+    press(first, 'maximize');
+    const second = await openMainWindow(t, await quit(first));
+    assert.equal(second.mainWindow.isFilling, true);
+    assert.deepEqual(placeOf(second), place);
+
+    // The header appears after the window is maximized, so it asks which of the two buttons to show.
+    assert.equal(isMaximizedFor(second), true);
+
+    press(second, 'unmaximize');
+    assert.equal(isMaximizedFor(second), false);
+    const third = await openMainWindow(t, await quit(second));
+    assert.equal(third.mainWindow.isFilling, false);
+    assert.deepEqual(placeOf(third), place);
+  });
+}
+
+test('a maximized main window is maximized again when showing it undoes that', async (t) => {
+  usePlatform(t, 'win32');
+  const app = await openMainWindow(t, { mainWindowState: { bounds: { x: 0, y: 0, width: 900, height: 620 }, isMaximized: true } });
+  app.mainWindow.close();
+
+  const show = () => {
+    app.mainWindow.isShown = true;
+    app.mainWindow.unmaximize();
+  };
+
+  Object.assign(app.mainWindow, { show, showInactive: show });
+  app.app.emit('second-instance', {}, ['--profile=default']);
+  assert.equal(app.mainWindow.isFilling, true);
+});
+
+const PLACES = [
+  { name: 'on a second screen', saved: { x: 2000, y: 60, width: 900, height: 620 }, workAreas: [SCREEN, SECOND_SCREEN] },
+  { name: 'on a second screen with another scale', saved: { x: 2000, y: 60, width: 900, height: 620 }, workAreas: [SCREEN, { ...SECOND_SCREEN, scale: 1.5 }] },
+  { name: 'partly past the edge', saved: { x: 1500, y: 60, width: 900, height: 620 } },
+  { name: 'snapped to half of the screen, where Windows counts its invisible border', saved: { x: -7, y: 0, width: 974, height: 1047 } },
+  { name: 'on a screen that is gone', saved: { x: 2000, y: 60, width: 900, height: 620 }, expected: { x: 1020, y: 60, width: 900, height: 620 } },
+  { name: 'on a screen that was above', saved: { x: 100, y: -900, width: 900, height: 620 }, expected: { x: 100, y: 0, width: 900, height: 620 } },
+  { name: 'below the screen', saved: { x: 100, y: 1030, width: 900, height: 620 }, expected: { x: 100, y: 420, width: 900, height: 620 } },
+  { name: 'with only a sliver on the screen', saved: { x: 1900, y: 60, width: 900, height: 620 }, expected: { x: 1020, y: 60, width: 900, height: 620 } },
+  {
+    name: 'larger than the screen is now',
+    saved: { x: 100, y: 50, width: 1800, height: 1000 },
+    workAreas: [{ x: 0, y: 25, width: 1366, height: 700 }],
+    expected: { x: 0, y: 25, width: 1366, height: 700 },
+  },
+  {
+    name: 'on a screen smaller than the smallest size',
+    saved: { x: 100, y: 50, width: 900, height: 620 },
+    workAreas: [{ x: 0, y: 25, width: 800, height: 575 }],
+    expected: { x: 0, y: 25, width: 806, height: 606 },
+  },
+];
+
+for (const { name, saved, workAreas, expected = saved } of PLACES) {
+  test(`a main window that was left ${name} opens where it can be seen`, async (t) => {
+    const app = await openMainWindow(t, { mainWindowState: { bounds: saved, isMaximized: false } }, workAreas);
+    assert.deepEqual(placeOf(app), expected);
+  });
+}

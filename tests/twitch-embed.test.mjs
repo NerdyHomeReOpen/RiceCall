@@ -31,7 +31,7 @@ const shownAddress = (channel) =>
     .match(/ src="([^"]+)"/)?.[1]
     .replaceAll('&amp;', '&');
 
-const editorAddress = (channel) => schema.nodes.tw.spec.toDOM(schema.nodes.tw.create({ channel }))[1].src;
+const editorAddress = (channel) => schema.nodes.tw.spec.toDOM(schema.nodes.tw.create({ embedId: channel }))[1].src;
 const twitch = (parent) => `https://player.twitch.tv/?channel=some_channel&autoplay=true&parent=${parent}`;
 
 const PAGES = [

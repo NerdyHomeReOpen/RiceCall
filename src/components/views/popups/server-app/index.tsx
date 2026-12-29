@@ -23,33 +23,29 @@ const ServerAppPopup: React.FC<ServerAppPopupProps> = React.memo(({ id, server }
 
   return (
     <div className="popup-wrapper">
-      <div className="popup-body">
-        <div className="flex gap-[8px] items-center justify-evenly w-full h-[80px] bg-[url('/channel/dialog_body_bg.svg')] bg-no-repeat bg-center bg-cover">
-          <div className="flex flex-col items-center w-[55px] cursor-pointer disabled">
-            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_vote.svg')]" />
-            <div className="mt-[4px] text-[12px] text-center">{t('vote')}</div>
-          </div>
-          <div className="flex flex-col items-center w-[55px] cursor-pointer" onClick={handleChannelEventButtonClick}>
-            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_chnEvent.svg')]" />
-            <div className="mt-[4px] text-[12px] text-center">{t('channel-event')}</div>
-          </div>
-          <div className="flex flex-col items-center w-[55px] cursor-pointer" onClick={handleShowFrameButtonClick}>
-            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_flower.svg')]" />
-            <div className="mt-[4px] text-[12px] text-center">{t('send-flower')}</div>
-          </div>
-          <div className="flex flex-col items-center w-[55px] cursor-pointer disabled">
-            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_lottery.svg')]" />
-            <div className="mt-[4px] text-[12px] text-center">{t('scratch-card')}</div>
-          </div>
-          <div className={`flex flex-col items-center w-[55px] cursor-pointer ${server.isShowAvailable ? '' : 'disabled'}`}>
-            <div className="w-[44px] h-[44px] bg-position-[-44px_0] bg-[url('/channel/widget_Show.svg')]" />
-            <div className="mt-[4px] text-[12px] text-center">{t('show-room')}</div>
-          </div>
+      <div className="popup-body flex-none items-start justify-between min-h-[80px] pt-[15px] pb-[2px]">
+        <div className="server-app disabled">
+          <div className="bg-[url('/channel/widget_vote.png')]" />
+          <div>{t('vote')}</div>
+        </div>
+        <div className="server-app" onClick={handleChannelEventButtonClick}>
+          <div className="bg-[url('/channel/widget_chnEvent.png')]" />
+          <div>{t('channel-event')}</div>
+        </div>
+        <div className="server-app" onClick={handleShowFrameButtonClick}>
+          <div className="bg-[url('/channel/widget_flower.png')]" />
+          <div>{t('send-flower')}</div>
+        </div>
+        <div className="server-app disabled">
+          <div className="bg-[url('/channel/widget_lottery.png')]" />
+          <div>{t('scratch-card')}</div>
+        </div>
+        <div className={`server-app wide ${server.isShowAvailable ? '' : 'disabled'}`}>
+          <div className="bg-[url('/channel/widget_Show.png')]" />
+          <div>{t('show-room')}</div>
         </div>
       </div>
-      <div className="popup-footer">
-        <div className="min-h-[27px]" />
-      </div>
+      <div className="popup-footer flex-1" />
     </div>
   );
 });

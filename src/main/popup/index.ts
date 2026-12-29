@@ -38,11 +38,12 @@ export const popup = {
   closeAll: (): void => {
     modules.default.closeAllPopups();
   },
-  submit: (to: string, data?: unknown): void => {
-    modules.default.popupSubmit(to, data);
+  // Runs onSubmit when the user confirms the popup opened here, and never for another popup with the same ID.
+  ask: async <T>({ type, id, initialData }: Types.PopupQuestion, onSubmit: (data: T) => void): Promise<void> => {
+    const answer = await modules.default.askPopup(type, id, initialData);
+    if (answer) onSubmit(answer.data as T);
   },
-  onSubmit: <T>(popupId: string, callback: (data: T) => void): (() => void) => {
-    modules.default.eventEmitter.removeAllListeners(`popup-submit-${popupId}`);
-    return modules.default.listen(`popup-submit-${popupId}`, callback);
+  submit: (id: string, data?: unknown): void => {
+    modules.default.popupSubmit(id, data);
   },
 };

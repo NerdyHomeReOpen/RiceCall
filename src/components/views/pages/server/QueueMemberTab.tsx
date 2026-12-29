@@ -84,7 +84,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
   const getNameClass = () => {
     if (hasVip) return 'text-text-vip-name';
     if (queueMember.properties.nickname) return 'text-text-nickname';
-    return 'text-text-color-quaternary';
+    return 'text-text-channel-user';
   };
 
   const { buildContextMenu: buildTabContextMenu } = useQueueMemberContextMenu({
@@ -132,24 +132,20 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
 
   return (
     <div
-      className={`user-info-card-container relative flex gap-[2px] items-center h-[25px] py-[2px] pr-[20px] mr-[5px] text-shadow-[0_1px_var(--text-shadow-light)] pl-[10px] ${isSelected ? 'bg-selected' : 'hover:bg-hover'}`}
+      className={`user-info-card-container channel-item text-shadow-[0_1px_var(--text-shadow-light)] ${isSelected ? 'selected' : ''}`}
       onClick={handleTabClick}
       onDoubleClick={handleTabDoubleClick}
       onMouseEnter={handleTabMouseEnter}
       onMouseLeave={handleTabMouseLeave}
       onContextMenu={handleTabContextMenu}
     >
-      <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.svg')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
+      <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.png')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />
       <div className={`permission-${queueMember.gender} permission-lv-${queueMember.properties.effectivePermissionLevel}`} />
-      <div className="text-text-color-quaternary">{queueMember.position + 1}.</div>
+      <div className="text-text-channel-user">{queueMember.position + 1}.</div>
       {hasVip && <div className={`vip-icon vip-${queueMember.vip}`} />}
       <div className={`truncate ${getNameClass()}`}>{queueMember.properties.nickname || queueMember.name}</div>
       <BadgeList badges={queueMember.badges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
-      {isOnMic && (
-        <div className="flex items-center px-[3px] ml-auto text-text-color-quaternary bg-notification-toaster-background border border-notification-toaster-border rounded-[3px]">
-          {queueMember.leftTime}s
-        </div>
-      )}
+      {isOnMic && <div className="mic-time flex items-center px-[4px] ml-auto text-text-color-quaternary">{queueMember.leftTime}s</div>}
     </div>
   );
 });

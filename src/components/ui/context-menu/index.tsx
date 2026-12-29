@@ -1,76 +1,72 @@
-import React, { useLayoutEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 import type * as Types from '@/types';
 
+import type { Position, Size } from '@/utils/menu-position';
 import { cleanMenu } from '@/utils';
+import { getSubmenuPosition } from '@/utils/menu-position';
 
 import ContextMenuItem from './ContextMenuItem';
 
+const SUBMENU_DELAY = 300;
+
 interface ContextMenuProps {
-  x: number;
-  y: number;
-  direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom';
+  getPosition: (menu: Size, window: Size) => Position;
   items: Types.ContextMenuItem[];
   onClose: () => void;
 }
 
-const ContextMenu: React.FC<ContextMenuProps> = React.memo(({ x, y, direction, items, onClose }) => {
+const ContextMenu: React.FC<ContextMenuProps> = React.memo(({ getPosition, items, onClose }) => {
   const menuRef = useRef<HTMLDivElement>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [menuX, setMenuX] = useState(x);
-  const [menuY, setMenuY] = useState(y);
+  const submenuTimerRef = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [position, setPosition] = useState<Position | null>(null);
+  const [submenu, setSubmenu] = useState<{ itemId: string; getPosition: ContextMenuProps['getPosition'] } | null>(null);
   const filteredItems = cleanMenu(items).filter((item) => item?.isShown ?? true);
 
+  // An open submenu waits before it changes, so the pointer can cross other items on its way to it.
+  const changeSubmenu = (newSubmenu: typeof submenu) => {
+    clearTimeout(submenuTimerRef.current);
+    if (newSubmenu?.itemId === submenu?.itemId) return;
+
+    if (submenu) submenuTimerRef.current = setTimeout(() => setSubmenu(newSubmenu), SUBMENU_DELAY);
+    else setSubmenu(newSubmenu);
+  };
+
+  const handleItemEnter = (item: Types.ContextMenuItem, itemElement: HTMLElement) => {
+    if (!menuRef.current || !item.hasSubmenu || !item.submenuItems) return changeSubmenu(null);
+    const { left, right } = menuRef.current.getBoundingClientRect();
+    const { top } = itemElement.getBoundingClientRect();
+    changeSubmenu({ itemId: item.id, getPosition: (menu, window) => getSubmenuPosition({ left, right, top }, menu, window) });
+  };
+
+  // Runs again when the menu is shown somewhere else without closing first, and then its submenu closes.
   useLayoutEffect(() => {
     if (!menuRef.current) return;
-    const { offsetWidth: menuWidth, offsetHeight: menuHeight } = menuRef.current;
-    const { innerWidth: windowWidth, innerHeight: windowHeight } = window;
-    const marginEdge = 10;
-    let newPositionX = x;
-    let newPositionY = y;
+    clearTimeout(submenuTimerRef.current);
+    setSubmenu(null);
+    const { offsetWidth, offsetHeight } = menuRef.current;
+    setPosition(getPosition({ width: offsetWidth, height: offsetHeight }, { width: window.innerWidth, height: window.innerHeight }));
+  }, [getPosition]);
 
-    if (direction === 'left-top' || direction === 'right-top') {
-      newPositionY -= menuHeight;
-    }
-
-    if (direction === 'left-top' || direction === 'left-bottom') {
-      newPositionX -= menuWidth;
-    }
-
-    if (newPositionX + menuWidth + marginEdge > windowWidth) {
-      newPositionX = windowWidth - menuWidth - marginEdge;
-    }
-
-    if (newPositionX < marginEdge) {
-      newPositionX = marginEdge;
-    }
-
-    if (newPositionY + menuHeight + marginEdge > windowHeight) {
-      newPositionY = windowHeight - menuHeight - marginEdge;
-    }
-
-    if (newPositionY < marginEdge) {
-      newPositionY = marginEdge;
-    }
-
-    setMenuX(newPositionX);
-    setMenuY(newPositionY);
-    setIsVisible(true);
-  }, [x, y, direction]);
+  useEffect(() => () => clearTimeout(submenuTimerRef.current), []);
 
   return (
     <div
       ref={menuRef}
-      className={`context-menu-container not-empty:fixed not-empty:z-10000 not-empty:flex not-empty:flex-col not-empty:justify-around not-empty:overflow-hidden not-empty:bg-background not-empty:rounded-[3px] not-empty:shadow-box-shadow not-empty:min-w-max`}
-      style={isVisible ? { top: menuY, left: menuX } : { opacity: 0 }}
+      className={`context-menu-container floating menu-box not-empty:fixed not-empty:z-10000 not-empty:flex not-empty:flex-col not-empty:justify-around not-empty:overflow-hidden not-empty:rounded-[3px] not-empty:min-w-max`}
+      style={position ? { top: position.y, left: position.x } : { opacity: 0 }}
+      // The text field behind keeps its focus and selection.
+      onMouseDown={(e) => e.preventDefault()}
       // A submenu is inside the item that opens it, which must not take the submenu's clicks as its own.
       onClick={(e) => e.stopPropagation()}
     >
       {filteredItems.map((item, index) =>
         item.id === 'separator' ? (
-          <div key={index} className="block min-w-full min-h-px my-[2px] bg-[url('/ctrl/menu_spliter.svg')] bg-no-repeat bg-size-[100%_100%]" />
+          <div key={index} className="menu-separator" />
         ) : (
-          <ContextMenuItem key={item.id} direction={direction} item={item} onClose={onClose} />
+          <ContextMenuItem key={item.id} item={item} onClose={onClose} onMouseEnter={(element) => handleItemEnter(item, element)} onMouseLeave={() => changeSubmenu(null)}>
+            {submenu?.itemId === item.id && <ContextMenu getPosition={submenu.getPosition} items={item.submenuItems ?? []} onClose={onClose} />}
+          </ContextMenuItem>
         ),
       )}
     </div>

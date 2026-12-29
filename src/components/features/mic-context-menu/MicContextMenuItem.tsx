@@ -35,7 +35,7 @@ const MicContextMenuItem: React.FC<MicContextMenuItemProps> = React.memo(({ dire
 
   return (
     <div
-      className={`relative flex items-center justify-center w-full px-[30px] py-[8px] text-text-color-quaternary hover:text-text-color-secondary before:absolute before:left-[6px] before:self-center before:min-w-[16px] before:min-h-[16px] before:content-[''] before:bg-no-repeat before:bg-center before:bg-auto ${item.isDisabled ? 'disabled' : ''}`}
+      className={`relative flex items-center justify-center w-full min-h-[35px] px-[10px] text-[14px] font-bold text-center text-text-color-quinary hover:text-text-color-secondary before:absolute before:left-[6px] before:self-center before:min-w-[16px] before:min-h-[16px] before:content-[''] before:bg-no-repeat before:bg-center before:bg-auto ${item.isDisabled ? 'disabled' : ''}`}
       data-type={item.icon || ''}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}

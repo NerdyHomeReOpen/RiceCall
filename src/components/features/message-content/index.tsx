@@ -10,9 +10,10 @@ type MessageGroup = (Types.ChannelMessage | Types.DirectMessage | Types.PromptMe
 
 interface MessageContentProps {
   messages: (Types.ChannelMessage | Types.DirectMessage | Types.PromptMessage)[];
+  isChannelLog?: boolean;
 }
 
-const MessageContent: React.FC<MessageContentProps> = React.memo(({ messages }) => {
+const MessageContent: React.FC<MessageContentProps> = React.memo(({ messages, isChannelLog = false }) => {
   const messageGroups = useMemo(() => {
     const sortedMessages = [...messages].sort((a, b) => a.sentAt - b.sentAt);
 
@@ -34,7 +35,7 @@ const MessageContent: React.FC<MessageContentProps> = React.memo(({ messages }) 
   }, [messages]);
 
   return (
-    <div className="relative flex flex-1 flex-col gap-[5px] min-w-0 max-w-full">
+    <div className={`relative flex flex-1 flex-col min-w-0 max-w-full ${isChannelLog ? 'channel-log' : 'gap-[5px]'}`}>
       {messageGroups.map((messageGroup, index) => {
         switch (messageGroup.type) {
           case 'general':

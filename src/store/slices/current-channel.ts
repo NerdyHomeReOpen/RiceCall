@@ -22,8 +22,8 @@ export const currentChannelSlice = createSlice({
       state.data = action.payload;
     },
     // Kept a channel because a user stays in it after sub-channels turn it into a category.
-    updateCurrentChannel: (state, action: PayloadAction<Types.MyChannelUpdate>) => {
-      state.data = { ...applyEntityUpdate(state.data, action.payload), type: 'channel' };
+    updateCurrentChannel: (state, action: PayloadAction<{ channelId: string; update: Types.MyChannelUpdate }[]>) => {
+      state.data = action.payload.reduce<Types.MyChannel>((channel, i) => (channel.channelId === i.channelId ? { ...applyEntityUpdate(channel, i.update), type: 'channel' } : channel), state.data);
     },
     clearCurrentChannel: (state) => {
       state.data = getDefaultChannel();

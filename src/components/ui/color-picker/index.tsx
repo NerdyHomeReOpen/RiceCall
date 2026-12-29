@@ -122,12 +122,12 @@ const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, o
   return (
     <div
       ref={colorPickerRef}
-      className="color-picker-container context-menu-container absolute z-10000 p-[5px] bg-background border border-border shadow-box-shadow"
+      className="color-picker-container context-menu-container floating menu-box absolute z-10000 p-[5px]"
       style={isVisible ? { left: pickerX, top: pickerY } : { opacity: 0 }}
       onMouseDown={(e) => e.stopPropagation()}
     >
       <div
-        className="relative w-[270px] h-[105px] cursor-crosshair touch-none bg-[url('/skin_palette.svg')] bg-no-repeat bg-position-[0_0] bg-cover"
+        className="relative w-[270px] h-[105px] cursor-crosshair touch-none bg-[url('/skin_palette.png')] bg-no-repeat bg-position-[0_0] bg-cover"
         onPointerDown={handlePalettePointerDown}
         onPointerMove={handlePalettePointerMove}
         onPointerUp={handlePalettePointerUp}
@@ -143,7 +143,14 @@ const ColorPicker: React.FC<ColorPickerProps> = React.memo(({ x, y, direction, o
       <div className="grid grid-cols-[repeat(8,1fr)] gap-[4px] mt-[5px]">
         {Array.from({ length: RECENT_COLOR_SLOTS }, (_, i) => recentColors[i]).map((color, i) =>
           color ? (
-            <div key={i} className="h-[20px] cursor-pointer border border-border hover:border-border-highlight" style={{ backgroundColor: color }} title={color} onClick={() => selectColor(color)} />
+            <div
+              key={i}
+              className="h-[20px] cursor-pointer border border-border hover:border-border-highlight"
+              style={{ backgroundColor: color }}
+              aria-label={color}
+              data-tooltip={color}
+              onClick={() => selectColor(color)}
+            />
           ) : (
             <div key={i} className="h-[20px] border border-border" />
           ),
