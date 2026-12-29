@@ -20,8 +20,6 @@
   "channel/SearchOptionBkgrd.png": "Searching for channels and members in a group is not built yet",
   "ctrl/button_left.png": "More kinds of notices are not built yet",
   "ctrl/button_right.png": "More kinds of notices are not built yet",
-  "default/serverAvatar.svg": "The database still holds this address from versions up to 0.5.1",
-  "default/userAvatar.svg": "The database still holds this address from versions up to 0.5.1",
   "failed.png": "Pictures in messages do not show their loading and their failure yet",
   "groupViewTile.png": "Group chats are not built yet",
   "I.png": "Choosing the font of a message is not built yet",
