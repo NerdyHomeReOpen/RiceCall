@@ -27,6 +27,7 @@ registerHooks({
   load: (url, context, nextLoad) => (url.startsWith('stub:') ? { format: 'module', source: STUBS[url.slice('stub:'.length, url.indexOf('?'))], shortCircuit: true } : nextLoad(url, context)),
 });
 
+export const SOCKET_RECONNECT_DELAY_MS = 1000;
 const noop = () => {};
 
 const settle = async () => {
@@ -187,7 +188,7 @@ function createElectron(record, folder) {
 
 let starts = 0;
 
-// Starts the App with a user who is logged in. server and discord decide whether each of them answers, and stored is what the last run left in the settings, folder is where the App keeps its files.
+// Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files.
 export async function startApp(
   t,
   {
@@ -195,6 +196,7 @@ export async function startApp(
     discord = 'answers',
     isLoggedIn = true,
     token = 'token',
+    isPageListening = true,
     stored = {},
     folder = '/data',
     workAreas = [{ x: 0, y: 0, width: 1920, height: 1040 }],
@@ -211,10 +213,26 @@ export async function startApp(
   screen.workAreas = workAreas;
   const electron = createElectron(record, folder);
 
+  // As in Socket.IO: a connection that is lost begins again by itself, unlike one that was closed with disconnect.
   const socket = Object.assign(new EventEmitter(), {
-    connected: server !== 'unreachable',
-    io: Object.assign(new EventEmitter(), { opts: {} }),
-    connect: noop,
+    connected: false,
+    connections: 0,
+    io: Object.assign(new EventEmitter(), {
+      opts: {},
+      engine: {
+        close: () => {
+          socket.connected = false;
+          receive('disconnect', 'forced close');
+          setTimeout(socket.connect, SOCKET_RECONNECT_DELAY_MS);
+        },
+      },
+    }),
+    connect: () => {
+      if (socket.connected || server === 'unreachable') return;
+      socket.connected = true;
+      socket.connections++;
+      receive('connect');
+    },
     timeout: () => ({ emit: noop }),
     disconnect: () => {
       if (!socket.connected) return;
@@ -288,6 +306,10 @@ export async function startApp(
     main.setTrayDetail(true);
   };
 
+  // What the main window says once its page has loaded.
+  const loadPage = () => electron.ipcMain.emit('start-receiving-socket-events', {});
+
+  if (isPageListening) loadPage();
   if (isLoggedIn) login();
 
   return {
@@ -303,6 +325,13 @@ export async function startApp(
     windows: () => electron.BrowserWindow.getAllWindows(),
     authWindow: main.authWindow,
     quitApp: main.quitApp,
+    loadPage,
+    countConnections: () => socket.connections,
+    // Main Service closes the connection, after which Socket.IO does not begin a new one.
+    endConnection: () => {
+      socket.connected = false;
+      receive('disconnect', 'io server disconnect');
+    },
     login,
     loginByHand,
     logout,

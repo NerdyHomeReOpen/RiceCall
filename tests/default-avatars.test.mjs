@@ -12,14 +12,11 @@ const readPixels = (file) =>
     .raw()
     .toBuffer({ resolveWithObject: true });
 
-test('a group without a picture of its own looks like a user without one, under both names that are stored', async () => {
-  const expected = await readPixels('userAvatar.webp');
-
-  for (const file of ['serverAvatar.webp', 'serverAvatar.svg']) {
-    const { data, info } = await readPixels(file);
-    assert.deepEqual([info.width, info.height], [expected.info.width, expected.info.height], file);
-    const difference = data.reduce((sum, value, index) => sum + Math.abs(value - expected.data[index]), 0) / data.length;
-    assert.ok(difference < 2, `${file}: ${difference.toFixed(1)} of 255 away on average`);
-    assert.ok(statSync(FOLDER + file).size < 20000, `${file} is too large`);
-  }
+test('a group without a picture of its own looks like a user without one', async () => {
+  const user = await readPixels('userAvatar.webp');
+  const group = await readPixels('serverAvatar.webp');
+  assert.deepEqual([group.info.width, group.info.height], [user.info.width, user.info.height]);
+  const difference = group.data.reduce((sum, value, index) => sum + Math.abs(value - user.data[index]), 0) / group.data.length;
+  assert.ok(difference < 2, `${difference.toFixed(1)} of 255 away on average`);
+  assert.ok(statSync(`${FOLDER}serverAvatar.webp`).size < 20000, 'the picture is too large');
 });

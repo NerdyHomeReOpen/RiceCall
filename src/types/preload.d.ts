@@ -17,6 +17,7 @@ export type IpcRendererHandlers = {
     event: T,
     payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
   ) => Promise<ApiResult<ReturnType<Types.ClientToServerEventsWithAck[T]>>>;
+  startReceivingSocketEvents: () => void;
   getInitialData: (id: string) => unknown | null;
   exit: () => void;
   windowMinimize: (popupId?: string) => void;
