@@ -14,7 +14,7 @@ globalThis.MediaStream = class {
 
 const { useSFUTransport } = await import('@/hooks/web-rtc/useSFUTransport');
 const { useSpeakerAudio } = await import('@/hooks/web-rtc/useSpeakerAudio');
-const { clearUser, setWebRTC, store, updateUser } = await import('@/store');
+const { clearUser, setIsSocketConnected, setWebRTC, store, updateUser } = await import('@/store');
 export const ME = 'me';
 export const CHANNEL = 'channel-1';
 const NOT_FOUND = { ok: false, error: { status: 404, message: 'message:data-not-found' } };
@@ -39,14 +39,21 @@ class TransportStub {
   }
 
   on(event, listener) {
-    this.listeners[event] = listener;
+    (this.listeners[event] ??= []).push(listener);
   }
 
   getStats = async () => new Map();
 
   async changeState(state) {
+    if (this.closed || this.connectionState === state) return;
     this.connectionState = state;
-    await this.listeners.connectionstatechange?.(state);
+    await Promise.all((this.listeners.connectionstatechange ?? []).map((listener) => listener(state)));
+  }
+
+  // The packets of the voice go another way than the requests, so one can be blocked without the other.
+  async connect() {
+    if (this.connectionState === 'new') await this.changeState('connecting');
+    if (!this.service.isMediaBlocked) await this.changeState('connected');
   }
 
   close() {
@@ -75,8 +82,8 @@ class TransportStub {
   }
 
   async produce() {
-    await this.changeState('connected');
-    const { id } = await new Promise((resolve, reject) => this.listeners.produce({ kind: 'audio', rtpParameters: {} }, resolve, reject));
+    await this.connect();
+    const { id } = await new Promise((resolve, reject) => this.listeners.produce[0]({ kind: 'audio', rtpParameters: {} }, resolve, reject));
     if (this.closed) throw new Error('transport closed');
     return this.addChild({ id });
   }
@@ -95,13 +102,14 @@ class TransportStub {
 
     consumer.pause = () => setPaused(true);
     consumer.resume = () => setPaused(false);
-    if (this.connectionState === 'new') await this.changeState('connected');
+    if (this.connectionState === 'new') await this.connect();
     return consumer;
   }
 }
 
 class MainServiceStub {
   isOnline = true;
+  isMediaBlocked = false;
   channelId = null;
   transports = new Map();
   producers = new Map();
@@ -268,9 +276,15 @@ export async function openVoice(t, { mutedById = {} } = {}) {
 
   window.ipcRenderer.socketEmit = service.answer;
   store.dispatch(setWebRTC({ isMicTaken: false, mutedById }));
+  store.dispatch(setIsSocketConnected(true));
   store.dispatch(updateUser({ userId: ME }));
   t.after(() => store.dispatch(clearUser()));
-  await mount(t, createElement(Voice));
+  const unmount = await mount(t, createElement(Voice));
+
+  const setIsOnline = (isOnline) => {
+    service.isOnline = isOnline;
+    store.dispatch(setIsSocketConnected(isOnline));
+  };
 
   const run = async (action) => {
     await act(async () => action());
@@ -307,17 +321,17 @@ export async function openVoice(t, { mutedById = {} } = {}) {
       return producerId;
     },
     stopSpeaking: (userId) => run(() => service.getProducerIds(userId).forEach((id) => service.removeProducer(id))),
-    loseConnection: () => run(() => void (service.isOnline = false)),
+    loseConnection: () => run(() => setIsOnline(false)),
     // hasProducers is false for Main Service up to 0.5.2.
     reconnect: ({ hasProducers = true } = {}) =>
       run(() => {
-        service.isOnline = true;
+        setIsOnline(true);
         join(hasProducers ? service.getSpeakers() : undefined);
       }),
     // Everything about voice is only in the memory of Main Service, and the App does not notice at once that the other end of its transports is gone.
     restartService: () =>
       run(() => {
-        service.isOnline = false;
+        setIsOnline(false);
         service.transports.clear();
         service.producers.clear();
       }),
@@ -327,7 +341,7 @@ export async function openVoice(t, { mutedById = {} } = {}) {
         service.transports.clear();
         service.producers.clear();
         service.channelId = channelId;
-        service.isOnline = true;
+        setIsOnline(true);
         join([]);
       }),
     // Main Service has taken the user out of the channel during the break, and says so with the first userUpdate.
@@ -336,10 +350,23 @@ export async function openVoice(t, { mutedById = {} } = {}) {
         service.channelId = null;
         service.transports.clear();
         service.producers.clear();
-        service.isOnline = true;
+        setIsOnline(true);
         service.emit('userUpdate', { update: { status: 'online', currentServerId: null, currentChannelId: null } });
       }),
     breakTransport: (direction, state = 'disconnected') => run(() => (direction === 'send' ? refs.sendTransportRef : refs.receiveTransportRef).current.changeState(state)),
+    // The packets of the voice stop, and the browser notices.
+    blockMedia: () =>
+      run(async () => {
+        service.isMediaBlocked = true;
+        for (const transport of transports.filter(({ connectionState }) => connectionState === 'connected')) await transport.changeState('disconnected');
+      }),
+    // Without `isNoticed` the transports of the App stay as they are, and only new ones connect.
+    restoreMedia: ({ isNoticed = false } = {}) =>
+      run(async () => {
+        service.isMediaBlocked = false;
+        if (isNoticed) for (const transport of transports.filter(({ connectionState }) => !['new', 'connected'].includes(connectionState))) await transport.changeState('connected');
+      }),
+    close: () => run(unmount),
     muteUser: (userId) => run(() => hook.muteUser(userId)),
     unmuteUser: (userId) => run(() => hook.unmuteUser(userId)),
     // Whose voice really arrives: the audio plays and is not muted, and both ends of its transport and its producer are there.
@@ -347,7 +374,15 @@ export async function openVoice(t, { mutedById = {} } = {}) {
       [...audio]
         .filter(([, consumer]) => {
           const transport = transports.find(({ children }) => children.includes(consumer));
-          return !consumer.closed && consumer.track.enabled && !transport.closed && service.transports.has(transport.id) && service.producers.has(consumer.producerId);
+
+          return (
+            !consumer.closed &&
+            consumer.track.enabled &&
+            !transport.closed &&
+            transport.connectionState === 'connected' &&
+            service.transports.has(transport.id) &&
+            service.producers.has(consumer.producerId)
+          );
         })
         .map(([userId]) => userId)
         .sort(),
@@ -357,6 +392,8 @@ export async function openVoice(t, { mutedById = {} } = {}) {
         .flatMap(({ children }) => children)
         .filter((child) => 'producerId' in child && !child.closed)
         .map(({ producerId }) => producerId),
+    // The own voice reaches Main Service.
+    isSendConnected: () => refs.sendTransportRef.current?.connectionState === 'connected' && service.getProducerIds(ME).length === 1,
     openTransports: () => transports.filter(({ closed }) => !closed).map(({ id }) => id),
     isMicTaken: () => store.getState().webrtc.isMicTaken,
     countMicrophoneStarts: () => microphoneStarts,
