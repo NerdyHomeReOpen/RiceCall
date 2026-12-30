@@ -17,6 +17,7 @@
     "oneClick": false,
     "allowToChangeInstallationDirectory": true,
     "perMachine": true,
+    "include": "build-nsis/uninstaller.nsh",
     "artifactName": "${productName}-${version}-${os}-${arch}-Setup.${ext}"
   },
   "win": {
