@@ -90,10 +90,12 @@ ContactGroup.displayName = 'ContactGroup';
 const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ message }) => {
   const { t } = useTranslation();
   const { sender } = message;
+  const isOwnMessage = useAppSelector((state) => state.user.data.userId === sender.userId);
 
-  // System messages store translation keys among their words, as the chat views show them.
+  // System messages store translation keys among their words, as the chat views show them. A shake is stored once for both sides, in the words of its sender.
   const content = message.content
     .split(' ')
+    .map((word) => (word === 'message:send-shake-window' && !isOwnMessage ? 'message:receive-shake-window' : word))
     .map((word) => (ALLOWED_MESSAGE_KEYS.includes(word) ? t(word) : word))
     .join(' ');
 
