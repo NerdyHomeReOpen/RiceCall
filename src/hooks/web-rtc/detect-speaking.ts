@@ -40,9 +40,12 @@ export const detectSpeaking = (
       }
     }
   } else {
-    if (volume > 0 && !Store.store.getState().webrtc.speakingById[targetId]) {
+    // The browser rounds a sample down, so the smallest noise is 127 or 128.
+    const isHeard = dataArray.some((sample) => sample < 127 || sample > 128);
+
+    if (isHeard && !Store.store.getState().webrtc.speakingById[targetId]) {
       Store.store.dispatch(Store.setSpeakingId({ id: targetId, isSpeaking: true }));
-    } else if (volume === 0 && Store.store.getState().webrtc.speakingById[targetId]) {
+    } else if (!isHeard && Store.store.getState().webrtc.speakingById[targetId]) {
       Store.store.dispatch(Store.setSpeakingId({ id: targetId, isSpeaking: false }));
     }
   }
