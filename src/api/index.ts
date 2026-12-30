@@ -15,6 +15,7 @@ type RequestOptions = {
   credentials?: RequestCredentials;
   // The request that checks the session itself: renewing would wait on its own answer, and its caller decides what a refusal means.
   isSessionCheck?: boolean;
+  timeoutMs?: number;
 };
 
 let _token: string | null = null;
@@ -85,12 +86,14 @@ export async function get<P extends Types.MainServiceGetPath>(path: P, query: Ty
   const url = `${Env.get().MAIN_SERVICE_URL}${path}?${toSearch(query)}`;
 
   // The headers are built for each attempt, so one sent after a renewal carries the new token.
+  // Without no-store, a browser holds a read back until an earlier one of the same address has ended, as when a window is closed and opened again.
   const send = () =>
     sendRequest<Types.MainServiceData<P>>({
       method: 'GET',
       url,
       label: url,
-      init: { headers: { ...options?.headers, Authorization: `Bearer ${_token}` } },
+      init: { cache: 'no-store', headers: { ...options?.headers, Authorization: `Bearer ${_token}` } },
+      timeoutMs: options?.timeoutMs,
       toData: toMainServiceData,
     });
 

@@ -3,7 +3,8 @@ import { useMemo, useState } from 'react';
 import { getNextSortDirection, sorterBy } from '@/utils/sorter';
 
 interface SortedListOptions<T> {
-  items: T[];
+  // null while the list is not there, which shows nothing.
+  items: T[] | null;
   defaultSortField: string;
   getSortValue: (item: T, field: string) => unknown;
   // The names and texts of an item that a search looks through.
@@ -26,7 +27,7 @@ export function useSortedList<T>({ items, defaultSortField, getSortValue, getSea
   const [sortDirection, setSortDirection] = useState<1 | -1>(-1);
 
   const visibleItems = useMemo(() => {
-    const filtered = items.filter((item) => getSearchTexts(item).some((text) => text?.toLowerCase().includes(query.toLowerCase())));
+    const filtered = (items ?? []).filter((item) => getSearchTexts(item).some((text) => text?.toLowerCase().includes(query.toLowerCase())));
     return filtered.sort(sorterBy((item: T) => getSortValue(item, sortField), sortDirection));
   }, [items, query, sortField, sortDirection, getSortValue, getSearchTexts]);
 

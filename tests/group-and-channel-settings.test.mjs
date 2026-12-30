@@ -22,7 +22,14 @@ registerHooks({
 const sent = [];
 
 window.ipcRenderer = new Proxy(
-  { listen: () => noop, getStoreState: () => null, socketSend: (event, payload) => void sent.push([event, payload]) },
+  {
+    listen: () => noop,
+    getStoreState: () => null,
+    socketSend: (event, payload) => void sent.push([event, payload]),
+    fetchServerMembers: async () => ({ ok: true, data: members }),
+    fetchChannelMembers: async () => ({ ok: true, data: members }),
+    fetchMemberApplications: async () => ({ ok: true, data: [] }),
+  },
   { get: (calls, name) => calls[name] ?? (() => noop) },
 );
 
@@ -75,13 +82,13 @@ const server = (level) =>
 
 const openServer = (t, level) => {
   store.dispatch(setUser(getDefaultUser({ userId: 'me' })));
-  return show(t, createElement(ServerSettingPopup, { id: 'serverSetting', server: server(level), serverMembers: members, memberApplications: [] }));
+  return show(t, createElement(ServerSettingPopup, { id: 'serverSetting', server: server(level) }));
 };
 
 const openChannel = (t, level, channelId = 'channel', options = {}) => {
   store.dispatch(setUser(getDefaultUser({ userId: 'me' })));
   const channel = getDefaultChannel({ channelId, serverId: 'server', name: 'Channel', ...options });
-  return show(t, createElement(ChannelSettingPopup, { id: 'channelSetting', server: server(level), channel, channelMembers: members }));
+  return show(t, createElement(ChannelSettingPopup, { id: 'channelSetting', server: server(level), channel }));
 };
 
 test('the settings of a group show the pages that a role may see, and let only admins change something', async (t) => {

@@ -16,7 +16,7 @@ import { useChannelSettingModeratorContextMenu } from '@/hooks/context-menus/use
 
 import SettingList from '@/components/ui/setting-list';
 
-import { getPermissionText } from '@/utils/language';
+import { getCountedTitle, getPermissionText } from '@/utils/language';
 
 type ChannelMemberRow = Types.Member<Types.ServerMember & Types.ChannelMember>;
 
@@ -87,7 +87,7 @@ interface ModeratorManagementPageProps {
   user: { userId: string };
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId' | 'categoryId'>;
-  moderators: ChannelMemberRow[];
+  moderators: ChannelMemberRow[] | null;
   permissionLevel: Types.Permission;
 }
 
@@ -98,7 +98,7 @@ const ModeratorManagementPage: React.FC<ModeratorManagementPageProps> = React.me
   return (
     <div className="setting-page pt-[10px] pr-[16px] pb-[7px] pl-[17px]" style={isVisible ? {} : { display: 'none' }}>
       <SettingList
-        title={`${t('channel-management')} (${moderators.length})`}
+        title={getCountedTitle(t('channel-management'), moderators)}
         fields={MEMBER_MANAGEMENT_TABLE_FIELDS}
         query={list.query}
         sortField={list.sortField}

@@ -1,6 +1,8 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
+
+import type { ApiFailure } from '@/shared/http';
 
 import type * as Types from '@/types';
 import { Permission } from '@/types';
@@ -9,12 +11,15 @@ import * as ipc from '@/main/ipc';
 
 import { editServer } from '@/actions';
 
+import { useLoadedList } from '@/hooks/useLoadedList';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
 import AnnouncementSettingPage from '@/components/features/announcement-setting-page';
 
 import { applyEntityUpdate } from '@/utils/entity-update';
+import { getCountedTitle } from '@/utils/language';
+import { showFailure } from '@/utils/show-failure';
 import { objectDiff } from '@/utils';
 
 import AccessPermissionPage from './AccessPermissionPage';
@@ -26,7 +31,7 @@ import ServerInfoPage from './ServerInfoPage';
 type Page = 'info' | 'announcement' | 'member-management' | 'access-permission' | 'member-application' | 'blacklist';
 type ServerSettingPopupProps = Types.PopupProps<'serverSetting'>;
 
-const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, server: serverData, serverMembers: serverMembersData, memberApplications: memberApplicationsData }) => {
+const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, server: serverData }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
 
@@ -39,14 +44,37 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   );
 
   const [server, setServer] = useState<Types.Server>(serverData);
-  const [serverMembers, setServerMembers] = useState<Types.Member[]>(serverMembersData);
-  const [memberApplications, setMemberApplications] = useState<Types.MemberApplication[]>(memberApplicationsData);
   const [activePage, setActivePage] = useState<Page>('info');
+  const hasShownFailureRef = useRef<boolean>(false);
+  const { serverId } = serverData;
   const permissionLevel = Math.max(user.globalPermissionLevel, serverData.properties.serverPermissionLevel);
   const isReadOnly = permissionLevel < Permission.ServerAdmin;
   const canSubmit = server.name.trim().length > 0;
-  const members = useMemo(() => serverMembers.filter((m) => m.properties.serverPermissionLevel >= Permission.Member && m.properties.serverPermissionLevel <= Permission.ServerOwner), [serverMembers]);
-  const blockedMembers = useMemo(() => serverMembers.filter((m) => m.properties.serverBlockedUntil === -1 || m.properties.serverBlockedUntil > Date.now()), [serverMembers]);
+  const readServerMembers = useCallback(() => ipc.api.fetchServerMembers({ serverId }), [serverId]);
+  const readMemberApplications = useCallback(() => ipc.api.fetchMemberApplications({ serverId }), [serverId]);
+
+  // Both lists usually fail for the same reason.
+  const handleListFailure = useCallback((failure: ApiFailure) => {
+    if (hasShownFailureRef.current) return;
+    hasShownFailureRef.current = true;
+    showFailure(failure);
+  }, []);
+
+  const { items: serverMembers, update: updateServerMembers } = useLoadedList({ isNeeded: permissionLevel >= Permission.Member, read: readServerMembers, onFailure: handleListFailure });
+
+  // Main Service shows a server's member applications to its admins only.
+  const { items: memberApplications, update: updateMemberApplications } = useLoadedList({
+    isNeeded: serverData.properties.serverPermissionLevel >= Permission.ServerAdmin,
+    read: readMemberApplications,
+    onFailure: handleListFailure,
+  });
+
+  const members = useMemo(
+    () => serverMembers && serverMembers.filter((m) => m.properties.serverPermissionLevel >= Permission.Member && m.properties.serverPermissionLevel <= Permission.ServerOwner),
+    [serverMembers],
+  );
+
+  const blockedMembers = useMemo(() => serverMembers && serverMembers.filter((m) => m.properties.serverBlockedUntil === -1 || m.properties.serverBlockedUntil > Date.now()), [serverMembers]);
 
   const getTabs = (): { page: Page; title: string }[] => {
     const tabs: { page: Page; title: string }[] = [
@@ -59,8 +87,8 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
     if (permissionLevel >= Permission.ServerAdmin) {
       tabs.push(
         { page: 'access-permission', title: t('access-permission') },
-        { page: 'member-application', title: `${t('member-application-management')} (${memberApplications.length})` },
-        { page: 'blacklist', title: `${t('blacklist-management')} (${blockedMembers.length})` },
+        { page: 'member-application', title: getCountedTitle(t('member-application-management'), memberApplications) },
+        { page: 'blacklist', title: getCountedTitle(t('blacklist-management'), blockedMembers) },
       );
     }
 
@@ -88,7 +116,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverMemberUpdate', (...args) => {
-      setServerMembers((prev) =>
+      updateServerMembers((prev) =>
         args.reduce(
           (members, item) => members.map((member) => (member.userId === item.userId && member.properties.serverId === item.serverId ? applyEntityUpdate(member, item.update) : member)),
           prev,
@@ -97,19 +125,20 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [updateServerMembers]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverMemberApplicationAdd', (...args: { data: Types.MemberApplication }[]) => {
-      setMemberApplications((prev) => prev.concat(args.map((item) => item.data)));
+      const add = new Set(args.map(({ data }) => `${data.sender.userId}#${data.serverId}`));
+      updateMemberApplications((prev) => prev.filter((application) => !add.has(`${application.sender.userId}#${application.serverId}`)).concat(args.map((item) => item.data)));
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [updateMemberApplications]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverMemberApplicationUpdate', (...args) => {
-      setMemberApplications((prev) =>
+      updateMemberApplications((prev) =>
         args.reduce(
           (applications, item) =>
             applications.map((application) => (application.sender.userId === item.userId && application.serverId === item.serverId ? applyEntityUpdate(application, item.update) : application)),
@@ -119,16 +148,16 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [updateMemberApplications]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverMemberApplicationRemove', (...args: { userId: string; serverId: string }[]) => {
       const remove = new Set(args.map((item) => `${item.userId}#${item.serverId}`));
-      setMemberApplications((prev) => prev.filter((application) => !remove.has(`${application.sender.userId}#${application.serverId}`)));
+      updateMemberApplications((prev) => prev.filter((application) => !remove.has(`${application.sender.userId}#${application.serverId}`)));
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [updateMemberApplications]);
 
   return (
     <div className="popup-wrapper">

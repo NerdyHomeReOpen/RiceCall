@@ -23,13 +23,10 @@ const RECORDS = {
   '/friend-group': () => friendGroup,
   '/friend-application': () => null,
   '/server': () => server,
-  '/server-members': () => [member('other')],
   '/channel': () => channel,
   '/channels': () => [channel],
-  '/channel-members': () => [member('other')],
   '/member': ({ userId }) => member(userId),
   '/member-application': () => null,
-  '/member-applications': () => [],
   '/member-invitation': () => null,
 };
 
@@ -41,7 +38,7 @@ export const LOADED_POPUPS = {
   applyFriend: { request: { senderId: 'me', receiverId: 'other' }, data: { receiver: user(), friendApplication: null }, missing: 'message:user-not-found' },
   applyMember: { request: inServer, data: { server, memberApplication: null }, missing: 'message:server-not-found' },
   blockMember: { request: { userId: 'other', serverId: 'server' }, data: { member: member('other') }, missing: 'message:data-not-found' },
-  channelSetting: { request: ofChannel, data: { server, channel, channelMembers: [member('other')] }, missing: 'message:server-not-found' },
+  channelSetting: { request: ofChannel, data: { server, channel }, missing: 'message:server-not-found' },
   createChannel: { request: ofChannel, data: { parent: channel }, missing: null },
   directMessage: { request: { targetId: 'other' }, data: { target: user() }, missing: 'message:user-not-found' },
   editChannelName: { request: ofChannel, data: { channel }, missing: 'message:channel-not-found' },
@@ -55,7 +52,7 @@ export const LOADED_POPUPS = {
   kickMemberFromServer: { request: { userId: 'other', serverId: 'server' }, data: { member: member('other') }, missing: 'message:data-not-found' },
   memberApplicationSetting: { request: inServer, data: { server }, missing: 'message:server-not-found' },
   serverApp: { request: inServer, data: { server }, missing: 'message:server-not-found' },
-  serverSetting: { request: inServer, data: { server, serverMembers: [member('other')], memberApplications: [] }, missing: 'message:server-not-found' },
+  serverSetting: { request: inServer, data: { server }, missing: 'message:server-not-found' },
   systemSetting: { request: { userId: 'me' }, data: { userSettings: RECORDS['/user-setting']() }, missing: 'message:data-not-found' },
   userInfo: { request: { targetId: 'other' }, data: { target: user(), targetServers: NO_LISTS }, missing: 'message:user-not-found' },
 };

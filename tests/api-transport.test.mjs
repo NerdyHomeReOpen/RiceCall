@@ -89,6 +89,12 @@ test('a POST is resent after an unavailable service but not after a gateway time
   assert.equal(timedOut.length, 1);
 });
 
+test('a read does not wait for another one of the same address, which browsers do for the sake of their cache', async (t) => {
+  const calls = stubFetch(t, [() => json(200, 'success', null)]);
+  await settle(t, api.get('/user', { userId: 'u1' }));
+  assert.equal(calls[0].cache, 'no-store');
+});
+
 test('retries wait before sending again', async (t) => {
   const calls = stubFetch(t, [() => json(503, 'message:service-unavailable'), () => json(200, 'success', {})]);
   const request = api.get('/user', { userId: 'u1' });

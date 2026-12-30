@@ -66,7 +66,7 @@ const PLACES = {
       });
     },
   },
-  'the settings of a group': { open: (t) => openWindow(t, 'serverSetting', { server, serverMembers: [], memberApplications: [] }), choose: chooseAvatar },
+  'the settings of a group': { open: (t) => openWindow(t, 'serverSetting', { server }), choose: chooseAvatar },
   'a new group': { open: (t) => openWindow(t, 'createServer'), choose: chooseAvatar },
 };
 

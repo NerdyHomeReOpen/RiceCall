@@ -16,6 +16,8 @@ import { useChannelSettingBlockedMemberContextMenu } from '@/hooks/context-menus
 
 import SettingList from '@/components/ui/setting-list';
 
+import { getCountedTitle } from '@/utils/language';
+
 type ChannelMemberRow = Types.Member<Types.ServerMember & Types.ChannelMember>;
 
 // Column keys of BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS; the channel member list carries the channel-level block.
@@ -73,7 +75,7 @@ interface BlacklistPageProps {
   isVisible: boolean;
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId'>;
-  members: ChannelMemberRow[];
+  members: ChannelMemberRow[] | null;
 }
 
 const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, server, channel, members }) => {
@@ -83,7 +85,7 @@ const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, ser
   return (
     <div className="setting-page pt-[10px] pr-[16px] pb-[7px] pl-[17px]" style={isVisible ? {} : { display: 'none' }}>
       <SettingList
-        title={`${t('blacklist')} (${members.length})`}
+        title={getCountedTitle(t('blacklist'), members)}
         fields={BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS}
         query={list.query}
         sortField={list.sortField}

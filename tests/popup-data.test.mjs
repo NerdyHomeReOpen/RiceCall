@@ -27,8 +27,7 @@ test('a popup whose data cannot be read gets the failure as Main Service gave it
   assert.deepEqual(await loadPopupData('createChannel', REQUEST, SYSTEM_SETTINGS), { ok: false, error: { status: 429, ...failure } });
 });
 
-test('an answer that is not what was asked for ends in a failure too', async (t) => {
+test('an error that no request reported ends in a failure too', async (t) => {
   t.mock.method(console, 'error', () => {});
-  stubFetch(t, [() => json(200, { data: {} })]);
-  assert.deepEqual(await loadPopupData('serverSetting', REQUEST, SYSTEM_SETTINGS), { ok: false, error: { status: 502, message: 'message:service-unavailable' } });
+  assert.deepEqual(await loadPopupData('serverSetting', undefined, SYSTEM_SETTINGS), { ok: false, error: { status: 502, message: 'message:service-unavailable' } });
 });

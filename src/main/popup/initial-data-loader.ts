@@ -2,7 +2,6 @@ import { ApiError, toApiFailure } from '@/shared/api-error';
 import type { ApiResult } from '@/shared/http';
 
 import type * as Types from '@/types';
-import { Permission } from '@/types';
 
 import Logger from '@/utils/logger';
 
@@ -14,13 +13,10 @@ import {
   fetchFriendApplication,
   fetchServer,
   fetchSharedServers,
-  fetchServerMembers,
   fetchChannel,
   fetchChannels,
-  fetchChannelMembers,
   fetchMember,
   fetchMemberApplication,
-  fetchMemberApplications,
   fetchMemberInvitation,
 } from '@/main/api/requests';
 
@@ -57,9 +53,8 @@ const initialDataLoader: Types.PopupLoaders = {
   channelSetting: async ({ userId, serverId, channelId }: { userId: string; serverId: string; channelId: string }) => {
     const serverPromise = read(fetchServer({ userId, serverId }));
     const channelPromise = read(fetchChannel({ userId, serverId, channelId }));
-    const channelMembersPromise = read(fetchChannelMembers({ serverId, channelId }));
-    const [server, channel, channelMembers] = await Promise.all([serverPromise, channelPromise, channelMembersPromise]);
-    return { server: required(server, 'message:server-not-found'), channel: required(channel, 'message:channel-not-found'), channelMembers };
+    const [server, channel] = await Promise.all([serverPromise, channelPromise]);
+    return { server: required(server, 'message:server-not-found'), channel: required(channel, 'message:channel-not-found') };
   },
   createChannel: async ({ userId, serverId, channelId }: { userId: string; serverId: string; channelId?: string }) => {
     if (!channelId) return { parent: null };
@@ -132,14 +127,8 @@ const initialDataLoader: Types.PopupLoaders = {
   },
   serverSetting: async ({ userId, serverId }: { userId: string; serverId: string }) => {
     const serverPromise = read(fetchServer({ userId, serverId }));
-    const serverMembersPromise = read(fetchServerMembers({ serverId }));
-    const [server, serverMembers] = await Promise.all([serverPromise, serverMembersPromise]);
-    const currentServer = required(server, 'message:server-not-found');
-
-    // Main Service shows a server's member applications to its admins only; anyone else views the server info without them.
-    const memberApplications = currentServer.properties.serverPermissionLevel >= Permission.ServerAdmin ? await read(fetchMemberApplications({ serverId })) : [];
-
-    return { server: currentServer, serverMembers, memberApplications };
+    const [server] = await Promise.all([serverPromise]);
+    return { server: required(server, 'message:server-not-found') };
   },
   systemSetting: async ({ userId }: { userId: string }) => {
     const userSettingsPromise = read(fetchUserSetting({ userId }));
@@ -175,7 +164,7 @@ export async function loadPopupData<T extends Types.PopupType>(type: T, request:
   } catch (e) {
     new Logger('SYSTEM').error(`Loading ${type} popup data failed: ${e instanceof Error ? e.message : String(e)}`);
 
-    // Anything but a failure of a request comes from an answer without the expected shape.
+    // Anything but a failure of a request comes from data without the expected shape.
     return { ok: false, error: e instanceof ApiError ? e.failure : toApiFailure(0, null) };
   }
 }

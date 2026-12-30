@@ -3,7 +3,6 @@ import type { ApiResult } from '@/shared/http';
 import type {
   AppUpdateState,
   Channel,
-  ChannelMember,
   DialogPopupData,
   DirectMessage,
   DirectMessageNotice,
@@ -18,7 +17,6 @@ import type {
   MyUserSetting,
   PopupType,
   Server,
-  ServerMember,
   SharedServerLists,
   SystemSettings,
   User,
@@ -42,7 +40,7 @@ export type PopupInitialData = {
   channelEvent: NoData;
   changeTheme: NoData;
   channelPassword: { channelName: string };
-  channelSetting: { server: MyServer; channel: MyChannel; channelMembers: Member<ServerMember & ChannelMember>[] };
+  channelSetting: { server: MyServer; channel: MyChannel };
   chatHistory: { targetId?: User['userId'] };
   createChannel: { serverId: Server['serverId']; parent: MyChannel | null };
   createFriendGroup: NoData;
@@ -74,7 +72,7 @@ export type PopupInitialData = {
   serverAnnouncement: { serverAnnouncement: Server['announcement'] };
   serverApp: { server: MyServer };
   serverBroadcast: { serverId: Server['serverId']; channelId: Channel['channelId'] };
-  serverSetting: { server: MyServer; serverMembers: Member[]; memberApplications: MemberApplication[] };
+  serverSetting: { server: MyServer };
   systemSetting: { userSettings: MyUserSetting; systemSettings: SystemSettings; page?: SystemSettingPage };
   userInfo: { target: User; targetServers: SharedServerLists };
   userSetting: { target: User; targetServers: SharedServerLists };
