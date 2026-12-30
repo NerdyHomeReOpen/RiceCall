@@ -68,7 +68,9 @@ export function registerNetworkHandlers(): void {
       if (activeTool) {
         try {
           activeTool.cancel?.();
-        } catch {}
+        } catch {
+          // An old diagnosis that cannot be stopped must not keep the new one from starting.
+        }
       }
 
       return new Promise<Types.FullReport | { error: string }>((resolve) => {
