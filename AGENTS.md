@@ -37,7 +37,7 @@ Component layout (`src/components/` & `src/providers/`):
 
 File names (`yarn check-names`):
 
-- Directories and ordinary files in `src/`, `scripts/` and `build-deb/` use `kebab-case`; exported classes and types may still use PascalCase identifiers.
+- Directories and ordinary files in `src/`, `scripts/`, `build-deb/` and `build-nsis/` use `kebab-case`; exported classes and types may still use PascalCase identifiers.
 - React components under `components/` (`layout/`, `ui/`, `features/`, `views/pages/`, `views/popups/`) and `providers/` use `PascalCase.tsx`; existing `index.tsx` entry points keep their name. `views/popups/popup-registry.tsx` keeps its registry file name.
 - Hooks use `usePascalCase.ts` or `usePascalCase.tsx`; other hook support files use `kebab-case`.
 - Next.js route files (`page.tsx`, `layout.tsx`, `[parameterName]`) keep their framework names. Files in `public/` and Electron resources are not renamed, since their paths can be referenced from outside.

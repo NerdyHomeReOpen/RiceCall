@@ -37,7 +37,7 @@ function checkDirectory(directory) {
   }
 }
 
-for (const directory of ['src', 'scripts', 'build-deb']) checkDirectory(directory);
+for (const directory of ['src', 'scripts', 'build-deb', 'build-nsis']) checkDirectory(directory);
 
 if (failures.length) {
   process.stderr.write(`Invalid source paths:\n${failures.join('\n')}\n`);

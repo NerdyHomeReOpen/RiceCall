@@ -37,9 +37,16 @@ const settle = async () => {
 // Any method a test does not care about exists and does nothing.
 const withDefaults = (target) => new Proxy(target, { get: (object, name) => (name in object || typeof name === 'symbol' || name === 'then' ? object[name] : noop) });
 
-// The part of each screen that windows can use, the main one first.
+// A rectangle in other units. As in Electron, every edge that does not fall on a whole number is rounded outwards.
+function scaleOutwards({ x, y, width, height }, convert) {
+  const [left, top, right, bottom] = [Math.floor(convert(x)), Math.floor(convert(y)), Math.ceil(convert(x + width)), Math.ceil(convert(y + height))];
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+// The part of each screen that windows can use, the main one first, and how many pixels a unit of Electron has.
 export const screen = {
   workAreas: [],
+  pixelRatio: 1,
   getAllDisplays: () => screen.workAreas.map((workArea) => ({ workArea })),
   getDisplayMatching: ({ x, width }) => ({ workArea: screen.workAreas.find((area) => x < area.x + area.width && x + width > area.x) ?? screen.workAreas[0] }),
 };
@@ -55,6 +62,18 @@ function createElectron(record, folder) {
     isShown = true;
     isFilling = false;
     isIconic = false;
+
+    // What the user sees. Electron tells and takes its own units, which are not always whole pixels.
+    pixels = null;
+
+    get bounds() {
+      return scaleOutwards(this.pixels, (value) => value / screen.pixelRatio);
+    }
+
+    set bounds(bounds) {
+      this.pixels = scaleOutwards(bounds, (value) => value * screen.pixelRatio);
+    }
+
     webContents = withDefaults(Object.assign(new EventEmitter(), { mainFrame: {}, navigationHistory: { clear: noop }, send: (...message) => this.hear(...message) }));
     sent = [];
     hear = (channel) => void this.sent.push(channel);
@@ -62,7 +81,11 @@ function createElectron(record, folder) {
     constructor(options) {
       super();
       this.options = options;
-      const { x = 0, y = 0, width, height } = options;
+      const { width, height } = options;
+      const [mainArea] = screen.workAreas;
+
+      // Without a place, Electron opens a window in the middle of the main screen.
+      const { x = Math.round(mainArea.x + (mainArea.width - width) / 2), y = Math.round(mainArea.y + (mainArea.height - height) / 2) } = options;
 
       // Electron measures the size of a new window with the scale of the main screen, wherever the window opens.
       const { scale = 1 } = screen.workAreas.find((area) => x >= area.x && x < area.x + area.width) ?? {};
@@ -87,6 +110,15 @@ function createElectron(record, folder) {
     // What the user does with the frame of the window; Electron reports a change of the size and one of the place on their own.
     drag = (bounds) => {
       this.bounds = { ...this.bounds, ...bounds };
+      this.reportBounds();
+    };
+
+    dragToPixels = (pixels) => {
+      this.pixels = pixels;
+      this.reportBounds();
+    };
+
+    reportBounds = () => {
       this.emit('resize');
       this.emit('move');
     };
@@ -200,6 +232,7 @@ export async function startApp(
     stored = {},
     folder = '/data',
     workAreas = [{ x: 0, y: 0, width: 1920, height: 1040 }],
+    pixelRatio = 1,
     isPackaged = false,
     fetch = async () => Response.json({}),
   } = {},
@@ -214,7 +247,7 @@ export async function startApp(
   t.after(() => void (process.argv = argv));
   const events = [];
   const record = (event) => void events.push(event);
-  screen.workAreas = workAreas;
+  Object.assign(screen, { workAreas, pixelRatio });
   const electron = createElectron(record, folder);
   electron.app.isPackaged = isPackaged;
 
