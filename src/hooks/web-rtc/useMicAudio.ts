@@ -118,7 +118,9 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
 
   const stopSpeaking = useCallback(() => {
     removeMicAudio();
-    Store.store.dispatch(Store.setWebRTC({ isMicTaken: false }));
+
+    // The key can still be held. Its release comes too late for the next time the mic is taken.
+    Store.store.dispatch(Store.setWebRTC({ isMicTaken: false, isSpeakKeyPressed: false }));
   }, [removeMicAudio]);
 
   const pressSpeakKey = useCallback(() => {
@@ -134,15 +136,16 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
   }, [playSound, micNodesRef]);
 
   const releaseSpeakKey = useCallback(() => {
-    const { speakingMode, isMicTaken } = Store.store.getState().webrtc;
-    if (speakingMode !== 'key' || !isMicTaken) return;
-    playSound('stopSpeaking');
+    const { speakingMode, isMicTaken, isSpeakKeyPressed } = Store.store.getState().webrtc;
+    if (!isSpeakKeyPressed) return;
+    Store.store.dispatch(Store.setWebRTC({ isSpeakKeyPressed: false }));
+    if (speakingMode !== 'key') return;
 
     micNodesRef.current.stream?.getAudioTracks().forEach((track) => {
       track.enabled = false;
     });
 
-    Store.store.dispatch(Store.setWebRTC({ isSpeakKeyPressed: false }));
+    if (isMicTaken) playSound('stopSpeaking');
   }, [playSound, micNodesRef]);
 
   const applyMicGain = useCallback(

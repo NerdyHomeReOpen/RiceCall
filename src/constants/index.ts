@@ -167,14 +167,14 @@ export const ENVIRONMENT_OPTIONS: { translationKey: string; value: 'prod' | 'dev
   { translationKey: 'test-server', value: 'dev' },
 ];
 
-export const KICK_TIME_FORMAT_OPTIONS = [
-  { translationKey: 'second', value: 'seconds' },
-  { translationKey: 'minute', value: 'minutes' },
-  { translationKey: 'hour', value: 'hours' },
-  { translationKey: 'day', value: 'days' },
-  { translationKey: 'month', value: 'month' },
-  { translationKey: 'year', value: 'years' },
-];
+export const KICK_TIME_UNITS = {
+  seconds: { translationKey: 'second', maxTime: 60, durationMs: 1000 },
+  minutes: { translationKey: 'minute', maxTime: 60, durationMs: 60 * 1000 },
+  hours: { translationKey: 'hour', maxTime: 24, durationMs: 60 * 60 * 1000 },
+  days: { translationKey: 'day', maxTime: 30, durationMs: 24 * 60 * 60 * 1000 },
+  month: { translationKey: 'month', maxTime: 12, durationMs: 30 * 24 * 60 * 60 * 1000 },
+  years: { translationKey: 'year', maxTime: 100, durationMs: 12 * 30 * 24 * 60 * 60 * 1000 },
+};
 
 export const KICK_REASON_OPTIONS = [
   { translationKey: 'reason-spam', value: 'spam' },

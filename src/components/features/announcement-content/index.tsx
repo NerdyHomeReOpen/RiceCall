@@ -2,15 +2,13 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import DOMPurify from 'dompurify';
 
-import * as ipc from '@/main/ipc';
+import { selectServerByDisplayId } from '@/actions';
 
 import { useImageViewer } from '@/providers/ImageViewer';
 
 import { renderAnnouncementHtml } from '@/shared/announcement-markdown';
 
-import { getDefaultServer } from '@/utils/default';
 import { isInviteLink } from '@/utils/invite-link';
-import { showFailure } from '@/utils/show-failure';
 
 interface AnnouncementContentProps {
   content: string;
@@ -49,13 +47,7 @@ const AnnouncementContent: React.FC<AnnouncementContentProps> = React.memo(({ co
     if (!isInviteLink(href)) return;
     e.preventDefault();
     const serverDisplayId = new URL(href).searchParams.get('serverDisplayId');
-    if (!serverDisplayId) return;
-
-    ipc.api.searchServer({ query: serverDisplayId }).then((result) => {
-      if (!result.ok) return showFailure(result.error);
-      const server = result.data[0] ?? getDefaultServer();
-      ipc.server.select({ serverDisplayId, serverId: server.serverId, sentAt: Date.now() });
-    });
+    if (serverDisplayId) void selectServerByDisplayId(serverDisplayId);
   };
 
   return <div className="markdown-content announcement-content" onClick={handleContentClick} dangerouslySetInnerHTML={{ __html: html }} />;

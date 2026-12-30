@@ -8,7 +8,7 @@ import * as Store from '@/store';
 import Logger from '@/utils/logger';
 
 import { logFailure } from './log-failure';
-import { TransportKeeper } from './transport-keeper';
+import { TransportKeeper, getRetryDelay, isFailureLogged } from './transport-keeper';
 import type { Attempt } from './transport-keeper';
 import type { SharedRefs } from './useSharedRefs';
 
@@ -20,6 +20,7 @@ interface UseSFUTransportDependencies {
   removeSpeakerAudio: (userId: string) => void;
   startSpeaking: () => void;
   stopSpeaking: () => void;
+  releaseSpeakKey: () => void;
 }
 
 export type UseSFUTransportResult = {
@@ -76,9 +77,16 @@ async function reportSendState(transport: mediasoupClient.types.Transport, state
   new Logger('WEB_RTC').error(`SendTransport connection stats: ${JSON.stringify(info)}`);
 }
 
-export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeakerAudio, removeSpeakerAudio, startSpeaking, stopSpeaking }: UseSFUTransportDependencies): UseSFUTransportResult => {
+export const useSFUTransport = (
+  refs: SharedRefs,
+  { initAudioContext, initSpeakerAudio, removeSpeakerAudio, startSpeaking, stopSpeaking, releaseSpeakKey }: UseSFUTransportDependencies,
+): UseSFUTransportResult => {
   const { audioProducerRef, inputDestinationRef, bitrateRef, deviceRef, sendTransportRef, receiveTransportRef, consumersRef } = refs;
   const currentChannelIdRef = useRef<string | null>(null);
+
+  // Counts every joining and leaving, so that the work for an earlier one notices that it is over.
+  const joinIdRef = useRef<number>(0);
+
   const [sendKeeper] = useState(() => new TransportKeeper('send'));
   const [receiveKeeper] = useState(() => new TransportKeeper('recv'));
 
@@ -91,6 +99,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
   // Who began to speak after Main Service listed the speakers for a transport that is not there yet.
   const announcedProducersRef = useRef<Set<string>>(new Set());
 
+  // The speakers whose sound could not be had, with the time of the next try.
+  const consumerTimersRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(new Map());
+
   // Asks for the transport and gives what Main Service answered, or null when it is no longer wanted.
   const requestTransport = useCallback(
     async (direction: 'send' | 'recv', channelId: string, isCurrent: Attempt['isCurrent']) => {
@@ -102,7 +113,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
     [deviceRef],
   );
 
-  // Resolves to true when Main Service no longer has the transport, so that it has to be set up again.
+  // Resolves to true when Main Service no longer has the transport, so that it has to be set up again. Throws when this one voice cannot be had.
   const consumeOne = useCallback(
     async (producerId: string, channelId: string) => {
       const transport = receiveTransportRef.current;
@@ -121,10 +132,10 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         });
 
         if (!result.ok) {
-          new Logger('WEB_RTC').error(`Error creating consumer: ${result.error.message}`);
+          // A producer that has just closed gets a 404 too, but its sfuProducerRemove arrives first.
+          if (result.error.status === 404) return isWanted();
 
-          // A producer that has just closed gets the same 404, but its sfuProducerRemove arrives first.
-          return result.error.status === 404 && isWanted();
+          throw new Error(result.error.message);
         }
 
         if (!isWanted()) return false;
@@ -151,11 +162,41 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         initSpeakerAudio(userId, stream);
         receiveKeeper.log(`Consumed producer for User(${userId})`);
         return false;
+      } catch (e) {
+        if (isWanted()) throw e;
+        return false;
       } finally {
         if (isWanted()) pendingConsumers.delete(producerId);
       }
     },
     [initSpeakerAudio, receiveTransportRef, deviceRef, consumersRef, receiveKeeper],
+  );
+
+  const stopConsumerTimer = useCallback((producerId: string) => {
+    clearTimeout(consumerTimersRef.current.get(producerId));
+    consumerTimersRef.current.delete(producerId);
+  }, []);
+
+  // Only this one voice is tried again: setting up the transport anew would interrupt all others.
+  const consumeWithRetries = useCallback(
+    async (producerId: string, channelId: string, failureCount = 0): Promise<boolean> => {
+      stopConsumerTimer(producerId);
+
+      try {
+        return await consumeOne(producerId, channelId);
+      } catch (e) {
+        const delay = getRetryDelay(failureCount);
+        if (isFailureLogged(failureCount)) logFailure(`Consume producer(${producerId}), next try in ${delay}ms,`)(e);
+
+        consumerTimersRef.current.set(
+          producerId,
+          setTimeout(() => void consumeWithRetries(producerId, channelId, failureCount + 1), delay),
+        );
+
+        return false;
+      }
+    },
+    [consumeOne, stopConsumerTimer],
   );
 
   const closeConsumer = useCallback(
@@ -170,13 +211,14 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
   const unconsumeOne = useCallback(
     (producerId: string) => {
+      stopConsumerTimer(producerId);
       announcedProducersRef.current.delete(producerId);
       pendingConsumersRef.current.delete(producerId);
       if (!consumersRef.current[producerId]) return;
       receiveKeeper.log(`Unconsumed producer for User(${consumersRef.current[producerId].appData.userId})`);
       closeConsumer(producerId);
     },
-    [closeConsumer, consumersRef, receiveKeeper],
+    [closeConsumer, stopConsumerTimer, consumersRef, receiveKeeper],
   );
 
   const closeSendTransport = useCallback(() => {
@@ -186,12 +228,13 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
   }, [sendTransportRef, audioProducerRef]);
 
   const closeReceiveTransport = useCallback(() => {
+    [...consumerTimersRef.current.keys()].forEach(stopConsumerTimer);
     announcedProducersRef.current.clear();
     pendingConsumersRef.current.clear();
     receiveTransportRef.current?.close();
     receiveTransportRef.current = null;
     Object.keys(consumersRef.current).forEach(closeConsumer);
-  }, [closeConsumer, receiveTransportRef, consumersRef]);
+  }, [closeConsumer, stopConsumerTimer, receiveTransportRef, consumersRef]);
 
   const openSend = useCallback(
     async (channelId: string, { isCurrent, watch }: Attempt) => {
@@ -283,9 +326,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
       connectThroughSocket(transport, receiveKeeper);
       const producerIds = new Set([...(options.producers ?? []).map(({ id }) => id), ...announcedProducersRef.current]);
       announcedProducersRef.current.clear();
-      for (const producerId of producerIds) consumeOne(producerId, channelId).catch(logFailure('Consume producer'));
+      for (const producerId of producerIds) void consumeWithRetries(producerId, channelId);
     },
-    [consumeOne, closeReceiveTransport, requestTransport, deviceRef, receiveTransportRef, receiveKeeper],
+    [consumeWithRetries, closeReceiveTransport, requestTransport, deviceRef, receiveTransportRef, receiveKeeper],
   );
 
   const startReceive = useCallback(async (channelId: string) => await receiveKeeper.start((attempt) => openReceive(channelId, attempt)), [receiveKeeper, openReceive]);
@@ -300,12 +343,12 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         return;
       }
 
-      const isTransportLost = await consumeOne(producerId, channelId);
+      const isTransportLost = await consumeWithRetries(producerId, channelId);
 
       // Several speakers can find out at the same time; the first one has replaced the transport by then.
       if (isTransportLost && receiveTransportRef.current === transport) await startReceive(channelId);
     },
-    [consumeOne, startReceive, receiveTransportRef],
+    [consumeWithRetries, startReceive, receiveTransportRef],
   );
 
   // The sfuProducerAdd and sfuProducerRemove of a lost connection never arrive, so the consumers are compared with who speaks now.
@@ -329,11 +372,13 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
   }, [sendKeeper, closeSendTransport]);
 
   const leaveChannel = useCallback(() => {
+    joinIdRef.current++;
     currentChannelIdRef.current = null;
+    releaseSpeakKey();
     closeSend();
     receiveKeeper.stop();
     closeReceiveTransport();
-  }, [closeSend, receiveKeeper, closeReceiveTransport]);
+  }, [closeSend, receiveKeeper, closeReceiveTransport, releaseSpeakKey]);
 
   const takeMic = useCallback(
     async (channelId: string) => {
@@ -383,7 +428,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       const isSendKept = isSameChannel && isConnected(sendTransportRef.current) && isOwnProducerKnown;
       const isReceiveKept = isSameChannel && isConnected(receiveTransportRef.current) && !!producers;
+      const joinId = ++joinIdRef.current;
       currentChannelIdRef.current = channelId;
+      if (!isSameChannel) releaseSpeakKey();
 
       if (isReceiveKept) {
         new Logger('WEB_RTC').info(`Deduped joinSfuChannel on Channel(${channelId}): transport already healthy`);
@@ -392,11 +439,11 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         await startReceive(channelId);
       }
 
-      if (isMicWantedRef.current && !isSendKept) await startSend(channelId);
+      if (isMicWantedRef.current && !isSendKept && joinIdRef.current === joinId) await startSend(channelId);
     });
 
     return () => unsubscribe();
-  }, [startReceive, startSend, alignConsumers, audioProducerRef, receiveTransportRef, sendTransportRef]);
+  }, [startReceive, startSend, alignConsumers, releaseSpeakKey, audioProducerRef, receiveTransportRef, sendTransportRef]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('leaveSfuChannel', leaveChannel);
