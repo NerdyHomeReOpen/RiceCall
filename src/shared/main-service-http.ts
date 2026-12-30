@@ -9,6 +9,7 @@ import type {
   MemberApplication,
   MemberInvitation,
   MyChannel,
+  MyDirectMessageConversation,
   MyFriend,
   MyFriendActivity,
   MyFriendGroup,
@@ -87,6 +88,7 @@ export type MainServiceHttp = {
   '/channels': Get<{ userId: string; serverId: string }, MyChannel[]>;
   '/channel-members': Get<{ serverId: string; channelId: string }, Member<ServerMember & ChannelMember>[]>;
   '/channel-messages': Get<{ serverId: string; channelId: string } & HistoryFilter, HistoryPage>;
+  '/direct-message-conversations': Get<Record<string, never>, MyDirectMessageConversation[]>;
   '/direct-messages': Get<{ targetId: string } & HistoryFilter, HistoryPage>;
   '/friend': Get<{ userId: string; targetId: string }, MyFriend | null>;
   '/friends': Get<{ userId: string }, MyFriend[]>;
