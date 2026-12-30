@@ -57,7 +57,10 @@ class AudioContextStub {
   close = async () => {};
   createAnalyser = () => new AudioNodeStub();
   createMediaStreamDestination = () => new AudioNodeStub();
-  createMediaStreamSource = (stream) => Object.assign(new AudioNodeStub(), { source: stream });
+
+  createMediaStreamSource(stream) {
+    return Object.assign(new AudioNodeStub(), { source: stream });
+  }
 
   createGain = () => {
     const node = Object.assign(new AudioNodeStub(), { gain: { value: 1 } });

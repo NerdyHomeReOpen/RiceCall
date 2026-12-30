@@ -100,6 +100,18 @@ test('a microphone that cannot be had is said, until one can be had', async (t) 
   assert.deepEqual([app.dialogs.length, state().isMicAvailable], [1, true]);
 });
 
+test('a microphone whose sound cannot be used is closed and said', async (t) => {
+  const app = await open(t);
+
+  t.mock.method(AudioContext.prototype, 'createMediaStreamSource', () => {
+    throw new Error('no sound');
+  });
+
+  await app.run('startSpeaking');
+  await app.requests.mic[0].give();
+  assert.deepEqual([app.requests.mic[0].stream.track.isStopped, app.dialogs, state().isMicAvailable], [true, ['message:microphone-unavailable'], false]);
+});
+
 test('nothing is said about a microphone that is no longer wanted', async (t) => {
   const app = await open(t);
   await app.run('startSpeaking');

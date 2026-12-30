@@ -133,6 +133,23 @@ test('desktop: an MP3 file that could not be made leaves no half file, and the l
   assert.match(logged.join('\n'), /ffmpeg exited with code 1.*Unknown encoder libmp3lame/s);
 });
 
+// Some browsers begin to read the file only after the click, and a file that is gone by then is lost although it counted as saved.
+test('web: the file can still be read a while after the download began', async (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  const { saveRecord } = await import('@/main/record/web');
+  const link = { click: () => {} };
+  const revoked = [];
+  const { createElement } = document;
+  document.createElement = () => link;
+  t.after(() => void (document.createElement = createElement));
+  t.mock.method(URL, 'revokeObjectURL', (url) => void revoked.push(url));
+  assert.equal(await saveRecord(Uint8Array.from([1, 2, 3]).buffer), true);
+  t.mock.timers.tick(59_000);
+  assert.deepEqual(revoked, []);
+  t.mock.timers.tick(1_000);
+  assert.deepEqual(revoked, [link.href]);
+});
+
 // Records two samples and stops. `outcomes` says for each time whether the file could be written.
 async function record(t, outcomes) {
   const saved = [];

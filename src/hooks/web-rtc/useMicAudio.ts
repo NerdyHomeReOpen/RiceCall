@@ -96,9 +96,10 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
 
   const openMicrophone = useCallback(async () => {
     const requestId = ++micRequestIdRef.current;
+    let stream: MediaStream | null = null;
 
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({
+      stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           channelCount: 2,
           echoCancellation: isEchoCancellationEnabledRef.current,
@@ -115,10 +116,15 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
         return;
       }
 
-      Store.store.dispatch(Store.setWebRTC({ isMicAvailable: true }));
       await initMicAudio(stream);
+      Store.store.dispatch(Store.setWebRTC({ isMicAvailable: true }));
     } catch (e) {
       logFailure('Start microphone')(e);
+
+      // A microphone that was opened but cannot be used must not stay on.
+      stream?.getTracks().forEach((track) => track.stop());
+
+      if (stream && micNodesRef.current.stream === stream) removeMicAudio();
 
       // The microphone from before still works when another one cannot be had. The user keeps the mic, which also carries the mixed sound.
       if (micRequestIdRef.current !== requestId || micNodesRef.current.stream) return;
@@ -126,7 +132,7 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
       Store.store.dispatch(Store.setWebRTC({ isMicAvailable: false }));
       void ipc.popup.open('dialogError', 'dialogError', { message: 'message:microphone-unavailable' });
     }
-  }, [initAudioContext, initMicAudio, audioContextRef, micNodesRef, isEchoCancellationEnabledRef, isNoiseCancellationEnabledRef, inputAudioDeviceRef]);
+  }, [initAudioContext, initMicAudio, removeMicAudio, audioContextRef, micNodesRef, isEchoCancellationEnabledRef, isNoiseCancellationEnabledRef, inputAudioDeviceRef]);
 
   const startSpeaking = useCallback(() => {
     void openMicrophone();

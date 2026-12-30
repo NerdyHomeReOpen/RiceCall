@@ -1,5 +1,7 @@
 import Logger from '@/utils/logger';
 
+const DOWNLOAD_START_LIMIT_MS = 60_000;
+
 export async function saveRecord(record: ArrayBuffer): Promise<boolean> {
   try {
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
@@ -7,7 +9,10 @@ export async function saveRecord(record: ArrayBuffer): Promise<boolean> {
     a.href = URL.createObjectURL(new Blob([record]));
     a.download = `recording-${timestamp}.wav`;
     a.click();
-    URL.revokeObjectURL(a.href);
+
+    // Some browsers read the file only after the click has ended.
+    setTimeout(() => URL.revokeObjectURL(a.href), DOWNLOAD_START_LIMIT_MS);
+
     return true;
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
