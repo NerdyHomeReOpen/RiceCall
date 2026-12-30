@@ -1,5 +1,5 @@
 import type * as Types from '@/types';
-import { Permission } from '@/types';
+import { Permission, RelationStatus } from '@/types';
 
 const DEFAULT_USER: Types.User = {
   userId: '',
@@ -110,6 +110,15 @@ export function getDefaultUser(overrides: Partial<Types.MyUser> = {}): Types.MyU
     currentChannelId: null,
     globalPermissionLevel: Permission.Guest,
     isEmailVerified: false,
+    ...overrides,
+  };
+}
+
+export function getDefaultFriend(overrides: Partial<Types.MyFriend> = {}): Types.MyFriend {
+  return {
+    ...DEFAULT_USER,
+    currentServerId: null,
+    properties: { note: '', friendGroupId: null, relationStatus: RelationStatus.Stranger, isBlocked: false },
     ...overrides,
   };
 }

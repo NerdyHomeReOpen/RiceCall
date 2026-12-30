@@ -14,6 +14,7 @@ const READS = {
   fetchFriendGroups: 'friendGroups',
   fetchFriendApplications: 'friendApplications',
   fetchMemberInvitations: 'memberInvitations',
+  fetchDirectMessageConversations: 'directMessageConversations',
   fetchServer: 'currentServer',
   fetchMemberApplications: 'memberApplications',
   fetchChannels: 'channels',
@@ -31,6 +32,7 @@ const friendGroup = (friendGroupId, name) => ({ friendGroupId, name, order: 0 })
 const application = (userId, description) => ({ description, sentAt: 1, sender: { userId } });
 const memberApplication = (userId, description) => ({ ...application(userId, description), serverId: 's1' });
 const invitation = (serverId, description) => ({ description, sentAt: 1, server: { serverId } });
+const conversation = (userId, lastMessageAt) => ({ lastMessageAt, target: { userId } });
 const member = (userId, currentChannelId) => ({ userId, currentChannelId, properties: { serverId: 's1' } });
 
 // What Main Service holds before and after the interruption.
@@ -41,6 +43,7 @@ const BEFORE = {
   friendGroups: [friendGroup('g1', 'old')],
   friendApplications: [application('u1', 'old')],
   memberInvitations: [invitation('s2', 'old')],
+  directMessageConversations: [conversation('f1', 1)],
   currentServer: server('old'),
   memberApplications: [memberApplication('u2', 'old')],
   channels: [channel('c1', 'lobby'), channel('c2', 'deleted meanwhile')],
@@ -55,6 +58,7 @@ const AFTER = {
   friendGroups: [friendGroup('g1', 'new')],
   friendApplications: [application('u1', 'new')],
   memberInvitations: [invitation('s2', 'new')],
+  directMessageConversations: [conversation('u1', 2), conversation('f1', 1)],
   currentServer: server('new'),
   memberApplications: [memberApplication('u2', 'new')],
   channels: [channel('c1', 'renamed'), channel('c3', 'created meanwhile')],
@@ -352,7 +356,7 @@ for (const isUserStale of [false, true]) {
     assert.equal(shown('currentServer').serverId, '');
     assert.equal(shown('currentChannel').channelId, '');
     for (const name of ['channels', 'onlineMembers', 'memberApplications']) assert.deepEqual(shown(name), []);
-    assert.deepEqual(app.reads(), ['friendActivities', 'friendApplications', 'friendGroups', 'friends', 'memberInvitations', 'servers', 'user']);
+    assert.deepEqual(app.reads(), ['directMessageConversations', 'friendActivities', 'friendApplications', 'friendGroups', 'friends', 'memberInvitations', 'servers', 'user']);
     assert.deepEqual(app.dialogs, []);
   });
 }

@@ -25,6 +25,7 @@ import {
   fetchNotifications,
   fetchAnnouncements,
   fetchRecommendServers,
+  fetchDirectMessageConversations,
   fetchDirectMessages,
   fetchChannelMessages,
   uploadImage,
@@ -129,6 +130,10 @@ export function registerApiHandlers(): void {
 
   ipcMain.handle('fetch-recommend-servers', async (_, params: { region: string }) => {
     return await fetchRecommendServers(params);
+  });
+
+  ipcMain.handle('fetch-direct-message-conversations', async () => {
+    return await fetchDirectMessageConversations();
   });
 
   ipcMain.handle('fetch-direct-messages', async (_, params: { targetId: string; page: number; sinceMs?: number; keyword?: string }) => {

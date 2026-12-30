@@ -35,7 +35,7 @@ globalThis.navigator.userAgent = 'Electron';
 const { createRoot } = await import('react-dom/client');
 const { Provider } = await import('react-redux');
 const { default: ChatHistoryPopup } = await import('@/components/views/popups/chat-history');
-const { setFriends, store } = await import('@/store');
+const { setFriends, store, updateUser } = await import('@/store');
 const { RelationStatus } = await import('@/types');
 const { getDefaultUser } = await import('@/utils/default');
 const friend = { ...getDefaultUser({ userId: 'other', name: 'Other' }), properties: { relationStatus: RelationStatus.Friend, isBlocked: false, note: '', friendGroupId: null } };
@@ -92,6 +92,21 @@ async function open(t, history) {
 test('every message has its sender and the minute, and the day stands above', async (t) => {
   const history = await open(t, { messages: [messageAt(1, new Date(2026, 5, 26, 23, 42, 10)), messageAt(2, new Date(2026, 5, 26, 23, 42, 20)), messageAt(3, new Date(2026, 5, 27, 0, 5))] });
   assert.match(history.text(), /chat-history-date.*Other23:42text 1Other23:42text 2chat-history-date.*Other00:05text 3/);
+});
+
+test('a shake of the window says who sent it', async (t) => {
+  store.dispatch(updateUser({ userId: 'me' }));
+  const at = new Date(2026, 5, 26, 23, 42);
+  const shake = { content: 'message:send-shake-window' };
+
+  const history = await open(t, {
+    messages: [
+      { ...messageAt(1, at), ...shake },
+      { ...messageAt(2, at), ...shake, sender: { ...getDefaultUser({ userId: 'me', name: 'Me' }), properties: { nickname: null } } },
+    ],
+  });
+
+  assert.match(history.text(), /Other23:42message:receive-shake-windowMe23:42message:send-shake-window/);
 });
 
 test('deleting the history does not work yet: the button is grey and says nothing about it', async (t) => {
