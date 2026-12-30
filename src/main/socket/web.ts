@@ -24,6 +24,7 @@ const openError = (dialog: FailureDialog): void => void createPopup('dialogError
 export let socket: Socket | null = null;
 export let seq: number = 0;
 export let interval: NodeJS.Timeout | null = null;
+let isReceiving = false;
 
 function sendHeartbeat() {
   const start = Date.now();
@@ -106,7 +107,7 @@ export function connectSocket(token: string): void {
     eventEmitter.emit('reconnect_error', e);
   });
 
-  socket.connect();
+  if (isReceiving) socket.connect();
 }
 
 // Reconnects use the query of the first connection, so a renewed token must replace it.
@@ -134,9 +135,11 @@ export async function socketEmit<T extends keyof Types.ClientToServerEventsWithA
   return ack;
 }
 
-// The connection and the page begin and end together here.
+// The page listens now, and lets the connection begin that a login before it has prepared. A reloaded page starts with modules of its own.
 export function startReceivingSocketEvents(): void {
-  return;
+  if (isReceiving) return;
+  isReceiving = true;
+  socket?.connect();
 }
 
 export function socketSend(event: string, ...args: unknown[]): void {

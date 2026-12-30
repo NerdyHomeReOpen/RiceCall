@@ -51,7 +51,7 @@ const settle = async () => {
 
 let pageCount = 0;
 
-// requests holds every login request that Main Service got; each waits until the test answers it. strings answers what is asked of StaticJson.
+// requests holds every login request that Main Service got; each waits until the test answers it. connections has the token of each connection that was begun. strings answers what is asked of StaticJson.
 export function openTab(t, { token = '', env = 'prod', strings = async () => json(200, {}) } = {}) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   t.mock.timers.enable({ apis: ['setTimeout'] });
@@ -73,8 +73,8 @@ export function openTab(t, { token = '', env = 'prod', strings = async () => jso
 
   globalThis.webPageStubs = {
     connect: (_, { query }) => {
-      connections.push(query.token);
-      return { io: { opts: {}, on: noop }, on: noop, emit: noop, connect: noop, disconnect: noop };
+      const manager = { opts: { query }, on: noop };
+      return { io: manager, on: noop, emit: noop, connect: () => void connections.push(manager.opts.query.token), disconnect: noop };
     },
   };
 
@@ -87,7 +87,7 @@ export function openTab(t, { token = '', env = 'prod', strings = async () => jso
     storedToken: () => JSON.parse(localStorage.getItem('token') ?? '""'),
     // What another tab of the same browser does.
     storeToken: (value) => localStorage.setItem('token', JSON.stringify(value)),
-    load: async (pathname, { hasPopups = true } = {}) => {
+    load: async (pathname, { hasPopups = true, isListening = pathname === '/' } = {}) => {
       listeners = [];
 
       // Where the page sent the browser, and whether Back can return to it.
@@ -108,7 +108,11 @@ export function openTab(t, { token = '', env = 'prod', strings = async () => jso
         if (kept) page.shown.push([kept.type, kept.data.message]);
       };
 
+      // As in providers/SocketManager.tsx, which only the home page has.
+      page.listen = () => page.main.startReceivingSocketEvents();
+
       if (hasPopups) page.mountPopups();
+      if (isListening) page.listen();
       await settle();
       tab.page = page;
       return page;
