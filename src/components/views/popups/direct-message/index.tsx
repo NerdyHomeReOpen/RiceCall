@@ -396,7 +396,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
               <PersonAvatar avatarUrl={target.avatarUrl} alt="target_avatar" isGray={!isOnlineFriend} onClick={handleTargetAvatarClick} />
               {hasVip && <div className={`vip-icon-big vip-${target.vip} h-[16px] ml-[8px]`} />}
               <div className="flex w-[120px] min-h-[65px] pl-[8px]">
-                <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={false} />
+                <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} />
                 {hasBadges && (
                   <>
                     <div className="shrink-0 w-px h-[14px] mr-[5px] ml-[7px] bg-[url('/im/vsplitter.png')]" />

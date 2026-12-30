@@ -127,7 +127,7 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
           <div className={`truncate font-bold ${hasVip ? 'text-text-vip-name' : 'text-text-friend-name'}`}>
             {friend.properties.note || friend.name} {hasNote ? `(${friend.name})` : ''}
           </div>
-          <LevelIcon level={friend.level} xp={friend.xp} requiredXp={friend.requiredXp} showTooltip={false} />
+          <LevelIcon level={friend.level} xp={friend.xp} requiredXp={friend.requiredXp} />
           <BadgeList badges={friend.badges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
         </div>
         {isPending && <div className="max-w-full min-h-[18px] truncate text-text-color-quaternary select-none">{`(${t('pending')})`}</div>}

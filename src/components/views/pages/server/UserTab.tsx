@@ -161,7 +161,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
       <div className={`permission-${member.gender} permission-lv-${member.properties.effectivePermissionLevel}`} />
       {hasVip && <div className={`vip-icon vip-${member.vip}`} />}
       <div className={`mr-[6px] truncate ${getNameClass()}`}>{member.properties.nickname || member.name}</div>
-      <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} showTooltip={false} />
+      <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} />
       <BadgeList badges={member.badges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
       {isSelf && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat" />}
     </div>
