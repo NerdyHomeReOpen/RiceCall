@@ -76,6 +76,11 @@ export function getFormatDate(timestamp: number, type: 'd' | 't' | 'minute' | 'a
   }
 }
 
+// The number is left out until the list is there, since 0 would say that it is empty.
+export function getCountedTitle(title: string, items: unknown[] | null): string {
+  return items ? `${title} (${items.length})` : title;
+}
+
 export function getFormatTimeFromSecond(seconds: number): string {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);

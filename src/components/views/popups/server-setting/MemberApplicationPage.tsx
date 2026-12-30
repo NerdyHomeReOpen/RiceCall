@@ -18,6 +18,8 @@ import { useSortedList } from '@/hooks/useSortedList';
 
 import SettingList from '@/components/ui/setting-list';
 
+import { getCountedTitle } from '@/utils/language';
+
 // Column keys of MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS.
 function getApplicationSortValue(application: Types.MemberApplication, field: string): unknown {
   switch (field) {
@@ -101,7 +103,7 @@ interface MemberApplicationPageProps {
   isVisible: boolean;
   user: { userId: string };
   server: Pick<Types.Server, 'serverId'>;
-  applications: Types.MemberApplication[];
+  applications: Types.MemberApplication[] | null;
   permissionLevel: Types.Permission;
 }
 
@@ -116,7 +118,7 @@ const MemberApplicationPage: React.FC<MemberApplicationPageProps> = React.memo((
   return (
     <div className="setting-page pt-[10px] pr-[16px] pb-[7px] pl-[17px]" style={isVisible ? {} : { display: 'none' }}>
       <SettingList
-        title={`${t('applicants')} (${applications.length})`}
+        title={getCountedTitle(t('applicants'), applications)}
         action={
           <div className="link-text leading-[15px] text-text-setting-link" onClick={handleApplySettingButtonClick}>
             {t('apply-setting')}

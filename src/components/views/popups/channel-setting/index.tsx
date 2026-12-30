@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
@@ -9,12 +9,15 @@ import * as ipc from '@/main/ipc';
 
 import { editChannel } from '@/actions';
 
+import { useLoadedList } from '@/hooks/useLoadedList';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
 import AnnouncementSettingPage from '@/components/features/announcement-setting-page';
 
 import { applyEntityUpdate } from '@/utils/entity-update';
+import { getCountedTitle } from '@/utils/language';
+import { showFailure } from '@/utils/show-failure';
 import { objectDiff } from '@/utils';
 
 import AccessPermissionPage from './AccessPermissionPage';
@@ -26,9 +29,8 @@ import TextPermissionPage from './TextPermissionPage';
 
 type Page = 'info' | 'announcement' | 'access-permission' | 'speaking-permission' | 'text-permission' | 'moderator-management' | 'blacklist';
 type ChannelSettingPopupProps = Types.PopupProps<'channelSetting'>;
-type ChannelMemberRow = Types.Member<Types.ServerMember & Types.ChannelMember>;
 
-const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id, server, channel: channelData, channelMembers: channelMembersData }) => {
+const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id, server, channel: channelData }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
 
@@ -41,7 +43,6 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   );
 
   const [channel, setChannel] = useState<Types.MyChannel>(channelData);
-  const [channelMembers, setChannelMembers] = useState<ChannelMemberRow[]>(channelMembersData);
   const [activePage, setActivePage] = useState<Page>('info');
   const [isVideoLinkValid, setIsVideoLinkValid] = useState<boolean>(true);
   const permissionLevel = Math.max(user.globalPermissionLevel, server.properties.serverPermissionLevel, channelData.properties.channelPermissionLevel);
@@ -49,13 +50,17 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   const isLobby = server.lobbyId === channel.channelId;
   const isReceptionLobby = server.receptionLobbyId === channel.channelId;
   const canSubmit = channel.name.trim().length > 0 && isVideoLinkValid;
+  const { serverId } = server;
+  const { channelId } = channelData;
+  const readChannelMembers = useCallback(() => ipc.api.fetchChannelMembers({ serverId, channelId }), [serverId, channelId]);
+  const { items: channelMembers, update: updateChannelMembers } = useLoadedList({ isNeeded: !isReadOnly, read: readChannelMembers, onFailure: showFailure });
 
   const moderators = useMemo(
-    () => channelMembers.filter((m) => m.properties.channelPermissionLevel >= Permission.ChannelMod && m.properties.channelPermissionLevel < Permission.ServerAdmin),
+    () => channelMembers && channelMembers.filter((m) => m.properties.channelPermissionLevel >= Permission.ChannelMod && m.properties.channelPermissionLevel < Permission.ServerAdmin),
     [channelMembers],
   );
 
-  const blockedMembers = useMemo(() => channelMembers.filter((m) => m.properties.channelBlockedUntil === -1 || m.properties.channelBlockedUntil > Date.now()), [channelMembers]);
+  const blockedMembers = useMemo(() => channelMembers && channelMembers.filter((m) => m.properties.channelBlockedUntil === -1 || m.properties.channelBlockedUntil > Date.now()), [channelMembers]);
 
   const getTabs = (): { page: Page; title: string }[] => {
     const tabs: { page: Page; title: string }[] = [
@@ -68,8 +73,8 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
         { page: 'access-permission', title: t('access-permission') },
         { page: 'speaking-permission', title: t('speaking-permission') },
         { page: 'text-permission', title: t('text-permission') },
-        { page: 'moderator-management', title: `${t('channel-management')} (${moderators.length})` },
-        { page: 'blacklist', title: `${t('blacklist-management')} (${blockedMembers.length})` },
+        { page: 'moderator-management', title: getCountedTitle(t('channel-management'), moderators) },
+        { page: 'blacklist', title: getCountedTitle(t('blacklist-management'), blockedMembers) },
       );
     }
 
@@ -102,19 +107,19 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('channelMemberUpdate', (...args) => {
-      setChannelMembers((prev) =>
+      updateChannelMembers((prev) =>
         args
-          .filter((item) => item.channelId === channel.channelId)
+          .filter((item) => item.channelId === channelId)
           .reduce((members, item) => members.map((member) => (member.userId === item.userId && member.properties.serverId === item.serverId ? applyEntityUpdate(member, item.update) : member)), prev),
       );
     });
 
     return () => unsubscribe();
-  }, [channel.channelId]);
+  }, [channelId, updateChannelMembers]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('serverMemberUpdate', (...args) => {
-      setChannelMembers((prev) =>
+      updateChannelMembers((prev) =>
         args.reduce(
           (members, item) => members.map((member) => (member.userId === item.userId && member.properties.serverId === item.serverId ? applyEntityUpdate(member, item.update) : member)),
           prev,
@@ -123,7 +128,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [updateChannelMembers]);
 
   return (
     <div className="popup-wrapper">

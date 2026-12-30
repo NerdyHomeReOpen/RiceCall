@@ -51,6 +51,20 @@ test('a body that cannot be read is a failure', async (t) => {
   assert.deepEqual(await read(), { ok: false, error: { status: 200, message: SERVICE_UNAVAILABLE } });
 });
 
+test('an answer that stops halfway until the time is over is a timeout, not a broken service', async (t) => {
+  // As with fetch: the time that is over ends the body as well.
+  t.mock.method(globalThis, 'fetch', async (_, { signal }) => {
+    const start = (controller) => {
+      controller.enqueue(new TextEncoder().encode('{"data":['));
+      signal.addEventListener('abort', () => controller.error(signal.reason));
+    };
+
+    return new Response(new ReadableStream({ start }), { status: 200 });
+  });
+
+  assert.deepEqual(await read({ timeoutMs: 20 }), { ok: false, error: { status: 0, message: 'message:request-timeout' } });
+});
+
 test('a read times out after 15 seconds and a write has no timeout', async (t) => {
   const calls = stubFetch(t, [() => json(200, { ok: 1 })]);
   await read();

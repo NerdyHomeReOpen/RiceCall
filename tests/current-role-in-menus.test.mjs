@@ -174,7 +174,8 @@ async function openSetting(t, { viewer, inServer, inChannel }) {
     channelPermissionLevel: inChannel,
   };
 
-  const screen = await show(t, createElement(ChannelSettingPopup, { id: 'channelSetting', server: server(viewer), channel, channelMembers: [{ ...other, properties }] }));
+  window.ipcRenderer.fetchChannelMembers = async () => ({ ok: true, data: [{ ...other, properties }] });
+  const screen = await show(t, createElement(ChannelSettingPopup, { id: 'channelSetting', server: server(viewer), channel }));
   const row = () => screen.container.find((node) => node.nodeName === 'TR' && textOf(node).includes('Other'));
 
   return {

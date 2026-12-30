@@ -123,8 +123,8 @@ const channel = getDefaultChannel({ channelId: 'channel', serverId: 'server', na
 const lobby = getDefaultChannel({ channelId: 'lobby-id', serverId: 'server', name: 'lobby', isLobby: true });
 
 const NAMED_POPUPS = {
-  channelSetting: (name) => ({ server, channel: { ...channel, name }, channelMembers: [] }),
-  serverSetting: (name) => ({ server: { ...server, name }, serverMembers: [], memberApplications: [] }),
+  channelSetting: (name) => ({ server, channel: { ...channel, name } }),
+  serverSetting: (name) => ({ server: { ...server, name } }),
   directMessage: (name) => ({ target: getDefaultUser({ userId: 'other', name }) }),
   userInfo: (name) => ({ target: getDefaultUser({ userId: 'other', name }) }),
 };
@@ -151,7 +151,7 @@ for (const [version, open] of Object.entries(VERSIONS)) {
   }
 
   test(`${version}: the setting of the lobby has the translated name as its title, in the language chosen while it is open`, async (t) => {
-    const container = await open(t, 'channelSetting', { server, channel: lobby, channelMembers: [] });
+    const container = await open(t, 'channelSetting', { server, channel: lobby });
     assert.equal(titleOf(container), '大廳');
     await perform(() => i18next.changeLanguage('en-US'));
     assert.equal(titleOf(container), 'Lounge');
@@ -189,7 +189,7 @@ test('the button of a minimised popup shows the name as it was typed', async (t)
 });
 
 test('the button of a minimised popup changes with the language', async (t) => {
-  const container = await VERSIONS.web(t, 'channelSetting', { server, channel: lobby, channelMembers: [] });
+  const container = await VERSIONS.web(t, 'channelSetting', { server, channel: lobby });
   await perform(() => eventEmitter.emit('minimize-popup', 'channelSetting'));
   await perform(() => i18next.changeLanguage('en-US'));
   const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes['data-tooltip'] !== undefined);
@@ -211,7 +211,7 @@ const PLACES = {
   'the current channel': { open: (t) => show(t, createElement(ServerPageSidebar)) },
   'the channel events': { open: (t) => VERSIONS.web(t, 'channelEvent', {}) },
   'the channel setting': {
-    open: (t, shown) => VERSIONS.web(t, 'channelSetting', { server, channel: shown, channelMembers: [] }),
+    open: (t, shown) => VERSIONS.web(t, 'channelSetting', { server, channel: shown }),
     read: (container) => fieldOf(container, 'channel-name').value,
   },
   'the message history': {

@@ -30,16 +30,21 @@ export async function sendRequest<T>(request: ApiRequest<T>): Promise<ApiResult<
   const logger = new Logger('API');
 
   // Each attempt gets its own timeout; writes have none since a lost answer may still mean the write happened.
-  const timeout = method === 'GET' ? { signal: AbortSignal.timeout(timeoutMs) } : {};
+  const signal = method === 'GET' ? AbortSignal.timeout(timeoutMs) : undefined;
 
   let response: Response;
   let body: unknown;
 
   try {
-    response = await fetch(url, { ...init, method, ...timeout });
+    response = await fetch(url, { ...init, method, ...(signal && { signal }) });
 
-    // A body that is empty, not JSON or cut off reads the same: there is nothing to use.
-    body = await readBody(response).catch(() => null);
+    body = await readBody(response).catch(() => {
+      // The time also covers the body: an answer that is still on its way when it is over did not arrive.
+      if (signal?.aborted) throw signal.reason;
+
+      // A body that is empty, not JSON or cut off reads the same: there is nothing to use.
+      return null;
+    });
   } catch (e) {
     const error = noResponseFailure(e);
     logger.error(`HTTP ${method} ${label} [${error.status}]: ${error.message}`);

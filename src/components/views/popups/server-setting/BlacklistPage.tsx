@@ -72,7 +72,7 @@ ServerSettingBlockedMemberRow.displayName = 'ServerSettingBlockedMemberRow';
 interface BlacklistPageProps {
   isVisible: boolean;
   server: Pick<Types.Server, 'serverId'>;
-  members: Types.Member[];
+  members: Types.Member[] | null;
 }
 
 const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, server, members }) => {
