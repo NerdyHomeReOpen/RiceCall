@@ -1,5 +1,5 @@
-// Runs the App's own useSFUTransport against a small Main Service: both ends keep their transports, producers and consumers, as mediasoup does.
-import { act, createElement } from 'react';
+// Runs the App's own useSFUTransport and useSpeakerAudio against a small Main Service: both ends keep their transports, producers and consumers, as mediasoup does.
+import { act, createElement, useCallback } from 'react';
 
 import { emitToApp, mount } from './web-rtc-stubs.mjs';
 
@@ -7,9 +7,13 @@ globalThis.MediaStream = class {
   constructor(tracks) {
     this.tracks = tracks;
   }
+
+  getTracks = () => this.tracks;
+  getAudioTracks = () => this.tracks;
 };
 
 const { useSFUTransport } = await import('@/hooks/web-rtc/useSFUTransport');
+const { useSpeakerAudio } = await import('@/hooks/web-rtc/useSpeakerAudio');
 const { clearUser, setWebRTC, store, updateUser } = await import('@/store');
 export const ME = 'me';
 export const CHANNEL = 'channel-1';
@@ -59,8 +63,6 @@ class TransportStub {
       ...fields,
       closed: false,
       on: (event, listener) => (listeners[event] = listener),
-      pause: () => {},
-      resume: () => {},
       close: () => void (child.closed = true),
       closeWithTransport: () => {
         child.closed = true;
@@ -81,8 +83,18 @@ class TransportStub {
 
   async consume({ id, producerId, appData }) {
     if (this.closed) throw new Error('transport closed');
-    const consumer = this.addChild({ id, producerId, appData });
-    consumer.track = { consumer };
+    const consumer = this.addChild({ id, producerId, appData, isPaused: false });
+    consumer.track = { consumer, enabled: true, stop: () => {} };
+
+    // As in mediasoup, each does nothing when the consumer is in that state already, whatever has become of the track.
+    const setPaused = (isPaused) => {
+      if (consumer.closed || consumer.isPaused === isPaused) return;
+      consumer.isPaused = isPaused;
+      consumer.track.enabled = !isPaused;
+    };
+
+    consumer.pause = () => setPaused(true);
+    consumer.resume = () => setPaused(false);
     if (this.connectionState === 'new') await this.changeState('connected');
     return consumer;
   }
@@ -182,7 +194,8 @@ class MainServiceStub {
   }
 }
 
-export async function openVoice(t) {
+// `mutedById` has whom an earlier run muted.
+export async function openVoice(t, { mutedById = {} } = {}) {
   const service = new MainServiceStub();
   const transports = [];
   const audio = new Map();
@@ -207,6 +220,12 @@ export async function openVoice(t) {
     sendTransportRef: ref(null),
     receiveTransportRef: ref(null),
     consumersRef: ref({}),
+    audioContextRef: ref(new AudioContext()),
+    outputDestinationRef: ref({}),
+    masterGainNodeRef: ref({ gain: { value: 1 } }),
+    speakerNodesRef: ref({}),
+    animationFrameIdsRef: ref({}),
+    speakerRef: ref(null),
   };
 
   const dependencies = {
@@ -214,8 +233,6 @@ export async function openVoice(t) {
       await audioContext.promise;
       refs.inputDestinationRef.current = { stream: { getAudioTracks: () => [{}] } };
     },
-    initSpeakerAudio: (userId, { tracks: [track] }) => audio.set(userId, track.consumer),
-    removeSpeakerAudio: (userId) => audio.delete(userId),
     startSpeaking: () => {
       microphoneStarts++;
       store.dispatch(setWebRTC({ isMicTaken: true }));
@@ -226,12 +243,31 @@ export async function openVoice(t) {
   let hook;
 
   const Voice = () => {
-    hook = useSFUTransport(refs, dependencies);
+    const { initSpeakerAudio, removeSpeakerAudio } = useSpeakerAudio(refs, dependencies);
+
+    hook = useSFUTransport(refs, {
+      ...dependencies,
+      initSpeakerAudio: useCallback(
+        (userId, stream) => {
+          audio.set(userId, stream.tracks[0].consumer);
+          initSpeakerAudio(userId, stream);
+        },
+        [initSpeakerAudio],
+      ),
+      removeSpeakerAudio: useCallback(
+        (userId) => {
+          audio.delete(userId);
+          removeSpeakerAudio(userId);
+        },
+        [removeSpeakerAudio],
+      ),
+    });
+
     return null;
   };
 
   window.ipcRenderer.socketEmit = service.answer;
-  store.dispatch(setWebRTC({ isMicTaken: false }));
+  store.dispatch(setWebRTC({ isMicTaken: false, mutedById }));
   store.dispatch(updateUser({ userId: ME }));
   t.after(() => store.dispatch(clearUser()));
   await mount(t, createElement(Voice));
@@ -304,12 +340,14 @@ export async function openVoice(t) {
         service.emit('userUpdate', { update: { status: 'online', currentServerId: null, currentChannelId: null } });
       }),
     breakTransport: (direction, state = 'disconnected') => run(() => (direction === 'send' ? refs.sendTransportRef : refs.receiveTransportRef).current.changeState(state)),
-    // Whose voice really arrives: the audio plays, and both ends of its transport and its producer are there.
+    muteUser: (userId) => run(() => hook.muteUser(userId)),
+    unmuteUser: (userId) => run(() => hook.unmuteUser(userId)),
+    // Whose voice really arrives: the audio plays and is not muted, and both ends of its transport and its producer are there.
     hears: () =>
       [...audio]
         .filter(([, consumer]) => {
           const transport = transports.find(({ children }) => children.includes(consumer));
-          return !consumer.closed && !transport.closed && service.transports.has(transport.id) && service.producers.has(consumer.producerId);
+          return !consumer.closed && consumer.track.enabled && !transport.closed && service.transports.has(transport.id) && service.producers.has(consumer.producerId);
         })
         .map(([userId]) => userId)
         .sort(),

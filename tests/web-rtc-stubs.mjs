@@ -47,6 +47,7 @@ class AudioContextStub {
 }
 
 class AudioStub {
+  style = {};
   play = async () => {};
   pause = noop;
   remove = noop;

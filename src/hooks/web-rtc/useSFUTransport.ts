@@ -36,6 +36,14 @@ export type UseSFUTransportResult = {
 
 const MAX_TRANSPORT_RETRY_COUNT = 3;
 
+// The only place that turns the track of a consumer on or off: mediasoup ignores a resume when it did not pause the consumer itself.
+function applyMuted(consumer: mediasoupClient.types.Consumer): void {
+  const { mutedById } = Store.store.getState().webrtc;
+
+  if (mutedById[String(consumer.appData.userId)]) consumer.pause();
+  else consumer.resume();
+}
+
 function isConnected(transport: mediasoupClient.types.Transport | null): boolean {
   return !!transport && !transport.closed && transport.connectionState === 'connected';
 }
@@ -108,6 +116,7 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
         consumersRef.current[producerId] = consumer;
         const userId = consumer.appData.userId;
         if (!userId || typeof userId !== 'string') return false;
+        applyMuted(consumer);
         const stream = new MediaStream([consumer.track]);
         initSpeakerAudio(userId, stream);
         new Logger('WEB_RTC').info(`Consumed producer for User(${userId})`);
@@ -552,29 +561,17 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
     stopSpeaking();
   }, [closeSend, stopSpeaking]);
 
-  const muteUser = useCallback(
-    (userId: string) => {
-      Object.values(consumersRef.current).forEach((consumer) => {
-        if (consumer.appData.userId === userId) consumer.pause();
-      });
-
-      Store.store.dispatch(Store.setMutedId({ id: userId, isMuted: true }));
+  const setIsUserMuted = useCallback(
+    (userId: string, isMuted: boolean) => {
+      Store.store.dispatch(Store.setMutedId({ id: userId, isMuted }));
       window.localStorage.setItem('muted-by-id', JSON.stringify(Store.store.getState().webrtc.mutedById));
+      Object.values(consumersRef.current).forEach(applyMuted);
     },
     [consumersRef],
   );
 
-  const unmuteUser = useCallback(
-    (userId: string) => {
-      Object.values(consumersRef.current).forEach((consumer) => {
-        if (consumer.appData.userId === userId) consumer.resume();
-      });
-
-      Store.store.dispatch(Store.setMutedId({ id: userId, isMuted: false }));
-      window.localStorage.setItem('muted-by-id', JSON.stringify(Store.store.getState().webrtc.mutedById));
-    },
-    [consumersRef],
-  );
+  const muteUser = useCallback((userId: string) => setIsUserMuted(userId, true), [setIsUserMuted]);
+  const unmuteUser = useCallback((userId: string) => setIsUserMuted(userId, false), [setIsUserMuted]);
 
   const changeBitrate = useCallback(
     (bitrate: number) => {
