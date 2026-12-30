@@ -179,7 +179,7 @@ const ChangeThemePopup: React.FC<ChangeThemePopupProps> = React.memo(({ id }) =>
       });
 
       // Only a picture that can become the theme is saved, so no file is left without a theme.
-      if (!dominantColor) return openAlertDialog(t('cannot-read-image'), () => {});
+      if (!dominantColor) return openAlertDialog('cannot-read-image', {}, () => {});
 
       const imageUrl = await ipc.customThemes.saveImage(imageUint8Array).catch((e: unknown) => {
         const errorMessage = e instanceof Error ? e.message : String(e);
@@ -187,7 +187,7 @@ const ChangeThemePopup: React.FC<ChangeThemePopupProps> = React.memo(({ id }) =>
         return null;
       });
 
-      if (!imageUrl) return openAlertDialog(t('message:upload-image-failed'), () => {});
+      if (!imageUrl) return openAlertDialog('message:upload-image-failed', {}, () => {});
       const visibleColor = getVisibleColor(dominantColor);
       const contrastColor = getContrastColor(dominantColor);
 

@@ -197,7 +197,7 @@ test('the callback of a confirmation runs once on a double click', async (t) => 
   reset();
   let runs = 0;
   bridge.popupSubmit = answerOpener();
-  openAlertDialog('sure', () => runs++);
+  openAlertDialog('sure', {}, () => runs++);
   const popup = await openPopup(t, 'dialogAlert', dialog.data);
   await popup.doubleClick('confirm');
   await popup.click('confirm');

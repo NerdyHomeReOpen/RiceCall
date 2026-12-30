@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { shallowEqual } from 'react-redux';
-import { useTranslation } from 'react-i18next';
 import { useEditor, EditorContent } from '@tiptap/react';
 import type { Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -41,7 +40,6 @@ function getTextLength(editor: Editor): number {
 }
 
 const MessageInputBox: React.FC = React.memo(() => {
-  const { t } = useTranslation();
   const { showEmojiPicker } = useContextMenu();
 
   const editor = useEditor({
@@ -159,7 +157,7 @@ const MessageInputBox: React.FC = React.memo(() => {
           isUploadingRef.current = true;
 
           if (imageUint8Array.length > MAX_FILE_SIZE) {
-            openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
+            openAlertDialog('image-too-large', { '0': '5MB' }, () => {});
             isUploadingRef.current = false;
             return;
           }

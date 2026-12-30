@@ -10,6 +10,7 @@ import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import MarkdownContent from '@/components/features/markdown-content';
 
 import Logger from '@/utils/logger';
+import { escapeParameter } from '@/utils/markdown-text';
 
 enum DialogIcon {
   ALERT = 'alert',
@@ -25,7 +26,7 @@ type DialogPopupProps = Types.PopupProps<'dialogInfo'> & { iconType: keyof typeo
 const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, text, message, parameter, error }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
-  const content = text ?? t(message ?? error?.message ?? '', parameter);
+  const content = text ?? t(message ?? error?.message ?? '', escapeParameter(parameter));
 
   // crypto.randomUUID only exists in secure contexts; getRandomValues also works on plain http.
   const errorId = error ? Array.from(crypto.getRandomValues(new Uint8Array(4)), (byte) => byte.toString(16).padStart(2, '0')).join('') : undefined;

@@ -47,10 +47,10 @@ for (const leave of LEAVE) {
       [chat, desktop.main],
     ]) {
       let runs = 0;
-      asking.actions.openAlertDialog('delete the channel?', () => runs++);
+      asking.actions.openAlertDialog('delete the channel?', {}, () => runs++);
       await desktop.app.settle();
       await desktop[leave]('dialogAlert');
-      noticing.actions.openAlertDialog('the picture is too large', () => {});
+      noticing.actions.openAlertDialog('the picture is too large', {}, () => {});
       await desktop.app.settle();
       await desktop.confirm('dialogAlert');
       assert.equal(runs, 0);
@@ -61,7 +61,7 @@ for (const leave of LEAVE) {
     const desktop = await openDesktop(t);
 
     for (const [id, open] of Object.entries({
-      dialogAlert: ({ actions }, run) => actions.openAlertDialog('sure?', run),
+      dialogAlert: ({ actions }, run) => actions.openAlertDialog('sure?', {}, run),
       dialogError: ({ actions }, run) => actions.openErrorDialog(new Error('wrong'), run),
     })) {
       let runs = 0;
@@ -80,7 +80,7 @@ test('a question that is confirmed runs its action once, also when it is asked a
   const runs = [];
 
   for (const name of ['first', 'second']) {
-    desktop.main.actions.openAlertDialog('sure?', () => runs.push(name));
+    desktop.main.actions.openAlertDialog('sure?', {}, () => runs.push(name));
     await desktop.app.settle();
     await desktop.confirm('dialogAlert');
   }
@@ -92,9 +92,9 @@ test('a question that is replaced by one of another window never runs its action
   const desktop = await openDesktop(t);
   const chat = await desktop.open('directMessage');
   const runs = [];
-  desktop.main.actions.openAlertDialog('delete the channel?', () => runs.push('delete'));
+  desktop.main.actions.openAlertDialog('delete the channel?', {}, () => runs.push('delete'));
   await desktop.app.settle();
-  chat.actions.openAlertDialog('block the friend?', () => runs.push('block'));
+  chat.actions.openAlertDialog('block the friend?', {}, () => runs.push('block'));
   await desktop.app.settle();
   await desktop.confirm('dialogAlert');
   assert.deepEqual(runs, ['block']);
@@ -148,7 +148,7 @@ for (const leave of LEAVE) {
   test(`asking is over once the popup is gone after ${leave}`, async (t) => {
     const desktop = await openDesktop(t);
     let runs = 0;
-    const asked = desktop.main.ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { text: 'sure?' } }, () => runs++);
+    const asked = desktop.main.ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { message: 'sure?' } }, () => runs++);
     await desktop.app.settle();
     await desktop[leave]('dialogAlert');
     await asked;
@@ -176,7 +176,7 @@ for (const [name, fetch] of [
 test('two questions asked in the same moment: the first is over, the second gets the answer', async (t) => {
   const desktop = await openDesktop(t);
   const runs = [];
-  const ask = async (name) => await desktop.main.ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { text: name } }, () => runs.push(name));
+  const ask = async (name) => await desktop.main.ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { message: name } }, () => runs.push(name));
   const first = ask('first');
   const second = ask('second');
   await first;

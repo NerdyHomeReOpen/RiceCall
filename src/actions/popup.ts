@@ -10,8 +10,8 @@ export function openAboutUs(): void {
   ipc.popup.open('aboutUs', 'aboutUs');
 }
 
-export function openAlertDialog(text: string, callback: () => void): void {
-  ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { text } }, callback);
+export function openAlertDialog(message: string, parameter: Types.Message['parameter'], callback: () => void): void {
+  ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { message, parameter } }, callback);
 }
 
 export async function openApplyFriend(senderId: Types.User['userId'], receiverId: Types.User['userId']): Promise<void> {
