@@ -14,7 +14,7 @@ import * as ipc from '@/main/ipc';
 
 import { sendMessage, openUserInfo, openChatHistory, openAlertDialog } from '@/actions';
 
-import { DEFAULT_FONT_SIZE, MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN } from '@/constants';
+import { MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -34,6 +34,8 @@ import SendButton from '@/components/ui/send-button';
 
 import { getDirectMessagePopupId } from '@/utils/direct-message';
 import { getEditorHtml } from '@/utils/editor-html';
+import { applyChosenStyles } from '@/utils/editor-styles';
+import type { ChosenStyles } from '@/utils/editor-styles';
 import { showFailure } from '@/utils/show-failure';
 
 import PersonAvatar from './PersonAvatar';
@@ -94,8 +96,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
 
   const isUploadingRef = useRef<boolean>(false);
   const isComposingRef = useRef<boolean>(false);
-  const fontSizeRef = useRef<string>(`${DEFAULT_FONT_SIZE}px`);
-  const textColorRef = useRef<string>('#000000');
+  const chosenStylesRef = useRef<ChosenStyles>({ fontSize: null, textColor: null });
   const messageAreaRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const shakeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
@@ -136,8 +137,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   const { buildContextMenu: buildMessageAreaContextMenu } = useDirectMessageAreaContextMenu({ messageAreaRef });
 
   const syncStyles = useCallback(() => {
-    fontSizeRef.current = editor?.getAttributes('textStyle').fontSize || `${DEFAULT_FONT_SIZE}px`;
-    textColorRef.current = editor?.getAttributes('textStyle').color || '#000000';
+    const { fontSize = null, color: textColor = null } = editor?.getAttributes('textStyle') ?? {};
+    chosenStylesRef.current = { fontSize, textColor };
   }, [editor]);
 
   const scrollToBottom = useCallback(() => {
@@ -191,7 +192,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   const sendInput = () => {
     if (!canSend || isComposingRef.current) return;
     sendMessage(target.userId, { type: 'dm', content: messageInput });
-    editor?.chain().setContent('').setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
+    if (editor) applyChosenStyles(editor.chain().setContent(''), chosenStylesRef.current).focus().run();
     syncStyles();
   };
 
@@ -219,19 +220,19 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   };
 
   const handleEmojiSelect = (code: string) => {
-    editor?.chain().insertEmoji({ code }).setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
+    if (editor) applyChosenStyles(editor.chain().insertEmoji({ code }), chosenStylesRef.current).focus().run();
     syncStyles();
   };
 
   const handleFontSizeChange = (size: string) => {
-    fontSizeRef.current = size;
+    chosenStylesRef.current.fontSize = size;
     editor?.chain().setFontSize(size).focus().run();
     syncStyles();
     localStorage.setItem('dm-font-size', size);
   };
 
   const handleTextColorChange = (color: string) => {
-    textColorRef.current = color;
+    chosenStylesRef.current.textColor = color;
     editor?.chain().setColor(color).focus().run();
     syncStyles();
     localStorage.setItem('dm-text-color', color);
@@ -321,7 +322,9 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
 
   const handleEmojiPickerClick = (e: React.MouseEvent<HTMLButtonElement>) => {
     const { left: x, top: y } = e.currentTarget.getBoundingClientRect();
-    showEmojiPicker(x, y, 'right-top', e.currentTarget, true, fontSizeRef.current, textColorRef.current, handleEmojiSelect, handleFontSizeChange, handleTextColorChange);
+    const { fontSize, textColor } = chosenStylesRef.current;
+    const shownFontSize = fontSize ?? `${ipc.systemSettings.fontSize.get()}px`;
+    showEmojiPicker(x, y, 'right-top', e.currentTarget, true, shownFontSize, textColor ?? undefined, handleEmojiSelect, handleFontSizeChange, handleTextColorChange);
   };
 
   useEffect(() => {
