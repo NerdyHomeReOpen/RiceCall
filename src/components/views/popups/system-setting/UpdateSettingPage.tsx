@@ -3,17 +3,16 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
-import * as ipc from '@/main/ipc';
-
 import NumberField from '@/components/ui/number-field';
 
 interface UpdateSettingPageProps {
   isVisible: boolean;
   systemSettings: Types.SystemSettings;
   onSystemSettingsChange: (update: Partial<Types.SystemSettings>) => void;
+  onCheckForUpdates: () => void;
 }
 
-const UpdateSettingPage: React.FC<UpdateSettingPageProps> = React.memo(({ isVisible, systemSettings, onSystemSettingsChange }) => {
+const UpdateSettingPage: React.FC<UpdateSettingPageProps> = React.memo(({ isVisible, systemSettings, onSystemSettingsChange, onCheckForUpdates }) => {
   const { t } = useTranslation();
 
   const handleIsAutoCheckForUpdatesEnabledChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -25,7 +24,7 @@ const UpdateSettingPage: React.FC<UpdateSettingPageProps> = React.memo(({ isVisi
   };
 
   const handleCheckForUpdatesButtonClick = () => {
-    ipc.checkForUpdates();
+    onCheckForUpdates();
   };
 
   const handleUpdateCheckIntervalChange = (minutes: number) => {
