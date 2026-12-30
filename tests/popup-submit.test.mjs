@@ -46,6 +46,8 @@ URL.createObjectURL = () => 'blob:test';
 
 const { createRoot } = await import('react-dom/client');
 const { Provider } = await import('react-redux');
+const { default: i18next } = await import('i18next');
+const { initReactI18next } = await import('react-i18next');
 const { buildPopup } = await import('@/components/views/popups/popup-registry');
 const { default: ContextMenuProvider } = await import('@/providers/ContextMenu');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
@@ -204,10 +206,14 @@ test('the callback of a confirmation runs once on a double click', async (t) => 
 
 test('the notice about a server for members only leads to the application form, once', async (t) => {
   reset();
+
+  // The link is a marked part of a sentence, which has to be there.
+  await i18next.use(initReactI18next).init({ lng: 'en-US', resources: { 'en-US': { translation: { 'members-only-server-apply-label': 'To enter, <0>apply</0>.' } } } });
+
   const opened = [];
   bridge.openPopup = (type, id, data) => void opened.push([type, id, data]);
   const popup = await openPopup(t, 'membersOnlyServer', { userId: 'me', serverId: 'server' });
-  await popup.doubleClick('members-only-server-apply.link');
+  await popup.doubleClick('apply');
   assert.deepEqual(opened, [['applyMember', 'applyMember', { userId: 'me', serverId: 'server' }]]);
   assert.deepEqual(closed, ['membersOnlyServer']);
 });

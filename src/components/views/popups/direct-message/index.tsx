@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { shallowEqual } from 'react-redux';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 import { useEditor, EditorContent } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Color from '@tiptap/extension-color';
@@ -432,8 +432,9 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
             {target.isVerified && (
               <div className={`${INFO_ROW_CLASS} gap-[5px]`}>
                 <div className="shrink-0 w-[17px] h-[16px] mt-px [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover" />
-                <div className="shrink-0 leading-[20px] text-text-color-quaternary">{t('official-title')}</div>
-                <div className="ml-[5px] truncate leading-[20px] text-text-official">{t('is-official')}</div>
+                <div dir="auto" className="truncate leading-[20px] text-text-color-quaternary">
+                  <Trans t={t} i18nKey="official-user" components={[<span key="staff" className="ms-[6.7px] text-text-official" />]} />
+                </div>
               </div>
             )}
             <div

@@ -41,7 +41,7 @@ const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
-  const blockedUntilText = member.properties.serverBlockedUntil === -1 ? t('permanent') : `${t('until')} ${new Date(member.properties.serverBlockedUntil).toLocaleString()}`;
+  const blockedUntilText = member.properties.serverBlockedUntil === -1 ? t('permanent') : t('until-date', { '0': new Date(member.properties.serverBlockedUntil).toLocaleString() });
   const { buildContextMenu } = useServerSettingBlockedMemberContextMenu({ server, member });
 
   const handleClick = () => {

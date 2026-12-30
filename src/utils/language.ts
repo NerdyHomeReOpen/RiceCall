@@ -100,8 +100,15 @@ export function getFormatTimestamp(timestamp: number): string {
   if (messageDay.getTime() === today.getTime()) {
     return timeString;
   } else if (messageDay.getTime() === yesterday.getTime()) {
-    return `${t('yesterday')} ${timeString}`;
+    return t('yesterday-at', { '0': timeString });
   }
 
   return `${messageDate.toLocaleDateString(timezoneLanguage)} ${timeString}`;
+}
+
+// The words before and after the element that belongs into a sentence at <0/>. With Trans, the element would be a new one in a language that puts it elsewhere, and a field would lose the focus.
+// What holds the sentence needs dir="auto": the parts of one from right to left would be in the wrong order.
+export function splitAtElement(sentence: string): [before: string, after: string] {
+  const [before, after = ''] = sentence.split('<0/>');
+  return [before, after];
 }

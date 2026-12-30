@@ -44,7 +44,7 @@ const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowPro
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
-  const blockedUntilText = member.properties.channelBlockedUntil === -1 ? t('permanent') : `${t('until')} ${new Date(member.properties.channelBlockedUntil).toLocaleString()}`;
+  const blockedUntilText = member.properties.channelBlockedUntil === -1 ? t('permanent') : t('until-date', { '0': new Date(member.properties.channelBlockedUntil).toLocaleString() });
   const { buildContextMenu } = useChannelSettingBlockedMemberContextMenu({ server, channel, member });
 
   const handleClick = () => {
