@@ -20,7 +20,7 @@ const ChangeEnvironmentPageComponent: React.FC<ChangeEnvironmentPageProps> = Rea
 
   const handleEnvironmentSelect = (value: 'prod' | 'dev') => {
     if (value === 'dev') {
-      openAlertDialog(t('confirm-change-server-to-dev'), () => {
+      openAlertDialog('confirm-change-server-to-dev', {}, () => {
         ipc.env.change(value);
         onBackToLoginButtonClick();
       });

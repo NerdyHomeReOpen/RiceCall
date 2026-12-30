@@ -145,7 +145,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
     setIsLoading(true);
     const result = await ipc.auth.register({ account, password, email, name: username, locale: ipc.systemSettings.locale.get() });
 
-    if (result.ok) openAlertDialog(t(result.message ?? '', { '0': email }), onBackToLoginButtonClick);
+    if (result.ok) openAlertDialog(result.message ?? '', { '0': email }, onBackToLoginButtonClick);
     else showFailure(result.error);
 
     setIsLoading(false);

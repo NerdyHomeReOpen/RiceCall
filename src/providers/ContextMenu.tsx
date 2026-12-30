@@ -172,6 +172,32 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
     [closeStatusDropdown],
   );
 
+  const closeMenus = useCallback(() => {
+    closeContextMenu();
+    closeMicContextMenu();
+    closeNotificationMenu();
+    closeEmojiPicker();
+    closeStatusDropdown();
+  }, [closeContextMenu, closeMicContextMenu, closeNotificationMenu, closeEmojiPicker, closeStatusDropdown]);
+
+  const isMenuOpen = [contextMenu, micContextMenu, notificationMenu, emojiPicker, colorPicker, statusDropdown].some((menu) => menu !== null);
+
+  // The window hears a key before the page does, so the page never gets the one that closes a menu.
+  useEffect(() => {
+    if (!isMenuOpen) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || e.isComposing) return;
+      e.preventDefault();
+      e.stopPropagation();
+      closeMenus();
+      closeColorPicker();
+    };
+
+    window.addEventListener('keydown', onKeyDown, { capture: true });
+    return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
+  }, [isMenuOpen, closeMenus, closeColorPicker]);
+
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {
       if (!(e.target as HTMLElement).closest('.user-info-card-container')) {
@@ -185,11 +211,7 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
 
     const onPointerDown = (e: MouseEvent) => {
       if (!(e.target as HTMLElement).closest('.context-menu-container')) {
-        closeContextMenu();
-        closeMicContextMenu();
-        closeEmojiPicker();
-        closeNotificationMenu();
-        closeStatusDropdown();
+        closeMenus();
       }
 
       if (!(e.target as HTMLElement).closest('.color-picker-container')) {
@@ -204,7 +226,7 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
       document.removeEventListener('pointerdown', onPointerDown);
       document.removeEventListener('mousemove', onMouseMove);
     };
-  }, [closeContextMenu, closeMicContextMenu, closeNotificationMenu, closeUserInfoBlock, closeBadgeInfoCard, closeEmojiPicker, closeColorPicker, closeStatusDropdown]);
+  }, [closeMenus, closeUserInfoBlock, closeBadgeInfoCard, closeColorPicker]);
 
   const contextValue = useMemo(
     () => ({

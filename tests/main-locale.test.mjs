@@ -8,11 +8,11 @@ import { startApp } from './main-process-stubs.mjs';
 
 const STRINGS = {
   'zh-TW': {
-    'app.json': { 'app-update-downloaded-in-background': '已下載 {{version}}', 'select-record-save-path': '選擇資料夾' },
+    'app.json': { 'select-record-save-path': '選擇資料夾' },
     'system.json': { exit: '結束程式' },
   },
   'en-US': {
-    'app.json': { 'app-update-downloaded-in-background': 'Version {{version}} is downloaded', 'select-record-save-path': 'Choose a folder' },
+    'app.json': { 'select-record-save-path': 'Choose a folder' },
     'system.json': { exit: 'Exit' },
   },
 };
@@ -63,13 +63,13 @@ test('without a choice the tray speaks the language of the system', async (t) =>
   assert.equal(exitLabel(app), '結束程式');
 });
 
-test('the hint about an update and the window that picks a folder for records speak the chosen language', async (t) => {
+test('the window that picks a folder for records speaks the chosen language, and the hint about an update leaves that to its window', async (t) => {
   const app = await startApp(t, { stored: { locale: 'en-US' }, folder, fetch: createHost().fetch });
   app.ipc.emit('check-for-updates');
   await app.settle();
   const event = {};
   app.ipc.emit('get-initial-data?id=dialogInfo', event);
-  assert.equal(event.returnValue.text, 'Version 0.6.0 is downloaded');
+  assert.deepEqual([event.returnValue.message, event.returnValue.parameter], ['app-update-downloaded-in-background', { version: '0.6.0' }]);
   const asked = [];
   app.dialog.showOpenDialog = async (options) => asked.push(options.title) && { canceled: true, filePaths: [] };
   await app.invoke('select-record-save-path');

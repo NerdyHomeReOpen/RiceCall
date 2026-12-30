@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
+import NumberField from '@/components/ui/number-field';
+
 import { getChannelDisplayName } from '@/utils/language';
 
 interface ChannelInfoPageProps {
@@ -20,16 +22,16 @@ const ChannelInfoPage: React.FC<ChannelInfoPageProps> = React.memo(({ isVisible,
     onChannelChange({ name: e.target.value });
   };
 
-  const handleUserLimitChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChannelChange({ userLimit: Math.max(0, Math.min(999, parseInt(e.target.value) || 0)) });
+  const handleUserLimitChange = (userLimit: number) => {
+    onChannelChange({ userLimit });
   };
 
   const handleVoiceModeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     onChannelChange({ voiceMode: e.target.value as Types.Channel['voiceMode'] });
   };
 
-  const handleQueueTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChannelChange({ queueSeconds: Math.max(10, Math.min(3600, parseInt(e.target.value) || 0)) });
+  const handleQueueTimeChange = (queueSeconds: number) => {
+    onChannelChange({ queueSeconds });
   };
 
   const handleChatModeSelect = () => {
@@ -58,16 +60,15 @@ const ChannelInfoPage: React.FC<ChannelInfoPageProps> = React.memo(({ isVisible,
         </div>
         <div className="flex flex-1 flex-col min-w-0">
           <div className="setting-label min-h-[23px]">{t('user-limit')}</div>
-          <input
+          <NumberField
             name="user-limit"
-            type="number"
             className="field w-[70px] h-[23px]"
             value={channel.userLimit}
             min={0}
             max={999}
-            disabled={isReadOnly || isLobby}
+            isDisabled={isReadOnly || isLobby}
+            isReadOnly={isReadOnly}
             onChange={handleUserLimitChange}
-            readOnly={isReadOnly}
           />
         </div>
       </div>
@@ -85,7 +86,7 @@ const ChannelInfoPage: React.FC<ChannelInfoPageProps> = React.memo(({ isVisible,
         {channel.voiceMode === 'queue' && (
           <div className="flex flex-1 flex-col min-w-0">
             <div className="setting-label min-h-[23px]">{t('queue-time')}</div>
-            <input name="queue-time" type="number" className="field w-[128px] h-[24px]" value={channel.queueSeconds} min={10} max={3600} onChange={handleQueueTimeChange} readOnly={isReadOnly} />
+            <NumberField name="queue-time" className="field w-[128px] h-[24px]" value={channel.queueSeconds} min={10} max={3600} isReadOnly={isReadOnly} onChange={handleQueueTimeChange} />
           </div>
         )}
       </div>

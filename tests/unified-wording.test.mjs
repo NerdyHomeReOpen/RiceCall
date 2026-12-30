@@ -46,7 +46,7 @@ test('only the blacklists of a group and a channel ask about taking someone off 
   unblockUser('ann', 'Ann');
 
   assert.deepEqual(
-    calls.openedWith.map(({ text }) => text),
+    calls.openedWith.map(({ message }) => message),
     ['confirm-remove-from-blacklist', 'confirm-remove-from-blacklist', 'confirm-unblock-user'],
   );
 });

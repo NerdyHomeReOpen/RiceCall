@@ -78,7 +78,7 @@ async function openPage(t) {
 }
 
 const QUESTIONS = {
-  dialogAlert: (run) => actions.openAlertDialog('sure?', run),
+  dialogAlert: (run) => actions.openAlertDialog('sure?', {}, run),
   dialogError: (run) => actions.openErrorDialog(new Error('wrong'), run),
 };
 
@@ -110,7 +110,7 @@ for (const leave of ['cancel', 'closeWithCross']) {
     const page = await openPage(t);
     let runs = 0;
     let asked;
-    await page.perform(() => (asked = ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { text: 'sure?' } }, () => runs++)));
+    await page.perform(() => (asked = ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { message: 'sure?' } }, () => runs++)));
     await page[leave]();
     await asked;
     assert.equal(runs, 0);
@@ -122,7 +122,7 @@ test('a question that is confirmed runs its action once, also when it is asked a
   const runs = [];
 
   for (const name of ['first', 'second']) {
-    await page.perform(() => actions.openAlertDialog('sure?', () => runs.push(name)));
+    await page.perform(() => actions.openAlertDialog('sure?', {}, () => runs.push(name)));
     await page.confirm();
     await page.perform(() => NOTICES['of a screen']('dialogAlert'));
     await page.confirm();
@@ -134,7 +134,7 @@ test('a question that is confirmed runs its action once, also when it is asked a
 test('a question that is replaced never runs its action', async (t) => {
   const page = await openPage(t);
   const runs = [];
-  for (const name of ['first', 'second']) await page.perform(() => actions.openAlertDialog('sure?', () => runs.push(name)));
+  for (const name of ['first', 'second']) await page.perform(() => actions.openAlertDialog('sure?', {}, () => runs.push(name)));
   await page.confirm();
   assert.deepEqual(runs, ['second']);
 });

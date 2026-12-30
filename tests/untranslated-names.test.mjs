@@ -7,11 +7,12 @@ import { Node, document } from './dom-stubs.mjs';
 
 const noop = () => {};
 
-// These need a real browser. Markdown shows the text it was given, because that text is what a dialog says.
+// These need a real browser.
 const STUBS = {
   '@tiptap/react': `export * from "${import.meta.resolve('@tiptap/react')}"; export const useEditor = () => null; export const EditorContent = () => null;`,
   'next/image': 'export default () => null;',
-  '@/components/features/markdown-content': 'export default ({ markdownText }) => markdownText;',
+  'dompurify': `export { default } from "${import.meta.resolve('./dompurify-stub.mjs')}";`,
+  '@/providers/ImageViewer': 'export const useImageViewer = () => ({ selectImage: () => {} });',
 };
 
 registerHooks({

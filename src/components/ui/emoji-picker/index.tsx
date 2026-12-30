@@ -27,7 +27,7 @@ const EmojiPicker: React.FC<EmojiPickerProps> = React.memo(
     anchorElement,
     shouldShowFontbar = false,
     fontSize: propFontSize = `${DEFAULT_FONT_SIZE}px`,
-    textColor: propTextColor = '#000000',
+    textColor: propTextColor = 'var(--text-color)',
     onEmojiSelect,
     onFontSizeChange,
     onTextColorChange,

@@ -37,6 +37,7 @@ const TABS: { title: string; page?: Types.SystemSettingPage }[] = [
 const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, userSettings: userSettingsData, systemSettings: systemSettingsData, page: firstPage = 'basic' }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
+  const [savedSystemSettings, setSavedSystemSettings] = useState<Types.SystemSettings>(systemSettingsData);
   const [systemSettings, setSystemSettings] = useState<Types.SystemSettings>(systemSettingsData);
   const [userSettings, setUserSettings] = useState<Types.MyUserSetting>(userSettingsData);
   const [activePage, setActivePage] = useState<Types.SystemSettingPage>(firstPage);
@@ -49,9 +50,17 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
     setUserSettings((prev) => ({ ...prev, ...update }));
   };
 
+  // The version that a check finds is downloaded at once, so the source it asks has to be the one that is saved.
+  const handleCheckForUpdates = () => {
+    const { updateChannel } = systemSettings;
+    ipc.systemSettings.updateChannel.set(updateChannel);
+    setSavedSystemSettings((prev) => ({ ...prev, updateChannel }));
+    ipc.checkForUpdates();
+  };
+
   const handleConfirmButtonClick = () => {
     submitAndClose(() => {
-      ipc.systemSettings.set(objectDiff(systemSettings, systemSettingsData));
+      ipc.systemSettings.set(objectDiff(systemSettings, savedSystemSettings));
       ipc.socket.send('editUserSetting', { update: objectDiff(userSettings, userSettingsData) });
     });
   };
@@ -83,7 +92,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
         <HotKeySettingPage isVisible={activePage === 'hot-key'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
         <FileSettingPage isVisible={activePage === 'file'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
         <SoundSettingPage isVisible={activePage === 'sound'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
-        <UpdateSettingPage isVisible={activePage === 'update'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} />
+        <UpdateSettingPage isVisible={activePage === 'update'} systemSettings={systemSettings} onSystemSettingsChange={handleSystemSettingsChange} onCheckForUpdates={handleCheckForUpdates} />
       </div>
       <div className="popup-footer setting">
         <div className="button" onClick={handleConfirmButtonClick}>

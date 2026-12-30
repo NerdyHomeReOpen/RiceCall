@@ -123,7 +123,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
         isUploadingRef.current = true;
 
         if (imageUint8Array.length > MAX_FILE_SIZE) {
-          openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
+          openAlertDialog('image-too-large', { '0': '5MB' }, () => {});
           isUploadingRef.current = false;
           return;
         }
