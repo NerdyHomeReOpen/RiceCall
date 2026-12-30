@@ -91,8 +91,18 @@ export async function openWeb(t) {
   globalThis.directMessageStubs = {
     unread: 0,
     buildPopup: (id, { type, data }) => {
-      opened.push(id);
-      return { id, type, getTitle: () => '', buttons: [], hideHeader: true, size: { width: 650, height: 550 }, node: () => (type === 'directMessage' ? createElement(DirectMessage, data) : null) };
+      // A window that has its data by now was opened before.
+      if (type !== 'directMessage' || !data) opened.push(id);
+
+      return {
+        id,
+        type,
+        getTitle: () => '',
+        buttons: [],
+        hideHeader: true,
+        size: { width: 650, height: 550 },
+        node: () => (type === 'directMessage' && data ? createElement(DirectMessage, data) : null),
+      };
     },
     MessageContent: ({ messages }) => createElement('list', { ref: (node) => void (node && (closestPopup(node).messages = messages.map((message) => message.content))) }),
   };
@@ -133,7 +143,10 @@ export async function openWeb(t) {
       popupNodes()
         .find((node) => node.attributes['data-popup-id'] === `directMessage-${userId}`)
         .find((node) => node.scrolls),
-    windows: () => popupNodes().map((node) => node.attributes['data-popup-id']),
+    windows: () =>
+      popupNodes()
+        .map((node) => node.attributes['data-popup-id'])
+        .filter((id) => id !== 'dialogError'),
     messages: (userId) => popupNodes().find((node) => node.attributes['data-popup-id'] === `directMessage-${userId}`)?.messages ?? null,
   };
 }

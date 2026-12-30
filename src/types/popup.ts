@@ -1,3 +1,5 @@
+import type { ApiResult } from '@/shared/http';
+
 import type {
   AppUpdateState,
   Channel,
@@ -122,3 +124,8 @@ export type PopupAnswer = { data: unknown } | null;
 export type PopupOpenRequest = PopupQuestion & { shouldForce?: boolean };
 export type PopupProps<T extends PopupType> = { id: string } & PopupInitialData[T];
 export type PopupData = { [T in PopupType]: { type: T; data: PopupInitialData[T] } }[PopupType];
+
+// A popup whose data is still being read.
+export type EmptyPopupData = { type: PopupType; data: null };
+
+export type PopupLoad = () => Promise<ApiResult<PopupInitialData[PopupType]>>;

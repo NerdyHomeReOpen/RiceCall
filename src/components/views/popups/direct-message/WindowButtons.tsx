@@ -34,6 +34,10 @@ const WindowButtons: React.FC<WindowButtonsProps> = React.memo(({ id }) => {
 
   useEffect(() => {
     const unsubscribes = [ipc.window.onMaximize(() => setIsMaximized(true)), ipc.window.onUnmaximize(() => setIsMaximized(false))];
+
+    // The window can be maximized while it is still empty.
+    setIsMaximized(ipc.window.getIsMaximized());
+
     return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, []);
 

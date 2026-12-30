@@ -119,7 +119,7 @@ test('a cut picture reaches only the window that asked for it, while others that
   assert.deepEqual(pictures, { serverSetting: [1], changeTheme: [4], userInfo: [3] });
 });
 
-test('when two windows open at the same time, the answer belongs to the one that stays, whichever was asked for first', async (t) => {
+test('when two windows ask at the same time, the answer belongs to the one that asked last, whichever data comes first', async (t) => {
   const waiting = [];
 
   const fetch = async (url) => {
@@ -141,7 +141,7 @@ test('when two windows open at the same time, the answer belongs to the one that
   first();
   await desktop.app.settle();
   await desktop.confirm('serverApp', 'openShowFrame');
-  assert.deepEqual(runs, [['main window', 'openShowFrame']]);
+  assert.deepEqual(runs, [['other window', 'openShowFrame']]);
 });
 
 for (const leave of LEAVE) {
@@ -156,13 +156,22 @@ for (const leave of LEAVE) {
   });
 }
 
-test('asking is over when the popup cannot open, because its data did not load', async (t) => {
-  const desktop = await openDesktop(t, { fetch: async () => Response.json({ message: 'message:server-error' }, { status: 500 }) });
-  let runs = 0;
-  await desktop.main.ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: { userId: 'me', serverId: 'server' } }, () => runs++);
-  assert.equal(desktop.app.popups().serverApp, undefined);
-  assert.equal(runs, 0);
-});
+for (const [name, fetch] of [
+  ['while its data is still being read', () => new Promise(() => {})],
+  ['after its data could not be read', async () => Response.json({ message: 'message:internal-server-error' }, { status: 500 })],
+]) {
+  test(`asking is over once the empty popup is closed ${name}`, async (t) => {
+    const desktop = await openDesktop(t, { fetch });
+    let runs = 0;
+    let isOver = false;
+    const asked = desktop.main.ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: { userId: 'me', serverId: 'server' } }, () => runs++).then(() => (isOver = true));
+    await desktop.app.settle();
+    assert.deepEqual([!!desktop.app.popups().serverApp, isOver], [true, false]);
+    await desktop.closeWithCross('serverApp');
+    await asked;
+    assert.equal(runs, 0);
+  });
+}
 
 test('two questions asked in the same moment: the first is over, the second gets the answer', async (t) => {
   const desktop = await openDesktop(t);

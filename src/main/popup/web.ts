@@ -1,26 +1,15 @@
 import type * as Types from '@/types';
 
-import Logger from '@/utils/logger';
-
 import { createPopup, getSettings } from '@/main/web';
 import { eventEmitter } from '@/main/event';
 
 import { hasWaitingDirectMessages, receiveDirectMessage as _receiveDirectMessage, takeDirectMessages } from './direct-message-queue';
-import { loadPopupData } from './initial-data-loader';
+import { hasLoader, loadPopupData } from './initial-data-loader';
 import { answerPopup, waitForAnswer } from './web-answers';
 
 export { takeDirectMessages };
 
-async function loadData<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>): Promise<Types.PopupInitialData[T] | null> {
-  new Logger('SYSTEM').info(`Opening ${type} Popup(${id})`);
-
-  return await loadPopupData(type, initialData ?? {}, getSettings()).catch((e: unknown) => {
-    new Logger('SYSTEM').error(`Loading ${type} popup data failed: ${e instanceof Error ? e.message : String(e)}`);
-    return null;
-  });
-}
-
-// An open window takes what waits as soon as it hears of it, so what is left has no window.
+// An open window takes what waits as soon as it hears of it, so what is left has no window yet or an empty one.
 function raiseDirectMessage(id: string): boolean {
   eventEmitter.emit('direct-messages-waiting');
   if (hasWaitingDirectMessages(id)) return false;
@@ -28,24 +17,20 @@ function raiseDirectMessage(id: string): boolean {
   return true;
 }
 
-export async function openPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>, shouldForce: boolean = true): Promise<void> {
-  const popupData = await loadData(type, id, initialData);
-  if (!popupData) return;
-  createPopup(type, id, popupData, shouldForce);
+export function openPopup<T extends Types.PopupType>(type: T, id: string, request: Types.PopupOpenData<T>, shouldForce: boolean = true): void {
+  if (hasLoader(type)) createPopup(type, id, null, shouldForce, () => loadPopupData(type, request, getSettings()));
+  else createPopup(type, id, request ?? {}, shouldForce);
 }
 
-export async function askPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>): Promise<Types.PopupAnswer> {
-  const popupData = await loadData(type, id, initialData);
-  if (!popupData) return null;
-  createPopup(type, id, popupData);
+export async function askPopup<T extends Types.PopupType>(type: T, id: string, request: Types.PopupOpenData<T>): Promise<Types.PopupAnswer> {
+  openPopup(type, id, request);
   return await waitForAnswer(id);
 }
 
 export function receiveDirectMessage(targetId: string, event: Types.DirectMessageEvent): void {
-  void _receiveDirectMessage(targetId, event, {
+  _receiveDirectMessage(targetId, event, {
     raise: raiseDirectMessage,
-    load: (id) => loadData('directMessage', id, { targetId }),
-    open: (id, data) => createPopup('directMessage', id, data, false),
+    open: (id) => openPopup('directMessage', id, { targetId }, false),
   });
 }
 

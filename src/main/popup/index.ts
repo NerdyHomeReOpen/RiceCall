@@ -3,8 +3,20 @@ import type * as Types from '@/types';
 import { modules } from '@/main/modules';
 
 export const initialData = {
-  get: (id: string): unknown | null => {
-    return modules.default.getInitialData(id);
+  // Calls back with null while the data is still being read, and again when it is there. Listens before it asks, so nothing is lost in between.
+  onReceive: (id: string, callback: (data: unknown | null) => void): (() => void) => {
+    let isThere = false;
+
+    const take = () => {
+      if (isThere) return;
+      const data = modules.default.getInitialData(id);
+      isThere = data !== null;
+      callback(data);
+    };
+
+    const unsubscribe = modules.default.listen('initial-data-ready', take);
+    take();
+    return unsubscribe;
   },
 };
 

@@ -101,12 +101,40 @@ for (const count of [5, 50]) {
     const desktop = await openDesktop(t);
     const items = list(count);
     desktop.receive(...items);
+    await desktop.app.settle();
+    assert.deepEqual(desktop.windows(), ['directMessage-other']);
     await desktop.answer();
     assert.deepEqual(desktop.windows(), ['directMessage-other']);
     assert.equal(desktop.reads(), 1);
     assert.deepEqual(desktop.startPage('other'), items);
   });
 }
+
+test('messages that arrive while the window is still empty come once each, in order', async (t) => {
+  const desktop = await openDesktop(t);
+  const items = list(4);
+
+  for (const entry of items) {
+    desktop.receive(entry);
+    await desktop.app.settle();
+  }
+
+  await desktop.answer();
+  assert.deepEqual([desktop.windows(), desktop.reads()], [['directMessage-other'], 1]);
+  assert.deepEqual(desktop.startPage('other'), items);
+});
+
+test('an empty window that is closed does not come back, and its messages are shown with the next one', async (t) => {
+  const desktop = await openDesktop(t);
+  desktop.receive(...list(2));
+  await desktop.app.settle();
+  desktop.close('other');
+  await desktop.answer();
+  assert.deepEqual(desktop.windows(), []);
+  desktop.receive(item('other', 'new'));
+  await desktop.answer();
+  assert.deepEqual(contents(desktop.startPage('other')), ['other-1', 'other-2', 'new']);
+});
 
 test('messages and shakes are kept until the page has loaded, and each comes once', async (t) => {
   const desktop = await openDesktop(t);
@@ -159,15 +187,23 @@ test('a window opened by hand takes over the messages of the one it replaces', a
   assert.deepEqual(contents(desktop.startPage('other')), ['first', 'second']);
 });
 
-test('messages whose window could not open are shown with the next one', async (t) => {
-  const desktop = await openDesktop(t);
-  desktop.receive(item('other', 'first'));
-  await desktop.answer(400);
-  assert.deepEqual(desktop.windows(), []);
-  desktop.receive(item('other', 'second'));
-  await desktop.answer();
-  assert.deepEqual(contents(desktop.startPage('other')), ['first', 'second']);
-});
+for (const next of ['a new message', 'by hand']) {
+  test(`messages of a person who could not be read are shown with the next window: ${next}`, async (t) => {
+    const desktop = await openDesktop(t);
+    desktop.receive(item('other', 'first'));
+    await desktop.answer(400);
+    desktop.receive(item('other', 'second'));
+    await desktop.answer();
+    assert.deepEqual([desktop.windows(), desktop.reads()], [['directMessage-other'], 1]);
+    desktop.close('other');
+
+    if (next === 'by hand') desktop.openByHand('other');
+    else desktop.receive(item('other', 'third'));
+
+    await desktop.answer();
+    assert.deepEqual(contents(desktop.startPage('other')), ['first', 'second', ...(next === 'by hand' ? [] : ['third'])]);
+  });
+}
 
 test('nothing of the previous user is left after a logout', async (t) => {
   const desktop = await openDesktop(t);

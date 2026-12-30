@@ -102,6 +102,7 @@ const LISTEN_CHANNELS = new Set([
   'hot-key-open-main-window',
   'hot-key-toggle-microphone',
   'hot-key-toggle-speaker',
+  'initial-data-ready',
   'input-audio-device',
   'is-always-on-top',
   'is-auto-check-for-updates-enabled',

@@ -3,33 +3,50 @@ import { ipcMain } from 'electron';
 
 import type * as Types from '@/types';
 
+import { toFailureDialog } from '@/utils/failure-message';
 import Logger from '@/utils/logger';
 
-import { closeAllPopups, createPopup, getSettings, popups } from '@/main/electron';
+import { closeAllPopups, createPopup, getSettings, popupData, popups } from '@/main/electron';
 
 import { receiveDirectMessage, takeDirectMessages } from './direct-message-queue';
-import { loadPopupData } from './initial-data-loader';
+import { hasLoader, loadPopupData } from './initial-data-loader';
 
-async function loadData<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>): Promise<Types.PopupInitialData[T] | null> {
-  new Logger('SYSTEM').info(`Opening ${type} Popup(${id})`);
-
-  return await loadPopupData(type, initialData ?? {}, getSettings()).catch((e: unknown) => {
-    new Logger('SYSTEM').error(`Loading ${type} popup data failed: ${e instanceof Error ? e.message : String(e)}`);
-    return null;
-  });
+function isPopupOpen(id: string): boolean {
+  return !!popups[id] && !popups[id].isDestroyed();
 }
 
 // The page of a window that is still loading misses the message, but takes what waits when it starts.
 function raiseDirectMessage(id: string): boolean {
-  if (!popups[id] || popups[id].isDestroyed()) return false;
+  if (!isPopupOpen(id)) return false;
   createPopup('directMessage', id, {}, false);
   popups[id].webContents.send('direct-messages-waiting');
   return true;
 }
 
-export async function openPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>, shouldForce = true): Promise<BrowserWindow | null> {
-  const popupData = await loadData(type, id, initialData);
-  return popupData && (await createPopup(type, id, popupData, shouldForce));
+async function fillPopup<T extends Types.PopupType>(popup: BrowserWindow, type: T, request: Types.PopupOpenData<T>): Promise<void> {
+  const result = await loadPopupData(type, request, getSettings());
+
+  // Closed or replaced in the meantime, so nobody waits for the data or the reason any more.
+  if (popup.isDestroyed()) return;
+
+  if (result.ok) {
+    popupData.set(popup.webContents, result.data);
+    popup.webContents.send('initial-data-ready');
+    return;
+  }
+
+  const dialog = toFailureDialog(result.error);
+  if (dialog) void createPopup('dialogError', 'dialogError', dialog, true);
+}
+
+// A popup that has to read its data opens empty and is filled when the data is there.
+export async function openPopup<T extends Types.PopupType>(type: T, id: string, request: Types.PopupOpenData<T>, shouldForce = true): Promise<BrowserWindow> {
+  new Logger('SYSTEM').info(`Opening ${type} Popup(${id})`);
+  if (!hasLoader(type)) return await createPopup(type, id, request ?? {}, shouldForce);
+  const isRaised = !shouldForce && isPopupOpen(id);
+  const popup = await createPopup(type, id, null, shouldForce);
+  if (!isRaised) void fillPopup(popup, type, request);
+  return popup;
 }
 
 const answers = new WeakMap<WebContents, (answer: Types.PopupAnswer) => void>();
@@ -37,7 +54,7 @@ const answers = new WeakMap<WebContents, (answer: Types.PopupAnswer) => void>();
 // Resolves for the window that asked, so no other window hears the answer.
 async function askPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>): Promise<Types.PopupAnswer> {
   const popup = await openPopup(type, id, initialData);
-  if (!popup || popup.isDestroyed()) return null;
+  if (popup.isDestroyed()) return null;
 
   return await new Promise((resolve) => {
     answers.set(popup.webContents, resolve);
@@ -55,10 +72,9 @@ export function registerPopupHandlers(): void {
   });
 
   ipcMain.on('receive-direct-message', (_, targetId: string, event: Types.DirectMessageEvent) => {
-    void receiveDirectMessage(targetId, event, {
+    receiveDirectMessage(targetId, event, {
       raise: raiseDirectMessage,
-      load: (id) => loadData('directMessage', id, { targetId }),
-      open: (id, data) => void createPopup('directMessage', id, data, false),
+      open: (id) => void openPopup('directMessage', id, { targetId }, false),
     });
   });
 
@@ -67,9 +83,7 @@ export function registerPopupHandlers(): void {
   });
 
   ipcMain.on('close-popup', (_, id: string) => {
-    if (popups[id] && !popups[id].isDestroyed()) {
-      popups[id].close();
-    }
+    if (isPopupOpen(id)) popups[id].close();
   });
 
   ipcMain.on('close-all-popups', () => {
