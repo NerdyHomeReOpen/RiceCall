@@ -11,7 +11,7 @@ for (const count of [5, 50]) {
   test(`${count} messages at once open one window that shows all of them in order`, async (t) => {
     const web = await openWeb(t);
     await web.receive('directMessage', ...list(count));
-    assert.deepEqual(web.windows(), []);
+    assert.deepEqual([web.windows(), web.messages('other')], [['directMessage-other'], null]);
     await web.answer();
     assert.deepEqual(web.windows(), ['directMessage-other']);
     assert.deepEqual(web.messages('other'), contents(list(count)));
@@ -86,14 +86,28 @@ test('after the window is closed, the next one shows only what arrived since', a
   assert.deepEqual(web.messages('other'), ['new']);
 });
 
-test('messages whose window could not open are shown with the next one', async (t) => {
+test('messages of a person who could not be read are shown with the next window', async (t) => {
   const web = await openWeb(t);
   await web.receive('directMessage', message('other', 'first'));
   await web.answer(400);
-  assert.deepEqual(web.windows(), []);
   await web.receive('directMessage', message('other', 'second'));
   await web.answer();
-  assert.deepEqual(web.messages('other'), ['first', 'second']);
+  assert.deepEqual([web.windows(), web.messages('other'), web.reads()], [['directMessage-other'], null, 1]);
+  await web.close('directMessage-other');
+  await web.receive('directMessage', message('other', 'third'));
+  await web.answer();
+  assert.deepEqual(web.messages('other'), ['first', 'second', 'third']);
+});
+
+test('an empty window that is closed does not come back, and its messages are shown with the next one', async (t) => {
+  const web = await openWeb(t);
+  await web.receive('directMessage', ...list(2));
+  await web.close('directMessage-other');
+  await web.answer();
+  assert.deepEqual(web.windows(), []);
+  await web.open('directMessage', 'directMessage-other', { targetId: 'other' });
+  await web.answer();
+  assert.deepEqual(web.messages('other'), ['other-1', 'other-2']);
 });
 
 test('several messages at once keep a window at its end, and count one by one in a window that was scrolled up', async (t) => {

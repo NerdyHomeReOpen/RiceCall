@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type * as Types from '@/types';
 
 import Logger from '@/utils/logger';
+import { showFailure } from '@/utils/show-failure';
 
 import { eventEmitter } from '@/main/event';
 import { answerPopup } from '@/main/popup/web-answers';
@@ -15,7 +16,7 @@ import MaximizedPopup from '@/components/features/maximized-popup';
 import { buildPopup } from '@/components/views/popups/popup-registry';
 
 // A popup that is opened again starts anew, as a new window does on the desktop, although it keeps its id.
-type OpenPopup = Types.Popup & { key: number };
+type OpenPopup = Types.Popup & { key: number; zIndex: number };
 
 interface InAppPopupProviderProps {
   children: ReactNode;
@@ -69,8 +70,21 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
     });
   }, []);
 
+  const fill = useCallback(
+    async (key: number, type: Types.PopupType, load: Types.PopupLoad) => {
+      const result = await load();
+
+      // Closed or replaced in the meantime, so nobody waits for the data or the reason any more.
+      if (!popupsRef.current.some((popup) => popup.key === key)) return;
+
+      if (!result.ok) return showFailure(result.error);
+      updatePopups((prev) => prev.map((popup) => (popup.key === key ? { ...popup, ...buildPopup(popup.id, { type, data: result.data } as Types.PopupData), position: popup.position } : popup)));
+    },
+    [updatePopups],
+  );
+
   const open = useCallback(
-    async (type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true) => {
+    (type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true, load?: Types.PopupLoad) => {
       new Logger('POPUP').info(`Opening ${type} Popup(${id})`);
 
       if (shouldForce) {
@@ -86,8 +100,8 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
         }
       }
 
-      // initialData was loaded for this popup type by main/popup before it was emitted.
-      const popup = buildPopup(id, { type, data: initialData } as Types.PopupData);
+      // main/popup knows whether this popup type needs a load.
+      const popup = buildPopup(id, { type, data: load ? null : initialData } as Types.PopupData | Types.EmptyPopupData);
 
       const screenWidth = window.innerWidth;
       const screenHeight = window.innerHeight;
@@ -96,15 +110,17 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
       const centerX = Math.max(0, (screenWidth - popupWidth) / 2);
       const centerY = Math.max(0, (screenHeight - popupHeight) / 2);
       const key = ++lastKeyRef.current;
-      updatePopups((prev) => [...prev, { ...popup, key, position: { top: centerY, left: centerX } }]);
+      const zIndex = ++topZIndexRef.current;
+      updatePopups((prev) => [...prev, { ...popup, key, zIndex, position: { top: centerY, left: centerX } }]);
+      if (load) void fill(key, type, load);
     },
-    [close, restore, updatePopups],
+    [close, fill, restore, updatePopups],
   );
 
   useEffect(() => {
     eventEmitter.on('open-popup', open);
     const kept = loginPageDialog.take();
-    if (kept) void open(kept.type, kept.type, kept.data);
+    if (kept) open(kept.type, kept.type, kept.data);
 
     return () => {
       eventEmitter.off('open-popup', open);
@@ -199,7 +215,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
           style={{
             top: popup.position.top,
             left: popup.position.left,
-            zIndex: topZIndexRef.current,
+            zIndex: popup.zIndex,
             height: popup.size.height,
             width: popup.size.width,
           }}

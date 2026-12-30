@@ -1,5 +1,6 @@
 import path from 'path';
 import { spawn } from 'child_process';
+import type { WebContents } from 'electron';
 import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net, session } from 'electron';
 import { pathToFileURL } from 'url';
 import type { ProgressInfo, UpdateInfo } from 'electron-updater';
@@ -82,6 +83,10 @@ export let tray: Tray | null = null;
 export let mainWindow: BrowserWindow | null = null;
 export let authWindow: BrowserWindow | null = null;
 export let popups: Record<string, BrowserWindow> = {};
+
+// What each popup shows, null while it is being read. Kept by window, since the next one can take over an ID.
+export const popupData = new WeakMap<WebContents, unknown>();
+
 let _isLogin: boolean = false;
 let _isQuitting: boolean = false;
 let _isUpdateNotified: boolean = false;
@@ -174,7 +179,7 @@ const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
 // A window opens without the focus, but from the tray no other window of the App has it either.
 async function openPopupInFront<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>): Promise<void> {
   const popup = await openPopup(type, id, initialData);
-  popup?.once('ready-to-show', () => popup.focus());
+  popup.once('ready-to-show', () => popup.focus());
 }
 
 function openSystemSetting(): void {
@@ -580,6 +585,22 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
   return authWindow;
 }
 
+async function loadPopupPage(popup: BrowserWindow, type: Types.PopupType, id: string): Promise<void> {
+  try {
+    if (app.isPackaged || !IS_DEVELOPMENT) {
+      await appServe(popup);
+      await popup.loadURL(`${BASE_URI}/popup.html?type=${type}&id=${id}`);
+    } else {
+      await popup.loadURL(`${BASE_URI}/popup?type=${type}&id=${id}`);
+    }
+  } catch (e) {
+    // The load of a window that is closed or replaced ends with an error too.
+    if (popup.isDestroyed()) return;
+
+    new Logger('SYSTEM').error(`Loading the page of ${type} failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
 export async function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true, title?: string): Promise<BrowserWindow> {
   const fullTitle = title ? `${title} · ${MAIN_TITLE}` : VERSION_TITLE;
   const behavior = POPUP_BEHAVIORS[type] ?? { resizable: false, maximizable: false, fullscreenable: false };
@@ -597,7 +618,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     }
   }
 
-  popups[id] = new BrowserWindow({
+  const popup = new BrowserWindow({
     title: fullTitle,
     width: size.width,
     height: size.height,
@@ -622,18 +643,13 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !IS_DEVELOPMENT) {
-    appServe(popups[id]).then(() => {
-      popups[id].loadURL(`${BASE_URI}/popup.html?type=${type}&id=${id}`);
-    });
-  } else {
-    popups[id].loadURL(`${BASE_URI}/popup?type=${type}&id=${id}`);
-  }
-
+  popups[id] = popup;
+  popupData.set(popup.webContents, initialData);
+  void loadPopupPage(popup, type, id);
   ipcMain.removeAllListeners(`get-initial-data?id=${id}`);
 
   ipcMain.on(`get-initial-data?id=${id}`, (event) => {
-    event.returnValue = initialData;
+    event.returnValue = popupData.get(popup.webContents);
   });
 
   popups[id].on('ready-to-show', () => {
@@ -650,9 +666,12 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
 
   popups[id].on('close', (e) => {
     e.preventDefault();
+    const isEmpty = popupData.get(popup.webContents) === null;
     popups[id].destroy();
     delete popups[id];
-    clearDirectMessages(id);
+
+    // Messages that an empty window could not show wait for the next one.
+    if (!isEmpty) clearDirectMessages(id);
   });
 
   reportMaximizedState(popups[id]);

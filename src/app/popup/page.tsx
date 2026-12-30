@@ -44,17 +44,13 @@ const PopupPageComponent: React.FC = React.memo(() => {
   }, []);
 
   useEffect(() => {
-    if (window.location.search) {
-      const params = new URLSearchParams(window.location.search);
-      const type = params.get('type') as Types.PopupType;
-      const id = params.get('id') as string;
-      const initialData = ipc.initialData.get(id);
+    if (!window.location.search) return;
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get('type') as Types.PopupType;
+    const id = params.get('id') as string;
 
-      // initialData was loaded for this popup type by main/popup before the window opened.
-      const popup = buildPopup(id, { type, data: initialData } as Types.PopupData);
-
-      setPopup(popup);
-    }
+    // main/popup loads the data for this popup type.
+    return ipc.initialData.onReceive(id, (data) => setPopup(buildPopup(id, { type, data } as Types.PopupData | Types.EmptyPopupData)));
   }, []);
 
   return (

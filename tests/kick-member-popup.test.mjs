@@ -25,7 +25,7 @@ function stubMainService(t) {
 test('the kick-from-channel popup reads the channel as the operator and the member as the target', async (t) => {
   const requests = stubMainService(t);
   const request = { userId: OPERATOR_ID, targetId: TARGET_ID, serverId: 'server-1', channelId: 'channel-1' };
-  const loaded = await loadPopupData('kickMemberFromChannel', request, SYSTEM_SETTINGS);
+  const { data: loaded } = await loadPopupData('kickMemberFromChannel', request, SYSTEM_SETTINGS);
   assert.deepEqual(requests.find((entry) => entry.path === '/channel').query, { userId: OPERATOR_ID, serverId: 'server-1', channelId: 'channel-1' });
   assert.deepEqual(requests.find((entry) => entry.path === '/member').query, { userId: TARGET_ID, serverId: 'server-1' });
   assert.equal(loaded.member.userId, TARGET_ID);

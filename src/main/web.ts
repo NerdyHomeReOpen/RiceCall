@@ -142,8 +142,9 @@ export function listen<A extends unknown[]>(channel: string, listener: (...args:
   return () => eventEmitter.removeListener(channel, listener as (...args: unknown[]) => void);
 }
 
-export function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true): void {
-  eventEmitter.emit('open-popup', type, id, initialData, shouldForce);
+// With load the popup opens empty and is filled when the data is there.
+export function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true, load?: Types.PopupLoad): void {
+  eventEmitter.emit('open-popup', type, id, initialData, shouldForce, load);
 }
 
 // Only for failures that can end the session; any other dialog belongs to the page being left.

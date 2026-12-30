@@ -109,8 +109,21 @@ function getPopupName(popup: Types.PopupData, t: TFunction): string {
   }
 }
 
-export function buildPopup(id: string, popup: Types.PopupData): Types.Popup {
+// Has the background of a window, which would otherwise be the colour of its frame.
+const EMPTY_POPUP = (
+  <div className="popup-wrapper">
+    <div className="popup-body" />
+  </div>
+);
+
+export function buildPopup(id: string, popup: Types.PopupData | Types.EmptyPopupData): Types.Popup {
   const { title: titleKey, ...config } = POPUP_CONFIGS[popup.type];
+
+  // Every empty popup has the usual header, since the one that some draw themselves needs their data.
+  if (popup.data === null) {
+    return { id, type: popup.type, position: { top: 0, left: 0 }, ...config, hideHeader: false, getTitle: (t) => t(titleKey), node: () => EMPTY_POPUP };
+  }
+
   const render = POPUP_NODES[popup.type] as (id: string, data: Types.PopupInitialData[typeof popup.type]) => React.ReactNode;
 
   return {
