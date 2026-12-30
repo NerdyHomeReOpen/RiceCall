@@ -7,9 +7,9 @@ import { startApp } from './main-process-stubs.mjs';
 
 const TOKEN = `head.${btoa(JSON.stringify({ userId: 'me' }))}.sign`;
 
-async function openDesktop(t) {
+async function openDesktop(t, options) {
   const service = createSlowService();
-  const app = await startApp(t, { token: TOKEN, fetch: service.fetch });
+  const app = await startApp(t, { token: TOKEN, fetch: service.fetch, ...options });
   const created = [];
   app.app.on('web-contents-created', () => created.push(app.windows().at(-1)));
 
@@ -144,33 +144,44 @@ test('two presses leave one window with its data', async (t) => {
   assert.equal(desktop.hints('userInfo'), 1);
 });
 
-test('a window that is replaced or closed while its page loads is no error, any other page that does not load is one', async (t) => {
-  const desktop = await openDesktop(t);
-  const { BrowserWindow } = globalThis.mainProcessStubs.electron;
-  const failures = [];
-
-  // As in Electron: the load of a window that is destroyed ends with an error.
-  BrowserWindow.prototype.loadURL = function (url) {
-    return new Promise((_, reject) => {
-      const fail = () => reject(new Error(`ERR_FAILED (-2) loading '${url}'`));
-      this.once('closed', fail);
-      failures.push(fail);
-    });
-  };
-
-  const errors = () => console.error.mock.calls.map(({ arguments: parts }) => parts.join(' ')).filter((line) => line.includes('ERR_FAILED'));
-  for (let i = 0; i < 2; i++) desktop.open('userInfo');
+test('a window of the installed App loads its own page and no other', async (t) => {
+  const desktop = await openDesktop(t, { isPackaged: true });
+  const loaded = [];
+  globalThis.mainProcessStubs.electron.BrowserWindow.prototype.loadURL = async (url) => void loaded.push(url);
+  for (const type of ['userInfo', 'searchUser']) desktop.open(type, { request: { targetId: 'other' } });
   await desktop.settle();
-  desktop.close('userInfo');
-  await desktop.settle();
-  assert.deepEqual([failures.length, errors()], [2, []]);
-  desktop.open('userInfo');
-  await desktop.settle();
-  failures.at(-1)();
-  await desktop.settle();
-  assert.equal(errors().length, 1);
-  assert.match(errors()[0], /Loading the page of userInfo failed/);
+  assert.deepEqual(loaded, ['app://-/popup.html?type=userInfo&id=userInfo', 'app://-/popup.html?type=searchUser&id=searchUser']);
 });
+
+for (const isPackaged of [true, false]) {
+  test(`a window that is replaced or closed while its page loads is no error, any other page that does not load is one: ${isPackaged ? 'installed' : 'development'}`, async (t) => {
+    const desktop = await openDesktop(t, { isPackaged });
+    const { BrowserWindow } = globalThis.mainProcessStubs.electron;
+    const failures = [];
+
+    // As in Electron: the load of a window that is destroyed ends with an error.
+    BrowserWindow.prototype.loadURL = function (url) {
+      return new Promise((_, reject) => {
+        const fail = () => reject(new Error(`ERR_FAILED (-2) loading '${url}'`));
+        this.once('closed', fail);
+        failures.push(fail);
+      });
+    };
+
+    const errors = () => console.error.mock.calls.map(({ arguments: parts }) => parts.join(' ')).filter((line) => line.includes('ERR_FAILED'));
+    for (let i = 0; i < 2; i++) desktop.open('userInfo');
+    await desktop.settle();
+    desktop.close('userInfo');
+    await desktop.settle();
+    assert.deepEqual([failures.length, errors()], [2, []]);
+    desktop.open('userInfo');
+    await desktop.settle();
+    failures.at(-1)();
+    await desktop.settle();
+    assert.equal(errors().length, 1);
+    assert.match(errors()[0], /Loading the page of userInfo failed/);
+  });
+}
 
 test('two presses give the reason once', async (t) => {
   const desktop = await openDesktop(t);
