@@ -26,7 +26,14 @@ type MainWindowStore = {
   set: (key: 'mainWindowState', state: MainWindowState) => void;
 };
 
+// What was asked for when the window opened, and what it has been since: Electron rounds every edge outwards, from its units to pixels and back, so the two differ wherever the scale of the screen is not 100%.
+type OpenedBounds = { asked: Rectangle; actual: Rectangle };
+
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
+
+function isSame(a: Rectangle, b: Rectangle): boolean {
+  return a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+}
 
 function isReachable({ x, y, width }: Rectangle, area: Rectangle): boolean {
   const reachableWidth = Math.min(x + width, area.x + area.width) - Math.max(x, area.x);
@@ -68,10 +75,13 @@ export class MainWindowStateKeeper {
   }
 
   public watch(window: BrowserWindow): void {
-    // Electron sizes a new window with the scale of the main screen, which is wrong on a screen with another one.
-    if (this.state) window.setBounds(toVisibleBounds(this.state.bounds));
+    const asked = this.state?.bounds ?? window.getBounds();
 
-    const remember = () => this.remember(window);
+    // Electron sizes a new window with the scale of the main screen, which is wrong on a screen with another one. The first window is set as well, so that the next start asks for the same and gets the same.
+    window.setBounds(this.state ? toVisibleBounds(asked) : asked);
+
+    const opened = { asked, actual: window.getBounds() };
+    const remember = () => this.remember(window, opened);
     window.on('resize', remember);
     window.on('move', remember);
     window.on('maximize', remember);
@@ -93,11 +103,12 @@ export class MainWindowStateKeeper {
     }
   }
 
-  // A hidden or minimized window is not where the user put it.
-  private remember(window: BrowserWindow): void {
+  // A hidden or minimized window is not where the user put it. Where it has been since it opened, the user has not moved it, and what was asked for stays: the rounding would make it larger at every start.
+  private remember(window: BrowserWindow, { asked, actual }: OpenedBounds): void {
     if (!window.isVisible() || window.isMinimized()) return;
     const isMaximized = isWindowMaximized(window);
-    this.state = { bounds: isMaximized ? window.getNormalBounds() : window.getBounds(), isMaximized };
+    const bounds = isMaximized ? window.getNormalBounds() : window.getBounds();
+    this.state = { bounds: isSame(bounds, actual) ? asked : bounds, isMaximized };
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.save(), SAVE_DELAY_MS);
   }

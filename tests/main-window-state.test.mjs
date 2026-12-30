@@ -14,9 +14,9 @@ const usePlatform = (t, platform) => {
 };
 
 // The user logs in, and the main window takes the place of the login window.
-async function openMainWindow(t, stored, workAreas = [SCREEN]) {
+async function openMainWindow(t, stored, { workAreas = [SCREEN], pixelRatio = 1 } = {}) {
   t.mock.timers.reset();
-  const app = await startApp(t, { isLoggedIn: false, stored, workAreas, fetch: async () => Response.json({ message: 'ok', data: { token: 'token' } }) });
+  const app = await startApp(t, { isLoggedIn: false, stored, workAreas, pixelRatio, fetch: async () => Response.json({ message: 'ok', data: { token: 'token' } }) });
   await app.loginByHand({ account: 'qa', password: 'password' });
   await app.settle();
   assert.equal(app.mainWindow.isShown, true);
@@ -137,7 +137,88 @@ const PLACES = [
 
 for (const { name, saved, workAreas, expected = saved } of PLACES) {
   test(`a main window that was left ${name} opens where it can be seen`, async (t) => {
-    const app = await openMainWindow(t, { mainWindowState: { bounds: saved, isMaximized: false } }, workAreas);
+    const app = await openMainWindow(t, { mainWindowState: { bounds: saved, isMaximized: false } }, { workAreas });
     assert.deepEqual(placeOf(app), expected);
   });
 }
+
+for (const pixelRatio of [1, 1.25, 1.5, 1.75, 2.25]) {
+  const percent = `${pixelRatio * 100}%`;
+
+  // In pixels. No edge of it is a whole number of units unless the screen is at 100%.
+  const place = { x: 554, y: 247, width: Math.ceil(900 * pixelRatio) + 3, height: Math.ceil(620 * pixelRatio) + 3 };
+
+  // Windows reports the bounds once more when it shows the window, without the user having done anything.
+  const start = async (t, stored) => {
+    const app = await openMainWindow(t, stored, { pixelRatio });
+    app.mainWindow.reportBounds();
+    return app;
+  };
+
+  test(`at ${percent} a window that nobody touches opens the same five times`, async (t) => {
+    let app = await start(t);
+    const first = app.mainWindow.pixels;
+
+    for (let i = 0; i < 5; i++) {
+      app = await start(t, await quit(app));
+      assert.deepEqual(app.mainWindow.pixels, first);
+    }
+  });
+
+  test(`at ${percent} a window that was moved and resized once opens the same five times`, async (t) => {
+    let app = await start(t);
+    app.mainWindow.dragToPixels(place);
+    const saved = await quit(app);
+    const opened = [];
+
+    for (let i = 0; i < 5; i++) {
+      app = await start(t, saved);
+      opened.push(app.mainWindow.pixels);
+      assert.deepEqual(await quit(app), saved);
+    }
+
+    // A place that is no whole number of units cannot be asked for exactly.
+    for (const pixels of opened) {
+      assert.deepEqual(pixels, opened[0]);
+      for (const key of ['x', 'y', 'width', 'height']) assert.ok(Math.abs(pixels[key] - place[key]) < 2 * pixelRatio + 1, `${key}: ${pixels[key]}`);
+    }
+
+    if (pixelRatio === 1) assert.deepEqual(opened[0], place);
+  });
+
+  test(`at ${percent} a window that is maximized and restored after each start goes back to the same size`, async (t) => {
+    usePlatform(t, 'win32');
+    let app = await start(t);
+    app.mainWindow.dragToPixels(place);
+    app = await start(t, await quit(app));
+    const first = app.mainWindow.pixels;
+
+    for (let i = 0; i < 3; i++) {
+      app.mainWindow.maximize();
+      app = await start(t, await quit(app));
+      assert.equal(app.mainWindow.isFilling, true);
+      app.mainWindow.unmaximize();
+      assert.deepEqual(app.mainWindow.pixels, first);
+      app = await start(t, await quit(app));
+      assert.deepEqual([app.mainWindow.isFilling, app.mainWindow.pixels], [false, first]);
+    }
+  });
+
+  test(`at ${percent} a change after a start is saved, also one of a single pixel, and so is the way back`, async (t) => {
+    const app = await start(t, { mainWindowState: { bounds: { x: 100, y: 100, width: 900, height: 620 }, isMaximized: false } });
+    const { pixels } = app.mainWindow;
+    app.mainWindow.dragToPixels({ ...pixels, x: pixels.x - 1 });
+    await app.wait(SAVE_DELAY_MS);
+    assert.equal(app.stored('mainWindowState').bounds.x, 99);
+    app.mainWindow.dragToPixels(pixels);
+    assert.deepEqual((await quit(app)).mainWindowState.bounds, { x: 100, y: 100, width: 900, height: 620 });
+  });
+}
+
+test('a window that had to come onto another screen goes back when its own is there again', async (t) => {
+  const saved = { mainWindowState: { bounds: { x: 2000, y: 60, width: 900, height: 620 }, isMaximized: false } };
+  const moved = await openMainWindow(t, saved);
+  assert.equal(placeOf(moved).x, 1020);
+  moved.mainWindow.reportBounds();
+  assert.equal(placeOf(await openMainWindow(t, await quit(moved), { workAreas: [SCREEN, SECOND_SCREEN] })).x, 2000);
+});
