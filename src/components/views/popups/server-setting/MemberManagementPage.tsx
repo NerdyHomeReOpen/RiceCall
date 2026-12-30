@@ -44,6 +44,9 @@ interface ServerSettingMemberRowProps {
 }
 
 const ServerSettingMemberRow: React.FC<ServerSettingMemberRowProps> = React.memo(({ user, server, member, permissionLevel }) => {
+  // getPermissionText does not draw this again in another language by itself.
+  useTranslation();
+
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
