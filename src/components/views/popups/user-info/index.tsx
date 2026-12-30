@@ -268,7 +268,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   );
 
   const renderServerList = (servers: Types.SharedServer[] | null, hiddenTipKey: string, emptyTipKey: string, renderDetails: (server: Types.SharedServer) => React.ReactNode) => {
-    if (!servers) return renderTip([t(`${hiddenTipKey}.top`), t(`${hiddenTipKey}.bottom`)]);
+    if (!servers) return renderTip(t(hiddenTipKey).split('\n'));
     if (!servers.length) return renderTip([t(emptyTipKey)]);
 
     return (
@@ -389,7 +389,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
           </div>
         )}
         <div className="profile-title">{t('recent-servers')}</div>
-        {renderServerList(recentServers, 'not-public-recent-servers', 'no-recent-servers', renderServerId)}
+        {renderServerList(recentServers, 'hidden-recent-servers', 'no-recent-servers', renderServerId)}
         <div className="profile-title">{t('recent-earned')}</div>
         <BadgeRow badges={target.badges} />
       </div>
@@ -408,8 +408,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
           </div>
         </div>
         {serversView === 'joined'
-          ? renderServerList(joinedServers, 'not-public-joined-servers', 'no-joined-servers', renderServerRole)
-          : renderServerList(favoriteServers, 'not-public-favorite-servers', 'no-favorite-servers', renderServerRole)}
+          ? renderServerList(joinedServers, 'hidden-joined-servers', 'no-joined-servers', renderServerRole)
+          : renderServerList(favoriteServers, 'hidden-favorite-servers', 'no-favorite-servers', renderServerRole)}
       </div>
       <div className="flex-1 min-h-0 px-[19px] pt-[5px] pb-[10px] overflow-x-hidden overflow-y-auto bg-card-background" style={isEditTab ? {} : { display: 'none' }}>
         <div className="grid grid-cols-[190px_190px] gap-x-[20px] gap-y-[18px] leading-[20px] text-text-color-secondary">
