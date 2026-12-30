@@ -15,10 +15,12 @@ export function openAlertDialog(text: string, callback: () => void): void {
 }
 
 export async function openApplyFriend(senderId: Types.User['userId'], receiverId: Types.User['userId']): Promise<void> {
-  const result = await ipc.api.fetchFriendApplication({ receiverId, senderId });
+  // The other one may have asked first. A request of one's own is read by the window that sends it.
+  const result = await ipc.api.fetchFriendApplication({ senderId: receiverId, receiverId: senderId });
+
   if (!result.ok) return showFailure(result.error);
 
-  if (result.data) ipc.popup.open('approveFriend', 'approveFriend', { senderId });
+  if (result.data) ipc.popup.open('approveFriend', 'approveFriend', { senderId: receiverId });
   else ipc.popup.open('applyFriend', 'applyFriend', { senderId, receiverId });
 }
 
