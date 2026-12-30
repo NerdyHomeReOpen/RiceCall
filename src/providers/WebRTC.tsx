@@ -97,8 +97,6 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
 
   useEffect(() => {
     const unsubscribe = ipc.sfuDiagnosis.onRequest(async () => {
-      let info: { transportId?: string; ip?: string; port?: string } | null = null;
-
       try {
         if (!refs.receiveTransportRef.current) {
           new Logger('WEB_RTC').info('Not in a channel, attempting to join one for diagnosis using standard logic...');
@@ -147,42 +145,15 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
         } else {
           new Logger('WEB_RTC').info('Already in an SFU session, reusing existing transport for diagnosis');
         }
-
-        if (refs.receiveTransportRef.current) {
-          for (let retry = 0; retry < 10; retry++) {
-            const stats = await refs.receiveTransportRef.current.getStats();
-
-            stats.forEach((report) => {
-              if (report.type === 'candidate-pair' && report.state === 'succeeded') {
-                info = {
-                  transportId: refs.receiveTransportRef.current?.id,
-                  ip: report.remoteCandidateId ? stats.get(report.remoteCandidateId)?.ip : 'unknown',
-                  port: report.remoteCandidateId ? stats.get(report.remoteCandidateId)?.port : 'unknown',
-                };
-
-                if (!info.ip || info.ip === 'unknown') {
-                  const remoteCandidate = stats.get(report.remoteCandidateId);
-
-                  if (remoteCandidate) {
-                    info.ip = remoteCandidate.ip || remoteCandidate.address;
-                    info.port = remoteCandidate.port;
-                  }
-                }
-              }
-            });
-
-            await new Promise((r) => setTimeout(r, 1000));
-          }
-        }
       } catch (e) {
-        new Logger('WEB_RTC').error(`Error getting stats or joining channel: ${e instanceof Error ? e.message : String(e)}`);
+        new Logger('WEB_RTC').error(`Error joining channel: ${e instanceof Error ? e.message : String(e)}`);
       }
 
-      ipc.sfuDiagnosis.response(info);
+      ipc.sfuDiagnosis.response(refs.sfuAddressRef.current);
     });
 
     return () => unsubscribe();
-  }, [loadServer, refs.receiveTransportRef]);
+  }, [loadServer, refs.receiveTransportRef, refs.sfuAddressRef]);
 
   const contextValue = useMemo(
     () => ({

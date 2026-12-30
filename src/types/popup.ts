@@ -25,7 +25,8 @@ import type {
 type NoData = Record<never, never>;
 
 // message is a translation key; text is a sentence that was translated already. Names go into parameter only, because both are read as Markdown.
-type DialogData = DialogPopupData & { text?: string; error?: Error };
+// With isCancelAnswered the cancel button answers 'cancel'; otherwise it only closes the window, and whoever asked cannot tell the two apart.
+type DialogData = DialogPopupData & { text?: string; error?: Error; isCancelAnswered?: boolean };
 
 // A message for the direct message window; shakeWindow also shakes it.
 export type DirectMessageEvent = { event: 'directMessage' | 'shakeWindow'; message: DirectMessage | DirectMessageNotice };

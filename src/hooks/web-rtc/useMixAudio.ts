@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useRef } from 'react';
 
 import * as ipc from '@/main/ipc';
 
@@ -8,7 +8,7 @@ import Logger from '@/utils/logger';
 
 import { logFailure } from './log-failure';
 import type { SharedRefs } from './useSharedRefs';
-import { detectSpeaking } from './detect-speaking';
+import { createSpeakingCheck } from './detect-speaking';
 
 interface UseMixAudioDependencies {
   initAudioContext: () => Promise<void>;
@@ -24,13 +24,13 @@ export type UseMixAudioResult = {
 };
 
 export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioDependencies): UseMixAudioResult => {
-  const { audioContextRef, inputDestinationRef, inputAnalyserRef, mixNodesRef, recorderGainRef, animationFrameIdsRef, audioProducerRef } = refs;
+  const { audioContextRef, inputDestinationRef, inputAnalyserRef, mixNodesRef, recorderGainRef, speakingChecksRef, audioProducerRef } = refs;
+
+  // Counts every start and stop, so that a choice made for an earlier one is ignored.
+  const mixIdRef = useRef(0);
 
   const removeMixAudio = useCallback(() => {
-    if (animationFrameIdsRef.current['system']) {
-      cancelAnimationFrame(animationFrameIdsRef.current['system']);
-      delete animationFrameIdsRef.current['system'];
-    }
+    delete speakingChecksRef.current['system'];
 
     if (mixNodesRef.current) {
       const { stream, source, gain } = mixNodesRef.current;
@@ -39,7 +39,7 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
       if (stream) stream.getTracks().forEach((t) => t.stop());
       mixNodesRef.current = { stream: null, source: null, gain: null };
     }
-  }, [mixNodesRef, animationFrameIdsRef]);
+  }, [mixNodesRef, speakingChecksRef]);
 
   const initMixAudio = useCallback(
     (systemStream: MediaStream) => {
@@ -64,15 +64,22 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
       sourceNode.connect(gainNode);
       gainNode.connect(inputDestinationRef.current);
       gainNode.connect(inputAnalyserRef.current);
-      if (Store.store.getState().webrtc.isRecording) gainNode.connect(recorderGainRef.current!);
-      const dataArray = new Uint8Array(inputAnalyserRef.current.fftSize) as Uint8Array<ArrayBuffer>;
-      detectSpeaking('system', inputAnalyserRef.current, dataArray, animationFrameIdsRef, audioProducerRef);
+      if (recorderGainRef.current) gainNode.connect(recorderGainRef.current);
+      speakingChecksRef.current['system'] = createSpeakingCheck('system', inputAnalyserRef.current, audioProducerRef);
     },
-    [initAudioContext, removeMixAudio, audioContextRef, inputDestinationRef, inputAnalyserRef, mixNodesRef, recorderGainRef, animationFrameIdsRef, audioProducerRef],
+    [initAudioContext, removeMixAudio, audioContextRef, inputDestinationRef, inputAnalyserRef, mixNodesRef, recorderGainRef, speakingChecksRef, audioProducerRef],
   );
+
+  const stopMixing = useCallback(() => {
+    mixIdRef.current++;
+    ipc.loopbackAudio.disable().catch(logFailure('Disable loopback audio'));
+    removeMixAudio();
+    Store.store.dispatch(Store.setWebRTC({ isMixModeActive: false }));
+  }, [removeMixAudio]);
 
   const startMixing = useCallback(() => {
     if (!Store.store.getState().webrtc.isMicTaken) return;
+    const mixId = ++mixIdRef.current;
     ipc.loopbackAudio.enable().catch(logFailure('Enable loopback audio'));
 
     navigator.mediaDevices
@@ -86,6 +93,8 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
         },
       })
       .then((stream) => {
+        if (mixIdRef.current !== mixId) return stream.getTracks().forEach((track) => track.stop());
+
         for (const track of stream.getVideoTracks()) {
           track.stop();
           stream.removeTrack(track);
@@ -96,16 +105,11 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
       .catch((e: unknown) => {
         const errorMessage = e instanceof Error ? e.message : String(e);
         new Logger('WEB_RTC').error(`Error capturing audio from system: ${errorMessage}`);
+        if (mixIdRef.current === mixId) stopMixing();
       });
 
     Store.store.dispatch(Store.setWebRTC({ isMixModeActive: true }));
-  }, [initMixAudio]);
-
-  const stopMixing = useCallback(() => {
-    ipc.loopbackAudio.disable().catch(logFailure('Disable loopback audio'));
-    removeMixAudio();
-    Store.store.dispatch(Store.setWebRTC({ isMixModeActive: false }));
-  }, [removeMixAudio]);
+  }, [initMixAudio, stopMixing]);
 
   const toggleMixMode = useCallback(() => {
     if (Store.store.getState().webrtc.isMixModeActive) stopMixing();

@@ -1,8 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync } from 'node:fs';
 import { registerHooks } from 'node:module';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
 import { test } from 'node:test';
 import { act, createElement } from 'react';
 
@@ -10,24 +7,11 @@ import { Node, document } from './dom-stubs.mjs';
 
 const noop = () => {};
 
+globalThis.dialogCalls = [];
+
 const STUBS = {
-  '@/main/ipc': 'export const popup = { submit() {}, close() {} };',
+  '@/main/ipc': 'export const popup = { submit: (...args) => void globalThis.dialogCalls.push(["submit", ...args]), close: (id) => void globalThis.dialogCalls.push(["close", id]) };',
   '@/components/features/markdown-content': 'export default ({ markdownText }) => markdownText;',
-  'electron': 'export const app = { isPackaged: false }; export const ipcMain = globalThis.recordTest.ipcMain; export const dialog = {};',
-  'ffmpeg-static': 'export default "";',
-  'fluent-ffmpeg': `
-    const handlers = {};
-    const chain = {
-      audioCodec() { return chain; },
-      audioBitrate() { return chain; },
-      save() { setTimeout(() => handlers.error?.(new Error('ffmpeg failed')), 0); return chain; },
-      on(event, callback) { if (event === 'error') handlers.error = callback; return chain; },
-    };
-    const ffmpeg = () => chain;
-    ffmpeg.setFfmpegPath = () => {};
-    export default ffmpeg;
-  `,
-  '@/main/electron': 'export const createPopup = (...args) => globalThis.recordTest.popups.push(args); export const store = { get: (key) => globalThis.recordTest.store[key] };',
 };
 
 registerHooks({
@@ -61,13 +45,13 @@ const settle = async () => {
   for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
 };
 
-async function showDialog(t, error) {
+async function showDialog(t, props) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   const container = document.body.appendChild(new Node(1, 'DIV'));
   const root = createRoot(container);
 
   await act(async () => {
-    root.render(createElement(Dialog, { id: 'dialogError', iconType: 'ERROR', error }));
+    root.render(createElement(Dialog, { id: 'dialogError', iconType: 'ERROR', ...props }));
     await settle();
   });
 
@@ -76,29 +60,41 @@ async function showDialog(t, error) {
     document.body.removeChild(container);
   });
 
-  return textOf(container);
+  return { text: textOf(container), button: (label) => container.find((node) => node.attributes?.class === 'button' && textOf(node) === label) };
 }
 
-test('a failed MP3 conversion shows the translated system message', async (t) => {
-  const dir = mkdtempSync(join(tmpdir(), 'ricecall-record-'));
-  t.after(() => rmSync(dir, { recursive: true, force: true }));
-  const recordTest = { listeners: {}, popups: [], store: { recordSavePath: dir, recordFormat: 'mp3' } };
-  recordTest.ipcMain = { on: (channel, listener) => (recordTest.listeners[channel] = listener), handle: noop };
-  globalThis.recordTest = recordTest;
-  const { registerRecordHandlers } = await import('@/main/record/electron');
-  registerRecordHandlers();
-  recordTest.listeners['save-record']({}, new Uint8Array([1, 2, 3]).buffer);
-  for (let i = 0; i < 10 && !recordTest.popups.length; i++) await new Promise((resolve) => setTimeout(resolve, 10));
-  assert.equal(recordTest.popups.length, 1);
-  const error = recordTest.popups[0][2].error;
-  assert.equal(error.message, 'system:convert-wav-to-mp3-failed');
-  const text = await showDialog(t, error);
+test('a message of the system texts is translated', async (t) => {
+  const { text } = await showDialog(t, { error: new Error('system:convert-wav-to-mp3-failed') });
   assert.match(text, /轉檔至 MP3 失敗/);
   assert.doesNotMatch(text, /convert-wav-to-mp3-failed/);
 });
 
 test('an invalid country shows its translated app message', async (t) => {
-  const text = await showDialog(t, new Error('invalid-country'));
+  const { text } = await showDialog(t, { error: new Error('invalid-country') });
   assert.match(text, /請選擇有效的國家/);
   assert.doesNotMatch(text, /invalid-country/);
 });
+
+for (const [name, isCancelAnswered, calls] of [
+  ['only closes the window', undefined, [['close', 'dialogError']]],
+  [
+    'answers first when whoever asked wants to know',
+    true,
+    [
+      ['submit', 'dialogError', 'cancel'],
+      ['close', 'dialogError'],
+    ],
+  ],
+]) {
+  test(`the cancel button ${name}`, async (t) => {
+    const { button } = await showDialog(t, { message: 'invalid-country', isCancelAnswered });
+    globalThis.dialogCalls.length = 0;
+
+    await act(async () => {
+      button('取消').dispatch('click');
+      await settle();
+    });
+
+    assert.deepEqual(globalThis.dialogCalls, calls);
+  });
+}

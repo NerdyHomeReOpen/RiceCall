@@ -2,8 +2,13 @@ import { useRef } from 'react';
 import type { RefObject } from 'react';
 import * as mediasoupClient from 'mediasoup-client';
 
+import type * as Types from '@/types';
+
+import type { RecordedAudio } from '@/utils/recorded-audio';
+
 export type SharedRefs = {
-  animationFrameIdsRef: RefObject<{ [userId: string]: number }>;
+  // What looks whether somebody speaks, by their ID.
+  speakingChecksRef: RefObject<{ [userId: string]: () => void }>;
   audioContextRef: RefObject<AudioContext | null>;
   audioProducerRef: RefObject<mediasoupClient.types.Producer<mediasoupClient.types.AppData> | null>;
   speakerRef: RefObject<HTMLAudioElement | null>;
@@ -20,17 +25,19 @@ export type SharedRefs = {
   deviceRef: RefObject<mediasoupClient.types.Device>;
   sendTransportRef: RefObject<mediasoupClient.types.Transport<mediasoupClient.types.AppData> | null>;
   receiveTransportRef: RefObject<mediasoupClient.types.Transport<mediasoupClient.types.AppData> | null>;
+  // Where the voice connection of the channel goes, also when it does not get there.
+  sfuAddressRef: RefObject<Types.SfuDiagnosisInfo | null>;
   consumersRef: RefObject<{ [producerId: string]: mediasoupClient.types.Consumer<mediasoupClient.types.AppData> }>;
   isMicrophoneAmplificationEnabledRef: RefObject<boolean>;
   inputAudioDeviceRef: RefObject<string | null>;
   isEchoCancellationEnabledRef: RefObject<boolean>;
   isNoiseCancellationEnabledRef: RefObject<boolean>;
-  recordBuffersRef: RefObject<{ left: Float32Array<ArrayBufferLike>; right: Float32Array<ArrayBufferLike> }[]>;
+  recordedAudioRef: RefObject<RecordedAudio | null>;
   recordTimerRef: RefObject<NodeJS.Timeout | null>;
 };
 
 export const useSharedRefs = (): SharedRefs => {
-  const animationFrameIdsRef = useRef<{ [userId: string]: number }>({});
+  const speakingChecksRef = useRef<{ [userId: string]: () => void }>({});
   const audioContextRef = useRef<AudioContext | null>(null);
   const audioProducerRef = useRef<mediasoupClient.types.Producer | null>(null);
   const speakerRef = useRef<HTMLAudioElement | null>(null);
@@ -66,23 +73,17 @@ export const useSharedRefs = (): SharedRefs => {
   const deviceRef = useRef<mediasoupClient.Device>(new mediasoupClient.Device());
   const sendTransportRef = useRef<mediasoupClient.types.Transport | null>(null);
   const receiveTransportRef = useRef<mediasoupClient.types.Transport | null>(null);
+  const sfuAddressRef = useRef<Types.SfuDiagnosisInfo | null>(null);
   const consumersRef = useRef<{ [producerId: string]: mediasoupClient.types.Consumer }>({});
   const isMicrophoneAmplificationEnabledRef = useRef<boolean>(false);
   const inputAudioDeviceRef = useRef<string | null>(null);
   const isEchoCancellationEnabledRef = useRef<boolean>(false);
   const isNoiseCancellationEnabledRef = useRef<boolean>(false);
-
-  const recordBuffersRef = useRef<
-    {
-      left: Float32Array<ArrayBufferLike>;
-      right: Float32Array<ArrayBufferLike>;
-    }[]
-  >([]);
-
+  const recordedAudioRef = useRef<RecordedAudio | null>(null);
   const recordTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   return {
-    animationFrameIdsRef,
+    speakingChecksRef,
     audioContextRef,
     audioProducerRef,
     speakerRef,
@@ -99,12 +100,13 @@ export const useSharedRefs = (): SharedRefs => {
     deviceRef,
     sendTransportRef,
     receiveTransportRef,
+    sfuAddressRef,
     consumersRef,
     isMicrophoneAmplificationEnabledRef,
     inputAudioDeviceRef,
     isEchoCancellationEnabledRef,
     isNoiseCancellationEnabledRef,
-    recordBuffersRef,
+    recordedAudioRef,
     recordTimerRef,
   };
 };

@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 
 import type * as Types from '@/types';
 
@@ -8,8 +8,9 @@ import * as Store from '@/store';
 
 import Logger from '@/utils/logger';
 
+import { logFailure } from './log-failure';
 import type { SharedRefs } from './useSharedRefs';
-import { detectSpeaking } from './detect-speaking';
+import { createSpeakingCheck } from './detect-speaking';
 import { getPreviousVolume } from './previous-volume';
 
 interface UseMicAudioDependencies {
@@ -34,7 +35,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     inputDestinationRef,
     inputAnalyserRef,
     micNodesRef,
-    animationFrameIdsRef,
+    recorderGainRef,
+    speakingChecksRef,
     isMicrophoneAmplificationEnabledRef,
     inputAudioDeviceRef,
     isEchoCancellationEnabledRef,
@@ -42,11 +44,11 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     audioProducerRef,
   } = refs;
 
+  // Counts every request for the microphone and every release, so that a stream that comes too late is closed.
+  const micRequestIdRef = useRef(0);
+
   const removeMicAudio = useCallback(() => {
-    if (animationFrameIdsRef.current['user']) {
-      cancelAnimationFrame(animationFrameIdsRef.current['user']);
-      delete animationFrameIdsRef.current['user'];
-    }
+    delete speakingChecksRef.current['user'];
 
     if (micNodesRef.current) {
       const { stream, source, gain } = micNodesRef.current;
@@ -57,15 +59,11 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
     }
 
     Store.store.dispatch(Store.setSpeakingId({ id: 'user', isSpeaking: false }));
-  }, [animationFrameIdsRef, micNodesRef]);
+  }, [speakingChecksRef, micNodesRef]);
 
   const initMicAudio = useCallback(
     async (stream: MediaStream) => {
-      if (!audioContextRef.current || !inputDestinationRef.current || !inputAnalyserRef.current) {
-        await initAudioContext();
-        return await initMicAudio(stream);
-      }
-
+      if (!audioContextRef.current || !inputDestinationRef.current || !inputAnalyserRef.current) return;
       removeMicAudio();
 
       stream.getAudioTracks().forEach((track) => {
@@ -80,8 +78,8 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
       sourceNode.connect(gainNode);
       gainNode.connect(inputDestinationRef.current);
       gainNode.connect(inputAnalyserRef.current);
-      const dataArray = new Uint8Array(inputAnalyserRef.current.fftSize) as Uint8Array<ArrayBuffer>;
-      detectSpeaking('user', inputAnalyserRef.current, dataArray, animationFrameIdsRef, audioProducerRef);
+      if (recorderGainRef.current) gainNode.connect(recorderGainRef.current);
+      speakingChecksRef.current['user'] = createSpeakingCheck('user', inputAnalyserRef.current, audioProducerRef);
       const newTrack = inputDestinationRef.current.stream.getAudioTracks()[0];
 
       if (audioProducerRef.current && !audioProducerRef.current.closed && newTrack) {
@@ -93,12 +91,14 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
         }
       }
     },
-    [removeMicAudio, initAudioContext, audioContextRef, inputDestinationRef, inputAnalyserRef, micNodesRef, isMicrophoneAmplificationEnabledRef, animationFrameIdsRef, audioProducerRef],
+    [removeMicAudio, audioContextRef, inputDestinationRef, inputAnalyserRef, micNodesRef, recorderGainRef, isMicrophoneAmplificationEnabledRef, speakingChecksRef, audioProducerRef],
   );
 
-  const startSpeaking = useCallback(() => {
-    navigator.mediaDevices
-      .getUserMedia({
+  const openMicrophone = useCallback(async () => {
+    const requestId = ++micRequestIdRef.current;
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
         audio: {
           channelCount: 2,
           echoCancellation: isEchoCancellationEnabledRef.current,
@@ -106,21 +106,39 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
           autoGainControl: false,
           ...(inputAudioDeviceRef.current ? { deviceId: { exact: inputAudioDeviceRef.current } } : {}),
         },
-      })
-      .then((stream) => initMicAudio(stream))
-      .catch((e: unknown) => {
-        const errorMessage = e instanceof Error ? e.message : String(e);
-        new Logger('WEB_RTC').error(`Start microphone failed: ${errorMessage}`);
       });
 
+      if (!audioContextRef.current) await initAudioContext();
+
+      if (micRequestIdRef.current !== requestId) {
+        stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
+
+      Store.store.dispatch(Store.setWebRTC({ isMicAvailable: true }));
+      await initMicAudio(stream);
+    } catch (e) {
+      logFailure('Start microphone')(e);
+
+      // The microphone from before still works when another one cannot be had. The user keeps the mic, which also carries the mixed sound.
+      if (micRequestIdRef.current !== requestId || micNodesRef.current.stream) return;
+
+      Store.store.dispatch(Store.setWebRTC({ isMicAvailable: false }));
+      void ipc.popup.open('dialogError', 'dialogError', { message: 'message:microphone-unavailable' });
+    }
+  }, [initAudioContext, initMicAudio, audioContextRef, micNodesRef, isEchoCancellationEnabledRef, isNoiseCancellationEnabledRef, inputAudioDeviceRef]);
+
+  const startSpeaking = useCallback(() => {
+    void openMicrophone();
     Store.store.dispatch(Store.setWebRTC({ isMicTaken: true }));
-  }, [initMicAudio, isEchoCancellationEnabledRef, isNoiseCancellationEnabledRef, inputAudioDeviceRef]);
+  }, [openMicrophone]);
 
   const stopSpeaking = useCallback(() => {
+    micRequestIdRef.current++;
     removeMicAudio();
 
     // The key can still be held. Its release comes too late for the next time the mic is taken.
-    Store.store.dispatch(Store.setWebRTC({ isMicTaken: false, isSpeakKeyPressed: false }));
+    Store.store.dispatch(Store.setWebRTC({ isMicTaken: false, isMicAvailable: true, isSpeakKeyPressed: false }));
   }, [removeMicAudio]);
 
   const pressSpeakKey = useCallback(() => {

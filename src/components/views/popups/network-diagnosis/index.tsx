@@ -114,12 +114,12 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
     updateStage('sfuInfo', 'active');
 
     try {
-      const unsubscribe = ipc.sfuDiagnosis.onResponse((info: { ip?: string; port?: number } | null) => {
+      const unsubscribe = ipc.sfuDiagnosis.onResponse((info) => {
         unsubscribe();
 
         if (info?.ip) {
           const sfuIp = info.ip;
-          addLog(`SFU Connected: ${sfuIp}:${info.port ?? ''}`);
+          addLog(`SFU found: ${sfuIp}:${info.port ?? ''}`);
           updateStage('sfuInfo', 'completed');
           updateStage('sfuTest', 'active');
           addLog(`Starting diagnosis for SFU: ${sfuIp}`);
@@ -148,11 +148,10 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
             setIsTesting(false);
           });
         } else {
-          addLog('No active SFU connection found.');
-          updateStage('sfuInfo', 'completed');
-          updateStage('sfuTest', 'active');
-          addLog('Skipping SFU test (no active connection).');
-          updateStage('sfuTest', 'completed');
+          addLog('No SFU found.');
+          updateStage('sfuInfo', 'failed');
+          addLog('Skipping SFU test.');
+          updateStage('sfuTest', 'failed');
           setActiveTab('reports');
           addLog(t('diagnosis-finished'));
           setIsTesting(false);

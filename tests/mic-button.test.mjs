@@ -60,6 +60,7 @@ async function openButton(t, width, language = 'short') {
   const page = await draw(t, createElement(MicButton));
 
   return {
+    text: () => page.text(),
     size: () => page.all(isText)[0].style.fontSize,
     speak: (next) => act(async () => void (await i18next.changeLanguage(next))),
     resize: (next) =>
@@ -102,4 +103,15 @@ test('the text for somebody on the mic has its own size', async (t) => {
   assert.equal(button.size(), '14px');
   await act(async () => store.dispatch(actions.setQueueMembers([])));
   assert.equal(button.size(), '16px');
+});
+
+test('without a microphone the button does not say that the user is speaking', async (t) => {
+  t.after(() => store.dispatch(actions.setWebRTC({ isMicAvailable: true, isMixModeActive: false })));
+  const button = await openButton(t, 125);
+  await act(async () => void store.dispatch(actions.setQueueMembers([{ userId: 'me', position: 0 }])));
+  assert.doesNotMatch(button.text(), /mic-unavailable/);
+  await act(async () => void store.dispatch(actions.setWebRTC({ isMicAvailable: false })));
+  assert.match(button.text(), /mic-unavailable/);
+  await act(async () => void store.dispatch(actions.setWebRTC({ isMixModeActive: true })));
+  assert.match(button.text(), /speaking-with-mix|press-key-to-speak/);
 });
