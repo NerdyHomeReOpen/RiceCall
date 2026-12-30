@@ -296,6 +296,7 @@ const ipcRendererHandlers = {
   fetchNotifications: (...args) => ipcRenderer.invoke('fetch-notifications', ...args),
   fetchAnnouncements: (...args) => ipcRenderer.invoke('fetch-announcements', ...args),
   fetchRecommendServers: (...args) => ipcRenderer.invoke('fetch-recommend-servers', ...args),
+  fetchDirectMessageConversations: () => ipcRenderer.invoke('fetch-direct-message-conversations'),
   fetchDirectMessages: (...args) => ipcRenderer.invoke('fetch-direct-messages', ...args),
   fetchChannelMessages: (...args) => ipcRenderer.invoke('fetch-channel-messages', ...args),
   uploadImage: (...args) => ipcRenderer.invoke('upload-image', ...args),

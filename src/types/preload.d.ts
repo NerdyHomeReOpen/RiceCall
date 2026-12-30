@@ -123,6 +123,7 @@ export type IpcRendererHandlers = {
   fetchNotifications: (params: { region: Types.Locale }) => Promise<ApiResult<Types.Notification[]>>;
   fetchAnnouncements: (params: { region: Types.Locale }) => Promise<ApiResult<Types.Announcement[]>>;
   fetchRecommendServers: (params: { region: Types.Locale }) => Promise<ApiResult<Types.RecommendServer[]>>;
+  fetchDirectMessageConversations: () => Promise<ApiResult<Types.MyDirectMessageConversation[]>>;
   fetchDirectMessages: (params: { targetId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<ApiResult<Types.HistoryPage | null>>;
   fetchChannelMessages: (params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<ApiResult<Types.HistoryPage | null>>;
   uploadImage: (params: {
