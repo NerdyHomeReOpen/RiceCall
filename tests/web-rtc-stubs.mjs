@@ -6,6 +6,9 @@ const settings = { getInputAudioDevice: '', getOutputAudioDevice: '', getSpeakin
 const listeners = new Map();
 const gains = [];
 
+// What the App made of the sound of the browser: every node, what the audio thread reports to, and every player with its device.
+export const sound = { nodes: [], worklets: [], players: [], samples: 128 };
+
 let stored = {};
 
 const localStorage = {
@@ -18,26 +21,46 @@ const localStorage = {
 const ipcRenderer = new Proxy(
   {
     listen: (channel, callback) => {
-      listeners.set(channel, callback);
-      return () => listeners.delete(channel);
+      listeners.set(channel, (listeners.get(channel) ?? new Set()).add(callback));
+      return () => listeners.get(channel).delete(callback);
     },
   },
   { get: (target, name) => target[name] ?? (() => settings[name]) },
 );
 
 class AudioNodeStub {
-  stream = { getAudioTracks: () => [] };
-  connect = noop;
-  disconnect = noop;
-  getByteTimeDomainData = noop;
+  stream = { getAudioTracks: () => [{}] };
+  targets = new Set();
+
+  constructor() {
+    sound.nodes.push(this);
+  }
+
+  connect = (target) => void this.targets.add(target);
+  disconnect = () => void this.targets.clear();
+  getByteTimeDomainData = (data) => void data.fill(sound.samples);
+}
+
+class AudioWorkletNodeStub extends AudioNodeStub {
+  port = { onmessage: null };
+
+  constructor(context, name) {
+    super();
+    this.name = name;
+    sound.worklets.push(this);
+  }
 }
 
 class AudioContextStub {
+  sampleRate = 48000;
   audioWorklet = { addModule: async () => {} };
   close = async () => {};
   createAnalyser = () => new AudioNodeStub();
   createMediaStreamDestination = () => new AudioNodeStub();
-  createMediaStreamSource = () => new AudioNodeStub();
+
+  createMediaStreamSource(stream) {
+    return Object.assign(new AudioNodeStub(), { source: stream });
+  }
 
   createGain = () => {
     const node = Object.assign(new AudioNodeStub(), { gain: { value: 1 } });
@@ -51,7 +74,13 @@ class AudioStub {
   play = async () => {};
   pause = noop;
   remove = noop;
-  setSinkId = async () => {};
+
+  constructor(source = 'voice') {
+    this.source = source;
+    sound.players.push(this);
+  }
+
+  setSinkId = async (deviceId) => void (this.deviceId = deviceId);
 }
 
 const document = { nodeType: 9, addEventListener: noop, removeEventListener: noop, body: { appendChild: noop } };
@@ -75,6 +104,7 @@ const globals = {
   localStorage,
   navigator: { userAgent: 'Chrome/142.0.0.0 Electron/39.0.0', mediaDevices: { getUserMedia: async () => ({ getTracks: () => [], getAudioTracks: () => [] }) } },
   AudioContext: AudioContextStub,
+  AudioWorkletNode: AudioWorkletNodeStub,
   Audio: AudioStub,
   requestAnimationFrame: () => 1,
   cancelAnimationFrame: noop,
@@ -90,9 +120,9 @@ const { default: WebRTCProvider, useWebRTC } = await import('@/providers/WebRTC'
 const { setWebRTC, store } = await import('@/store');
 const initialState = store.getState().webrtc;
 
-// Calls the App's listener as an event of the main process or the socket would.
+// Calls the App's listeners as an event of the main process or the socket would.
 export function emitToApp(event, ...args) {
-  listeners.get(event)?.(...args);
+  listeners.get(event)?.forEach((callback) => callback(...args));
 }
 
 export async function mount(t, element) {

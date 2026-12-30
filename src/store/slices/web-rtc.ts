@@ -5,6 +5,8 @@ import type * as Types from '@/types';
 
 export interface WebRTCState {
   isMicTaken: boolean;
+  // false while the mic is taken without a microphone that could be opened.
+  isMicAvailable: boolean;
   isSpeakKeyPressed: boolean;
   isMixModeActive: boolean;
   isMicMuted: boolean;
@@ -26,6 +28,7 @@ export interface WebRTCState {
 
 const initialState: WebRTCState = {
   isMicTaken: false,
+  isMicAvailable: true,
   isSpeakKeyPressed: false,
   isMixModeActive: false,
   isMicMuted: false,

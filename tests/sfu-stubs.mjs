@@ -161,7 +161,8 @@ class MainServiceStub {
       const id = this.createId(payload.direction);
       this.transports.set(id, { direction: payload.direction });
       const producers = [...this.producers].filter(([, { userId }]) => userId !== ME).map(([producerId, { userId }]) => ({ id: producerId, kind: 'audio', userId }));
-      return { ok: true, data: payload.direction === 'recv' ? { id, producers } : { id } };
+      const iceCandidates = [{ address: '203.0.113.7', port: 40000 }];
+      return { ok: true, data: payload.direction === 'recv' ? { id, iceCandidates, producers } : { id, iceCandidates } };
     }
 
     if (!this.transports.has(payload.transportId)) return NOT_FOUND;
@@ -228,11 +229,12 @@ export async function openVoice(t, { mutedById = {} } = {}) {
     sendTransportRef: ref(null),
     receiveTransportRef: ref(null),
     consumersRef: ref({}),
+    sfuAddressRef: ref(null),
     audioContextRef: ref(new AudioContext()),
     outputDestinationRef: ref({}),
     masterGainNodeRef: ref({ gain: { value: 1 } }),
     speakerNodesRef: ref({}),
-    animationFrameIdsRef: ref({}),
+    speakingChecksRef: ref({}),
     speakerRef: ref(null),
   };
 
@@ -395,6 +397,7 @@ export async function openVoice(t, { mutedById = {} } = {}) {
         .map(({ producerId }) => producerId),
     // The own voice reaches Main Service.
     isSendConnected: () => refs.sendTransportRef.current?.connectionState === 'connected' && service.getProducerIds(ME).length === 1,
+    sfuAddress: () => refs.sfuAddressRef.current,
     openTransports: () => transports.filter(({ closed }) => !closed).map(({ id }) => id),
     isMicTaken: () => store.getState().webrtc.isMicTaken,
     countMicrophoneStarts: () => microphoneStarts,

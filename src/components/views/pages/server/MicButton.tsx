@@ -66,6 +66,7 @@ const MicButton: React.FC = React.memo(() => {
   const isQueueControlled = useAppSelector((state) => state.queueMembers.data.some((q) => q.isQueueControlled), shallowEqual);
   const isSpeakKeyPressed = useAppSelector((state) => state.webrtc.isSpeakKeyPressed, shallowEqual);
   const isMixModeActive = useAppSelector((state) => state.webrtc.isMixModeActive, shallowEqual);
+  const isMicAvailable = useAppSelector((state) => state.webrtc.isMicAvailable);
   const isMicMuted = useAppSelector((state) => state.webrtc.isMicMuted, shallowEqual);
   const volumeLevel = useAppSelector((state) => state.webrtc.volumeLevel, shallowEqual);
   const [speakingMode, setSpeakingMode] = useState<Types.SpeakingMode>('key');
@@ -88,6 +89,7 @@ const MicButton: React.FC = React.memo(() => {
     if (isQueuing) return t('in-queue-position', { '0': queuePosition });
     if (currentChannel.properties.isVoiceMuted) return t('mic-forbidden');
     if (isControlled) return t('mic-controlled');
+    if (!isMicAvailable && !isMixModeActive) return t('mic-unavailable');
 
     if (speakingMode === 'key' && !isSpeakKeyPressed) {
       return t('press-key-to-speak', { '0': speakingKey });

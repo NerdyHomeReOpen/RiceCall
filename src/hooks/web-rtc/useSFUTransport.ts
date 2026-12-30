@@ -81,7 +81,7 @@ export const useSFUTransport = (
   refs: SharedRefs,
   { initAudioContext, initSpeakerAudio, removeSpeakerAudio, startSpeaking, stopSpeaking, releaseSpeakKey }: UseSFUTransportDependencies,
 ): UseSFUTransportResult => {
-  const { audioProducerRef, inputDestinationRef, bitrateRef, deviceRef, sendTransportRef, receiveTransportRef, consumersRef } = refs;
+  const { audioProducerRef, inputDestinationRef, bitrateRef, deviceRef, sendTransportRef, receiveTransportRef, sfuAddressRef, consumersRef } = refs;
   const currentChannelIdRef = useRef<string | null>(null);
 
   // Counts every joining and leaving, so that the work for an earlier one notices that it is over.
@@ -233,8 +233,9 @@ export const useSFUTransport = (
     pendingConsumersRef.current.clear();
     receiveTransportRef.current?.close();
     receiveTransportRef.current = null;
+    sfuAddressRef.current = null;
     Object.keys(consumersRef.current).forEach(closeConsumer);
-  }, [closeConsumer, stopConsumerTimer, receiveTransportRef, consumersRef]);
+  }, [closeConsumer, stopConsumerTimer, receiveTransportRef, sfuAddressRef, consumersRef]);
 
   const openSend = useCallback(
     async (channelId: string, { isCurrent, watch }: Attempt) => {
@@ -321,14 +322,16 @@ export const useSFUTransport = (
       const options = await requestTransport('recv', channelId, isCurrent);
       if (!options) return;
       const transport = deviceRef.current.createRecvTransport(options);
+      const [{ address, port }] = options.iceCandidates;
       receiveTransportRef.current = transport;
+      sfuAddressRef.current = { ip: address, port };
       watch(transport);
       connectThroughSocket(transport, receiveKeeper);
       const producerIds = new Set([...(options.producers ?? []).map(({ id }) => id), ...announcedProducersRef.current]);
       announcedProducersRef.current.clear();
       for (const producerId of producerIds) void consumeWithRetries(producerId, channelId);
     },
-    [consumeWithRetries, closeReceiveTransport, requestTransport, deviceRef, receiveTransportRef, receiveKeeper],
+    [consumeWithRetries, closeReceiveTransport, requestTransport, deviceRef, receiveTransportRef, sfuAddressRef, receiveKeeper],
   );
 
   const startReceive = useCallback(async (channelId: string) => await receiveKeeper.start((attempt) => openReceive(channelId, attempt)), [receiveKeeper, openReceive]);

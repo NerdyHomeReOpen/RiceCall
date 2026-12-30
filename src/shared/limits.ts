@@ -13,7 +13,17 @@ export const USER_NAME_MIN_LENGTH = 1;
 export const USER_NAME_MAX_LENGTH = 32;
 export const USER_NAME_PATTERN = /^[A-Za-z0-9\u4e00-\u9fa5]+$/;
 export const SERVER_SLOGAN_MAX_LENGTH = 100;
+export const SERVER_DESCRIPTION_MAX_LENGTH = 200;
 export const SERVER_APPLY_NOTICE_MAX_LENGTH = 200;
+
+// The note sent with a friend application, a member application or an invitation.
+export const REQUEST_NOTE_MAX_LENGTH = 200;
+
+export const FRIEND_NOTE_MAX_LENGTH = 255;
+
+// The announcements of a server and of a channel, counted in UTF-8 bytes like the TEXT column they are stored in.
+export const ANNOUNCEMENT_MAX_BYTES = 65_535;
+
 export const GUEST_TEXT_WAIT_MAX_SECONDS = 9999;
 export const GUEST_TEXT_GAP_MAX_SECONDS = 9999;
 export const FRIEND_GROUP_MAX_COUNT = 20;

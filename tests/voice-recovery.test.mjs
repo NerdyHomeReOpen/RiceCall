@@ -286,3 +286,15 @@ for (const [name, end] of Object.entries(ENDS)) {
     });
   }
 }
+
+// The diagnosis of the connection asks for it.
+test('the address of the voice server is known while the user is in a channel, also when nobody speaks and the connection is broken', async (t) => {
+  const voice = await openVoice(t);
+  assert.equal(voice.sfuAddress(), null);
+  await voice.enter();
+  assert.deepEqual(voice.sfuAddress(), { ip: '203.0.113.7', port: 40000 });
+  await voice.breakTransport('recv');
+  assert.deepEqual(voice.sfuAddress(), { ip: '203.0.113.7', port: 40000 });
+  await voice.leave();
+  assert.equal(voice.sfuAddress(), null);
+});

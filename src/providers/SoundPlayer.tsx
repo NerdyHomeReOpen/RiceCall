@@ -4,6 +4,7 @@ import React, { createContext, useContext, useEffect, useRef, useCallback, useMe
 import * as ipc from '@/main/ipc';
 
 import Logger from '@/utils/logger';
+import { setOutputDevice } from '@/utils/output-device';
 
 interface SoundPlayerContextType {
   playSound: (sound: 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage' | 'startSpeaking' | 'stopSpeaking', shouldForce?: boolean) => void;
@@ -41,53 +42,20 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
       audioRef.current = null;
     }
 
-    if (sound === 'enterVoiceChannel') {
-      if (!isEnterVoiceChannelSoundEnabledRef.current && !shouldForce) return;
-      audioRef.current = new Audio('/sounds/JoinVoiceChannel.mp3');
-      audioRef.current.setSinkId(outputDeviceIdRef.current || '');
-      audioRef.current.volume = 0.5;
-      audioRef.current.play();
-    }
+    const { source, isEnabledRef } = {
+      enterVoiceChannel: { source: '/sounds/JoinVoiceChannel.mp3', isEnabledRef: isEnterVoiceChannelSoundEnabledRef },
+      leaveVoiceChannel: { source: '/sounds/LeaveVoiceChannel.mp3', isEnabledRef: isLeaveVoiceChannelSoundEnabledRef },
+      receiveChannelMessage: { source: '/sounds/ReceiveChannelMsg.mp3', isEnabledRef: isReceiveChannelMessageSoundEnabledRef },
+      receiveDirectMessage: { source: '/sounds/ReceiveDirectMsg.mp3', isEnabledRef: isReceiveDirectMessageSoundEnabledRef },
+      startSpeaking: { source: '/sounds/MicKeyDown.mp3', isEnabledRef: isStartSpeakingSoundEnabledRef },
+      stopSpeaking: { source: '/sounds/MicKeyUp.mp3', isEnabledRef: isStopSpeakingSoundEnabledRef },
+    }[sound];
 
-    if (sound === 'leaveVoiceChannel') {
-      if (!isLeaveVoiceChannelSoundEnabledRef.current && !shouldForce) return;
-      audioRef.current = new Audio('/sounds/LeaveVoiceChannel.mp3');
-      audioRef.current.setSinkId(outputDeviceIdRef.current || '');
-      audioRef.current.volume = 0.5;
-      audioRef.current.play();
-    }
-
-    if (sound === 'receiveChannelMessage') {
-      if (!isReceiveChannelMessageSoundEnabledRef.current && !shouldForce) return;
-      audioRef.current = new Audio('/sounds/ReceiveChannelMsg.mp3');
-      audioRef.current.setSinkId(outputDeviceIdRef.current || '');
-      audioRef.current.volume = 0.5;
-      audioRef.current.play();
-    }
-
-    if (sound === 'receiveDirectMessage') {
-      if (!isReceiveDirectMessageSoundEnabledRef.current && !shouldForce) return;
-      audioRef.current = new Audio('/sounds/ReceiveDirectMsg.mp3');
-      audioRef.current.setSinkId(outputDeviceIdRef.current || '');
-      audioRef.current.volume = 0.5;
-      audioRef.current.play();
-    }
-
-    if (sound === 'startSpeaking') {
-      if (!isStartSpeakingSoundEnabledRef.current && !shouldForce) return;
-      audioRef.current = new Audio('/sounds/MicKeyDown.mp3');
-      audioRef.current.setSinkId(outputDeviceIdRef.current || '');
-      audioRef.current.volume = 0.5;
-      audioRef.current.play();
-    }
-
-    if (sound === 'stopSpeaking') {
-      if (!isStopSpeakingSoundEnabledRef.current && !shouldForce) return;
-      audioRef.current = new Audio('/sounds/MicKeyUp.mp3');
-      audioRef.current.setSinkId(outputDeviceIdRef.current || '');
-      audioRef.current.volume = 0.5;
-      audioRef.current.play();
-    }
+    if (!isEnabledRef.current && !shouldForce) return;
+    audioRef.current = new Audio(source);
+    setOutputDevice(audioRef.current, outputDeviceIdRef.current || '');
+    audioRef.current.volume = 0.5;
+    audioRef.current.play();
   }, []);
 
   useEffect(() => {

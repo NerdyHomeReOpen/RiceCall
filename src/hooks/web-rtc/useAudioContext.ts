@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
 
+import * as ipc from '@/main/ipc';
+
 import * as Store from '@/store';
 
 import Logger from '@/utils/logger';
+import { setOutputDevice } from '@/utils/output-device';
 
 import { logFailure } from './log-failure';
 import type { SharedRefs } from './useSharedRefs';
@@ -27,10 +30,24 @@ class RecorderProcessor extends AudioWorkletProcessor {
 }
 
 registerProcessor('recorder-processor', RecorderProcessor);
+
+class ClockProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this.count = 0;
+  }
+
+  process() {
+    if (++this.count % 6 === 0) this.port.postMessage(null);
+    return true;
+  }
+}
+
+registerProcessor('clock-processor', ClockProcessor);
 `;
 
 export const useAudioContext = (refs: SharedRefs): UseAudioContextResult => {
-  const { audioContextRef, inputDestinationRef, outputDestinationRef, recorderDestinationRef, inputAnalyserRef, masterGainNodeRef, speakerRef } = refs;
+  const { audioContextRef, inputDestinationRef, outputDestinationRef, recorderDestinationRef, inputAnalyserRef, masterGainNodeRef, speakerRef, speakingChecksRef } = refs;
   const initPromiseRef = useRef<Promise<void> | null>(null);
 
   const initAudioContext = useCallback(async (): Promise<void> => {
@@ -61,7 +78,14 @@ export const useAudioContext = (refs: SharedRefs): UseAudioContextResult => {
       masterGainNodeRef.current = audioContext.createGain();
       masterGainNodeRef.current.gain.value = Store.store.getState().webrtc.speakerVolume / 100;
       masterGainNodeRef.current.connect(outputDestinationRef.current!);
+
+      // Some 60 times a second. A page in the background gets no animation frames and slower timers, but the audio thread goes on.
+      const clock = new AudioWorkletNode(audioContext, 'clock-processor');
+
+      clock.port.onmessage = () => Object.values(speakingChecksRef.current).forEach((check) => check());
+      clock.connect(outputDestinationRef.current);
       speakerRef.current = new Audio();
+      setOutputDevice(speakerRef.current, ipc.systemSettings.outputAudioDevice.get());
       speakerRef.current.srcObject = outputDestinationRef.current.stream;
       speakerRef.current.volume = 1;
       speakerRef.current.autoplay = true;
@@ -76,7 +100,7 @@ export const useAudioContext = (refs: SharedRefs): UseAudioContextResult => {
     });
 
     return initPromiseRef.current;
-  }, [audioContextRef, inputDestinationRef, outputDestinationRef, recorderDestinationRef, inputAnalyserRef, masterGainNodeRef, speakerRef]);
+  }, [audioContextRef, inputDestinationRef, outputDestinationRef, recorderDestinationRef, inputAnalyserRef, masterGainNodeRef, speakerRef, speakingChecksRef]);
 
   useEffect(() => {
     const initAudioOnInteraction = () => {

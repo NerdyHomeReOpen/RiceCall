@@ -1,18 +1,17 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-globalThis.requestAnimationFrame = () => 1;
 globalThis.window ??= {};
 
-const { detectSpeaking } = await import('@/hooks/web-rtc/detect-speaking');
+const { createSpeakingCheck } = await import('@/hooks/web-rtc/detect-speaking');
 const { store } = await import('@/store');
 
 // As a browser gives the samples: from 0 to 255, rounded down, with 128 in the middle.
 const toByte = (sample) => Math.max(0, Math.min(255, Math.floor(128 * (1 + sample))));
 
 function isSpeaking(samples) {
-  const analyser = { getByteTimeDomainData: (data) => void samples.forEach((sample, index) => (data[index] = toByte(sample))) };
-  detectSpeaking('ann', analyser, new Uint8Array(samples.length), { current: {} }, { current: null });
+  const analyser = { fftSize: samples.length, getByteTimeDomainData: (data) => void samples.forEach((sample, index) => (data[index] = toByte(sample))) };
+  createSpeakingCheck('ann', analyser, { current: null })();
   return !!store.getState().webrtc.speakingById.ann;
 }
 
