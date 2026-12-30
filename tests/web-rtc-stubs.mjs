@@ -98,7 +98,9 @@ export function emitToApp(event, ...args) {
 export async function mount(t, element) {
   const root = createRoot({ nodeType: 1, tagName: 'DIV', ownerDocument: document, addEventListener: noop, removeEventListener: noop });
   await act(async () => root.render(element));
-  t.after(() => act(async () => root.unmount()));
+  const unmount = () => act(async () => root.unmount());
+  t.after(unmount);
+  return unmount;
 }
 
 // Opens the App with what an earlier run left in localStorage.

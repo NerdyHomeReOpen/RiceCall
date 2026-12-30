@@ -114,8 +114,8 @@ export type MainServiceHttp = {
   '/user-setting': Get<{ userId: string }, MyUserSetting | null>;
   '/user/search': Get<{ query: string }, User[]>;
   '/ip-monitor': Get<Record<string, never>, Record<string, number>>;
-  '/ip-data-by-ip': Get<{ ip: string }, Record<string, unknown[]>>;
-  '/ip-data-by-user-id': Get<{ userId: string }, Record<string, unknown[]>>;
+  '/ip-data-by-ip': Get<{ ip: string }, Record<string, { userId: string; timestamp: string }[]>>;
+  '/ip-data-by-user-id': Get<{ userId: string }, Record<string, { userId: string; timestamp: string }[]>>;
 };
 
 export type MainServiceGetPath = HttpGetPath<MainServiceHttp>;

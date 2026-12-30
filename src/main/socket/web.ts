@@ -126,13 +126,7 @@ export async function socketEmit<T extends keyof Types.ClientToServerEventsWithA
   event: T,
   payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
 ): Promise<ApiResult<ReturnType<Types.ClientToServerEventsWithAck[T]>>> {
-  new Logger('SOCKET').info(`Socket emitting ${event}`);
-  const ack = await emitWithRetry<ReturnType<Types.ClientToServerEventsWithAck[T]>>(() => socket, event, payload, EMIT_EVENT_METHODS[event]);
-
-  if (ack.ok) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
-  else new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
-
-  return ack;
+  return await emitWithRetry<ReturnType<Types.ClientToServerEventsWithAck[T]>>(() => socket, event, payload, EMIT_EVENT_METHODS[event]);
 }
 
 // The page listens now, and lets the connection begin that a login before it has prepared. A reloaded page starts with modules of its own.
