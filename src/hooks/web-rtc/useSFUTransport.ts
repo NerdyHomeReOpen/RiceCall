@@ -129,7 +129,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       try {
         consumer.close();
-      } catch {}
+      } catch {
+        // The consumer is forgotten and its audio removed below either way.
+      }
 
       delete consumersRef.current[producerId];
       removeSpeakerAudio(userId);
@@ -150,7 +152,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
         try {
           old.close();
-        } catch {}
+        } catch {
+          // The old transport is no longer in use; the one created below replaces it.
+        }
       }
 
       const transportResult = await ipc.socket.emit('createSfuTransport', { direction: 'send', channelId });
@@ -264,7 +268,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
         try {
           producer.close();
-        } catch {}
+        } catch {
+          // The transport has already closed its producer, so nothing is left to release.
+        }
       });
 
       producer.on('trackended', () => {
@@ -273,7 +279,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
         try {
           producer.close();
-        } catch {}
+        } catch {
+          // A producer whose track has ended sends no sound, so leaving it open does no harm.
+        }
       });
 
       audioProducerRef.current = producer;
@@ -326,7 +334,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
         try {
           old.close();
-        } catch {}
+        } catch {
+          // The old transport is no longer in use; the one created below replaces it.
+        }
       }
 
       for (const producerId of Object.keys(consumersRef.current)) {
@@ -335,7 +345,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
         try {
           consumer.close();
-        } catch {}
+        } catch {
+          // The consumer is forgotten and its audio removed below either way.
+        }
 
         if (typeof userId === 'string') removeSpeakerAudio(userId);
       }
@@ -455,7 +467,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       try {
         oldProducer.close();
-      } catch {}
+      } catch {
+        // Closing the transport below closes its producer too.
+      }
     }
 
     if (sendTransportRef.current) {
@@ -464,7 +478,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       try {
         old.close();
-      } catch {}
+      } catch {
+        // Nothing uses the old transport any more; the next setupSend creates its own.
+      }
     }
   }, [sendTransportRef, audioProducerRef]);
 
@@ -484,7 +500,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       try {
         consumer.close();
-      } catch {}
+      } catch {
+        // Closing the transport below closes its consumers too.
+      }
 
       if (typeof userId === 'string') removeSpeakerAudio(userId);
     }
@@ -497,7 +515,9 @@ export const useSFUTransport = (refs: SharedRefs, { initAudioContext, initSpeake
 
       try {
         old.close();
-      } catch {}
+      } catch {
+        // Nothing uses the old transport any more; the next setupReceive creates its own.
+      }
     }
   }, [receiveTransportRef, consumersRef, removeSpeakerAudio]);
 

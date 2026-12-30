@@ -31,10 +31,17 @@ const eslintConfig = [
     },
   },
   {
+    files: ['src/**'],
+    rules: {
+      'no-empty': 'error',
+    },
+  },
+  {
     // Synced from RiceCallBlueprint/shared/ by scripts/sync-shared.mjs.
     files: ['src/shared/**'],
     rules: {
       '@typescript-eslint/consistent-type-imports': 'off',
+      'no-empty': 'off',
     },
   },
   {
