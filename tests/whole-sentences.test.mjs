@@ -62,7 +62,7 @@ test('the group of the user is in the sentence as it is called', async () => {
 
 test('an invitation has the name of the group where the language wants it, as it is called', async (t) => {
   for (const name of NAMES) {
-    window.ipcRenderer.searchServer = async () => ({ ok: true, data: [getDefaultServer({ serverId: 'server', name })] });
+    window.ipcRenderer.searchServer = async () => ({ ok: true, data: [getDefaultServer({ serverId: 'server', displayId: '1', name })] });
     const page = await draw(t, createElement(ActionLink, { href: 'ricecall://join?serverDisplayId=1' }));
     const [shown] = page.all((node) => node.nodeName === 'BDI' && node.ownText === name);
     assert.ok(shown.attributes.class.includes('text-text-link'), name);
@@ -169,7 +169,7 @@ test('the end of a block and the time of yesterday are in the order of the langu
 
 // Without it, the parts of a sentence from right to left are put in a row from left to right.
 test('a sentence with something else in it has the direction of its own words', async (t) => {
-  window.ipcRenderer.searchServer = async () => ({ ok: true, data: [getDefaultServer({ name: 'Group' })] });
+  window.ipcRenderer.searchServer = async () => ({ ok: true, data: [getDefaultServer({ displayId: '1', name: 'Group' })] });
   const chat = await openWindow(t, 'directMessage', { target: { ...other, isVerified: true } });
   const invitation = await draw(t, createElement(ActionLink, { href: 'ricecall://join?serverDisplayId=1' }));
   const around = (node) => node.parentNode.attributes.dir;

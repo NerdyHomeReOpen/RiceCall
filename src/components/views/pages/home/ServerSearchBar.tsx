@@ -10,6 +10,7 @@ import { useLoading } from '@/providers/Loading';
 
 import { useAppSelector } from '@/hooks/useStore';
 
+import { findServerByDisplayId } from '@/utils/find-server';
 import { showFailure } from '@/utils/show-failure';
 
 import SearchResultItem from './SearchResultItem';
@@ -63,15 +64,18 @@ const ServerSearchBar: React.FC = React.memo(() => {
         return Number(bHasId) - Number(aHasId);
       });
 
-      const { exact, personal, related } = sorted.reduce<{ exact: Types.Server | null; personal: Types.Server[]; related: Types.Server[] }>(
+      const exact = findServerByDisplayId(sorted, query);
+
+      const { personal, related } = sorted.reduce<{ personal: Types.Server[]; related: Types.Server[] }>(
         (grouped, server) => {
-          if (server.specialId === query || server.displayId === query) grouped.exact = server;
-          else if (servers.some((personalServer) => personalServer.serverId === server.serverId)) grouped.personal.push(server);
+          if (server === exact) return grouped;
+
+          if (servers.some((personalServer) => personalServer.serverId === server.serverId)) grouped.personal.push(server);
           else grouped.related.push(server);
 
           return grouped;
         },
-        { exact: null, personal: [], related: [] },
+        { personal: [], related: [] },
       );
 
       setExactMatch(exact);
@@ -124,7 +128,11 @@ const ServerSearchBar: React.FC = React.memo(() => {
 
   const handleSearchInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key !== 'Enter' || !exactMatch) return;
-    selectServer(exactMatch);
+
+    // The results of an earlier search stay until the next ones are there.
+    const isStillWanted = findServerByDisplayId([exactMatch], e.currentTarget.value) !== null;
+
+    if (isStillWanted) selectServer(exactMatch);
   };
 
   const handleClearSearchInputButtonClick = () => {
@@ -152,9 +160,8 @@ const ServerSearchBar: React.FC = React.memo(() => {
 
       ipc.api.searchServer({ query: serverDisplayId }).then((result) => {
         if (!result.ok) return showFailure(result.error);
-        const target = result.data.find((s) => s.specialId === serverDisplayId || s.displayId === serverDisplayId);
-        if (!target) return;
-        selectServer(target);
+        const target = findServerByDisplayId(result.data, serverDisplayId);
+        if (target) selectServer(target);
       });
     });
 
