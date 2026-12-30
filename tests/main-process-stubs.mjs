@@ -19,12 +19,12 @@ const SOURCE = new URL('../src/', import.meta.url).href;
 registerHooks({
   resolve: (specifier, context, nextResolve) => {
     const start = context.parentURL?.match(/[?&]start=\d+/)?.[0].slice(1);
-    if (start && STUBS[specifier]) return { url: `stub:${specifier}?${start}`, format: 'module', shortCircuit: true };
+    if (start && STUBS[specifier]) return { url: `main-stub:${specifier}?${start}`, format: 'module', shortCircuit: true };
     const resolved = nextResolve(specifier, context);
     const isOwnFile = start && resolved.url.startsWith(SOURCE) && !resolved.url.includes(start);
     return isOwnFile ? { ...resolved, url: `${resolved.url}${resolved.url.includes('?') ? '&' : '?'}${start}` } : resolved;
   },
-  load: (url, context, nextLoad) => (url.startsWith('stub:') ? { format: 'module', source: STUBS[url.slice('stub:'.length, url.indexOf('?'))], shortCircuit: true } : nextLoad(url, context)),
+  load: (url, context, nextLoad) => (url.startsWith('main-stub:') ? { format: 'module', source: STUBS[url.slice('main-stub:'.length, url.indexOf('?'))], shortCircuit: true } : nextLoad(url, context)),
 });
 
 export const SOCKET_RECONNECT_DELAY_MS = 1000;

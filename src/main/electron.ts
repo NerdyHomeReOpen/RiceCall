@@ -46,7 +46,7 @@ import { convertDefaultFontSize } from '@/main/system-settings/default-font-size
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTextFieldHandlers } from '@/main/text-field/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
-import { isWindowMaximized, maximizeWindow, registerWindowHandlers } from '@/main/window/electron';
+import { isWindowMaximized, maximizeWindow, registerWindowHandlers, reportMaximizedState } from '@/main/window/electron';
 import { YOUTUBE_EMBED_FILTER, createEmbedRefererListener } from '@/main/window/embed-referer';
 import { MAIN_WINDOW_MIN_SIZE, MainWindowStateKeeper } from '@/main/window/main-window-state';
 import { createWindowOpenHandler } from '@/main/window/open-handler';
@@ -495,6 +495,7 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
   }
 
   mainWindowState.watch(mainWindow);
+  reportMaximizedState(mainWindow);
 
   mainWindow.on('focus', () => {
     mainWindow?.flashFrame(false);
@@ -503,14 +504,6 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
   mainWindow.on('close', (e) => {
     e.preventDefault();
     mainWindow?.hide();
-  });
-
-  mainWindow.on('maximize', () => {
-    mainWindow?.webContents.send('maximize');
-  });
-
-  mainWindow.on('unmaximize', () => {
-    mainWindow?.webContents.send('unmaximize');
   });
 
   mainWindow.webContents.on('did-finish-load', () => {
@@ -662,13 +655,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     clearDirectMessages(id);
   });
 
-  popups[id].on('maximize', () => {
-    popups[id]?.webContents.send('maximize');
-  });
-
-  popups[id].on('unmaximize', () => {
-    popups[id]?.webContents.send('unmaximize');
-  });
+  reportMaximizedState(popups[id]);
 
   popups[id].webContents.on('did-finish-load', () => {
     popups[id]?.webContents.navigationHistory.clear();

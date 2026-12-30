@@ -53,5 +53,8 @@ export async function connect(app, browserWindow) {
   // In Node the main process shares the globals by which this would find out where it runs.
   Object.defineProperty(modules, 'default', { value: exposed.ipcRenderer });
 
-  return { actions: await import(`../src/actions/popup.ts?${query}`), ipc: await import(`../src/main/ipc.ts?${query}`) };
+  // A file of the source with the modules of this window.
+  const load = (file) => import(`../src/${file}?${query}`);
+
+  return { actions: await load('actions/popup.ts'), ipc: await load('main/ipc.ts'), load };
 }
