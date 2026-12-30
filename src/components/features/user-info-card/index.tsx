@@ -135,7 +135,7 @@ const UserInfoCard: React.FC<UserInfoCardProps> = React.memo(({ x, y, direction,
             <div className="flex flex-col gap-[5px]">
               <div className="flex items-center justify-between">
                 <div className="truncate text-text-vip-name">{member.name}</div>
-                <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} showTooltip={false} />
+                <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} />
               </div>
               <div className={`vip-icon-big vip-${member.vip}`} />
               <div className="text-text-warning">{t('vip-upgrade-boost-message', { '0': vipBoost.toString() })}</div>

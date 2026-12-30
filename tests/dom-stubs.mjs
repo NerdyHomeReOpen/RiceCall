@@ -127,9 +127,10 @@ export class Node {
     return !!node && (node === this || this === document || this.contains(node.parentNode));
   }
 
-  // Knows selectors like [name] only.
+  // Knows selectors like [name] and .name only.
   closest(selector) {
-    return selector.slice(1, -1) in this.attributes ? this : (this.parentNode?.closest(selector) ?? null);
+    const isMatch = selector.startsWith('.') ? this.attributes.class?.split(' ').includes(selector.slice(1)) : selector.slice(1, -1) in this.attributes;
+    return isMatch ? this : (this.parentNode?.closest(selector) ?? null);
   }
 
   addEventListener(type, listener, options) {

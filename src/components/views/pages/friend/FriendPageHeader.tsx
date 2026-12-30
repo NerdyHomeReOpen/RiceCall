@@ -93,7 +93,7 @@ const FriendPageHeader: React.FC = React.memo(() => {
       <div className="flex shrink-0 flex-col w-[240px] pt-[2px] pl-[3px]">
         <div className="flex gap-[7px] h-[22px]">
           <div className="min-w-[16px] h-[16px] bg-[url('/im/LV.png')]" />
-          <LevelIcon level={user.level} xp={user.xp} requiredXp={user.requiredXp} showTooltip={true} />
+          <LevelIcon level={user.level} xp={user.xp} requiredXp={user.requiredXp} />
           <div className="min-w-[16px] h-[16px] ml-[35px] bg-[url('/silver_pea.png')]" />
           <div className="leading-[16px] text-text-bottom-bar">{userWealth}</div>
           {userHasVip && <div className={`vip-icon vip-${user.vip} ml-[42px]`} />}

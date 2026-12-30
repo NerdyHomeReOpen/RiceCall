@@ -320,7 +320,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
         <div className="flex shrink-0 gap-[3px] items-center max-w-full h-[27px] px-[20px] mt-[3px]">
           <p className="min-w-0 truncate text-[19px] leading-[27px] cursor-text select-text [-webkit-app-region:no-drag]">{target.name}</p>
           {target.vip > 0 && <div className={`vip-icon vip-${target.vip}`} />}
-          <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} showTooltip={true} />
+          <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} />
           {target.isVerified ? (
             <div
               className="shrink-0 w-[17px] h-[16px] [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover"
