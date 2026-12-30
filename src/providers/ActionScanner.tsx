@@ -13,6 +13,9 @@ type ActionScannerContextType = {
   setIsManualIdling: (value: boolean) => void;
 };
 
+// As buildKey and the settings write them.
+const MODIFIER_NAMES: Record<string, string | undefined> = { Control: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Meta: 'Cmd' };
+
 const ActionScannerContext = createContext<ActionScannerContextType | null>(null);
 
 export const useActionScanner = (): ActionScannerContextType => {
@@ -30,6 +33,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
   const isCheckingIdleRef = useRef<boolean>(false);
   const idleMinutes = useRef<number>(0);
   const speakingKeyRef = useRef<string>('v');
+  const speakingCodeRef = useRef<string>('');
   const openMainWindowKeyRef = useRef<string>('F1');
   const increaseVolumeKeyRef = useRef<string>('Ctrl+m');
   const decreaseVolumeKeyRef = useRef<string>('Shift+m');
@@ -138,6 +142,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
 
       switch (mk) {
         case speakingKeyRef.current:
+          speakingCodeRef.current = e.code;
           startSpeak();
           break;
         case openMainWindowKeyRef.current:
@@ -158,15 +163,13 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
       }
     };
 
+    // Any part of a combination ends it. The code of a key stays the same when another one is held with it, its name does not.
     const onKeyUp = (e: KeyboardEvent) => {
-      if (new Set(['Shift', 'Control', 'Alt', 'Meta']).has(e.key)) return;
-      const mk = buildKey(e);
+      const modifier = MODIFIER_NAMES[e.key];
+      const isPartOfCombination = !!modifier && speakingKeyRef.current.split('+').includes(modifier);
 
-      switch (mk) {
-        case speakingKeyRef.current:
-          stopSpeak();
-          break;
-      }
+      // macOS does not report the release of another key while Command is held.
+      if (e.code === speakingCodeRef.current || isPartOfCombination || e.key === 'Meta') stopSpeak();
     };
 
     // TODO(backlog#6): Use system event instead of window event

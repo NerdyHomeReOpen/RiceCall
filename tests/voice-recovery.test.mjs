@@ -187,6 +187,74 @@ test('somebody who spoke in the channel before is not asked for in the next one'
   assert.equal(voice.openTransports().length, 1);
 });
 
+// The listener hears the others all the time, so nothing but the one voice may be asked for again.
+test('the voice of one speaker that could not be had is asked for until it is there, without the others', async (t) => {
+  const { voice, wait } = await openWithTimers(t);
+  await voice.speak('ann');
+  voice.service.failing = 'createSfuConsumer';
+  await voice.speak('ben');
+
+  for (const delay of RETRY_DELAYS_MS) {
+    const before = voice.service.countRequests('createSfuConsumer');
+    await wait(delay - 1);
+    assert.equal(voice.service.countRequests('createSfuConsumer'), before);
+    await wait(1);
+    assert.equal(voice.service.countRequests('createSfuConsumer'), before + 1);
+    assert.deepEqual(voice.hears(), ['ann']);
+  }
+
+  voice.service.failing = null;
+  await wait(RETRY_DELAYS_MS.at(-1));
+  assert.deepEqual(voice.hears(), ['ann', 'ben']);
+  assert.equal(voice.service.countRequests('createSfuTransport', 'recv'), 1);
+  const { length } = voice.service.requests;
+  await wait(60_000);
+  assert.equal(voice.service.requests.length, length);
+});
+
+test('a speaker of the first list is asked for again too', async (t) => {
+  const { voice, wait } = await openWithTimers(t);
+  await voice.speak('ann');
+  voice.service.failing = 'createSfuConsumer';
+  await voice.breakTransport('recv', 'failed');
+  await wait(RETRY_DELAYS_MS[0]);
+  assert.deepEqual(voice.hears(), []);
+  voice.service.failing = null;
+  await wait(RETRY_DELAYS_MS[0]);
+  assert.deepEqual(voice.hears(), ['ann']);
+  assert.equal(voice.service.countRequests('createSfuTransport', 'recv'), 2);
+});
+
+for (const [name, end] of Object.entries({
+  'they stop speaking': (voice) => voice.stopSpeaking('ben'),
+  'the user leaves': (voice) => voice.leave(),
+})) {
+  test(`the voice of a speaker is not asked for again once ${name}`, async (t) => {
+    const { voice, wait } = await openWithTimers(t);
+    voice.service.failing = 'createSfuConsumer';
+    await voice.speak('ben');
+    await end(voice);
+    const { length } = voice.service.requests;
+    await wait(60_000);
+    assert.equal(voice.service.requests.length, length);
+  });
+}
+
+test('the voice of a user who changes the channel twice at once is set up only in the last one', async (t) => {
+  const voice = await openVoice(t);
+  await voice.enter();
+  await voice.takeMic();
+  const release = voice.service.hold('createSfuTransport');
+  await voice.enter('channel-2');
+  await voice.enter('channel-3');
+  const { length } = voice.service.requests;
+  await release();
+  const later = voice.service.requests.slice(length);
+  assert.deepEqual([...new Set(later.filter(({ event }) => event === 'createSfuTransport').map(({ channelId }) => channelId))], ['channel-3']);
+  assert.equal(voice.service.getProducerIds(ME).length, 1);
+  assert.equal(voice.service.countRequests('createSfuTransport', 'send'), 2);
+});
+
 const ENDS = {
   'leaves the channel': (voice) => voice.leave(),
   'goes to another channel': (voice) => voice.enter('channel-2'),

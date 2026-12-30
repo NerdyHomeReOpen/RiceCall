@@ -18,6 +18,15 @@ const RETRY_DELAYS_MS = [2000, 4000, 6000];
 
 const CONNECT_TIMEOUT_MS = 10_000;
 
+export function getRetryDelay(failureCount: number): number {
+  return RETRY_DELAYS_MS[Math.min(failureCount, RETRY_DELAYS_MS.length - 1)];
+}
+
+// The first failures are written down in full, so a break of hours does not fill the log.
+export function isFailureLogged(failureCount: number): boolean {
+  return failureCount <= RETRY_DELAYS_MS.length;
+}
+
 // Keeps one direction of the voice connected from start to stop. Whatever ends the connection, or keeps it from being made, leads to the next attempt.
 export class TransportKeeper {
   private open: OpenTransport | null = null;
@@ -41,9 +50,9 @@ export class TransportKeeper {
     this.clearTimers();
   }
 
-  // After the first attempts only the line of retryLater is left, so a break of hours does not fill the log.
+  // After the first attempts only the line of retryLater is left.
   public isQuiet(): boolean {
-    return this.failureCount > RETRY_DELAYS_MS.length;
+    return !isFailureLogged(this.failureCount);
   }
 
   public log(message: string): void {
@@ -93,7 +102,7 @@ export class TransportKeeper {
   // The transport stays as it is until then, since the browser can still bring it back.
   private retryLater(reason: string): void {
     if (this.retryTimer) return;
-    const delay = RETRY_DELAYS_MS[Math.min(this.failureCount, RETRY_DELAYS_MS.length - 1)];
+    const delay = getRetryDelay(this.failureCount);
     this.failureCount++;
     new Logger('WEB_RTC').warn(`Retrying ${this.direction} transport in ${delay}ms (attempt ${this.failureCount}): ${reason}`);
     this.waitForRetry(delay);

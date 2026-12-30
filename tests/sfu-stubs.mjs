@@ -246,6 +246,7 @@ export async function openVoice(t, { mutedById = {} } = {}) {
       store.dispatch(setWebRTC({ isMicTaken: true }));
     },
     stopSpeaking: () => store.dispatch(setWebRTC({ isMicTaken: false })),
+    releaseSpeakKey: () => {},
   };
 
   let hook;
