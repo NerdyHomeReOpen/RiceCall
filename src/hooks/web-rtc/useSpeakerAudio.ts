@@ -61,11 +61,6 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
       }
 
       removeSpeakerAudio(userId);
-
-      stream.getAudioTracks().forEach((track) => {
-        track.enabled = !Store.store.getState().webrtc.mutedById[userId];
-      });
-
       const sourceNode = audioContextRef.current.createMediaStreamSource(stream);
       const gainNode = audioContextRef.current.createGain();
       gainNode.gain.value = 1;
