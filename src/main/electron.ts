@@ -587,12 +587,10 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
 
 async function loadPopupPage(popup: BrowserWindow, type: Types.PopupType, id: string): Promise<void> {
   try {
-    if (app.isPackaged || !IS_DEVELOPMENT) {
-      await appServe(popup);
-      await popup.loadURL(`${BASE_URI}/popup.html?type=${type}&id=${id}`);
-    } else {
-      await popup.loadURL(`${BASE_URI}/popup?type=${type}&id=${id}`);
-    }
+    // appServe would load the main page first. The protocol is there without it, since electron-serve registers that when the App is ready.
+    const page = app.isPackaged || !IS_DEVELOPMENT ? 'popup.html' : 'popup';
+
+    await popup.loadURL(`${BASE_URI}/${page}?type=${type}&id=${id}`);
   } catch (e) {
     // The load of a window that is closed or replaced ends with an error too.
     if (popup.isDestroyed()) return;

@@ -5,7 +5,7 @@ import { registerHooks } from 'node:module';
 const STUBS = {
   'electron': 'export const { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, screen, session, shell, Tray } = globalThis.mainProcessStubs.electron;',
   'electron-updater': 'export default { autoUpdater: globalThis.mainProcessStubs.autoUpdater };',
-  'electron-serve': 'export default () => async () => {};',
+  'electron-serve': "export default () => async (window) => void (await window.loadURL('app://-'));",
   'electron-store': 'export default globalThis.mainProcessStubs.Store;',
   'electron-log': 'export default { initialize() {}, transports: { file: {} }, functions: {} };',
   'electron-audio-loopback-josh': 'export const initMain = () => {};',
@@ -188,7 +188,7 @@ function createElectron(record, folder) {
 
 let starts = 0;
 
-// Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files.
+// Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files, isPackaged is true for the installed App.
 export async function startApp(
   t,
   {
@@ -200,18 +200,23 @@ export async function startApp(
     stored = {},
     folder = '/data',
     workAreas = [{ x: 0, y: 0, width: 1920, height: 1040 }],
+    isPackaged = false,
     fetch = async () => Response.json({}),
   } = {},
 ) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   t.mock.method(globalThis, 'fetch', fetch);
   const argv = process.argv;
-  process.argv = [...argv.slice(0, 2), '--dev'];
+
+  // An installed App with a profile of its own does not look for an update when it starts, as in development.
+  process.argv = [...argv.slice(0, 2), isPackaged ? '--profile=test' : '--dev'];
+
   t.after(() => void (process.argv = argv));
   const events = [];
   const record = (event) => void events.push(event);
   screen.workAreas = workAreas;
   const electron = createElectron(record, folder);
+  electron.app.isPackaged = isPackaged;
 
   // As in Socket.IO: a connection that is lost begins again by itself, unlike one that was closed with disconnect.
   const socket = Object.assign(new EventEmitter(), {
