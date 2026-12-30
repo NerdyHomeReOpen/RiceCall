@@ -4,7 +4,9 @@ import Image from 'next/image';
 
 import type * as Types from '@/types';
 
-import { DEFAULT_SERVER_AVATAR_URL, REQUEST_NOTE_MAX_LENGTH } from '@/constants';
+import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
+
+import { REQUEST_NOTE_MAX_LENGTH } from '@/shared/limits';
 
 interface SendSectionProps {
   server: Types.Server;

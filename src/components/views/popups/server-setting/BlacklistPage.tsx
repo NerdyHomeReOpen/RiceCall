@@ -33,16 +33,17 @@ function getMemberSearchTexts(member: Types.Member) {
 interface ServerSettingBlockedMemberRowProps {
   server: Pick<Types.Server, 'serverId'>;
   member: Types.Member;
+  permissionLevel: Types.Permission;
 }
 
-const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps> = React.memo(({ server, member }) => {
+const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps> = React.memo(({ server, member, permissionLevel }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
   const blockedUntilText = member.properties.serverBlockedUntil === -1 ? t('permanent') : t('until-date', { '0': new Date(member.properties.serverBlockedUntil).toLocaleString() });
-  const { buildContextMenu } = useServerSettingBlockedMemberContextMenu({ server, member });
+  const { buildContextMenu } = useServerSettingBlockedMemberContextMenu({ server, member, permissionLevel });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));
@@ -73,9 +74,10 @@ interface BlacklistPageProps {
   isVisible: boolean;
   server: Pick<Types.Server, 'serverId'>;
   members: Types.Member[] | null;
+  permissionLevel: Types.Permission;
 }
 
-const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, server, members }) => {
+const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, server, members, permissionLevel }) => {
   const { t } = useTranslation();
   const list = useSortedList({ items: members, defaultSortField: 'name', getSortValue: getMemberSortValue, getSearchTexts: getMemberSearchTexts });
 
@@ -106,7 +108,7 @@ const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, ser
           onSort={list.onSort}
         >
           {list.items.map((member) => (
-            <ServerSettingBlockedMemberRow key={member.userId} server={server} member={member} />
+            <ServerSettingBlockedMemberRow key={member.userId} server={server} member={member} permissionLevel={permissionLevel} />
           ))}
         </SettingList>
       </div>

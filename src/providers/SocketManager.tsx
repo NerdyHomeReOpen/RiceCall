@@ -205,7 +205,7 @@ const SocketManager: React.FC = React.memo(() => {
       stopLoading(serverId);
 
       // Main Service shows a server's member applications to its admins only.
-      if (result.data.properties.serverPermissionLevel < Permission.ServerAdmin) dispatch(Store.clearMemberApplications());
+      if (Math.max(userRef.current.globalPermissionLevel, result.data.properties.serverPermissionLevel) < Permission.ServerAdmin) dispatch(Store.clearMemberApplications());
       else void syncs.memberApplications.load(() => ipc.api.fetchMemberApplications({ serverId }));
     };
 

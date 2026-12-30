@@ -30,7 +30,7 @@ export const useFriendTabContextMenu = ({
   const isFriend = friend.properties.relationStatus === RelationStatus.Friend;
   const isStranger = friend.properties.relationStatus === RelationStatus.Stranger;
   const isPending = friend.properties.relationStatus === RelationStatus.Pending;
-  const canAddFriend = !isSelf && !isFriend;
+  const canAddFriend = !isSelf && !isFriend && !friend.properties.isBlocked;
   const canEditNote = !isSelf && isFriend;
   const canSetPermission = !isSelf && isFriend;
   const canInviteToServer = !isSelf && isFriend && !friend.properties.isBlocked;

@@ -159,9 +159,6 @@ export const ANNOUNCEMENT_SLIDE_INTERVAL = 8000;
 export const REFRESH_REGION_INFO_INTERVAL = 1000 * 60 * 10;
 export const MESSAGE_VIEWER_DEVIATION = 100;
 
-// Main Service refuses a longer note of a friend request, a member application or a member invitation.
-export const REQUEST_NOTE_MAX_LENGTH = 200;
-
 export const ENVIRONMENT_OPTIONS: { translationKey: string; value: 'prod' | 'dev' }[] = [
   { translationKey: 'prod-server', value: 'prod' },
   { translationKey: 'test-server', value: 'dev' },
