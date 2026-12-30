@@ -147,16 +147,7 @@ export function registerSocketHandlers(): void {
   ipcMain.on('start-receiving-socket-events', startReceiving);
 
   EMIT_EVENTS.forEach((event) => {
-    ipcMain.handle(event, (_, payload) => {
-      new Logger('SOCKET').info(`Socket emitting ${event}`);
-
-      return emitWithRetry(() => socket, event, payload, EMIT_EVENT_METHODS[event]).then((ack) => {
-        if (ack.ok) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
-        else new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
-
-        return ack;
-      });
-    });
+    ipcMain.handle(event, async (_, payload) => await emitWithRetry(() => socket, event, payload, EMIT_EVENT_METHODS[event]));
   });
 
   ON_EVENTS.forEach((event) => {

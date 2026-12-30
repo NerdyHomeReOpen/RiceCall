@@ -4,7 +4,7 @@ import type { ApiFailure, ApiResult } from '@/shared/http';
 
 import { emitApiFailure } from '@/api/failure-events';
 
-import { RECONNECT_DELAY_MAX_MS } from '@/configs/socket';
+import { NO_LOG_EMIT_EVENTS, RECONNECT_DELAY_MAX_MS } from '@/configs/socket';
 
 import type * as Types from '@/types';
 
@@ -56,11 +56,19 @@ export async function emitWithRetry<T>(
   method: HttpMethod,
   { timeoutMs = 5000 }: { timeoutMs?: number } = {},
 ): Promise<Types.ACK<T>> {
+  const isLogged = !NO_LOG_EMIT_EVENTS.some((name) => name === event);
+  if (isLogged) new Logger('SOCKET').info(`Socket emitting ${event}`);
+
   for (let attempt = 0; ; attempt++) {
     const ack = await emitOnce<T>(getSocket, event, payload, timeoutMs);
-    if (ack.ok) return ack;
+
+    if (ack.ok) {
+      if (isLogged) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
+      return ack;
+    }
 
     if (attempt >= MAX_RETRIES || !shouldRetry(ack.error, method)) {
+      if (isLogged) new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
       emitApiFailure(ack.error);
       return ack;
     }

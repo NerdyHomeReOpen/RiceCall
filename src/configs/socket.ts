@@ -126,4 +126,7 @@ export const CONNECT_SERVER_REFUSALS: string[] = [
   'message:socket-error',
 ];
 
+// useSFUTransport writes about these itself, and less the longer a break lasts.
+export const NO_LOG_EMIT_EVENTS: (keyof Types.ClientToServerEventsWithAck)[] = ['createSfuTransport', 'connectSfuTransport', 'createSfuProducer', 'createSfuConsumer'];
+
 export const NO_LOG_ON_EVENTS: (keyof Types.ServerToClientEvents)[] = ['queueMembersSet', 'serverOnlineMemberUpdate'];

@@ -256,3 +256,24 @@ test('an error event that is not a failure is dropped', (t) => {
   for (const payload of [undefined, null, 'oops', { status: '403' }, new Error('boom')]) handleSocketError(payload, actions);
   assert.deepEqual(calls, { events: [], screens: [], dialogs: [] });
 });
+
+for (const [event, isWritten] of [
+  ['sendShowGift', true],
+  ['createSfuTransport', false],
+  ['connectSfuTransport', false],
+  ['createSfuProducer', false],
+  ['createSfuConsumer', false],
+]) {
+  test(`${event} writes ${isWritten ? 'what it asks and what comes back' : 'nothing, since the voice writes about it'}`, async (t) => {
+    const lines = [];
+    for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, (...args) => void lines.push(args.join(' ')));
+    const answer = (ack) => ({ connected: true, timeout: () => ({ emit: (_event, _payload, callback) => callback(null, ack) }) });
+    await emitWithRetry(() => answer({ ok: true, data: null }), event, {}, 'POST');
+    await emitWithRetry(() => answer({ ok: false, error: { status: 403, message: 'message:permission-denied' } }), event, {}, 'POST');
+
+    assert.deepEqual(
+      lines.map((line) => line.match(/Socket (emitting|acknowledged|emit)/)?.[1]),
+      isWritten ? ['emitting', 'acknowledged', 'emitting', 'emit'] : [],
+    );
+  });
+}
