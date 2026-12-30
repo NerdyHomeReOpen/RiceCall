@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
+import NumberField from '@/components/ui/number-field';
+
 import { GUEST_TEXT_GAP_MAX_SECONDS, GUEST_TEXT_WAIT_MAX_SECONDS, MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
 
 interface TextPermissionPageProps {
@@ -27,16 +29,16 @@ const TextPermissionPage: React.FC<TextPermissionPageProps> = React.memo(({ isVi
     onChannelChange({ forbidGuestUrl: e.target.checked });
   };
 
-  const handleGuestTextMaxLengthChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChannelChange({ guestTextMaxLength: Math.max(0, Math.min(MEMBER_TEXT_MAX_LENGTH, parseInt(e.target.value) || 0)) });
+  const handleGuestTextMaxLengthChange = (guestTextMaxLength: number) => {
+    onChannelChange({ guestTextMaxLength });
   };
 
-  const handleGuestTextWaitTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChannelChange({ guestTextWaitSeconds: Math.max(0, Math.min(GUEST_TEXT_WAIT_MAX_SECONDS, parseInt(e.target.value) || 0)) });
+  const handleGuestTextWaitTimeChange = (guestTextWaitSeconds: number) => {
+    onChannelChange({ guestTextWaitSeconds });
   };
 
-  const handleGuestTextGapTimeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onChannelChange({ guestTextGapSeconds: Math.max(0, Math.min(GUEST_TEXT_GAP_MAX_SECONDS, parseInt(e.target.value) || 0)) });
+  const handleGuestTextGapTimeChange = (guestTextGapSeconds: number) => {
+    onChannelChange({ guestTextGapSeconds });
   };
 
   return (
@@ -57,43 +59,40 @@ const TextPermissionPage: React.FC<TextPermissionPageProps> = React.memo(({ isVi
         </div>
         <div className="setting-row gap-0 min-h-[30px] ml-[20px]">
           <div className="setting-label shrink">{t('guest-text-max-length-label')}:</div>
-          <input
+          <NumberField
             name="guest-text-max-length"
-            type="number"
             className="field shrink-0 w-[50px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
             value={channel.guestTextMaxLength}
             min={0}
             max={MEMBER_TEXT_MAX_LENGTH}
+            isReadOnly={isReadOnly}
             onChange={handleGuestTextMaxLengthChange}
-            readOnly={isReadOnly}
           />
           <div className="shrink-0 pr-[3px] ml-[8px]">{t('characters')}</div>
         </div>
         <div className="setting-row gap-0 min-h-[30px] ml-[20px]">
           <div className="setting-label shrink">{t('guest-text-wait-time-label')}:</div>
-          <input
+          <NumberField
             name="guest-text-wait-time"
-            type="number"
             className="field shrink-0 w-[50px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
             value={channel.guestTextWaitSeconds}
             min={0}
             max={GUEST_TEXT_WAIT_MAX_SECONDS}
+            isReadOnly={isReadOnly}
             onChange={handleGuestTextWaitTimeChange}
-            readOnly={isReadOnly}
           />
           <div className="shrink-0 pr-[3px] ml-[8px]">{t('second')}</div>
         </div>
         <div className="setting-row gap-0 min-h-[30px] ml-[20px]">
           <div className="setting-label shrink">{t('guest-text-gap-time-label')}:</div>
-          <input
+          <NumberField
             name="guest-text-gap-time"
-            type="number"
             className="field shrink-0 w-[50px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
             value={channel.guestTextGapSeconds}
             min={0}
             max={GUEST_TEXT_GAP_MAX_SECONDS}
+            isReadOnly={isReadOnly}
             onChange={handleGuestTextGapTimeChange}
-            readOnly={isReadOnly}
           />
           <div className="shrink-0 pr-[3px] ml-[8px]">{t('second')}</div>
         </div>
