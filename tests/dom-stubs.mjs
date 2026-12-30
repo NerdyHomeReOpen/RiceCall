@@ -20,6 +20,10 @@ export class Node {
     return document;
   }
 
+  get parentElement() {
+    return this.parentNode;
+  }
+
   get lastChild() {
     return this.childNodes.at(-1) ?? null;
   }

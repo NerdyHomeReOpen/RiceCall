@@ -8,7 +8,7 @@ import { getCountries, getStaffList } from '@/api/static-json';
 import { getTokenUserId } from '@/utils/token';
 
 // Every member of a large group, over a slow connection.
-const MEMBER_LIST_TIMEOUT_MS = 60_000;
+const MEMBER_LIST_OPTIONS = { timeoutMs: 60_000, isTimeoutFinal: true };
 
 type UploadImageParams = {
   folder: string;
@@ -83,7 +83,7 @@ export async function fetchSharedServers(params: Types.MainServiceQuery<'/shared
 }
 
 export async function fetchServerMembers(params: Types.MainServiceQuery<'/server-members'>): Promise<ApiResult<Types.MainServiceData<'/server-members'>>> {
-  return await get('/server-members', params, { timeoutMs: MEMBER_LIST_TIMEOUT_MS });
+  return await get('/server-members', params, MEMBER_LIST_OPTIONS);
 }
 
 export async function fetchServerOnlineMembers(params: Types.MainServiceQuery<'/server-online-members'>): Promise<ApiResult<Types.MainServiceData<'/server-online-members'>>> {
@@ -99,7 +99,7 @@ export async function fetchChannels(params: Types.MainServiceQuery<'/channels'>)
 }
 
 export async function fetchChannelMembers(params: Types.MainServiceQuery<'/channel-members'>): Promise<ApiResult<Types.MainServiceData<'/channel-members'>>> {
-  return await get('/channel-members', params, { timeoutMs: MEMBER_LIST_TIMEOUT_MS });
+  return await get('/channel-members', params, MEMBER_LIST_OPTIONS);
 }
 
 export async function fetchMember(params: Types.MainServiceQuery<'/member'>): Promise<ApiResult<Types.MainServiceData<'/member'>>> {

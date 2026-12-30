@@ -16,6 +16,8 @@ type RequestOptions = {
   // The request that checks the session itself: renewing would wait on its own answer, and its caller decides what a refusal means.
   isSessionCheck?: boolean;
   timeoutMs?: number;
+  // A read with a long timeout says so once it is over, instead of taking as long again.
+  isTimeoutFinal?: boolean;
 };
 
 let _token: string | null = null;
@@ -56,13 +58,13 @@ export async function renewRejectedToken(): Promise<ApiResult<null>> {
 }
 
 // Renewal sits outside the retries, so a renewal that fails is the request's answer and is not repeated by them.
-async function sendWithSession<T>(method: HttpMethod, send: () => Promise<ApiResult<T>>, isSessionCheck: boolean = false): Promise<ApiResult<T>> {
-  let result = await withRetry(method, send);
+async function sendWithSession<T>(method: HttpMethod, send: () => Promise<ApiResult<T>>, { isSessionCheck, isTimeoutFinal }: RequestOptions = {}): Promise<ApiResult<T>> {
+  let result = await withRetry(method, send, isTimeoutFinal);
   if (isSessionCheck) return result;
 
   if (!result.ok && isFailureIn(result.error, SESSION_FAILURES)) {
     const renewal = await renewRejectedToken();
-    result = renewal.ok ? await withRetry(method, send) : renewal;
+    result = renewal.ok ? await withRetry(method, send, isTimeoutFinal) : renewal;
   }
 
   if (!result.ok) emitApiFailure(result.error);
@@ -97,7 +99,7 @@ export async function get<P extends Types.MainServiceGetPath>(path: P, query: Ty
       toData: toMainServiceData,
     });
 
-  return await sendWithSession('GET', send, options?.isSessionCheck);
+  return await sendWithSession('GET', send, options);
 }
 
 export async function post<P extends Types.MainServicePostPath>(path: P, data: Types.MainServiceBody<P>, options?: RequestOptions): Promise<ApiResult<Types.MainServiceData<P>>> {
@@ -117,5 +119,5 @@ export async function post<P extends Types.MainServicePostPath>(path: P, data: T
       toData: toMainServiceData,
     });
 
-  return await sendWithSession('POST', send, options?.isSessionCheck);
+  return await sendWithSession('POST', send, options);
 }

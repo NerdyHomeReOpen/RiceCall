@@ -47,6 +47,9 @@ interface ChannelSettingModeratorRowProps {
 }
 
 const ChannelSettingModeratorRow: React.FC<ChannelSettingModeratorRowProps> = React.memo(({ user, server, channel, moderator, permissionLevel }) => {
+  // getPermissionText does not draw this again in another language by itself.
+  useTranslation();
+
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);

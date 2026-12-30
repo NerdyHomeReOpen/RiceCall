@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
@@ -13,6 +13,7 @@ import { useWebRTC } from '@/providers/WebRTC';
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
+import { useFittingFontSize } from '@/hooks/useFittingFontSize';
 import { logFailure } from '@/hooks/web-rtc/log-failure';
 
 // The menu has the width of the button, with its shadow on both sides.
@@ -34,6 +35,7 @@ const MicButton: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const { showMicContextMenu } = useContextMenu();
   const { takeMic, releaseMic, stopMixing } = useWebRTC();
+  const micTextRef = useRef<HTMLDivElement>(null);
 
   const user = useAppSelector(
     (state) => ({
@@ -192,18 +194,21 @@ const MicButton: React.FC = React.memo(() => {
   }, []);
 
   const getMicStatusTextClass = () => {
-    if (isMicTaken) return 'text-[14px] text-status-mic-taken';
-    if (isQueuing) return 'text-[14px] text-status-mic-queuing';
-
-    // A long text, as in Spanish, only fits in the smaller size.
-    return `${getMicText().length > 24 ? 'text-[13px] leading-[15px]' : 'text-[18px] leading-[20px]'} font-bold text-status-mic-idle`;
+    if (isMicTaken) return 'text-status-mic-taken';
+    if (isQueuing) return 'text-status-mic-queuing';
+    return 'leading-[20px] font-bold text-status-mic-idle';
   };
+
+  // A long text, as in Spanish, only fits in a smaller size.
+  useFittingFontSize(micTextRef, { text: getMicText(), max: isIdling ? 18 : 14, min: 14 });
 
   return (
     <div className={getMicButtonClass()} onClick={handleMicButtonClick}>
       <div className={getMicIconClass()} />
       <div className="flex-1 min-w-[94px] text-center max-[850px]:min-w-[110px]">
-        <div className={getMicStatusTextClass()}>{getMicText()}</div>
+        <div ref={micTextRef} className={`w-max mx-auto whitespace-nowrap ${getMicStatusTextClass()}`}>
+          {getMicText()}
+        </div>
         <div className="text-[12px] text-text-muted">{getMicSubText()}</div>
       </div>
     </div>

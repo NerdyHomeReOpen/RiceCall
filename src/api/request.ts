@@ -1,4 +1,4 @@
-import { MAX_RETRIES, noResponseFailure, retryDelayMs, shouldRetry, toApiFailure } from '@/shared/api-error';
+import { MAX_RETRIES, isFailureIn, noResponseFailure, retryDelayMs, shouldRetry, toApiFailure } from '@/shared/api-error';
 import type { HttpMethod } from '@/shared/api-error';
 import type { ApiResult } from '@/shared/http';
 
@@ -65,10 +65,11 @@ export async function sendRequest<T>(request: ApiRequest<T>): Promise<ApiResult<
   return { ok: true, data: parsed.data, ...(parsed.message === undefined ? {} : { message: parsed.message }) };
 }
 
-export async function withRetry<T>(method: HttpMethod, send: () => Promise<ApiResult<T>>): Promise<ApiResult<T>> {
+export async function withRetry<T>(method: HttpMethod, send: () => Promise<ApiResult<T>>, isTimeoutFinal: boolean = false): Promise<ApiResult<T>> {
   for (let attempt = 0; ; attempt++) {
     const result = await send();
     if (result.ok || attempt >= MAX_RETRIES || !shouldRetry(result.error, method)) return result;
+    if (isTimeoutFinal && isFailureIn(result.error, ['message:request-timeout'])) return result;
     await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt)));
   }
 }
