@@ -142,10 +142,6 @@ export async function fetchRecommendServers(params: Types.MainServiceQuery<'/rec
   return await get('/recommend-servers', params);
 }
 
-export async function fetchDirectMessageConversations(): Promise<ApiResult<Types.MainServiceData<'/direct-message-conversations'>>> {
-  return await get('/direct-message-conversations', {});
-}
-
 export async function fetchDirectMessages(params: Types.MainServiceQuery<'/direct-messages'>): Promise<ApiResult<Types.MainServiceData<'/direct-messages'>>> {
   return await get('/direct-messages', params);
 }

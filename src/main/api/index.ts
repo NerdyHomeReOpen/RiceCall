@@ -96,9 +96,6 @@ export const api = {
   fetchRecommendServers: async (params: { region: Types.Locale }): Promise<ApiResult<Types.RecommendServer[]>> => {
     return await modules.default.fetchRecommendServers(params);
   },
-  fetchDirectMessageConversations: async (): Promise<ApiResult<Types.MyDirectMessageConversation[]>> => {
-    return await modules.default.fetchDirectMessageConversations();
-  },
   fetchDirectMessages: async (params: { targetId: string; page: number; sinceMs?: number; keyword?: string }): Promise<ApiResult<Types.HistoryPage | null>> => {
     return await modules.default.fetchDirectMessages(params);
   },

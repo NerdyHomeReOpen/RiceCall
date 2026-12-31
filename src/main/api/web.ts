@@ -31,7 +31,6 @@ import {
   fetchNotifications as _fetchNotifications,
   fetchAnnouncements as _fetchAnnouncements,
   fetchRecommendServers as _fetchRecommendServers,
-  fetchDirectMessageConversations as _fetchDirectMessageConversations,
   fetchDirectMessages as _fetchDirectMessages,
   fetchChannelMessages as _fetchChannelMessages,
   uploadImage as _uploadImage,
@@ -151,10 +150,6 @@ export async function fetchAnnouncements(params: { region: string }): Promise<Ap
 
 export async function fetchRecommendServers(params: { region: string }): Promise<ApiResult<Types.RecommendServer[]>> {
   return await _fetchRecommendServers(params);
-}
-
-export async function fetchDirectMessageConversations(): Promise<ApiResult<Types.MyDirectMessageConversation[]>> {
-  return await _fetchDirectMessageConversations();
 }
 
 export async function fetchDirectMessages(params: { targetId: string; page: number; sinceMs?: number; keyword?: string }): Promise<ApiResult<Types.HistoryPage | null>> {

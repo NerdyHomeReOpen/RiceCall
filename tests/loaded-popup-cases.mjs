@@ -66,7 +66,7 @@ export const LOADED_POPUPS = {
   blockMember: { request: ofMember, asks: ['/member'], shows: [/confirm-block-user/] },
   channelSetting: { request: ofChannel, asks: ['/channel', '/channel-members', '/server'], asksWithHeld: ['/channel-members'], shows: [{ 'channel-name': 'Channel' }] },
   createChannel: { request: ofChannel, asks: ['/channel'], asksWithHeld: [], shows: [/Channel/] },
-  directMessage: { request: { targetId: 'other' }, asks: ['/friend', '/user'], asksWithHeld: [], shows: [/Name of other/] },
+  directMessage: { request: { targetId: 'other' }, asks: ['/user'], asksWithHeld: [], shows: [/Name of other/] },
   editChannelName: { request: ofChannel, asks: ['/channel'], asksWithHeld: [], shows: [{ 'channel-name': 'Channel' }] },
   // The channels are always those of the group that the user is in.
   editChannelOrder: { request: { serverId: 'server' }, asks: [], asksWithHeld: [], shows: [] },
