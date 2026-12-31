@@ -710,7 +710,6 @@ app.on('ready', async () => {
 
   session.defaultSession.setPermissionRequestHandler((_, permission, callback, details) => callback(isPermissionGiven(permission, details)));
   session.defaultSession.setPermissionCheckHandler((_, permission, _origin, details) => isPermissionGiven(permission, details));
-
   const protocolClient = process.execPath;
   const args = !app.isPackaged && process.platform === 'win32' && process.argv[1] ? [path.resolve(process.argv[1])] : undefined;
   app.setAsDefaultProtocolClient('ricecall', app.isPackaged ? undefined : protocolClient, args);

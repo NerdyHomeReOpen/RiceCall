@@ -37,6 +37,7 @@ for (const [who, details, allowed] of [
 ]) {
   test(`${who} gets what it uses, and nothing else`, async (t) => {
     const { permissions } = await startApp(t);
+
     const all = [
       'clipboard-read',
       'clipboard-sanitized-write',
@@ -54,12 +55,15 @@ for (const [who, details, allowed] of [
       'unknown',
       'usb',
     ];
+
     const asked = all.filter((permission) => {
       let isGranted = null;
       permissions.request({}, permission, (answer) => void (isGranted = answer), details);
       return isGranted;
     });
+
     assert.deepEqual(asked, allowed);
+
     assert.deepEqual(
       all.filter((permission) => permissions.check({}, permission, '', details)),
       allowed,

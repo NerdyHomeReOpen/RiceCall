@@ -10,6 +10,7 @@ for (const [name, text] of workflows) {
   test(`${name} only reads, except for the job that publishes`, () => {
     assert.match(text, /^permissions:\n  contents: read\n/m);
     const writing = text.split(/^  (?=[a-z]+:\n)/m).filter((job) => job.includes('contents: write'));
+
     assert.deepEqual(
       writing.map((job) => job.split(':')[0]),
       name.startsWith('release-') ? ['release'] : [],
