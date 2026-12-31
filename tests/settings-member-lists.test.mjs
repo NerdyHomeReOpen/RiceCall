@@ -123,10 +123,10 @@ test('applications that come and go while the list is on its way are there once,
   assert.deepEqual(popup.names(), ['Name of late', 'Name of new', 'Name of old']);
 });
 
-test('lists that cannot be read stay empty without a number, and the reason is given once', async (t) => {
+test('lists that cannot be read stay empty without a number and without a message', async (t) => {
   const popup = await openGroup(t);
   for (const name of SERVER_READS) await popup.answer(name, FAILURE);
-  assert.deepEqual([calls.opened, calls.openedWith], [['dialogError'], [{ message: 'message:request-timeout', parameter: {} }]]);
+  assert.deepEqual(calls.opened, []);
   assert.doesNotMatch(popup.text(), /\(\d+\)/);
   await tell('serverMemberUpdate', { userId: 'one', serverId: 'server', update: { properties: { serverBlockedUntil: -1 } } });
   await popup.write('name', 'New name');
@@ -134,10 +134,10 @@ test('lists that cannot be read stay empty without a number, and the reason is g
   assert.equal(calls.sent[0][0], 'editServer');
 });
 
-test('the list of a channel that cannot be read stays empty, and the reason is given once', async (t) => {
+test('the list of a channel that cannot be read stays empty without a message', async (t) => {
   const popup = await openChannel(t);
   await popup.answer('fetchChannelMembers', FAILURE);
-  assert.deepEqual(calls.opened, ['dialogError']);
+  assert.deepEqual(calls.opened, []);
   assert.doesNotMatch(popup.text(), /\(\d+\)/);
 });
 
@@ -179,4 +179,18 @@ test('the staff of RiceCall sees the applications of a group too, as Main Servic
   assert.ok(popup.asked.some(([name]) => name === 'fetchMemberApplications'));
   await popup.answer('fetchMemberApplications', [application('applicant')]);
   assert.ok(popup.tabs().includes('member-application-management (1)'));
+});
+
+test('the settings of an own group begin with what the user may do there, and nothing can be changed before the group is read', async (t) => {
+  const own = server(ServerOwner);
+  let answerGroup;
+  store.dispatch(actions.setServers([own]));
+  t.after(() => void store.dispatch(actions.setServers([])));
+  const popup = await openSettings(t, 'serverSetting', { server: own, answers: { fetchServer: () => new Promise((resolve) => (answerGroup = resolve)) } });
+  const save = () => popup.withText('save')[0].attributes.class.split(' ').includes('disabled');
+  assert.deepEqual([popup.tabs().length, save(), popup.field('name').value ?? ''], [6, true, '']);
+  await popup.click('save');
+  assert.deepEqual(calls.sent, []);
+  await act(async () => answerGroup({ ok: true, data: own }));
+  assert.deepEqual([popup.tabs().length, save(), popup.field('name').value], [6, false, 'Group']);
 });

@@ -9,31 +9,30 @@ import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 import { REQUEST_NOTE_MAX_LENGTH } from '@/shared/limits';
 
 interface SendSectionProps {
-  receiverMember: Types.Member;
+  isReady: boolean;
+  receiverMember: Types.Member | null | undefined;
   invitationDescription: string;
   onInvitationDescriptionChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
   onSubmitButtonClick: () => void;
   onCancelButtonClick: () => void;
 }
 
-const SendSection: React.FC<SendSectionProps> = React.memo(({ receiverMember, invitationDescription, onInvitationDescriptionChange, onSubmitButtonClick, onCancelButtonClick }) => {
+const SendSection: React.FC<SendSectionProps> = React.memo(({ isReady, receiverMember, invitationDescription, onInvitationDescriptionChange, onSubmitButtonClick, onCancelButtonClick }) => {
   const { t } = useTranslation();
 
   return (
     <>
-      <div className="popup-body">
+      <div className="popup-body" inert={!isReady}>
         <div className="dialog-form pr-[15px] pl-[30px]">
           <div className="label py-[3px]">{t('invite-member-label')}</div>
           <div className="flex min-h-[45px]">
             <div className="dialog-avatar">
-              <Image src={receiverMember.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />
+              {receiverMember && <Image src={receiverMember.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />}
             </div>
             <div className="flex flex-1 flex-col min-w-0 -mb-[4px] pl-[10px]">
-              <div className="label link-text py-[4px] text-text-popup-name">
-                {receiverMember.name} ({receiverMember.displayId})
-              </div>
+              <div className="label link-text py-[4px] text-text-popup-name">{receiverMember ? `${receiverMember.name} (${receiverMember.displayId})` : '\u00a0'}</div>
               <div className="label pt-[5px] pb-[4px] text-text-color-quaternary">
-                {t('contribution')}: {receiverMember.properties.contribution}
+                {t('contribution')}: {receiverMember?.properties.contribution}
               </div>
             </div>
           </div>
@@ -45,7 +44,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(({ receiverMember, in
         </div>
       </div>
       <div className="popup-footer small gap-[22px] pr-[22px] pb-0">
-        <div className="button" onClick={onSubmitButtonClick}>
+        <div className={`button ${isReady ? '' : 'disabled'}`} onClick={onSubmitButtonClick}>
           {t('send-invitation')}
         </div>
         <div className="button" onClick={onCancelButtonClick}>

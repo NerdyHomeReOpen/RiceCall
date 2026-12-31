@@ -15,13 +15,12 @@ async function openChat(t, { listed = [], kept = null, failure = null }) {
   store.dispatch(actions.setUser(getDefaultUser({ userId: 'me' })));
   store.dispatch(actions.setFriends(listed));
 
-  window.ipcRenderer.fetchFriend = async (query) => {
+  const fetchFriend = async (query) => {
     asked.push(query);
     return failure ? { ok: false, error: failure } : { ok: true, data: kept };
   };
 
-  t.after(() => delete window.ipcRenderer.fetchFriend);
-  await openWindow(t, 'directMessage', { target: getDefaultUser({ userId: 'other' }) });
+  await openWindow(t, 'directMessage', { target: getDefaultUser({ userId: 'other' }), answers: { fetchFriend } });
   return asked;
 }
 

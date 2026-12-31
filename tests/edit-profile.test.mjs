@@ -10,7 +10,6 @@ const COUNTRIES = ['afghanistan', 'japan', 'taiwan'];
 const SAVED = { userId: 'me', name: 'Somebody', gender: 'male', country: 'taiwan', birthYear: 2000, birthMonth: 1, birthDay: 31 };
 
 window.ipcRenderer.fetchCountries = async () => ({ ok: true, data: COUNTRIES });
-store.dispatch(actions.setUser(getDefaultUser({ userId: 'me' })));
 
 const OLD_PICTURE = { avatar: 'old', avatarUrl: 'https://example.com/old.webp' };
 const NEW_PICTURE = { avatar: 'new', avatarUrl: 'https://example.com/new.webp' };
@@ -22,7 +21,9 @@ const settle = async () => {
 
 async function editProfile(t, saved = {}) {
   t.mock.timers.enable({ apis: ['Date'], now: NOW });
-  const profile = await openWindow(t, 'userInfo', { target: getDefaultUser({ ...SAVED, ...saved }), targetServers: { recentServers: [], joinedServers: [], favoriteServers: [] } });
+  const target = getDefaultUser({ ...SAVED, ...saved });
+  store.dispatch(actions.setUser(target));
+  const profile = await openWindow(t, 'userInfo', { target });
   const field = (id) => profile.all((node) => [node.attributes.id, node.attributes.name, node.name].includes(id))[0];
   const selectAfter = (label) => profile.all((node) => node.nodeName === 'SELECT' && node.parentNode.parentNode.childNodes[0].ownText === label)[0];
   const select = (name) => (name.startsWith('birth') ? field(name) : selectAfter(name));

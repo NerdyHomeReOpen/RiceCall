@@ -60,7 +60,7 @@ export const useChannelContextMenu = ({
         .addSeparator()
         .addBroadcastOption({ isShown: canBroadcast }, () => openServerBroadcast(currentServer.serverId, channel.channelId))
         .addMoveAllMembersToChannelOption({ isShown: canMoveAllMembersToChannel }, () => moveAllMembersToChannel(movableChannelMemberIds, currentServer.serverId, currentChannel.channelId))
-        .addEditChannelOrderOption({ isShown: canEditChannelOrder }, () => openEditChannelOrder(user.userId, currentServer.serverId))
+        .addEditChannelOrderOption({ isShown: canEditChannelOrder }, () => openEditChannelOrder(currentServer.serverId))
         .addSeparator()
         .addKickChannelMembersFromServerOption({ isShown: canKickChannelMembersFromServer }, () => kickMembersFromServer(movableChannelMemberIds, currentServer.serverId))
         .addKickAllMembersFromServerOption({ isShown: canKickAllMembersFromServer }, () => kickMembersFromServer(movableServerMemberIds, currentServer.serverId))

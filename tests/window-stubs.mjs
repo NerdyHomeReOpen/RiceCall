@@ -118,4 +118,10 @@ export async function draw(t, element) {
   };
 }
 
-export const openWindow = (t, type, data = {}) => draw(t, buildPopup(type, { type, data }).node());
+// A window with these records, once it has read them. `wrap` puts something around it.
+export async function openWindow(t, type, records = {}, wrap = (element) => element) {
+  const { toOpenData, settle } = await import('./window-records.mjs');
+  const page = await draw(t, wrap(buildPopup(type, { type, data: toOpenData(type, records) }).node()));
+  await act(settle);
+  return page;
+}

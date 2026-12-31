@@ -5,7 +5,7 @@ import type * as Types from '@/types';
 
 interface PrivacySettingPageProps {
   isVisible: boolean;
-  userSettings: Types.MyUserSetting;
+  userSettings: Types.MyUserSetting | null | undefined;
   onUserSettingsChange: (update: Partial<Types.MyUserSetting>) => void;
 }
 
@@ -45,42 +45,42 @@ const PrivacySettingPage: React.FC<PrivacySettingPageProps> = React.memo(({ isVi
   };
 
   return (
-    <div className="setting-page" style={isVisible ? {} : { display: 'none' }}>
+    <div className="setting-page" inert={!userSettings} style={isVisible ? {} : { display: 'none' }}>
       <div className="setting-title">{t('anti-spam-setting')}</div>
       <div className="setting-group gap-[5px]">
         <div className="setting-row min-h-[25px] pb-px">
-          <input name="forbid-friend-applications" type="checkbox" checked={!!userSettings.forbidFriendApplications} onChange={handleForbidFriendApplicationsChange} />
+          <input name="forbid-friend-applications" type="checkbox" checked={!!userSettings?.forbidFriendApplications} onChange={handleForbidFriendApplicationsChange} />
           <div>{t('forbid-friend-applications-label')}</div>
         </div>
         <div className="setting-row min-h-[25px] pb-px">
-          <input name="forbid-shake-messages" type="checkbox" checked={!!userSettings.forbidShakeMessages} onChange={handleForbidShakeMessagesChange} />
+          <input name="forbid-shake-messages" type="checkbox" checked={!!userSettings?.forbidShakeMessages} onChange={handleForbidShakeMessagesChange} />
           <div>{t('forbid-shake-messages-label')}</div>
         </div>
         <div className="setting-row min-h-[25px] pb-px">
-          <input name="forbid-member-invitations" type="checkbox" checked={!!userSettings.forbidMemberInvitations} onChange={handleForbidMemberInvitationsChange} />
+          <input name="forbid-member-invitations" type="checkbox" checked={!!userSettings?.forbidMemberInvitations} onChange={handleForbidMemberInvitationsChange} />
           <div>{t('forbid-member-invitations-label')}</div>
         </div>
         <div className="setting-row min-h-[25px] pb-px">
-          <input name="forbid-stranger-messages" type="checkbox" checked={!!userSettings.forbidStrangerMessages} onChange={handleForbidStrangerMessagesChange} />
+          <input name="forbid-stranger-messages" type="checkbox" checked={!!userSettings?.forbidStrangerMessages} onChange={handleForbidStrangerMessagesChange} />
           <div>{t('forbid-stranger-messages-label')}</div>
         </div>
       </div>
       <div className="setting-title mt-[10px]">{t('privacy-setting')}</div>
       <div className="setting-group gap-[5px]">
         <div className="setting-row min-h-[25px] pb-px">
-          <input name="share-current-server" type="checkbox" checked={!!userSettings.shareCurrentServer} onChange={handleShareCurrentServerChange} />
+          <input name="share-current-server" type="checkbox" checked={!!userSettings?.shareCurrentServer} onChange={handleShareCurrentServerChange} />
           <div>{t('share-current-server-label')}</div>
         </div>
         <div className="setting-row min-h-[25px] pb-px">
-          <input name="share-recent-servers" type="checkbox" checked={!!userSettings.shareRecentServers} onChange={handleShareRecentServersChange} />
+          <input name="share-recent-servers" type="checkbox" checked={!!userSettings?.shareRecentServers} onChange={handleShareRecentServersChange} />
           <div>{t('share-recent-servers-label')}</div>
         </div>
         <div className="setting-row min-h-[25px] pb-px">
-          <input name="share-joined-servers" type="checkbox" checked={!!userSettings.shareJoinedServers} onChange={handleShareJoinedServersChange} />
+          <input name="share-joined-servers" type="checkbox" checked={!!userSettings?.shareJoinedServers} onChange={handleShareJoinedServersChange} />
           <div>{t('share-joined-servers-label')}</div>
         </div>
         <div className="setting-row min-h-[25px] pb-px">
-          <input name="share-favorite-servers" type="checkbox" checked={!!userSettings.shareFavoriteServers} onChange={handleShareFavoriteServersChange} />
+          <input name="share-favorite-servers" type="checkbox" checked={!!userSettings?.shareFavoriteServers} onChange={handleShareFavoriteServersChange} />
           <div>{t('share-favorite-servers-label')}</div>
         </div>
       </div>

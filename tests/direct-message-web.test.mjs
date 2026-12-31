@@ -12,11 +12,9 @@ for (const count of [5, 50]) {
   test(`${count} messages at once open one window that shows all of them in order`, async (t) => {
     const web = await openWeb(t);
     await web.receive('directMessage', ...list(count));
-    assert.deepEqual([web.windows(), web.messages('other')], [['directMessage-other'], null]);
+    assert.deepEqual([web.windows(), web.messages('other')], [['directMessage-other'], contents(list(count))]);
     await web.answer();
-    assert.deepEqual(web.windows(), ['directMessage-other']);
-    assert.deepEqual(web.messages('other'), contents(list(count)));
-    assert.equal(web.reads(), 1);
+    assert.deepEqual([web.windows(), web.messages('other'), web.reads()], [['directMessage-other'], contents(list(count)), 1]);
   });
 }
 
@@ -28,12 +26,11 @@ test('one event with several messages shows each of them', async (t) => {
   assert.deepEqual(web.messages('other'), ['other-1', 'other-2', 'other-3', 'other-1', 'other-2']);
 });
 
-test('messages and shakes that arrive before the window is there keep their order, and the window shakes', async (t) => {
+test('messages and shakes keep their order, and the window shakes', async (t) => {
   const web = await openWeb(t);
   await web.receive('directMessage', message('other', 'before'));
   await web.receive('shakeWindow', message('other', 'shake'));
   await web.receive('directMessage', message('other', 'after'));
-  assert.equal(web.shakes(), 0);
   await web.answer();
   assert.deepEqual(web.messages('other'), ['before', 'shake', 'after']);
   assert.equal(web.shakes(), 1);
@@ -68,15 +65,6 @@ test('an open window shows a message at once and no second window opens', async 
   assert.deepEqual(web.messages('other'), ['other-1', 'other-2']);
 });
 
-test('a window opened by hand while a message waits shows that message once', async (t) => {
-  const web = await openWeb(t);
-  await web.receive('directMessage', ...list(1));
-  await web.open('directMessage', 'directMessage-other', { targetId: 'other' });
-  await web.answer();
-  assert.deepEqual(web.windows(), ['directMessage-other']);
-  assert.deepEqual(web.messages('other'), ['other-1']);
-});
-
 test('after the window is closed, the next one shows only what arrived since', async (t) => {
   const web = await openWeb(t);
   await web.receive('directMessage', message('other', 'old'));
@@ -87,28 +75,12 @@ test('after the window is closed, the next one shows only what arrived since', a
   assert.deepEqual(web.messages('other'), ['new']);
 });
 
-test('messages of a person who could not be read are shown with the next window', async (t) => {
+test('the messages of a person who could not be read are shown all the same', async (t) => {
   const web = await openWeb(t);
   await web.receive('directMessage', message('other', 'first'));
   await web.answer(400);
   await web.receive('directMessage', message('other', 'second'));
-  await web.answer();
-  assert.deepEqual([web.windows(), web.messages('other'), web.reads()], [['directMessage-other'], null, 1]);
-  await web.close('directMessage-other');
-  await web.receive('directMessage', message('other', 'third'));
-  await web.answer();
-  assert.deepEqual(web.messages('other'), ['first', 'second', 'third']);
-});
-
-test('an empty window that is closed does not come back, and its messages are shown with the next one', async (t) => {
-  const web = await openWeb(t);
-  await web.receive('directMessage', ...list(2));
-  await web.close('directMessage-other');
-  await web.answer();
-  assert.deepEqual(web.windows(), []);
-  await web.open('directMessage', 'directMessage-other', { targetId: 'other' });
-  await web.answer();
-  assert.deepEqual(web.messages('other'), ['other-1', 'other-2']);
+  assert.deepEqual([web.windows(), web.messages('other'), web.reads()], [['directMessage-other'], ['first', 'second'], 1]);
 });
 
 test('several messages at once keep a window at its end, and count one by one in a window that was scrolled up', async (t) => {

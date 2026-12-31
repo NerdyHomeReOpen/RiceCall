@@ -92,8 +92,7 @@ export async function openWeb(t) {
   globalThis.directMessageStubs = {
     unread: 0,
     buildPopup: (id, { type, data }) => {
-      // A window that has its data by now was opened before.
-      if (type !== 'directMessage' || !data) opened.push(id);
+      opened.push(id);
 
       return {
         id,
@@ -102,7 +101,7 @@ export async function openWeb(t) {
         buttons: [],
         hideHeader: true,
         size: { width: 650, height: 550 },
-        node: () => (type === 'directMessage' && data ? createElement(DirectMessage, data) : null),
+        node: () => (type === 'directMessage' ? createElement(DirectMessage, { id, ...data }) : null),
       };
     },
     MessageContent: ({ messages }) => createElement('list', { ref: (node) => void (node && (closestPopup(node).messages = messages.map((message) => message.content))) }),

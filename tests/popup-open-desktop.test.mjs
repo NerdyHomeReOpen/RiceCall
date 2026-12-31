@@ -1,8 +1,8 @@
-// The desktop App opens a window at once and fills it when Main Service has answered.
+// The desktop App opens a window at once and gives it what it was asked for. The window reads the rest by itself.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { FAILURES, LOADED_POPUPS, createSlowService, replyWithNothing, user } from './loaded-popup-cases.mjs';
+import { LOADED_POPUPS, createSlowService } from './loaded-popup-cases.mjs';
 import { startApp } from './main-process-stubs.mjs';
 
 const TOKEN = `head.${btoa(JSON.stringify({ userId: 'me' }))}.sign`;
@@ -28,120 +28,41 @@ async function openDesktop(t, options) {
     close: (id) => app.ipc.emit('close-popup', {}, id),
     ids: () => Object.keys(app.popups()),
     read,
-    message: () => app.popups().dialogError && read('dialogError').message,
-    hints: (id) => app.popups()[id].sent.filter((channel) => channel === 'initial-data-ready').length,
-    // Until nothing is asked any more, through the pauses between the attempts of a request.
-    answerAll: async (reply) => {
-      for (let i = 0; i < 12; i++) {
-        await app.settle();
-        service.reply(reply);
-        await app.wait(5_000);
-      }
-    },
   };
 }
 
-test('the cases are all popups that read something', async () => {
-  const { hasLoader } = await import('@/main/popup/initial-data-loader');
-  const { POPUP_CONFIGS } = await import('@/configs/popup');
-  assert.deepEqual(Object.keys(POPUP_CONFIGS).filter(hasLoader).sort(), Object.keys(LOADED_POPUPS).sort());
-});
-
-for (const [type, { request, data }] of Object.entries(LOADED_POPUPS)) {
-  test(`${type} opens at once and gets its data later`, async (t) => {
+for (const [type, { request }] of Object.entries(LOADED_POPUPS)) {
+  test(`${type} opens at once with what it was asked for, and the main process reads nothing for it`, async (t) => {
     const desktop = await openDesktop(t);
     desktop.open(type);
     await desktop.settle();
-    assert.deepEqual(desktop.ids(), [type]);
-    assert.equal(desktop.read(type), null);
-    const window = desktop.popups()[type];
-    await desktop.answerAll();
-    assert.equal(desktop.popups()[type], window);
-    const { systemSettings, ...shown } = desktop.read(type);
-    assert.equal(typeof systemSettings.isAutoLoginEnabled, 'boolean');
-    assert.deepEqual(shown, JSON.parse(JSON.stringify({ ...data, ...request })));
-    assert.deepEqual([desktop.countOpened(), desktop.hints(type)], [1, 1]);
+    assert.deepEqual([desktop.ids(), desktop.countOpened(), desktop.read(type)], [[type], 1, request]);
+    assert.deepEqual(desktop.service.asked, []);
   });
 }
 
-for (const [name, { reply, message }] of Object.entries(FAILURES)) {
-  for (const type of ['userInfo', 'serverSetting', 'editNickname']) {
-    test(`${type} stays empty after ${name}, and the reason is given once`, async (t) => {
-      const desktop = await openDesktop(t);
-      desktop.open(type);
-      await desktop.answerAll(reply);
-
-      // The end of the session closes everything and leads to the login screen.
-      if (!message) {
-        assert.deepEqual([desktop.ids(), desktop.countOpened(), desktop.authWindow.isShown], [[], 1, true]);
-        return;
-      }
-
-      assert.deepEqual([desktop.ids(), desktop.countOpened()], [[type, 'dialogError'], 2]);
-      assert.deepEqual([desktop.read(type), desktop.message()], [null, message]);
-      desktop.close(type);
-      assert.deepEqual(desktop.ids(), ['dialogError']);
-    });
-  }
-}
-
-for (const [type, { missing }] of Object.entries(LOADED_POPUPS).filter(([, popup]) => popup.missing)) {
-  test(`${type} says ${missing} when its record is not there`, async (t) => {
-    const desktop = await openDesktop(t);
-    desktop.open(type);
-    await desktop.answerAll(replyWithNothing);
-    assert.deepEqual([desktop.read(type), desktop.message(), desktop.countOpened()], [null, missing, 2]);
-  });
-}
-
-test('a reason that is given in another place gets no dialog as well', async (t) => {
+test('a window that was closed is gone with what it was opened with', async (t) => {
   const desktop = await openDesktop(t);
   desktop.open('userInfo');
-  await desktop.answerAll(() => Response.json({ message: 'message:version-too-low' }, { status: 400 }));
-  assert.deepEqual([desktop.ids().includes('userInfo'), desktop.message()], [true, undefined]);
-  assert.equal(desktop.ids().length, 2);
+  await desktop.settle();
+  desktop.close('userInfo');
+  await desktop.settle();
+  assert.deepEqual([desktop.ids(), desktop.countOpened(), desktop.read('userInfo')], [[], 1, undefined]);
 });
 
-test('an empty window that is closed and opened again reads again', async (t) => {
+test('a logout closes the windows', async (t) => {
   const desktop = await openDesktop(t);
-  desktop.open('editNickname');
-  await desktop.answerAll(FAILURES['an error of the server'].reply);
-  desktop.close('editNickname');
-  desktop.open('editNickname');
-  await desktop.answerAll();
-  assert.equal(desktop.read('editNickname').member.userId, 'me');
+  for (const type of ['userInfo', 'serverSetting']) desktop.open(type);
+  await desktop.settle();
+  await desktop.logout();
+  assert.deepEqual([desktop.ids(), desktop.countOpened()], [[], 2]);
 });
 
-for (const [name, reply] of [
-  ['the data', undefined],
-  ['a refusal', FAILURES['an error of the server'].reply],
-]) {
-  test(`a window that was closed does not come back with ${name}`, async (t) => {
-    const desktop = await openDesktop(t);
-    desktop.open('userInfo');
-    await desktop.settle();
-    desktop.close('userInfo');
-    await desktop.answerAll(reply);
-    assert.deepEqual([desktop.ids(), desktop.countOpened()], [[], 1]);
-  });
-
-  test(`after a logout nothing opens with ${name}`, async (t) => {
-    const desktop = await openDesktop(t);
-    for (const type of ['userInfo', 'serverSetting']) desktop.open(type);
-    await desktop.settle();
-    await desktop.logout();
-    await desktop.answerAll(reply);
-    assert.deepEqual([desktop.ids(), desktop.countOpened()], [[], 2]);
-  });
-}
-
-test('two presses leave one window with its data', async (t) => {
+test('two presses leave one window', async (t) => {
   const desktop = await openDesktop(t);
   for (let i = 0; i < 2; i++) desktop.open('userInfo');
-  await desktop.answerAll();
-  assert.deepEqual(desktop.ids(), ['userInfo']);
-  assert.equal(desktop.read('userInfo').target.userId, 'other');
-  assert.equal(desktop.hints('userInfo'), 1);
+  await desktop.settle();
+  assert.deepEqual([desktop.ids(), desktop.countOpened()], [['userInfo'], 2]);
 });
 
 test('a window of the installed App loads its own page and no other', async (t) => {
@@ -183,48 +104,30 @@ for (const isPackaged of [true, false]) {
   });
 }
 
-test('two presses give the reason once', async (t) => {
-  const desktop = await openDesktop(t);
-  for (let i = 0; i < 2; i++) desktop.open('userInfo');
-  await desktop.answerAll(FAILURES['an error of the server'].reply);
-  assert.deepEqual([desktop.ids(), desktop.countOpened()], [['userInfo', 'dialogError'], 3]);
-});
-
-test('a window for another person never shows the one before, whichever answer comes last', async (t) => {
+test('a window for another person has the ID of that one', async (t) => {
   const desktop = await openDesktop(t);
   for (const receiverId of ['first', 'second']) desktop.open('applyFriend', { request: { senderId: 'me', receiverId } });
   await desktop.settle();
-  const isAbout = (userId) => (question) => Object.values(question.query).includes(userId);
-  desktop.service.reply(undefined, isAbout('second'));
-  await desktop.settle();
-  assert.deepEqual(desktop.read('applyFriend').receiver, user('second'));
-  desktop.service.reply(undefined, isAbout('first'));
-  await desktop.settle();
-  assert.deepEqual(desktop.read('applyFriend').receiver, user('second'));
-  assert.equal(desktop.hints('applyFriend'), 1);
+  assert.deepEqual(desktop.read('applyFriend'), { senderId: 'me', receiverId: 'second' });
 });
 
-test('windows for two people get their own data', async (t) => {
+test('windows for two people have the ID of their own', async (t) => {
   const desktop = await openDesktop(t);
   for (const targetId of ['first', 'second']) desktop.open('userInfo', { id: `userInfo-${targetId}`, request: { targetId } });
-  await desktop.answerAll();
-  for (const targetId of ['first', 'second']) assert.equal(desktop.read(`userInfo-${targetId}`).target.userId, targetId);
+  await desktop.settle();
+  for (const targetId of ['first', 'second']) assert.deepEqual(desktop.read(`userInfo-${targetId}`), { targetId });
 });
 
-test('a window that is only brought forward reads nothing again and keeps its data', async (t) => {
+test('a window that is only brought forward keeps what it was opened with', async (t) => {
   const desktop = await openDesktop(t);
   desktop.open('userInfo');
   await desktop.settle();
-  const count = desktop.service.asked.length;
-  desktop.open('userInfo', { shouldForce: false });
-  await desktop.answerAll();
-  desktop.open('userInfo', { shouldForce: false });
-  await desktop.answerAll();
-  assert.deepEqual([desktop.service.asked.length, desktop.countOpened()], [count, 1]);
-  assert.equal(desktop.read('userInfo').target.userId, 'other');
+  desktop.open('userInfo', { request: { targetId: 'somebody' }, shouldForce: false });
+  await desktop.settle();
+  assert.deepEqual([desktop.countOpened(), desktop.read('userInfo')], [1, { targetId: 'other' }]);
 });
 
-test('an empty window comes up like any other: without the keyboard, and it flashes', async (t) => {
+test('a window comes up without the keyboard, and it flashes', async (t) => {
   const desktop = await openDesktop(t);
   desktop.open('userInfo');
   await desktop.settle();
@@ -232,11 +135,10 @@ test('an empty window comes up like any other: without the keyboard, and it flas
   const shownBy = [];
   for (const method of ['show', 'showInactive', 'focus', 'flashFrame']) window[method] = () => void shownBy.push(method);
   window.emit('ready-to-show');
-  await desktop.answerAll();
   assert.deepEqual(shownBy, ['showInactive', 'flashFrame']);
 });
 
-test('the settings opened from the tray take the keyboard while they are still empty', async (t) => {
+test('the settings opened from the tray take the keyboard', async (t) => {
   const desktop = await openDesktop(t);
 
   desktop
@@ -249,5 +151,5 @@ test('the settings opened from the tray take the keyboard while they are still e
   let isFocused = false;
   window.focus = () => void (isFocused = true);
   window.emit('ready-to-show');
-  assert.deepEqual([isFocused, desktop.read('systemSetting')], [true, null]);
+  assert.equal(isFocused, true);
 });

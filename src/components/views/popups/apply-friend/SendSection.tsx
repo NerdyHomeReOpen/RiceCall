@@ -9,7 +9,8 @@ import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 import { REQUEST_NOTE_MAX_LENGTH } from '@/shared/limits';
 
 interface SendSectionProps {
-  receiver: Types.User;
+  isReady: boolean;
+  receiver: Types.User | null | undefined;
   friendGroups: Types.MyFriendGroup[];
   friendGroupId: string;
   applicationDescription: string;
@@ -23,6 +24,7 @@ interface SendSectionProps {
 
 const SendSection: React.FC<SendSectionProps> = React.memo(
   ({
+    isReady,
     receiver,
     friendGroups,
     applicationDescription,
@@ -37,18 +39,18 @@ const SendSection: React.FC<SendSectionProps> = React.memo(
 
     return (
       <>
-        <div className="popup-body">
+        <div className="popup-body" inert={!isReady}>
           <div className="dialog-form pt-[15px]">
             <div className="label">{t('apply-friend-label')}</div>
             <div className="flex min-h-[50px] pl-[5px]">
               <div className="dialog-avatar">
-                <Image src={receiver.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />
+                {receiver && <Image src={receiver.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />}
               </div>
               <div className="flex flex-1 flex-col gap-[5px] min-w-0 pl-[10px]">
                 <div className="label link-text text-text-color" onClick={onReceiverNameClick}>
-                  {receiver.name}
+                  {receiver?.name ?? '\u00a0'}
                 </div>
-                <div className="label text-text-popup-hint">{receiver.displayId}</div>
+                <div className="label text-text-popup-hint">{receiver?.displayId ?? '\u00a0'}</div>
               </div>
             </div>
             <div className="h-px bg-popup-line" />
@@ -76,7 +78,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(
           </div>
         </div>
         <div className="popup-footer large">
-          <div className="button min-w-[80px]" onClick={onSubmitButtonClick}>
+          <div className={`button min-w-[80px] ${isReady ? '' : 'disabled'}`} onClick={onSubmitButtonClick}>
             {t('send-request')}
           </div>
           <div className="button" onClick={onCancelButtonClick}>

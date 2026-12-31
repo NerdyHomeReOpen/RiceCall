@@ -7,17 +7,20 @@ import * as ipc from '@/main/ipc';
 
 import { createChannel } from '@/actions';
 
+import { useLoadedChannel } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 import { getDefaultChannel } from '@/utils/default';
 
 type CreateChannelPopupProps = Types.PopupProps<'createChannel'>;
 
-const CreateChannelPopup: React.FC<CreateChannelPopupProps> = React.memo(({ id, serverId, parent }) => {
+const CreateChannelPopup: React.FC<CreateChannelPopupProps> = React.memo(({ id, userId, serverId, channelId }) => {
   const { t } = useTranslation();
-  const submitAndClose = usePopupSubmit(id);
+  const parent = useLoadedChannel(userId, serverId, channelId);
+  const isParentKnown = !channelId || parent !== undefined;
+  const submitAndClose = usePopupSubmit(id, isParentKnown);
   const [channelName, setChannelName] = useState<string>(getDefaultChannel({ type: 'channel' }).name);
-  const canSubmit = channelName.trim().length > 0;
+  const canSubmit = isParentKnown && channelName.trim().length > 0;
 
   const handleChannelNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setChannelName(e.target.value);
@@ -37,7 +40,7 @@ const CreateChannelPopup: React.FC<CreateChannelPopupProps> = React.memo(({ id, 
       <div className="popup-body">
         <div className="dialog-rows justify-start">
           <div className="label">{t('parent-channel')}</div>
-          <div className="label">{parent?.name || t('none')}</div>
+          <div className="label">{isParentKnown && (parent?.name || t('none'))}</div>
           <div className="label">{t('channel-name')}</div>
           <input name="channel-name" className="field" type="text" value={channelName} maxLength={32} onChange={handleChannelNameChange} />
         </div>

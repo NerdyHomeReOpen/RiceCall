@@ -47,7 +47,7 @@ export const systemSettings = {
     // Turning the checks on begins with one, which asks the source that is saved by then.
     if (settings.isAutoCheckForUpdatesEnabled !== undefined) modules.default.setIsAutoCheckForUpdatesEnabled(settings.isAutoCheckForUpdatesEnabled);
   },
-  get: (): Types.SystemSettings | null => {
+  get: (): Types.SystemSettings => {
     return modules.default.getSystemSettings();
   },
   isAutoLoginEnabled: {

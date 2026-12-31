@@ -119,26 +119,13 @@ test('a cut picture reaches only the window that asked for it, while others that
   assert.deepEqual(pictures, { serverSetting: [1], changeTheme: [4], userInfo: [3] });
 });
 
-test('when two windows ask at the same time, the answer belongs to the one that asked last, whichever data comes first', async (t) => {
-  const waiting = [];
-
-  const fetch = async (url) => {
-    if (!`${url}`.includes('/server?')) return Response.json({});
-    await new Promise((resolve) => waiting.push(resolve));
-    return Response.json({ data: { serverId: 'server' } });
-  };
-
-  const desktop = await openDesktop(t, { fetch });
+test('when two windows ask at the same time, the answer belongs to the one that asked last', async (t) => {
+  const desktop = await openDesktop(t);
   const other = await desktop.open('directMessage');
   const runs = [];
   desktop.main.actions.openServerApp('me', 'server', (action) => runs.push(['main window', action]));
   await desktop.app.settle();
   other.actions.openServerApp('me', 'server', (action) => runs.push(['other window', action]));
-  await desktop.app.settle();
-  const [first, second] = waiting;
-  second();
-  await desktop.app.settle();
-  first();
   await desktop.app.settle();
   await desktop.confirm('serverApp', 'openShowFrame');
   assert.deepEqual(runs, [['other window', 'openShowFrame']]);

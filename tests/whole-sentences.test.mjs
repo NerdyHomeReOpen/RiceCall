@@ -11,7 +11,6 @@ const { default: ActionLink } = await import('@/components/features/action-link'
 const { default: ChannelBlacklistPage } = await import('@/components/views/popups/channel-setting/BlacklistPage');
 const { default: ServerBlacklistPage } = await import('@/components/views/popups/server-setting/BlacklistPage');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
-const { buildPopup } = await import('@/components/views/popups/popup-registry');
 const { getDefaultChannel } = await import('@/utils/default');
 const { startI18n } = await import('@/utils/i18n');
 const { getFormatTimestamp } = await import('@/utils/language');
@@ -75,8 +74,7 @@ test('an invitation has the name of the group where the language wants it, as it
 
 test('the field for the minutes stays the same one when the language puts it in another place', async (t) => {
   const { systemSettings, userSettings } = { systemSettings: { statusAutoIdleMinutes: 10, isStatusAutoIdleEnabled: true }, userSettings: { userId: 'me' } };
-  const popup = buildPopup('systemSetting', { type: 'systemSetting', data: { userId: 'me', systemSettings, userSettings } });
-  const page = await draw(t, createElement(SoundPlayerProvider, null, popup.node()));
+  const page = await openWindow(t, 'systemSetting', { systemSettings, userSettings }, (element) => createElement(SoundPlayerProvider, null, element));
   const field = page.field('status-auto-idle-minutes');
   const row = () => page.all((node) => node.childNodes.includes(field))[0];
   const words = () => row().childNodes.map((node) => (node === field ? '[ ]' : node.nodeValue));
@@ -127,6 +125,8 @@ test('the private chat with somebody of the staff marks who they are', async (t)
 test('the profile says in two lines that the groups are hidden', async (t) => {
   const page = await openWindow(t, 'userInfo', { target: other, targetServers: { recentServers: null, joinedServers: null, favoriteServers: null } });
   const tips = () => withClass(page, 'profile-tip').map((node) => node.childNodes.map((line) => line.ownText));
+  assert.deepEqual(tips(), [['對方沒有對外', '公開最近訪問']]);
+  await page.click(page.all((node) => node.attributes.role === 'tab')[1]);
 
   assert.deepEqual(tips(), [
     ['對方沒有對外', '公開最近訪問'],
