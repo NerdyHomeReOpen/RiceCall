@@ -1,3 +1,4 @@
+import { loginToken } from '@/main/auth/web';
 import { dropLoginRequest } from '@/main/auth/login-request';
 import { store, eventEmitter } from '@/main/web';
 
@@ -7,7 +8,7 @@ import type { EnvType } from '@/utils/env';
 export async function changeEnvironment(environment: 'prod' | 'dev'): Promise<void> {
   // A login belongs to the server that gave it and is never sent to another one.
   if (environment !== store.get('env')) {
-    store.set('token', '');
+    loginToken.clear();
     dropLoginRequest();
   }
 

@@ -16,6 +16,7 @@ import type {
   OnlineMember,
   QueueMemberEntry,
   RecommendServer,
+  SharedServer,
 } from '@/shared/entities';
 import type { ClientToServerEventsWithAck as SharedClientToServerEventsWithAck, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/main-service-socket';
 import type { Locale } from '@/shared/locales';
@@ -216,6 +217,13 @@ export type ClientToServerEventsWithAck = SharedClientToServerEventsWithAck & {
 export type AppUpdateState =
   { status: 'checking' } | { status: 'downloading'; version: string; percent: number } | { status: 'installing'; version: string } | { status: 'failed'; version: string; isMajor: boolean };
 
+// What /shared-servers answers: a list is null when that user does not share it.
+export type SharedServerLists = {
+  recentServers: SharedServer[] | null;
+  joinedServers: SharedServer[] | null;
+  favoriteServers: SharedServer[] | null;
+};
+
 export type RememberedAccount = { isAutoLoginEnabled: boolean; rememberAccount: boolean };
 export type SavedAccount = RememberedAccount & { encryptedPassword?: string };
 
@@ -270,7 +278,10 @@ export type StoreType = {
   pendingUpdateVersion: string | null;
   mainWindowState: { bounds: { x: number; y: number; width: number; height: number }; isMaximized: boolean } | null;
   env: 'prod' | 'dev';
+  // Where older versions stored every login.
   token: string;
+  // Only of a user who chose to log in automatically.
+  autoLoginToken: string;
 };
 
 export type SfuCreateTransportParams = {

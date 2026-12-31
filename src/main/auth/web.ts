@@ -10,13 +10,22 @@ import { goToLoginPage, isLoginPage, openFailureDialog, store } from '@/main/web
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/web';
 
 import { OUTDATED_LOGIN, startLoginRequest } from './login-request';
+import { createLoginToken } from './login-token';
 import { renewSession } from './renewal';
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 import { isLoginRefused } from './stored-login';
 
+const TAB_TOKEN_KEY = 'login-token';
+
+// The storage of the tab stays when the page is loaded again and ends with the tab.
+export const loginToken = createLoginToken(() => store, {
+  read: () => sessionStorage.getItem(TAB_TOKEN_KEY) ?? '',
+  write: (token) => (token ? sessionStorage.setItem(TAB_TOKEN_KEY, token) : sessionStorage.removeItem(TAB_TOKEN_KEY)),
+});
+
 let pendingLogins = 0;
 
-export async function login(formData: { account: string; password: string }): Promise<ApiResult<{ token: string }>> {
+export async function login({ isAutoLoginEnabled, ...formData }: { account: string; password: string; isAutoLoginEnabled: boolean }): Promise<ApiResult<{ token: string }>> {
   const isLatest = startLoginRequest();
   pendingLogins++;
   const result = await _login(formData);
@@ -24,7 +33,7 @@ export async function login(formData: { account: string; password: string }): Pr
   if (!isLatest()) return OUTDATED_LOGIN;
 
   if (result.ok) {
-    store.set('token', result.data.token);
+    loginToken.start(result.data.token, isAutoLoginEnabled);
     setToken(result.data.token);
     window.location.href = '/';
   } else {
@@ -37,7 +46,7 @@ export async function login(formData: { account: string; password: string }): Pr
 // Without a session there is nothing to end: the failure listener also runs for a refused login, and logging out then would close the login screen's popups.
 export async function logout(reason?: ApiFailure): Promise<void> {
   if (!getToken()) return;
-  store.set('token', '');
+  loginToken.clear();
   removeToken();
   disconnectSocket();
   goToLoginPage();
@@ -52,9 +61,9 @@ export async function register(formData: { account: string; password: string; em
 export async function renewToken(): Promise<ApiResult<null>> {
   return await renewSession(getToken(), {
     verify: _autoLogin,
-    getStoredToken: () => store.get('token'),
+    getStoredToken: loginToken.get,
     saveToken: (token) => {
-      store.set('token', token);
+      loginToken.renew(token);
       setToken(token);
       setSocketToken(token);
     },
@@ -72,13 +81,13 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
   if (isPageClosing && !result.ok) return result;
 
   // The answer is about a login that is no longer stored: the user logged in by hand or changed the server, or another tab stored a newer one.
-  if (store.get('token') !== token) {
+  if (loginToken.get() !== token) {
     if (!isLoginPage()) goToLoginPage();
     return result;
   }
 
   if (result.ok) {
-    store.set('token', result.data.token);
+    loginToken.renew(result.data.token);
 
     if (!isLoginPage()) {
       setToken(result.data.token);
@@ -90,7 +99,7 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
     return result;
   }
 
-  if (isLoginRefused(result.error)) store.set('token', '');
+  if (isLoginRefused(result.error)) loginToken.clear();
   if (!isLoginPage()) goToLoginPage();
   const dialog = toFailureDialog(result.error);
 

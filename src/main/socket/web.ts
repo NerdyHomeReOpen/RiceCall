@@ -14,7 +14,8 @@ import { Env } from '@/utils/env';
 import { EMIT_EVENT_METHODS, NO_LOG_ON_EVENTS, RECONNECT_DELAY_MAX_MS, RECONNECT_DELAY_MS, SEND_EVENTS } from '@/configs/socket';
 
 import { eventEmitter } from '@/main/event';
-import { createPopup, store } from '@/main/web';
+import { loginToken } from '@/main/auth/web';
+import { createPopup } from '@/main/web';
 
 import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
 import { handshakeQuery } from './handshake';
@@ -68,7 +69,7 @@ export function connectSocket(token: string): void {
 
   socket.on('tokenUpdate', ({ token: newToken }: { token: string }) => {
     setSocketToken(newToken);
-    store.set('token', newToken);
+    loginToken.renew(newToken);
     setToken(newToken);
     new Logger('SOCKET').info('Token refreshed');
   });

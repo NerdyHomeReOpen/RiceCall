@@ -20,7 +20,7 @@ const ANSWERS = {
 
 // Both versions of the App with the same few things to do and to look at. Every request about a login waits until the test answers it, and `expired` tokens are refused everywhere else.
 const PLATFORMS = {
-  desktop: async (t, stored) => {
+  desktop: async (t, isAutoLoginEnabled) => {
     const requests = [];
     const expired = new Set();
 
@@ -30,26 +30,27 @@ const PLATFORMS = {
       return [...expired].some((token) => init?.headers?.Authorization === `Bearer ${token}`) ? json(401, { message: 'message:login-required' }) : json(200, { message: 'ok', data: [] });
     };
 
-    const app = await startApp(t, { isLoggedIn: false, stored, fetch });
+    const app = await startApp(t, { isLoggedIn: false, fetch });
 
     return {
       requests,
       expired,
       settle: app.settle,
-      login: (account) => app.loginByHand({ account, password: 'secret' }),
+      login: (account) => app.loginByHand({ account, password: 'secret', isAutoLoginEnabled }),
       logout: () => app.logout(),
       changeServer: async (environment) => {
         app.ipc.emit('change-environment', {}, environment);
         await app.settle();
       },
       read: () => app.invoke('fetch-friends', { userId: 'me' }),
-      token: () => app.stored('token'),
+      token: app.heldToken,
+      goInside: async () => {},
       isInside: () => app.mainWindow.isShown && !app.authWindow.isShown,
       shown: () => Object.keys(app.popups()),
     };
   },
-  web: async (t, { token = '', env } = {}) => {
-    const tab = openTab(t, { token, env });
+  web: async (t, isAutoLoginEnabled) => {
+    const tab = openTab(t);
     const { fetch } = globalThis;
     const expired = new Set();
 
@@ -58,20 +59,25 @@ const PLATFORMS = {
       return isExpired && !LOGIN_PATHS.includes(new URL(url).pathname) ? json(401, { message: 'message:login-required' }) : await fetch(url, init);
     });
 
-    await tab.load(token ? '/' : '/auth');
+    await tab.load('/auth');
 
     return {
       requests: tab.requests,
       expired,
       settle: tab.settle,
-      login: (account) => tab.page.main.login({ account, password: 'secret' }),
+      login: (account) => tab.page.main.login({ account, password: 'secret', isAutoLoginEnabled }),
       logout: async () => {
         await tab.page.main.logout();
         await tab.follow();
       },
       changeServer: (environment) => tab.page.main.changeEnvironment(environment),
       read: () => tab.page.main.fetchFriends({ userId: 'me' }),
-      token: tab.storedToken,
+      token: tab.heldToken,
+      // The home page checks the login again.
+      goInside: async (answer) => {
+        await tab.follow();
+        await answer();
+      },
       // A login by hand sends the login page to the home page.
       isInside: () => tab.page.sentTo === '/' || (tab.page.pathname === '/' && tab.page.sentTo === null),
       shown: () => tab.page.shown.map(([type]) => type),
@@ -79,9 +85,15 @@ const PLATFORMS = {
   },
 };
 
-for (const [platform, open] of Object.entries(PLATFORMS)) {
-  const start = async (t, stored) => {
-    const app = await open(t, stored);
+// Where the login is kept depends on the choice to log in automatically, and what happens to late answers does not.
+const CASES = Object.entries(PLATFORMS).flatMap(([name, open]) => [
+  [`${name}, logged in automatically`, open, true],
+  [`${name}, not logged in automatically`, open, false],
+]);
+
+for (const [platform, open, isAutoLoginEnabled] of CASES) {
+  const start = async (t) => {
+    const app = await open(t, isAutoLoginEnabled);
     await app.settle();
 
     return {
@@ -97,13 +109,16 @@ for (const [platform, open] of Object.entries(PLATFORMS)) {
 
   // Logs in by hand and lets the login run out, so that the next read asks for a new one.
   const startWithExpiredLogin = async (t) => {
-    const app = await start(t, { token: 'first' });
+    const app = await start(t);
+    void app.login('ann');
+    await app.settle();
     await app.answer(app.requests[0], ...accept('first'));
+    await app.goInside(() => app.answer(app.requests.at(-1), ...accept('first')));
     assert.equal(app.isInside(), true);
     app.expired.add('first');
     const reading = app.read();
     await app.settle();
-    const renewal = app.requests[1];
+    const renewal = app.requests.at(-1);
     assert.deepEqual([renewal.pathname, renewal.body.token], ['/token/verify', 'first']);
     return { ...app, reading, renewal };
   };

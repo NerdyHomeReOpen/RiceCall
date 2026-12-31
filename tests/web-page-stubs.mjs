@@ -52,11 +52,12 @@ const settle = async () => {
 let pageCount = 0;
 
 // requests holds every login request that Main Service got; each waits until the test answers it. connections has the token of each connection that was begun. strings answers what is asked of StaticJson.
-export function openTab(t, { token = '', env = 'prod', strings = async () => json(200, {}) } = {}) {
+export function openTab(t, { token = '', env = 'prod', values = new Map(), strings = async () => json(200, {}) } = {}) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const requests = [];
   const connections = [];
+  const receivers = new Map();
   let listeners = [];
 
   t.mock.method(globalThis, 'fetch', async (url, init) => {
@@ -66,7 +67,7 @@ export function openTab(t, { token = '', env = 'prod', strings = async () => jso
     return await new Promise((resolve, reject) => requests.push({ origin, pathname, body: JSON.parse(init.body), resolve, reject }));
   });
 
-  globalThis.localStorage = createStorage();
+  globalThis.localStorage = createStorage(values);
   globalThis.sessionStorage = createStorage();
   window.addEventListener = (type, listener) => void listeners.push({ type, listener });
   window.removeEventListener = (_, listener) => void (listeners = listeners.filter((entry) => entry.listener !== listener));
@@ -74,7 +75,7 @@ export function openTab(t, { token = '', env = 'prod', strings = async () => jso
   globalThis.webPageStubs = {
     connect: (_, { query }) => {
       const manager = { opts: { query }, on: noop };
-      return { io: manager, on: noop, emit: noop, connect: () => void connections.push(manager.opts.query.token), disconnect: noop };
+      return { io: manager, on: (event, listener) => void receivers.set(event, listener), emit: noop, connect: () => void connections.push(manager.opts.query.token), disconnect: noop };
     },
   };
 
@@ -84,9 +85,12 @@ export function openTab(t, { token = '', env = 'prod', strings = async () => jso
     requests,
     connections,
     settle,
-    storedToken: () => JSON.parse(localStorage.getItem('token') ?? '""'),
+    // What Main Service sends over the connection.
+    receive: (event, data) => receivers.get(event)(data),
+    storedToken: () => JSON.parse(localStorage.getItem('auto-login-token') ?? '""'),
+    heldToken: () => sessionStorage.getItem('login-token') ?? tab.storedToken(),
     // What another tab of the same browser does.
-    storeToken: (value) => localStorage.setItem('token', JSON.stringify(value)),
+    storeToken: (value) => localStorage.setItem('auto-login-token', JSON.stringify(value)),
     load: async (pathname, { hasPopups = true, isListening = pathname === '/' } = {}) => {
       listeners = [];
 

@@ -56,6 +56,7 @@ const STORE_KEYS = [
   'mainWindowState',
   'env',
   'token',
+  'autoLoginToken',
 ];
 
 const DEFAULT_STORE_VALUES = {
@@ -110,6 +111,7 @@ const DEFAULT_STORE_VALUES = {
   mainWindowState: null,
   env: 'prod',
   token: '',
+  autoLoginToken: '',
 };
 
 function createMemoryStorage(initial = {}) {
@@ -128,8 +130,8 @@ function createMemoryStorage(initial = {}) {
   };
 }
 
-test('toStorageKey converts all 51 store keys to unique kebab-case strings', () => {
-  assert.equal(STORE_KEYS.length, 51);
+test('toStorageKey converts all 52 store keys to unique kebab-case strings', () => {
+  assert.equal(STORE_KEYS.length, 52);
   const mapped = STORE_KEYS.map((key) => toStorageKey(key));
 
   for (const storageKey of mapped) {
