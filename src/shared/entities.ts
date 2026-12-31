@@ -89,8 +89,8 @@ export type MyUserSetting = Pick<
 // Friends
 // ---------------------------------------------------------------------------
 
-// The signed-in user's side of a friends row: note, relation, block and group; the properties of MyFriend.
-export type UserFriend = Pick<table_friends, 'note' | 'relationStatus' | 'isBlocked' | 'friendGroupId'>;
+// The signed-in user's side of a friends row: note, relation, block, group and when the two last wrote to each other (null for never); the properties of MyFriend.
+export type UserFriend = Pick<table_friends, 'note' | 'relationStatus' | 'isBlocked' | 'friendGroupId' | 'lastMessageAt'>;
 
 // The other user of one of the signed-in user's friends rows, only for the owner; currentServerId is null unless that user shares it (share_current_server), both friends rows say Friend and neither side blocks.
 export type MyFriend = User &
@@ -292,9 +292,6 @@ export type DirectMessageNotice = PromptMessage & { userId1: string; userId2: st
 export type HistoryMessage = Pick<table_messages, 'messageId' | 'content' | 'sentAt'> & {
   sender: User & { properties: Pick<ServerMember, 'nickname'> };
 };
-
-// Someone the signed-in user has private messages with, a stranger too but nobody they block; lastMessageAt is the sentAt of the newest message or shake. Only the user gets it.
-export type MyDirectMessageConversation = { lastMessageAt: number; target: User };
 
 // Page 1 holds the newest messages; total counts every message that matches the filter; page echoes the requested page.
 export type HistoryPage = { messages: HistoryMessage[]; total: number; page: number; pageSize: number };

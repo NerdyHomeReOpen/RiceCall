@@ -1,53 +1,20 @@
-// Opening a private chat may write down somebody as a stranger, but must not change a relation that there is.
+// Somebody becomes a stranger of the user with the first message between them, which Main Service sees to. Opening the window alone does nothing.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { act } from 'react';
 
 import { actions, calls, getDefaultUser, openWindow, store } from './window-stubs.mjs';
 
-const { RelationStatus } = await import('@/types');
-const row = (relationStatus) => ({ ...getDefaultUser({ userId: 'other' }), properties: { relationStatus, isBlocked: false, note: '', friendGroupId: null } });
-const marks = () => calls.sent.filter(([event]) => event === 'markStranger');
-
-// `listed` is what the App has read so far, and `kept` what Main Service has or why it does not answer.
-async function openChat(t, { listed = [], kept = null, failure = null }) {
-  const asked = [];
+test('opening a private chat with somebody unknown asks for no relation and writes none down', async (t) => {
   store.dispatch(actions.setUser(getDefaultUser({ userId: 'me' })));
-  store.dispatch(actions.setFriends(listed));
+  store.dispatch(actions.setFriends([]));
+  const asked = [];
 
   const fetchFriend = async (query) => {
     asked.push(query);
-    return failure ? { ok: false, error: failure } : { ok: true, data: kept };
+    return { ok: true, data: null };
   };
 
-  await openWindow(t, 'directMessage', { target: getDefaultUser({ userId: 'other' }), answers: { fetchFriend } });
-  return asked;
-}
-
-test('somebody without any relation is written down as a stranger', async (t) => {
-  assert.deepEqual(await openChat(t, {}), [{ userId: 'me', targetId: 'other' }]);
-  assert.deepEqual(marks(), [['markStranger', { targetId: 'other' }]]);
-});
-
-for (const [name, relationStatus] of Object.entries({ 'a friend': RelationStatus.Friend, 'somebody who was asked to be a friend': RelationStatus.Pending, 'a stranger': RelationStatus.Stranger })) {
-  test(`${name} in the list stays that`, async (t) => {
-    await openChat(t, { listed: [row(relationStatus)], kept: row(relationStatus) });
-    assert.deepEqual(marks(), []);
-  });
-
-  test(`${name} stays that while the list is not read yet`, async (t) => {
-    await openChat(t, { kept: row(relationStatus) });
-    assert.deepEqual(marks(), []);
-  });
-}
-
-test('nothing is written when Main Service does not say what there is', async (t) => {
-  await openChat(t, { failure: { status: 0, message: 'message:network-error' } });
-  assert.deepEqual(marks(), []);
-});
-
-test('a friend stays one when the list is empty for a moment', async (t) => {
-  await openChat(t, { listed: [row(RelationStatus.Friend)], kept: row(RelationStatus.Friend) });
-  await act(async () => void store.dispatch(actions.setFriends([])));
-  assert.deepEqual(marks(), []);
+  const page = await openWindow(t, 'directMessage', { target: getDefaultUser({ userId: 'other' }), answers: { fetchFriend } });
+  assert.match(page.text(), /non-friend-message/);
+  assert.deepEqual([calls.sent, asked], [[], []]);
 });

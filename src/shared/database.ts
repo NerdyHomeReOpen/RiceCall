@@ -90,14 +90,6 @@ export type table_channels = {
   createdAt: number;
 };
 
-export type table_direct_message_conversations = {
-  userId: string;
-  targetId: string;
-  lastMessageId: number;
-  updatedAt: number;
-  createdAt: number;
-};
-
 export type table_email_reset_requests = {
   userId: string;
   code: string;
@@ -140,6 +132,7 @@ export type table_friends = {
   relationStatus: RelationStatus;
   isBlocked: boolean;
   friendGroupId: string | null;
+  lastMessageAt: number | null;
   updatedAt: number;
   createdAt: number;
 };

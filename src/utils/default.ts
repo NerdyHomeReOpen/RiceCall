@@ -118,7 +118,7 @@ export function getDefaultFriend(overrides: Partial<Types.MyFriend> = {}): Types
   return {
     ...DEFAULT_USER,
     currentServerId: null,
-    properties: { note: '', friendGroupId: null, relationStatus: RelationStatus.Stranger, isBlocked: false },
+    properties: { note: '', friendGroupId: null, relationStatus: RelationStatus.Stranger, isBlocked: false, lastMessageAt: null },
     ...overrides,
   };
 }

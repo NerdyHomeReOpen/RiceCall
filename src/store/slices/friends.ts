@@ -27,6 +27,13 @@ export const friendsSlice = createSlice({
     updateFriends: (state, action: PayloadAction<{ targetId: string; update: Types.MyFriendUpdate }[]>) => {
       state.data = action.payload.reduce<Types.MyFriend[]>((friends, i) => friends.map((f) => (f.userId === i.targetId ? applyEntityUpdate(f, i.update) : f)), state.data);
     },
+    // Events can come late, so an older message does not take the time back.
+    updateFriendMessageTimes: (state, action: PayloadAction<{ targetId: string; sentAt: number }[]>) => {
+      for (const { targetId, sentAt } of action.payload) {
+        const properties = state.data.find((friend) => friend.userId === targetId)?.properties;
+        if (properties) properties.lastMessageAt = Math.max(properties.lastMessageAt ?? 0, sentAt);
+      }
+    },
     removeFriends: (state, action: PayloadAction<{ targetId: string }[]>) => {
       const remove = new Set(action.payload.map((i) => `${i.targetId}`));
       state.data = state.data.filter((f) => !remove.has(`${f.userId}`));
@@ -37,6 +44,6 @@ export const friendsSlice = createSlice({
   },
 });
 
-export const { setFriends, addFriends, updateFriends, removeFriends, clearFriends } = friendsSlice.actions;
+export const { setFriends, addFriends, updateFriends, updateFriendMessageTimes, removeFriends, clearFriends } = friendsSlice.actions;
 
 export default friendsSlice.reducer;

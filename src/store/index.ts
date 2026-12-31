@@ -7,7 +7,6 @@ import channelMessagesReducer from './slices/channel-messages';
 import channelsReducer from './slices/channels';
 import currentChannelReducer from './slices/current-channel';
 import currentServerReducer from './slices/current-server';
-import directMessageConversationsReducer from './slices/direct-message-conversations';
 import friendActivitiesReducer from './slices/friend-activities';
 import friendApplicationsReducer from './slices/friend-applications';
 import friendGroupsReducer from './slices/friend-groups';
@@ -33,7 +32,6 @@ export const rootReducer = combineReducers({
   channels: channelsReducer,
   currentChannel: currentChannelReducer,
   currentServer: currentServerReducer,
-  directMessageConversations: directMessageConversationsReducer,
   friendActivities: friendActivitiesReducer,
   friendApplications: friendApplicationsReducer,
   friendGroups: friendGroupsReducer,
@@ -70,7 +68,6 @@ export * from './slices/channel-messages';
 export * from './slices/channels';
 export * from './slices/current-channel';
 export * from './slices/current-server';
-export * from './slices/direct-message-conversations';
 export * from './slices/friend-activities';
 export * from './slices/friend-applications';
 export * from './slices/friend-groups';

@@ -36,7 +36,6 @@ const SocketManager: React.FC = React.memo(() => {
   const hasLostConnectionRef = useRef(false);
   const awaitedAfterReconnectRef = useRef(new Set<'myUser' | 'userUpdate'>());
   const disconnectTimerRef = useRef<NodeJS.Timeout | null>(null);
-  const hasReadConversationsRef = useRef(false);
 
   const syncs = useMemo(
     () => ({
@@ -46,7 +45,6 @@ const SocketManager: React.FC = React.memo(() => {
       friendGroups: createStoreSync(dispatch, Store.setFriendGroups),
       friendApplications: createStoreSync(dispatch, Store.setFriendApplications),
       memberInvitations: createStoreSync(dispatch, Store.setMemberInvitations),
-      directMessageConversations: createStoreSync(dispatch, Store.setDirectMessageConversations),
       currentServer: createStoreSync(dispatch, Store.setCurrentServer),
       memberApplications: createStoreSync(dispatch, Store.setMemberApplications),
       channels: createStoreSync(dispatch, Store.setChannels),
@@ -66,30 +64,12 @@ const SocketManager: React.FC = React.memo(() => {
     [dispatch],
   );
 
-  const loadDirectMessageConversations = useCallback(async () => {
-    const result = await syncs.directMessageConversations.load(() => ipc.api.fetchDirectMessageConversations());
-    if (!result) return;
-    const isFirstRead = !hasReadConversationsRef.current;
-    hasReadConversationsRef.current = true;
-
-    // A reconnect says nothing, as with the other lists. An older Main Service does not know this one: the messages that arrive fill it then.
-    if (isFirstRead && !result.ok && result.error.status !== 404) showFailure(result.error);
-  }, [syncs]);
-
-  // Moves the other side of a message to the top. Only a message from them brings their data along.
-  const updateDirectMessageConversation = useCallback(
-    async (message: Types.DirectMessage | Types.DirectMessageNotice) => {
+  // Main Service adds somebody new to the friends before the first message, and sends no change of them for the message itself.
+  const updateMessageTime = useCallback(
+    (message: Types.DirectMessage | Types.DirectMessageNotice) => {
       if (message.type !== 'dm') return;
       const targetId = getDirectMessageTargetId(message, userRef.current.userId);
-      const known = [message.sender, ...friendsRef.current, ...Store.store.getState().directMessageConversations.data.map(({ target }) => target)];
-      let target = known.find(({ userId }) => userId === targetId) ?? null;
-
-      if (!target) {
-        const result = await ipc.api.fetchUser({ userId: targetId });
-        if (result.ok) target = result.data;
-      }
-
-      if (target) syncs.directMessageConversations.update(Store.addDirectMessageConversations([{ data: { lastMessageAt: message.sentAt, target } }]));
+      syncs.friends.update(Store.updateFriendMessageTimes([{ targetId, sentAt: message.sentAt }]));
     },
     [syncs],
   );
@@ -146,7 +126,6 @@ const SocketManager: React.FC = React.memo(() => {
     void syncs.friendGroups.load(() => ipc.api.fetchFriendGroups({ userId }));
     void syncs.friendApplications.load(() => ipc.api.fetchFriendApplications({ receiverId: userId }));
     void syncs.memberInvitations.load(() => ipc.api.fetchMemberInvitations({ receiverId: userId }));
-    void loadDirectMessageConversations();
 
     return () => {
       syncs.servers.cancel();
@@ -155,9 +134,8 @@ const SocketManager: React.FC = React.memo(() => {
       syncs.friendGroups.cancel();
       syncs.friendApplications.cancel();
       syncs.memberInvitations.cancel();
-      syncs.directMessageConversations.cancel();
     };
-  }, [user.userId, reconnectCount, syncs, loadDirectMessageConversations]);
+  }, [user.userId, reconnectCount, syncs]);
 
   useEffect(() => {
     if (!user.userId) return;
@@ -325,16 +303,12 @@ const SocketManager: React.FC = React.memo(() => {
         return activities;
       }, []);
 
-      // Main Service leaves out whom the user blocks, so somebody who no longer is has to be read.
-      const isUnblocked = args.some(({ targetId, update }) => update.properties?.isBlocked === false && friendsRef.current.some((friend) => friend.userId === targetId && friend.properties.isBlocked));
-
       syncs.friendActivities.update(Store.addFriendActivities(newActivities), Store.addMissingFriendActivities(newActivities));
       syncs.friends.update(Store.updateFriends(args));
-      if (isUnblocked) void loadDirectMessageConversations();
     });
 
     return () => unsubscribe();
-  }, [syncs, loadDirectMessageConversations]);
+  }, [syncs]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('friendGroupAdd', (...args) => {
@@ -588,24 +562,24 @@ const SocketManager: React.FC = React.memo(() => {
         if (!item) return;
         const targetId = getDirectMessageTargetId(item, userRef.current.userId);
         ipc.directMessages.receive(targetId, { event: 'shakeWindow', message: item }, { isOwn: item.type !== 'dm' || item.sender.userId === userRef.current.userId });
-        void updateDirectMessageConversation(item);
+        updateMessageTime(item);
       });
     });
 
     return () => unsubscribe();
-  }, [updateDirectMessageConversation]);
+  }, [updateMessageTime]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('directMessage', (...args) => {
       args.forEach((item) => {
         const targetId = getDirectMessageTargetId(item, userRef.current.userId);
         ipc.directMessages.receive(targetId, { event: 'directMessage', message: item }, { isOwn: item.type !== 'dm' || item.sender.userId === userRef.current.userId });
-        void updateDirectMessageConversation(item);
+        updateMessageTime(item);
       });
     });
 
     return () => unsubscribe();
-  }, [updateDirectMessageConversation]);
+  }, [updateMessageTime]);
 
   return null;
 });

@@ -115,7 +115,6 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   const textLength = editor?.getText().length || 0;
   const isWarning = textLength > MAX_INPUT_LENGTH;
   const friend = friends.find((f) => f.userId === targetId);
-  const hasRelation = !!friend;
   const isFriend = friend?.properties.relationStatus === RelationStatus.Friend;
   const isBlocked = friend?.properties.isBlocked === true;
 
@@ -315,20 +314,6 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   useEffect(() => {
     editor?.on('selectionUpdate', syncStyles);
   }, [editor, syncStyles]);
-
-  // A person who is not in the list may only not have been read yet, and markStranger replaces whatever relation there is. So Main Service is asked first.
-  useEffect(() => {
-    if (hasRelation || !user.userId) return;
-    let isCurrent = true;
-
-    ipc.api.fetchFriend({ userId: user.userId, targetId }).then((result) => {
-      if (isCurrent && result.ok && !result.data) ipc.socket.send('markStranger', { targetId });
-    });
-
-    return () => {
-      isCurrent = false;
-    };
-  }, [hasRelation, user.userId, targetId]);
 
   useEffect(() => {
     const unsubscribe = ipc.directMessages.onReceive(getDirectMessagePopupId(targetId), (events) => {

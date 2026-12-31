@@ -56,7 +56,6 @@ export const ON_EVENTS: (keyof Types.SocketActions)[] = [
   'joinQueue',
   'kickUserFromChannel',
   'leaveQueue',
-  'markStranger',
   'moveUserQueuePosition',
   'moveUserToChannel',
   'muteUserInChannel',
