@@ -29,7 +29,7 @@ import { registerAppHandlers } from '@/main/app/electron';
 import { isInstallingUpdate, registerAppUpdateHandlers, runRequiredUpdate, runStartupUpdate } from '@/main/app-update/electron';
 import { findUpdate } from '@/main/app-update/find';
 import { AUTO_INSTANCE_FLAG, decideSecondInstance } from '@/main/instance/decide';
-import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
+import { registerAuthHandlers, openLogin, logout } from '@/main/auth/electron';
 import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
 import { findThemeImage } from '@/main/custom-themes/images';
 import { registerDiscordRPCHandlers, configureDiscordRPC, clearDiscordPresence } from '@/main/discord/electron';
@@ -393,6 +393,7 @@ export const store = new Store<Types.StoreType>({
     mainWindowState: null,
     env: 'prod',
     token: '',
+    autoLoginToken: '',
   },
 });
 
@@ -683,8 +684,7 @@ export function openApp(): void {
   if (!store.get('isDisclaimerHidden')) createPopup('aboutUs', 'aboutUs');
   createAuthWindow().then((authWindow) => authWindow.showInactive());
   createMainWindow().then((mainWindow) => mainWindow.hide());
-  const token = store.get('token');
-  if (token) autoLogin(token);
+  void openLogin();
 
   // The startup check turns automatic download off for itself; checks from here on download in the background.
   autoUpdater.autoDownload = true;

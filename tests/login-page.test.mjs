@@ -56,7 +56,7 @@ test('with both typed the login is sent once, and the button is gone until Main 
 
   assert.deepEqual(
     requests.map(({ data }) => data),
-    [{ account: 'somebody', password: 'secret' }],
+    [{ account: 'somebody', password: 'secret', isAutoLoginEnabled: false }],
   );
 
   assert.deepEqual([page.canPress(), page.cursor()], [false, null]);
@@ -113,3 +113,20 @@ test('the form is empty after the account in it was taken off the list', async (
     ],
   );
 });
+
+// The desktop App only hides the login page, and shows it again after a logout.
+for (const [name, saved] of [
+  ['the saved one', 'saved'],
+  ['empty where the computer cannot keep it', ''],
+]) {
+  test(`after a login of an account to remember, the password is ${name}`, async (t) => {
+    const page = await openWithAccounts(t, null);
+    Object.assign(window.ipcRenderer, { addAccount: () => {}, getAccountPassword: () => saved });
+    t.after(() => delete window.ipcRenderer.addAccount);
+    await page.write('account', 'ann');
+    await page.write('password', 'secret');
+    await page.login();
+    await act(async () => requests.at(-1).resolve({ ok: true, data: { token: 'token' } }));
+    assert.deepEqual(page.form(), ['ann', saved]);
+  });
+}

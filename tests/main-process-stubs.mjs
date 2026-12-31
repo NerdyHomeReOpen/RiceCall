@@ -51,7 +51,7 @@ export const screen = {
   getDisplayMatching: ({ x, width }) => ({ workArea: screen.workAreas.find((area) => x < area.x + area.width && x + width > area.x) ?? screen.workAreas[0] }),
 };
 
-function createElectron(record, folder) {
+function createElectron(record, folder, lastAccount) {
   const windows = new Set();
   const requestHandlers = [];
   const openedLinks = [];
@@ -74,7 +74,16 @@ function createElectron(record, folder) {
       this.pixels = scaleOutwards(bounds, (value) => value * screen.pixelRatio);
     }
 
-    webContents = withDefaults(Object.assign(new EventEmitter(), { mainFrame: {}, navigationHistory: { clear: noop }, send: (...message) => this.hear(...message) }));
+    webContents = withDefaults(
+      Object.assign(new EventEmitter(), {
+        mainFrame: {},
+        navigationHistory: { clear: noop },
+        send: (...message) => this.hear(...message),
+        // The App asks a page only for the account that the login page remembers.
+        executeJavaScript: async () => lastAccount,
+      }),
+    );
+
     sent = [];
 
     // The pages that the window was told to load.
@@ -242,6 +251,7 @@ export async function startApp(
     workAreas = [{ x: 0, y: 0, width: 1920, height: 1040 }],
     pixelRatio = 1,
     isPackaged = false,
+    lastAccount = null,
     fetch = async () => Response.json({}),
   } = {},
 ) {
@@ -256,7 +266,7 @@ export async function startApp(
   const events = [];
   const record = (event) => void events.push(event);
   Object.assign(screen, { workAreas, pixelRatio });
-  const electron = createElectron(record, folder);
+  const electron = createElectron(record, folder, lastAccount);
   electron.app.isPackaged = isPackaged;
 
   // As in Socket.IO: a connection that is lost begins again by itself, unlike one that was closed with disconnect.
@@ -338,7 +348,7 @@ export async function startApp(
   const start = `start=${++starts}`;
   const main = await import(`../src/main/electron.ts?${start}`);
   const { setToken } = await import(`../src/api/index.ts?${start}`);
-  const { login: loginByHand, logout } = await import(`../src/main/auth/electron.ts?${start}`);
+  const { login: loginByHand, loginToken, logout } = await import(`../src/main/auth/electron.ts?${start}`);
   const { connectSocket } = await import(`../src/main/socket/electron.ts?${start}`);
   const { runStartupUpdate } = await import(`../src/main/app-update/electron.ts?${start}`);
   electron.app.emit('ready');
@@ -347,7 +357,7 @@ export async function startApp(
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
 
   const login = () => {
-    main.store.set('token', token);
+    loginToken.start(token, true);
     setToken(token);
     connectSocket(token);
     main.setTrayDetail(true);
@@ -383,6 +393,10 @@ export async function startApp(
     loginByHand,
     logout,
     stored: (key) => main.store.get(key),
+    disk: () => main.store.data,
+    heldToken: loginToken.get,
+    // What Main Service sends over the connection.
+    receive,
     mainWindow: main.mainWindow,
     popups: () => main.popups,
     createPopup: main.createPopup,

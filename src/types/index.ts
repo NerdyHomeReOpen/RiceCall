@@ -270,7 +270,10 @@ export type StoreType = {
   pendingUpdateVersion: string | null;
   mainWindowState: { bounds: { x: number; y: number; width: number; height: number }; isMaximized: boolean } | null;
   env: 'prod' | 'dev';
+  // Where older versions stored every login.
   token: string;
+  // Only of a user who chose to log in automatically.
+  autoLoginToken: string;
 };
 
 export type SfuCreateTransportParams = {

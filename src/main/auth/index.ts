@@ -12,7 +12,7 @@ function toFailedResult(error: unknown): ApiResult<never> {
 }
 
 export const auth = {
-  login: async (formData: { account: string; password: string }): Promise<ApiResult<{ token: string }>> => {
+  login: async (formData: { account: string; password: string; isAutoLoginEnabled: boolean }): Promise<ApiResult<{ token: string }>> => {
     return await modules.default.login(formData).catch(toFailedResult);
   },
   // The reason is for a logout the user did not ask for, and is shown on the login screen.

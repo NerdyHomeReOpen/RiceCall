@@ -56,7 +56,7 @@ test('a connection refused for its version asks to reload the page', (t) => {
 
 test('an automatic login refused for its version asks once, on the login page', async (t) => {
   const opened = openPage(t);
-  webMain.store.set('token', 'token');
+  webMain.loginToken.start('token', true);
   await webMain.autoLogin('token');
   assert.deepEqual(opened, []);
   assert.deepEqual(new LoginPageDialog().take(), { type: 'dialogAlert', data: EXPECTED });

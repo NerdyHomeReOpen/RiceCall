@@ -10,7 +10,8 @@ import { Env } from '@/utils/env';
 
 import { NO_LOG_ON_EVENTS, ON_EVENTS, RECONNECT_DELAY_MAX_MS, RECONNECT_DELAY_MS, SEND_EVENTS, EMIT_EVENTS, EMIT_EVENT_METHODS } from '@/configs/socket';
 
-import { broadcast, createPopup, store } from '@/main/electron';
+import { loginToken } from '@/main/auth/electron';
+import { broadcast, createPopup } from '@/main/electron';
 
 import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
 import { handshakeQuery } from './handshake';
@@ -64,7 +65,7 @@ export function connectSocket(token: string): void {
 
   socket.on('tokenUpdate', ({ token: newToken }: { token: string }) => {
     setSocketToken(newToken);
-    store.set('token', newToken);
+    loginToken.renew(newToken);
     setToken(newToken);
     new Logger('SOCKET').info('Token refreshed');
   });
