@@ -57,8 +57,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
   const relation = friend?.properties;
   const isFriend = relation?.relationStatus === RelationStatus.Friend;
 
-  // Main Service sends every change of the user and of a friend. What the App has of anybody else can be old.
-  const heldTarget = isSelf ? user : isFriend ? friend : null;
+  // Main Service sends every change of the user, and of a friend who is not blocked. What the App has of anybody else can be old.
+  const heldTarget = isSelf ? user : isFriend && !relation?.isBlocked ? friend : null;
 
   const loadedTarget = useLoaded(ipc.api.fetchUser, { userId: targetId }, heldTarget);
 

@@ -119,15 +119,16 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   const isFriend = friend?.properties.relationStatus === RelationStatus.Friend;
   const isBlocked = friend?.properties.isBlocked === true;
 
-  // Main Service sends every change of a friend. Of anybody else, what was read for this window is the newest.
-  const openedTarget = useLoaded(ipc.api.fetchUser, { userId: targetId }, isFriend ? friend : null);
+  // Main Service sends every change of a friend who is not blocked. Of anybody else, what was read for this window is the newest.
+  const heldTarget = isFriend && !isBlocked ? friend : null;
 
-  const target = friend && isFriend ? friend : openedTarget;
+  const openedTarget = useLoaded(ipc.api.fetchUser, { userId: targetId }, heldTarget);
+  const target = heldTarget ?? openedTarget;
 
   // Main Service leaves it null unless the friend shares it, so the App does not filter it again.
   const targetCurrentServer = useLoaded(ipc.api.fetchServer, friend?.currentServerId ? { serverId: friend.currentServerId } : null);
 
-  const isOnlineFriend = isFriend && target?.status !== 'offline';
+  const isOnlineFriend = !!heldTarget && heldTarget.status !== 'offline';
   const badges = target?.badges ?? [];
   const canSend = !isWarning && messageInput.trim().length > 0;
   const hasBadges = badges.length > 0;
@@ -420,7 +421,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
                 type="button"
                 className="message-tool-button before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/im/Nudge.png')]"
                 onClick={handleShakeWindowButtonClick}
-                disabled={!isFriend || !canShakeWindow}
+                disabled={!isFriend || isBlocked || !canShakeWindow}
               />
               <button
                 type="button"
