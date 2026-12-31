@@ -24,7 +24,6 @@ export const ON_EVENTS: (keyof Types.ClientToServerEvents)[] = [
   'approveFriendApplication',
   'approveMemberApplication',
   'blockUser',
-  'blockUserFromChannel',
   'blockUserFromServer',
   'clearQueue',
   'connectChannel',
@@ -74,7 +73,6 @@ export const ON_EVENTS: (keyof Types.ClientToServerEvents)[] = [
   'shakeWindow',
   'terminateMember',
   'unblockUser',
-  'unblockUserFromChannel',
   'unblockUserFromServer',
 ];
 

@@ -10,7 +10,6 @@ const SOCKET_SEND_CHANNELS = new Set([
   'approveFriendApplication',
   'approveMemberApplication',
   'blockUser',
-  'blockUserFromChannel',
   'blockUserFromServer',
   'clearQueue',
   'connectChannel',
@@ -60,7 +59,6 @@ const SOCKET_SEND_CHANNELS = new Set([
   'shakeWindow',
   'terminateMember',
   'unblockUser',
-  'unblockUserFromChannel',
   'unblockUserFromServer',
 ]);
 

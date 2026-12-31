@@ -306,6 +306,13 @@ export type table_user_badges = {
   createdAt: number;
 };
 
+export type table_user_blocked_users = {
+  userId: string;
+  blockedUserId: string;
+  updatedAt: number;
+  createdAt: number;
+};
+
 export type table_user_liked_anchors = {
   userId: string;
   anchorId: string;
