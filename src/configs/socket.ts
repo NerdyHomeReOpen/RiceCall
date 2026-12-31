@@ -55,6 +55,7 @@ export const ON_EVENTS: (keyof Types.ClientToServerEvents)[] = [
   'favoriteServer',
   'increaseUserQueueTime',
   'joinQueue',
+  'kickUserFromChannel',
   'leaveQueue',
   'markStranger',
   'moveUserQueuePosition',

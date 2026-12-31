@@ -78,6 +78,8 @@ export type ClientToServerEvents = {
   editServer: (...args: { serverId: string; update: Partial<table_servers> }[]) => void;
   connectChannel: (...args: { serverId: string; channelId: string; password?: string }[]) => void;
   moveUserToChannel: (...args: { userId: string; serverId: string; channelId: string }[]) => void;
+  kickUserFromChannel: (...args: { userId: string; serverId: string; channelId: string }[]) => void;
+  // Kicks as well, whatever blockedUntil says; both go once the App sends kickUserFromChannel.
   blockUserFromChannel: (...args: { userId: string; serverId: string; channelId: string; blockedUntil?: number }[]) => void;
   unblockUserFromChannel: (...args: { userId: string; serverId: string; channelId: string }[]) => void;
   createChannel: (...args: { serverId: string; preset: Partial<table_channels> }[]) => void;
