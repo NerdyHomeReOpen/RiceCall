@@ -10,7 +10,7 @@ import { openAlertDialog, openImageCropper } from '@/actions';
 
 import { DEFAULT_SERVER_AVATAR_URL, MAX_FILE_SIZE } from '@/constants';
 
-import { SERVER_SLOGAN_MAX_LENGTH } from '@/shared/limits';
+import { SERVER_DESCRIPTION_MAX_LENGTH, SERVER_SLOGAN_MAX_LENGTH } from '@/shared/limits';
 
 import { Env } from '@/utils/env';
 import { showFailure } from '@/utils/show-failure';
@@ -152,7 +152,14 @@ const ServerInfoPage: React.FC<ServerInfoPageProps> = React.memo(({ isVisible, s
         </div>
       </div>
       <div className="setting-label">{t('description')}</div>
-      <textarea name="description" className="field shrink-0 w-[378px] h-[40px] px-[4px] py-[2px] resize-none" value={server.description} onChange={handleDescriptionChange} readOnly={isReadOnly} />
+      <textarea
+        name="description"
+        className="field shrink-0 w-[378px] h-[40px] px-[4px] py-[2px] resize-none"
+        value={server.description}
+        maxLength={SERVER_DESCRIPTION_MAX_LENGTH}
+        onChange={handleDescriptionChange}
+        readOnly={isReadOnly}
+      />
       <div className="setting-label disabled mt-[8px]">{t('share-server')}</div>
     </div>
   );

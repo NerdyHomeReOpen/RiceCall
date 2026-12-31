@@ -15,6 +15,7 @@ import { useAppSelector } from '@/hooks/useStore';
 
 import AnnouncementSettingPage from '@/components/features/announcement-setting-page';
 
+import { checkAnnouncementSize } from '@/utils/announcement-size';
 import { applyEntityUpdate } from '@/utils/entity-update';
 import { getCountedTitle } from '@/utils/language';
 import { showFailure } from '@/utils/show-failure';
@@ -93,7 +94,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   };
 
   const handleConfirmButtonClick = () => {
-    if (!canSubmit) return;
+    if (!canSubmit || !checkAnnouncementSize(channel.announcement)) return;
 
     // The password is null below ChannelMod, so compare it as text; the input shows it the same way.
     const update = objectDiff<Types.Channel & { password: string }>({ ...channel, password: channel.password ?? '' }, { ...channelData, password: channelData.password ?? '' });
@@ -161,7 +162,7 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
         <SpeakingPermissionPage isVisible={activePage === 'speaking-permission'} channel={channel} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
         <TextPermissionPage isVisible={activePage === 'text-permission'} channel={channel} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
         <ModeratorManagementPage isVisible={activePage === 'moderator-management'} user={user} server={server} channel={channel} moderators={moderators} permissionLevel={permissionLevel} />
-        <BlacklistPage isVisible={activePage === 'blacklist'} server={server} channel={channel} members={blockedMembers} />
+        <BlacklistPage isVisible={activePage === 'blacklist'} server={server} channel={channel} members={blockedMembers} permissionLevel={permissionLevel} />
       </div>
       <div className="popup-footer setting h-[41px] pb-px px-[30px]">
         {!isReadOnly && (

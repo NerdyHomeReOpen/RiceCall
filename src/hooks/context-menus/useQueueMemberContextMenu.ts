@@ -38,6 +38,7 @@ interface UseQueueMemberContextMenuProps {
   queueLength: number;
   isMuted: boolean;
   isFriend: boolean;
+  isBlocked: boolean;
   onMuteUser: (userId: string) => void;
   onUnmuteUser: (userId: string) => void;
 }
@@ -50,6 +51,7 @@ export const useQueueMemberContextMenu = ({
   queueLength,
   isMuted,
   isFriend,
+  isBlocked,
   onMuteUser,
   onUnmuteUser,
 }: UseQueueMemberContextMenuProps): Types.ContextMenuBuilder => {
@@ -63,7 +65,7 @@ export const useQueueMemberContextMenu = ({
   const canIncreaseQueueTime = queueMember.position === 0 && isChannelMod;
   const canMoveUpQueue = queueMember.position > 1 && isChannelMod;
   const canMoveDownQueue = queueMember.position > 0 && queueMember.position < queueLength - 1 && isChannelMod;
-  const canAddFriend = !isSelf && !isFriend;
+  const canAddFriend = !isSelf && !isFriend && !isBlocked;
   const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && queueMember.properties.effectivePermissionLevel >= Permission.Member;
   const canMuteInChannel = !isSelf && isLowerLevel && isChannelMod;
   const canKickFromChannel = !isSelf && isLowerLevel && !isInLobby && isChannelMod;

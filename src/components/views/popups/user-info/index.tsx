@@ -67,7 +67,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
   const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1);
   const dayOptions = Array.from({ length: new Date(editedTarget.birthYear, editedTarget.birthMonth, 0).getDate() }, (_, i) => i + 1);
   const isSelf = user.userId === target.userId;
-  const isFriend = friends.find((f) => f.userId === target.userId && f.properties.relationStatus === RelationStatus.Friend) !== undefined;
+  const relation = friends.find((f) => f.userId === target.userId)?.properties;
+  const isFriend = relation?.relationStatus === RelationStatus.Friend;
   const isAboutTab = selectedTabId === 'about';
   const isServersTab = selectedTabId === 'servers';
   const isEditTab = selectedTabId === 'edit';
@@ -498,7 +499,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, target: ta
         </div>
       </div>
       <div className="profile-footer">
-        {!isFriend && !isSelf && (
+        {!isFriend && !isSelf && !relation?.isBlocked && (
           <div className="button button-success" onClick={handleApplyFriendButtonClick}>
             {t('apply-friend')}
           </div>

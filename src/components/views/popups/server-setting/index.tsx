@@ -17,6 +17,7 @@ import { useAppSelector } from '@/hooks/useStore';
 
 import AnnouncementSettingPage from '@/components/features/announcement-setting-page';
 
+import { checkAnnouncementSize } from '@/utils/announcement-size';
 import { applyEntityUpdate } from '@/utils/entity-update';
 import { getCountedTitle } from '@/utils/language';
 import { showFailure } from '@/utils/show-failure';
@@ -64,7 +65,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
 
   // Main Service shows a server's member applications to its admins only.
   const { items: memberApplications, update: updateMemberApplications } = useLoadedList({
-    isNeeded: serverData.properties.serverPermissionLevel >= Permission.ServerAdmin,
+    isNeeded: permissionLevel >= Permission.ServerAdmin,
     read: readMemberApplications,
     onFailure: handleListFailure,
   });
@@ -106,7 +107,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   };
 
   const handleSaveButtonClick = () => {
-    if (!canSubmit) return;
+    if (!canSubmit || !checkAnnouncementSize(server.announcement)) return;
     submitAndClose(() => editServer(server.serverId, objectDiff(server, serverData)));
   };
 
@@ -180,7 +181,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
         <MemberManagementPage isVisible={activePage === 'member-management'} user={user} server={server} members={members} permissionLevel={permissionLevel} />
         <AccessPermissionPage isVisible={activePage === 'access-permission'} server={server} isReadOnly={isReadOnly} onServerChange={handleServerChange} />
         <MemberApplicationPage isVisible={activePage === 'member-application'} user={user} server={server} applications={memberApplications} permissionLevel={permissionLevel} />
-        <BlacklistPage isVisible={activePage === 'blacklist'} server={server} members={blockedMembers} />
+        <BlacklistPage isVisible={activePage === 'blacklist'} server={server} members={blockedMembers} permissionLevel={permissionLevel} />
       </div>
       <div className="popup-footer setting h-[41px] pb-px px-[30px]">
         {!isReadOnly && (

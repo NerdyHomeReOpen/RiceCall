@@ -7,6 +7,8 @@ import type * as Types from '@/types';
 
 import { editFriend } from '@/actions';
 
+import { FRIEND_NOTE_MAX_LENGTH } from '@/shared/limits';
+
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 type EditFriendNotePopupProps = Types.PopupProps<'editFriendNote'>;
@@ -33,7 +35,7 @@ const EditFriendNotePopup: React.FC<EditFriendNotePopupProps> = React.memo(({ id
       <div className="popup-body">
         <div className="dialog-form">
           <div className="label">{t('friend-note-name')}</div>
-          <input className="field" type="text" value={friendNote} placeholder={friend.name} onChange={handleFriendNoteChange} />
+          <input name="friend-note" className="field" type="text" value={friendNote} maxLength={FRIEND_NOTE_MAX_LENGTH} placeholder={friend.name} onChange={handleFriendNoteChange} />
         </div>
       </div>
       <div className="popup-footer large">

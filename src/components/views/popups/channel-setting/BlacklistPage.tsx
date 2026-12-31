@@ -38,16 +38,17 @@ interface ChannelSettingBlockedMemberRowProps {
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId'>;
   member: ChannelMemberRow;
+  permissionLevel: Types.Permission;
 }
 
-const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowProps> = React.memo(({ server, channel, member }) => {
+const ChannelSettingBlockedMemberRow: React.FC<ChannelSettingBlockedMemberRowProps> = React.memo(({ server, channel, member, permissionLevel }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
   const blockedUntilText = member.properties.channelBlockedUntil === -1 ? t('permanent') : t('until-date', { '0': new Date(member.properties.channelBlockedUntil).toLocaleString() });
-  const { buildContextMenu } = useChannelSettingBlockedMemberContextMenu({ server, channel, member });
+  const { buildContextMenu } = useChannelSettingBlockedMemberContextMenu({ server, channel, member, permissionLevel });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));
@@ -76,9 +77,10 @@ interface BlacklistPageProps {
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId'>;
   members: ChannelMemberRow[] | null;
+  permissionLevel: Types.Permission;
 }
 
-const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, server, channel, members }) => {
+const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, server, channel, members, permissionLevel }) => {
   const { t } = useTranslation();
   const list = useSortedList({ items: members, defaultSortField: 'name', getSortValue: getMemberSortValue, getSearchTexts: getMemberSearchTexts });
 
@@ -94,7 +96,7 @@ const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, ser
         onSort={list.onSort}
       >
         {list.items.map((member) => (
-          <ChannelSettingBlockedMemberRow key={member.userId} server={server} channel={channel} member={member} />
+          <ChannelSettingBlockedMemberRow key={member.userId} server={server} channel={channel} member={member} permissionLevel={permissionLevel} />
         ))}
       </SettingList>
     </div>

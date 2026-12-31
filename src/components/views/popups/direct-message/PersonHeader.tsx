@@ -59,6 +59,7 @@ const PersonHeader: React.FC<PersonHeaderProps> = React.memo(({ id, userId, targ
                 className={`${BUTTON_CLASS} ${buttonSize} bg-[url('/im/AddContact.png')]`}
                 aria-label={t('add-friend')}
                 data-tooltip={t('add-friend')}
+                disabled={isBlocked}
                 onClick={handleApplyFriendButtonClick}
               />
             )}

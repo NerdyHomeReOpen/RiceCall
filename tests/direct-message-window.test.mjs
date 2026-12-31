@@ -33,7 +33,7 @@ test('somebody who is no friend can be blocked', async (t) => {
 test('after a friend is blocked, which ends the friendship, the block can be taken back', async (t) => {
   const box = await open(t, { friends: [friend(RelationStatus.Friend, false)] });
   await act(async () => store.dispatch(updateFriends([{ targetId: 'other', update: { properties: { relationStatus: RelationStatus.Stranger, isBlocked: true } } }])));
-  assert.deepEqual(personButtons(box), ['add-friend', 'unblock', 'report']);
+  assert.deepEqual(personButtons(box), ['add-friend (grey)', 'unblock', 'report']);
 });
 
 test('the window has its own buttons to minimize, maximize and close it', async (t) => {

@@ -18,8 +18,8 @@ const server = (level) => getDefaultServer({ serverId: 'server', name: 'Group', 
 const FAILURE = { ok: false, error: { status: 0, message: 'message:request-timeout' } };
 
 // Every read of a list waits until the test answers it.
-async function openSettings(t, type, data) {
-  store.dispatch(actions.setUser(getDefaultUser({ userId: 'me' })));
+async function openSettings(t, type, data, globalPermissionLevel = Guest) {
+  store.dispatch(actions.setUser(getDefaultUser({ userId: 'me', globalPermissionLevel })));
   const waiting = {};
   const asked = [];
 
@@ -46,7 +46,7 @@ async function openSettings(t, type, data) {
   };
 }
 
-const openGroup = (t, level = ServerOwner) => openSettings(t, 'serverSetting', { userId: 'me', serverId: 'server', server: server(level), systemSettings: {} });
+const openGroup = (t, level = ServerOwner, globalLevel = Guest) => openSettings(t, 'serverSetting', { userId: 'me', serverId: 'server', server: server(level), systemSettings: {} }, globalLevel);
 const openChannel = (t, level = ServerOwner) => openSettings(t, 'channelSetting', { server: server(level), channel: getDefaultChannel({ channelId: 'channel', serverId: 'server', name: 'Channel' }) });
 
 test('the settings of a group can be changed and saved while the lists are on their way', async (t) => {
@@ -172,4 +172,11 @@ test('the lists of members have a minute to arrive, any other read keeps its 15 
     timeout.mock.calls.map(({ arguments: [ms] }) => ms),
     [60_000, 60_000, 15_000, 15_000],
   );
+});
+
+test('the staff of RiceCall sees the applications of a group too, as Main Service lets them', async (t) => {
+  const popup = await openGroup(t, Guest, Permission.Staff);
+  assert.ok(popup.asked.some(([name]) => name === 'fetchMemberApplications'));
+  await popup.answer('fetchMemberApplications', [application('applicant')]);
+  assert.ok(popup.tabs().includes('member-application-management (1)'));
 });

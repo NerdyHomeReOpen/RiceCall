@@ -33,6 +33,7 @@ interface UseMemberContextMenuProps {
   member: Pick<Types.OnlineMember, 'userId' | 'name' | 'currentChannelId' | 'properties'>;
   isMuted: boolean;
   isFriend: boolean;
+  isBlocked: boolean;
   isInQueue: boolean;
   isChannelQueueMode: boolean;
   isPasswordNeeded: boolean;
@@ -48,6 +49,7 @@ export const useMemberContextMenu = ({
   currentChannel,
   isMuted,
   isFriend,
+  isBlocked,
   isInQueue,
   isChannelQueueMode,
   isPasswordNeeded,
@@ -65,7 +67,7 @@ export const useMemberContextMenu = ({
   const isInLobby = member.currentChannelId === currentServer.lobbyId;
   const canJoinMemberChannel = !isSelf && !isInSameChannel;
   const canAddToQueue = !isSelf && isChannelQueueMode && permissionLevel >= Permission.ChannelMod;
-  const canAddFriend = !isSelf && !isFriend;
+  const canAddFriend = !isSelf && !isFriend && !isBlocked;
   const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && member.properties.effectivePermissionLevel >= Permission.Member;
   const canMoveToChannel = !isSelf && !isInSameChannel && isEqualOrLowerLevel && currentPermissionLevel >= Permission.ChannelMod && permissionLevel >= Permission.ChannelMod;
   const canMuteInChannel = !isSelf && isLowerLevel && permissionLevel >= Permission.ChannelMod;
@@ -83,7 +85,7 @@ export const useMemberContextMenu = ({
 
     return new ContextMenu()
       .addJoinMemberChannelOption({ isShown: canJoinMemberChannel }, () => connectChannel(currentServer.serverId, channel, isPasswordNeeded))
-      .addAddToQueueOption({ isShown: canAddToQueue, isDisabled: isInQueue }, () => addMemberToQueue(member.userId, currentServer.serverId, channel.channelId))
+      .addAddToQueueOption({ isShown: canAddToQueue, isDisabled: isInQueue || member.properties.isVoiceMuted }, () => addMemberToQueue(member.userId, currentServer.serverId, channel.channelId))
       .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(member.userId))
       .addViewProfileOption({ isShown: true }, () => openUserInfo(member.userId))
       .addAddFriendOption({ isShown: canAddFriend }, () => openApplyFriend(user.userId, member.userId))

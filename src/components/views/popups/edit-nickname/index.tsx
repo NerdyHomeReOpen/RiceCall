@@ -17,13 +17,14 @@ const EditNicknamePopup: React.FC<EditNicknamePopupProps> = React.memo(({ id, se
   const submitAndClose = usePopupSubmit(id);
   const isSelf = useAppSelector((state) => state.user.data.userId === member.userId);
   const [memberNickname, setMemberNickname] = useState<string>(member.properties.nickname || '');
+  const saveNickname = () => editMember(member.userId, serverId, { nickname: memberNickname.trim() || null });
 
   const handleConfirmButtonClick = () => {
-    submitAndClose(() => editMember(member.userId, serverId, { nickname: memberNickname || null }));
+    submitAndClose(saveNickname);
   };
 
   const handleApplyButtonClick = () => {
-    editMember(member.userId, serverId, { nickname: memberNickname || null });
+    saveNickname();
   };
 
   const handleCloseButtonClick = () => {

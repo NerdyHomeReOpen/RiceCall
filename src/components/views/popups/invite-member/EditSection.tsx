@@ -4,7 +4,9 @@ import Image from 'next/image';
 
 import type * as Types from '@/types';
 
-import { DEFAULT_USER_AVATAR_URL, REQUEST_NOTE_MAX_LENGTH } from '@/constants';
+import { DEFAULT_USER_AVATAR_URL } from '@/constants';
+
+import { REQUEST_NOTE_MAX_LENGTH } from '@/shared/limits';
 
 interface EditSectionProps {
   receiverMember: Types.Member;
