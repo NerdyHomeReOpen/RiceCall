@@ -46,12 +46,21 @@ test('the user is taken back to the group and to the channel', async (t) => {
   assert.deepEqual(app.moves(), [TO_SERVER, TO_CHANNEL]);
 });
 
-test('after a short break nothing is asked for', async (t) => {
-  const app = await open(t);
-  await app.lose();
-  await app.comeBack({ status: 'online', ...HOME });
-  assert.deepEqual(app.moves(), []);
-});
+// Main Service names no group to somebody who is still in it.
+for (const [name, updates] of [
+  ['stays', []],
+  ['leaves or is removed', [OUT]],
+  ['goes to another group and leaves it', [{ currentServerId: 'other', currentChannelId: 'room' }, OUT]],
+]) {
+  test(`after a short break somebody who ${name} is not taken back`, async (t) => {
+    const app = await open(t);
+    await app.lose();
+    await app.comeBack({ status: 'online' });
+    for (const update of updates) await app.update(update);
+    await app.wait(0);
+    assert.deepEqual(app.moves(), []);
+  });
+}
 
 for (const [name, options, isTakenBack] of [
   ['a channel that is gone', { channel: null }, false],

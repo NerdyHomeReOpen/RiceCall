@@ -5,6 +5,10 @@ import { test } from 'node:test';
 const { createReturnTracker } = await import('@/utils/return-to-place');
 const MINUTE = 60_000;
 const HOME = { serverId: 'server', displayId: '1001', channelId: 'channel' };
+
+// What Main Service sends after a break that the user has stayed in the group for: it names no group.
+const STILL_THERE = { status: 'online' };
+
 const OUT = { currentServerId: null, currentChannelId: null };
 const LOBBY = { currentServerId: 'server', currentChannelId: 'lobby' };
 
@@ -47,12 +51,29 @@ test('nothing more is needed when the group leads to the same channel', (t) => {
   assert.deepEqual(app.done, [['server', 'server']]);
 });
 
-test('after a short break the user is still there and nothing is done, also not later', (t) => {
+for (const [name, updates] of [
+  ['stays', [STILL_THERE]],
+  ['leaves or is removed', [OUT]],
+  ['goes to another group and leaves it', [{ currentServerId: 'other', currentChannelId: 'room' }, OUT]],
+  ['goes to another channel and leaves', [{ currentChannelId: 'room' }, OUT]],
+]) {
+  test(`after a short break somebody who ${name} is left alone`, (t) => {
+    const app = start(t);
+    app.lose();
+    app.hear(STILL_THERE);
+    app.pass(1);
+    updates.forEach(app.hear);
+    assert.deepEqual(app.done, []);
+  });
+}
+
+test('a long break after a short one still leads back', (t) => {
   const app = start(t);
   app.lose();
-  app.hear({ currentServerId: 'server', currentChannelId: 'channel' });
+  app.hear(STILL_THERE);
+  app.lose();
   app.hear(OUT);
-  assert.deepEqual(app.done, []);
+  assert.deepEqual(app.done, [['server', 'server']]);
 });
 
 for (const [minutes, isBack] of [
@@ -75,12 +96,13 @@ test('somebody who was in no group stays outside', (t) => {
   assert.deepEqual(app.done, []);
 });
 
-test('an update about something else is not taken for the answer', (t) => {
+test('on the way back an update about something else is not taken for the answer', (t) => {
   const app = start(t);
   app.lose();
-  app.hear({ status: 'online' });
   app.hear(OUT);
-  assert.deepEqual(app.done, [['server', 'server']]);
+  app.hear({ status: 'idle' });
+  app.hear(LOBBY);
+  assert.deepEqual(app.done.at(-1), ['channel', 'server', 'channel']);
 });
 
 test('a second break on the way back does not lose the place, and counts from the first one', (t) => {

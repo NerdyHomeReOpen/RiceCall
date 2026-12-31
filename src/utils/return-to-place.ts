@@ -39,9 +39,15 @@ export function createReturnTracker({ getPlace, enterServer, enterChannel }: Ret
 
       askedAt = null;
     },
-    // The first one after the connection is back says whether the user is still in the group.
+    // The first update after the connection is back says where the user is, and names no group if they are still in it. Later ones are what the user does.
     hear: (update) => {
-      if (update.currentServerId === undefined || !lost) return;
+      if (!lost) return;
+
+      if (update.currentServerId === undefined) {
+        if (askedAt === null) lost = null;
+        return;
+      }
+
       const { serverId, displayId, channelId, at } = lost;
 
       if (update.currentServerId === null) {

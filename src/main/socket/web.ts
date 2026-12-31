@@ -137,11 +137,11 @@ export async function socketEmit<T extends keyof Types.ClientToServerEventsWithA
   return await emitWithRetry<ReturnType<Types.ClientToServerEventsWithAck[T]>>(() => socket, event, payload, EMIT_EVENT_METHODS[event]);
 }
 
-// The page listens now, and lets the connection begin that a login before it has prepared. A reloaded page starts with modules of its own.
 export function retrySocket(): void {
   retryAfterBreak(socket);
 }
 
+// The page listens now, and lets the connection begin that a login before it has prepared. A reloaded page starts with modules of its own.
 export function startReceivingSocketEvents(): void {
   if (isReceiving) return;
   isReceiving = true;
