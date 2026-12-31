@@ -1,0 +1,126 @@
+// When the system says that the network is back, the connection is made at once. With the real Socket.IO client and a server that speaks the little of its language that is needed.
+import assert from 'node:assert/strict';
+import { createServer } from 'node:http';
+import { test } from 'node:test';
+import { io } from 'socket.io-client';
+
+const { createNetworkRetry } = await import('@/main/socket/network-retry');
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+const until = async (check, ms = 2_000) => {
+  for (let i = 0; i < ms / 10 && !check(); i++) await wait(10);
+  return !!check();
+};
+
+// A client that waits longer between its attempts than any of these tests takes.
+async function open(t, { waitMs = 30_000 } = {}) {
+  let http = null;
+  let port = 0;
+  const heard = [];
+  let connections = 0;
+
+  // The language of Engine.IO over plain requests: 0 opens, 4 is a message, and in it 40 enters and 41 leaves.
+  const listen = async () => {
+    const waiting = new Map();
+    const queues = new Map();
+
+    const send = (sid, text) => {
+      queues.get(sid).push(text);
+      waiting.get(sid)?.();
+    };
+
+    http = createServer(async (request, response) => {
+      const sid = new URL(request.url, 'http://localhost').searchParams.get('sid');
+
+      if (!sid) {
+        const opened = `engine${++connections}`;
+        queues.set(opened, []);
+        response.end(`0${JSON.stringify({ sid: opened, upgrades: [], pingInterval: 60_000, pingTimeout: 60_000 })}`);
+        return;
+      }
+
+      if (request.method === 'POST') {
+        let body = '';
+        for await (const part of request) body += part;
+        heard.push(...body.split('\u001e'));
+        response.end('ok');
+        if (body.includes('40')) send(sid, `40${JSON.stringify({ sid: `socket-${sid}` })}`);
+        return;
+      }
+
+      if (!queues.get(sid)?.length) await new Promise((resolve) => waiting.set(sid, resolve));
+      response.end(queues.get(sid).splice(0).join('\u001e'));
+    });
+
+    await new Promise((resolve) => http.listen(port, '127.0.0.1', resolve));
+    port = http.address().port;
+  };
+
+  const close = async () => {
+    const closing = http;
+    http = null;
+    if (!closing) return;
+    const closed = new Promise((resolve) => closing.close(resolve));
+    closing.closeAllConnections();
+    await closed;
+  };
+
+  await listen();
+  const socket = io(`http://127.0.0.1:${port}`, { transports: ['polling'], reconnectionDelay: waitMs, reconnectionDelayMax: waitMs });
+
+  t.after(async () => {
+    socket.disconnect();
+    await close();
+  });
+
+  assert.ok(await until(() => socket.connected));
+  return { socket, heard, listen, close, connections: () => connections, retry: createNetworkRetry() };
+}
+
+test('a client that waits for its next attempt connects at once', async (t) => {
+  const app = await open(t);
+  await app.close();
+  assert.ok(await until(() => !app.socket.connected));
+  await app.listen();
+  await wait(100);
+  assert.equal(app.socket.connected, false);
+  app.retry(app.socket);
+  assert.ok(await until(() => app.socket.connected, 1_000));
+  assert.equal(app.connections(), 2);
+});
+
+test('a connection from before the break is replaced without a goodbye, so the user keeps the channel', async (t) => {
+  const app = await open(t);
+  app.retry(app.socket);
+  assert.ok(await until(() => app.connections() === 2 && app.socket.connected));
+
+  assert.deepEqual(
+    app.heard.filter((text) => text.startsWith('41')),
+    [],
+  );
+});
+
+test('a network that comes and goes leads to one attempt', async (t) => {
+  const app = await open(t);
+
+  for (let i = 0; i < 4; i++) {
+    app.retry(app.socket);
+    await wait(50);
+  }
+
+  assert.equal(app.connections(), 2);
+});
+
+test('after an attempt that fails the client goes on by itself', async (t) => {
+  const app = await open(t, { waitMs: 200 });
+  await app.close();
+  assert.ok(await until(() => !app.socket.connected));
+  app.retry(app.socket);
+  await wait(100);
+  await app.listen();
+  assert.ok(await until(() => app.socket.connected, 3_000));
+});
+
+test('without a login there is nothing to try', () => {
+  assert.doesNotThrow(() => createNetworkRetry()(null));
+});

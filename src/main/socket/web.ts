@@ -19,6 +19,7 @@ import { createPopup } from '@/main/web';
 
 import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
 import { handshakeQuery } from './handshake';
+import { createNetworkRetry } from './network-retry';
 
 const openError = (dialog: FailureDialog): void => void createPopup('dialogError', 'dialogError', dialog, true);
 
@@ -26,6 +27,8 @@ export let socket: Socket | null = null;
 export let seq: number = 0;
 export let interval: NodeJS.Timeout | null = null;
 let isReceiving = false;
+
+const retryAfterBreak = createNetworkRetry();
 
 function sendHeartbeat() {
   const start = Date.now();
@@ -132,6 +135,10 @@ export async function socketEmit<T extends keyof Types.ClientToServerEventsWithA
   payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
 ): Promise<ApiResult<ReturnType<Types.ClientToServerEventsWithAck[T]>>> {
   return await emitWithRetry<ReturnType<Types.ClientToServerEventsWithAck[T]>>(() => socket, event, payload, EMIT_EVENT_METHODS[event]);
+}
+
+export function retrySocket(): void {
+  retryAfterBreak(socket);
 }
 
 // The page listens now, and lets the connection begin that a login before it has prepared. A reloaded page starts with modules of its own.

@@ -15,6 +15,7 @@ import { broadcast, createPopup } from '@/main/electron';
 
 import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
 import { handshakeQuery } from './handshake';
+import { createNetworkRetry } from './network-retry';
 
 const openError = (dialog: FailureDialog): void => void createPopup('dialogError', 'dialogError', dialog, true);
 
@@ -22,6 +23,8 @@ export let socket: Socket | null = null;
 export let seq: number = 0;
 export let interval: NodeJS.Timeout | null = null;
 let isReceiving = false;
+
+const retryAfterBreak = createNetworkRetry();
 
 function sendHeartbeat() {
   const start = Date.now();
@@ -150,6 +153,7 @@ export async function leaveMainService(): Promise<void> {
 
 export function registerSocketHandlers(): void {
   ipcMain.on('start-receiving-socket-events', startReceiving);
+  ipcMain.on('retry-socket', () => retryAfterBreak(socket));
 
   EMIT_EVENTS.forEach((event) => {
     ipcMain.handle(event, async (_, payload) => await emitWithRetry(() => socket, event, payload, EMIT_EVENT_METHODS[event]));

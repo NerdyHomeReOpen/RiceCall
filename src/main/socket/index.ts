@@ -10,6 +10,10 @@ export const socket = {
   startReceiving: (): void => {
     modules.default.startReceivingSocketEvents();
   },
+  // The system says that the network is back.
+  retryNow: (): void => {
+    modules.default.retrySocket();
+  },
   send: <T extends keyof Types.ClientToServerEvents>(event: T, ...args: Parameters<Types.ClientToServerEvents[T]>): void => {
     // Main Service refuses an event with more entries as a whole.
     for (let index = 0; index < args.length; index += SOCKET_BATCH_MAX_COUNT) {

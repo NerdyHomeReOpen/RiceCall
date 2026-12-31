@@ -10,6 +10,7 @@ import * as Store from '@/store';
 
 import { REFRESH_REGION_INFO_INTERVAL } from '@/constants';
 
+import { useReturnToPlace } from '@/hooks/useReturnToPlace';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 
 import { getRegion, getDefaultFriendActivity } from '@/utils';
@@ -96,6 +97,13 @@ const SocketManager: React.FC = React.memo(() => {
 
   // The answer comes after every effect of this render, so also the listeners of the other components are there.
   useEffect(() => ipc.socket.startReceiving(), []);
+
+  useEffect(() => {
+    window.addEventListener('online', ipc.socket.retryNow);
+    return () => window.removeEventListener('online', ipc.socket.retryNow);
+  }, []);
+
+  useReturnToPlace();
 
   useEffect(() => {
     userRef.current = user;
