@@ -34,10 +34,6 @@ export function blockUser(targetId: Types.User['userId'], targetName: Types.User
   openAlertDialog('confirm-block-user', { '0': targetName }, () => ipc.socket.send('blockUser', { targetId }));
 }
 
-export function blockMemberFromChannel(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], blockedUntil: number): void {
-  ipc.socket.send('blockUserFromChannel', { userId, serverId, channelId, blockedUntil });
-}
-
 export function blockMemberFromServer(userId: Types.User['userId'], serverId: Types.Server['serverId'], blockedUntil: number): void {
   ipc.socket.send('blockUserFromServer', { userId, serverId, blockedUntil });
   ipc.socket.send('terminateMember', { userId, serverId });
@@ -175,12 +171,8 @@ export function joinQueue(serverId: Types.Server['serverId'], channelId: Types.C
   ipc.socket.send('joinQueue', { serverId, channelId, position });
 }
 
-export function kickMemberFromChannel(userId: Types.User['userId'], channelId: Types.Channel['channelId'], serverId: Types.Server['serverId'], userName: Types.User['name']): void {
-  openAlertDialog('confirm-kick-user', { '0': userName }, () => ipc.socket.send('blockUserFromChannel', { userId, serverId, channelId }));
-}
-
-export function kickMemberFromServer(userId: Types.User['userId'], serverId: Types.Server['serverId'], userName: Types.User['name']): void {
-  openAlertDialog('confirm-kick-user', { '0': userName }, () => ipc.socket.send('blockUserFromServer', { userId, serverId }));
+export function kickMemberFromChannel(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], userName: Types.User['name']): void {
+  openAlertDialog('confirm-kick-user-from-channel', { '0': userName }, () => ipc.socket.send('kickUserFromChannel', { userId, serverId, channelId }));
 }
 
 export function kickMembersFromServer(userIds: Types.User['userId'][], serverId: Types.Server['serverId']): void {
@@ -263,10 +255,6 @@ export function terminateMember(userId: Types.User['userId'], serverId: Types.Se
 
 export function unblockUser(targetId: Types.User['userId'], targetName: Types.User['name']): void {
   openAlertDialog('confirm-unblock-user', { '0': targetName }, () => ipc.socket.send('unblockUser', { targetId }));
-}
-
-export function unblockMemberFromChannel(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], userName: Types.User['name']): void {
-  openAlertDialog('confirm-remove-from-blacklist', { '0': userName }, () => ipc.socket.send('unblockUserFromChannel', { userId, serverId, channelId }));
 }
 
 export function unblockMemberFromServer(userId: Types.User['userId'], serverId: Types.Server['serverId'], userName: Types.User['name']): void {

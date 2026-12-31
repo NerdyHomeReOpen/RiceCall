@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import type * as Types from '@/types';
 import { Permission } from '@/types';
 
-import { openDirectMessage, openUserInfo, openKickMemberFromChannel, openKickMemberFromServer, openBlockMember, openInviteMember } from '@/actions';
+import { openDirectMessage, openUserInfo, kickMemberFromChannel, openKickMemberFromServer, openBlockMember, openInviteMember } from '@/actions';
 
 import { ContextMenu } from '@/utils/context-menu';
 
@@ -40,13 +40,15 @@ export const useMessageContextMenu = ({ user, currentServer, currentChannel, sen
     return new ContextMenu()
       .addDirectMessageOption({ isShown: !isSelf }, () => openDirectMessage(member.userId))
       .addViewProfileOption({ isShown: true }, () => openUserInfo(member.userId))
-      .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () => openKickMemberFromChannel(user.userId, member.userId, currentServer.serverId, currentChannel.channelId))
+      .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () =>
+        kickMemberFromChannel(member.userId, currentServer.serverId, currentChannel.channelId, member.properties.nickname || member.name),
+      )
       .addKickMemberFromServerOption({ isShown: canKickFromServer }, () => openKickMemberFromServer(member.userId, currentServer.serverId))
       .addBlockMemberFromServerOption({ isShown: canBlockFromServer }, () => openBlockMember(member.userId, currentServer.serverId))
       .addInviteToBeMemberOption({ isShown: canInviteToBeMember }, () => openInviteMember(member.userId, currentServer.serverId))
       .addMemberManagementOption({ isShown: canOpenMemberManagement }, memberManagementItems)
       .build();
-  }, [user.userId, currentServer, currentChannel, member, isSelf, canKickFromChannel, canKickFromServer, canBlockFromServer, canInviteToBeMember, canManageMember, buildMemberManagementContextMenu]);
+  }, [currentServer, currentChannel, member, isSelf, canKickFromChannel, canKickFromServer, canBlockFromServer, canInviteToBeMember, canManageMember, buildMemberManagementContextMenu]);
 
   return { buildContextMenu };
 };

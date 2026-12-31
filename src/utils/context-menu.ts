@@ -419,17 +419,6 @@ export class ContextMenu {
     return this;
   }
 
-  addUnblockMemberFromChannelOption(params: { isShown: boolean }, onClick: () => void): this {
-    this.options.push({
-      id: 'unblock-channel',
-      label: 'remove-from-blacklist',
-      isShown: params.isShown,
-      onClick: onClick,
-    });
-
-    return this;
-  }
-
   addInviteToBeMemberOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'invite-to-be-member',

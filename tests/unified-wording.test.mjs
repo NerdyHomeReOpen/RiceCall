@@ -4,7 +4,7 @@ import i18next from 'i18next';
 
 import { actions, calls, getDefaultUser, openWindow, store } from './window-stubs.mjs';
 
-const { unblockMemberFromChannel, unblockMemberFromServer, unblockUser } = await import('@/actions');
+const { unblockMemberFromServer, unblockUser } = await import('@/actions');
 const { POPUP_TITLE_KEYS } = await import('@/configs/popup');
 const { BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS, MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS, MEMBER_MANAGEMENT_TABLE_FIELDS } = await import('@/constants');
 const { ContextMenu } = await import('@/utils/context-menu');
@@ -25,7 +25,6 @@ test('the window of a nickname asks for the own one in another way than for the 
 
 for (const [method, label] of [
   ['addUnblockMemberFromServerOption', 'remove-from-blacklist'],
-  ['addUnblockMemberFromChannelOption', 'remove-from-blacklist'],
   ['addEditChannelOrderOption', 'channel-order'],
   ['addEditFriendGroupNameOption', 'rename-friend-group'],
   ['addAddFriendOption', 'add-friend'],
@@ -39,15 +38,14 @@ for (const [method, label] of [
   });
 }
 
-test('only the blacklists of a group and a channel ask about taking someone off a list', () => {
+test('only the blacklist of a group asks about taking someone off a list', () => {
   for (const list of Object.values(calls)) list.length = 0;
   unblockMemberFromServer('ann', 'server', 'Ann');
-  unblockMemberFromChannel('ann', 'server', 'channel', 'Ann');
   unblockUser('ann', 'Ann');
 
   assert.deepEqual(
     calls.openedWith.map(({ message }) => message),
-    ['confirm-remove-from-blacklist', 'confirm-remove-from-blacklist', 'confirm-unblock-user'],
+    ['confirm-remove-from-blacklist', 'confirm-unblock-user'],
   );
 });
 

@@ -19,7 +19,6 @@ const IDS = {
   editNickname: ({ serverId, member }) => ({ userId: member.userId, serverId }),
   inviteFriend: ({ server }) => ofServer(server),
   inviteMember: ({ serverId, receiverMember }) => ({ receiverId: receiverMember.userId, serverId }),
-  kickMemberFromChannel: ({ serverId, channel, member }) => ({ userId: 'me', targetId: member.userId, serverId, channelId: channel.channelId }),
   kickMemberFromServer: ({ serverId, member }) => ({ userId: member.userId, serverId }),
   memberApplicationSetting: ({ server }) => ofServer(server),
   serverApp: ({ server }) => ofServer(server),

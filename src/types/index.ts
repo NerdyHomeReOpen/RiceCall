@@ -179,7 +179,6 @@ export type PopupType =
   | 'imageCropper'
   | 'inviteFriend'
   | 'inviteMember'
-  | 'kickMemberFromChannel'
   | 'kickMemberFromServer'
   | 'memberApplicationSetting'
   | 'memberInvitation'
