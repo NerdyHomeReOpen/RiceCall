@@ -3,6 +3,8 @@ import React, { createContext, useContext, useEffect, useRef, useCallback, useMe
 
 import * as ipc from '@/main/ipc';
 
+import { useAudioDevice } from '@/hooks/useAudioDevice';
+
 import Logger from '@/utils/logger';
 import { setOutputDevice } from '@/utils/output-device';
 
@@ -31,7 +33,8 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
   const isStopSpeakingSoundEnabledRef = useRef(false);
   const isReceiveDirectMessageSoundEnabledRef = useRef(false);
   const isReceiveChannelMessageSoundEnabledRef = useRef(false);
-  const outputDeviceIdRef = useRef<string | null>(null);
+  const outputDeviceIdRef = useRef<string>('');
+  const { deviceId: outputDeviceId } = useAudioDevice('audiooutput');
 
   const playSound = useCallback((sound: 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage' | 'startSpeaking' | 'stopSpeaking', shouldForce?: boolean) => {
     new Logger('SOUND_PLAYER').info(`Play sound: ${sound} in ${window.location.href}`);
@@ -53,17 +56,17 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
 
     if (!isEnabledRef.current && !shouldForce) return;
     audioRef.current = new Audio(source);
-    setOutputDevice(audioRef.current, outputDeviceIdRef.current || '');
+    setOutputDevice(audioRef.current, outputDeviceIdRef.current);
     audioRef.current.volume = 0.5;
     audioRef.current.play();
   }, []);
 
   useEffect(() => {
-    const changeOutputAudioDevice = (deviceId: string) => {
-      new Logger('SOUND_PLAYER').info(`Output device updated: ${deviceId}`);
-      outputDeviceIdRef.current = deviceId || null;
-    };
+    new Logger('SOUND_PLAYER').info(`Output device updated: ${outputDeviceId}`);
+    outputDeviceIdRef.current = outputDeviceId;
+  }, [outputDeviceId]);
 
+  useEffect(() => {
     const changeDisableAllSoundEffect = (isDisabled: boolean) => {
       new Logger('SOUND_PLAYER').info(`Disable all sound effect updated: ${isDisabled}`);
       disableAllSoundEffectRef.current = isDisabled;
@@ -99,7 +102,6 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
       isReceiveChannelMessageSoundEnabledRef.current = isEnabled;
     };
 
-    changeOutputAudioDevice(ipc.systemSettings.outputAudioDevice.get());
     changeDisableAllSoundEffect(ipc.systemSettings.disableAllSoundEffect.get());
     changeIsEnterVoiceChannelSoundEnabled(ipc.systemSettings.isEnterVoiceChannelSoundEnabled.get());
     changeIsLeaveVoiceChannelSoundEnabled(ipc.systemSettings.isLeaveVoiceChannelSoundEnabled.get());
@@ -109,7 +111,6 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
     changeIsReceiveChannelMessageSoundEnabled(ipc.systemSettings.isReceiveChannelMessageSoundEnabled.get());
 
     const unsubscribes = [
-      ipc.systemSettings.outputAudioDevice.onUpdate(changeOutputAudioDevice),
       ipc.systemSettings.disableAllSoundEffect.onUpdate(changeDisableAllSoundEffect),
       ipc.systemSettings.isEnterVoiceChannelSoundEnabled.onUpdate(changeIsEnterVoiceChannelSoundEnabled),
       ipc.systemSettings.isLeaveVoiceChannelSoundEnabled.onUpdate(changeIsLeaveVoiceChannelSoundEnabled),

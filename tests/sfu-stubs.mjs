@@ -236,6 +236,7 @@ export async function openVoice(t, { mutedById = {} } = {}) {
     speakerNodesRef: ref({}),
     speakingChecksRef: ref({}),
     speakerRef: ref(null),
+    outputAudioDeviceRef: ref(''),
   };
 
   const dependencies = {
@@ -254,7 +255,7 @@ export async function openVoice(t, { mutedById = {} } = {}) {
   let hook;
 
   const Voice = () => {
-    const { initSpeakerAudio, removeSpeakerAudio } = useSpeakerAudio(refs, dependencies);
+    const { initSpeakerAudio, removeSpeakerAudio } = useSpeakerAudio(refs, { ...dependencies, outputAudioDevice: '' });
 
     hook = useSFUTransport(refs, {
       ...dependencies,

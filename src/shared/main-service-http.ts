@@ -78,8 +78,7 @@ export type MainServiceHttp = {
   '/server/unblock': Post<{ serverId: string; visibility: Exclude<table_servers['visibility'], 'blocked'> }, null>;
   '/server/block-user': Post<{ userId: string; serverId: string; blockedUntil?: number }, { serverBlockedUntil: number } | null>;
   '/server/unblock-user': Post<{ userId: string; serverId: string }, null>;
-  '/channel/block-user': Post<{ userId: string; serverId: string; channelId: string; blockedUntil?: number }, { channelBlockedUntil: number } | null>;
-  '/channel/unblock-user': Post<{ userId: string; serverId: string; channelId: string }, null>;
+  '/channel/kick-user': Post<{ userId: string; serverId: string; channelId: string }, null>;
   '/channel/create': Post<{ serverId: string; preset: ChannelUpdate & { name: string } }, { channelId: string }>;
   '/channel/edit': Post<{ serverId: string; channelId: string; update: ChannelUpdate }, null>;
   '/channel/delete': Post<{ serverId: string; channelId: string }, null>;

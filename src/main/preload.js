@@ -41,6 +41,7 @@ const SOCKET_SEND_CHANNELS = new Set([
   'favoriteServer',
   'increaseUserQueueTime',
   'joinQueue',
+  'kickUserFromChannel',
   'leaveQueue',
   'markStranger',
   'moveUserQueuePosition',

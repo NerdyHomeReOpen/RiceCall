@@ -3,8 +3,9 @@ import React, { useContext, createContext, useRef, useEffect, useCallback, useSt
 
 import * as ipc from '@/main/ipc';
 
-import { MODIFIER_KEYS, toHotKey } from '@/utils/hot-key';
+import { MODIFIER_KEYS, isTypedKey, toHotKey } from '@/utils/hot-key';
 import Logger from '@/utils/logger';
+import { isTextField } from '@/utils/text-field';
 
 import { useWebRTC } from './WebRTC';
 
@@ -114,8 +115,10 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     const onKeyDown = (e: KeyboardEvent) => {
       if (MODIFIER_KEYS.has(e.key)) return;
       if (e.repeat) return;
+      const hotKey = toHotKey(e);
+      if (isTypedKey(hotKey) && isTextField(e.target)) return;
 
-      switch (toHotKey(e)) {
+      switch (hotKey) {
         case speakingKeyRef.current:
           speakingCodeRef.current = e.code;
           startSpeak();

@@ -9,10 +9,10 @@ import { answerPopup, waitForAnswer } from './web-answers';
 export { takeDirectMessages };
 
 // An open window takes what waits as soon as it hears of it, so what is left has no window yet.
-function raiseDirectMessage(id: string): boolean {
+function raiseDirectMessage(id: string, isOwn: boolean): boolean {
   eventEmitter.emit('direct-messages-waiting');
   if (hasWaitingDirectMessages(id)) return false;
-  createPopup('directMessage', id, {}, false);
+  if (!isOwn) createPopup('directMessage', id, {}, false);
   return true;
 }
 
@@ -25,11 +25,16 @@ export async function askPopup<T extends Types.PopupType>(type: T, id: string, i
   return await waitForAnswer(id);
 }
 
-export function receiveDirectMessage(targetId: string, event: Types.DirectMessageEvent): void {
-  _receiveDirectMessage(targetId, event, {
-    raise: raiseDirectMessage,
-    open: (id) => openPopup('directMessage', id, { targetId }, false),
-  });
+export function receiveDirectMessage(targetId: string, event: Types.DirectMessageEvent, options?: Types.DirectMessageOptions): void {
+  _receiveDirectMessage(
+    targetId,
+    event,
+    {
+      raise: raiseDirectMessage,
+      open: (id) => openPopup('directMessage', id, { targetId }, false),
+    },
+    options,
+  );
 }
 
 export function closePopup(id: string): void {

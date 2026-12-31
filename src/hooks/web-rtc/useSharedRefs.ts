@@ -30,6 +30,7 @@ export type SharedRefs = {
   consumersRef: RefObject<{ [producerId: string]: mediasoupClient.types.Consumer<mediasoupClient.types.AppData> }>;
   isMicrophoneAmplificationEnabledRef: RefObject<boolean>;
   inputAudioDeviceRef: RefObject<string | null>;
+  outputAudioDeviceRef: RefObject<string>;
   isEchoCancellationEnabledRef: RefObject<boolean>;
   isNoiseCancellationEnabledRef: RefObject<boolean>;
   recordedAudioRef: RefObject<RecordedAudio | null>;
@@ -77,6 +78,7 @@ export const useSharedRefs = (): SharedRefs => {
   const consumersRef = useRef<{ [producerId: string]: mediasoupClient.types.Consumer }>({});
   const isMicrophoneAmplificationEnabledRef = useRef<boolean>(false);
   const inputAudioDeviceRef = useRef<string | null>(null);
+  const outputAudioDeviceRef = useRef<string>('');
   const isEchoCancellationEnabledRef = useRef<boolean>(false);
   const isNoiseCancellationEnabledRef = useRef<boolean>(false);
   const recordedAudioRef = useRef<RecordedAudio | null>(null);
@@ -104,6 +106,7 @@ export const useSharedRefs = (): SharedRefs => {
     consumersRef,
     isMicrophoneAmplificationEnabledRef,
     inputAudioDeviceRef,
+    outputAudioDeviceRef,
     isEchoCancellationEnabledRef,
     isNoiseCancellationEnabledRef,
     recordedAudioRef,

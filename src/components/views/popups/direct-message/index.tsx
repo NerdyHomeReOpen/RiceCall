@@ -129,7 +129,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
 
   const isOnlineFriend = isFriend && target?.status !== 'offline';
   const badges = target?.badges ?? [];
-  const canSend = !!target && !isWarning && messageInput.trim().length > 0;
+  const canSend = !isWarning && messageInput.trim().length > 0;
   const hasBadges = badges.length > 0;
   useWindowName(target?.name);
   const { messageAreaRef, unreadMessageCount, handleScroll, scrollToEnd } = useMessageArea(directMessages, user.userId);

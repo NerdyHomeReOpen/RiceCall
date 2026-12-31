@@ -6,6 +6,8 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
+import { useAppSelector } from '@/hooks/useStore';
+
 import { Env } from '@/utils/env';
 import { isElectron } from '@/utils/platform';
 
@@ -16,8 +18,6 @@ function getLossClassName(loss: number): string {
   if (loss > 0) return 'text-status-warning';
   return 'text-status-success';
 }
-
-const START_HINT = 'Click "Start Test" to begin...';
 
 const STAGES: Types.Stage[] = [
   { id: 'init', labelKey: 'diagnosis-initialize', icon: <FaNetworkWired />, status: 'pending' },
@@ -30,6 +30,8 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const [logs, setLogs] = useState<string[]>([]);
+  const currentChannelId = useAppSelector((state) => state.user.data.currentChannelId);
+  const [isVoiceSkipped, setIsVoiceSkipped] = useState(false);
   const [isTesting, setIsTesting] = useState(false);
   const [progress, setProgress] = useState({ current: 0, cycle: 0, totalCycles: 0 });
   const [activeTab, setActiveTab] = useState<'logs' | 'reports'>('logs');
@@ -74,6 +76,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
     setLogs([]);
     setReports({});
     setProgress({ current: 0, cycle: 0, totalCycles: 0 });
+    setIsVoiceSkipped(false);
     setActiveTab('logs');
     setStages((prev) => prev.map((s) => ({ ...s, status: 'pending' })));
     addLog('Starting Network Diagnosis');
@@ -111,6 +114,16 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
       updateStage('domain', 'completed');
     } else {
       updateStage('domain', 'failed');
+    }
+
+    // Only a channel has a connection for the voice, and the diagnosis must not take the user into one.
+    if (!currentChannelId) {
+      addLog(t('diagnosis-join-channel-hint'));
+      setIsVoiceSkipped(true);
+      setActiveTab('reports');
+      addLog(t('diagnosis-finished'));
+      setIsTesting(false);
+      return;
     }
 
     addLog('Checking SFU Connection...');
@@ -168,7 +181,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
       updateStage('sfuInfo', 'failed');
       setIsTesting(false);
     }
-  }, [isTesting, addLog, t, updateStage, runDiagnosis]);
+  }, [isTesting, currentChannelId, addLog, t, updateStage, runDiagnosis]);
 
   const handleExportReportClick = useCallback(() => {
     if (logs.length === 0) return;
@@ -393,7 +406,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
                 tabIndex={0}
               >
                 {logs.length === 0 ? (
-                  <div className="text-text-color-quaternary">{START_HINT}</div>
+                  <div className="text-text-color-quaternary">{t('diagnosis-start-hint')}</div>
                 ) : (
                   logs.map((log, i) => (
                     <div key={i} className="pb-[4px] mb-[4px] text-text-color-secondary border-b border-border">
@@ -404,7 +417,7 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
               </div>
             ) : (
               <div className="flex-1 overflow-y-auto select-text rounded-[6px]">
-                {!reports.domain && !reports.sfu && <div className="text-[10px] text-text-color-quaternary">{START_HINT}</div>}
+                {!reports.domain && !reports.sfu && <div className="text-[10px] text-text-color-quaternary">{t('diagnosis-start-hint')}</div>}
                 {reports.domain && (
                   <>
                     <div className="flex gap-[8px] items-center mb-[10px] text-[10px] font-semibold text-text-color-tertiary">
@@ -413,12 +426,12 @@ const NetworkDiagnosisPopup: React.FC<NetworkDiagnosisPopupProps> = React.memo((
                     {renderDiagnosisResult(reports.domain)}
                   </>
                 )}
-                {reports.sfu && (
+                {(reports.sfu || isVoiceSkipped) && (
                   <>
                     <div className="flex gap-[8px] items-center mt-[18px] mb-[10px] text-[10px] font-semibold text-text-color-tertiary first:mt-0">
                       <FaServer /> SFU (VOICE/VIDEO) SERVER
                     </div>
-                    {renderDiagnosisResult(reports.sfu)}
+                    {isVoiceSkipped ? <div className="p-[10px] text-[10px] text-text-color-quaternary">{t('diagnosis-join-channel-hint')}</div> : renderDiagnosisResult(reports.sfu)}
                   </>
                 )}
               </div>

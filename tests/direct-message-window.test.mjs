@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act } from 'react';
 
-import { openBox, setTarget } from './editor-stubs.mjs';
+import { openBox, setAnswers, setTarget } from './editor-stubs.mjs';
 
 const { MAX_INPUT_LENGTH } = await import('@/constants');
 const { setFriends, store, updateFriends } = await import('@/store');
@@ -103,3 +103,18 @@ test('the note about somebody who is no friend can be closed', async (t) => {
   await box.pressButton('close');
   assert.doesNotMatch(box.text(), /non-friend-message/);
 });
+
+for (const [name, fetchUser] of [
+  ['before the data of the other person is there', () => new Promise(() => {})],
+  ['when the other person cannot be read', async () => ({ ok: false, error: { status: 500, message: 'message:internal-server-error' } })],
+]) {
+  test(`${name}, a message is sent once and the box is empty`, async (t) => {
+    setAnswers({ fetchUser });
+    t.after(() => setAnswers({}));
+    const box = await open(t);
+    await box.type('hello');
+    assert.match(await box.saved(), /hello/);
+    assert.equal(box.messages().length, 1);
+    assert.doesNotMatch(box.shown(), /hello/);
+  });
+}

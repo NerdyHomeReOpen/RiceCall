@@ -9,6 +9,9 @@ type DialogData = DialogPopupData & { text?: string; error?: Error; isCancelAnsw
 // A message for the direct message window; shakeWindow also shakes it.
 export type DirectMessageEvent = { event: 'directMessage' | 'shakeWindow'; message: DirectMessage | DirectMessageNotice };
 
+// Of the user themself, or an answer to that: it is only for a window that is open.
+export type DirectMessageOptions = { isOwn?: boolean };
+
 // What a popup is opened with. A record is given by its ID, and the popup reads it by itself.
 export type PopupInitialData = {
   aboutUs: NoData;

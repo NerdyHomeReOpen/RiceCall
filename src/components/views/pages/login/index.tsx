@@ -92,8 +92,10 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
 
         // The page is there again after a logout, with what the computer keeps and not with what was typed.
         setPassword(ipc.accounts.getPassword(account));
-      } else if (accounts[account]) {
-        ipc.accounts.delete(account);
+      } else {
+        if (accounts[account]) ipc.accounts.delete(account);
+        setAccount('');
+        setPassword('');
       }
 
       localStorage.setItem('login-account', account);

@@ -14,9 +14,9 @@ function isPopupOpen(id: string): boolean {
 }
 
 // The page of a window that is still loading misses the message, but takes what waits when it starts.
-function raiseDirectMessage(id: string): boolean {
+function raiseDirectMessage(id: string, isOwn: boolean): boolean {
   if (!isPopupOpen(id)) return false;
-  createPopup('directMessage', id, {}, false);
+  if (!isOwn) createPopup('directMessage', id, {}, false);
   popups[id].webContents.send('direct-messages-waiting');
   return true;
 }
@@ -41,6 +41,13 @@ async function askPopup<T extends Types.PopupType>(type: T, id: string, initialD
 
 export function registerPopupHandlers(): void {
   ipcMain.on('open-popup', (_, type: Types.PopupType, id: string, initialData: Types.PopupInitialData[Types.PopupType], shouldForce?: boolean) => {
+    // The user has asked for it, unlike for a window that a message brings up, so the one that is there takes the keyboard.
+    if (shouldForce === false && isPopupOpen(id)) {
+      if (popups[id].isMinimized()) popups[id].restore();
+      popups[id].show();
+      return;
+    }
+
     void openPopup(type, id, initialData, shouldForce);
   });
 
@@ -48,11 +55,16 @@ export function registerPopupHandlers(): void {
     return await askPopup(type, id, initialData);
   });
 
-  ipcMain.on('receive-direct-message', (_, targetId: string, event: Types.DirectMessageEvent) => {
-    receiveDirectMessage(targetId, event, {
-      raise: raiseDirectMessage,
-      open: (id) => void openPopup('directMessage', id, { targetId }, false),
-    });
+  ipcMain.on('receive-direct-message', (_, targetId: string, event: Types.DirectMessageEvent, options?: Types.DirectMessageOptions) => {
+    receiveDirectMessage(
+      targetId,
+      event,
+      {
+        raise: raiseDirectMessage,
+        open: (id) => void openPopup('directMessage', id, { targetId }, false),
+      },
+      options,
+    );
   });
 
   ipcMain.on('take-direct-messages', (event, id: string) => {
