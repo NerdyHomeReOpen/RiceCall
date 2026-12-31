@@ -194,7 +194,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
     setSelectedTabId('about');
   };
 
-  const handleConfirmButtonClick = () => {
+  const handleConfirmButtonClick = async () => {
     if (!target || !editedTarget || !canSubmit) return;
 
     if (!countries.includes(editedTarget.country)) {
@@ -202,7 +202,10 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
       return;
     }
 
-    editUser(objectDiff(editedTarget, target));
+    // Without success the fields stay as they are, to be confirmed again.
+    const result = await editUser(objectDiff(editedTarget, target));
+
+    if (!result.ok) return;
     setSavedChanges((prev) => ({ ...prev, ...changes }));
     setChanges({});
     setSelectedTabId('about');

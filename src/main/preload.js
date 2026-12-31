@@ -151,7 +151,6 @@ const LISTEN_CHANNELS = new Set([
   'sfuProducerAdd',
   'sfuProducerRemove',
   'shakeWindow',
-  'socket-failure',
   'speaking-mode',
   'status-auto-idle-minutes',
   'store-state',
@@ -178,13 +177,13 @@ const ipcRendererHandlers = {
     ipcRenderer.on(channel, wrappedListener);
     return () => ipcRenderer.removeListener(channel, wrappedListener);
   },
-  socketSend: (event, ...args) => {
+  socketSend: (event, payload) => {
     assertAllowed(event, SOCKET_SEND_CHANNELS.has(event));
-    ipcRenderer.send(event, ...args);
+    return ipcRenderer.invoke(event, payload);
   },
-  socketEmit: (event, ...args) => {
+  socketEmit: (event, payload) => {
     assertAllowed(event, SOCKET_EMIT_CHANNELS.has(event));
-    return ipcRenderer.invoke(event, ...args);
+    return ipcRenderer.invoke(event, payload);
   },
   startReceivingSocketEvents: () => ipcRenderer.send('start-receiving-socket-events'),
   retrySocket: () => ipcRenderer.send('retry-socket'),
@@ -201,7 +200,8 @@ const ipcRendererHandlers = {
   askPopup: (...args) => ipcRenderer.invoke('ask-popup', ...args),
   closePopup: (...args) => ipcRenderer.send('close-popup', ...args),
   closeAllPopups: () => ipcRenderer.send('close-all-popups'),
-  popupSubmit: (...args) => ipcRenderer.send('popup-submit', ...args),
+  popupSubmit: (_id, data) => ipcRenderer.invoke('popup-submit', data),
+  replyToPopup: (...args) => ipcRenderer.invoke('reply-to-popup', ...args),
   receiveDirectMessage: (...args) => ipcRenderer.send('receive-direct-message', ...args),
   takeDirectMessages: (id) => ipcRenderer.sendSync('take-direct-messages', id),
   addAccount: (...args) => ipcRenderer.send('add-account', ...args),

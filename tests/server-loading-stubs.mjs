@@ -63,6 +63,7 @@ export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: 
   const dialogs = [];
   const popups = [];
   const questions = {};
+  const entries = [];
   const user = { userId: 'me', currentServerId: null, currentChannelId: null };
   let loading;
 
@@ -71,7 +72,13 @@ export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: 
       listeners.set(channel, (listeners.get(channel) ?? new Set()).add(callback));
       return () => listeners.get(channel).delete(callback);
     },
-    socketSend: (event, payload) => sent.push([event, payload]),
+    // connectServer waits until the test answers it.
+    socketSend: (event, payload) => {
+      sent.push([event, payload]);
+      if (event !== 'connectServer') return Promise.resolve({ ok: true, data: null });
+      return new Promise((resolve) => entries.push({ serverId: payload.serverId, resolve }));
+    },
+    replyToPopup: async () => null,
     openPopup: (type, id, data) => {
       dialogs.push([type, data.message]);
       popups.push([type, data]);
@@ -105,8 +112,19 @@ export async function openApp(t, { fetchServer = async ({ serverId }) => ({ ok: 
     popups,
     // What the user does with a popup that asked something: null closes it.
     answer: (id, answer) => act(async () => questions[id](answer)),
-    enter: (serverId) => act(async () => loading.loadServer(serverId, `display-${serverId}`)),
+    // Does not wait for the answer, which the test gives later.
+    enter: (serverId) => act(async () => void loading.loadServer(serverId, `display-${serverId}`)),
     receive: (channel, ...args) => act(async () => listeners.get(channel)?.forEach((callback) => callback(...args))),
+    // What Main Service answers to the oldest connectServer for this group.
+    respond: (serverId, result) =>
+      act(async () => {
+        const [entry] = entries.splice(
+          entries.findIndex((other) => other.serverId === serverId),
+          1,
+        );
+
+        entry.resolve(result);
+      }),
     close: () => act(async () => overlay.onClose()),
     wait: (ms) => act(async () => t.mock.timers.tick(ms)),
     // The display ID on the overlay, or null without one; the entry points read the same state through getIsLoading.

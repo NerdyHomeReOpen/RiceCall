@@ -17,11 +17,13 @@ import { eventEmitter } from '@/main/event';
 import { loginToken } from '@/main/auth/web';
 import { createPopup } from '@/main/web';
 
-import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
+import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced, showRefusal } from './failures';
 import { giveHandshake } from './handshake';
 import { createNetworkRetry } from './network-retry';
+import { createOutbox } from './outbox';
 
 const openError = (dialog: FailureDialog): void => void createPopup('dialogError', 'dialogError', dialog, true);
+const openAlert = (dialog: FailureDialog): void => void createPopup('dialogAlert', 'alert', dialog, true);
 
 export let socket: Socket | null = null;
 export let seq: number = 0;
@@ -29,6 +31,7 @@ export let interval: NodeJS.Timeout | null = null;
 let isReceiving = false;
 
 const retryAfterBreak = createNetworkRetry();
+const outbox = createOutbox({ getSocket: () => socket, onRefused: (failure) => showRefusal(failure, { openError, openAlert }) });
 
 function sendHeartbeat() {
   const start = Date.now();
@@ -100,7 +103,7 @@ export function connectSocket(): void {
     });
   });
 
-  socket.on('error', (payload: unknown) => handleSocketError(payload, { openError, notifyScreens: (failure) => eventEmitter.emit('socket-failure', failure) }));
+  socket.on('error', (payload: unknown) => handleSocketError(payload, openError));
 
   // The Manager emits these two, not the socket.
   socket.io.on('reconnect', (attemptNumber) => {
@@ -124,11 +127,8 @@ export function disconnectSocket(): void {
   socket = null;
 }
 
-export async function socketEmit<T extends keyof Types.ClientToServerEventsWithAck>(
-  event: T,
-  payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
-): Promise<ApiResult<ReturnType<Types.ClientToServerEventsWithAck[T]>>> {
-  return await emitWithRetry<ReturnType<Types.ClientToServerEventsWithAck[T]>>(() => socket, event, payload, EMIT_EVENT_METHODS[event]);
+export async function socketEmit<T extends keyof Types.SocketRequests>(event: T, payload: Parameters<Types.SocketRequests[T]>[0]): Promise<ApiResult<ReturnType<Types.SocketRequests[T]>>> {
+  return await emitWithRetry<ReturnType<Types.SocketRequests[T]>>(() => socket, event, payload, EMIT_EVENT_METHODS[event]);
 }
 
 export function retrySocket(): void {
@@ -142,7 +142,6 @@ export function startReceivingSocketEvents(): void {
   socket?.connect();
 }
 
-export function socketSend(event: string, ...args: unknown[]): void {
-  new Logger('SOCKET').info(`Socket emitting ${event}`);
-  socket?.emit(event, ...args);
+export async function socketSend<T extends keyof Types.SocketActions>(event: T, payload: Parameters<Types.SocketActions[T]>[0]): Promise<ApiResult<ReturnType<Types.SocketActions[T]>>> {
+  return (await outbox.send(event, payload)) as ApiResult<ReturnType<Types.SocketActions[T]>>;
 }

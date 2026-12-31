@@ -10,6 +10,8 @@ import { blockMemberFromServer } from '@/actions';
 import { useLoaded } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
+import { isAnswered } from '@/utils/action-result';
+
 type BlockMemberPopupProps = Types.PopupProps<'blockMember'>;
 
 const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, userId, serverId }) => {
@@ -18,7 +20,7 @@ const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, user
   const submitAndClose = usePopupSubmit(id, !!member);
 
   const handleConfirmButtonClick = () => {
-    submitAndClose(() => blockMemberFromServer(userId, serverId, -1));
+    submitAndClose(async () => isAnswered(await blockMemberFromServer(userId, serverId, -1)));
   };
 
   const handleCloseButtonClick = () => {

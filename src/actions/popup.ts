@@ -2,6 +2,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { isAccepted, isAnswered } from '@/utils/action-result';
 import { getDirectMessagePopupId } from '@/utils/direct-message';
 import { readImage } from '@/utils/image';
 import { showFailure } from '@/utils/show-failure';
@@ -10,8 +11,9 @@ export function openAboutUs(): void {
   ipc.popup.open('aboutUs', 'aboutUs');
 }
 
-export function openAlertDialog(message: string, parameter: Types.Message['parameter'], callback: () => void): void {
-  ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { message, parameter } }, callback);
+// The question stays open while nobody answers what the callback sends. A refusal is explained in a window of its own.
+export function openAlertDialog(message: string, parameter: Types.Message['parameter'], callback: () => unknown): void {
+  ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { message, parameter } }, async () => isAnswered(await callback()));
 }
 
 export async function openApplyFriend(senderId: Types.User['userId'], receiverId: Types.User['userId']): Promise<void> {
@@ -44,8 +46,9 @@ export function openChannelEvent(): void {
   ipc.popup.open('channelEvent', 'channelEvent');
 }
 
-export function openChannelPassword(channelName: string, onSubmit: (password: string) => void): void {
-  ipc.popup.ask({ type: 'channelPassword', id: 'channelPassword', initialData: { channelName } }, onSubmit);
+// A password that is refused can be typed again.
+export function openChannelPassword(channelName: string, onSubmit: (password: string) => unknown): void {
+  ipc.popup.ask({ type: 'channelPassword', id: 'channelPassword', initialData: { channelName } }, async (password: string) => isAccepted(await onSubmit(password)));
 }
 
 export function openChannelSetting(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {

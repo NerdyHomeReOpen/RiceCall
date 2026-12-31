@@ -2,27 +2,28 @@ import { useCallback, useRef } from 'react';
 
 import * as ipc from '@/main/ipc';
 
-type Submit = () => void | Promise<boolean>;
+import { isAccepted } from '@/utils/action-result';
 
 // A desktop window still takes clicks between the request to close it and its destruction, so only the first submit counts.
-// A submit that resolves to false did not go through: the popup stays open and can be submitted again.
+// A submit that resolves to false or to a failure did not go through: the popup stays open with what was typed and can be submitted again.
 // Before `isReady`, while the window does not know yet what it is about, nothing is submitted.
-export const usePopupSubmit = (id: string, isReady = true): ((submit: Submit) => Promise<void>) => {
+export const usePopupSubmit = (id: string, isReady = true): ((submit: () => unknown) => Promise<void>) => {
   const isSubmittedRef = useRef<boolean>(false);
 
   return useCallback(
-    async (submit: Submit) => {
+    async (submit: () => unknown) => {
       if (!isReady || isSubmittedRef.current) return;
       isSubmittedRef.current = true;
-      let isSent = false;
+      let isDone = false;
 
       try {
-        isSent = (await submit()) !== false;
+        const result = await submit();
+        isDone = result !== false && isAccepted(result);
       } finally {
-        isSubmittedRef.current = isSent;
+        isSubmittedRef.current = isDone;
       }
 
-      if (isSent) ipc.popup.close(id);
+      if (isDone) ipc.popup.close(id);
     },
     [id, isReady],
   );

@@ -35,7 +35,10 @@ async function open(t, ...channels) {
 // One event carries all channels.
 let orders = [];
 
-window.ipcRenderer.socketSend = (event, ...items) => void orders.push(...items.map(({ channelId, update }) => [event, channelId, update.order]));
+window.ipcRenderer.socketSend = async (event, items) => {
+  orders.push(...items.map(({ channelId, update }) => [event, channelId, update.order]));
+  return { ok: true, data: null };
+};
 
 test('channels that are created, renamed and deleted meanwhile are followed', async (t) => {
   const page = await open(t, channel('a', 0), channel('b', 1));

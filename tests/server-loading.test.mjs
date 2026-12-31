@@ -6,40 +6,34 @@ import { test } from 'node:test';
 
 import { openApp } from './server-loading-stubs.mjs';
 
-const ANSWER_TIMEOUT_MS = 15_000;
-const NO_ANSWER = ['dialogError', 'message:connect-server-failed'];
-
-// What Main Service sends for each outcome of connectServer.
+const NO_DATA = ['dialogError', 'message:connect-server-failed'];
+const REFUSED = { ok: false, error: { status: 403, message: 'message:blocked-by-server' } };
+const NO_ANSWER = { ok: false, error: { status: 0, message: 'message:request-timeout' } };
 const refusal = (message) => ['openPopup', { id: 'alert', type: 'dialogAlert', initialData: { message } }];
-
 const applicationOffer = (serverId) => ['openPopup', { id: 'applyMember', type: 'applyMember', initialData: { serverId, userId: 'me' } }];
-const failure = (message) => ['socket-failure', { status: 500, message }];
 const accepted = (serverId) => ['userUpdate', { update: { currentServerId: serverId, currentChannelId: `lobby-${serverId}` } }];
 
-const REFUSALS = [
-  refusal('message:server-is-blocked'),
-  refusal('message:blocked-by-server'),
-  refusal('message:temporary-kicked-by-server'),
-  refusal('message:not-receive-application'),
-  applicationOffer('a'),
-  failure('message:connect-server-failed'),
-  failure('message:data-not-found'),
-  failure('message:invalid-request'),
-  failure('message:socket-error'),
-];
+// Main Service sends the changes first and the answer after them.
+async function letIn(app, serverId) {
+  await app.receive(...accepted(serverId));
+  await app.respond(serverId, { ok: true, data: { hasEntered: true } });
+}
 
-for (const answer of REFUSALS) {
-  const [, { type = 'error', message, initialData }] = answer;
-
-  test(`a refused server stops loading and another one can be entered: ${message ?? initialData.message ?? type}`, async (t) => {
+for (const [name, result] of [
+  ['refused', REFUSED],
+  ['not answered', NO_ANSWER],
+  ['answered with the offer to apply', { ok: true, data: { hasEntered: false } }],
+]) {
+  test(`an entry that is ${name} stops loading at once, says nothing itself, and another group can be entered`, async (t) => {
     const app = await openApp(t);
     await app.enter('a');
     assert.equal(app.loading(), 'display-a');
-    await app.receive(...answer);
+    await app.respond('a', result);
     assert.equal(app.loading(), null);
+    assert.deepEqual(app.dialogs, []);
     await app.enter('b');
     assert.equal(app.loading(), 'display-b');
-    await app.receive(...accepted('b'));
+    await letIn(app, 'b');
     assert.equal(app.loading(), null);
     assert.equal(app.currentServerId(), 'b');
 
@@ -51,9 +45,7 @@ for (const answer of REFUSALS) {
 }
 
 for (const [name, event] of [
-  ['another alert', refusal('message:wrong-password')],
-  ['an application form for another server', applicationOffer('b')],
-  ['the failure of another request', failure('message:too-many-messages')],
+  ['another alert', refusal('message:blocked-by-server')],
   ['an update that leaves the location alone', ['userUpdate', { update: { status: 'idle' } }]],
   ['leaving the previous server', ['userUpdate', { update: { currentServerId: null, currentChannelId: null } }]],
 ]) {
@@ -65,46 +57,28 @@ for (const [name, event] of [
   });
 }
 
-for (const lost of [false, true]) {
-  test(`no answer${lost ? ' because the connection was lost' : ''} stops loading after a while and says so`, async (t) => {
-    const app = await openApp(t);
-    await app.enter('a');
-    if (lost) await app.receive('disconnect', 'transport close');
-    await app.wait(ANSWER_TIMEOUT_MS - 1);
-    assert.equal(app.loading(), 'display-a');
-    await app.wait(1);
-    assert.equal(app.loading(), null);
-    assert.deepEqual(app.dialogs, [NO_ANSWER]);
-    await app.enter('b');
-    await app.receive(...accepted('b'));
-    assert.equal(app.currentServerId(), 'b');
-    await app.wait(ANSWER_TIMEOUT_MS * 10);
-    assert.deepEqual(app.dialogs, [NO_ANSWER]);
-  });
-}
-
 test('a slow server keeps loading until its data arrives', async (t) => {
   const answer = Promise.withResolvers();
   const app = await openApp(t, { fetchServer: () => answer.promise });
   await app.enter('a');
-  await app.wait(ANSWER_TIMEOUT_MS - 1);
-  await app.receive(...accepted('a'));
+  await letIn(app, 'a');
   await app.wait(40_000);
   assert.equal(app.loading(), 'display-a');
   answer.resolve({ ok: true, data: { serverId: 'a', properties: { serverPermissionLevel: 1 } } });
   await app.wait(0);
   assert.equal(app.loading(), null);
   assert.equal(app.currentServerId(), 'a');
+  await app.wait(90_000);
   assert.deepEqual(app.dialogs, []);
 });
 
 test('server data that never arrives does not load forever', async (t) => {
   const app = await openApp(t, { fetchServer: () => new Promise(() => {}) });
   await app.enter('a');
-  await app.receive(...accepted('a'));
+  await letIn(app, 'a');
   await app.wait(90_000);
   assert.equal(app.loading(), null);
-  assert.deepEqual(app.dialogs, [NO_ANSWER]);
+  assert.deepEqual(app.dialogs, [NO_DATA]);
 });
 
 for (const [result, reason] of [
@@ -114,7 +88,7 @@ for (const [result, reason] of [
   test(`server data that cannot be read stops loading with its reason: ${reason}`, async (t) => {
     const app = await openApp(t, { fetchServer: async () => result });
     await app.enter('a');
-    await app.receive(...accepted('a'));
+    await letIn(app, 'a');
     assert.equal(app.loading(), null);
     assert.deepEqual(app.dialogs, [['dialogError', reason]]);
   });
@@ -123,10 +97,10 @@ for (const [result, reason] of [
 test('a server that is already open stops loading once Main Service answers', async (t) => {
   const app = await openApp(t);
   await app.enter('a');
-  await app.receive(...accepted('a'));
+  await letIn(app, 'a');
   await app.enter('a');
   assert.equal(app.loading(), 'display-a');
-  await app.receive(...accepted('a'));
+  await app.respond('a', { ok: true, data: { hasEntered: true } });
   assert.equal(app.loading(), null);
 });
 
@@ -136,9 +110,9 @@ test('after closing, the late refusal of the first server leaves the second one 
   await app.close();
   assert.equal(app.loading(), null);
   await app.enter('b');
-  await app.receive(...refusal('message:blocked-by-server'));
+  await app.respond('a', REFUSED);
   assert.equal(app.loading(), 'display-b');
-  await app.receive(...refusal('message:blocked-by-server'));
+  await app.respond('b', REFUSED);
   assert.equal(app.loading(), null);
 });
 
@@ -147,24 +121,11 @@ test('after closing, the late success of the first server leaves the second one 
   await app.enter('a');
   await app.close();
   await app.enter('b');
-  await app.receive(...accepted('a'));
+  await letIn(app, 'a');
   assert.equal(app.loading(), 'display-b');
-  await app.receive(...accepted('b'));
+  await letIn(app, 'b');
   assert.equal(app.loading(), null);
   assert.equal(app.currentServerId(), 'b');
-});
-
-test('after closing, a first server without an answer neither stops the second one nor shows a dialog', async (t) => {
-  const app = await openApp(t);
-  await app.enter('a');
-  await app.close();
-  await app.wait(ANSWER_TIMEOUT_MS - 1000);
-  await app.enter('b');
-  await app.wait(1000);
-  assert.equal(app.loading(), 'display-b');
-  assert.deepEqual(app.dialogs, []);
-  await app.receive(...refusal('message:blocked-by-server'));
-  assert.equal(app.loading(), null);
 });
 
 test('the same server can be entered again after closing', async (t) => {
@@ -172,9 +133,9 @@ test('the same server can be entered again after closing', async (t) => {
   await app.enter('a');
   await app.close();
   await app.enter('a');
-  await app.receive(...refusal('message:blocked-by-server'));
+  await app.respond('a', REFUSED);
   assert.equal(app.loading(), 'display-a');
-  await app.receive(...accepted('a'));
+  await letIn(app, 'a');
   assert.equal(app.loading(), null);
   assert.equal(app.currentServerId(), 'a');
 });

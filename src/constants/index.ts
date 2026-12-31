@@ -1,3 +1,5 @@
+import type { ApiFailure } from '@/shared/http';
+
 import type * as Types from '@/types';
 
 export const SYSTEM_FONT_LIST = ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', 'LiHei Pro', 'sans-serif'];
@@ -79,6 +81,7 @@ export const FONT_LIST: ({ label: string; value: string } | { translationKey: st
 ];
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024;
+export const CONNECT_SERVER_FAILURE: ApiFailure = { status: 0, message: 'message:connect-server-failed' };
 export const SHAKE_COOLDOWN = 3 * 1000;
 export const MAX_INPUT_LENGTH = 1000;
 export const MAX_BROADCAST_LENGTH = 300;

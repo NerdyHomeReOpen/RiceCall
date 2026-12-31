@@ -4,7 +4,7 @@ import type { ApiFailure, ApiResult } from '@/shared/http';
 
 import { emitApiFailure } from '@/api/failure-events';
 
-import { NO_LOG_EMIT_EVENTS, RECONNECT_DELAY_MAX_MS, RECONNECT_DELAY_MS } from '@/configs/socket';
+import { NO_LOG_EMIT_EVENTS, PLAIN_REFUSALS, RECONNECT_DELAY_MAX_MS, RECONNECT_DELAY_MS } from '@/configs/socket';
 
 import type * as Types from '@/types';
 
@@ -25,9 +25,9 @@ export type ConnectErrorActions = {
   openError: (dialog: FailureDialog) => void;
 };
 
-export type SocketErrorActions = {
+export type RefusalActions = {
   openError: (dialog: FailureDialog) => void;
-  notifyScreens: (failure: ApiFailure) => void;
+  openAlert: (dialog: FailureDialog) => void;
 };
 
 function openFailure(failure: ApiFailure, openError: (dialog: FailureDialog) => void): void {
@@ -132,14 +132,19 @@ export function reconnectUnlessReplaced<S extends { connect: () => unknown }>(ge
   if (getSocket() === refused) refused.connect();
 }
 
-// The error event reports a refused write: no caller is waiting for it, so a failure that has no central handling is shown here.
-export function handleSocketError(payload: unknown, { openError, notifyScreens }: SocketErrorActions): void {
+// Explains why an action of the user was refused, once for all windows that wait for its answer.
+export function showRefusal(failure: ApiFailure, { openError, openAlert }: RefusalActions): void {
+  emitApiFailure(failure);
+  openFailure(failure, isFailureIn(failure, PLAIN_REFUSALS) ? openAlert : openError);
+}
+
+// The error event reports what no action of the user has caused; those are answered.
+export function handleSocketError(payload: unknown, openError: (dialog: FailureDialog) => void): void {
   if (!isApiFailure(payload)) {
     new Logger('SOCKET').error('Socket error event dropped: the payload is not an ApiFailure');
     return;
   }
 
   emitApiFailure(payload);
-  notifyScreens(payload);
   openFailure(payload, openError);
 }

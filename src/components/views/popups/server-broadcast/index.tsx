@@ -34,11 +34,8 @@ const ServerBroadcastPopup: React.FC<ServerBroadcastPopupProps> = React.memo(({ 
 
   const handleConfirmButtonClick = () => {
     if (!canSend) return;
-
-    submitAndClose(() => {
-      if (broadcastType === 'channel') broadcastChannel(serverId, channelId, { type: 'alert', content: broadcastContent });
-      else broadcastServer(serverId, { type: 'alert', content: broadcastContent });
-    });
+    const preset = { type: 'alert', content: broadcastContent } as const;
+    submitAndClose(() => (broadcastType === 'channel' ? broadcastChannel(serverId, channelId, preset) : broadcastServer(serverId, preset)));
   };
 
   const handleCloseButtonClick = () => {

@@ -64,7 +64,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
   const handleConfirmButtonClick = () => {
     submitAndClose(() => {
       ipc.systemSettings.set(objectDiff(systemSettings, savedSystemSettings));
-      if (userSettings) ipc.socket.send('editUserSetting', { update: objectDiff(userSettings, savedUserSettings) });
+      return userSettings ? ipc.socket.send('editUserSetting', { update: objectDiff(userSettings, savedUserSettings) }) : undefined;
     });
   };
 

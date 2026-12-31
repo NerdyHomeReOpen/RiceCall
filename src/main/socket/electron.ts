@@ -13,11 +13,13 @@ import { NO_LOG_ON_EVENTS, ON_EVENTS, RECONNECT_DELAY_MAX_MS, RECONNECT_DELAY_MS
 import { loginToken } from '@/main/auth/electron';
 import { broadcast, createPopup } from '@/main/electron';
 
-import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
+import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced, showRefusal } from './failures';
 import { giveHandshake } from './handshake';
 import { createNetworkRetry } from './network-retry';
+import { createOutbox } from './outbox';
 
 const openError = (dialog: FailureDialog): void => void createPopup('dialogError', 'dialogError', dialog, true);
+const openAlert = (dialog: FailureDialog): void => void createPopup('dialogAlert', 'alert', dialog, true);
 
 export let socket: Socket | null = null;
 export let seq: number = 0;
@@ -25,6 +27,7 @@ export let interval: NodeJS.Timeout | null = null;
 let isReceiving = false;
 
 const retryAfterBreak = createNetworkRetry();
+const outbox = createOutbox({ getSocket: () => socket, onRefused: (failure) => showRefusal(failure, { openError, openAlert }) });
 
 function sendHeartbeat() {
   const start = Date.now();
@@ -96,7 +99,7 @@ export function connectSocket(): void {
     });
   });
 
-  socket.on('error', (payload: unknown) => handleSocketError(payload, { openError, notifyScreens: (failure) => broadcast('socket-failure', failure) }));
+  socket.on('error', (payload: unknown) => handleSocketError(payload, openError));
 
   // The Manager emits these two, not the socket.
   socket.io.on('reconnect', (attemptNumber) => {
@@ -153,10 +156,8 @@ export function registerSocketHandlers(): void {
     ipcMain.handle(event, async (_, payload) => await emitWithRetry(() => socket, event, payload, EMIT_EVENT_METHODS[event]));
   });
 
+  // The windows share it, so the same action from two of them is sent once.
   ON_EVENTS.forEach((event) => {
-    ipcMain.on(event, (_, ...args) => {
-      new Logger('SOCKET').info(`Socket emitting ${event}`);
-      socket?.emit(event, ...args);
-    });
+    ipcMain.handle(event, async (_, payload) => await outbox.send(event, payload));
   });
 }

@@ -39,12 +39,22 @@ export const popup = {
   closeAll: (): void => {
     modules.default.closeAllPopups();
   },
-  // Runs onSubmit when the user confirms the popup opened here, and never for another popup with the same ID.
-  ask: async <T>({ type, id, initialData }: Types.PopupQuestion, onSubmit: (data: T) => void): Promise<void> => {
-    const answer = await modules.default.askPopup(type, id, initialData);
-    if (answer) onSubmit(answer.data as T);
+  // Runs onSubmit when the user confirms the popup opened here, and never for another popup with the same ID. If it gives false, the popup stays open and can be confirmed again.
+  ask: async <T>({ type, id, initialData }: Types.PopupQuestion, onSubmit: (data: T) => unknown): Promise<void> => {
+    let answer = await modules.default.askPopup(type, id, initialData);
+
+    while (answer) {
+      let isDone = true;
+
+      try {
+        isDone = (await onSubmit(answer.data as T)) !== false;
+      } finally {
+        answer = await modules.default.replyToPopup(answer.replyId, isDone);
+      }
+    }
   },
-  submit: (id: string, data?: unknown): void => {
-    modules.default.popupSubmit(id, data);
+  // Resolves to whether the window that asked is done with this popup.
+  submit: async (id: string, data?: unknown): Promise<boolean> => {
+    return await modules.default.popupSubmit(id, data);
   },
 };
