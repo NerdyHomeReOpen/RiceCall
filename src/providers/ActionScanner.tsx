@@ -3,6 +3,7 @@ import React, { useContext, createContext, useRef, useEffect, useCallback, useSt
 
 import * as ipc from '@/main/ipc';
 
+import { MODIFIER_KEYS, toHotKey } from '@/utils/hot-key';
 import Logger from '@/utils/logger';
 
 import { useWebRTC } from './WebRTC';
@@ -13,7 +14,7 @@ type ActionScannerContextType = {
   setIsManualIdling: (value: boolean) => void;
 };
 
-// As buildKey and the settings write them.
+// As toHotKey writes them.
 const MODIFIER_NAMES: Record<string, string | undefined> = { Control: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Meta: 'Cmd' };
 
 const ActionScannerContext = createContext<ActionScannerContextType | null>(null);
@@ -43,20 +44,6 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
   const isSpeakingRef = useRef<boolean>(false);
   const isManualIdlingRef = useRef<boolean>(false);
   const [isIdling, setIsIdling] = useState<boolean>(false);
-
-  const buildKey = (e: KeyboardEvent) => {
-    const parts: string[] = [];
-    if (e.ctrlKey) parts.push('Ctrl');
-    if (e.shiftKey) parts.push('Shift');
-    if (e.altKey) parts.push('Alt');
-    if (e.metaKey) parts.push('Cmd');
-    let key = e.key;
-    if (key === ' ') key = 'Space';
-    if (/^f\d+$/i.test(key)) key = key.toUpperCase();
-    if (key === 'Meta') key = 'Cmd';
-    parts.push(key.length === 1 ? key.toLowerCase() : key);
-    return parts.join('+');
-  };
 
   const startSpeak = useCallback(() => {
     if (isSpeakingRef.current) return;
@@ -136,11 +123,10 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (new Set(['Shift', 'Control', 'Alt', 'Meta']).has(e.key)) return;
+      if (MODIFIER_KEYS.has(e.key)) return;
       if (e.repeat) return;
-      const mk = buildKey(e);
 
-      switch (mk) {
+      switch (toHotKey(e)) {
         case speakingKeyRef.current:
           speakingCodeRef.current = e.code;
           startSpeak();

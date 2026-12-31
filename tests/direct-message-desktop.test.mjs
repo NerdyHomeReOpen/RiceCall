@@ -163,19 +163,42 @@ test('two people get a window each, with their own messages only', async (t) => 
   assert.deepEqual(shownB, b);
 });
 
-for (const hasStarted of [true, false]) {
-  test(`after the window is closed, the next one shows only what arrived since: ${hasStarted ? 'open window' : 'window that was still loading'}`, async (t) => {
-    const desktop = await openDesktop(t);
-    desktop.receive(...list(2));
+test('after the window is closed, the next one shows only what arrived since', async (t) => {
+  const desktop = await openDesktop(t);
+  desktop.receive(...list(2));
+  await desktop.answer();
+  desktop.startPage('other');
+  desktop.close('other');
+  assert.deepEqual(desktop.windows(), []);
+  desktop.receive(item('other', 'new'));
+  await desktop.answer();
+  assert.deepEqual(contents(desktop.startPage('other')), ['new']);
+});
+
+test('messages that no page has taken yet are shown with the next window', async (t) => {
+  const desktop = await openDesktop(t);
+  desktop.receive(...list(2));
+  await desktop.answer();
+  desktop.close('other');
+  assert.deepEqual(desktop.windows(), []);
+  desktop.receive(item('other', 'new'));
+  await desktop.answer();
+  assert.deepEqual(contents(desktop.startPage('other')), [...contents(list(2)), 'new']);
+});
+
+test('a window leaves nothing behind in the main process once it is gone', async (t) => {
+  const desktop = await openDesktop(t);
+  const listeners = () => desktop.app.ipc.eventNames().filter((name) => String(name).startsWith('get-initial-data')).length;
+  const before = listeners();
+
+  for (const userId of ['a', 'b', 'c']) {
+    desktop.receive(item(userId, 'hello'));
     await desktop.answer();
-    if (hasStarted) desktop.startPage('other');
-    desktop.close('other');
-    assert.deepEqual(desktop.windows(), []);
-    desktop.receive(item('other', 'new'));
-    await desktop.answer();
-    assert.deepEqual(contents(desktop.startPage('other')), ['new']);
-  });
-}
+    desktop.close(userId);
+  }
+
+  assert.equal(listeners(), before);
+});
 
 test('a window opened by hand takes over the messages of the one it replaces', async (t) => {
   const desktop = await openDesktop(t);

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 
@@ -24,28 +24,28 @@ interface ServerInfoPageProps {
   isVisible: boolean;
   server: Types.Server;
   isReadOnly: boolean;
+  isUploading: boolean;
+  onUploadingChange: (isUploading: boolean) => void;
   onServerChange: (update: Partial<Types.Server>) => void;
 }
 
-const ServerInfoPage: React.FC<ServerInfoPageProps> = React.memo(({ isVisible, server, isReadOnly, onServerChange }) => {
+const ServerInfoPage: React.FC<ServerInfoPageProps> = React.memo(({ isVisible, server, isReadOnly, isUploading, onUploadingChange, onServerChange }) => {
   const { t } = useTranslation();
-  const isUploadingRef = useRef<boolean>(false);
   const [isLinkCopied, setIsLinkCopied] = useState<boolean>(false);
   const serverLink = `${Env.get().WEBSITE_PUBLIC_URL}/join?serverDisplayId=${server.specialId || server.displayId}`;
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file || isUploadingRef.current) return;
+    if (!file || isUploading) return;
 
     openImageCropper(file, async (imageUint8Array) => {
-      isUploadingRef.current = true;
-
       if (imageUint8Array.length > MAX_FILE_SIZE) {
         openAlertDialog('image-too-large', { '0': '5MB' }, () => {});
-        isUploadingRef.current = false;
         return;
       }
+
+      onUploadingChange(true);
 
       ipc.api.uploadImage({ folder: 'server', imageName: server.serverId, imageUint8Array }).then((result) => {
         if (!result.ok) {
@@ -55,7 +55,7 @@ const ServerInfoPage: React.FC<ServerInfoPageProps> = React.memo(({ isVisible, s
           onServerChange({ avatar: imageName, avatarUrl: imageUrl });
         }
 
-        isUploadingRef.current = false;
+        onUploadingChange(false);
       });
     });
   };

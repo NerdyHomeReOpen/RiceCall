@@ -152,3 +152,30 @@ for (const name of ['the settings of a group', 'a new group']) {
     assert.deepEqual(calls.opened, ['imageCropper', 'imageCropper']);
   });
 }
+
+test('the window that cuts a picture gives its memory back', async (t) => {
+  const made = t.mock.method(URL, 'createObjectURL', () => 'blob:picture');
+  const revoked = t.mock.method(URL, 'revokeObjectURL', () => {});
+  await t.test('while it is open', async (t) => void (await openWindow(t, 'imageCropper', { imageUint8Array: new Uint8Array(1) })));
+  assert.deepEqual([made.mock.callCount(), revoked.mock.calls.map(({ arguments: [url] }) => url)], [1, ['blob:picture']]);
+});
+
+test('the settings of a group are saved only after the upload of the picture', async (t) => {
+  let finish;
+  window.ipcRenderer.uploadImage = () => new Promise((resolve) => (finish = resolve));
+  const page = await openWindow(t, 'serverSetting', { server });
+  await page.write('name', 'New name');
+  await chooseAvatar(page, t, picture);
+  await answer('imageCropper', new Uint8Array(1));
+  const save = () => page.withText('save')[0];
+  await page.click(save());
+  assert.deepEqual([save().attributes.class.includes('disabled'), calls.sent], [true, []]);
+
+  await act(async () => {
+    finish({ ok: true, data: { imageName: 'new.webp', imageUrl: '/new.webp' } });
+    await settle();
+  });
+
+  await page.click(save());
+  assert.deepEqual(calls.sent, [['editServer', { serverId: 'server', update: { name: 'New name', avatar: 'new.webp', avatarUrl: '/new.webp' } }]]);
+});

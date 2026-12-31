@@ -19,6 +19,7 @@ const accepted = (serverId) => ['userUpdate', { update: { currentServerId: serve
 const REFUSALS = [
   refusal('message:server-is-blocked'),
   refusal('message:blocked-by-server'),
+  refusal('message:temporary-kicked-by-server'),
   refusal('message:not-receive-application'),
   applicationOffer('a'),
   failure('message:connect-server-failed'),

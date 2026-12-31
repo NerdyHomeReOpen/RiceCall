@@ -629,11 +629,10 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
   popups[id] = popup;
   popupData.set(popup.webContents, initialData);
   void loadPage(popup, type, `${BASE_URI}/popup${PAGE_EXTENSION}?type=${type}&id=${id}`);
-  ipcMain.removeAllListeners(`get-initial-data?id=${id}`);
-
-  ipcMain.on(`get-initial-data?id=${id}`, (event) => {
-    event.returnValue = popupData.get(popup.webContents);
-  });
+  const { webContents } = popup;
+  const giveInitialData = (event: Electron.IpcMainEvent) => void (event.returnValue = popupData.get(webContents));
+  ipcMain.on(`get-initial-data?id=${id}`, giveInitialData);
+  popup.once('closed', () => ipcMain.removeListener(`get-initial-data?id=${id}`, giveInitialData));
 
   popups[id].on('ready-to-show', () => {
     // Whoever enters a channel wants to type its password at once.
@@ -649,12 +648,8 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
 
   popups[id].on('close', (e) => {
     e.preventDefault();
-    const isEmpty = popupData.get(popup.webContents) === null;
     popups[id].destroy();
     delete popups[id];
-
-    // Messages that an empty window could not show wait for the next one.
-    if (!isEmpty) clearDirectMessages(id);
   });
 
   reportMaximizedState(popups[id]);

@@ -120,6 +120,7 @@ export const SEND_EVENTS: (keyof Types.ServerToClientEvents)[] = [
 export const CONNECT_SERVER_REFUSALS: string[] = [
   'message:server-is-blocked',
   'message:blocked-by-server',
+  'message:temporary-kicked-by-server',
   'message:not-receive-application',
   'message:connect-server-failed',
   'message:data-not-found',

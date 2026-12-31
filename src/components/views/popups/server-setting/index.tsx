@@ -46,11 +46,12 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
 
   const [server, setServer] = useState<Types.Server>(serverData);
   const [activePage, setActivePage] = useState<Page>('info');
+  const [isUploadingAvatar, setIsUploadingAvatar] = useState<boolean>(false);
   const hasShownFailureRef = useRef<boolean>(false);
   const { serverId } = serverData;
   const permissionLevel = Math.max(user.globalPermissionLevel, serverData.properties.serverPermissionLevel);
   const isReadOnly = permissionLevel < Permission.ServerAdmin;
-  const canSubmit = server.name.trim().length > 0;
+  const canSubmit = server.name.trim().length > 0 && !isUploadingAvatar;
   const readServerMembers = useCallback(() => ipc.api.fetchServerMembers({ serverId }), [serverId]);
   const readMemberApplications = useCallback(() => ipc.api.fetchMemberApplications({ serverId }), [serverId]);
 
@@ -170,7 +171,14 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
             </div>
           ))}
         </div>
-        <ServerInfoPage isVisible={activePage === 'info'} server={server} isReadOnly={isReadOnly} onServerChange={handleServerChange} />
+        <ServerInfoPage
+          isVisible={activePage === 'info'}
+          server={server}
+          isReadOnly={isReadOnly}
+          isUploading={isUploadingAvatar}
+          onUploadingChange={setIsUploadingAvatar}
+          onServerChange={handleServerChange}
+        />
         <AnnouncementSettingPage
           isVisible={activePage === 'announcement'}
           announcement={server.announcement}
