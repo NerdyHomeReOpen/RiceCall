@@ -56,6 +56,7 @@ function createElectron(record, folder, lastAccount) {
   const requestHandlers = [];
   const openedLinks = [];
   const invokeHandlers = new Map();
+  const permissions = {};
   const clipboard = { formats: [], availableFormats: () => clipboard.formats };
 
   class Window extends EventEmitter {
@@ -230,7 +231,14 @@ function createElectron(record, folder, lastAccount) {
     protocol: withDefaults({}),
     safeStorage: withDefaults({}),
     screen,
-    session: { defaultSession: { webRequest: { onBeforeSendHeaders: (...handler) => void requestHandlers.push(handler) } } },
+    permissions,
+    session: {
+      defaultSession: {
+        webRequest: { onBeforeSendHeaders: (...handler) => void requestHandlers.push(handler) },
+        setPermissionRequestHandler: (handler) => void (permissions.request = handler),
+        setPermissionCheckHandler: (handler) => void (permissions.check = handler),
+      },
+    },
     shell: withDefaults({ openExternal: (url) => void openedLinks.push(url) }),
   };
 }
@@ -376,6 +384,7 @@ export async function startApp(
     invoke: async (channel, ...args) => await electron.invokeHandlers.get(channel)({}, ...args),
     invokeFrom: async (event, channel, ...args) => await electron.invokeHandlers.get(channel)(event, ...args),
     requestHandlers: electron.requestHandlers,
+    permissions: electron.permissions,
     clipboard: electron.clipboard,
     dialog: electron.dialog,
     openedLinks: electron.openedLinks,
