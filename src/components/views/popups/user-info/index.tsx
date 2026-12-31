@@ -43,6 +43,11 @@ const getOwnJoinedServers = (servers: Types.MyServer[]) =>
 
 const getOwnFavoriteServers = (servers: Types.MyServer[]) => servers.filter((s) => s.properties.isFavorite && s.properties.serverPermissionLevel < Permission.ServerAdmin).sort(byPermission);
 
+// While the year or the month is empty, no day is left out that some year or month has.
+const getDaysInMonth = ({ birthYear, birthMonth }: Pick<Types.User, 'birthYear' | 'birthMonth'>) => new Date(birthYear ?? 2000, birthMonth ?? 1, 0).getDate();
+
+const toBirthField = (value: string) => (value ? Number(value) : null);
+
 const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }) => {
   const { t } = useTranslation();
   const { showEmojiPicker } = useContextMenu();
@@ -57,8 +62,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
   const relation = friend?.properties;
   const isFriend = relation?.relationStatus === RelationStatus.Friend;
 
-  // Main Service sends every change of the user and of a friend. What the App has of anybody else can be old.
-  const heldTarget = isSelf ? user : isFriend ? friend : null;
+  // Main Service sends every change of the user, and of a friend who is not blocked. What the App has of anybody else can be old.
+  const heldTarget = isSelf ? user : isFriend && !relation?.isBlocked ? friend : null;
 
   const loadedTarget = useLoaded(ipc.api.fetchUser, { userId: targetId }, heldTarget);
 
@@ -75,19 +80,20 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
   const currentDay = new Date().getDate();
   const yearOptions = Array.from({ length: currentYear - 1900 + 1 }, (_, i) => currentYear - i);
   const monthOptions = Array.from({ length: 12 }, (_, i) => i + 1);
-  const dayOptions = Array.from({ length: editedTarget ? new Date(editedTarget.birthYear, editedTarget.birthMonth, 0).getDate() : 0 }, (_, i) => i + 1);
+  const dayOptions = Array.from({ length: editedTarget ? getDaysInMonth(editedTarget) : 0 }, (_, i) => i + 1);
   const isAboutTab = selectedTabId === 'about';
   const isServersTab = selectedTabId === 'servers';
   const isEditTab = selectedTabId === 'edit';
+
+  // Main Service takes a whole birth date or none.
+  const emptyBirthFieldCount = editedTarget ? [editedTarget.birthYear, editedTarget.birthMonth, editedTarget.birthDay].filter((part) => part === null).length : 0;
 
   const canSubmit =
     !!editedTarget &&
     editedTarget.name.trim().length > 0 &&
     editedTarget.gender.trim().length > 0 &&
     editedTarget.country.trim().length > 0 &&
-    editedTarget.birthYear > 0 &&
-    editedTarget.birthMonth > 0 &&
-    editedTarget.birthDay > 0;
+    (emptyBirthFieldCount === 0 || emptyBirthFieldCount === 3);
 
   // Each list of somebody else is read when it is looked at first.
   const others = { userId: targetId };
@@ -101,8 +107,9 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
   const favoriteServers = useMemo(() => (isSelf ? getOwnFavoriteServers(servers) : loadedFavoriteServers), [isSelf, servers, loadedFavoriteServers]);
   useWindowName(target?.name);
 
-  const getUserAge = (target: Types.User) => {
-    const birthDate = new Date(target.birthYear, target.birthMonth - 1, target.birthDay);
+  const getUserAge = ({ birthYear, birthMonth, birthDay }: Types.User) => {
+    if (birthYear === null || birthMonth === null || birthDay === null) return null;
+    const birthDate = new Date(birthYear, birthMonth - 1, birthDay);
     let age = currentYear - birthDate.getFullYear();
     const monthDiff = currentMonth - birthDate.getMonth();
     const isBeforeBirthdayThisYear = monthDiff < 0 || (monthDiff === 0 && currentDay < birthDate.getDate());
@@ -222,15 +229,15 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
   };
 
   const handleBirthYearChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setChanges((prev) => ({ ...prev, birthYear: Number(e.target.value) }));
+    setChanges((prev) => ({ ...prev, birthYear: toBirthField(e.target.value) }));
   };
 
   const handleBirthMonthChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setChanges((prev) => ({ ...prev, birthMonth: Number(e.target.value) }));
+    setChanges((prev) => ({ ...prev, birthMonth: toBirthField(e.target.value) }));
   };
 
   const handleBirthDayChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setChanges((prev) => ({ ...prev, birthDay: Number(e.target.value) }));
+    setChanges((prev) => ({ ...prev, birthDay: toBirthField(e.target.value) }));
   };
 
   const handleSignatureChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -267,10 +274,16 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
   useEffect(() => {
     if (!editedTarget) return;
     const { birthYear, birthMonth, birthDay } = editedTarget;
-    const daysInMonth = new Date(birthYear, birthMonth, 0).getDate();
+    if (birthDay === null) return;
+    const daysInMonth = getDaysInMonth(editedTarget);
     if (birthDay > daysInMonth) setChanges((prev) => ({ ...prev, birthDay: daysInMonth }));
-    if (isFutureDate(birthYear, birthMonth, birthDay)) setChanges((prev) => ({ ...prev, birthYear: currentYear, birthMonth: currentMonth, birthDay: currentDay }));
+
+    if (birthYear !== null && birthMonth !== null && isFutureDate(birthYear, birthMonth, birthDay)) {
+      setChanges((prev) => ({ ...prev, birthYear: currentYear, birthMonth: currentMonth, birthDay: currentDay }));
+    }
   }, [editedTarget, currentYear, currentMonth, currentDay, isFutureDate]);
+
+  const age = target ? getUserAge(target) : null;
 
   const renderTip = (lines: string[]) => (
     <div className="profile-tip">
@@ -347,7 +360,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
           {target ? `@${target.displayId}` : '\u00a0'}
         </p>
         <p className="shrink-0 leading-[20px] pl-[10px] whitespace-pre [-webkit-app-region:no-drag]">
-          {target ? `${t(target.gender.toLowerCase())} . ${getUserAge(target)} . ${t(target.country, { ns: 'country' })}` : '\u00a0'}
+          {target ? [t(target.gender.toLowerCase()), ...(age === null ? [] : [age]), t(target.country, { ns: 'country' })].join(' . ') : '\u00a0'}
         </p>
         <div className="flex shrink-0 items-center justify-center w-[420px] h-[28px]">
           <p className="max-w-full line-clamp-2 leading-[14px] text-center wrap-anywhere cursor-text select-text [-webkit-app-region:no-drag]" data-tooltip={target?.signature}>
@@ -460,7 +473,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
               <span>{t('birthdate')}</span>
               <div className="flex gap-[3px]">
                 <div className="select-box flex-[78]">
-                  <select id="birthYear" value={editedTarget.birthYear} onChange={handleBirthYearChange}>
+                  <select id="birthYear" value={editedTarget.birthYear ?? ''} onChange={handleBirthYearChange}>
+                    <option value="" />
                     {yearOptions.map((year) => (
                       <option key={year} value={year} disabled={year > currentYear}>
                         {year}
@@ -469,7 +483,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
                   </select>
                 </div>
                 <div className="select-box flex-[53]">
-                  <select id="birthMonth" value={editedTarget.birthMonth} onChange={handleBirthMonthChange}>
+                  <select id="birthMonth" value={editedTarget.birthMonth ?? ''} onChange={handleBirthMonthChange}>
+                    <option value="" />
                     {monthOptions.map((month) => (
                       <option key={month} value={month} disabled={editedTarget.birthYear === currentYear && month > currentMonth}>
                         {month.toString().padStart(2, '0')}
@@ -478,7 +493,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
                   </select>
                 </div>
                 <div className="select-box flex-[51]">
-                  <select id="birthDay" value={editedTarget.birthDay} onChange={handleBirthDayChange}>
+                  <select id="birthDay" value={editedTarget.birthDay ?? ''} onChange={handleBirthDayChange}>
+                    <option value="" />
                     {dayOptions.map((day) => (
                       <option key={day} value={day} disabled={editedTarget.birthYear === currentYear && editedTarget.birthMonth === currentMonth && day > currentDay}>
                         {day.toString().padStart(2, '0')}

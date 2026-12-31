@@ -36,9 +36,9 @@ export type UserProfileUpdate = {
   signature?: string;
   about?: string;
   country?: string;
-  birthYear?: number;
-  birthMonth?: number;
-  birthDay?: number;
+  birthYear?: number | null;
+  birthMonth?: number | null;
+  birthDay?: number | null;
   gender?: 'male' | 'female';
   avatar?: string;
   avatarUrl?: string | null;
