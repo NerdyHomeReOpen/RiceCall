@@ -49,7 +49,8 @@ test('a request refused for its version asks to reload the page', async (t) => {
 
 test('a connection refused for its version asks to reload the page', (t) => {
   const opened = openPage(t);
-  webMain.connectSocket('token');
+  setToken('token');
+  webMain.connectSocket();
   webMain.socket.emitReserved('connect_error', Object.assign(new Error(REFUSED.message), { data: REFUSED }));
   assert.deepEqual(opened, [{ type: 'dialogAlert', data: EXPECTED }]);
 });

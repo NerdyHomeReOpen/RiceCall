@@ -10,7 +10,7 @@ import { toFailureDialog } from '@/utils/failure-message';
 import Logger from '@/utils/logger';
 
 import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail, showMainWindow } from '@/main/electron';
-import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/electron';
+import { connectSocket, disconnectSocket } from '@/main/socket/electron';
 
 import { OUTDATED_LOGIN, startLoginRequest } from './login-request';
 import { convertStoredLogin, createLoginToken } from './login-token';
@@ -38,7 +38,7 @@ export async function login({ isAutoLoginEnabled, ...formData }: { account: stri
   if (result.ok) {
     loginToken.start(result.data.token, isAutoLoginEnabled);
     setToken(result.data.token);
-    connectSocket(result.data.token);
+    connectSocket();
     setTrayDetail(true);
     showMainWindow();
     authWindow?.hide();
@@ -71,7 +71,6 @@ export async function renewToken(): Promise<ApiResult<null>> {
     saveToken: (token) => {
       loginToken.renew(token);
       setToken(token);
-      setSocketToken(token);
     },
   });
 }
@@ -86,7 +85,7 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
     loginToken.renew(result.data.token);
     if (pendingLogins) return result;
     setToken(result.data.token);
-    connectSocket(result.data.token);
+    connectSocket();
     setTrayDetail(true);
     showMainWindow();
     authWindow?.hide();

@@ -7,7 +7,7 @@ import { emitApiFailure } from '@/api/failure-events';
 import { toFailureDialog } from '@/utils/failure-message';
 
 import { goToLoginPage, isLoginPage, openFailureDialog, store } from '@/main/web';
-import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/web';
+import { connectSocket, disconnectSocket } from '@/main/socket/web';
 
 import { OUTDATED_LOGIN, startLoginRequest } from './login-request';
 import { createLoginToken } from './login-token';
@@ -65,7 +65,6 @@ export async function renewToken(): Promise<ApiResult<null>> {
     saveToken: (token) => {
       loginToken.renew(token);
       setToken(token);
-      setSocketToken(token);
     },
   });
 }
@@ -91,7 +90,7 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
 
     if (!isLoginPage()) {
       setToken(result.data.token);
-      connectSocket(result.data.token);
+      connectSocket();
     } else if (!pendingLogins) {
       window.location.replace('/');
     }
