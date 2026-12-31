@@ -10,8 +10,6 @@ import { useWebRTC } from './WebRTC';
 
 type ActionScannerContextType = {
   isIdling: boolean;
-  isManualIdling: boolean;
-  setIsManualIdling: (value: boolean) => void;
 };
 
 // As toHotKey writes them.
@@ -42,7 +40,6 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
   const toggleMicrophoneKeyRef = useRef<string>('Alt+v');
   const lastActiveRef = useRef<number>(Date.now());
   const isSpeakingRef = useRef<boolean>(false);
-  const isManualIdlingRef = useRef<boolean>(false);
   const [isIdling, setIsIdling] = useState<boolean>(false);
 
   const startSpeak = useCallback(() => {
@@ -77,14 +74,6 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     toggleMicMuted();
   }, [toggleMicMuted]);
 
-  const setIsManualIdling = useCallback((value: boolean) => {
-    isManualIdlingRef.current = value;
-
-    requestAnimationFrame(() => {
-      setIsIdling(value);
-    });
-  }, []);
-
   useEffect(() => {
     const interval = setInterval(() => {
       const now = Date.now();
@@ -106,7 +95,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
 
         requestAnimationFrame(() => {
           lastActiveRef.current = Date.now();
-          if (isIdling && !isManualIdlingRef.current) setIsIdling(false);
+          if (isIdling) setIsIdling(false);
           isTicking = false;
         });
       }
@@ -267,7 +256,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     return () => unsubscribe();
   }, []);
 
-  const contextValue = useMemo(() => ({ isIdling, isManualIdling: isManualIdlingRef.current, setIsManualIdling }), [isIdling, setIsManualIdling]);
+  const contextValue = useMemo(() => ({ isIdling }), [isIdling]);
   return <ActionScannerContext.Provider value={contextValue}>{children}</ActionScannerContext.Provider>;
 };
 

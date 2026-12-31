@@ -8,6 +8,7 @@ import { openSystemSetting } from '@/actions';
 
 import { useWebRTC } from '@/providers/WebRTC';
 
+import { useSpeakingKey } from '@/hooks/useSpeakingKey';
 import { useAppSelector } from '@/hooks/useStore';
 
 interface MicModeMenuProps {
@@ -22,7 +23,7 @@ const MicModeMenu: React.FC<MicModeMenuProps> = React.memo(({ onClose }) => {
   const speakingMode = useAppSelector((state) => state.webrtc.speakingMode, shallowEqual);
   const volumePercent = useAppSelector((state) => state.webrtc.volumePercent, shallowEqual);
   const isActive = volumePercent > voiceThreshold;
-  const defaultSpeakingKey = ipc.systemSettings.defaultSpeakingKey.get();
+  const speakingKey = useSpeakingKey();
   const isKeyMode = speakingMode === 'key';
   const isAutoMode = speakingMode === 'auto';
 
@@ -63,7 +64,7 @@ const MicModeMenu: React.FC<MicModeMenuProps> = React.memo(({ onClose }) => {
           <input name="speaking-mode" type="radio" checked={isKeyMode} onChange={handleKeyModeSelect} />
           {t('default-speaking-mode-key-label')}
         </label>
-        {isKeyMode && <input name="speaking-key" type="text" value={defaultSpeakingKey} className="field w-[120px] h-[20px] px-[5px]" readOnly />}
+        {isKeyMode && <input name="speaking-key" type="text" value={speakingKey} className="field w-[120px] h-[20px] px-[5px]" readOnly />}
       </div>
       <div className="flex items-center h-[20px] px-[10px] mt-[15px]">
         <label className={`flex gap-[5px] items-center min-w-[75px] pr-[8px] cursor-pointer ${isAutoMode ? 'text-text-color-secondary' : 'text-floating-note'}`}>

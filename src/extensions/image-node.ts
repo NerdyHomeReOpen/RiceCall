@@ -21,7 +21,7 @@ export const ImageNode = Node.create({
         tag: 'img[data-image]',
         getAttrs: (element) => ({
           src: (element as HTMLElement).dataset.image,
-          alt: (element as HTMLElement).dataset.alt,
+          alt: element.getAttribute('alt'),
         }),
       },
     ];

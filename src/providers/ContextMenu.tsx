@@ -3,6 +3,8 @@ import React, { useEffect, useContext, createContext, useCallback, useMemo } fro
 
 import type * as Types from '@/types';
 
+import { useEscapeKey } from '@/hooks/useEscapeKey';
+
 import ContextMenu from '@/components/ui/context-menu';
 import MicContextMenu from '@/components/features/mic-context-menu';
 import NotificationMenu from '@/components/features/notification-menu';
@@ -180,23 +182,13 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
     closeStatusDropdown();
   }, [closeContextMenu, closeMicContextMenu, closeNotificationMenu, closeEmojiPicker, closeStatusDropdown]);
 
+  const closeAllMenus = useCallback(() => {
+    closeMenus();
+    closeColorPicker();
+  }, [closeMenus, closeColorPicker]);
+
   const isMenuOpen = [contextMenu, micContextMenu, notificationMenu, emojiPicker, colorPicker, statusDropdown].some((menu) => menu !== null);
-
-  // The window hears a key before the page does, so the page never gets the one that closes a menu.
-  useEffect(() => {
-    if (!isMenuOpen) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape' || e.isComposing) return;
-      e.preventDefault();
-      e.stopPropagation();
-      closeMenus();
-      closeColorPicker();
-    };
-
-    window.addEventListener('keydown', onKeyDown, { capture: true });
-    return () => window.removeEventListener('keydown', onKeyDown, { capture: true });
-  }, [isMenuOpen, closeMenus, closeColorPicker]);
+  useEscapeKey(isMenuOpen, closeAllMenus);
 
   useEffect(() => {
     const onMouseMove = (e: MouseEvent) => {

@@ -26,7 +26,7 @@ interface HeaderProps {
 const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) => {
   const { t } = useTranslation();
   const { showStatusDropdown, showContextMenu, showNotificationMenu } = useContextMenu();
-  const { isIdling, isManualIdling, setIsManualIdling } = useActionScanner();
+  const { isIdling } = useActionScanner();
 
   const user = useAppSelector(
     (state) => ({
@@ -49,6 +49,10 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
   const memberInvitations = useAppSelector((state) => state.memberInvitations.data, shallowEqual);
   const systemNotifications = useAppSelector((state) => state.systemNotifications.data, shallowEqual);
   const [isFullscreen, setIsFullscreen] = useState(false);
+
+  // Main Service sets everybody online on a new connection, so the choice is kept here. null follows what the user does.
+  const [chosenStatus, setChosenStatus] = useState<Types.User['status'] | null>(null);
+
   const safeFriendApplications = friendApplications ?? [];
   const safeMemberInvitations = memberInvitations ?? [];
   const safeSystemNotifications = systemNotifications ?? [];
@@ -147,8 +151,7 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
     const { left: x, bottom: y } = e.currentTarget.getBoundingClientRect();
 
     showStatusDropdown(x, y, 'right-bottom', (status) => {
-      setIsManualIdling(status !== 'online');
-      editUserStatus(status);
+      setChosenStatus(status === 'online' ? null : status);
     });
   };
 
@@ -175,12 +178,9 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
   };
 
   useEffect(() => {
-    const next = isIdling ? 'idle' : 'online';
-
-    if (user.status !== next && !isManualIdling) {
-      editUserStatus(next);
-    }
-  }, [isIdling, isManualIdling, user.status]);
+    const status = chosenStatus ?? (isIdling ? 'idle' : 'online');
+    if (user.status !== status) editUserStatus(status);
+  }, [chosenStatus, isIdling, user.status]);
 
   useEffect(() => {
     const unsubscribes = [ipc.window.onMaximize(() => setIsFullscreen(true)), ipc.window.onUnmaximize(() => setIsFullscreen(false))];

@@ -170,3 +170,33 @@ test('with all sounds off, the state of a single one cannot be changed', async (
   assert.equal(states().length, 0);
   assert.deepEqual(await page.saved(), { disableAllSoundEffect: false });
 });
+
+const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Electron/39.0.0';
+const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Electron/39.0.0';
+
+// With Option held, macOS gives the character that the key types then, and none at all for some keys. On Windows nothing may change, also not for the characters that AltGr types.
+for (const [userAgent, press, name] of [
+  [MAC, { key: '√', code: 'KeyV', altKey: true }, 'Alt+v'],
+  [MAC, { key: 'µ', code: 'KeyM', altKey: true }, 'Alt+m'],
+  [MAC, { key: '◊', code: 'KeyV', altKey: true, shiftKey: true }, 'Shift+Alt+v'],
+  [MAC, { key: '¡', code: 'Digit1', altKey: true }, 'Alt+1'],
+  [MAC, { key: 'Dead', code: 'KeyE', altKey: true }, 'Alt+e'],
+  [MAC, { key: '\u00a0', code: 'Space', altKey: true }, 'Alt+Space'],
+  [MAC, { key: '–', code: 'Minus', altKey: true }, 'Alt+Minus'],
+  [MAC, { key: 'a', code: 'KeyQ', altKey: true }, 'Alt+a'],
+  [MAC, { key: 'F5', code: 'F5', altKey: true }, 'Alt+F5'],
+  [MAC, { key: 'ArrowUp', code: 'ArrowUp', altKey: true }, 'Alt+ArrowUp'],
+  [MAC, { key: 'é', code: 'Digit2' }, 'é'],
+  [WINDOWS, { key: 'v', code: 'KeyV', altKey: true }, 'Alt+v'],
+  [WINDOWS, { key: 'м', code: 'KeyV', altKey: true }, 'Alt+м'],
+  [WINDOWS, { key: '€', code: 'KeyE', altKey: true, ctrlKey: true }, 'Ctrl+Alt+€'],
+  [WINDOWS, { key: ' ', code: 'Space', altKey: true }, 'Alt+Space'],
+]) {
+  test(`${userAgent === MAC ? 'macOS' : 'Windows'}: ${JSON.stringify(press)} is the hot key ${name}`, async (t) => {
+    const before = navigator.userAgent;
+    navigator.userAgent = userAgent;
+    t.after(() => (navigator.userAgent = before));
+    const { toHotKey } = await import('@/utils/hot-key');
+    assert.equal(toHotKey({ ctrlKey: false, shiftKey: false, altKey: false, metaKey: false, ...press }), name);
+  });
+}

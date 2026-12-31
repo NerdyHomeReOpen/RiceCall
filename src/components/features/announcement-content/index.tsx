@@ -8,6 +8,7 @@ import { useImageViewer } from '@/providers/ImageViewer';
 
 import { renderAnnouncementHtml } from '@/shared/announcement-markdown';
 
+import { Env } from '@/utils/env';
 import { isInviteLink } from '@/utils/invite-link';
 
 interface AnnouncementContentProps {
@@ -44,6 +45,14 @@ const AnnouncementContent: React.FC<AnnouncementContentProps> = React.memo(({ co
     }
 
     const href = target.closest('a')?.getAttribute('href') ?? '';
+
+    // A path of the website, which has no target. The page of the App would go there itself.
+    if (/^[/#]/.test(href)) {
+      e.preventDefault();
+      window.open(new URL(href, Env.get().WEBSITE_PUBLIC_URL).href, '_blank');
+      return;
+    }
+
     if (!isInviteLink(href)) return;
     e.preventDefault();
     const serverDisplayId = new URL(href).searchParams.get('serverDisplayId');

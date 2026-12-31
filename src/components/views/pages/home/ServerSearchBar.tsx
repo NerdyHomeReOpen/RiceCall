@@ -127,7 +127,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
   };
 
   const handleSearchInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== 'Enter' || !exactMatch) return;
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing || !exactMatch) return;
 
     // The results of an earlier search stay until the next ones are there.
     const isStillWanted = findServerByDisplayId([exactMatch], e.currentTarget.value) !== null;

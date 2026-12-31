@@ -114,7 +114,7 @@ const RootPageComponent: React.FC = React.memo(() => {
           largeImageKey: 'app_icon',
           largeImageText: 'RiceCall',
           smallImageKey: 'home_icon',
-          smallImageText: t('rpc:viewing-server-page'),
+          smallImageText: t('rpc:server-page'),
           timestamp: Date.now(),
           buttons: [{ label: t('rpc:join-discord-server'), url: 'https://discord.gg/adCWzv6wwS' }],
         });

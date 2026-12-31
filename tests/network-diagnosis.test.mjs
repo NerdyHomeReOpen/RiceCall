@@ -8,6 +8,7 @@ import { draw, tell } from './window-stubs.mjs';
 
 const { default: NetworkDiagnosis } = await import('@/components/views/popups/network-diagnosis');
 const REPORT = { diagnosis: [] };
+const ADDRESSES = { MAIN_SERVICE_URL: 'https://api.example', MAIN_SERVICE_WS_URL: 'wss://api.example' };
 
 // The icons of the four steps, from left to right.
 const colours = (page) =>
@@ -17,7 +18,7 @@ async function openDiagnosis(t) {
   const tested = [];
 
   const own = {
-    getEnv: () => ({ MAIN_SERVICE_URL: 'https://api.example', MAIN_SERVICE_WS_URL: 'wss://api.example' }),
+    getEnv: () => ADDRESSES,
     runNetworkDiagnosis: async ({ domains }) => {
       tested.push(domains);
       return REPORT;
@@ -64,4 +65,32 @@ test('desktop: the answer of the main window reaches the diagnosis as it is', as
       ].map((message) => JSON.stringify(message)),
     ),
   );
+});
+
+test('the reports are empty before the first test, and show no error while it runs', async (t) => {
+  let finish;
+  const { getEnv } = window.ipcRenderer;
+  Object.assign(window.ipcRenderer, { getEnv: () => ADDRESSES, runNetworkDiagnosis: () => new Promise((resolve) => (finish = resolve)) });
+  t.after(() => void Object.assign(window.ipcRenderer, { getEnv, runNetworkDiagnosis: undefined }));
+  const page = await draw(t, createElement(NetworkDiagnosis, { id: 'networkDiagnosis' }));
+  await page.click('diagnosis-reports');
+  assert.equal(page.withText('diagnosis-in-progress').length, 0);
+  await page.click('start-test');
+  await page.click('diagnosis-reports');
+  assert.equal(page.withText('diagnosis-in-progress').length, 1);
+  assert.doesNotMatch(page.text(), /Error/);
+  await act(async () => finish({ diagnosis: [{ domain: 'api.example', dns: { isResolved: false, addresses: [], error: 'no address' }, mtr: { isExecuted: false, hops: [], error: 'no route' } }] }));
+  assert.match(page.text(), /MTR Error: no route/);
+});
+
+test('the names of the steps follow the language', async (t) => {
+  const { default: i18next } = await import('i18next');
+  const { initReactI18next } = await import('react-i18next');
+  const steps = (name) => ({ translation: { 'diagnosis-initialize': name } });
+  const texts = i18next.createInstance();
+  await texts.use(initReactI18next).init({ lng: 'one', resources: { one: steps('First'), two: steps('Zuerst') } });
+  const page = await draw(t, createElement(NetworkDiagnosis, { id: 'networkDiagnosis' }));
+  assert.equal(page.withText('First').length, 1);
+  await act(async () => void (await texts.changeLanguage('two')));
+  assert.equal(page.withText('Zuerst').length, 1);
 });

@@ -12,6 +12,7 @@ import { leaveQueue, joinQueue } from '@/actions';
 import { useWebRTC } from '@/providers/WebRTC';
 import { useContextMenu } from '@/providers/ContextMenu';
 
+import { useSpeakingKey } from '@/hooks/useSpeakingKey';
 import { useAppSelector } from '@/hooks/useStore';
 import { useFittingFontSize } from '@/hooks/useFittingFontSize';
 import { logFailure } from '@/hooks/web-rtc/log-failure';
@@ -70,7 +71,7 @@ const MicButton: React.FC = React.memo(() => {
   const isMicMuted = useAppSelector((state) => state.webrtc.isMicMuted, shallowEqual);
   const volumeLevel = useAppSelector((state) => state.webrtc.volumeLevel, shallowEqual);
   const [speakingMode, setSpeakingMode] = useState<Types.SpeakingMode>('key');
-  const [speakingKey, setSpeakingKey] = useState<string>('');
+  const speakingKey = useSpeakingKey();
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isCurrentChannelQueueMode = currentChannel.voiceMode === 'queue';
   const isControlled = permissionLevel < Permission.ChannelMod && isQueueControlled;
@@ -185,14 +186,9 @@ const MicButton: React.FC = React.memo(() => {
       setSpeakingMode(speakingMode);
     };
 
-    const changeDefaultSpeakingKey = (key: string) => {
-      setSpeakingKey(key);
-    };
-
     changeSpeakingMode(ipc.systemSettings.speakingMode.get());
-    changeDefaultSpeakingKey(ipc.systemSettings.defaultSpeakingKey.get());
-    const unsubscribes = [ipc.systemSettings.speakingMode.onUpdate(changeSpeakingMode), ipc.systemSettings.defaultSpeakingKey.onUpdate(changeDefaultSpeakingKey)];
-    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+    const unsubscribe = ipc.systemSettings.speakingMode.onUpdate(changeSpeakingMode);
+    return () => unsubscribe();
   }, []);
 
   const getMicStatusTextClass = () => {

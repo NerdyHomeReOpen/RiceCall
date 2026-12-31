@@ -63,3 +63,53 @@ test('with both typed the login is sent once, and the button is gone until Main 
   await act(async () => requests[0].resolve({ ok: false, error: { kind: 'network' } }));
   assert.equal(page.canPress(), true);
 });
+
+const SAVED = { ann: { rememberAccount: true, isAutoLoginEnabled: false }, ben: { rememberAccount: true, isAutoLoginEnabled: true } };
+
+async function openWithAccounts(t, last = 'ann') {
+  let tellAccounts;
+  const { listen } = window.ipcRenderer;
+
+  Object.assign(window.ipcRenderer, {
+    getAccounts: () => SAVED,
+    getAccountPassword: (name) => `password of ${name}`,
+    listen: (channel, listener) => {
+      if (channel === 'accounts') tellAccounts = listener;
+      return listen(channel, listener);
+    },
+  });
+
+  t.mock.method(localStorage, 'getItem', (key) => (key === 'login-account' ? last : null));
+  t.after(() => void Object.assign(window.ipcRenderer, { getAccounts: () => ({}), getAccountPassword: undefined, listen }));
+  const page = await openLoginPage(t);
+  const form = () => [page.field('account').value, page.field('password').value];
+  return { ...page, form, change: (accounts) => act(async () => tellAccounts(accounts)) };
+}
+
+test('what was typed stays when the list of accounts changes', async (t) => {
+  const page = await openWithAccounts(t);
+  assert.deepEqual(page.form(), ['ann', 'password of ann']);
+  await page.write('account', 'somebody');
+  await page.write('password', 'secret');
+  await page.change({ ben: SAVED.ben });
+  assert.deepEqual(page.form(), ['somebody', 'secret']);
+});
+
+test('the form is empty after the account in it was taken off the list', async (t) => {
+  const page = await openWithAccounts(t);
+  const removed = [];
+  window.ipcRenderer.deleteAccount = (name) => void removed.push(name);
+  t.after(() => delete window.ipcRenderer.deleteAccount);
+  const crosses = () => page.all((node) => node.attributes.class?.includes('loading_close.png'));
+  await page.click(crosses()[1]);
+  assert.deepEqual([removed, page.form()], [['ben'], ['ann', 'password of ann']]);
+  await page.click(crosses()[0]);
+
+  assert.deepEqual(
+    [removed, page.form()],
+    [
+      ['ben', 'ann'],
+      ['', ''],
+    ],
+  );
+});
