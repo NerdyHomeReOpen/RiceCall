@@ -50,13 +50,14 @@ for (const type of ['userInfo', 'directMessage']) {
   });
 }
 
-test('a private chat shows a blocked friend offline, and cannot shake their window', async (t) => {
+test('a private chat treats a blocked friend like somebody who is no friend, and cannot shake their window', async (t) => {
   const shake = (page) => page.all((node) => node.nodeName === 'BUTTON' && node.attributes.class?.includes('Nudge'))[0];
   const { page } = await open(t, 'directMessage', true);
-  assert.match(page.text(), /non-online-message/);
+  assert.match(page.text(), /non-friend-message/);
+  assert.doesNotMatch(page.text(), /non-online-message/);
   assert.equal('disabled' in shake(page).attributes, true);
   await act(async () => void store.dispatch(actions.updateFriends([{ targetId: 'other', update: { status: 'online', properties: { isBlocked: false } } }])));
-  assert.doesNotMatch(page.text(), /non-online-message/);
+  assert.doesNotMatch(page.text(), /non-(?:online|friend)-message/);
   assert.equal('disabled' in shake(page).attributes, false);
   assert.deepEqual(calls.sent, []);
 });

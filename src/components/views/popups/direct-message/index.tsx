@@ -374,7 +374,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
             )}
             {user.userId && !isOnlineFriend && !isNoticeClosed && (
               <div className="flex shrink-0 gap-[5px] items-start min-h-[28px] pt-[10px] px-[5px] pb-[2px] text-text-color-secondary">
-                <div className="flex-1 min-w-0 leading-[16px]">{t(isFriend ? 'non-online-message' : 'non-friend-message')}</div>
+                <div className="flex-1 min-w-0 leading-[16px]">{t(isFriend && !isBlocked ? 'non-online-message' : 'non-friend-message')}</div>
                 <button
                   type="button"
                   className="shrink-0 w-[11px] h-[10px] mt-[2px] cursor-pointer bg-transparent bg-[url('/im/FileClose.png')] bg-no-repeat bg-position-[0_0] hover:bg-position-[-11px_0]"
