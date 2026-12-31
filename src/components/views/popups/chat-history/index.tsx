@@ -194,7 +194,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   };
 
   const handleKeywordKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') handleSearch();
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleSearch();
   };
 
   const handlePageChange = (page: number) => {

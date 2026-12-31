@@ -29,8 +29,13 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isAccountSelectBoxVisible, setIsAccountSelectBoxVisible] = useState<boolean>(false);
 
-  const deleteAccount = (account: string) => {
-    ipc.accounts.delete(account);
+  const deleteAccount = (name: string) => {
+    ipc.accounts.delete(name);
+    if (name !== account) return;
+    setAccount('');
+    setPassword('');
+    setRememberAccount(false);
+    setIsAutoLoginEnabled(false);
   };
 
   const readPassword = (account: string): string => {
@@ -102,19 +107,25 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
   };
 
   useEffect(() => {
-    const loginAccount = localStorage.getItem('login-account') || '';
-    setAccount(accounts[loginAccount] ? loginAccount : '');
-    setPassword(accounts[loginAccount] ? ipc.accounts.getPassword(loginAccount) : '');
-    setRememberAccount(!!accounts[loginAccount]?.rememberAccount);
-    setIsAutoLoginEnabled(!!accounts[loginAccount]?.isAutoLoginEnabled);
-  }, [accounts]);
-
-  useEffect(() => {
     const changeAccounts = (accounts: Record<string, Types.RememberedAccount>) => {
       setAccounts(accounts);
     };
 
-    changeAccounts(ipc.accounts.get());
+    const savedAccounts = ipc.accounts.get();
+    changeAccounts(savedAccounts);
+
+    // Only once: a list that changes later must not take away what the user is typing.
+    const loginAccount = localStorage.getItem('login-account') ?? '';
+
+    const lastAccount = savedAccounts[loginAccount];
+
+    if (lastAccount) {
+      setAccount(loginAccount);
+      setPassword(ipc.accounts.getPassword(loginAccount));
+      setRememberAccount(lastAccount.rememberAccount);
+      setIsAutoLoginEnabled(lastAccount.isAutoLoginEnabled);
+    }
+
     const unsubscribe = ipc.accounts.onUpdate(changeAccounts);
     return () => unsubscribe();
   }, []);

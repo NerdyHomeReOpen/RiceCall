@@ -69,7 +69,7 @@ test('Enter goes to the group whose ID is in the box, not to the one of an earli
   });
 
   const input = container.find((node) => node.nodeName === 'INPUT');
-  const enter = () => act(async () => input.dispatch('keydown', null, { key: 'Enter' }));
+  const enter = (isComposing = false) => act(async () => input.dispatch('keydown', null, { key: 'Enter', isComposing }));
 
   const type = (value) =>
     act(async () => {
@@ -83,6 +83,8 @@ test('Enter goes to the group whose ID is in the box, not to the one of an earli
   await enter();
   assert.deepEqual(globalThis.enteredServers, []);
   await act(async () => t.mock.timers.tick(500));
+  await enter(true);
+  assert.deepEqual(globalThis.enteredServers, [], 'an Enter that picks a word of an input method');
   await enter();
   assert.deepEqual(globalThis.enteredServers, ['server-101']);
 });

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
@@ -18,42 +18,36 @@ interface HomePageContentProps {
 const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnouncementSelect }) => {
   const { t } = useTranslation();
   const containerRef = useRef<HTMLDivElement>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const announcements = useAppSelector((state) => state.announcements.data, shallowEqual);
   const recommendServers = useAppSelector((state) => state.recommendServers.data, shallowEqual);
   const [selectedAnnouncementIndex, setSelectedAnnouncementIndex] = useState<number>(0);
-  const sortedAnnouncements = [...announcements].sort((a, b) => b.publishedAt - a.publishedAt);
+  const sortedAnnouncements = useMemo(() => [...announcements].sort((a, b) => b.publishedAt - a.publishedAt), [announcements]);
+  const announcementCount = sortedAnnouncements.length;
+
+  // The list can have become shorter since.
+  const shownAnnouncementIndex = announcementCount ? selectedAnnouncementIndex % announcementCount : 0;
+
   const filteredRecommendServers = recommendServers.filter((server) => !server.tags.includes('official'));
   const filteredOfficialServers = recommendServers.filter((server) => server.tags.includes('official'));
 
   const handleNextAnnouncementButtonClick = () => {
-    setSelectedAnnouncementIndex((prev) => (prev + 1) % sortedAnnouncements.length);
+    setSelectedAnnouncementIndex((shownAnnouncementIndex + 1) % announcementCount);
   };
 
   const handlePreviousAnnouncementButtonClick = () => {
-    setSelectedAnnouncementIndex((prev) => (prev === 0 ? sortedAnnouncements.length - 1 : prev - 1));
+    setSelectedAnnouncementIndex((shownAnnouncementIndex + announcementCount - 1) % announcementCount);
   };
 
   useEffect(() => {
     if (!containerRef.current) return;
-    const number = selectedAnnouncementIndex % sortedAnnouncements.length;
-    const width = containerRef.current.clientWidth;
-
-    containerRef.current.scrollTo({
-      left: width * number,
-      behavior: 'smooth',
-    });
-  }, [selectedAnnouncementIndex, sortedAnnouncements]);
+    containerRef.current.scrollTo({ left: containerRef.current.clientWidth * shownAnnouncementIndex, behavior: 'smooth' });
+  }, [shownAnnouncementIndex, announcementCount]);
 
   useEffect(() => {
-    if (intervalRef.current) clearInterval(intervalRef.current);
-    intervalRef.current = setInterval(() => setSelectedAnnouncementIndex((prev) => (prev + 1) % sortedAnnouncements.length), ANNOUNCEMENT_SLIDE_INTERVAL);
-
-    return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current);
-      intervalRef.current = null;
-    };
-  }, [sortedAnnouncements]);
+    if (!announcementCount) return;
+    const interval = setInterval(() => setSelectedAnnouncementIndex((prev) => (prev + 1) % announcementCount), ANNOUNCEMENT_SLIDE_INTERVAL);
+    return () => clearInterval(interval);
+  }, [announcementCount]);
 
   const renderAnnouncementSlide = (announcement: Types.Announcement) => {
     if (announcement.attachmentUrl) {
@@ -99,7 +93,7 @@ const HomePageContent: React.FC<HomePageContentProps> = React.memo(({ onAnnounce
                 {sortedAnnouncements.map((_, index) => (
                   <nav
                     key={index}
-                    className={`flex items-center justify-center h-[8px] aspect-square text-text-inverse border-none rounded-[4px] transition-all duration-200 ease-[ease-in-out] ${index === selectedAnnouncementIndex ? 'w-[16px] bg-text-inverse shadow-soft' : 'w-[8px] bg-overlay-control hover:bg-overlay-control-hover'}`}
+                    className={`flex items-center justify-center h-[8px] aspect-square text-text-inverse border-none rounded-[4px] transition-all duration-200 ease-[ease-in-out] ${index === shownAnnouncementIndex ? 'w-[16px] bg-text-inverse shadow-soft' : 'w-[8px] bg-overlay-control hover:bg-overlay-control-hover'}`}
                     onClick={() => setSelectedAnnouncementIndex(index)}
                   />
                 ))}

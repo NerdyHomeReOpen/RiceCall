@@ -1,32 +1,24 @@
 import React from 'react';
-import { shallowEqual } from 'react-redux';
 
 import type * as Types from '@/types';
-
-import * as Store from '@/store';
-
-import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 
 import ChannelTab from './ChannelTab';
 
 interface CategoryTabProps {
   channels: Types.MyChannel[];
   category: Types.MyChannel;
-  onSelect: (channel: Types.MyChannel) => void;
+  // The place that the list shows, which is what will be saved.
+  order: number;
+  selectedChannelId: string | null;
+  onSelect: (channelId: string | null) => void;
 }
 
-const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ channels, category, onSelect }) => {
-  const dispatch = useAppDispatch();
-  const isSelected = useAppSelector((state) => state.ui.selectedItemId === `category-${category.channelId}`, shallowEqual);
-  const categoryChildren = channels?.filter((c) => c.categoryId === category.channelId);
+const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ channels, category, order, selectedChannelId, onSelect }) => {
+  const isSelected = selectedChannelId === category.channelId;
 
   const handleTabClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-
-    if (isSelected) dispatch(Store.setSelectedItemId(null));
-    else dispatch(Store.setSelectedItemId(`category-${category.channelId}`));
-
-    onSelect(category);
+    onSelect(isSelected ? null : category.channelId);
   };
 
   return (
@@ -37,16 +29,13 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ channels, category
         />
         <div className="inline-flex overflow-hidden text-ellipsis text-text-color-secondary whitespace-nowrap">
           {category.name}
-          <div className="ml-[5px] text-text-warning">{`(${category.order})`}</div>
+          <div className="ml-[5px] text-text-warning">{`(${order})`}</div>
         </div>
       </div>
       <div className="flex flex-col *:pl-[25px]">
-        {categoryChildren
-          .sort((a, b) => a.order - b.order)
-          .filter((c) => c.type === 'channel')
-          .map((c) => (
-            <ChannelTab key={c.channelId} channel={c} onSelect={onSelect} />
-          ))}
+        {channels.map((c, index) => (
+          <ChannelTab key={c.channelId} channel={c} order={index} selectedChannelId={selectedChannelId} onSelect={onSelect} />
+        ))}
       </div>
     </>
   );

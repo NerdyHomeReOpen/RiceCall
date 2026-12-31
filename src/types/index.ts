@@ -392,7 +392,7 @@ export type StepStatus = 'pending' | 'active' | 'completed' | 'failed';
 
 export type Stage = {
   id: string;
-  label: string;
+  labelKey: string;
   icon: React.ReactNode;
   status: StepStatus;
 };
