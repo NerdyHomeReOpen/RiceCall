@@ -11,9 +11,9 @@ function toKeyWithoutOption(key: string, code: string): string {
   return code.replace(/^(Key|Digit)/, '');
 }
 
-// A key that would write its character into a field. A combination never does.
+// A key that would write its character into a field, with Shift another one. Any other combination writes nothing.
 export function isTypedKey(hotKey: string): boolean {
-  return hotKey.length === 1 || hotKey === 'Space';
+  return /^(Shift\+)?(.|Space)$/u.test(hotKey);
 }
 
 // The name of a key or a combination, as the settings save it and as every later press is compared with it.

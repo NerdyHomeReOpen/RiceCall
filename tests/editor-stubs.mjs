@@ -163,13 +163,18 @@ const BOXES = {
   announcement: () => createElement(AnnouncementEditor, { announcement, hasVideoField: true, onChange: handleAnnouncementChange }),
   serverAnnouncement: () => createElement(AnnouncementEditor, { announcement, onChange: handleAnnouncementChange }),
   message: () => createElement(MessageInputBox),
-  directMessage: () => createElement(DirectMessagePopup, { id: 'directMessage-other', ...toOpenData('directMessage', { target }) }),
+  directMessage: () => createElement(DirectMessagePopup, { id: 'directMessage-other', ...toOpenData('directMessage', { target, answers }) }),
 };
 
 let target = getDefaultUser({ userId: 'other' });
 
 // The person that the next window for private messages is opened for.
 export const setTarget = (user) => void (target = getDefaultUser({ userId: 'other', ...user }));
+
+// How Main Service answers the question about the other person of the private chat, instead of with their data.
+let answers = {};
+
+export const setAnswers = (next) => void (answers = next);
 
 // Opens one of the boxes, an announcement editor with what was saved before. `saved` is the announcement that would be saved, or what a press of Enter sends.
 export async function openBox(t, name, content = '') {

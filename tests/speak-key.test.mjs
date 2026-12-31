@@ -216,3 +216,22 @@ test('a key that is held when the cursor goes into a field still ends with its r
   await app.up('v');
   assert.deepEqual([app.isOpen(), app.isPressed()], [false, false]);
 });
+
+// With Shift a letter is a capital one and a digit is a sign, so that is typing too.
+for (const [speakingKey, key] of [
+  ['Shift+m', 'm'],
+  ['Shift+5', '5'],
+]) {
+  test(`${speakingKey} speaks outside of a field and is left to one that the user types in`, async (t) => {
+    for (const [field, isSpeaking] of [
+      [element('BODY'), true],
+      [TEXT_FIELDS['a text area'], false],
+    ]) {
+      const app = await openWithKey(t, speakingKey);
+      await app.takeMic();
+      app.putCursorIn(field);
+      for (const held of ['Shift', key]) await app.down(held);
+      assert.equal(app.isOpen(), isSpeaking);
+    }
+  });
+}

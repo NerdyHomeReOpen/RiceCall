@@ -5,7 +5,6 @@ import { act } from 'react';
 import { openWeb } from './direct-message-web-stubs.mjs';
 
 const { openDirectMessage } = await import('@/actions');
-
 const message = (userId, content) => ({ type: 'dm', content, parameter: {}, contentMetadata: {}, sentAt: 1, userId1: 'me', userId2: userId, sender: { userId } });
 const list = (count, userId = 'other') => Array.from({ length: count }, (_, index) => message(userId, `${userId}-${index + 1}`));
 const contents = (messages) => messages.map(({ content }) => content);
