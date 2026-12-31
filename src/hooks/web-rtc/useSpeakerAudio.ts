@@ -1,7 +1,5 @@
 import { useCallback, useEffect } from 'react';
 
-import * as ipc from '@/main/ipc';
-
 import * as Store from '@/store';
 
 import Logger from '@/utils/logger';
@@ -13,6 +11,7 @@ import { createSpeakingCheck } from './detect-speaking';
 import { getPreviousVolume } from './previous-volume';
 
 interface UseSpeakerAudioDependencies {
+  outputAudioDevice: string;
   initAudioContext: () => Promise<void>;
 }
 
@@ -27,8 +26,8 @@ export type UseSpeakerAudioResult = {
 
 const BASE_VOLUME = 4;
 
-export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeakerAudioDependencies): UseSpeakerAudioResult => {
-  const { audioContextRef, outputDestinationRef, masterGainNodeRef, speakerNodesRef, speakingChecksRef, speakerRef, audioProducerRef } = refs;
+export const useSpeakerAudio = (refs: SharedRefs, { outputAudioDevice, initAudioContext }: UseSpeakerAudioDependencies): UseSpeakerAudioResult => {
+  const { audioContextRef, outputDestinationRef, masterGainNodeRef, speakerNodesRef, speakingChecksRef, speakerRef, audioProducerRef, outputAudioDeviceRef } = refs;
 
   const removeSpeakerAudio = useCallback(
     (userId: string) => {
@@ -116,15 +115,10 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
   }, [changeSpeakerVolume]);
 
   useEffect(() => {
-    const changeOutputAudioDevice = (outputAudioDevice: string) => {
-      new Logger('WEB_RTC').info(`Output audio device updated: ${outputAudioDevice}`);
-      if (speakerRef.current) setOutputDevice(speakerRef.current, outputAudioDevice);
-    };
-
-    changeOutputAudioDevice(ipc.systemSettings.outputAudioDevice.get());
-    const unsubscribe = ipc.systemSettings.outputAudioDevice.onUpdate(changeOutputAudioDevice);
-    return () => unsubscribe();
-  }, [speakerRef]);
+    new Logger('WEB_RTC').info(`Output audio device updated: ${outputAudioDevice}`);
+    outputAudioDeviceRef.current = outputAudioDevice;
+    if (speakerRef.current) setOutputDevice(speakerRef.current, outputAudioDevice);
+  }, [outputAudioDevice, outputAudioDeviceRef, speakerRef]);
 
   return {
     initSpeakerAudio,

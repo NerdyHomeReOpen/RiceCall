@@ -11,6 +11,11 @@ function toKeyWithoutOption(key: string, code: string): string {
   return code.replace(/^(Key|Digit)/, '');
 }
 
+// A key that would write its character into a field. A combination never does.
+export function isTypedKey(hotKey: string): boolean {
+  return hotKey.length === 1 || hotKey === 'Space';
+}
+
 // The name of a key or a combination, as the settings save it and as every later press is compared with it.
 export function toHotKey({ key: typedKey, code, ctrlKey, shiftKey, altKey, metaKey }: KeyPress): string {
   const key = altKey ? toKeyWithoutOption(typedKey, code) : typedKey;

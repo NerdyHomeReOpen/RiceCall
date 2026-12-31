@@ -83,11 +83,7 @@ export let tray: Tray | null = null;
 export let mainWindow: BrowserWindow | null = null;
 export let authWindow: BrowserWindow | null = null;
 export let popups: Record<string, BrowserWindow> = {};
-
-// What each popup shows, null while it is being read. Kept by window, since the next one can take over an ID.
-
 let _isLogin: boolean = false;
-
 let _isQuitting: boolean = false;
 let _isUpdateNotified: boolean = false;
 let _updateCheckInterval: NodeJS.Timeout | null = null;
@@ -506,9 +502,12 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     mainWindow?.flashFrame(false);
   });
 
+  // Alt+F4 and the taskbar do what the button in the window does. On macOS, closing its last window does not end an App.
   mainWindow.on('close', (e) => {
     e.preventDefault();
-    mainWindow?.hide();
+
+    if (process.platform === 'darwin' || store.get('closeToTray')) mainWindow?.hide();
+    else void quitApp();
   });
 
   mainWindow.webContents.on('did-finish-load', () => {

@@ -14,6 +14,7 @@ import { createSpeakingCheck } from './detect-speaking';
 import { getPreviousVolume } from './previous-volume';
 
 interface UseMicAudioDependencies {
+  inputAudioDevice: string;
   initAudioContext: () => Promise<void>;
   playSound: (sound: 'startSpeaking' | 'stopSpeaking' | 'enterVoiceChannel' | 'leaveVoiceChannel' | 'receiveChannelMessage' | 'receiveDirectMessage', shouldForce?: boolean) => void;
 }
@@ -29,7 +30,7 @@ export type UseMicAudioResult = {
   toggleMicMuted: () => void;
 };
 
-export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: UseMicAudioDependencies): UseMicAudioResult => {
+export const useMicAudio = (refs: SharedRefs, { inputAudioDevice, initAudioContext, playSound }: UseMicAudioDependencies): UseMicAudioResult => {
   const {
     audioContextRef,
     inputDestinationRef,
@@ -202,16 +203,10 @@ export const useMicAudio = (refs: SharedRefs, { initAudioContext, playSound }: U
   }, [changeMicVolume]);
 
   useEffect(() => {
-    const changeInputAudioDevice = (inputAudioDevice: string) => {
-      new Logger('WEB_RTC').info(`Input audio device updated: ${inputAudioDevice}`);
-      inputAudioDeviceRef.current = inputAudioDevice;
-      if (Store.store.getState().webrtc.isMicTaken) startSpeaking();
-    };
-
-    changeInputAudioDevice(ipc.systemSettings.inputAudioDevice.get());
-    const unsubscribe = ipc.systemSettings.inputAudioDevice.onUpdate(changeInputAudioDevice);
-    return () => unsubscribe();
-  }, [startSpeaking, inputAudioDeviceRef]);
+    new Logger('WEB_RTC').info(`Input audio device updated: ${inputAudioDevice}`);
+    inputAudioDeviceRef.current = inputAudioDevice;
+    if (Store.store.getState().webrtc.isMicTaken) startSpeaking();
+  }, [inputAudioDevice, startSpeaking, inputAudioDeviceRef]);
 
   useEffect(() => {
     const changeIsEchoCancellationEnabled = (isEchoCancellationEnabled: boolean) => {

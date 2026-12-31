@@ -580,7 +580,7 @@ const SocketManager: React.FC = React.memo(() => {
       args.forEach((item) => {
         if (!item) return;
         const targetId = getDirectMessageTargetId(item, userRef.current.userId);
-        ipc.directMessages.receive(targetId, { event: 'shakeWindow', message: item });
+        ipc.directMessages.receive(targetId, { event: 'shakeWindow', message: item }, { isOwn: item.type !== 'dm' || item.sender.userId === userRef.current.userId });
         void updateDirectMessageConversation(item);
       });
     });
@@ -592,7 +592,7 @@ const SocketManager: React.FC = React.memo(() => {
     const unsubscribe = ipc.socket.on('directMessage', (...args) => {
       args.forEach((item) => {
         const targetId = getDirectMessageTargetId(item, userRef.current.userId);
-        ipc.directMessages.receive(targetId, { event: 'directMessage', message: item });
+        ipc.directMessages.receive(targetId, { event: 'directMessage', message: item }, { isOwn: item.type !== 'dm' || item.sender.userId === userRef.current.userId });
         void updateDirectMessageConversation(item);
       });
     });

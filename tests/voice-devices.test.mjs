@@ -5,7 +5,8 @@ import { act } from 'react';
 
 import { emitToApp, openApp, sound } from './web-rtc-stubs.mjs';
 
-const { setWebRTC, store } = await import('@/store');
+const { setChannelMessages, setCurrentChannel, setWebRTC, store } = await import('@/store');
+const { getDefaultChannel } = await import('@/utils/default');
 const state = () => store.getState().webrtc;
 
 function createStream(name) {
@@ -26,7 +27,23 @@ async function open(t, settings = {}) {
     });
 
   const { mediaDevices } = navigator;
-  Object.assign(navigator, { mediaDevices: { getUserMedia: wait(requests.mic), getDisplayMedia: wait(requests.mix) } });
+  let devices = [];
+  const hearChange = new Set();
+
+  Object.assign(navigator, {
+    mediaDevices: {
+      // The browser says which device it is asked for, and has none that is not there.
+      getUserMedia: (constraints) => {
+        const request = wait(requests.mic)();
+        requests.mic.at(-1).deviceId = constraints.audio.deviceId?.exact ?? '';
+        return request;
+      },
+      getDisplayMedia: wait(requests.mix),
+      enumerateDevices: async () => devices.map(([kind, deviceId, label]) => ({ kind, deviceId, label })),
+      addEventListener: (_, listener) => void hearChange.add(listener),
+      removeEventListener: (_, listener) => void hearChange.delete(listener),
+    },
+  });
 
   const own = {
     openPopup: (type, id, data) => void dialogs.push(data.message),
@@ -55,6 +72,13 @@ async function open(t, settings = {}) {
     loopback,
     run,
     tell: (event, ...args) => act(async () => emitToApp(event, ...args)),
+    // What is plugged in now.
+    plug: (...present) =>
+      act(async () => {
+        devices = present;
+        hearChange.forEach((listener) => listener());
+        await new Promise((resolve) => setImmediate(resolve));
+      }),
     // What the audio thread says some 60 times a second.
     tick: () => act(async () => sound.worklets.find(({ name }) => name === 'clock-processor').port.onmessage({ data: null })),
     // Whether the sound of a stream arrives at a node, over any others in between.
@@ -208,4 +232,91 @@ test('the own voice is in a recording that began before the mic was taken, also 
   await app.requests.mic[1].give();
   assert.equal(app.isHeardAt(app.requests.mic[1].stream, recorder), true);
   await app.run('stopRecording');
+});
+
+const HEADSET_MIC = ['audioinput', 'headset', 'Headset (USB)'];
+const HEADSET_EARS = ['audiooutput', 'headset', 'Headset (USB)'];
+
+const BUILT_IN = [
+  ['audioinput', 'default', 'Built-in microphone'],
+  ['audiooutput', 'default', 'Built-in speakers'],
+];
+
+const inChannel = () => store.dispatch(setCurrentChannel(getDefaultChannel({ channelId: 'channel' })));
+const notices = () => store.getState().channelMessages.data.map(({ type, content, parameter }) => [type, content, parameter]);
+
+test('a microphone that is pulled out is replaced by the one of the system, and used again when it is back', async (t) => {
+  const app = await open(t, { getInputAudioDevice: () => 'headset' });
+  inChannel();
+  store.dispatch(setChannelMessages([]));
+  await app.plug(...BUILT_IN, HEADSET_MIC);
+  await app.run('startSpeaking');
+  await app.requests.mic[0].give();
+  await app.plug(...BUILT_IN);
+  await app.requests.mic[1].give();
+  await app.plug(...BUILT_IN, HEADSET_MIC);
+  await app.requests.mic[2].give();
+
+  assert.deepEqual(
+    app.requests.mic.map(({ deviceId }) => deviceId),
+    ['headset', '', 'headset'],
+  );
+
+  assert.deepEqual([state().isMicTaken, state().isMicAvailable, app.dialogs], [true, true, []]);
+  assert.deepEqual(notices(), [['info', 'message:audio-device-unavailable', { 0: 'Headset (USB)' }]]);
+});
+
+test('a microphone that is pulled out while nobody speaks is not opened, and the next time the one of the system is', async (t) => {
+  const app = await open(t, { getInputAudioDevice: () => 'headset' });
+  await app.plug(...BUILT_IN, HEADSET_MIC);
+  await app.plug(...BUILT_IN);
+  assert.equal(app.requests.mic.length, 0);
+  await app.run('startSpeaking');
+  assert.equal(app.requests.mic[0].deviceId, '');
+});
+
+test('speakers that are pulled out are replaced by those of the system for the voices and the sounds, and used again when they are back', async (t) => {
+  const app = await open(t, { getOutputAudioDevice: () => 'headset', getIsStartSpeakingSoundEnabled: () => true, getSpeakingMode: () => 'key' });
+  inChannel();
+  store.dispatch(setChannelMessages([]));
+  await app.plug(...BUILT_IN, HEADSET_EARS);
+  assert.equal(voicePlayer().deviceId, 'headset');
+  await app.plug(...BUILT_IN);
+  assert.equal(voicePlayer().deviceId, '');
+  await app.run('startSpeaking');
+  await app.requests.mic[0].give();
+  await app.run('pressSpeakKey');
+  assert.equal(sound.players.findLast(({ source }) => source === '/sounds/MicKeyDown.mp3').deviceId, '');
+  await app.plug(...BUILT_IN, HEADSET_EARS);
+  assert.equal(voicePlayer().deviceId, 'headset');
+  assert.deepEqual(notices(), [['info', 'message:audio-device-unavailable', { 0: 'Headset (USB)' }]]);
+});
+
+test('a headset that is both is told of once', async (t) => {
+  const app = await open(t, { getInputAudioDevice: () => 'headset', getOutputAudioDevice: () => 'headset' });
+  inChannel();
+  store.dispatch(setChannelMessages([]));
+  await app.plug(...BUILT_IN, HEADSET_MIC, HEADSET_EARS);
+  await app.plug(...BUILT_IN);
+  assert.equal(notices().length, 1);
+});
+
+test('another device that comes or goes changes nothing', async (t) => {
+  const app = await open(t, { getInputAudioDevice: () => 'headset' });
+  inChannel();
+  store.dispatch(setChannelMessages([]));
+  await app.plug(...BUILT_IN, HEADSET_MIC, ['audioinput', 'webcam', 'Webcam']);
+  await app.run('startSpeaking');
+  await app.requests.mic[0].give();
+  await app.plug(...BUILT_IN, HEADSET_MIC);
+  assert.deepEqual([app.requests.mic.length, notices()], [1, []]);
+});
+
+test('outside of a channel nothing is written, as there is nobody to read it', async (t) => {
+  const app = await open(t, { getInputAudioDevice: () => 'headset' });
+  store.dispatch(setCurrentChannel(getDefaultChannel()));
+  store.dispatch(setChannelMessages([]));
+  await app.plug(...BUILT_IN, HEADSET_MIC);
+  await app.plug(...BUILT_IN);
+  assert.deepEqual(notices(), []);
 });

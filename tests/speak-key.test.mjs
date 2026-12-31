@@ -51,16 +51,20 @@ async function openWithKey(t, speakingKey) {
 
   const fire = (type, event = {}) => act(async () => listeners.get(type)?.forEach((listener) => listener(event)));
 
+  // The element that has the cursor, which the browser gives with every key.
+  let target = null;
+
   const press = (type, key) => {
     if (type === 'keydown') held.add(key);
     else held.delete(key);
 
     const shown = held.has('Shift') && key.length === 1 ? key.toUpperCase() : key;
-    return fire(type, { key: shown, code: codeOf(key), repeat: false, ctrlKey: held.has('Control'), shiftKey: held.has('Shift'), altKey: held.has('Alt'), metaKey: held.has('Meta') });
+    return fire(type, { target, key: shown, code: codeOf(key), repeat: false, ctrlKey: held.has('Control'), shiftKey: held.has('Shift'), altKey: held.has('Alt'), metaKey: held.has('Meta') });
   };
 
   return {
     fire,
+    putCursorIn: (element) => void (target = element),
     down: (key) => press('keydown', key),
     up: (key) => press('keyup', key),
     takeMic: () => act(async () => webRTC.startSpeaking()),
@@ -147,5 +151,68 @@ test('leaving the window closes the microphone', async (t) => {
   await app.takeMic();
   await app.down('v');
   await app.fire('blur');
+  assert.deepEqual([app.isOpen(), app.isPressed()], [false, false]);
+});
+
+const element = (nodeName, more = {}) => ({ nodeName, isContentEditable: false, ...more });
+
+const TEXT_FIELDS = {
+  'a field': element('INPUT', { type: 'text' }),
+  'a search': element('INPUT', { type: 'search' }),
+  'a password': element('INPUT', { type: 'password' }),
+  'a number': element('INPUT', { type: 'number' }),
+  'a text area': element('TEXTAREA'),
+  'the box for messages': element('P', { isContentEditable: true }),
+};
+
+for (const [name, field] of Object.entries(TEXT_FIELDS)) {
+  test(`typing in ${name} does not open the microphone`, async (t) => {
+    for (const key of ['v', '5']) {
+      const app = await openWithKey(t, key);
+      await app.takeMic();
+      app.putCursorIn(field);
+      await app.down(key);
+      assert.equal(app.isOpen(), false, key);
+      await app.up(key);
+    }
+  });
+}
+
+for (const [name, other] of Object.entries({
+  'a check box': element('INPUT', { type: 'checkbox' }),
+  'a slider': element('INPUT', { type: 'range' }),
+  'a button': element('BUTTON'),
+  'nothing': element('BODY'),
+})) {
+  test(`with the cursor on ${name} the key speaks`, async (t) => {
+    const app = await openWithKey(t, 'v');
+    await app.takeMic();
+    app.putCursorIn(other);
+    await app.down('v');
+    assert.equal(app.isOpen(), true);
+  });
+}
+
+for (const [speakingKey, keys] of [
+  ['F5', ['F5']],
+  ['Ctrl+b', ['Control', 'b']],
+  ['Alt+v', ['Alt', 'v']],
+]) {
+  test(`${speakingKey} speaks while the user types as well`, async (t) => {
+    const app = await openWithKey(t, speakingKey);
+    await app.takeMic();
+    app.putCursorIn(TEXT_FIELDS['a text area']);
+    for (const key of keys) await app.down(key);
+    assert.equal(app.isOpen(), true);
+  });
+}
+
+test('a key that is held when the cursor goes into a field still ends with its release', async (t) => {
+  const app = await openWithKey(t, 'v');
+  await app.takeMic();
+  await app.down('v');
+  app.putCursorIn(TEXT_FIELDS['a text area']);
+  assert.equal(app.isOpen(), true);
+  await app.up('v');
   assert.deepEqual([app.isOpen(), app.isPressed()], [false, false]);
 });

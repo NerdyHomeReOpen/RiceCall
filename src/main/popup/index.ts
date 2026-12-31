@@ -10,8 +10,8 @@ export const initialData = {
 };
 
 export const directMessages = {
-  receive: (targetId: Types.User['userId'], event: Types.DirectMessageEvent): void => {
-    modules.default.receiveDirectMessage(targetId, event);
+  receive: (targetId: Types.User['userId'], event: Types.DirectMessageEvent, options?: Types.DirectMessageOptions): void => {
+    modules.default.receiveDirectMessage(targetId, event, options);
   },
   // Listens before it takes what already waits, so nothing is lost in between.
   onReceive: (popupId: string, callback: (events: Types.DirectMessageEvent[]) => void): (() => void) => {

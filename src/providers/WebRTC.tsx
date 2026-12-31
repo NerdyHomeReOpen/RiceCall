@@ -4,8 +4,8 @@ import * as ipc from '@/main/ipc';
 
 import * as Store from '@/store';
 
-import Logger from '@/utils/logger';
-
+import { useAudioDevice } from '@/hooks/useAudioDevice';
+import { useMissingDeviceNotice } from '@/hooks/useMissingDeviceNotice';
 import { logFailure } from '@/hooks/web-rtc/log-failure';
 import { useSharedRefs } from '@/hooks/web-rtc/useSharedRefs';
 import { useAudioContext } from '@/hooks/web-rtc/useAudioContext';
@@ -16,7 +16,6 @@ import { useRecording } from '@/hooks/web-rtc/useRecording';
 import { useSFUTransport } from '@/hooks/web-rtc/useSFUTransport';
 
 import { useSoundPlayer } from './SoundPlayer';
-import { useLoading } from './Loading';
 
 interface WebRTCContextType {
   startSpeaking: () => void;
@@ -58,11 +57,18 @@ interface WebRTCProviderProps {
 
 const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element => {
   const { playSound } = useSoundPlayer();
-  const { loadServer } = useLoading();
   const refs = useSharedRefs();
+  const microphone = useAudioDevice('audioinput');
+  const speakers = useAudioDevice('audiooutput');
+  useMissingDeviceNotice(microphone.missingName, speakers.missingName);
   const { initAudioContext } = useAudioContext(refs);
-  const { startSpeaking, stopSpeaking, pressSpeakKey, releaseSpeakKey, changeMicVolume, toggleMicMuted } = useMicAudio(refs, { initAudioContext, playSound });
-  const { initSpeakerAudio, removeSpeakerAudio, changeSpeakerVolume, addSpeakerVolume, subtractSpeakerVolume, toggleSpeakerMuted } = useSpeakerAudio(refs, { initAudioContext });
+  const { startSpeaking, stopSpeaking, pressSpeakKey, releaseSpeakKey, changeMicVolume, toggleMicMuted } = useMicAudio(refs, { inputAudioDevice: microphone.deviceId, initAudioContext, playSound });
+
+  const { initSpeakerAudio, removeSpeakerAudio, changeSpeakerVolume, addSpeakerVolume, subtractSpeakerVolume, toggleSpeakerMuted } = useSpeakerAudio(refs, {
+    outputAudioDevice: speakers.deviceId,
+    initAudioContext,
+  });
+
   const { startMixing, stopMixing, toggleMixMode, changeMixVolume } = useMixAudio(refs, { initAudioContext });
   const { startRecording, stopRecording, toggleRecording } = useRecording(refs, { initAudioContext });
   const { takeMic, releaseMic, muteUser, unmuteUser, changeBitrate } = useSFUTransport(refs, { initAudioContext, initSpeakerAudio, removeSpeakerAudio, startSpeaking, stopSpeaking, releaseSpeakKey });
@@ -96,64 +102,9 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
   }, [initLocalStorage, initAudioContext]);
 
   useEffect(() => {
-    const unsubscribe = ipc.sfuDiagnosis.onRequest(async () => {
-      try {
-        if (!refs.receiveTransportRef.current) {
-          new Logger('WEB_RTC').info('Not in a channel, attempting to join one for diagnosis using standard logic...');
-          let targetServer = null;
-          const searchResult = await ipc.api.searchServer({ query: '10' });
-          if (!searchResult.ok) throw new Error(searchResult.error.message);
-          targetServer = searchResult.data.find((s) => s.displayId === '10' || s.serverId === '10');
-
-          if (!targetServer) {
-            const userId = window.localStorage.getItem('user-id');
-
-            if (userId) {
-              const serversResult = await ipc.api.fetchServers({ userId });
-              if (!serversResult.ok) throw new Error(serversResult.error.message);
-
-              if (serversResult.data.length > 0) {
-                targetServer = serversResult.data[0];
-              }
-            }
-          }
-
-          if (targetServer) {
-            new Logger('WEB_RTC').info(`Joining Server(${targetServer.serverId}) (${targetServer.displayId}) for diagnosis`);
-            loadServer(targetServer.serverId, targetServer.specialId || targetServer.displayId);
-
-            await new Promise<void>((resolve, reject) => {
-              let unsubscribeJoinSfuChannel: () => void = () => {};
-
-              const timeout = setTimeout(() => {
-                if (unsubscribeJoinSfuChannel) unsubscribeJoinSfuChannel();
-                reject(new Error('Timeout waiting for joinSfuChannel after standard join'));
-              }, 10000);
-
-              unsubscribeJoinSfuChannel = ipc.socket.on('joinSfuChannel', () => {
-                clearTimeout(timeout);
-                if (unsubscribeJoinSfuChannel) unsubscribeJoinSfuChannel();
-                resolve();
-              });
-            }).catch((e: unknown) => new Logger('WEB_RTC').error(e instanceof Error ? e.message : String(e)));
-
-            for (let i = 0; i < 5; i++) {
-              if (refs.receiveTransportRef.current) break;
-              await new Promise((r) => setTimeout(r, 1000));
-            }
-          }
-        } else {
-          new Logger('WEB_RTC').info('Already in an SFU session, reusing existing transport for diagnosis');
-        }
-      } catch (e) {
-        new Logger('WEB_RTC').error(`Error joining channel: ${e instanceof Error ? e.message : String(e)}`);
-      }
-
-      ipc.sfuDiagnosis.response(refs.sfuAddressRef.current);
-    });
-
+    const unsubscribe = ipc.sfuDiagnosis.onRequest(() => ipc.sfuDiagnosis.response(refs.sfuAddressRef.current));
     return () => unsubscribe();
-  }, [loadServer, refs.receiveTransportRef, refs.sfuAddressRef]);
+  }, [refs.sfuAddressRef]);
 
   const contextValue = useMemo(
     () => ({

@@ -130,3 +130,12 @@ for (const [name, saved] of [
     assert.deepEqual(page.form(), ['ann', saved]);
   });
 }
+
+test('after a login of an account that is not to be remembered, the form is empty', async (t) => {
+  const page = await openLoginPage(t);
+  await page.write('account', 'somebody');
+  await page.write('password', 'secret');
+  await page.login();
+  await act(async () => requests.at(-1).resolve({ ok: true, data: { token: 'token' } }));
+  assert.deepEqual([page.field('account').value, page.field('password').value], ['', '']);
+});

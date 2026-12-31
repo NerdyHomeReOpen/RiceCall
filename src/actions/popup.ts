@@ -69,7 +69,8 @@ export function openCreateServer(): void {
 }
 
 export function openDirectMessage(targetId: Types.User['userId']): void {
-  ipc.popup.open('directMessage', getDirectMessagePopupId(targetId), { targetId });
+  // A chat that is open already keeps what it shows.
+  ipc.popup.open('directMessage', getDirectMessagePopupId(targetId), { targetId }, false);
 }
 
 export function openEditChannelName(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {

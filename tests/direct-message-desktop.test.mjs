@@ -10,6 +10,7 @@ process.env.MAIN_SERVICE_URL = 'https://api.example';
 const PRELOAD = new Script(readFileSync(new URL('../src/main/preload.js', import.meta.url), 'utf8'));
 const ipc = await import('@/main/ipc');
 const { modules } = await import('@/main/modules');
+const { openDirectMessage } = await import('@/actions');
 
 const item = (userId, content, event = 'directMessage') => ({
   event,
@@ -65,7 +66,9 @@ async function openDesktop(t) {
     app,
     windows: () => Object.keys(app.popups()).filter((id) => id.startsWith('directMessage-')),
     receive: (...items) => inMainWindow(() => items.forEach((entry) => ipc.directMessages.receive(entry.message.sender.userId, entry))),
-    openByHand: (userId) => inMainWindow(() => ipc.popup.open('directMessage', `directMessage-${userId}`, { targetId: userId })),
+    // What the main window hears back of a message that the user has sent.
+    send: (userId, entry) => inMainWindow(() => ipc.directMessages.receive(userId, entry, { isOwn: true })),
+    openByHand: (userId) => inMainWindow(() => openDirectMessage(userId)),
     close: (userId) => popup(userId).close(),
     // The page of a window has loaded and shows the conversation; the result grows with every item it gets.
     startPage: (userId) => {
@@ -176,14 +179,23 @@ test('a window leaves nothing behind in the main process once it is gone', async
   assert.equal(listeners(), before);
 });
 
-test('a window opened by hand takes over the messages of the one it replaces', async (t) => {
-  const desktop = await openDesktop(t);
-  desktop.receive(item('other', 'first'));
-  await desktop.app.settle();
-  desktop.receive(item('other', 'second'));
-  desktop.openByHand('other');
-  await desktop.app.settle();
-  assert.deepEqual(contents(desktop.startPage('other')), ['first', 'second']);
+test('a window that is opened by hand again comes to the front with the keyboard, and keeps its messages', async (t) => {
+  for (const isIconic of [false, true]) {
+    const desktop = await openDesktop(t);
+    desktop.receive(item('other', 'first'));
+    await desktop.app.settle();
+    const shown = desktop.startPage('other');
+    const window = desktop.app.popups()['directMessage-other'];
+    const done = [];
+    for (const method of ['restore', 'show', 'showInactive']) window[method] = () => void done.push(method);
+    window.isIconic = isIconic;
+    desktop.openByHand('other');
+    await desktop.app.settle();
+    assert.deepEqual([desktop.app.popups()['directMessage-other'], done], [window, isIconic ? ['restore', 'show'] : ['show']]);
+    desktop.receive(item('other', 'second'));
+    assert.deepEqual(contents(shown), ['first', 'second']);
+    t.mock.timers.reset();
+  }
 });
 
 test('nothing of the previous user is left after a logout', async (t) => {
@@ -205,4 +217,17 @@ test('nothing of the previous user is left after a logout', async (t) => {
     await desktop.app.settle();
     assert.deepEqual(contents(desktop.startPage(userId)), ['new']);
   }
+});
+
+test('what the user sends opens no window, waits for none, and is shown in the one that is open', async (t) => {
+  const desktop = await openDesktop(t);
+  const own = (content) => ({ ...item('other', content), message: { ...item('other', content).message, sender: { userId: 'me' } } });
+  desktop.send('other', own('first'));
+  await desktop.app.settle();
+  assert.deepEqual(desktop.windows(), []);
+  desktop.receive(item('other', 'hello'));
+  await desktop.app.settle();
+  const shown = desktop.startPage('other');
+  desktop.send('other', own('second'));
+  assert.deepEqual(contents(shown), ['hello', 'second']);
 });

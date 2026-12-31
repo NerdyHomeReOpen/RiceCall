@@ -4,6 +4,8 @@ import { act } from 'react';
 
 import { openWeb } from './direct-message-web-stubs.mjs';
 
+const { openDirectMessage } = await import('@/actions');
+
 const message = (userId, content) => ({ type: 'dm', content, parameter: {}, contentMetadata: {}, sentAt: 1, userId1: 'me', userId2: userId, sender: { userId } });
 const list = (count, userId = 'other') => Array.from({ length: count }, (_, index) => message(userId, `${userId}-${index + 1}`));
 const contents = (messages) => messages.map(({ content }) => content);
@@ -99,6 +101,27 @@ test('several messages at once keep a window at its end, and count one by one in
   assert.equal(web.unread(), 3);
 });
 
+test('what the user sends opens no window, and is shown in the one that is open', async (t) => {
+  const web = await openWeb(t);
+  const invitation = (content) => ({ ...message('other', content), sender: { userId: 'me' } });
+  const refusal = { type: 'warn', content: 'refused', parameter: {}, contentMetadata: {}, sentAt: 1, userId1: 'me', userId2: 'other' };
+  await web.receive('directMessage', invitation('first'), refusal);
+  assert.deepEqual([web.windows(), web.opened], [[], []]);
+  await web.open('directMessage', 'directMessage-other', { targetId: 'other' });
+  await web.answer();
+  assert.deepEqual(web.messages('other') ?? [], []);
+  await web.receive('directMessage', invitation('second'), message('other', 'answer'), refusal);
+  assert.deepEqual(web.messages('other'), ['second', 'answer', 'refused']);
+});
+
+test('a chat that is open stays as it is when it is opened by hand again', async (t) => {
+  const web = await openWeb(t);
+  await web.receive('directMessage', ...list(2));
+  await act(async () => void openDirectMessage('other'));
+  assert.deepEqual([web.windows(), web.messages('other')], [['directMessage-other'], ['other-1', 'other-2']]);
+});
+
+// The last one: two calls of act at the same time leave React without a queue.
 test('a popup of any type that is asked for twice at once opens once', async (t) => {
   const web = await openWeb(t);
   await Promise.all([1, 2].map(() => web.open('aboutUs', 'aboutUs', {}, false)));

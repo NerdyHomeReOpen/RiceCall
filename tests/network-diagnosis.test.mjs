@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import { act, createElement } from 'react';
 
 import { startApp } from './main-process-stubs.mjs';
-import { draw, tell } from './window-stubs.mjs';
+import { actions, draw, getDefaultUser, store, tell } from './window-stubs.mjs';
 
 const { default: NetworkDiagnosis } = await import('@/components/views/popups/network-diagnosis');
 const REPORT = { diagnosis: [] };
@@ -13,6 +13,8 @@ const ADDRESSES = { MAIN_SERVICE_URL: 'https://api.example', MAIN_SERVICE_WS_URL
 // The icons of the four steps, from left to right.
 const colours = (page) =>
   page.all((node) => node.attributes?.class?.includes('w-[40px] h-[40px]')).map((node) => node.attributes.class.match(/text-(status-success|text-warning|text-link|text-color-quaternary)/)[1]);
+
+const setChannelOfUser = (currentChannelId) => store.dispatch(actions.setUser(getDefaultUser({ userId: 'me', currentChannelId })));
 
 async function openDiagnosis(t) {
   const tested = [];
@@ -34,6 +36,7 @@ async function openDiagnosis(t) {
 }
 
 test('the voice server that the main window names is tested', async (t) => {
+  setChannelOfUser('channel');
   const page = await openDiagnosis(t);
   await tell('sfu-diagnosis-response', { ip: '203.0.113.7', port: 40000 });
   await act(async () => {});
@@ -42,6 +45,7 @@ test('the voice server that the main window names is tested', async (t) => {
 });
 
 test('without a voice server its test counts as failed', async (t) => {
+  setChannelOfUser('channel');
   const page = await openDiagnosis(t);
   await tell('sfu-diagnosis-response', null);
   assert.deepEqual(page.tested, [['api.example']]);
@@ -93,4 +97,22 @@ test('the names of the steps follow the language', async (t) => {
   assert.equal(page.withText('First').length, 1);
   await act(async () => void (await texts.changeLanguage('two')));
   assert.equal(page.withText('Zuerst').length, 1);
+});
+
+test('outside of a channel the rest is tested, and the part about the voice says to enter one', async (t) => {
+  setChannelOfUser(null);
+  const page = await openDiagnosis(t);
+  await act(async () => {});
+  await page.click('diagnosis-reports');
+  assert.deepEqual(page.tested, [['api.example']]);
+  assert.match(page.text(), /diagnosis-join-channel-hint/);
+  assert.deepEqual(colours(page), ['status-success', 'status-success', 'text-color-quaternary', 'text-color-quaternary']);
+  assert.equal(page.withText('start-test').length, 1);
+});
+
+test('before the start both pages say what to do', async (t) => {
+  const page = await draw(t, createElement(NetworkDiagnosis, { id: 'networkDiagnosis' }));
+  assert.equal(page.withText('diagnosis-start-hint').length, 1);
+  await page.click('diagnosis-reports');
+  assert.equal(page.withText('diagnosis-start-hint').length, 1);
 });
