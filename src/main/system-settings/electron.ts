@@ -14,7 +14,7 @@ import {
   broadcast,
   isAutoLaunchEnabled,
   setIsAutoLaunchEnabled,
-  mainWindow,
+  setAlwaysOnTop,
   getSystemLocale,
   setTrayDetail,
   restartUpdateTimer,
@@ -211,10 +211,10 @@ export function registerSystemHandlers(): void {
     broadcast('is-auto-launch-enabled', isEnabled);
   });
 
-  ipcMain.on('set-is-always-on-top', (_, isEnabled = false) => {
+  ipcMain.on('set-is-always-on-top', (event, isEnabled = false) => {
     store.set('isAlwaysOnTop', isEnabled);
     broadcast('is-always-on-top', isEnabled);
-    mainWindow?.setAlwaysOnTop(isEnabled);
+    setAlwaysOnTop(isEnabled, event.sender);
   });
 
   ipcMain.on('set-is-status-auto-idle-enabled', (_, isEnabled = false) => {
