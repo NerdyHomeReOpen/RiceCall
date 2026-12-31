@@ -3,9 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, createElement } from 'react';
 
-import { draw, textOf } from './window-stubs.mjs';
+import { openWindow, textOf } from './window-stubs.mjs';
 
-const { buildPopup } = await import('@/components/views/popups/popup-registry');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
 
 const SOUNDS = [
@@ -68,11 +67,7 @@ async function openSettings(t, settings = {}, devices = BUILT_IN) {
     ...settings,
   };
 
-  const page = await draw(
-    t,
-    createElement(SoundPlayerProvider, null, buildPopup('systemSetting', { type: 'systemSetting', data: { userId: 'me', userSettings: { userId: 'me' }, systemSettings } }).node()),
-  );
-
+  const page = await openWindow(t, 'systemSetting', { userSettings: { userId: 'me' }, systemSettings }, (element) => createElement(SoundPlayerProvider, null, element));
   await act(async () => {});
   const optionsOf = (name) => page.field(name).childNodes.filter((node) => node.nodeName === 'OPTION');
 

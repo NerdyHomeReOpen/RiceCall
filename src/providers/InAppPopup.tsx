@@ -5,18 +5,19 @@ import { useTranslation } from 'react-i18next';
 import type * as Types from '@/types';
 
 import Logger from '@/utils/logger';
-import { showFailure } from '@/utils/show-failure';
 
 import { eventEmitter } from '@/main/event';
 import { answerPopup } from '@/main/popup/web-answers';
 import { loginPageDialog } from '@/main/web-store';
+
+import { WindowNameContext } from '@/hooks/useWindowName';
 
 import PopupHeader from '@/components/layout/popup-header';
 import MaximizedPopup from '@/components/features/maximized-popup';
 import { buildPopup } from '@/components/views/popups/popup-registry';
 
 // A popup that is opened again starts anew, as a new window does on the desktop, although it keeps its id.
-type OpenPopup = Types.Popup & { key: number; zIndex: number };
+type OpenPopup = Types.Popup & { key: number; zIndex: number; name: string | null };
 
 interface InAppPopupProviderProps {
   children: ReactNode;
@@ -70,21 +71,17 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
     });
   }, []);
 
-  const fill = useCallback(
-    async (key: number, type: Types.PopupType, load: Types.PopupLoad) => {
-      const result = await load();
-
-      // Closed or replaced in the meantime, so nobody waits for the data or the reason any more.
-      if (!popupsRef.current.some((popup) => popup.key === key)) return;
-
-      if (!result.ok) return showFailure(result.error);
-      updatePopups((prev) => prev.map((popup) => (popup.key === key ? { ...popup, ...buildPopup(popup.id, { type, data: result.data } as Types.PopupData), position: popup.position } : popup)));
+  // The same name again changes nothing, so a popup may give it with every drawing.
+  const changeName = useCallback(
+    (key: number, name: string) => {
+      const isNew = popupsRef.current.some((popup) => popup.key === key && popup.name !== name);
+      if (isNew) updatePopups((prev) => prev.map((popup) => (popup.key === key ? { ...popup, name } : popup)));
     },
     [updatePopups],
   );
 
   const open = useCallback(
-    (type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true, load?: Types.PopupLoad) => {
+    (type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true) => {
       new Logger('POPUP').info(`Opening ${type} Popup(${id})`);
 
       if (shouldForce) {
@@ -100,9 +97,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
         }
       }
 
-      // main/popup knows whether this popup type needs a load.
-      const popup = buildPopup(id, { type, data: load ? null : initialData } as Types.PopupData | Types.EmptyPopupData);
-
+      const popup = buildPopup(id, { type, data: initialData } as Types.PopupData);
       const screenWidth = window.innerWidth;
       const screenHeight = window.innerHeight;
       const popupWidth = popup.size.width;
@@ -111,10 +106,9 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
       const centerY = Math.max(0, (screenHeight - popupHeight) / 2);
       const key = ++lastKeyRef.current;
       const zIndex = ++topZIndexRef.current;
-      updatePopups((prev) => [...prev, { ...popup, key, zIndex, position: { top: centerY, left: centerX } }]);
-      if (load) void fill(key, type, load);
+      updatePopups((prev) => [...prev, { ...popup, key, zIndex, name: null, position: { top: centerY, left: centerX } }]);
     },
-    [close, fill, restore, updatePopups],
+    [close, restore, updatePopups],
   );
 
   useEffect(() => {
@@ -222,7 +216,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
         >
           {!popup.hideHeader && (
             <PopupHeader
-              title={popup.getTitle(t)}
+              title={popup.getTitle(t, popup.name)}
               buttons={popup.buttons}
               popupType={popup.type}
               isFullscreen={false}
@@ -231,13 +225,13 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
               onClose={() => close(popup.id)}
             />
           )}
-          {popup.node()}
+          <WindowNameContext value={(name) => changeName(popup.key, name)}>{popup.node()}</WindowNameContext>
         </div>
       ))}
       {minimizedPopups.length > 0 && (
         <div className="fixed bottom-[12px] left-[12px] z-9999 flex flex-row flex-wrap gap-[6px] items-center">
           {minimizedPopups.map((popup) => (
-            <MaximizedPopup key={popup.id} id={popup.id} title={popup.getTitle(t)} buttons={popup.buttons} onRestore={() => restore(popup.id)} />
+            <MaximizedPopup key={popup.id} id={popup.id} title={popup.getTitle(t, popup.name)} buttons={popup.buttons} onRestore={() => restore(popup.id)} />
           ))}
         </div>
       )}

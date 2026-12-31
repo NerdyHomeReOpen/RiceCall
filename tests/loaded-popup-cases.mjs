@@ -1,69 +1,96 @@
-// Every popup that reads from Main Service before it can show something: what it is opened with, and what it has when the answers are there.
+// Every window that is about a record: the IDs it is opened with, what it asks Main Service, and what it shows once the answers are there.
 import { json } from './api-stubs.mjs';
 
 process.env.MAIN_SERVICE_URL = 'https://api.example';
 
 const { getDefaultChannel, getDefaultFriendGroup, getDefaultServer, getDefaultUser } = await import('@/utils/default');
 const { Permission, RelationStatus } = await import('@/types');
-const NO_LISTS = { recentServers: [], joinedServers: [], favoriteServers: [] };
-const memberships = { serverId: 'server', nickname: 'Nick', serverPermissionLevel: Permission.Member, effectivePermissionLevel: Permission.Member, contribution: 0, joinedAt: 0, lastJoinChannelAt: 0 };
+
+const memberships = {
+  serverId: 'server',
+  nickname: 'Nick',
+  serverPermissionLevel: Permission.Member,
+  effectivePermissionLevel: Permission.Member,
+  contribution: 0,
+  joinedAt: 1,
+  serverBlockedUntil: 0,
+};
+
 export const user = (userId = 'other') => getDefaultUser({ userId, name: `Name of ${userId}`, displayId: `id_${userId}` });
 const member = (userId) => ({ ...user(userId), properties: memberships });
 const friend = { ...user(), properties: { note: 'Note', friendGroupId: null, relationStatus: RelationStatus.Friend, isBlocked: false } };
 const friendGroup = getDefaultFriendGroup({ friendGroupId: 'group', name: 'Friend group' });
-const server = getDefaultServer({ serverId: 'server', name: 'Server', displayId: '1001', properties: { ...getDefaultServer().properties, serverPermissionLevel: Permission.ServerOwner } });
+
+const server = getDefaultServer({
+  serverId: 'server',
+  name: 'Server',
+  displayId: '1001',
+  applyNotice: 'Rules',
+  properties: { ...getDefaultServer().properties, serverPermissionLevel: Permission.ServerOwner },
+});
+
 const channel = getDefaultChannel({ channelId: 'channel', name: 'Channel', serverId: 'server', order: 5 });
+const shared = { ...getDefaultServer({ serverId: 'shared', name: 'Shared group' }), properties: { serverPermissionLevel: Permission.Member, contribution: 0, isOwned: false } };
 
 // What Main Service has. The user who is asked for is the one in the question.
 const RECORDS = {
   '/user': ({ userId }) => user(userId),
-  '/shared-servers': () => NO_LISTS,
-  '/user-setting': () => ({ userId: 'me', forbidFriendApplications: false }),
+  '/servers/recent': () => [shared],
+  '/servers/joined': () => [shared],
+  '/servers/favorite': () => [shared],
+  '/user-setting': () => ({ userId: 'me', forbidFriendApplications: true }),
   '/friend': () => friend,
   '/friend-group': () => friendGroup,
   '/friend-application': () => null,
   '/server': () => server,
+  '/server-members': () => [],
   '/channel': () => channel,
-  '/channels': () => [channel],
+  '/channel-members': () => [],
   '/member': ({ userId }) => member(userId),
   '/member-application': () => null,
+  '/member-applications': () => [],
   '/member-invitation': () => null,
 };
 
+// What the main window has while the user is in the group, as the slices of the store name it.
+export const HELD = { user: user('me'), friends: [friend], friendGroups: [friendGroup], currentServer: server, channels: [channel] };
+
 const inServer = { userId: 'me', serverId: 'server' };
 const ofChannel = { ...inServer, channelId: 'channel' };
+const ofMember = { userId: 'other', serverId: 'server' };
 
-// missing is what the user is told when Main Service answers that there is no such record.
+// `asks` is for a window about something that the App does not have, `asksWithHeld` for one about what is in HELD. `shows` are the names of the fields and what is in them, or a text.
 export const LOADED_POPUPS = {
-  applyFriend: { request: { senderId: 'me', receiverId: 'other' }, data: { receiver: user(), friendApplication: null }, missing: 'message:user-not-found' },
-  applyMember: { request: inServer, data: { server, memberApplication: null }, missing: 'message:server-not-found' },
-  blockMember: { request: { userId: 'other', serverId: 'server' }, data: { member: member('other') }, missing: 'message:data-not-found' },
-  channelSetting: { request: ofChannel, data: { server, channel }, missing: 'message:server-not-found' },
-  createChannel: { request: ofChannel, data: { parent: channel }, missing: null },
-  directMessage: { request: { targetId: 'other' }, data: { target: user() }, missing: 'message:user-not-found' },
-  editChannelName: { request: ofChannel, data: { channel }, missing: 'message:channel-not-found' },
-  editChannelOrder: { request: inServer, data: { channels: [channel] }, missing: null },
-  editFriendGroupName: { request: { userId: 'me', friendGroupId: 'group' }, data: { friendGroup }, missing: 'message:data-not-found' },
-  editFriendNote: { request: { userId: 'me', targetId: 'other' }, data: { friend }, missing: 'message:data-not-found' },
-  editNickname: { request: inServer, data: { member: member('me') }, missing: 'message:data-not-found' },
-  inviteFriend: { request: inServer, data: { server }, missing: 'message:server-not-found' },
-  inviteMember: { request: { receiverId: 'other', serverId: 'server' }, data: { receiverMember: member('other'), memberInvitation: null }, missing: 'message:data-not-found' },
-  kickMemberFromChannel: { request: { ...ofChannel, targetId: 'other' }, data: { channel, member: member('other') }, missing: 'message:channel-not-found' },
-  kickMemberFromServer: { request: { userId: 'other', serverId: 'server' }, data: { member: member('other') }, missing: 'message:data-not-found' },
-  memberApplicationSetting: { request: inServer, data: { server }, missing: 'message:server-not-found' },
-  serverApp: { request: inServer, data: { server }, missing: 'message:server-not-found' },
-  serverSetting: { request: inServer, data: { server }, missing: 'message:server-not-found' },
-  systemSetting: { request: { userId: 'me' }, data: { userSettings: RECORDS['/user-setting']() }, missing: 'message:data-not-found' },
-  userInfo: { request: { targetId: 'other' }, data: { target: user(), targetServers: NO_LISTS }, missing: 'message:user-not-found' },
+  applyFriend: { request: { senderId: 'me', receiverId: 'other' }, asks: ['/friend-application', '/user'], shows: [/Name of other/] },
+  applyMember: { request: inServer, asks: ['/member-application', '/server'], asksWithHeld: ['/member-application'], shows: [/Server/, /Rules/] },
+  blockMember: { request: ofMember, asks: ['/member'], shows: [/confirm-block-user/] },
+  channelSetting: { request: ofChannel, asks: ['/channel', '/channel-members', '/server'], asksWithHeld: ['/channel-members'], shows: [{ 'channel-name': 'Channel' }] },
+  createChannel: { request: ofChannel, asks: ['/channel'], asksWithHeld: [], shows: [/Channel/] },
+  directMessage: { request: { targetId: 'other' }, asks: ['/friend', '/user'], asksWithHeld: [], shows: [/Name of other/] },
+  editChannelName: { request: ofChannel, asks: ['/channel'], asksWithHeld: [], shows: [{ 'channel-name': 'Channel' }] },
+  // The channels are always those of the group that the user is in.
+  editChannelOrder: { request: { serverId: 'server' }, asks: [], asksWithHeld: [], shows: [] },
+  editFriendGroupName: { request: { userId: 'me', friendGroupId: 'group' }, asks: ['/friend-group'], asksWithHeld: [], shows: [{ 'friend-group-name': 'Friend group' }] },
+  editFriendNote: { request: { userId: 'me', targetId: 'other' }, asks: ['/friend'], asksWithHeld: [], shows: [{ 'friend-note': 'Note' }] },
+  editNickname: { request: ofMember, asks: ['/member'], shows: [{ nickname: 'Nick' }, /Name of other/] },
+  inviteFriend: { request: inServer, asks: ['/server'], asksWithHeld: [], shows: [] },
+  inviteMember: { request: { receiverId: 'other', serverId: 'server' }, asks: ['/member', '/member-invitation'], shows: [/Name of other \(id_other\)/] },
+  kickMemberFromChannel: { request: { ...ofChannel, targetId: 'other' }, asks: ['/channel', '/member'], asksWithHeld: ['/member'], shows: [] },
+  kickMemberFromServer: { request: ofMember, asks: ['/member'], shows: [] },
+  memberApplicationSetting: { request: inServer, asks: ['/server'], asksWithHeld: [], shows: [{ 'apply-note': 'Rules' }] },
+  serverApp: { request: inServer, asks: ['/server'], asksWithHeld: [], shows: [] },
+  serverSetting: { request: inServer, asks: ['/member-applications', '/server', '/server-members'], asksWithHeld: ['/member-applications', '/server-members'], shows: [{ name: 'Server' }] },
+  systemSetting: { request: { userId: 'me' }, asks: ['/user-setting'], shows: [] },
+  userInfo: { request: { targetId: 'other' }, asks: ['/servers/recent', '/user'], asksWithHeld: ['/servers/recent'], shows: [/Name of other/, /@id_other/, /Shared group/] },
 };
 
 const refuse = (status, message) => () => json(status, { message });
 
-// The ways in which a popup can end up without its data. message is what the user is told; null when that happens in another place.
+// The ways in which a window can end up without what it asks for. Nobody is told, except when the session has ended: that has a place of its own.
 export const FAILURES = {
-  'an error of the server': { reply: refuse(500, 'message:internal-server-error'), message: 'message:internal-server-error' },
-  'an answer that takes too long': { reply: () => Promise.reject(new DOMException('timed out', 'TimeoutError')), message: 'message:request-timeout' },
-  'a session that has ended': { reply: refuse(401, 'message:login-required'), message: null },
+  'an error of the server': { reply: refuse(500, 'message:internal-server-error') },
+  'an answer that takes too long': { reply: () => Promise.reject(new DOMException('timed out', 'TimeoutError')) },
+  'a session that has ended': { reply: refuse(401, 'message:login-required'), isSessionEnd: true },
 };
 
 export const replyWithRecord = (path, query) => json(200, { data: RECORDS[path](query) });

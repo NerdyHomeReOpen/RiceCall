@@ -5,6 +5,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { useLoaded } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 import { objectDiff } from '@/utils';
@@ -34,12 +35,14 @@ const TABS: { title: string; page?: Types.SystemSettingPage }[] = [
   { title: 'update-setting', page: 'update' },
 ];
 
-const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, userSettings: userSettingsData, systemSettings: systemSettingsData, page: firstPage = 'basic' }) => {
+const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, userId, page: firstPage = 'basic' }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
-  const [savedSystemSettings, setSavedSystemSettings] = useState<Types.SystemSettings>(systemSettingsData);
-  const [systemSettings, setSystemSettings] = useState<Types.SystemSettings>(systemSettingsData);
-  const [userSettings, setUserSettings] = useState<Types.MyUserSetting>(userSettingsData);
+  const [savedSystemSettings, setSavedSystemSettings] = useState<Types.SystemSettings>(() => ipc.systemSettings.get());
+  const [systemSettings, setSystemSettings] = useState<Types.SystemSettings>(() => ipc.systemSettings.get());
+  const savedUserSettings = useLoaded(ipc.api.fetchUserSetting, { userId });
+  const [userSettingChanges, setUserSettingChanges] = useState<Partial<Types.MyUserSetting>>({});
+  const userSettings = savedUserSettings && { ...savedUserSettings, ...userSettingChanges };
   const [activePage, setActivePage] = useState<Types.SystemSettingPage>(firstPage);
 
   const handleSystemSettingsChange = (update: Partial<Types.SystemSettings>) => {
@@ -47,7 +50,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
   };
 
   const handleUserSettingsChange = (update: Partial<Types.MyUserSetting>) => {
-    setUserSettings((prev) => ({ ...prev, ...update }));
+    setUserSettingChanges((prev) => ({ ...prev, ...update }));
   };
 
   // The version that a check finds is downloaded at once, so the source it asks has to be the one that is saved.
@@ -61,7 +64,7 @@ const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, 
   const handleConfirmButtonClick = () => {
     submitAndClose(() => {
       ipc.systemSettings.set(objectDiff(systemSettings, savedSystemSettings));
-      ipc.socket.send('editUserSetting', { update: objectDiff(userSettings, userSettingsData) });
+      if (userSettings) ipc.socket.send('editUserSetting', { update: objectDiff(userSettings, savedUserSettings) });
     });
   };
 

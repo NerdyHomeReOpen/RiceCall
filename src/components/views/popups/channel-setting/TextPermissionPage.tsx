@@ -9,7 +9,7 @@ import { GUEST_TEXT_GAP_MAX_SECONDS, GUEST_TEXT_WAIT_MAX_SECONDS, MEMBER_TEXT_MA
 
 interface TextPermissionPageProps {
   isVisible: boolean;
-  channel: Types.MyChannel;
+  channel: Types.MyChannel | null;
   isReadOnly: boolean;
   onChannelChange: (update: Partial<Types.MyChannel>) => void;
 }
@@ -42,19 +42,19 @@ const TextPermissionPage: React.FC<TextPermissionPageProps> = React.memo(({ isVi
   };
 
   return (
-    <div className="setting-page pt-[10px] pr-[13px] pl-[15px]" style={isVisible ? {} : { display: 'none' }}>
+    <div className="setting-page pt-[10px] pr-[13px] pl-[15px]" inert={!channel} style={isVisible ? {} : { display: 'none' }}>
       <div className="setting-title">{t('text-permission')}</div>
       <div className="setting-group pt-[15px]">
         <div className="setting-row min-h-[30px]">
-          <input name="forbid-text" type="checkbox" checked={channel.forbidText} onChange={handleForbidTextChange} readOnly={isReadOnly} />
+          <input name="forbid-text" type="checkbox" checked={!!channel?.forbidText} onChange={handleForbidTextChange} readOnly={isReadOnly} />
           <div>{t('forbid-only-admin-text-label')}</div>
         </div>
         <div className="setting-row min-h-[30px]">
-          <input name="forbid-guest-text" type="checkbox" checked={channel.forbidGuestText} onChange={handleForbidGuestTextChange} readOnly={isReadOnly} />
+          <input name="forbid-guest-text" type="checkbox" checked={!!channel?.forbidGuestText} onChange={handleForbidGuestTextChange} readOnly={isReadOnly} />
           <div>{t('forbid-guest-text-label')}</div>
         </div>
         <div className="setting-row min-h-[30px]">
-          <input name="forbid-guest-url" type="checkbox" checked={channel.forbidGuestUrl} onChange={handleForbidGuestUrlChange} readOnly={isReadOnly} />
+          <input name="forbid-guest-url" type="checkbox" checked={!!channel?.forbidGuestUrl} onChange={handleForbidGuestUrlChange} readOnly={isReadOnly} />
           <div>{t('forbid-guest-url-label')}</div>
         </div>
         <div className="setting-row gap-0 min-h-[30px] ml-[20px]">
@@ -62,7 +62,7 @@ const TextPermissionPage: React.FC<TextPermissionPageProps> = React.memo(({ isVi
           <NumberField
             name="guest-text-max-length"
             className="field shrink-0 w-[50px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-            value={channel.guestTextMaxLength}
+            value={channel?.guestTextMaxLength}
             min={0}
             max={MEMBER_TEXT_MAX_LENGTH}
             isReadOnly={isReadOnly}
@@ -75,7 +75,7 @@ const TextPermissionPage: React.FC<TextPermissionPageProps> = React.memo(({ isVi
           <NumberField
             name="guest-text-wait-time"
             className="field shrink-0 w-[50px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-            value={channel.guestTextWaitSeconds}
+            value={channel?.guestTextWaitSeconds}
             min={0}
             max={GUEST_TEXT_WAIT_MAX_SECONDS}
             isReadOnly={isReadOnly}
@@ -88,7 +88,7 @@ const TextPermissionPage: React.FC<TextPermissionPageProps> = React.memo(({ isVi
           <NumberField
             name="guest-text-gap-time"
             className="field shrink-0 w-[50px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
-            value={channel.guestTextGapSeconds}
+            value={channel?.guestTextGapSeconds}
             min={0}
             max={GUEST_TEXT_GAP_MAX_SECONDS}
             isReadOnly={isReadOnly}

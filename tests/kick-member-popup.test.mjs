@@ -1,33 +1,37 @@
+// Main Service answers GET /channel only for whoever asks, so the channel is read as the operator and the member as the one who is removed.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-process.env.MAIN_SERVICE_URL = 'https://api.example';
+import { actions, calls, draw, getDefaultServer, getDefaultUser, store } from './window-stubs.mjs';
 
-const { loadPopupData } = await import('@/main/popup/initial-data-loader');
-const SYSTEM_SETTINGS = { theme: 'test' };
-const OPERATOR_ID = 'operator-1';
-const TARGET_ID = 'target-1';
+const { buildPopup } = await import('@/components/views/popups/popup-registry');
+const { getDefaultChannel } = await import('@/utils/default');
+const channel = getDefaultChannel({ channelId: 'channel', serverId: 'server', name: 'Room' });
+const IDS = { userId: 'me', targetId: 'other', serverId: 'server', channelId: 'channel' };
 
-function stubMainService(t) {
-  const requests = [];
+for (const [name, channels, asked] of [
+  ['a channel that the App does not have', [], { userId: 'me', serverId: 'server', channelId: 'channel' }],
+  ['a channel of the group that the user is in', [channel], null],
+]) {
+  test(`removing somebody from ${name}`, async (t) => {
+    const questions = {};
 
-  t.mock.method(globalThis, 'fetch', async (url) => {
-    const { pathname, searchParams } = new URL(url);
-    const query = Object.fromEntries(searchParams);
-    requests.push({ path: pathname, query });
-    const data = pathname === '/channel' ? { channelId: query.channelId, name: 'Lobby' } : { userId: query.userId, name: 'Target' };
-    return new Response(JSON.stringify({ success: true, code: 200, message: 'ok', data }), { status: 200 });
+    const read = (key, data) => async (query) => {
+      questions[key] = query;
+      return { ok: true, data };
+    };
+
+    Object.assign(window.ipcRenderer, {
+      fetchChannel: read('channel', channel),
+      fetchMember: read('member', { ...getDefaultUser({ userId: 'other', name: 'Other' }), properties: { nickname: null } }),
+    });
+
+    store.dispatch(actions.setUser(getDefaultUser({ userId: 'me' })));
+    store.dispatch(actions.setCurrentServer(getDefaultServer({ serverId: 'server' })));
+    store.dispatch(actions.setChannels(channels));
+    const page = await draw(t, buildPopup('kickMemberFromChannel', { type: 'kickMemberFromChannel', data: IDS }).node());
+    assert.deepEqual([questions.channel ?? null, questions.member], [asked, { userId: 'other', serverId: 'server' }]);
+    await page.click('confirm');
+    assert.deepEqual([calls.sent[0][0], calls.sent[0][1].userId, calls.sent[0][1].channelId], ['blockUserFromChannel', 'other', 'channel']);
   });
-
-  return requests;
 }
-
-test('the kick-from-channel popup reads the channel as the operator and the member as the target', async (t) => {
-  const requests = stubMainService(t);
-  const request = { userId: OPERATOR_ID, targetId: TARGET_ID, serverId: 'server-1', channelId: 'channel-1' };
-  const { data: loaded } = await loadPopupData('kickMemberFromChannel', request, SYSTEM_SETTINGS);
-  assert.deepEqual(requests.find((entry) => entry.path === '/channel').query, { userId: OPERATOR_ID, serverId: 'server-1', channelId: 'channel-1' });
-  assert.deepEqual(requests.find((entry) => entry.path === '/member').query, { userId: TARGET_ID, serverId: 'server-1' });
-  assert.equal(loaded.member.userId, TARGET_ID);
-  assert.equal(loaded.channel.name, 'Lobby');
-});

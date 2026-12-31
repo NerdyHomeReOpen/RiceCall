@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import type { ApiFailure, ApiResult } from '@/shared/http';
+import type { ApiResult } from '@/shared/http';
 
 import { createLoadGuard } from '@/utils/load-guard';
+import Logger from '@/utils/logger';
 
 type Change<Item> = (items: Item[]) => Item[];
 
@@ -15,13 +16,12 @@ export type LoadedList<Item> = {
 
 interface LoadedListOptions<Item> {
   isNeeded: boolean;
-  // `read` and `onFailure` must keep their identity between renders, or the list is read again.
+  // It must keep its identity between renders, or the list is read again.
   read: () => Promise<ApiResult<Item[]>>;
-  onFailure: (failure: ApiFailure) => void;
 }
 
 // A list that a window reads for itself once it has opened, because it can take long.
-export function useLoadedList<Item>({ isNeeded, read, onFailure }: LoadedListOptions<Item>): LoadedList<Item> {
+export function useLoadedList<Item>({ isNeeded, read }: LoadedListOptions<Item>): LoadedList<Item> {
   const [items, setItems] = useState<Item[] | null>(null);
   const [guard] = useState(() => createLoadGuard<Change<Item>>());
 
@@ -31,12 +31,13 @@ export function useLoadedList<Item>({ isNeeded, read, onFailure }: LoadedListOpt
     void guard.load(read).then((loaded) => {
       if (!loaded) return;
       const { result, updates } = loaded;
-      if (!result.ok) return onFailure(result.error);
-      setItems(updates.reduce((list, change) => change(list), result.data));
+
+      if (result.ok) setItems(updates.reduce((list, change) => change(list), result.data));
+      else new Logger('WINDOW').warn(`Reading a list failed: ${result.error.message}`);
     });
 
     return guard.cancel;
-  }, [guard, isNeeded, read, onFailure]);
+  }, [guard, isNeeded, read]);
 
   const update = useCallback(
     (change: Change<Item>) => {

@@ -3,9 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, createElement } from 'react';
 
-import { draw } from './window-stubs.mjs';
+import { openWindow } from './window-stubs.mjs';
 
-const { buildPopup } = await import('@/components/views/popups/popup-registry');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
 
 // What the main process does with the two calls: it keeps the setting, and a check reads the setting.
@@ -20,7 +19,7 @@ async function openSettings(t) {
 
   const systemSettings = { fontSize: 12, statusAutoIdleMinutes: 10, updateCheckInterval: 300_000, updateChannel: source };
   const data = { userId: 'me', userSettings: { userId: 'me' }, systemSettings };
-  const page = await draw(t, createElement(SoundPlayerProvider, null, buildPopup('systemSetting', { type: 'systemSetting', data }).node()));
+  const page = await openWindow(t, 'systemSetting', data, (element) => createElement(SoundPlayerProvider, null, element));
 
   return {
     asked,

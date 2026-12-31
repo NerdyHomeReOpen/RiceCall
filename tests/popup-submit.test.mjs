@@ -54,6 +54,7 @@ const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer')
 const { openAlertDialog } = await import('@/actions');
 const { setChannels, setFriends, setUser, store } = await import('@/store');
 const { getDefaultChannel, getDefaultFriendGroup, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+const { toOpenData } = await import('./window-records.mjs');
 
 const settle = async () => {
   for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
@@ -63,8 +64,9 @@ async function openPopup(t, type, data = {}) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   const container = document.body.appendChild(new Node(1, 'DIV'));
   const root = createRoot(container);
-  const children = [ContextMenuProvider, SoundPlayerProvider].reduceRight((child, Wrapper) => createElement(Wrapper, null, child), buildPopup(type, { type, data }).node());
+  const children = [ContextMenuProvider, SoundPlayerProvider].reduceRight((child, Wrapper) => createElement(Wrapper, null, child), buildPopup(type, { type, data: toOpenData(type, data) }).node());
   await act(async () => root.render(createElement(Provider, { store }, children)));
+  await act(settle);
 
   const close = async () => {
     if (!container.parentNode) return;

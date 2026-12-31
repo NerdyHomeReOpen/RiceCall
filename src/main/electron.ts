@@ -1,6 +1,5 @@
 import path from 'path';
 import { spawn } from 'child_process';
-import type { WebContents } from 'electron';
 import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net, session } from 'electron';
 import { pathToFileURL } from 'url';
 import type { ProgressInfo, UpdateInfo } from 'electron-updater';
@@ -86,9 +85,9 @@ export let authWindow: BrowserWindow | null = null;
 export let popups: Record<string, BrowserWindow> = {};
 
 // What each popup shows, null while it is being read. Kept by window, since the next one can take over an ID.
-export const popupData = new WeakMap<WebContents, unknown>();
 
 let _isLogin: boolean = false;
+
 let _isQuitting: boolean = false;
 let _isUpdateNotified: boolean = false;
 let _updateCheckInterval: NodeJS.Timeout | null = null;
@@ -182,7 +181,7 @@ const handleWindowOpen = createWindowOpenHandler((url) => shell.openExternal(url
 serve({ directory: path.join(app.getAppPath(), 'out') });
 
 // A window opens without the focus, but from the tray no other window of the App has it either.
-async function openPopupInFront<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>): Promise<void> {
+async function openPopupInFront<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupInitialData[T]): Promise<void> {
   const popup = await openPopup(type, id, initialData);
   popup.once('ready-to-show', () => popup.focus());
 }
@@ -628,10 +627,8 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
   });
 
   popups[id] = popup;
-  popupData.set(popup.webContents, initialData);
   void loadPage(popup, type, `${BASE_URI}/popup${PAGE_EXTENSION}?type=${type}&id=${id}`);
-  const { webContents } = popup;
-  const giveInitialData = (event: Electron.IpcMainEvent) => void (event.returnValue = popupData.get(webContents));
+  const giveInitialData = (event: Electron.IpcMainEvent) => void (event.returnValue = initialData);
   ipcMain.on(`get-initial-data?id=${id}`, giveInitialData);
   popup.once('closed', () => ipcMain.removeListener(`get-initial-data?id=${id}`, giveInitialData));
 

@@ -78,10 +78,16 @@ export async function fetchServers(params: Types.MainServiceQuery<'/servers'>): 
   return await get('/servers', params);
 }
 
-// The contract has a path for each of the three lists now. The profile still asks the one before them, for all three at once.
-export async function fetchSharedServers(params: { userId: string }): Promise<ApiResult<Types.SharedServerLists>> {
-  const getLists = get as unknown as (path: '/shared-servers', query: { userId: string }) => Promise<ApiResult<Types.SharedServerLists>>;
-  return await getLists('/shared-servers', params);
+export async function fetchRecentServers(params: Types.MainServiceQuery<'/servers/recent'>): Promise<ApiResult<Types.MainServiceData<'/servers/recent'>>> {
+  return await get('/servers/recent', params);
+}
+
+export async function fetchJoinedServers(params: Types.MainServiceQuery<'/servers/joined'>): Promise<ApiResult<Types.MainServiceData<'/servers/joined'>>> {
+  return await get('/servers/joined', params);
+}
+
+export async function fetchFavoriteServers(params: Types.MainServiceQuery<'/servers/favorite'>): Promise<ApiResult<Types.MainServiceData<'/servers/favorite'>>> {
+  return await get('/servers/favorite', params);
 }
 
 export async function fetchServerMembers(params: Types.MainServiceQuery<'/server-members'>): Promise<ApiResult<Types.MainServiceData<'/server-members'>>> {

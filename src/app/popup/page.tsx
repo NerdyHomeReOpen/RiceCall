@@ -8,6 +8,8 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { WindowNameContext } from '@/hooks/useWindowName';
+
 import StoreSyncer from '@/providers/StoreSyncer';
 
 import PopupHeader from '@/components/layout/popup-header';
@@ -16,6 +18,7 @@ import { buildPopup } from '@/components/views/popups/popup-registry';
 const PopupPageComponent: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const [popup, setPopup] = useState<Types.Popup | null>(null);
+  const [name, setName] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const handleMaximize = () => {
@@ -48,9 +51,7 @@ const PopupPageComponent: React.FC = React.memo(() => {
     const params = new URLSearchParams(window.location.search);
     const type = params.get('type') as Types.PopupType;
     const id = params.get('id') as string;
-
-    // main/popup loads the data for this popup type.
-    return ipc.initialData.onReceive(id, (data) => setPopup(buildPopup(id, { type, data } as Types.PopupData | Types.EmptyPopupData)));
+    setPopup(buildPopup(id, { type, data: ipc.initialData.get(id) } as Types.PopupData));
   }, []);
 
   return (
@@ -60,7 +61,7 @@ const PopupPageComponent: React.FC = React.memo(() => {
         <div className={`${popup.hideFrame || isFullscreen ? '' : 'popup-frame'} relative flex flex-1 flex-col min-h-0 overflow-hidden`}>
           {!popup.hideHeader && (
             <PopupHeader
-              title={popup.getTitle(t)}
+              title={popup.getTitle(t, name)}
               buttons={popup.buttons}
               popupType={popup.type}
               isFullscreen={isFullscreen}
@@ -70,7 +71,7 @@ const PopupPageComponent: React.FC = React.memo(() => {
               onClose={handleClose}
             />
           )}
-          {popup.node()}
+          <WindowNameContext value={setName}>{popup.node()}</WindowNameContext>
         </div>
       )}
     </>

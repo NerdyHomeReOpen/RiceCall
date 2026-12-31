@@ -11,7 +11,8 @@ const STUBS = {
   '@/main/ipc': `
     export const popup = { submit() {}, close() {} };
     export const fontList = { get: () => ['Georgia', '"Segoe UI"'] };
-    export const systemSettings = { set: (settings) => globalThis.saved.push(settings), locale: { get: () => 'zh-TW' } };
+    export const systemSettings = { get: () => globalThis.settings, set: (settings) => globalThis.saved.push(settings), locale: { get: () => 'zh-TW' } };
+    export const api = { fetchUserSetting: async () => ({ ok: true, data: {} }) };
     export const socket = { send() {} };
   `,
   '@/providers/SoundPlayer': 'export const useSoundPlayer = () => ({ playSound() {} });',
@@ -26,14 +27,17 @@ window.electronLog = { info: noop, warn: noop, error: noop };
 Object.assign(globalThis.navigator, { userAgent: 'Electron', mediaDevices: { enumerateDevices: async () => [], addEventListener: noop, removeEventListener: noop } });
 
 const { createRoot } = await import('react-dom/client');
+const { Provider } = await import('react-redux');
 const { default: SystemSettingPopup } = await import('@/components/views/popups/system-setting');
+const { store } = await import('@/store');
 
 async function openFontMenu(t, font) {
   globalThis.saved = [];
+  globalThis.settings = { font, fontSize: 12 };
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   const container = document.body.appendChild(new Node(1, 'DIV'));
   const root = createRoot(container);
-  await act(async () => root.render(createElement(SystemSettingPopup, { id: 'systemSetting', userSettings: {}, systemSettings: { font, fontSize: 12 } })));
+  await act(async () => root.render(createElement(Provider, { store }, createElement(SystemSettingPopup, { id: 'systemSetting', userId: 'me' }))));
 
   t.after(async () => {
     await act(async () => root.unmount());

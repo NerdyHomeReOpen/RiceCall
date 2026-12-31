@@ -23,17 +23,18 @@ const Row = () => createElement(FriendTab, { friend: useAppSelector((state) => s
 
 const PLACES = {
   'the list of friends': (t) => draw(t, createElement(Row)),
-  'the private chat': (t) => openWindow(t, 'directMessage', { target: user }),
+  'the private chat': (t, answers) => openWindow(t, 'directMessage', { target: user, answers }),
 };
 
 for (const [name, open] of Object.entries(PLACES)) {
   test(`${name}: a slow answer about the last group does not replace the present one`, async (t) => {
     const waiting = {};
-    window.ipcRenderer.fetchServer = ({ serverId }) => new Promise((resolve) => (waiting[serverId] = () => resolve({ ok: true, data: getDefaultServer({ serverId, name: `Group ${serverId}` }) })));
+    const fetchServer = ({ serverId }) => new Promise((resolve) => (waiting[serverId] = () => resolve({ ok: true, data: getDefaultServer({ serverId, name: `Group ${serverId}` }) })));
+    window.ipcRenderer.fetchServer = fetchServer;
     t.after(() => delete window.ipcRenderer.fetchServer);
     store.dispatch(actions.setUser(getDefaultUser({ userId: 'me' })));
     store.dispatch(actions.setFriends([friend({ currentServerId: 'a' })]));
-    const page = await open(t);
+    const page = await open(t, { fetchServer });
     const go = (currentServerId) => act(async () => void store.dispatch(actions.updateFriends([{ targetId: 'other', update: { currentServerId } }])));
     const answer = (serverId) => act(async () => waiting[serverId]());
     const shown = () => page.text().match(/Group \w/g) ?? [];

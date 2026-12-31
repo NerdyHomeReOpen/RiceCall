@@ -5,6 +5,7 @@ import type * as Types from '@/types';
 import {
   fetchUser as _fetchUser,
   fetchMyUser as _fetchMyUser,
+  fetchUserSetting as _fetchUserSetting,
   fetchFriend as _fetchFriend,
   fetchFriends as _fetchFriends,
   fetchFriendActivities as _fetchFriendActivities,
@@ -14,6 +15,9 @@ import {
   fetchFriendApplications as _fetchFriendApplications,
   fetchServer as _fetchServer,
   fetchServers as _fetchServers,
+  fetchRecentServers as _fetchRecentServers,
+  fetchJoinedServers as _fetchJoinedServers,
+  fetchFavoriteServers as _fetchFavoriteServers,
   fetchServerMembers as _fetchServerMembers,
   fetchServerOnlineMembers as _fetchServerOnlineMembers,
   fetchChannel as _fetchChannel,
@@ -43,6 +47,10 @@ export async function fetchUser(params: { userId: string }): Promise<ApiResult<T
 
 export async function fetchMyUser(): Promise<ApiResult<Types.MyUser | null>> {
   return await _fetchMyUser();
+}
+
+export async function fetchUserSetting(params: { userId: string }): Promise<ApiResult<Types.MyUserSetting | null>> {
+  return await _fetchUserSetting(params);
 }
 
 export async function fetchFriend(params: { userId: string; targetId: string }): Promise<ApiResult<Types.MyFriend | null>> {
@@ -79,6 +87,18 @@ export async function fetchServer(params: { userId?: string; serverId: string })
 
 export async function fetchServers(params: { userId: string }): Promise<ApiResult<Types.MyServer[]>> {
   return await _fetchServers(params);
+}
+
+export async function fetchRecentServers(params: { userId: string }): Promise<ApiResult<Types.SharedServer[] | null>> {
+  return await _fetchRecentServers(params);
+}
+
+export async function fetchJoinedServers(params: { userId: string }): Promise<ApiResult<Types.SharedServer[] | null>> {
+  return await _fetchJoinedServers(params);
+}
+
+export async function fetchFavoriteServers(params: { userId: string }): Promise<ApiResult<Types.SharedServer[] | null>> {
+  return await _fetchFavoriteServers(params);
 }
 
 export async function fetchServerMembers(params: { serverId: string }): Promise<ApiResult<Types.Member[]>> {

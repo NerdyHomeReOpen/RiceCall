@@ -1,4 +1,3 @@
-import type { TFunction } from 'i18next';
 import React from 'react';
 
 import type * as Types from '@/types';
@@ -44,8 +43,6 @@ import ServerSetting from '@/components/views/popups/server-setting';
 import ServerBroadcast from '@/components/views/popups/server-broadcast';
 import SystemSetting from '@/components/views/popups/system-setting';
 import UserInfo from '@/components/views/popups/user-info';
-
-import { getChannelDisplayName } from '@/utils/language';
 
 const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupInitialData[T]) => React.ReactNode } = {
   aboutUs: (id, data) => <About id={id} {...data} />,
@@ -95,35 +92,11 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   userSetting: (id, data) => <UserInfo id={id} {...data} />,
 };
 
-function getPopupName(popup: Types.PopupData, t: TFunction): string {
-  switch (popup.type) {
-    case 'channelSetting':
-      return getChannelDisplayName(popup.data.channel, t);
-    case 'directMessage':
-    case 'userInfo':
-      return popup.data.target.name;
-    case 'serverSetting':
-      return popup.data.server.name;
-    default:
-      return '';
-  }
-}
+// The title of these is a name that the window finds out by itself, and empty until then.
+const NAMED_POPUPS: ReadonlySet<Types.PopupType> = new Set(['channelSetting', 'directMessage', 'serverSetting', 'userInfo']);
 
-// Has the background of a window, which would otherwise be the colour of its frame.
-const EMPTY_POPUP = (
-  <div className="popup-wrapper">
-    <div className="popup-body" />
-  </div>
-);
-
-export function buildPopup(id: string, popup: Types.PopupData | Types.EmptyPopupData): Types.Popup {
+export function buildPopup(id: string, popup: Types.PopupData): Types.Popup {
   const { title: titleKey, ...config } = POPUP_CONFIGS[popup.type];
-
-  // Every empty popup has the usual header, since the one that some draw themselves needs their data.
-  if (popup.data === null) {
-    return { id, type: popup.type, position: { top: 0, left: 0 }, ...config, hideHeader: false, getTitle: (t) => t(titleKey), node: () => EMPTY_POPUP };
-  }
-
   const render = POPUP_NODES[popup.type] as (id: string, data: Types.PopupInitialData[typeof popup.type]) => React.ReactNode;
 
   return {
@@ -131,7 +104,7 @@ export function buildPopup(id: string, popup: Types.PopupData | Types.EmptyPopup
     type: popup.type,
     position: { top: 0, left: 0 },
     ...config,
-    getTitle: (t) => getPopupName(popup, t) || t(titleKey),
+    getTitle: (t, name) => (NAMED_POPUPS.has(popup.type) && name === null ? '' : name || t(titleKey)),
     node: () => render(id, popup.data),
   };
 }

@@ -1,15 +1,14 @@
 import type * as Types from '@/types';
 
-import { createPopup, getSettings } from '@/main/web';
+import { createPopup } from '@/main/web';
 import { eventEmitter } from '@/main/event';
 
 import { hasWaitingDirectMessages, receiveDirectMessage as _receiveDirectMessage, takeDirectMessages } from './direct-message-queue';
-import { hasLoader, loadPopupData } from './initial-data-loader';
 import { answerPopup, waitForAnswer } from './web-answers';
 
 export { takeDirectMessages };
 
-// An open window takes what waits as soon as it hears of it, so what is left has no window yet or an empty one.
+// An open window takes what waits as soon as it hears of it, so what is left has no window yet.
 function raiseDirectMessage(id: string): boolean {
   eventEmitter.emit('direct-messages-waiting');
   if (hasWaitingDirectMessages(id)) return false;
@@ -17,13 +16,12 @@ function raiseDirectMessage(id: string): boolean {
   return true;
 }
 
-export function openPopup<T extends Types.PopupType>(type: T, id: string, request: Types.PopupOpenData<T>, shouldForce: boolean = true): void {
-  if (hasLoader(type)) createPopup(type, id, null, shouldForce, () => loadPopupData(type, request, getSettings()));
-  else createPopup(type, id, request ?? {}, shouldForce);
+export function openPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupInitialData[T], shouldForce: boolean = true): void {
+  createPopup(type, id, initialData ?? {}, shouldForce);
 }
 
-export async function askPopup<T extends Types.PopupType>(type: T, id: string, request: Types.PopupOpenData<T>): Promise<Types.PopupAnswer> {
-  openPopup(type, id, request);
+export async function askPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupInitialData[T]): Promise<Types.PopupAnswer> {
+  openPopup(type, id, initialData);
   return await waitForAnswer(id);
 }
 

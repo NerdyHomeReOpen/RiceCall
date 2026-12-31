@@ -18,9 +18,10 @@ import { MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
+import { useLoaded } from '@/hooks/useLoaded';
 import { useMessageArea } from '@/hooks/useMessageArea';
-import { useServerOf } from '@/hooks/useServerOf';
 import { useAppSelector } from '@/hooks/useStore';
+import { useWindowName } from '@/hooks/useWindowName';
 import { useDirectMessageAreaContextMenu } from '@/hooks/context-menus/useDirectMessageAreaContextMenu';
 
 import { EmojiNode } from '@/extensions/emoji-node';
@@ -68,7 +69,7 @@ function shakeBody(): void {
   requestAnimationFrame(shake);
 }
 
-const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, target: openedTarget }) => {
+const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, targetId }) => {
   const { t } = useTranslation();
   const { showContextMenu, showEmojiPicker } = useContextMenu();
 
@@ -113,23 +114,24 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   const [isNoticeClosed, setIsNoticeClosed] = useState<boolean>(false);
   const textLength = editor?.getText().length || 0;
   const isWarning = textLength > MAX_INPUT_LENGTH;
-  const canSend = !isWarning && messageInput.trim().length > 0;
-  const friend = friends.find((f) => f.userId === openedTarget.userId);
+  const friend = friends.find((f) => f.userId === targetId);
   const hasRelation = !!friend;
   const isFriend = friend?.properties.relationStatus === RelationStatus.Friend;
   const isBlocked = friend?.properties.isBlocked === true;
 
   // Main Service sends every change of a friend. Of anybody else, what was read for this window is the newest.
-  const target: Types.User = friend && isFriend ? friend : openedTarget;
+  const openedTarget = useLoaded(ipc.api.fetchUser, { userId: targetId }, isFriend ? friend : null);
+
+  const target = friend && isFriend ? friend : openedTarget;
 
   // Main Service leaves it null unless the friend shares it, so the App does not filter it again.
-  const targetCurrentServer = useServerOf(friend?.currentServerId ?? null);
+  const targetCurrentServer = useLoaded(ipc.api.fetchServer, friend?.currentServerId ? { serverId: friend.currentServerId } : null);
 
-  const isOffline = target.status === 'offline';
-  const isOnlineFriend = isFriend && !isOffline;
-  const hasVip = target.vip > 0;
-  const badges = target.badges;
+  const isOnlineFriend = isFriend && target?.status !== 'offline';
+  const badges = target?.badges ?? [];
+  const canSend = !!target && !isWarning && messageInput.trim().length > 0;
   const hasBadges = badges.length > 0;
+  useWindowName(target?.name);
   const { messageAreaRef, unreadMessageCount, handleScroll, scrollToEnd } = useMessageArea(directMessages, user.userId);
   const { buildContextMenu: buildMessageAreaContextMenu } = useDirectMessageAreaContextMenu({ messageAreaRef });
 
@@ -182,7 +184,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
 
   const sendInput = () => {
     if (!canSend || isComposingRef.current) return;
-    sendMessage(target.userId, { type: 'dm', content: messageInput });
+    sendMessage(targetId, { type: 'dm', content: messageInput });
     if (editor) applyChosenStyles(editor.chain().setContent(''), chosenStylesRef.current).focus().run();
     syncStyles();
   };
@@ -233,7 +235,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
     if (shakeTimeoutRef.current) return;
 
     if (isFriend) {
-      ipc.socket.send('shakeWindow', { targetId: target.userId });
+      ipc.socket.send('shakeWindow', { targetId });
     } else {
       setDirectMessages((prev) => [...prev, { type: 'warn', content: t('non-friend-warning-message'), sentAt: Date.now(), parameter: {}, contentMetadata: {} }]);
     }
@@ -255,7 +257,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   };
 
   const handleTargetAvatarClick = () => {
-    openUserInfo(target.userId);
+    openUserInfo(targetId);
   };
 
   const handleUserAvatarClick = () => {
@@ -267,7 +269,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   };
 
   const handleMessageHistoryButtonClick = () => {
-    openChatHistory(target.userId);
+    openChatHistory(targetId);
   };
 
   const handleScreenShotButtonClick = () => {
@@ -318,37 +320,37 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
     if (hasRelation || !user.userId) return;
     let isCurrent = true;
 
-    ipc.api.fetchFriend({ userId: user.userId, targetId: target.userId }).then((result) => {
-      if (isCurrent && result.ok && !result.data) ipc.socket.send('markStranger', { targetId: target.userId });
+    ipc.api.fetchFriend({ userId: user.userId, targetId }).then((result) => {
+      if (isCurrent && result.ok && !result.data) ipc.socket.send('markStranger', { targetId });
     });
 
     return () => {
       isCurrent = false;
     };
-  }, [hasRelation, user.userId, target.userId]);
+  }, [hasRelation, user.userId, targetId]);
 
   useEffect(() => {
-    const unsubscribe = ipc.directMessages.onReceive(getDirectMessagePopupId(target.userId), (events) => {
+    const unsubscribe = ipc.directMessages.onReceive(getDirectMessagePopupId(targetId), (events) => {
       setDirectMessages((prev) => [...prev, ...events.map((item) => item.message)]);
       if (events.some((item) => item.event === 'shakeWindow')) shakeBody();
     });
 
     return () => unsubscribe();
-  }, [target.userId]);
+  }, [targetId]);
 
   return (
     <div className="popup-wrapper direct-message">
       <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileInputChange} />
-      <PersonHeader id={id} userId={user.userId} target={target} isFriend={isFriend} isBlocked={isBlocked} />
+      <PersonHeader id={id} userId={user.userId} targetId={targetId} target={target} isFriend={isFriend} isBlocked={isBlocked} />
       <div className="relative flex flex-1 flex-col min-h-0">
         <div className="absolute inset-x-0 -top-px h-[50px] bg-card-background [border-image:url('/im/jianbian_bkg.png')_18_10_2_fill/18px_10px_2px]" />
         <div className="relative flex flex-1 min-h-0 [border-image:url('/im/normal_bkg.png')_23_10_10_fill/23px_10px_10px]">
           <div className="flex shrink-0 flex-col justify-between w-[140px] pt-[10px] px-[10px] pb-[11px]">
             <div className="flex flex-col gap-[5px]">
-              <PersonAvatar avatarUrl={target.avatarUrl} alt="target_avatar" isGray={!isOnlineFriend} onClick={handleTargetAvatarClick} />
-              {hasVip && <div className={`vip-icon-big vip-${target.vip} h-[16px] ml-[8px]`} />}
+              <PersonAvatar avatarUrl={target?.avatarUrl} alt="target_avatar" isGray={!isOnlineFriend} onClick={handleTargetAvatarClick} />
+              {target && target.vip > 0 && <div className={`vip-icon-big vip-${target.vip} h-[16px] ml-[8px]`} />}
               <div className="flex w-[120px] min-h-[65px] pl-[8px]">
-                <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} />
+                {target && <LevelIcon level={target.level} xp={target.xp} requiredXp={target.requiredXp} />}
                 {hasBadges && (
                   <>
                     <div className="shrink-0 w-px h-[14px] mr-[5px] ml-[7px] bg-[url('/im/vsplitter.png')]" />
@@ -369,7 +371,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
                 </div>
               </div>
             )}
-            {!isOnlineFriend && !isNoticeClosed && (
+            {user.userId && !isOnlineFriend && !isNoticeClosed && (
               <div className="flex shrink-0 gap-[5px] items-start min-h-[28px] pt-[10px] px-[5px] pb-[2px] text-text-color-secondary">
                 <div className="flex-1 min-w-0 leading-[16px]">{t(isFriend ? 'non-online-message' : 'non-friend-message')}</div>
                 <button
@@ -381,7 +383,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
                 />
               </div>
             )}
-            {target.isVerified && (
+            {target?.isVerified && (
               <div className={`${INFO_ROW_CLASS} gap-[5px]`}>
                 <div className="shrink-0 w-[17px] h-[16px] mt-px [image-rendering:auto] bg-[url('/official.svg')] bg-no-repeat bg-center bg-cover" />
                 <div dir="auto" className="truncate leading-[20px] text-text-color-quaternary">

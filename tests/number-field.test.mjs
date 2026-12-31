@@ -3,9 +3,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, createElement } from 'react';
 
-import { calls, draw, getDefaultServer, getDefaultUser, actions, store } from './window-stubs.mjs';
+import { calls, getDefaultServer, getDefaultUser, actions, openWindow, store } from './window-stubs.mjs';
 
-const { buildPopup } = await import('@/components/views/popups/popup-registry');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
 const { getDefaultChannel } = await import('@/utils/default');
 const { Permission } = await import('@/types');
@@ -53,7 +52,7 @@ const FIELDS = [
 async function openField(t, { type, name, key }) {
   saved.length = 0;
   store.dispatch(actions.setUser(getDefaultUser({ userId: 'me' })));
-  const page = await draw(t, createElement(SoundPlayerProvider, null, buildPopup(type, { type, data: WINDOWS[type].data }).node()));
+  const page = await openWindow(t, type, WINDOWS[type].data, (element) => createElement(SoundPlayerProvider, null, element));
 
   return {
     shown: () => Number(page.field(name).value || NaN),

@@ -8,12 +8,14 @@ import { RelationStatus } from '@/types';
 
 import * as Store from '@/store';
 
+import * as ipc from '@/main/ipc';
+
 import { openDirectMessage } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 import { useLoading } from '@/providers/Loading';
 
-import { useServerOf } from '@/hooks/useServerOf';
+import { useLoaded } from '@/hooks/useLoaded';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useFriendTabContextMenu } from '@/hooks/context-menus/useFriendTabContextMenu';
 
@@ -51,7 +53,7 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `friend-${friend.userId}`, shallowEqual);
 
   // Main Service leaves currentServerId null unless the friend shares it, so the App does not filter it again.
-  const friendCurrentServer = useServerOf(friend.currentServerId);
+  const friendCurrentServer = useLoaded(ipc.api.fetchServer, friend.currentServerId ? { serverId: friend.currentServerId } : null);
 
   const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: -1 }), [t]);
   const isOnline = friend.status === 'online';

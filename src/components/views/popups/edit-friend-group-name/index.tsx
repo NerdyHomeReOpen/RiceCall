@@ -7,23 +7,28 @@ import type * as Types from '@/types';
 
 import { editFriendGroup } from '@/actions';
 
+import { useLoaded } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+import { useAppSelector } from '@/hooks/useStore';
 
 type EditFriendGroupNamePopupProps = Types.PopupProps<'editFriendGroupName'>;
 
-const EditFriendGroupNamePopup: React.FC<EditFriendGroupNamePopupProps> = React.memo(({ id, friendGroup }) => {
+const EditFriendGroupNamePopup: React.FC<EditFriendGroupNamePopupProps> = React.memo(({ id, userId, friendGroupId }) => {
   const { t } = useTranslation();
-  const submitAndClose = usePopupSubmit(id);
-  const [friendGroupName, setFriendGroupName] = useState<string>(friendGroup.name);
-  const canSubmit = friendGroupName.trim().length > 0;
+  const heldFriendGroup = useAppSelector((state) => state.friendGroups.data.find((group) => group.friendGroupId === friendGroupId));
+  const friendGroup = useLoaded(ipc.api.fetchFriendGroup, { userId, friendGroupId }, heldFriendGroup);
+  const submitAndClose = usePopupSubmit(id, !!friendGroup);
+  const [typedName, setTypedName] = useState<string | null>(null);
+  const friendGroupName = typedName ?? friendGroup?.name ?? '';
+  const canSubmit = !!friendGroup && friendGroupName.trim().length > 0;
 
   const handleFriendGroupNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFriendGroupName(e.target.value);
+    setTypedName(e.target.value);
   };
 
   const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
-    submitAndClose(() => editFriendGroup(friendGroup.friendGroupId, { name: friendGroupName }));
+    submitAndClose(() => editFriendGroup(friendGroupId, { name: friendGroupName }));
   };
 
   const handleCloseButtonClick = () => {
@@ -32,7 +37,7 @@ const EditFriendGroupNamePopup: React.FC<EditFriendGroupNamePopupProps> = React.
 
   return (
     <div className="popup-wrapper">
-      <div className="popup-body">
+      <div className="popup-body" inert={!friendGroup}>
         <div className="dialog-form gap-0 px-[20px]">
           <div className="label">{t('please-input-friend-group-name')}</div>
           <input name="friend-group-name" className="field" type="text" value={friendGroupName} maxLength={32} onChange={handleFriendGroupNameChange} />

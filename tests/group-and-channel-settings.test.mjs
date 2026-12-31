@@ -48,6 +48,7 @@ const { default: ChannelSettingPopup } = await import('@/components/views/popups
 const { default: ServerSettingPopup } = await import('@/components/views/popups/server-setting');
 const { setUser, store } = await import('@/store');
 const { getDefaultChannel, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+const { settle, toOpenData } = await import('./window-records.mjs');
 const { Permission } = await import('@/types');
 const { Guest, Member, ChannelMod, ServerAdmin, ServerOwner } = Permission;
 const textOf = (node) => node.childNodes.map(textOf).join('') || node.nodeValue || node.textContent || '';
@@ -59,6 +60,7 @@ async function show(t, screen) {
   const container = document.body.appendChild(new Node(1, 'DIV'));
   const root = createRoot(container);
   await act(async () => root.render(createElement(Provider, { store }, createElement(ContextMenuProvider, null, screen))));
+  await act(settle);
 
   t.after(async () => {
     await act(async () => root.unmount());
@@ -82,13 +84,13 @@ const server = (level) =>
 
 const openServer = (t, level) => {
   store.dispatch(setUser(getDefaultUser({ userId: 'me' })));
-  return show(t, createElement(ServerSettingPopup, { id: 'serverSetting', server: server(level) }));
+  return show(t, createElement(ServerSettingPopup, { id: 'serverSetting', ...toOpenData('serverSetting', { server: server(level) }) }));
 };
 
 const openChannel = (t, level, channelId = 'channel', options = {}) => {
   store.dispatch(setUser(getDefaultUser({ userId: 'me' })));
   const channel = getDefaultChannel({ channelId, serverId: 'server', name: 'Channel', ...options });
-  return show(t, createElement(ChannelSettingPopup, { id: 'channelSetting', server: server(level), channel }));
+  return show(t, createElement(ChannelSettingPopup, { id: 'channelSetting', ...toOpenData('channelSetting', { server: server(level), channel }) }));
 };
 
 test('the settings of a group show the pages that a role may see, and let only admins change something', async (t) => {
@@ -258,7 +260,7 @@ test('a slogan from before the limit is shown in full, and another field is save
   const server = getDefaultServer({ serverId: 'server', name: 'Server', slogan, properties: { ...getDefaultServer().properties, serverPermissionLevel: ServerOwner } });
   store.dispatch(setUser(getDefaultUser({ userId: 'me' })));
   sent.length = 0;
-  const { all, field } = await show(t, createElement(ServerSettingPopup, { id: 'serverSetting', server }));
+  const { all, field } = await show(t, createElement(ServerSettingPopup, { id: 'serverSetting', ...toOpenData('serverSetting', { server }) }));
   assert.equal(field('slogan').value, slogan);
   assert.equal(Number(field('slogan').attributes.maxLength), SERVER_SLOGAN_MAX_LENGTH);
 

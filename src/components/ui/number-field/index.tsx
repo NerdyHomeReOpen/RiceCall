@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 
 interface NumberFieldProps {
   name: string;
-  value: number;
+  // Without one the field is empty.
+  value: number | undefined;
   min: number;
   max: number;
   className: string;
@@ -32,7 +33,7 @@ const NumberField: React.FC<NumberFieldProps> = React.memo(({ name, value, min, 
       type="number"
       className={className}
       // React compares a number by its value and would leave 012 as it is.
-      value={typedText ?? String(value)}
+      value={typedText ?? String(value ?? '')}
       min={min}
       max={max}
       disabled={isDisabled}

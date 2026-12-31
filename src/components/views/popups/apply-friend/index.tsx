@@ -7,6 +7,7 @@ import * as ipc from '@/main/ipc';
 
 import { openUserInfo, openCreateFriendGroup, sendFriendApplication, editFriendApplication } from '@/actions';
 
+import { useLoaded } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
@@ -16,18 +17,23 @@ import EditSection from './EditSection';
 
 type ApplyFriendPopupProps = Types.PopupProps<'applyFriend'>;
 
-const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, receiver, friendApplication }) => {
-  const submitAndClose = usePopupSubmit(id);
+const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, senderId, receiverId }) => {
+  const receiver = useLoaded(ipc.api.fetchUser, { userId: receiverId });
+  const friendApplication = useLoaded(ipc.api.fetchFriendApplication, { senderId, receiverId });
+  const isReady = !!receiver && friendApplication !== undefined;
+  const submitAndClose = usePopupSubmit(id, isReady);
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
-  const [section, setSection] = useState<number>(friendApplication ? 1 : 0);
+  const [chosenSection, setChosenSection] = useState<number | null>(null);
   const [friendGroupId, setFriendGroupId] = useState<Types.MyFriendGroup['friendGroupId']>('');
-  const [applicationDescription, setApplicationDescription] = useState<Types.FriendApplication['description']>(friendApplication?.description || '');
+  const [typedDescription, setTypedDescription] = useState<string | null>(null);
+  const applicationDescription = typedDescription ?? friendApplication?.description ?? '';
+  const section = chosenSection ?? (isReady && friendApplication ? 1 : 0);
   const isSendSection = section === 0;
   const isSentSection = section === 1;
   const isEditSection = section === 2;
 
   const handleReceiverNameClick = () => {
-    openUserInfo(receiver.userId);
+    openUserInfo(receiverId);
   };
 
   const handleCreateFriendGroupButtonClick = () => {
@@ -35,7 +41,7 @@ const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, rece
   };
 
   const handleApplicationDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setApplicationDescription(e.target.value);
+    setTypedDescription(e.target.value);
   };
 
   const handleFriendGroupIdChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -43,15 +49,15 @@ const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, rece
   };
 
   const handleModifyButtonClick = () => {
-    setSection(2);
+    setChosenSection(2);
   };
 
   const handleSubmitClick = () => {
-    submitAndClose(() => sendFriendApplication(receiver.userId, { description: applicationDescription }, friendGroupId || null));
+    submitAndClose(() => sendFriendApplication(receiverId, { description: applicationDescription }, friendGroupId || null));
   };
 
   const handleSubmitEditButtonClick = () => {
-    submitAndClose(() => editFriendApplication(receiver.userId, { description: applicationDescription }));
+    submitAndClose(() => editFriendApplication(receiverId, { description: applicationDescription }));
   };
 
   const handleConfirmButtonClick = () => {
@@ -66,6 +72,7 @@ const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, rece
     <div className="popup-wrapper">
       {isSendSection && (
         <SendSection
+          isReady={isReady}
           receiver={receiver}
           friendGroups={friendGroups}
           friendGroupId={friendGroupId}
@@ -78,8 +85,10 @@ const ApplyFriendPopup: React.FC<ApplyFriendPopupProps> = React.memo(({ id, rece
           onCancelButtonClick={handleCancelButtonClick}
         />
       )}
-      {isSentSection && <SentSection receiver={receiver} onReceiverNameClick={handleReceiverNameClick} onModifyButtonClick={handleModifyButtonClick} onConfirmButtonClick={handleConfirmButtonClick} />}
-      {isEditSection && (
+      {isSentSection && receiver && (
+        <SentSection receiver={receiver} onReceiverNameClick={handleReceiverNameClick} onModifyButtonClick={handleModifyButtonClick} onConfirmButtonClick={handleConfirmButtonClick} />
+      )}
+      {isEditSection && receiver && (
         <EditSection
           receiver={receiver}
           applicationDescription={applicationDescription}

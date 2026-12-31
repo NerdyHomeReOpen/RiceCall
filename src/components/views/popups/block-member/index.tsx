@@ -7,16 +7,18 @@ import * as ipc from '@/main/ipc';
 
 import { blockMemberFromServer } from '@/actions';
 
+import { useLoaded } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 type BlockMemberPopupProps = Types.PopupProps<'blockMember'>;
 
-const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serverId, member }) => {
+const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, userId, serverId }) => {
   const { t } = useTranslation();
-  const submitAndClose = usePopupSubmit(id);
+  const member = useLoaded(ipc.api.fetchMember, { userId, serverId });
+  const submitAndClose = usePopupSubmit(id, !!member);
 
   const handleConfirmButtonClick = () => {
-    submitAndClose(() => blockMemberFromServer(member.userId, serverId, -1));
+    submitAndClose(() => blockMemberFromServer(userId, serverId, -1));
   };
 
   const handleCloseButtonClick = () => {
@@ -29,7 +31,7 @@ const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serv
         <div className="dialog-form gap-0 justify-center-safe px-0 pt-0">
           <div className="dialog-question gap-[13px]">
             <div className="dialog-icon alert" />
-            <div className="label shrink min-w-0">{t('confirm-block-user', { '0': member.properties.nickname || member.name })}</div>
+            <div className="label shrink min-w-0">{t('confirm-block-user', { '0': member?.properties.nickname || member?.name || '' })}</div>
           </div>
           <div className="label ml-[144px] py-[3px]">{t('block-type')}</div>
           <div className="flex items-center w-fit min-w-[120px] h-[22px] ml-[144px]">
@@ -43,7 +45,7 @@ const BlockMemberPopup: React.FC<BlockMemberPopupProps> = React.memo(({ id, serv
         </div>
       </div>
       <div className="popup-footer small pb-0">
-        <div className="button" onClick={handleConfirmButtonClick}>
+        <div className={`button ${member ? '' : 'disabled'}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
         <div className="button" onClick={handleCloseButtonClick}>

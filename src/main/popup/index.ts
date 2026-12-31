@@ -3,20 +3,9 @@ import type * as Types from '@/types';
 import { modules } from '@/main/modules';
 
 export const initialData = {
-  // Calls back with null while the data is still being read, and again when it is there. Listens before it asks, so nothing is lost in between.
-  onReceive: (id: string, callback: (data: unknown | null) => void): (() => void) => {
-    let isThere = false;
-
-    const take = () => {
-      if (isThere) return;
-      const data = modules.default.getInitialData(id);
-      isThere = data !== null;
-      callback(data);
-    };
-
-    const unsubscribe = modules.default.listen('initial-data-ready', take);
-    take();
-    return unsubscribe;
+  // What the window with this ID was opened with.
+  get: (id: string): unknown => {
+    return modules.default.getInitialData(id);
   },
 };
 
@@ -39,7 +28,7 @@ export const directMessages = {
 
 export const popup = {
   open: async <T extends Types.PopupType>(type: T, id: string, ...[initialData, shouldForce]: Types.PopupOpenArgs<T>): Promise<unknown> => {
-    return await modules.default.openPopup(type, id, initialData ?? ({} as Types.PopupOpenData<T>), shouldForce);
+    return await modules.default.openPopup(type, id, initialData ?? ({} as Types.PopupInitialData[T]), shouldForce);
   },
   openRequest: async ({ type, id, initialData, shouldForce }: Types.PopupOpenRequest): Promise<unknown> => {
     return await modules.default.openPopup(type, id, initialData, shouldForce);

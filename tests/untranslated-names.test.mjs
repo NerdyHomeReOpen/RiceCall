@@ -85,6 +85,7 @@ const { buildPopup } = await import('@/components/views/popups/popup-registry');
 const { deleteChannel } = await import('@/actions');
 const { setChannelEvents, setChannels, setCurrentChannel, setCurrentServer, setUser, store } = await import('@/store');
 const { getDefaultChannel, getDefaultFriendGroup, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+const { toOpenData } = await import('./window-records.mjs');
 const { startI18n } = await import('@/utils/i18n');
 
 await startI18n('zh-TW', async ({ locale, namespace }) => ({ ok: true, data: LOCALES[locale]?.[namespace] ?? {} }), [initReactI18next]);
@@ -135,13 +136,16 @@ const NAMED_POPUPS = {
 const VERSIONS = {
   web: async (t, type, data) => {
     const container = await show(t, createElement(InAppPopupProvider));
-    await perform(() => eventEmitter.emit('open-popup', type, type, data));
+    await perform(() => eventEmitter.emit('open-popup', type, type, toOpenData(type, data)));
+    await act(settle);
     return container;
   },
   desktop: async (t, type, data) => {
-    initialData = data;
+    initialData = toOpenData(type, data);
     window.location.search = `?type=${type}&id=${type}`;
-    return await show(t, createElement(PopupPage));
+    const container = await show(t, createElement(PopupPage));
+    await act(settle);
+    return container;
   },
 };
 
@@ -173,12 +177,21 @@ for (const [version, open] of Object.entries(VERSIONS)) {
   });
 }
 
-test('the user info popup, which shows no title bar, has the name as its title too', () => {
-  for (const name of NAMES) assert.equal(buildPopup('userInfo', { type: 'userInfo', data: NAMED_POPUPS.userInfo(name) }).getTitle(translate), name);
+test('the user info popup, which shows no title bar, has the name as its title too', async (t) => {
+  for (const name of NAMES) {
+    const container = await VERSIONS.web(t, 'userInfo', NAMED_POPUPS.userInfo(name));
+    await perform(() => eventEmitter.emit('minimize-popup', 'userInfo'));
+    assert.equal(textOf(container.find((node) => node.nodeName === 'BUTTON' && node.attributes['data-tooltip'] === name)), name);
+  }
 });
 
-test('a popup for something without a name has its general title', () => {
-  assert.equal(buildPopup('channelSetting', { type: 'channelSetting', data: NAMED_POPUPS.channelSetting('') }).getTitle(translate), '編輯頻道');
+test('a popup has no title until it knows the name, and its general one for something without a name', () => {
+  const { getTitle } = buildPopup('channelSetting', { type: 'channelSetting', data: {} });
+
+  assert.deepEqual(
+    [null, '', 'Room'].map((name) => getTitle(translate, name)),
+    ['', '編輯頻道', 'Room'],
+  );
 });
 
 test('the button of a minimised popup shows the name as it was typed', async (t) => {

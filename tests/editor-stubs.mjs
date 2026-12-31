@@ -115,6 +115,7 @@ const { default: DirectMessagePopup } = await import('@/components/views/popups/
 const { default: ContextMenuProvider } = await import('@/providers/ContextMenu');
 const { setCurrentChannel, setCurrentServer, setUser, store } = await import('@/store');
 const { getDefaultChannel, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+const { settle, toOpenData } = await import('./window-records.mjs');
 
 store.dispatch(setUser(getDefaultUser({ userId: 'me' })));
 store.dispatch(setCurrentServer(getDefaultServer({ serverId: 'server', properties: { serverPermissionLevel: 5 } })));
@@ -162,7 +163,7 @@ const BOXES = {
   announcement: () => createElement(AnnouncementEditor, { announcement, hasVideoField: true, onChange: handleAnnouncementChange }),
   serverAnnouncement: () => createElement(AnnouncementEditor, { announcement, onChange: handleAnnouncementChange }),
   message: () => createElement(MessageInputBox),
-  directMessage: () => createElement(DirectMessagePopup, { id: 'directMessage-other', target }),
+  directMessage: () => createElement(DirectMessagePopup, { id: 'directMessage-other', ...toOpenData('directMessage', { target }) }),
 };
 
 let target = getDefaultUser({ userId: 'other' });
@@ -180,6 +181,7 @@ export async function openBox(t, name, content = '') {
   changeCount = 0;
   sent = [];
   await act(async () => root.render(createElement(Provider, { store }, createElement(ContextMenuProvider, null, BOXES[name]()))));
+  await act(settle);
 
   t.after(async () => {
     await act(async () => root.unmount());

@@ -1,8 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
-
-import type { ApiFailure } from '@/shared/http';
 
 import type * as Types from '@/types';
 import { Permission } from '@/types';
@@ -11,16 +9,17 @@ import * as ipc from '@/main/ipc';
 
 import { editServer } from '@/actions';
 
+import { useLoadedServer } from '@/hooks/useLoaded';
 import { useLoadedList } from '@/hooks/useLoadedList';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
+import { useWindowName } from '@/hooks/useWindowName';
 
 import AnnouncementSettingPage from '@/components/features/announcement-setting-page';
 
 import { checkAnnouncementSize } from '@/utils/announcement-size';
 import { applyEntityUpdate } from '@/utils/entity-update';
 import { getCountedTitle } from '@/utils/language';
-import { showFailure } from '@/utils/show-failure';
 import { objectDiff } from '@/utils';
 
 import AccessPermissionPage from './AccessPermissionPage';
@@ -32,9 +31,10 @@ import ServerInfoPage from './ServerInfoPage';
 type Page = 'info' | 'announcement' | 'member-management' | 'access-permission' | 'member-application' | 'blacklist';
 type ServerSettingPopupProps = Types.PopupProps<'serverSetting'>;
 
-const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, server: serverData }) => {
+const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, userId, serverId }) => {
   const { t } = useTranslation();
-  const submitAndClose = usePopupSubmit(id);
+  const savedServer = useLoadedServer(userId, serverId);
+  const submitAndClose = usePopupSubmit(id, !!savedServer);
 
   const user = useAppSelector(
     (state) => ({
@@ -44,31 +44,26 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
     shallowEqual,
   );
 
-  const [server, setServer] = useState<Types.Server>(serverData);
+  const [changes, setChanges] = useState<Partial<Types.Server>>({});
+  const server = useMemo(() => savedServer && { ...savedServer, ...changes }, [savedServer, changes]);
+  const target = useMemo(() => ({ serverId }), [serverId]);
   const [activePage, setActivePage] = useState<Page>('info');
   const [isUploadingAvatar, setIsUploadingAvatar] = useState<boolean>(false);
-  const hasShownFailureRef = useRef<boolean>(false);
-  const { serverId } = serverData;
-  const permissionLevel = Math.max(user.globalPermissionLevel, serverData.properties.serverPermissionLevel);
+
+  // What the user may do in one of their own groups is known before the group is read. For any other group, the window begins as the one of somebody who may only look at it.
+  const ownServer = useAppSelector((state) => state.servers.data.find((s) => s.serverId === serverId));
+
+  const permissionLevel = Math.max(user.globalPermissionLevel, (savedServer ?? ownServer)?.properties.serverPermissionLevel ?? Permission.Guest);
   const isReadOnly = permissionLevel < Permission.ServerAdmin;
-  const canSubmit = server.name.trim().length > 0 && !isUploadingAvatar;
+  const canSubmit = !!server && server.name.trim().length > 0 && !isUploadingAvatar;
   const readServerMembers = useCallback(() => ipc.api.fetchServerMembers({ serverId }), [serverId]);
   const readMemberApplications = useCallback(() => ipc.api.fetchMemberApplications({ serverId }), [serverId]);
-
-  // Both lists usually fail for the same reason.
-  const handleListFailure = useCallback((failure: ApiFailure) => {
-    if (hasShownFailureRef.current) return;
-    hasShownFailureRef.current = true;
-    showFailure(failure);
-  }, []);
-
-  const { items: serverMembers, update: updateServerMembers } = useLoadedList({ isNeeded: permissionLevel >= Permission.Member, read: readServerMembers, onFailure: handleListFailure });
+  const { items: serverMembers, update: updateServerMembers } = useLoadedList({ isNeeded: permissionLevel >= Permission.Member, read: readServerMembers });
 
   // Main Service shows a server's member applications to its admins only.
   const { items: memberApplications, update: updateMemberApplications } = useLoadedList({
     isNeeded: permissionLevel >= Permission.ServerAdmin,
     read: readMemberApplications,
-    onFailure: handleListFailure,
   });
 
   const members = useMemo(
@@ -98,9 +93,10 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   };
 
   const tabs = getTabs();
+  useWindowName(savedServer?.name);
 
   const handleServerChange = (update: Partial<Types.Server>) => {
-    setServer((prev) => ({ ...prev, ...update }));
+    setChanges((prev) => ({ ...prev, ...update }));
   };
 
   const handleAnnouncementChange = (announcement: string) => {
@@ -108,8 +104,8 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   };
 
   const handleSaveButtonClick = () => {
-    if (!canSubmit || !checkAnnouncementSize(server.announcement)) return;
-    submitAndClose(() => editServer(server.serverId, objectDiff(server, serverData)));
+    if (!savedServer || !canSubmit || !checkAnnouncementSize(server.announcement)) return;
+    submitAndClose(() => editServer(serverId, objectDiff<Types.Server>(server, savedServer)));
   };
 
   const handleCloseButtonClick = () => {
@@ -173,6 +169,7 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
         </div>
         <ServerInfoPage
           isVisible={activePage === 'info'}
+          serverId={serverId}
           server={server}
           isReadOnly={isReadOnly}
           isUploading={isUploadingAvatar}
@@ -180,16 +177,18 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
           onServerChange={handleServerChange}
         />
         <AnnouncementSettingPage
+          // The editor takes what it starts with, so it starts again once that is there.
+          key={server ? 'loaded' : 'empty'}
           isVisible={activePage === 'announcement'}
-          announcement={server.announcement}
-          isReadOnly={isReadOnly}
-          targetServerId={server.serverId}
+          announcement={server?.announcement ?? ''}
+          isReadOnly={isReadOnly || !server}
+          targetServerId={serverId}
           onAnnouncementChange={handleAnnouncementChange}
         />
-        <MemberManagementPage isVisible={activePage === 'member-management'} user={user} server={server} members={members} permissionLevel={permissionLevel} />
+        <MemberManagementPage isVisible={activePage === 'member-management'} user={user} server={target} members={members} permissionLevel={permissionLevel} />
         <AccessPermissionPage isVisible={activePage === 'access-permission'} server={server} isReadOnly={isReadOnly} onServerChange={handleServerChange} />
-        <MemberApplicationPage isVisible={activePage === 'member-application'} user={user} server={server} applications={memberApplications} permissionLevel={permissionLevel} />
-        <BlacklistPage isVisible={activePage === 'blacklist'} server={server} members={blockedMembers} permissionLevel={permissionLevel} />
+        <MemberApplicationPage isVisible={activePage === 'member-application'} user={user} server={target} applications={memberApplications} permissionLevel={permissionLevel} />
+        <BlacklistPage isVisible={activePage === 'blacklist'} server={target} members={blockedMembers} permissionLevel={permissionLevel} />
       </div>
       <div className="popup-footer setting h-[41px] pb-px px-[30px]">
         {!isReadOnly && (
