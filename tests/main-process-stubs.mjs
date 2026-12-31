@@ -55,6 +55,15 @@ export const screen = {
 
 function createElectron(record, folder, lastAccount) {
   const windows = new Set();
+
+  // From the back to the front, whatever the level. A new window is in front of the older ones.
+  const stack = [];
+
+  const putInFront = (window) => {
+    if (stack.includes(window)) stack.splice(stack.indexOf(window), 1);
+    stack.push(window);
+  };
+
   const requestHandlers = [];
   const openedLinks = [];
   const invokeHandlers = new Map();
@@ -107,7 +116,9 @@ function createElectron(record, folder, lastAccount) {
       const { scale = 1 } = screen.workAreas.find((area) => x >= area.x && x < area.x + area.width) ?? {};
 
       this.bounds = { x, y, width: width * scale, height: height * scale };
+      this.isOnTop = !!options.alwaysOnTop;
       windows.add(this);
+      putInFront(this);
       app.emit('web-contents-created', {}, this.webContents);
       return withDefaults(this);
     }
@@ -117,9 +128,35 @@ function createElectron(record, folder, lastAccount) {
     }
 
     static getAllWindows = () => [...windows];
+
+    // What the user sees, from the front to the back.
+    static getShownWindows = () =>
+      stack
+        .filter((window) => windows.has(window) && window.isShown)
+        .reverse()
+        .sort((a, b) => Number(b.isOnTop) - Number(a.isOnTop));
+
     static fromWebContents = (webContents) => [...windows].find((window) => window.webContents === webContents) ?? null;
-    show = () => void (this.isShown = true);
-    showInactive = this.show;
+
+    show = () => {
+      putInFront(this);
+      this.showInactive();
+    };
+
+    // Without the focus a window appears where it is among the others.
+    showInactive = () => {
+      this.isShown = true;
+      this.emit('show');
+    };
+
+    moveTop = () => putInFront(this);
+
+    // As on Windows: the window goes in front of the others of its new level.
+    setAlwaysOnTop = (isOnTop) => {
+      this.isOnTop = isOnTop;
+      putInFront(this);
+    };
+
     hide = () => void (this.isShown = false);
     isVisible = () => this.isShown;
     isMinimized = () => this.isIconic;
@@ -398,6 +435,7 @@ export async function startApp(
     dialog: electron.dialog,
     openedLinks: electron.openedLinks,
     windows: () => electron.BrowserWindow.getAllWindows(),
+    shownWindows: () => electron.BrowserWindow.getShownWindows(),
     authWindow: main.authWindow,
     quitApp: main.quitApp,
     loadPage,

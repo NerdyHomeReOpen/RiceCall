@@ -1,5 +1,6 @@
 import path from 'path';
 import { spawn } from 'child_process';
+import type { WebContents } from 'electron';
 import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net, session } from 'electron';
 import { pathToFileURL } from 'url';
 import type { ProgressInfo, UpdateInfo } from 'electron-updater';
@@ -533,6 +534,27 @@ export function showMainWindow(shouldFocus = false): void {
   else mainWindow.showInactive();
 
   if (shouldMaximize && !isWindowMaximized(mainWindow)) maximizeWindow(mainWindow);
+
+  // After a login the main window covers what was open before, such as the window about RiceCall.
+  if (!shouldFocus) bringPopupsToFront();
+}
+
+function getOpenPopups(): BrowserWindow[] {
+  return Object.values(popups).filter((popup) => !popup.isDestroyed());
+}
+
+// Without the focus, which can be in another program. A window that is not ready yet would appear behind the main window.
+function bringPopupsToFront(): void {
+  for (const popup of getOpenPopups()) {
+    if (popup.isVisible()) popup.moveTop();
+    else popup.once('show', () => popup.moveTop());
+  }
+}
+
+// On Windows a window whose level changes goes in front of the others there: first the main window, and last the one in which the user has changed the setting.
+export function setAlwaysOnTop(isEnabled: boolean, changedIn: WebContents): void {
+  const openPopups = getOpenPopups().sort((a, b) => Number(a.webContents === changedIn) - Number(b.webContents === changedIn));
+  for (const window of [mainWindow, ...openPopups]) window?.setAlwaysOnTop(isEnabled);
 }
 
 export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
@@ -610,6 +632,8 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     title: fullTitle,
     width: size.width,
     height: size.height,
+    // On a lower level it would open behind the main window.
+    alwaysOnTop: store.get('isAlwaysOnTop'),
     minWidth: size.width,
     minHeight: size.height,
     thickFrame: true,
