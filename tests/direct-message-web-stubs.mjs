@@ -36,6 +36,7 @@ Object.defineProperty(Node.prototype, 'scrollHeight', {
 Node.prototype.scrollTo = function ({ top }) {
   this.scrollTop = Math.max(0, Math.min(top, this.scrollHeight - this.clientHeight));
   this.scrolls = (this.scrolls ?? 0) + 1;
+  this.dispatch('scroll');
 };
 
 process.env.MAIN_SERVICE_URL = 'https://api.example';

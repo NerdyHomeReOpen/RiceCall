@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
@@ -11,11 +11,10 @@ import * as Store from '@/store';
 
 import { openServerApp, openChannelEvent, openServerAnnouncement } from '@/actions';
 
-import { MESSAGE_VIEWER_DEVIATION } from '@/constants';
-
 import { useWebRTC } from '@/providers/WebRTC';
 import { useContextMenu } from '@/providers/ContextMenu';
 
+import { useMessageArea } from '@/hooks/useMessageArea';
 import { useResizeHandle } from '@/hooks/useResizeHandle';
 import { useAppSelector, useAppDispatch } from '@/hooks/useStore';
 import { useAnnouncementAreaContextMenu } from '@/hooks/context-menus/useAnnouncementAreaContextMenu';
@@ -73,13 +72,11 @@ const ServerPageContent: React.FC = React.memo(() => {
   const isRecording = useAppSelector((state) => state.webrtc.isRecording, shallowEqual);
   const recordTime = useAppSelector((state) => state.webrtc.recordTime, shallowEqual);
   const centralAreaRef = useRef<HTMLDivElement>(null);
-  const messageAreaRef = useRef<HTMLDivElement>(null);
+  const { messageAreaRef, unreadMessageCount, handleScroll, scrollToEnd } = useMessageArea(channelMessages, user.userId);
   const centralAreaWidthHandle = useResizeHandle(centralAreaRef, 'width');
   const centralAreaHeightHandle = useResizeHandle(centralAreaRef, 'height');
   const [isActionMessageVisible, setIsActionMessageVisible] = useState<boolean>(false);
   const [channelUIMode, setChannelUIMode] = useState<Types.ChannelUIMode>('three-line');
-  const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
-  const [unreadMessageCount, setUnreadMessageCount] = useState<number>(0);
   const [isWidgetExpanded, setIsWidgetExpanded] = useState(false);
   const [centralAreaMode, setCentralAreaMode] = useState<'none' | 'announcement' | 'show'>('announcement');
 
@@ -104,23 +101,6 @@ const ServerPageContent: React.FC = React.memo(() => {
   const isCentralAreaShowMode = centralAreaMode === 'show';
   const isChannelUIClassicMode = channelUIMode === 'classic' || (channelUIMode === 'auto' && isCentralAreaAnnouncementMode);
   const isChannelUIThreeLineMode = channelUIMode === 'three-line' || (channelUIMode === 'auto' && isCentralAreaShowMode);
-
-  const clearUnreadMessageNotification = () => {
-    setIsAtBottom(true);
-    setUnreadMessageCount(0);
-  };
-
-  const scrollToBottom = useCallback(() => {
-    if (!messageAreaRef.current) return;
-    messageAreaRef.current.scrollTo({ top: messageAreaRef.current.scrollHeight, behavior: 'smooth' });
-    clearUnreadMessageNotification();
-  }, []);
-
-  const handleScroll = () => {
-    if (!messageAreaRef.current) return;
-    const isBottom = messageAreaRef.current.scrollHeight - messageAreaRef.current.scrollTop - messageAreaRef.current.clientHeight <= MESSAGE_VIEWER_DEVIATION;
-    setIsAtBottom(isBottom);
-  };
 
   const handleWidgetAnnouncementClick = () => {
     if (isCentralAreaAnnouncementMode) setCentralAreaMode('none');
@@ -159,10 +139,6 @@ const ServerPageContent: React.FC = React.memo(() => {
     showContextMenu(x, y, 'right-bottom', buildAnnouncementAreaContextMenu());
   };
 
-  const handleUnreadMessageAlertClick = () => {
-    clearUnreadMessageNotification();
-  };
-
   const handleWidgetMoreButtonClick = () => {
     setIsWidgetExpanded(true);
   };
@@ -193,10 +169,6 @@ const ServerPageContent: React.FC = React.memo(() => {
   }, [currentServer.serverId, currentServer.announcement]);
 
   useEffect(() => {
-    if (isAtBottom) setUnreadMessageCount(0);
-  }, [isAtBottom]);
-
-  useEffect(() => {
     const onPointerDown = (e: MouseEvent) => {
       if (!(e.target as HTMLElement).closest('.widget-bar')) {
         setIsWidgetExpanded(false);
@@ -206,28 +178,6 @@ const ServerPageContent: React.FC = React.memo(() => {
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, []);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') scrollToBottom();
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [scrollToBottom]);
-
-  useEffect(() => {
-    if (!messageAreaRef.current || channelMessages.length === 0) return;
-    const lastMessage = channelMessages[channelMessages.length - 1];
-    const isBottom = messageAreaRef.current.scrollHeight - messageAreaRef.current.scrollTop - messageAreaRef.current.clientHeight <= MESSAGE_VIEWER_DEVIATION;
-    const isSelfOrNonGeneralMessage = lastMessage.type !== 'general' || lastMessage.sender.userId === user.userId;
-
-    if (isBottom || isSelfOrNonGeneralMessage) {
-      setTimeout(() => scrollToBottom(), 50);
-    } else {
-      setUnreadMessageCount((prev) => prev + 1);
-    }
-  }, [channelMessages, user.userId, scrollToBottom]);
 
   useEffect(() => {
     const changeChannelUIMode = (channelUIMode: Types.ChannelUIMode) => {
@@ -311,7 +261,7 @@ const ServerPageContent: React.FC = React.memo(() => {
           >
             <MessageContent messages={channelMessages} isChannelLog />
             <div className="min-h-[10px]" />
-            <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={handleUnreadMessageAlertClick} />
+            <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={scrollToEnd} />
           </div>
           <div className={`relative flex max-h-[50%] px-[10px] pb-[9px] ${isChannelUIThreeLineMode ? 'min-h-[79px] pt-[10px]' : 'min-h-[75px] pt-[5px]'}`}>
             <div className="note-box absolute bottom-full left-0 flex w-full min-h-[32px] pt-[5px] pr-[2px] pl-[4px]" style={!isActionMessageVisible ? { display: 'none' } : {}}>
