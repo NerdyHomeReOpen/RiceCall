@@ -155,13 +155,6 @@ export type SharedServer = Server & {
   properties: Pick<UserServer, 'isOwned' | 'serverPermissionLevel' | 'contribution'>;
 };
 
-// A user's recent, joined and favorite servers as their share settings allow; a list is null when that user does not share it (GET /shared-servers).
-export type SharedServerLists = {
-  recentServers: SharedServer[] | null;
-  joinedServers: SharedServer[] | null;
-  favoriteServers: SharedServer[] | null;
-};
-
 // A server on the home page recommendation list with its tags and online count; public, no sign-in needed.
 export type RecommendServer = Server &
   Pick<table_recommend_servers, 'tags'> & {

@@ -21,7 +21,7 @@ import type {
   RecommendServer,
   Server,
   ServerMember,
-  SharedServerLists,
+  SharedServer,
   User,
 } from './entities';
 import type { Get, HttpBody, HttpData, HttpGetPath, HttpPostPath, HttpQuery, Post } from './http';
@@ -106,10 +106,13 @@ export type MainServiceHttp = {
   '/recommend-servers': Get<{ region?: string }, RecommendServer[]>;
   '/server': Get<{ userId?: string; serverId: string }, MyServer | Server | null>;
   '/servers': Get<{ userId: string }, MyServer[]>;
+  // Anyone signed in reads the three lists of a user's profile; null when that user does not share the list.
+  '/servers/recent': Get<{ userId: string }, SharedServer[] | null>;
+  '/servers/joined': Get<{ userId: string }, SharedServer[] | null>;
+  '/servers/favorite': Get<{ userId: string }, SharedServer[] | null>;
   '/server/search': Get<{ query: string }, Server[]>;
   '/server-members': Get<{ serverId: string }, Member[]>;
   '/server-online-members': Get<{ serverId: string }, OnlineMember[]>;
-  '/shared-servers': Get<{ userId: string }, SharedServerLists>;
   '/user': Get<{ userId: string }, MyUser | User | null>;
   '/user-setting': Get<{ userId: string }, MyUserSetting | null>;
   '/user/search': Get<{ query: string }, User[]>;
