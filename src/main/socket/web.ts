@@ -3,7 +3,7 @@ import { io } from 'socket.io-client';
 
 import type { ApiResult } from '@/shared/http';
 
-import { setToken, renewRejectedToken } from '@/api';
+import { setToken, getToken, renewRejectedToken } from '@/api';
 
 import type * as Types from '@/types';
 
@@ -18,7 +18,7 @@ import { loginToken } from '@/main/auth/web';
 import { createPopup } from '@/main/web';
 
 import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
-import { handshakeQuery } from './handshake';
+import { giveHandshake } from './handshake';
 import { createNetworkRetry } from './network-retry';
 
 const openError = (dialog: FailureDialog): void => void createPopup('dialogError', 'dialogError', dialog, true);
@@ -44,8 +44,8 @@ function sendHeartbeat() {
   });
 }
 
-export function connectSocket(token: string): void {
-  if (!token) return;
+export function connectSocket(): void {
+  if (!getToken()) return;
   if (socket) disconnectSocket();
   seq = 0;
 
@@ -56,7 +56,7 @@ export function connectSocket(token: string): void {
     reconnectionDelayMax: RECONNECT_DELAY_MAX_MS,
     timeout: 10000,
     autoConnect: false,
-    query: handshakeQuery(token),
+    auth: giveHandshake,
   });
 
   const current = socket;
@@ -71,7 +71,6 @@ export function connectSocket(token: string): void {
   });
 
   socket.on('tokenUpdate', ({ token: newToken }: { token: string }) => {
-    setSocketToken(newToken);
     loginToken.renew(newToken);
     setToken(newToken);
     new Logger('SOCKET').info('Token refreshed');
@@ -116,11 +115,6 @@ export function connectSocket(token: string): void {
   });
 
   if (isReceiving) socket.connect();
-}
-
-// Reconnects use the query of the first connection, so a renewed token must replace it.
-export function setSocketToken(token: string): void {
-  if (socket) socket.io.opts.query = handshakeQuery(token);
 }
 
 export function disconnectSocket(): void {

@@ -2,6 +2,7 @@
 import { registerHooks } from 'node:module';
 
 import { json } from './api-stubs.mjs';
+import { readHandshake } from './handshake-stub.mjs';
 import './dom-stubs.mjs';
 
 const SOURCE = new URL('../src/', import.meta.url).href;
@@ -57,6 +58,7 @@ export function openTab(t, { token = '', env = 'prod', values = new Map(), strin
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const requests = [];
   const connections = [];
+  const handshakes = [];
   const receivers = new Map();
   let listeners = [];
 
@@ -73,9 +75,17 @@ export function openTab(t, { token = '', env = 'prod', values = new Map(), strin
   window.removeEventListener = (_, listener) => void (listeners = listeners.filter((entry) => entry.listener !== listener));
 
   globalThis.webPageStubs = {
-    connect: (_, { query }) => {
-      const manager = { opts: { query }, on: noop };
-      return { io: manager, on: (event, listener) => void receivers.set(event, listener), emit: noop, connect: () => void connections.push(manager.opts.query.token), disconnect: noop };
+    connect: (_, options) => {
+      const manager = { opts: options, on: noop };
+
+      const connect = () => {
+        const handshake = readHandshake(manager.opts);
+        handshakes.push(handshake);
+        connections.push(handshake.auth?.token);
+      };
+
+      tab.breakConnection = connect;
+      return { io: manager, on: (event, listener) => void receivers.set(event, listener), emit: noop, connect, disconnect: noop };
     },
   };
 
@@ -84,6 +94,7 @@ export function openTab(t, { token = '', env = 'prod', values = new Map(), strin
   const tab = {
     requests,
     connections,
+    handshakes,
     settle,
     // What Main Service sends over the connection.
     receive: (event, data) => receivers.get(event)(data),

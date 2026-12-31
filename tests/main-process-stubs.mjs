@@ -2,6 +2,8 @@
 import { EventEmitter } from 'node:events';
 import { registerHooks } from 'node:module';
 
+import { readHandshake } from './handshake-stub.mjs';
+
 const STUBS = {
   'electron': 'export const { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, screen, session, shell, Tray } = globalThis.mainProcessStubs.electron;',
   'electron-updater': 'export default { autoUpdater: globalThis.mainProcessStubs.autoUpdater };',
@@ -10,7 +12,7 @@ const STUBS = {
   'electron-log': 'export default { initialize() {}, transports: { file: {} }, functions: {} };',
   'electron-audio-loopback-josh': 'export const initMain = () => {};',
   'discord-rpc': 'export default globalThis.mainProcessStubs.DiscordRPC;',
-  'socket.io-client': 'export const io = () => globalThis.mainProcessStubs.socket;',
+  'socket.io-client': 'export const io = (...args) => globalThis.mainProcessStubs.open(...args);',
 };
 
 const SOURCE = new URL('../src/', import.meta.url).href;
@@ -276,6 +278,7 @@ export async function startApp(
   Object.assign(screen, { workAreas, pixelRatio });
   const electron = createElectron(record, folder, lastAccount);
   electron.app.isPackaged = isPackaged;
+  const handshakes = [];
 
   // As in Socket.IO: a connection that is lost begins again by itself, unlike one that was closed with disconnect.
   const socket = Object.assign(new EventEmitter(), {
@@ -295,6 +298,7 @@ export async function startApp(
       if (socket.connected || server === 'unreachable') return;
       socket.connected = true;
       socket.connections++;
+      handshakes.push(readHandshake(socket.io.opts));
       receive('connect');
     },
     timeout: () => ({ emit: noop }),
@@ -352,11 +356,16 @@ export async function startApp(
     set = (key, value) => void (this.data[key] = value);
   }
 
-  globalThis.mainProcessStubs = { electron, autoUpdater, Store, DiscordRPC: { register: noop, Client: DiscordClient }, socket };
+  const open = (_, options) => {
+    socket.io.opts = options;
+    return socket;
+  };
+
+  globalThis.mainProcessStubs = { electron, autoUpdater, Store, DiscordRPC: { register: noop, Client: DiscordClient }, open, socket };
   const start = `start=${++starts}`;
   const main = await import(`../src/main/electron.ts?${start}`);
   const { setToken } = await import(`../src/api/index.ts?${start}`);
-  const { login: loginByHand, loginToken, logout } = await import(`../src/main/auth/electron.ts?${start}`);
+  const { login: loginByHand, loginToken, logout, renewToken } = await import(`../src/main/auth/electron.ts?${start}`);
   const { connectSocket } = await import(`../src/main/socket/electron.ts?${start}`);
   const { runStartupUpdate } = await import(`../src/main/app-update/electron.ts?${start}`);
   electron.app.emit('ready');
@@ -367,7 +376,7 @@ export async function startApp(
   const login = () => {
     loginToken.start(token, true);
     setToken(token);
-    connectSocket(token);
+    connectSocket();
     main.setTrayDetail(true);
   };
 
@@ -393,6 +402,9 @@ export async function startApp(
     quitApp: main.quitApp,
     loadPage,
     countConnections: () => socket.connections,
+    handshakes,
+    // The connection is lost, and Socket.IO begins a new one.
+    breakConnection: () => socket.io.engine.close(),
     // Main Service closes the connection, after which Socket.IO does not begin a new one.
     endConnection: () => {
       socket.connected = false;
@@ -401,6 +413,7 @@ export async function startApp(
     login,
     loginByHand,
     logout,
+    renewToken,
     stored: (key) => main.store.get(key),
     disk: () => main.store.data,
     heldToken: loginToken.get,
