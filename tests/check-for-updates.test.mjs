@@ -60,3 +60,15 @@ test('without a check, the source changes only when the window is saved', async 
   await click('save');
   assert.equal(getSource(), 'dev');
 });
+
+// Turning the checks on begins with one at once, which has to ask the new source.
+test('the source and the time between the checks are saved before the checks are turned on', async (t) => {
+  const { systemSettings } = await import('@/main/system-settings');
+  const saved = [];
+  const names = ['setUpdateChannel', 'setUpdateCheckInterval', 'setIsAutoCheckForUpdatesEnabled'];
+  for (const name of names) window.ipcRenderer[name] = () => void saved.push(name);
+  t.after(() => names.forEach((name) => delete window.ipcRenderer[name]));
+  systemSettings.set({ isAutoCheckForUpdatesEnabled: true, updateCheckInterval: 60_000, updateChannel: 'dev' });
+  assert.deepEqual(saved.toSorted(), names.toSorted());
+  assert.equal(saved.at(-1), 'setIsAutoCheckForUpdatesEnabled');
+});

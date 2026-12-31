@@ -9,21 +9,26 @@ import { toFailureDialog } from '@/utils/failure-message';
 import { goToLoginPage, isLoginPage, openFailureDialog, store } from '@/main/web';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/web';
 
+import { OUTDATED_LOGIN, startLoginRequest } from './login-request';
 import { renewSession } from './renewal';
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 import { isLoginRefused } from './stored-login';
 
-let isLoggingIn = false;
+let pendingLogins = 0;
 
 export async function login(formData: { account: string; password: string }): Promise<ApiResult<{ token: string }>> {
-  isLoggingIn = true;
+  const isLatest = startLoginRequest();
+  pendingLogins++;
   const result = await _login(formData);
-  isLoggingIn = false;
+  pendingLogins--;
+  if (!isLatest()) return OUTDATED_LOGIN;
 
   if (result.ok) {
     store.set('token', result.data.token);
     setToken(result.data.token);
     window.location.href = '/';
+  } else {
+    emitApiFailure(result.error);
   }
 
   return result;
@@ -47,6 +52,7 @@ export async function register(formData: { account: string; password: string; em
 export async function renewToken(): Promise<ApiResult<null>> {
   return await renewSession(getToken(), {
     verify: _autoLogin,
+    getStoredToken: () => store.get('token'),
     saveToken: (token) => {
       store.set('token', token);
       setToken(token);
@@ -77,7 +83,7 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
     if (!isLoginPage()) {
       setToken(result.data.token);
       connectSocket(result.data.token);
-    } else if (!isLoggingIn) {
+    } else if (!pendingLogins) {
       window.location.replace('/');
     }
 

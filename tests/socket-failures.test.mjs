@@ -2,19 +2,20 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 const { onApiFailure } = await import('@/api/failure-events');
-const { emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } = await import('@/main/socket/failures');
+const { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } = await import('@/main/socket/failures');
 const { RECONNECT_DELAY_MAX_MS } = await import('@/configs/socket');
 
 // What Main Service passes to next() when it refuses a handshake.
 const refusedHandshake = (failure) => Object.assign(new Error(failure.message), { data: failure });
 
 function fakeConnectActions(t, renewal) {
-  const calls = { renewals: 0, reconnects: 0, events: [], dialogs: [] };
+  const calls = { renewals: 0, reconnects: 0, delayed: 0, events: [], dialogs: [] };
   t.after(onApiFailure((failure) => calls.events.push(failure)));
 
   const actions = {
     renewToken: async () => (calls.renewals++, renewal),
     reconnect: () => void calls.reconnects++,
+    reconnectLater: () => void calls.delayed++,
     openError: (dialog) => void calls.dialogs.push(dialog),
   };
 
@@ -27,7 +28,7 @@ test('a renewed token reconnects', async (t) => {
   const { calls, actions } = fakeConnectActions(t, { ok: true, data: null });
   handleConnectError(refusedHandshake({ status: 401, message: 'message:login-required' }), actions);
   await settle();
-  assert.deepEqual(calls, { renewals: 1, reconnects: 1, events: [], dialogs: [] });
+  assert.deepEqual(calls, { renewals: 1, reconnects: 1, delayed: 0, events: [], dialogs: [] });
 });
 
 test('a refused renewal announces its own failure', async (t) => {
@@ -35,7 +36,7 @@ test('a refused renewal announces its own failure', async (t) => {
   const { calls, actions } = fakeConnectActions(t, { ok: false, error: renewalFailure });
   handleConnectError(refusedHandshake({ status: 401, message: 'message:login-required' }), actions);
   await settle();
-  assert.deepEqual(calls, { renewals: 1, reconnects: 0, events: [renewalFailure], dialogs: [] });
+  assert.deepEqual(calls, { renewals: 1, reconnects: 0, delayed: 0, events: [renewalFailure], dialogs: [] });
 });
 
 test('a central refusal is announced without renewing or a dialog', async (t) => {
@@ -43,7 +44,7 @@ test('a central refusal is announced without renewing or a dialog', async (t) =>
   const failure = { status: 403, message: 'message:account-suspended' };
   handleConnectError(refusedHandshake(failure), actions);
   await settle();
-  assert.deepEqual(calls, { renewals: 0, reconnects: 0, events: [failure], dialogs: [] });
+  assert.deepEqual(calls, { renewals: 0, reconnects: 0, delayed: 0, events: [failure], dialogs: [] });
 });
 
 test('a refusal that is not central is announced and opens the error dialog', async (t) => {
@@ -51,8 +52,47 @@ test('a refusal that is not central is announced and opens the error dialog', as
   const failure = { status: 429, message: 'message:too-many-accounts-login' };
   handleConnectError(refusedHandshake(failure), actions);
   await settle();
-  assert.deepEqual(calls, { renewals: 0, reconnects: 0, events: [failure], dialogs: [{ message: 'message:too-many-accounts-login', parameter: {} }] });
+  assert.deepEqual(calls, { renewals: 0, reconnects: 0, delayed: 0, events: [failure], dialogs: [{ message: 'message:too-many-accounts-login', parameter: {} }] });
 });
+
+for (const status of [500, 503]) {
+  test(`a connection that Main Service could not check (${status}) is tried again without a dialog`, async (t) => {
+    const { calls, actions } = fakeConnectActions(t);
+    const failure = { status, message: 'message:socket-error' };
+    handleConnectError(refusedHandshake(failure), actions);
+    await settle();
+    assert.deepEqual(calls, { renewals: 0, reconnects: 0, delayed: 1, events: [failure], dialogs: [] });
+  });
+}
+
+for (const random of [0, 0.999]) {
+  test(`every wait is longer than the one before, up to the longest one, with ${random} of the spread`, (t) => {
+    t.mock.method(Math, 'random', () => random);
+    t.mock.timers.enable({ apis: ['setTimeout'] });
+    let reconnects = 0;
+    const timer = createReconnectTimer(() => void reconnects++);
+
+    const measure = () => {
+      const before = reconnects;
+      timer.start();
+      let waited = 0;
+      for (; reconnects === before; waited += 100) t.mock.timers.tick(100);
+      return waited;
+    };
+
+    const waits = Array.from({ length: 7 }, measure);
+    assert.ok(waits[0] >= 1000 && waits[0] <= 1600, waits.join());
+    for (let i = 1; i < 5; i++) assert.ok(waits[i] > waits[i - 1], waits.join());
+
+    assert.ok(
+      waits.every((wait) => wait <= RECONNECT_DELAY_MAX_MS + 100),
+      waits.join(),
+    );
+
+    timer.reset();
+    assert.equal(measure(), waits[0]);
+  });
+}
 
 test('a lost connection is announced without a dialog', async (t) => {
   const { calls, actions } = fakeConnectActions(t, { ok: true, data: null });
@@ -66,11 +106,11 @@ test('a renewal lost to the network reconnects after the longest reconnection de
   const { calls, actions } = fakeConnectActions(t, { ok: false, error: renewalFailure });
   handleConnectError(refusedHandshake({ status: 401, message: 'message:login-required' }), actions);
   await settle();
-  assert.deepEqual(calls, { renewals: 1, reconnects: 0, events: [renewalFailure], dialogs: [] });
+  assert.deepEqual(calls, { renewals: 1, reconnects: 0, delayed: 0, events: [renewalFailure], dialogs: [] });
   t.mock.timers.tick(RECONNECT_DELAY_MAX_MS - 1);
   assert.equal(calls.reconnects, 0);
   t.mock.timers.tick(1);
-  assert.deepEqual(calls, { renewals: 1, reconnects: 1, events: [renewalFailure], dialogs: [] });
+  assert.deepEqual(calls, { renewals: 1, reconnects: 1, delayed: 0, events: [renewalFailure], dialogs: [] });
 });
 
 test('a central renewal failure never reconnects', async (t) => {

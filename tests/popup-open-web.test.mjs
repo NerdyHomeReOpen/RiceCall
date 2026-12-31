@@ -55,6 +55,7 @@ async function openPage(t) {
   const service = createSlowService();
   t.mock.method(globalThis, 'fetch', service.fetch);
   setToken('token');
+  t.mock.method(localStorage, 'getItem', (key) => (key === 'token' ? JSON.stringify('token') : null));
   const ended = [];
   t.after(onApiFailure((failure) => void ended.push(failure.message)));
   const container = document.body.appendChild(new Node(1, 'DIV'));

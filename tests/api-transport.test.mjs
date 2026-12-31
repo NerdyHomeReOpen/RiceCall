@@ -153,7 +153,7 @@ function stubRejectedSession(t, answerTokenCheck) {
   });
 
   api.setToken('old-token');
-  api.setTokenRenewer(() => renewSession(api.getToken(), { verify: autoLogin, saveToken: api.setToken }));
+  api.setTokenRenewer(() => renewSession(api.getToken(), { verify: autoLogin, getStoredToken: api.getToken, saveToken: api.setToken }));
   return { countOf: (path) => paths.filter((sent) => sent === path).length };
 }
 

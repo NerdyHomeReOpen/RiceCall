@@ -11,6 +11,7 @@ import { toFailureDialog } from '@/utils/failure-message';
 import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail, showMainWindow } from '@/main/electron';
 import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/electron';
 
+import { OUTDATED_LOGIN, startLoginRequest } from './login-request';
 import { renewSession } from './renewal';
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 import { isLoginRefused } from './stored-login';
@@ -19,12 +20,14 @@ async function register(formData: { account: string; password: string; email: st
   return await _register(formData);
 }
 
-let isLoggingIn = false;
+let pendingLogins = 0;
 
 export async function login(formData: { account: string; password: string }): Promise<ApiResult<{ token: string }>> {
-  isLoggingIn = true;
+  const isLatest = startLoginRequest();
+  pendingLogins++;
   const result = await _login(formData);
-  isLoggingIn = false;
+  pendingLogins--;
+  if (!isLatest()) return OUTDATED_LOGIN;
 
   if (result.ok) {
     store.set('token', result.data.token);
@@ -33,6 +36,8 @@ export async function login(formData: { account: string; password: string }): Pr
     setTrayDetail(true);
     showMainWindow();
     authWindow?.hide();
+  } else {
+    emitApiFailure(result.error);
   }
 
   return result;
@@ -56,6 +61,7 @@ export async function logout(reason?: ApiFailure): Promise<void> {
 export async function renewToken(): Promise<ApiResult<null>> {
   return await renewSession(getToken(), {
     verify: _autoLogin,
+    getStoredToken: () => store.get('token'),
     saveToken: (token) => {
       store.set('token', token);
       setToken(token);
@@ -72,7 +78,7 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
 
   if (result.ok) {
     store.set('token', result.data.token);
-    if (isLoggingIn) return result;
+    if (pendingLogins) return result;
     setToken(result.data.token);
     connectSocket(result.data.token);
     setTrayDetail(true);

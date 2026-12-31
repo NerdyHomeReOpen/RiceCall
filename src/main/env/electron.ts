@@ -2,12 +2,16 @@ import { ipcMain } from 'electron';
 
 import { Env } from '@/utils/env';
 
+import { dropLoginRequest } from '@/main/auth/login-request';
 import { broadcast, store } from '@/main/electron';
 
 export function registerEnvHandlers(): void {
   ipcMain.on('change-environment', async (_, environment: 'prod' | 'dev') => {
     // A login belongs to the server that gave it and is never sent to another one.
-    if (environment !== store.get('env')) store.set('token', '');
+    if (environment !== store.get('env')) {
+      store.set('token', '');
+      dropLoginRequest();
+    }
 
     store.set('env', environment);
     await Env.load(environment);

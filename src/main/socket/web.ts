@@ -11,12 +11,12 @@ import type { FailureDialog } from '@/utils/failure-message';
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
-import { EMIT_EVENT_METHODS, NO_LOG_ON_EVENTS, RECONNECT_DELAY_MAX_MS, SEND_EVENTS } from '@/configs/socket';
+import { EMIT_EVENT_METHODS, NO_LOG_ON_EVENTS, RECONNECT_DELAY_MAX_MS, RECONNECT_DELAY_MS, SEND_EVENTS } from '@/configs/socket';
 
 import { eventEmitter } from '@/main/event';
 import { createPopup, store } from '@/main/web';
 
-import { emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
+import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
 import { handshakeQuery } from './handshake';
 
 const openError = (dialog: FailureDialog): void => void createPopup('dialogError', 'dialogError', dialog, true);
@@ -48,7 +48,7 @@ export function connectSocket(token: string): void {
   socket = io(Env.get().MAIN_SERVICE_WS_URL, {
     transports: ['websocket'],
     reconnection: true,
-    reconnectionDelay: 1000,
+    reconnectionDelay: RECONNECT_DELAY_MS,
     reconnectionDelayMax: RECONNECT_DELAY_MAX_MS,
     timeout: 10000,
     autoConnect: false,
@@ -56,6 +56,8 @@ export function connectSocket(token: string): void {
   });
 
   const current = socket;
+  const reconnect = () => reconnectUnlessReplaced(() => socket, current);
+  const reconnectTimer = createReconnectTimer(reconnect);
 
   SEND_EVENTS.forEach((event) => {
     socket?.on(event, (...args: unknown[]) => {
@@ -72,6 +74,7 @@ export function connectSocket(token: string): void {
   });
 
   socket.on('connect', () => {
+    reconnectTimer.reset();
     sendHeartbeat();
     if (interval) clearInterval(interval);
     interval = setInterval(sendHeartbeat, 30000);
@@ -88,7 +91,8 @@ export function connectSocket(token: string): void {
   socket.on('connect_error', (e: unknown) => {
     handleConnectError(e, {
       renewToken: renewRejectedToken,
-      reconnect: () => reconnectUnlessReplaced(() => socket, current),
+      reconnect,
+      reconnectLater: reconnectTimer.start,
       openError,
     });
   });

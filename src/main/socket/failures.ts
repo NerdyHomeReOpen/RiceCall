@@ -4,7 +4,7 @@ import type { ApiFailure, ApiResult } from '@/shared/http';
 
 import { emitApiFailure } from '@/api/failure-events';
 
-import { NO_LOG_EMIT_EVENTS, RECONNECT_DELAY_MAX_MS } from '@/configs/socket';
+import { NO_LOG_EMIT_EVENTS, RECONNECT_DELAY_MAX_MS, RECONNECT_DELAY_MS } from '@/configs/socket';
 
 import type * as Types from '@/types';
 
@@ -21,6 +21,7 @@ export type AckSocket = {
 export type ConnectErrorActions = {
   renewToken: () => Promise<ApiResult<null>>;
   reconnect: () => void;
+  reconnectLater: () => void;
   openError: (dialog: FailureDialog) => void;
 };
 
@@ -28,6 +29,11 @@ export type SocketErrorActions = {
   openError: (dialog: FailureDialog) => void;
   notifyScreens: (failure: ApiFailure) => void;
 };
+
+function openFailure(failure: ApiFailure, openError: (dialog: FailureDialog) => void): void {
+  const dialog = toFailureDialog(failure);
+  if (dialog) openError(dialog);
+}
 
 async function emitOnce<T>(getSocket: () => AckSocket | null, event: string, payload: unknown, timeoutMs: number): Promise<Types.ACK<T>> {
   const socket = getSocket();
@@ -100,13 +106,25 @@ export function handleConnectError(e: unknown, actions: ConnectErrorActions): Ap
   } else {
     emitApiFailure(failure);
 
-    // A lost connection is retried by Socket.IO itself; any other refusal is final, so the user is told.
-    const dialog = failure.status === 0 ? null : toFailureDialog(failure);
-
-    if (dialog) actions.openError(dialog);
+    // Main Service could not check the connection, which says nothing about the user. A lost connection is retried by Socket.IO itself; any other refusal is final, so the user is told.
+    if (failure.status >= 500) actions.reconnectLater();
+    else if (failure.status !== 0) openFailure(failure, actions.openError);
   }
 
   return failure;
+}
+
+// Waits longer after every attempt, as Socket.IO does for a lost connection, and never the same time for all Apps that were refused together.
+export function createReconnectTimer(reconnect: () => void): { start: () => void; reset: () => void } {
+  let attempt = 0;
+
+  return {
+    start: () => {
+      const spread = 1 + Math.random() / 2;
+      setTimeout(reconnect, Math.min(RECONNECT_DELAY_MS * 2 ** attempt++, RECONNECT_DELAY_MAX_MS / 1.5) * spread);
+    },
+    reset: () => void (attempt = 0),
+  };
 }
 
 // The refused socket may have been closed by logout or replaced by a login since, and connect() would reopen it.
@@ -123,6 +141,5 @@ export function handleSocketError(payload: unknown, { openError, notifyScreens }
 
   emitApiFailure(payload);
   notifyScreens(payload);
-  const dialog = toFailureDialog(payload);
-  if (dialog) openError(dialog);
+  openFailure(payload, openError);
 }
