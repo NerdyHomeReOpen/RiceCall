@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { act } from 'react';
 
 import { openWeb } from './direct-message-web-stubs.mjs';
 
@@ -119,6 +120,7 @@ test('several messages at once keep a window at its end, and count one by one in
   assert.equal(box.scrollTop, box.scrollHeight - box.clientHeight);
   assert.equal(web.unread(), 0);
   box.scrollTop = 0;
+  await act(async () => box.dispatch('scroll'));
   await web.receive('directMessage', ...list(3));
   await web.wait(50);
   assert.equal(box.scrollTop, 0);

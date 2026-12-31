@@ -184,6 +184,21 @@ class AudioStub {
   pause = noop;
 }
 
-const globals = { window, document, location, localStorage, navigator: { userAgent: 'Chrome', language: 'zh-TW', languages: ['zh-TW'] }, Audio: AudioStub, IS_REACT_ACT_ENVIRONMENT: true };
+// Nothing changes its size here by itself.
+class ResizeObserverStub {
+  observe = noop;
+  disconnect = noop;
+}
+
+const globals = {
+  ResizeObserver: ResizeObserverStub,
+  window,
+  document,
+  location,
+  localStorage,
+  navigator: { userAgent: 'Chrome', language: 'zh-TW', languages: ['zh-TW'] },
+  Audio: AudioStub,
+  IS_REACT_ACT_ENVIRONMENT: true,
+};
 
 for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });

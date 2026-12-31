@@ -18,6 +18,8 @@ import { MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
+import { useMessageArea } from '@/hooks/useMessageArea';
+import { useServerOf } from '@/hooks/useServerOf';
 import { useAppSelector } from '@/hooks/useStore';
 import { useDirectMessageAreaContextMenu } from '@/hooks/context-menus/useDirectMessageAreaContextMenu';
 
@@ -46,10 +48,6 @@ type DirectMessagePopupProps = Types.PopupProps<'directMessage'>;
 // The rows above the messages with an icon.
 const INFO_ROW_CLASS = "flex shrink-0 items-start h-[25px] pt-[2px] pr-[5px] pl-[10px] [border-image:url('/im/serverin_bkg.png')_7_100_10_fill/7px_100px_10px]";
 
-function getIsNearBottom(messageArea: HTMLDivElement | null): boolean {
-  return !messageArea || messageArea.scrollHeight - messageArea.scrollTop - messageArea.clientHeight <= 100;
-}
-
 function shakeBody(): void {
   const start = performance.now();
 
@@ -70,7 +68,7 @@ function shakeBody(): void {
   requestAnimationFrame(shake);
 }
 
-const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, target }) => {
+const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, target: openedTarget }) => {
   const { t } = useTranslation();
   const { showContextMenu, showEmojiPicker } = useContextMenu();
 
@@ -97,11 +95,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   const isUploadingRef = useRef<boolean>(false);
   const isComposingRef = useRef<boolean>(false);
   const chosenStylesRef = useRef<ChosenStyles>({ fontSize: null, textColor: null });
-  const messageAreaRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
   const shakeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const messageCountRef = useRef<number>(0);
-  const wasAtBottomRef = useRef<boolean>(true);
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
 
   const user = useAppSelector(
@@ -113,40 +108,35 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   );
 
   const [messageInput, setMessageInput] = useState<string>('');
-  const [targetCurrentServer, setTargetCurrentServer] = useState<Types.Server | null>(null);
   const [directMessages, setDirectMessages] = useState<(Types.DirectMessage | Types.PromptMessage)[]>([]);
   const [canShakeWindow, setCanShakeWindow] = useState<boolean>(true);
-  const [isAtBottom, setIsAtBottom] = useState<boolean>(true);
-  const [unreadMessageCount, setUnreadMessageCount] = useState<number>(0);
   const [isNoticeClosed, setIsNoticeClosed] = useState<boolean>(false);
   const textLength = editor?.getText().length || 0;
   const isWarning = textLength > MAX_INPUT_LENGTH;
   const canSend = !isWarning && messageInput.trim().length > 0;
-  const friend = friends.find((f) => f.userId === target.userId);
+  const friend = friends.find((f) => f.userId === openedTarget.userId);
   const hasRelation = !!friend;
   const isFriend = friend?.properties.relationStatus === RelationStatus.Friend;
   const isBlocked = friend?.properties.isBlocked === true;
 
+  // Main Service sends every change of a friend. Of anybody else, what was read for this window is the newest.
+  const target: Types.User = friend && isFriend ? friend : openedTarget;
+
   // Main Service leaves it null unless the friend shares it, so the App does not filter it again.
-  const targetCurrentServerId = friend?.currentServerId ?? null;
+  const targetCurrentServer = useServerOf(friend?.currentServerId ?? null);
 
   const isOffline = target.status === 'offline';
   const isOnlineFriend = isFriend && !isOffline;
   const hasVip = target.vip > 0;
   const badges = target.badges;
   const hasBadges = badges.length > 0;
+  const { messageAreaRef, unreadMessageCount, handleScroll, scrollToEnd } = useMessageArea(directMessages, user.userId);
   const { buildContextMenu: buildMessageAreaContextMenu } = useDirectMessageAreaContextMenu({ messageAreaRef });
 
   const syncStyles = useCallback(() => {
     const { fontSize = null, color: textColor = null } = editor?.getAttributes('textStyle') ?? {};
     chosenStylesRef.current = { fontSize, textColor };
   }, [editor]);
-
-  const scrollToBottom = useCallback(() => {
-    if (!messageAreaRef.current) return;
-    messageAreaRef.current.scrollTo({ top: messageAreaRef.current.scrollHeight, behavior: 'smooth' });
-    setIsAtBottom(true);
-  }, []);
 
   const handleMessageAreaContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     const items = buildMessageAreaContextMenu();
@@ -260,15 +250,6 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
     ipc.server.select({ serverDisplayId: server.specialId || server.displayId, serverId: server.serverId, sentAt: Date.now() });
   };
 
-  const handleScroll = () => {
-    if (!messageAreaRef.current) return;
-    setIsAtBottom(getIsNearBottom(messageAreaRef.current));
-  };
-
-  const handleUnreadMessageAlertClick = () => {
-    scrollToBottom();
-  };
-
   const handleCloseNoticeButtonClick = () => {
     setIsNoticeClosed(true);
   };
@@ -295,8 +276,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
-    if (!file || isUploadingRef.current) return;
     e.target.value = '';
+    if (!file || isUploadingRef.current) return;
 
     file.arrayBuffer().then((arrayBuffer) => {
       const imageUint8Array = new Uint8Array(arrayBuffer);
@@ -332,17 +313,6 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
     editor?.on('selectionUpdate', syncStyles);
   }, [editor, syncStyles]);
 
-  useEffect(() => {
-    if (!targetCurrentServerId) {
-      setTargetCurrentServer(null);
-      return;
-    }
-
-    ipc.api.fetchServer({ serverId: targetCurrentServerId }).then((result) => {
-      if (result.ok && result.data) setTargetCurrentServer(result.data);
-    });
-  }, [targetCurrentServerId]);
-
   // A person who is not in the list may only not have been read yet, and markStranger replaces whatever relation there is. So Main Service is asked first.
   useEffect(() => {
     if (hasRelation || !user.userId) return;
@@ -358,39 +328,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   }, [hasRelation, user.userId, target.userId]);
 
   useEffect(() => {
-    const newCount = directMessages.length - messageCountRef.current;
-    messageCountRef.current = directMessages.length;
-    if (!messageAreaRef.current || newCount === 0) return;
-    const lastMessage = directMessages[directMessages.length - 1];
-
-    // Several messages at once can be higher than the distance that counts as near, so for them the position before they came decides.
-    const isBottom = getIsNearBottom(messageAreaRef.current) || (newCount > 1 && wasAtBottomRef.current);
-
-    if (lastMessage.type !== 'dm' || lastMessage.sender.userId === user.userId) {
-      setTimeout(() => scrollToBottom(), 50);
-    } else if (isBottom) {
-      setTimeout(() => scrollToBottom(), 50);
-    } else {
-      setUnreadMessageCount((prev) => prev + newCount);
-    }
-  }, [directMessages, user.userId, scrollToBottom]);
-
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') scrollToBottom();
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [scrollToBottom]);
-
-  useEffect(() => {
-    if (isAtBottom) setUnreadMessageCount(0);
-  }, [isAtBottom]);
-
-  useEffect(() => {
     const unsubscribe = ipc.directMessages.onReceive(getDirectMessagePopupId(target.userId), (events) => {
-      wasAtBottomRef.current = getIsNearBottom(messageAreaRef.current);
       setDirectMessages((prev) => [...prev, ...events.map((item) => item.message)]);
       if (events.some((item) => item.event === 'shakeWindow')) shakeBody();
     });
@@ -459,7 +397,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
             >
               <MessageContent messages={directMessages} />
               <div className="min-h-[10px]" />
-              <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={handleUnreadMessageAlertClick} />
+              <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={scrollToEnd} />
             </div>
             <div className="flex shrink-0 gap-[5px] h-[26px] pt-[2px] pr-[10px] pl-[8px] [border-image:url('/im/font-bar.png')_1_2_1_300_fill/1px_2px_1px_300px]">
               <button

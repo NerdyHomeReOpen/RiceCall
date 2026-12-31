@@ -1,12 +1,10 @@
 import Image from 'next/image';
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 import { RelationStatus } from '@/types';
-
-import * as ipc from '@/main/ipc';
 
 import * as Store from '@/store';
 
@@ -15,6 +13,7 @@ import { openDirectMessage } from '@/actions';
 import { useContextMenu } from '@/providers/ContextMenu';
 import { useLoading } from '@/providers/Loading';
 
+import { useServerOf } from '@/hooks/useServerOf';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useFriendTabContextMenu } from '@/hooks/context-menus/useFriendTabContextMenu';
 
@@ -50,7 +49,10 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
 
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `friend-${friend.userId}`, shallowEqual);
-  const [friendCurrentServer, setFriendCurrentServer] = useState<Types.Server | null>(null);
+
+  // Main Service leaves currentServerId null unless the friend shares it, so the App does not filter it again.
+  const friendCurrentServer = useServerOf(friend.currentServerId);
+
   const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: -1 }), [t]);
   const isOnline = friend.status === 'online';
   const isOffline = friend.status === 'offline';
@@ -93,20 +95,6 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
     const { clientX: x, clientY: y } = e;
     showContextMenu(x, y, 'right-bottom', buildFriendTabContextMenu());
   };
-
-  // Main Service leaves currentServerId null unless the friend shares it, so the App does not filter it again.
-  useEffect(() => {
-    const serverId = friend.currentServerId;
-
-    if (!serverId) {
-      setFriendCurrentServer(null);
-      return;
-    }
-
-    ipc.api.fetchServer({ serverId }).then((result) => {
-      if (result.ok && result.data) setFriendCurrentServer(result.data);
-    });
-  }, [friend.currentServerId]);
 
   return (
     <div

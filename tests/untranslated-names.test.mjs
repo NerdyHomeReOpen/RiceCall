@@ -53,6 +53,7 @@ window.ipcRenderer = new Proxy(
     getInitialData: () => initialData,
     getStoreState: () => null,
     getFontList: () => [],
+    fetchChannelMessages: async () => ({ ok: true, data: { messages: [], total: 0, page: 1, pageSize: 10 } }),
     askPopup: async (type, id, data) => {
       dialogs.push({ type, data });
       return null;
