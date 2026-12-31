@@ -86,6 +86,13 @@ test('an embed with another style or an address of its own is not shown', () => 
   for (const attributes of ['style="position:fixed"', 'width="400" height="300" style="width:9000px"', 'width="400" height="300"']) assert.doesNotMatch(render(embed(attributes)), /<iframe/);
 });
 
+test('an embed that asks for more than the App gives is not shown', () => {
+  const embed = (allow) => `<iframe data-yt="abc" src="https://www.youtube.com/embed/abc?autoplay=1" allow="${allow}"></iframe>`;
+  const [, given] = render('<yt data-yt="abc"></yt>').match(/allow="([^"]+)"/);
+  assert.match(render(embed(given)), /^<iframe/);
+  for (const allow of ['microphone', 'camera *', `${given}; microphone`, '']) assert.doesNotMatch(render(embed(allow)), /<iframe/, allow);
+});
+
 test('a video in front of a text that was written in Markdown leaves its format alone', () => {
   const video = { site: 'yt', id: 'abc', size: null };
   const text = '**bold**\n\n# Title';
