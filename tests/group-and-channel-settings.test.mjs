@@ -76,7 +76,7 @@ async function show(t, screen) {
   return { container, all, field, footer, tabs: () => all('setting-tab').map(textOf) };
 }
 
-const blocked = { serverId: 'server', nickname: null, contribution: 0, joinedAt: 1, serverBlockedUntil: -1, channelBlockedUntil: -1, serverPermissionLevel: Guest, channelPermissionLevel: Guest };
+const blocked = { serverId: 'server', nickname: null, contribution: 0, joinedAt: 1, serverBlockedUntil: -1, serverPermissionLevel: Guest, channelPermissionLevel: Guest };
 const members = [{ ...getDefaultUser({ userId: 'other', name: 'Other' }), properties: blocked }];
 
 const server = (level) =>
@@ -114,7 +114,7 @@ test('the settings of a group show the pages that a role may see, and let only a
 
 test('the settings of a channel show the pages that a role may see, and let only moderators change something', async (t) => {
   const info = ['channel-info', 'channel-announcement'];
-  const all = [...info, 'access-permission', 'speaking-permission', 'text-permission', 'channel-management (0)', 'blacklist-management (1)'];
+  const all = [...info, 'access-permission', 'speaking-permission', 'text-permission', 'channel-management (0)'];
 
   for (const [level, tabs, footer] of [
     [Guest, info, ['close']],

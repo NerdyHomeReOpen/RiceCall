@@ -44,7 +44,6 @@ export type PopupInitialData = {
   imageCropper: { imageUint8Array: Uint8Array };
   inviteFriend: { userId: User['userId']; serverId: Server['serverId'] };
   inviteMember: { receiverId: User['userId']; serverId: Server['serverId'] };
-  kickMemberFromChannel: { userId: User['userId']; targetId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
   kickMemberFromServer: { userId: User['userId']; serverId: Server['serverId'] };
   memberApplicationSetting: { userId: User['userId']; serverId: Server['serverId'] };
   memberInvitation: NoData;

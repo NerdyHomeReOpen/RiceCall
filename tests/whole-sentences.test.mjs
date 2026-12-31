@@ -8,10 +8,8 @@ import { calls, draw, getDefaultServer, getDefaultUser, openWindow } from './win
 const { default: i18next, t } = await import('i18next');
 const { initReactI18next } = await import('react-i18next');
 const { default: ActionLink } = await import('@/components/features/action-link');
-const { default: ChannelBlacklistPage } = await import('@/components/views/popups/channel-setting/BlacklistPage');
 const { default: ServerBlacklistPage } = await import('@/components/views/popups/server-setting/BlacklistPage');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
-const { getDefaultChannel } = await import('@/utils/default');
 const { startI18n } = await import('@/utils/i18n');
 const { getFormatTimestamp } = await import('@/utils/language');
 
@@ -142,11 +140,10 @@ test('the end of a block and the time of yesterday are in the order of the langu
 
   const blocked = {
     ...other,
-    properties: { serverId: 'server', channelId: 'channel', nickname: null, serverBlockedUntil: until, channelBlockedUntil: until, serverPermissionLevel: 1, channelPermissionLevel: 1 },
+    properties: { serverId: 'server', nickname: null, serverBlockedUntil: until, serverPermissionLevel: 1, channelPermissionLevel: 1 },
   };
 
   const server = getDefaultServer({ serverId: 'server' });
-  const channel = getDefaultChannel({ channelId: 'channel', serverId: 'server' });
   const date = new Date(until).toLocaleString();
   const yesterday = new Date();
   yesterday.setDate(yesterday.getDate() - 1);
@@ -157,12 +154,8 @@ test('the end of a block and the time of yesterday are in the order of the langu
     ['tr-TR', `${date} tarihine kadar`, 'Dün 07:08:09'],
   ]) {
     await speak(locale);
-
-    for (const Page of [ServerBlacklistPage, ChannelBlacklistPage]) {
-      const page = await draw(t, createElement(Page, { isVisible: true, server, channel, members: [blocked] }));
-      assert.ok(page.text().includes(block), page.text());
-    }
-
+    const page = await draw(t, createElement(ServerBlacklistPage, { isVisible: true, server, members: [blocked] }));
+    assert.ok(page.text().includes(block), page.text());
     assert.equal(getFormatTimestamp(yesterday.getTime()), time);
   }
 });

@@ -75,7 +75,6 @@ export const LOADED_POPUPS = {
   editNickname: { request: ofMember, asks: ['/member'], shows: [{ nickname: 'Nick' }, /Name of other/] },
   inviteFriend: { request: inServer, asks: ['/server'], asksWithHeld: [], shows: [] },
   inviteMember: { request: { receiverId: 'other', serverId: 'server' }, asks: ['/member', '/member-invitation'], shows: [/Name of other \(id_other\)/] },
-  kickMemberFromChannel: { request: { ...ofChannel, targetId: 'other' }, asks: ['/channel', '/member'], asksWithHeld: ['/member'], shows: [] },
   kickMemberFromServer: { request: ofMember, asks: ['/member'], shows: [] },
   memberApplicationSetting: { request: inServer, asks: ['/server'], asksWithHeld: [], shows: [{ 'apply-note': 'Rules' }] },
   serverApp: { request: inServer, asks: ['/server'], asksWithHeld: [], shows: [] },

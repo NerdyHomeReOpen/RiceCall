@@ -16,7 +16,7 @@ import {
   openEditNickname,
   forbidMemberVoiceInChannel,
   forbidMemberTextInChannel,
-  openKickMemberFromChannel,
+  kickMemberFromChannel,
   openKickMemberFromServer,
   openBlockMember,
   terminateMember,
@@ -102,7 +102,9 @@ export const useQueueMemberContextMenu = ({
       .addForbidTextOption({ isShown: canMuteInChannel, isTextMuted: queueMember.properties.isTextMuted }, () =>
         forbidMemberTextInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.properties.isTextMuted),
       )
-      .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () => openKickMemberFromChannel(user.userId, queueMember.userId, currentServer.serverId, currentChannel.channelId))
+      .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () =>
+        kickMemberFromChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.properties.nickname || queueMember.name),
+      )
       .addKickMemberFromServerOption({ isShown: canKickFromServer }, () => openKickMemberFromServer(queueMember.userId, currentServer.serverId))
       .addBlockMemberFromServerOption({ isShown: canBlockFromServer }, () => openBlockMember(queueMember.userId, currentServer.serverId))
       .addSeparator()

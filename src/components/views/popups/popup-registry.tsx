@@ -26,7 +26,6 @@ import EditNickname from '@/components/views/popups/edit-nickname';
 import EditFriendNote from '@/components/views/popups/edit-friend-note';
 import EditFriendGroupName from '@/components/views/popups/edit-friend-group-name';
 import FriendVerification from '@/components/views/popups/friend-verification';
-import KickMemberFromChannel from '@/components/views/popups/kick-member-from-channel';
 import KickMemberFromServer from '@/components/views/popups/kick-member-from-server';
 import MemberApplicationSetting from '@/components/views/popups/member-application-setting';
 import MemberInvitation from '@/components/views/popups/member-invitation';
@@ -75,7 +74,6 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   imageCropper: (id, data) => <ImageCropper id={id} {...data} />,
   inviteFriend: (id, data) => <InviteFriend id={id} {...data} />,
   inviteMember: (id, data) => <InviteMember id={id} {...data} />,
-  kickMemberFromChannel: (id, data) => <KickMemberFromChannel id={id} {...data} />,
   kickMemberFromServer: (id, data) => <KickMemberFromServer id={id} {...data} />,
   memberApplicationSetting: (id, data) => <MemberApplicationSetting id={id} {...data} />,
   memberInvitation: () => <MemberInvitation />,

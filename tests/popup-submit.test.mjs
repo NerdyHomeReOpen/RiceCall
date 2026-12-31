@@ -151,7 +151,6 @@ const POPUPS = {
   },
   'blockMember': { data: { serverId: 'server', member }, button: 'confirm', sends: ['blockUserFromServer', 'terminateMember'] },
   'kickMemberFromServer': { data: { serverId: 'server', member }, button: 'confirm', sends: ['blockUserFromServer', 'terminateMember'] },
-  'kickMemberFromChannel': { data: { serverId: 'server', channel, member }, button: 'confirm', sends: ['blockUserFromChannel'] },
   'channelPassword': { data: { channelName: 'Room' }, button: 'confirm', sends: ['submit channelPassword '] },
   'channelSetting': { data: { server, channel }, button: 'save', sends: ['editChannel'] },
   'serverSetting': { data: { server }, button: 'save', sends: ['editServer'] },

@@ -11,7 +11,7 @@ const { getDefaultChannel } = await import('@/utils/default');
 const { Permission } = await import('@/types');
 const { Guest, Member, ChannelMod, ServerAdmin, ServerOwner } = Permission;
 const SERVER_READS = ['fetchServerMembers', 'fetchMemberApplications'];
-const properties = { serverId: 'server', nickname: null, contribution: 0, joinedAt: 1, serverBlockedUntil: 0, channelBlockedUntil: 0, serverPermissionLevel: Member, channelPermissionLevel: Member };
+const properties = { serverId: 'server', nickname: null, contribution: 0, joinedAt: 1, serverBlockedUntil: 0, serverPermissionLevel: Member, channelPermissionLevel: Member };
 const member = (userId, own = {}) => ({ ...getDefaultUser({ userId, name: `Name of ${userId}` }), properties: { ...properties, ...own } });
 const application = (userId, description = 'Hello') => ({ serverId: 'server', sender: getDefaultUser({ userId, name: `Name of ${userId}` }), description, sentAt: 1 });
 const server = (level) => getDefaultServer({ serverId: 'server', name: 'Group', lobbyId: 'lobby', properties: { ...getDefaultServer().properties, serverPermissionLevel: level } });
@@ -77,11 +77,11 @@ test('the lists of a group are shown with their numbers once they are there, eac
 test('the settings of a channel can be used before the list, and show it once it is there', async (t) => {
   const popup = await openChannel(t);
   assert.deepEqual(popup.asked, [['fetchChannelMembers', { serverId: 'server', channelId: 'channel' }]]);
-  assert.deepEqual(popup.tabs().slice(-2), ['channel-management', 'blacklist-management']);
+  assert.equal(popup.tabs().at(-1), 'channel-management');
   assert.doesNotMatch(popup.text(), /\(\d+\)/);
   await popup.write('channel-name', 'New name');
-  await popup.answer('fetchChannelMembers', [member('mod', { channelPermissionLevel: ChannelMod }), member('bad', { channelBlockedUntil: -1 })]);
-  assert.deepEqual(popup.tabs().slice(-2), ['channel-management (1)', 'blacklist-management (1)']);
+  await popup.answer('fetchChannelMembers', [member('mod', { channelPermissionLevel: ChannelMod }), member('one')]);
+  assert.equal(popup.tabs().at(-1), 'channel-management (1)');
   assert.equal(popup.field('channel-name').value, 'New name');
   await popup.click('save');
   assert.deepEqual(calls.sent, [['editChannel', { serverId: 'server', channelId: 'channel', update: { name: 'New name' } }]]);
@@ -106,9 +106,9 @@ test('a change that arrives while the list of a channel is on its way is not tak
   const popup = await openChannel(t);
   await tell('channelMemberUpdate', { userId: 'one', serverId: 'server', channelId: 'channel', update: { properties: { channelPermissionLevel: ChannelMod } } });
   await tell('channelMemberUpdate', { userId: 'two', serverId: 'server', channelId: 'another', update: { properties: { channelPermissionLevel: ChannelMod } } });
-  await tell('serverMemberUpdate', { userId: 'two', serverId: 'server', update: { properties: { nickname: 'Nick' } } });
-  await popup.answer('fetchChannelMembers', [member('one'), member('two', { channelBlockedUntil: -1 })]);
-  assert.deepEqual(popup.tabs().slice(-2), ['channel-management (1)', 'blacklist-management (1)']);
+  await tell('serverMemberUpdate', { userId: 'one', serverId: 'server', update: { properties: { nickname: 'Nick' } } });
+  await popup.answer('fetchChannelMembers', [member('one'), member('two')]);
+  assert.equal(popup.tabs().at(-1), 'channel-management (1)');
   assert.match(popup.text(), /Nick/);
 });
 

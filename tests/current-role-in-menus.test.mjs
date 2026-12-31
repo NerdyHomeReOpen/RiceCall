@@ -171,7 +171,6 @@ async function openSetting(t, { viewer, inServer, inChannel }) {
     contribution: 0,
     joinedAt: 1,
     serverBlockedUntil: 0,
-    channelBlockedUntil: 0,
     serverPermissionLevel: inServer,
     channelPermissionLevel: inChannel,
   };

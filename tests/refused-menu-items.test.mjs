@@ -127,36 +127,29 @@ for (const [level, other, isSilent] of [
   });
 }
 
-const blockedMember = (serverPermissionLevel, channelPermissionLevel = Guest) => ({
+const blockedMember = (serverPermissionLevel) => ({
   ...getDefaultUser({ userId: 'other', name: 'Blocked' }),
-  properties: { serverId: 'server', nickname: null, contribution: 0, joinedAt: 1, serverPermissionLevel, channelPermissionLevel, serverBlockedUntil: -1, channelBlockedUntil: -1 },
+  properties: { serverId: 'server', nickname: null, contribution: 0, joinedAt: 1, serverPermissionLevel, serverBlockedUntil: -1 },
 });
 
-async function openBlockList(t, type, level, blocked, globalPermissionLevel) {
+async function openBlockList(t, level, blocked, globalPermissionLevel) {
   enter(level, { globalPermissionLevel });
-  const names = ['fetchServerMembers', 'fetchChannelMembers'];
-  for (const name of names) window.ipcRenderer[name] = async () => ({ ok: true, data: [blocked] });
-  t.after(() => names.forEach((name) => delete window.ipcRenderer[name]));
-  const page = await openWindow(t, type, { server: serverAs(level), channel });
+  window.ipcRenderer.fetchServerMembers = async () => ({ ok: true, data: [blocked] });
+  t.after(() => delete window.ipcRenderer.fetchServerMembers);
+  const page = await openWindow(t, 'serverSetting', { server: serverAs(level) });
   await act(async () => {});
   const row = page.all((node) => node.nodeName === 'TR' && textOf(node).includes('Blocked') && textOf(node).includes('permanent'))[0];
   return await menuOf(page, row);
 }
 
-for (const [type, level, blocked, canUnblock, globalLevel] of [
-  ['serverSetting', ServerAdmin, blockedMember(Member), true],
-  ['serverSetting', ServerAdmin, blockedMember(ServerAdmin), false],
-  ['serverSetting', ServerOwner, blockedMember(ServerAdmin), true],
-  ['serverSetting', Guest, blockedMember(ServerOwner), true, Staff],
-  ['channelSetting', ChannelMod, blockedMember(Member, Member), true],
-  ['channelSetting', ChannelMod, blockedMember(Member, ChannelMod), false],
-  ['channelSetting', ChannelMod, blockedMember(ServerAdmin, Member), false],
-  ['channelSetting', ServerAdmin, blockedMember(Member, ChannelAdmin), true],
+for (const [level, blocked, canUnblock, globalLevel] of [
+  [ServerAdmin, blockedMember(Member), true],
+  [ServerAdmin, blockedMember(ServerAdmin), false],
+  [ServerOwner, blockedMember(ServerAdmin), true],
+  [Guest, blockedMember(ServerOwner), true, Staff],
 ]) {
-  const { serverPermissionLevel, channelPermissionLevel } = blocked.properties;
-
-  test(`${type}: level ${Math.max(level, globalLevel ?? 0)} ${canUnblock ? 'takes' : 'does not take'} level ${serverPermissionLevel}/${channelPermissionLevel} off the list`, async (t) => {
-    const items = await openBlockList(t, type, level, blocked, globalLevel);
+  test(`the blacklist of a group: level ${Math.max(level, globalLevel ?? 0)} ${canUnblock ? 'takes' : 'does not take'} level ${blocked.properties.serverPermissionLevel} off the list`, async (t) => {
+    const items = await openBlockList(t, level, blocked, globalLevel);
     assert.ok(items.includes('view-profile'));
     assert.equal(items.includes('remove-from-blacklist'), canUnblock);
   });

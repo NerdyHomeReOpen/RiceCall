@@ -84,7 +84,6 @@ const properties = {
   contribution: 0,
   joinedAt: 1,
   serverBlockedUntil: 0,
-  channelBlockedUntil: 0,
   serverPermissionLevel: Permission.Member,
   channelPermissionLevel: Permission.ChannelMod,
 };

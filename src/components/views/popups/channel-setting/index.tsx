@@ -23,13 +23,12 @@ import { getChannelDisplayName, getCountedTitle } from '@/utils/language';
 import { objectDiff } from '@/utils';
 
 import AccessPermissionPage from './AccessPermissionPage';
-import BlacklistPage from './BlacklistPage';
 import ChannelInfoPage from './ChannelInfoPage';
 import ModeratorManagementPage from './ModeratorManagementPage';
 import SpeakingPermissionPage from './SpeakingPermissionPage';
 import TextPermissionPage from './TextPermissionPage';
 
-type Page = 'info' | 'announcement' | 'access-permission' | 'speaking-permission' | 'text-permission' | 'moderator-management' | 'blacklist';
+type Page = 'info' | 'announcement' | 'access-permission' | 'speaking-permission' | 'text-permission' | 'moderator-management';
 type ChannelSettingPopupProps = Types.PopupProps<'channelSetting'>;
 
 const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id, userId, serverId, channelId }) => {
@@ -69,8 +68,6 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
     [channelMembers],
   );
 
-  const blockedMembers = useMemo(() => channelMembers && channelMembers.filter((m) => m.properties.channelBlockedUntil === -1 || m.properties.channelBlockedUntil > Date.now()), [channelMembers]);
-
   const getTabs = (): { page: Page; title: string }[] => {
     const tabs: { page: Page; title: string }[] = [
       { page: 'info', title: t('channel-info') },
@@ -83,7 +80,6 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
         { page: 'speaking-permission', title: t('speaking-permission') },
         { page: 'text-permission', title: t('text-permission') },
         { page: 'moderator-management', title: getCountedTitle(t('channel-management'), moderators) },
-        { page: 'blacklist', title: getCountedTitle(t('blacklist-management'), blockedMembers) },
       );
     }
 
@@ -173,7 +169,6 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
         <SpeakingPermissionPage isVisible={activePage === 'speaking-permission'} channel={channel} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
         <TextPermissionPage isVisible={activePage === 'text-permission'} channel={channel} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
         <ModeratorManagementPage isVisible={activePage === 'moderator-management'} user={user} server={target} channel={targetChannel} moderators={moderators} permissionLevel={permissionLevel} />
-        <BlacklistPage isVisible={activePage === 'blacklist'} server={target} channel={targetChannel} members={blockedMembers} permissionLevel={permissionLevel} />
       </div>
       <div className="popup-footer setting h-[41px] pb-px px-[30px]">
         {!isReadOnly && (

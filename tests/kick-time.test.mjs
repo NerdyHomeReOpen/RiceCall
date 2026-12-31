@@ -5,13 +5,11 @@ import { act } from 'react';
 
 import { calls, getDefaultUser, openWindow } from './window-stubs.mjs';
 
-const { getDefaultChannel } = await import('@/utils/default');
 const NOW = 1_767_200_400_000;
 const UNITS_MS = { seconds: 1000, minutes: 60_000, hours: 3_600_000, days: 86_400_000, month: 30 * 86_400_000, years: 360 * 86_400_000 };
 const member = { ...getDefaultUser({ userId: 'other' }), properties: { nickname: '' } };
 
 const WINDOWS = {
-  kickMemberFromChannel: { event: 'blockUserFromChannel', data: { serverId: 'server', channel: getDefaultChannel({ channelId: 'channel' }), member } },
   kickMemberFromServer: { event: 'blockUserFromServer', data: { serverId: 'server', member } },
 };
 
