@@ -3,11 +3,12 @@ import { test } from 'node:test';
 
 const { renewSession } = await import('@/main/auth/renewal');
 
-function fakeRenewal(result) {
+function fakeRenewal(result, storedToken = 'old-token') {
   const calls = { verified: [], saved: [] };
 
   const actions = {
     verify: async (token) => (calls.verified.push(token), result),
+    getStoredToken: () => storedToken,
     saveToken: (token) => void calls.saved.push(token),
   };
 
@@ -42,3 +43,19 @@ test('a renewed token is saved', async () => {
   assert.deepEqual(await renewSession('old-token', actions), { ok: true, data: null });
   assert.deepEqual(calls, { verified: ['old-token'], saved: ['new-token'] });
 });
+
+for (const [name, result] of [
+  ['a new token', { ok: true, data: { token: 'new-token' } }],
+  ['a refusal', { ok: false, error: { status: 401, message: 'message:login-required' } }],
+]) {
+  for (const storedToken of ['', 'token-of-somebody-else']) {
+    test(`${name} for a login that is no longer stored changes nothing (stored: "${storedToken}")`, async () => {
+      const { calls, actions } = fakeRenewal(result, storedToken);
+      const { ok, error } = await renewSession('old-token', actions);
+      assert.deepEqual([ok, calls.saved], [false, []]);
+
+      // A failure of the session would log out whoever is logged in now.
+      assert.notEqual(error.message, 'message:login-required');
+    });
+  }
+}

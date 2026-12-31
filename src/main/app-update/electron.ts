@@ -114,6 +114,9 @@ export async function runRequiredUpdate(): Promise<void> {
   autoUpdater.autoDownload = false;
   const result = await checkForUpdates(true).catch(() => null);
 
+  // Only this check leaves the download to the window. What the App finds later downloads in the background again.
+  autoUpdater.autoDownload = true;
+
   if (result) {
     downloadAndInstall(result.updateInfo.version, true);
     return;

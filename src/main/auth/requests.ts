@@ -23,7 +23,7 @@ export async function register(formData: RegisterForm): Promise<ApiResult<null>>
 }
 
 export async function login(formData: LoginForm): Promise<ApiResult<{ token: string }>> {
-  return await post('/account/login', { ...formData, version: packageJson.version });
+  return await post('/account/login', { ...formData, version: packageJson.version }, { isSessionCheck: true });
 }
 
 export async function autoLogin(token: string): Promise<ApiResult<{ token: string }>> {

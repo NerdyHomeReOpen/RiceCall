@@ -2,9 +2,10 @@ import type { HttpMethod } from '@/shared/api-error';
 
 import type * as Types from '@/types';
 
-// The longest wait between the socket's own reconnection attempts; a refused handshake is retried at the same pace.
-export const RECONNECT_DELAY_MAX_MS = 20000;
+// The first and the longest wait between the socket's own reconnection attempts; a refused handshake is retried at the same pace.
+export const RECONNECT_DELAY_MS = 1000;
 
+export const RECONNECT_DELAY_MAX_MS = 20000;
 export const EMIT_EVENTS: (keyof Types.ClientToServerEventsWithAck)[] = ['createSfuTransport', 'connectSfuTransport', 'createSfuProducer', 'createSfuConsumer', 'getShowViewer', 'sendShowGift'];
 
 // Decides retries as for HTTP: getShowViewer only reads; the SFU requests create or connect mediasoup objects and sendShowGift spends, so they are writes.

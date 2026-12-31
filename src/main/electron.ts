@@ -71,6 +71,7 @@ export const IS_DEVELOPMENT = process.argv.includes('--dev');
 export const PORT = 3000;
 export const PRELOAD_PATH = IS_DEVELOPMENT ? path.join(app.getAppPath(), 'preload.js') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
 export const BASE_URI = IS_DEVELOPMENT ? `http://localhost:${PORT}` : 'app://-';
+const PAGE_EXTENSION = app.isPackaged || !IS_DEVELOPMENT ? '.html' : '';
 export const APP_ICON = getIconPath('icon');
 const QUIT_TIMEOUT_MS = 2000;
 
@@ -110,6 +111,8 @@ async function openDeepLink(url: string) {
         broadcast('deepLink', serverDisplayId);
         break;
     }
+
+    openAppWindow();
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
     new Logger('SYSTEM').error(`Error parsing deep link: ${errorMessage}`);
@@ -174,7 +177,9 @@ if (process.platform === 'linux') {
 protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, standard: true } }]);
 
 const handleWindowOpen = createWindowOpenHandler((url) => shell.openExternal(url));
-const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
+
+// Registers the protocol once the App is ready. The function that it gives is not used: it always loads the main page.
+serve({ directory: path.join(app.getAppPath(), 'out') });
 
 // A window opens without the focus, but from the tray no other window of the App has it either.
 async function openPopupInFront<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>): Promise<void> {
@@ -284,10 +289,18 @@ function checkForUpdatesInBackground(): void {
   checkForUpdates().catch(() => null);
 }
 
-export function startCheckForUpdates(): void {
+function startUpdateTimer(): void {
   if (_updateCheckInterval) clearInterval(_updateCheckInterval);
   _updateCheckInterval = setInterval(checkForUpdatesInBackground, store.get('updateCheckInterval'));
+}
+
+export function startCheckForUpdates(): void {
+  startUpdateTimer();
   checkForUpdatesInBackground();
+}
+
+export function restartUpdateTimer(): void {
+  if (_updateCheckInterval) startUpdateTimer();
 }
 
 export function stopCheckForUpdates(): void {
@@ -459,16 +472,10 @@ export function getSystemLocale(): Types.Locale {
 }
 
 export async function createMainWindow(title?: string): Promise<BrowserWindow> {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.showInactive();
-    mainWindow.setAlwaysOnTop(true);
-    mainWindow.flashFrame(true);
-    return mainWindow;
-  }
-
   mainWindow = new BrowserWindow({
     title: title || VERSION_TITLE,
     ...mainWindowState.getInitialBounds(),
+    alwaysOnTop: store.get('isAlwaysOnTop'),
     minWidth: MAIN_WINDOW_MIN_SIZE.width,
     minHeight: MAIN_WINDOW_MIN_SIZE.height,
     thickFrame: true,
@@ -491,14 +498,7 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !IS_DEVELOPMENT) {
-    appServe(mainWindow).then(() => {
-      mainWindow?.loadURL(`${BASE_URI}`);
-    });
-  } else {
-    mainWindow.loadURL(`${BASE_URI}`);
-  }
-
+  void loadPage(mainWindow, 'main', BASE_URI);
   mainWindowState.watch(mainWindow);
   reportMaximizedState(mainWindow);
 
@@ -531,12 +531,6 @@ export function showMainWindow(shouldFocus = false): void {
 }
 
 export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
-  if (authWindow && !authWindow.isDestroyed()) {
-    authWindow.showInactive();
-    authWindow.flashFrame(true);
-    return authWindow;
-  }
-
   authWindow = new BrowserWindow({
     title: title || VERSION_TITLE,
     width: 610,
@@ -560,13 +554,7 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !IS_DEVELOPMENT) {
-    appServe(authWindow).then(() => {
-      authWindow?.loadURL(`${BASE_URI}/auth.html`);
-    });
-  } else {
-    authWindow.loadURL(`${BASE_URI}/auth`);
-  }
+  void loadPage(authWindow, 'auth', `${BASE_URI}/auth${PAGE_EXTENSION}`);
 
   authWindow.on('focus', () => {
     authWindow?.flashFrame(false);
@@ -585,17 +573,14 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
   return authWindow;
 }
 
-async function loadPopupPage(popup: BrowserWindow, type: Types.PopupType, id: string): Promise<void> {
+async function loadPage(window: BrowserWindow, name: string, url: string): Promise<void> {
   try {
-    // appServe would load the main page first. The protocol is there without it, since electron-serve registers that when the App is ready.
-    const page = app.isPackaged || !IS_DEVELOPMENT ? 'popup.html' : 'popup';
-
-    await popup.loadURL(`${BASE_URI}/${page}?type=${type}&id=${id}`);
+    await window.loadURL(url);
   } catch (e) {
     // The load of a window that is closed or replaced ends with an error too.
-    if (popup.isDestroyed()) return;
+    if (window.isDestroyed()) return;
 
-    new Logger('SYSTEM').error(`Loading the page of ${type} failed: ${e instanceof Error ? e.message : String(e)}`);
+    new Logger('SYSTEM').error(`Loading the page of ${name} failed: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -643,7 +628,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
 
   popups[id] = popup;
   popupData.set(popup.webContents, initialData);
-  void loadPopupPage(popup, type, id);
+  void loadPage(popup, type, `${BASE_URI}/popup${PAGE_EXTENSION}?type=${type}&id=${id}`);
   ipcMain.removeAllListeners(`get-initial-data?id=${id}`);
 
   ipcMain.on(`get-initial-data?id=${id}`, (event) => {
@@ -794,11 +779,10 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 
+// macOS: a click on the icon in the Dock. A window that is there already stays where it is, below the small ones that the user may have come for.
 app.on('activate', () => {
-  if (BrowserWindow.getAllWindows().length === 0) {
-    createAuthWindow().then((authWindow) => authWindow.showInactive());
-    createMainWindow().then((mainWindow) => mainWindow.showInactive());
-  }
+  const window = _isLogin ? mainWindow : authWindow;
+  if (!window?.isVisible()) openAppWindow();
 });
 
 app.on('open-url', (event, url) => {

@@ -76,6 +76,10 @@ function createElectron(record, folder) {
 
     webContents = withDefaults(Object.assign(new EventEmitter(), { mainFrame: {}, navigationHistory: { clear: noop }, send: (...message) => this.hear(...message) }));
     sent = [];
+
+    // The pages that the window was told to load.
+    loaded = [];
+
     hear = (channel) => void this.sent.push(channel);
 
     constructor(options) {
@@ -94,6 +98,10 @@ function createElectron(record, folder) {
       windows.add(this);
       app.emit('web-contents-created', {}, this.webContents);
       return withDefaults(this);
+    }
+
+    async loadURL(url) {
+      this.loaded.push(url);
     }
 
     static getAllWindows = () => [...windows];
@@ -339,6 +347,7 @@ export async function startApp(
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
 
   const login = () => {
+    main.store.set('token', token);
     setToken(token);
     connectSocket(token);
     main.setTrayDetail(true);

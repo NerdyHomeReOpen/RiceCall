@@ -8,7 +8,19 @@ import Logger from '@/utils/logger';
 import { DEFAULT_FONT_SIZE, SYSTEM_FONT_LIST } from '@/constants';
 
 import { changeMainLocale } from '@/main/i18n/electron';
-import { store, getSettings, broadcast, isAutoLaunchEnabled, setIsAutoLaunchEnabled, mainWindow, getSystemLocale, setTrayDetail, startCheckForUpdates, stopCheckForUpdates } from '@/main/electron';
+import {
+  store,
+  getSettings,
+  broadcast,
+  isAutoLaunchEnabled,
+  setIsAutoLaunchEnabled,
+  mainWindow,
+  getSystemLocale,
+  setTrayDetail,
+  restartUpdateTimer,
+  startCheckForUpdates,
+  stopCheckForUpdates,
+} from '@/main/electron';
 
 export function registerSystemHandlers(): void {
   ipcMain.on('get-system-settings', (event) => {
@@ -386,6 +398,7 @@ export function registerSystemHandlers(): void {
 
   ipcMain.on('set-update-check-interval', (_, interval = 1 * 60 * 1000) => {
     store.set('updateCheckInterval', interval);
+    restartUpdateTimer();
     broadcast('update-check-interval', interval);
   });
 
