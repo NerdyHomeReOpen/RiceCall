@@ -63,7 +63,6 @@ export type ClientToServerEvents = {
   deleteFriend: (payload: { targetId: string }) => null;
   blockUser: (payload: { targetId: string }) => null;
   unblockUser: (payload: { targetId: string }) => null;
-  markStranger: (payload: { targetId: string }) => null;
   createFriendGroup: (payload: { preset: Partial<table_friend_groups> }) => null;
   editFriendGroup: (payload: { friendGroupId: string; update: Partial<table_friend_groups> }) => null;
   deleteFriendGroup: (payload: { friendGroupId: string }) => null;

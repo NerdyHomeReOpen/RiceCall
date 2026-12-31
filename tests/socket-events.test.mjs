@@ -25,7 +25,7 @@ test('the main process relays every server event of the shared contract to the s
 });
 
 test('the App uses the 0.5.0 socket event names', () => {
-  for (const name of ['sendChannelMessage', 'sendActionMessage', 'sendDirectMessage', 'markStranger']) assert.ok(ON_EVENTS.includes(name), name);
+  for (const name of ['sendChannelMessage', 'sendActionMessage', 'sendDirectMessage']) assert.ok(ON_EVENTS.includes(name), name);
   for (const name of ['getShowViewer', 'sendShowGift', ...SFU_REQUESTS]) assert.ok(EMIT_EVENTS.includes(name), name);
   for (const name of ['joinSfuChannel', 'leaveSfuChannel', 'directMessage', 'channelMessage', 'actionMessage']) assert.ok(SEND_EVENTS.includes(name), name);
   for (const name of ['channelMessage', 'actionMessage', 'directMessage', 'stranger']) assert.ok(!ON_EVENTS.includes(name), name);

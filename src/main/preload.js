@@ -42,7 +42,6 @@ const SOCKET_SEND_CHANNELS = new Set([
   'joinQueue',
   'kickUserFromChannel',
   'leaveQueue',
-  'markStranger',
   'moveUserQueuePosition',
   'moveUserToChannel',
   'muteUserInChannel',
