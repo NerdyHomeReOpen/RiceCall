@@ -34,6 +34,7 @@ function start(t, { isConnected = true } = {}) {
     sent,
     refusals,
     send: outbox.send,
+    clear: outbox.clear,
     names: () => sent.map(({ event }) => event),
     connect: () => {
       socket.connected = true;
@@ -154,39 +155,81 @@ for (const [name, lose] of [
   });
 }
 
-test('chat messages do not wait for each other and keep their order, also the same one twice', async (t) => {
-  const { send, sent } = start(t);
-  const say = (content) => send('sendChannelMessage', { serverId: 's', channelId: 'c', preset: { type: 'general', content } });
-  const answers = ['a', 'a', 'b'].map(say);
+const say = (app, content, channelId = 'c') => app.send('sendChannelMessage', { serverId: 's', channelId, preset: { type: 'general', content } });
+const said = (app) => app.sent.map(({ payload }) => payload.preset.content);
 
-  assert.deepEqual(
-    sent.map(({ payload }) => payload.preset.content),
-    ['a', 'a', 'b'],
-  );
-
-  sent[2].answer(DONE);
-  sent[0].answer(REFUSED);
-  sent[1].answer(DONE);
+// Main Service works on what arrives together at the same time, so the order would be lost there.
+test('chat messages to the same place are sent one after the other, also the same one twice', async (t) => {
+  const app = start(t);
+  const answers = ['a', 'a', 'b'].map((content) => say(app, content));
+  assert.deepEqual(said(app), ['a']);
+  app.sent[0].answer(REFUSED);
+  await settle();
+  assert.deepEqual(said(app), ['a', 'a']);
+  app.sent[1].answer(DONE);
+  await settle();
+  assert.deepEqual(said(app), ['a', 'a', 'b']);
+  app.sent[2].answer(DONE);
   assert.deepEqual(await Promise.all(answers), [REFUSED, DONE, DONE]);
+  void say(app, 'c');
+  assert.deepEqual(said(app), ['a', 'a', 'b', 'c']);
+});
+
+test('chat messages to another place do not wait, and one without an answer holds up the next for ten seconds only', async (t) => {
+  const app = start(t);
+  void say(app, 'a');
+  void say(app, 'other', 'd');
+  void say(app, 'b');
+  assert.deepEqual(said(app), ['a', 'other']);
+  await app.wait(10_000);
+  assert.deepEqual(said(app), ['a', 'other', 'b']);
 });
 
 test('chat messages without a connection are kept, and sent in their order once it is back', async (t) => {
   const app = start(t, { isConnected: false });
-  const say = (content) => app.send('sendDirectMessage', { targetId: 'a', preset: { type: 'dm', content } });
-  const first = say('1');
-  void say('2');
+  const first = say(app, '1');
+  void say(app, '2');
   await app.wait(60_000);
   assert.deepEqual(app.sent, []);
   app.connect();
-  void say('3');
+  void say(app, '3');
+
+  for (const content of ['1', '2', '3']) {
+    assert.equal(said(app).at(-1), content);
+    app.sent.at(-1).answer(DONE);
+    await settle();
+  }
+
+  assert.deepEqual(await first, DONE);
+  assert.equal(app.sent.length, 3);
+});
+
+test('a break between two chat messages keeps the second one', async (t) => {
+  const app = start(t);
+  void say(app, '1');
+  void say(app, '2');
+  app.disconnect();
+  await settle();
+  assert.deepEqual(said(app), ['1']);
+  app.connect();
+  assert.deepEqual(said(app), ['1', '2']);
+});
+
+test('what is kept is gone after a logout, and does not go out for whoever logs in next', async (t) => {
+  const app = start(t, { isConnected: false });
+  const kept = ['1', '2'].map((content) => say(app, content));
+  app.clear();
+  app.connect();
+  await settle();
 
   assert.deepEqual(
-    app.sent.map(({ payload }) => payload.preset.content),
-    ['1', '2', '3'],
+    (await Promise.all(kept)).map(({ ok }) => ok),
+    [false, false],
   );
 
-  app.sent[0].answer(DONE);
-  assert.deepEqual(await first, DONE);
+  assert.deepEqual(app.sent, []);
+  void say(app, 'new');
+  assert.deepEqual(said(app), ['new']);
 });
 
 test('a broadcast and a shake are not kept', async (t) => {

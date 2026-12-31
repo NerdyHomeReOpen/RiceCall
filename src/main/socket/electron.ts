@@ -133,6 +133,7 @@ export function disconnectSocket(): void {
   socket.emit('disconnectUser');
   socket.disconnect();
   socket = null;
+  outbox.clear();
 }
 
 // Main Service closes the connection once it knows that the user left, so its close confirms that the message arrived.

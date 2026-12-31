@@ -35,7 +35,10 @@ export type OutboxActions = {
   onRefused: (failure: ApiFailure) => void;
 };
 
-export type Outbox = { send: (event: string, payload: Payload) => Promise<Answer> };
+export type Outbox = {
+  send: (event: string, payload: Payload) => Promise<Answer>;
+  clear: () => void;
+};
 
 const getEntries = (payload: Payload): Entry[] => [payload].flat();
 const noAnswer = (e: Error): Answer => ({ ok: false, error: noResponseFailure(e) });
@@ -69,6 +72,14 @@ function mergePayload(older: Payload, newer: Payload): Payload {
 export function createOutbox({ getSocket, onRefused }: OutboxActions): Outbox {
   const pending = new Map<string, Action>();
 
+  // The last chat message to each place, until it is answered.
+  const chats = new Map<string, Promise<Answer>>();
+
+  // What gives up each chat message that waits for the connection.
+  const waiting = new Set<() => void>();
+
+  let login = 0;
+
   async function deliver(event: string, payload: Payload, isKept = false): Promise<Answer> {
     const socket = getSocket();
     if (!socket || (!socket.connected && !isKept)) return noAnswer(new Error('Socket is not connected'));
@@ -89,8 +100,20 @@ export function createOutbox({ getSocket, onRefused }: OutboxActions): Outbox {
         socket.emit(event, payload, end);
       };
 
-      if (socket.connected) emit();
-      else socket.once('connect', emit);
+      if (socket.connected) return emit();
+
+      const giveUp = () => {
+        socket.off('connect', start);
+        resolve(noAnswer(new Error('Logged out')));
+      };
+
+      const start = () => {
+        waiting.delete(giveUp);
+        emit();
+      };
+
+      waiting.add(giveUp);
+      socket.once('connect', start);
     });
 
     if (!answer.ok) {
@@ -99,6 +122,21 @@ export function createOutbox({ getSocket, onRefused }: OutboxActions): Outbox {
       // Without an answer nobody knows whether it was done, so the user is not told that it was refused.
       if (answer.error.status !== 0) onRefused(answer.error);
     }
+
+    return answer;
+  }
+
+  // Main Service works on what arrives together at the same time, so each message waits for the answer to the one before it.
+  function sendChat(key: string, event: string, payload: Payload): Promise<Answer> {
+    const ownLogin = login;
+    const previous = chats.get(key);
+    const deliverNext = async () => (login === ownLogin ? await deliver(event, payload, true) : noAnswer(new Error('Logged out')));
+    const answer = previous ? previous.then(deliverNext) : deliver(event, payload, true);
+    chats.set(key, answer);
+
+    void answer.then(() => {
+      if (chats.get(key) === answer) chats.delete(key);
+    });
 
     return answer;
   }
@@ -118,8 +156,8 @@ export function createOutbox({ getSocket, onRefused }: OutboxActions): Outbox {
 
   return {
     send: (event, payload) => {
-      if (CHAT_EVENTS.includes(event)) return deliver(event, payload, true);
       const key = getKey(event, payload);
+      if (CHAT_EVENTS.includes(event)) return sendChat(key, event, payload);
       const action = pending.get(key);
       if (!action) return begin(key, event, payload);
       const isRepeated = !action.next && JSON.stringify(action.payload) === JSON.stringify(payload);
@@ -133,6 +171,14 @@ export function createOutbox({ getSocket, onRefused }: OutboxActions): Outbox {
       }
 
       return action.next.answer;
+    },
+    // The user has logged out: what is kept must not go out for whoever logs in next.
+    clear: () => {
+      login++;
+      chats.clear();
+      const givenUp = [...waiting];
+      waiting.clear();
+      givenUp.forEach((giveUp) => giveUp());
     },
   };
 }

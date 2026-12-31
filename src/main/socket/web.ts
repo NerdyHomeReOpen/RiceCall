@@ -125,6 +125,7 @@ export function disconnectSocket(): void {
   socket.emit('disconnectUser');
   socket.disconnect();
   socket = null;
+  outbox.clear();
 }
 
 export async function socketEmit<T extends keyof Types.SocketRequests>(event: T, payload: Parameters<Types.SocketRequests[T]>[0]): Promise<ApiResult<ReturnType<Types.SocketRequests[T]>>> {
