@@ -8,6 +8,7 @@ import { useAudioDevice } from '@/hooks/useAudioDevice';
 import { useMissingDeviceNotice } from '@/hooks/useMissingDeviceNotice';
 import { logFailure } from '@/hooks/web-rtc/log-failure';
 import { useSharedRefs } from '@/hooks/web-rtc/useSharedRefs';
+import { useVoiceQualityLog } from '@/hooks/web-rtc/useVoiceQualityLog';
 import { useAudioContext } from '@/hooks/web-rtc/useAudioContext';
 import { useMicAudio } from '@/hooks/web-rtc/useMicAudio';
 import { useSpeakerAudio } from '@/hooks/web-rtc/useSpeakerAudio';
@@ -61,6 +62,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
   const microphone = useAudioDevice('audioinput');
   const speakers = useAudioDevice('audiooutput');
   useMissingDeviceNotice(microphone.missingName, speakers.missingName);
+  useVoiceQualityLog(refs);
   const { initAudioContext } = useAudioContext(refs);
   const { startSpeaking, stopSpeaking, pressSpeakKey, releaseSpeakKey, changeMicVolume, toggleMicMuted } = useMicAudio(refs, { inputAudioDevice: microphone.deviceId, initAudioContext, playSound });
 
