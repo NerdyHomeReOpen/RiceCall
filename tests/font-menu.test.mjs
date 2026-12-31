@@ -23,7 +23,7 @@ registerHooks({
 });
 
 window.electronLog = { info: noop, warn: noop, error: noop };
-Object.assign(globalThis.navigator, { userAgent: 'Electron', mediaDevices: { enumerateDevices: async () => [] } });
+Object.assign(globalThis.navigator, { userAgent: 'Electron', mediaDevices: { enumerateDevices: async () => [], addEventListener: noop, removeEventListener: noop } });
 
 const { createRoot } = await import('react-dom/client');
 const { default: SystemSettingPopup } = await import('@/components/views/popups/system-setting');

@@ -1,0 +1,172 @@
+// The fields of the system settings show what is really saved, and change nothing that they do not show.
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { act, createElement } from 'react';
+
+import { draw, textOf } from './window-stubs.mjs';
+
+const { buildPopup } = await import('@/components/views/popups/popup-registry');
+const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
+
+const SOUNDS = [
+  'isEnterVoiceChannelSoundEnabled',
+  'isLeaveVoiceChannelSoundEnabled',
+  'isStartSpeakingSoundEnabled',
+  'isStopSpeakingSoundEnabled',
+  'isReceiveDirectMessageSoundEnabled',
+  'isReceiveChannelMessageSoundEnabled',
+];
+
+const HOT_KEYS = {
+  defaultSpeakingKey: 'v',
+  hotKeyOpenMainWindow: 'F1',
+  hotKeyIncreaseVolume: 'PageUp',
+  hotKeyDecreaseVolume: 'PageDown',
+  hotKeyToggleSpeaker: 'Alt+m',
+  hotKeyToggleMicrophone: 'Alt+v',
+};
+
+const device = (kind, deviceId, label) => ({ kind, deviceId, label });
+const HEADSET = [device('audioinput', 'headset-in', 'Headset'), device('audiooutput', 'headset-out', 'Headset')];
+const BUILT_IN = [device('audioinput', 'built-in-in', 'Built-in microphone'), device('audiooutput', 'built-in-out', 'Built-in speaker')];
+
+// Opens the window with these settings. `saved` has what the save button wrote.
+async function openSettings(t, settings = {}, devices = BUILT_IN) {
+  const listeners = new Set();
+  const deviceListeners = new Set();
+  const { addEventListener, removeEventListener } = window;
+  const { mediaDevices } = navigator;
+  let connected = devices;
+
+  Object.assign(window, {
+    addEventListener: (type, listener) => type === 'keydown' && listeners.add(listener),
+    removeEventListener: (type, listener) => type === 'keydown' && listeners.delete(listener),
+  });
+
+  Object.assign(navigator, {
+    mediaDevices: { enumerateDevices: async () => connected, addEventListener: (_, listener) => deviceListeners.add(listener), removeEventListener: (_, listener) => deviceListeners.delete(listener) },
+  });
+
+  t.after(() => {
+    Object.assign(window, { addEventListener, removeEventListener });
+    Object.assign(navigator, { mediaDevices });
+  });
+
+  const { systemSettings: api } = await import('@/main/system-settings');
+  const saved = {};
+  t.mock.method(api, 'set', (update) => void Object.assign(saved, update));
+
+  const systemSettings = {
+    fontSize: 12,
+    statusAutoIdleMinutes: 10,
+    updateCheckInterval: 300_000,
+    updateChannel: 'latest',
+    inputAudioDevice: '',
+    outputAudioDevice: '',
+    ...HOT_KEYS,
+    ...Object.fromEntries(SOUNDS.map((name) => [name, true])),
+    ...settings,
+  };
+
+  const page = await draw(
+    t,
+    createElement(SoundPlayerProvider, null, buildPopup('systemSetting', { type: 'systemSetting', data: { userId: 'me', userSettings: { userId: 'me' }, systemSettings } }).node()),
+  );
+
+  await act(async () => {});
+  const optionsOf = (name) => page.field(name).childNodes.filter((node) => node.nodeName === 'OPTION');
+
+  return {
+    ...page,
+    saved: async () => {
+      await page.click('save');
+      return { ...saved };
+    },
+    press: (key, held = {}) =>
+      act(async () => [...listeners].forEach((listener) => listener({ key, preventDefault: () => {}, ctrlKey: false, shiftKey: false, altKey: false, metaKey: false, ...held }))),
+    choose: (name, value) =>
+      act(async () => {
+        page.field(name).value = value;
+        page.field(name).dispatch('change');
+      }),
+    // The value that the select has, and the text that it shows for it.
+    chosen: (name) =>
+      optionsOf(name)
+        .filter((node) => node.selected)
+        .map((node) => [node.value ?? node.attributes.value, textOf(node)])[0],
+    options: (name) => optionsOf(name).map(textOf),
+    connect: (next) =>
+      act(async () => {
+        connected = next;
+        deviceListeners.forEach((listener) => listener());
+      }),
+  };
+}
+
+for (const [name, setting, id] of [
+  ['input-audio-device', 'inputAudioDevice', 'headset-in'],
+  ['output-audio-device', 'outputAudioDevice', 'headset-out'],
+]) {
+  test(`${name}: a device that is gone is shown as one that is not known, and the default one can be chosen`, async (t) => {
+    const page = await openSettings(t, { [setting]: id });
+    assert.deepEqual(page.chosen(name), [id, 'unknown-device']);
+    await page.choose(name, '');
+    assert.equal(page.chosen(name)[0], '');
+    assert.equal(page.options(name).length, 2);
+    assert.deepEqual(await page.saved(), { [setting]: '' });
+  });
+
+  test(`${name}: a device that is there has its name, also when it comes while the window is open`, async (t) => {
+    const page = await openSettings(t, { [setting]: id }, [...BUILT_IN, ...HEADSET]);
+    assert.deepEqual(page.chosen(name), [id, 'Headset']);
+    await page.connect(BUILT_IN);
+    assert.deepEqual(page.chosen(name), [id, 'unknown-device']);
+    await page.connect([...BUILT_IN, ...HEADSET]);
+    assert.deepEqual(page.chosen(name), [id, 'Headset']);
+  });
+}
+
+test('Escape gives a key its default back, unless another one has it', async (t) => {
+  const page = await openSettings(t, { hotKeyIncreaseVolume: 'F9', hotKeyDecreaseVolume: 'F8', hotKeyToggleSpeaker: 'PageUp' });
+  await page.click(page.field('hot-key-decrease-volume'));
+  await page.press('Escape');
+  await page.click(page.field('hot-key-increase-volume'));
+  await page.press('Escape');
+  assert.equal(page.withText('set-hotkey-error').length, 1);
+  assert.deepEqual(await page.saved(), { hotKeyDecreaseVolume: 'PageDown' });
+});
+
+test('a key that another one has is refused, and an empty one never is', async (t) => {
+  const page = await openSettings(t, { hotKeyToggleSpeaker: '' });
+  await page.click(page.field('hot-key-increase-volume'));
+  await page.press('F1');
+  assert.equal(page.withText('set-hotkey-error').length, 1);
+  await page.press('Backspace');
+  assert.deepEqual(await page.saved(), { hotKeyIncreaseVolume: '' });
+});
+
+for (const [held, key, name] of [
+  [{ metaKey: true }, 'k', 'Cmd+k'],
+  [{ ctrlKey: true, shiftKey: true }, 'K', 'Ctrl+Shift+k'],
+  [{ altKey: true, metaKey: true }, ' ', 'Alt+Cmd+Space'],
+  [{}, 'f5', 'F5'],
+]) {
+  test(`the key ${name} is saved under the name by which the App knows it`, async (t) => {
+    const page = await openSettings(t);
+    await page.click(page.field('hot-key-increase-volume'));
+    await page.press(key, held);
+    assert.deepEqual(await page.saved(), { hotKeyIncreaseVolume: name });
+    const { toHotKey } = await import('@/utils/hot-key');
+    assert.equal(toHotKey({ key, ctrlKey: false, shiftKey: false, altKey: false, metaKey: false, ...held }), name);
+  });
+}
+
+test('with all sounds off, the state of a single one cannot be changed', async (t) => {
+  const page = await openSettings(t, { disableAllSoundEffect: true });
+  const states = () => page.all((node) => node.nodeName === 'TD' && textOf(node) === 'disable');
+  assert.equal(states().length, SOUNDS.length);
+  for (const state of states()) await page.click(state);
+  await page.toggle(page.field('disable-sound-effect-all'));
+  assert.equal(states().length, 0);
+  assert.deepEqual(await page.saved(), { disableAllSoundEffect: false });
+});

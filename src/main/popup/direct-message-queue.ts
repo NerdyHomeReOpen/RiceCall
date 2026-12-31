@@ -32,8 +32,7 @@ export function takeDirectMessages(id: string): Types.DirectMessageEvent[] {
   return events;
 }
 
-// Without an ID, for every window.
-export function clearDirectMessages(id?: string): void {
-  if (id) waiting.delete(id);
-  else waiting.clear();
+// Closing a window clears nothing: what still waits then, no page has shown.
+export function clearDirectMessages(): void {
+  waiting.clear();
 }

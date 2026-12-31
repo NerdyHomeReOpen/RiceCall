@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
+import { MODIFIER_KEYS, toHotKey } from '@/utils/hot-key';
+
 const DEFAULT_HOT_KEYS = {
   defaultSpeakingKey: 'v',
   hotKeyOpenMainWindow: 'F1',
@@ -43,40 +45,20 @@ const HotKeyField: React.FC<HotKeyFieldProps> = React.memo(({ name, setting, lab
   useEffect(() => {
     if (!isRecording) return;
 
-    const save = (value: string) => {
-      onSystemSettingsChange({ [setting]: value });
-      setConflicts([]);
+    const save = (hotKey: string) => {
+      const usedBy = HOT_KEY_SETTINGS.filter((other) => other !== setting && hotKey !== '' && systemSettings[other] === hotKey).map((other) => systemSettings[other]);
+      setConflicts(usedBy);
+      if (usedBy.length > 0) return;
+      onSystemSettingsChange({ [setting]: hotKey });
       setIsRecording(false);
     };
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.isComposing) return;
       e.preventDefault();
-
-      if (e.key === 'Escape') {
-        save(DEFAULT_HOT_KEYS[setting]);
-        return;
-      }
-
-      if (e.key === 'Backspace') {
-        save('');
-        return;
-      }
-
-      if (new Set(['Shift', 'Control', 'Alt', 'Meta']).has(e.key)) return;
-      const parts = [];
-      if (e.ctrlKey) parts.push('Ctrl');
-      if (e.shiftKey) parts.push('Shift');
-      if (e.altKey) parts.push('Alt');
-      let key = e.key;
-      if (key === ' ') key = 'Space';
-      if (/^f\d+$/i.test(key)) key = key.toUpperCase();
-      parts.push(key.length === 1 ? key.toLowerCase() : key);
-      const hotKey = parts.join('+');
-      const usedBy = HOT_KEY_SETTINGS.filter((other) => other !== setting && systemSettings[other] === hotKey).map((other) => systemSettings[other]);
-
-      if (usedBy.length > 0) setConflicts(usedBy);
-      else save(hotKey);
+      if (e.key === 'Escape') return save(DEFAULT_HOT_KEYS[setting]);
+      if (e.key === 'Backspace') return save('');
+      if (!MODIFIER_KEYS.has(e.key)) save(toHotKey(e));
     };
 
     window.addEventListener('keydown', onKeyDown);
