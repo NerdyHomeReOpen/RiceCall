@@ -251,3 +251,22 @@ for (const [name, open, tab] of [
     assert.doesNotMatch(textOf(popup.container), /input-announcement/);
   });
 }
+
+test('a slogan from before the limit is shown in full, and another field is saved without it', async (t) => {
+  const { SERVER_SLOGAN_MAX_LENGTH } = await import('@/shared/limits');
+  const slogan = 'x'.repeat(SERVER_SLOGAN_MAX_LENGTH + 10);
+  const server = getDefaultServer({ serverId: 'server', name: 'Server', slogan, properties: { ...getDefaultServer().properties, serverPermissionLevel: ServerOwner } });
+  store.dispatch(setUser(getDefaultUser({ userId: 'me' })));
+  sent.length = 0;
+  const { all, field } = await show(t, createElement(ServerSettingPopup, { id: 'serverSetting', server }));
+  assert.equal(field('slogan').value, slogan);
+  assert.equal(Number(field('slogan').attributes.maxLength), SERVER_SLOGAN_MAX_LENGTH);
+
+  await act(async () => {
+    field('name').value = 'New name';
+    field('name').dispatch('input');
+  });
+
+  await act(async () => findAll(all('popup-footer')[0], (node) => textOf(node) === 'save')[0].dispatch('click'));
+  assert.deepEqual(sent, [['editServer', { serverId: 'server', update: { name: 'New name' } }]]);
+});

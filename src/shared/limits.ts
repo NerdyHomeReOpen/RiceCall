@@ -12,7 +12,7 @@ export const PASSWORD_PATTERN = /^[A-Za-z0-9@$!%*#?&]+$/;
 export const USER_NAME_MIN_LENGTH = 1;
 export const USER_NAME_MAX_LENGTH = 32;
 export const USER_NAME_PATTERN = /^[A-Za-z0-9\u4e00-\u9fa5]+$/;
-export const SERVER_SLOGAN_MAX_LENGTH = 100;
+export const SERVER_SLOGAN_MAX_LENGTH = 30;
 export const SERVER_DESCRIPTION_MAX_LENGTH = 200;
 export const SERVER_APPLY_NOTICE_MAX_LENGTH = 200;
 
