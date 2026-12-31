@@ -36,13 +36,18 @@ for (const [name, { run, event, read, isAsked = false }] of Object.entries(ACTIO
     await draw(t, null);
     const sent = [];
     const { socketSend } = window.ipcRenderer;
-    window.ipcRenderer.socketSend = (...args) => void sent.push(args);
+
+    window.ipcRenderer.socketSend = async (...args) => {
+      sent.push(args);
+      return { ok: true, data: null };
+    };
+
     t.after(() => (window.ipcRenderer.socketSend = socketSend));
     run();
     if (isAsked) await answer('dialogAlert');
 
     assert.deepEqual(
-      sent.map(([sentEvent, ...entries]) => [sentEvent, entries.length]),
+      sent.map(([sentEvent, entries]) => [sentEvent, entries.length]),
       [
         [event, SOCKET_BATCH_MAX_COUNT],
         [event, SOCKET_BATCH_MAX_COUNT],
@@ -51,7 +56,7 @@ for (const [name, { run, event, read, isAsked = false }] of Object.entries(ACTIO
     );
 
     assert.deepEqual(
-      sent.flatMap(([, ...entries]) => entries.map(read)),
+      sent.flatMap(([, entries]) => entries.map(read)),
       ids,
     );
 

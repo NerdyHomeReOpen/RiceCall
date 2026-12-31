@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
 const { onApiFailure } = await import('@/api/failure-events');
-const { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } = await import('@/main/socket/failures');
+const { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced, showRefusal } = await import('@/main/socket/failures');
 const { RECONNECT_DELAY_MAX_MS } = await import('@/configs/socket');
 
 // What Main Service passes to next() when it refuses a handshake.
@@ -272,29 +272,45 @@ test('an acknowledged emit announces nothing', async (t) => {
 });
 
 function fakeErrorEvent(t) {
-  const calls = { events: [], screens: [], dialogs: [] };
+  const calls = { events: [], dialogs: [], alerts: [] };
   t.after(onApiFailure((failure) => calls.events.push(failure)));
-  return { calls, actions: { openError: (dialog) => void calls.dialogs.push(dialog), notifyScreens: (failure) => void calls.screens.push(failure) } };
+  return { calls, openError: (dialog) => void calls.dialogs.push(dialog), openAlert: (dialog) => void calls.alerts.push(dialog) };
 }
 
-test('a refused write opens the error dialog', (t) => {
-  const { calls, actions } = fakeErrorEvent(t);
+test('a failure that no action has caused opens the error dialog', (t) => {
+  const { calls, openError } = fakeErrorEvent(t);
   const failure = { status: 429, message: 'message:too-many-requests', data: { retryAfterSeconds: 5 } };
-  handleSocketError(failure, actions);
-  assert.deepEqual(calls, { events: [failure], screens: [failure], dialogs: [{ message: 'message:too-many-requests', parameter: { seconds: 5 } }] });
+  handleSocketError(failure, openError);
+  assert.deepEqual(calls, { events: [failure], dialogs: [{ message: 'message:too-many-requests', parameter: { seconds: 5 } }], alerts: [] });
 });
 
 test('a central failure on the error event is announced only', (t) => {
-  const { calls, actions } = fakeErrorEvent(t);
+  const { calls, openError } = fakeErrorEvent(t);
   const failure = { status: 400, message: 'message:version-too-low' };
-  handleSocketError(failure, actions);
-  assert.deepEqual(calls, { events: [failure], screens: [failure], dialogs: [] });
+  handleSocketError(failure, openError);
+  assert.deepEqual(calls, { events: [failure], dialogs: [], alerts: [] });
+});
+
+// Until 0.6.0 Main Service opened a plain message for these itself.
+test('what Main Service does not allow at the moment is told in a plain message, any other refusal as an error', async (t) => {
+  const { PLAIN_REFUSALS } = await import('@/configs/socket');
+  const { calls, ...actions } = fakeErrorEvent(t);
+  for (const message of [...PLAIN_REFUSALS, 'message:permission-denied', 'message:version-too-low']) showRefusal({ status: 403, message }, actions);
+
+  assert.deepEqual(
+    calls.alerts.map(({ message }) => message),
+    PLAIN_REFUSALS,
+  );
+
+  assert.deepEqual(calls.dialogs, [{ message: 'message:permission-denied', parameter: {} }]);
+  assert.equal(calls.events.length, PLAIN_REFUSALS.length + 2);
+  assert.equal(PLAIN_REFUSALS.length, 10);
 });
 
 test('an error event that is not a failure is dropped', (t) => {
-  const { calls, actions } = fakeErrorEvent(t);
-  for (const payload of [undefined, null, 'oops', { status: '403' }, new Error('boom')]) handleSocketError(payload, actions);
-  assert.deepEqual(calls, { events: [], screens: [], dialogs: [] });
+  const { calls, openError } = fakeErrorEvent(t);
+  for (const payload of [undefined, null, 'oops', { status: '403' }, new Error('boom')]) handleSocketError(payload, openError);
+  assert.deepEqual(calls, { events: [], dialogs: [], alerts: [] });
 });
 
 for (const [event, isWritten] of [

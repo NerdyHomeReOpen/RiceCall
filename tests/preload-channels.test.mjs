@@ -56,7 +56,7 @@ test('listed channels reach the main process', () => {
   bridge.listen('userUpdate', noop)();
 
   assert.deepEqual(calls, [
-    ['send', 'editUser'],
+    ['invoke', 'editUser'],
     ['invoke', 'getShowViewer'],
     ['on', 'userUpdate'],
     ['removeListener', 'userUpdate'],

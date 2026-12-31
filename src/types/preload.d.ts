@@ -12,11 +12,8 @@ export type ElectronLogHandlers = {
 
 export type IpcRendererHandlers = {
   listen: <A extends unknown[]>(channel: string, listener: (...args: A) => void) => () => void;
-  socketSend: <T extends keyof Types.ClientToServerEvents>(event: T, ...args: Parameters<Types.ClientToServerEvents[T]>) => void;
-  socketEmit: <T extends keyof Types.ClientToServerEventsWithAck>(
-    event: T,
-    payload: Parameters<Types.ClientToServerEventsWithAck[T]>[0],
-  ) => Promise<ApiResult<ReturnType<Types.ClientToServerEventsWithAck[T]>>>;
+  socketSend: <T extends keyof Types.SocketActions>(event: T, payload: Parameters<Types.SocketActions[T]>[0]) => Promise<ApiResult<ReturnType<Types.SocketActions[T]>>>;
+  socketEmit: <T extends keyof Types.SocketRequests>(event: T, payload: Parameters<Types.SocketRequests[T]>[0]) => Promise<ApiResult<ReturnType<Types.SocketRequests[T]>>>;
   startReceivingSocketEvents: () => void;
   retrySocket: () => void;
   getInitialData: (id: string) => unknown | null;
@@ -30,7 +27,8 @@ export type IpcRendererHandlers = {
   askPopup: <T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupInitialData[T]) => Promise<Types.PopupAnswer>;
   closePopup: (id: string) => void;
   closeAllPopups: () => void;
-  popupSubmit: (id: string, data?: unknown) => void;
+  popupSubmit: (id: string, data?: unknown) => Promise<boolean>;
+  replyToPopup: (replyId: number, isDone: boolean) => Promise<Types.PopupAnswer>;
   receiveDirectMessage: (targetId: Types.User['userId'], event: Types.DirectMessageEvent, options?: Types.DirectMessageOptions) => void;
   takeDirectMessages: (popupId: string) => Types.DirectMessageEvent[];
   addAccount: (account: string, data: Types.RememberedAccount & { password: string }) => void;

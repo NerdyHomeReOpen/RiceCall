@@ -210,10 +210,9 @@ export type ServerMember = Pick<table_members, 'serverId' | 'nickname' | 'contri
   serverBlockedUntil: number;
 };
 
-// A member's channel-level permission and channel block in one channel; added to Member properties by GET /channel-members.
+// A member's channel-level permission in one channel; added to Member properties by GET /channel-members.
 export type ChannelMember = {
   channelPermissionLevel: Permission;
-  channelBlockedUntil: number;
 };
 
 // A user as a member of one server (GET /member, /server-members); GET /channel-members returns Member<ServerMember & ChannelMember>.

@@ -8,6 +8,7 @@ import Logger from '@/utils/logger';
 import { closeAllPopups, createPopup, popups } from '@/main/electron';
 
 import { receiveDirectMessage, takeDirectMessages } from './direct-message-queue';
+import { createQuestions } from './questions';
 
 function isPopupOpen(id: string): boolean {
   return !!popups[id] && !popups[id].isDestroyed();
@@ -26,17 +27,22 @@ export async function openPopup<T extends Types.PopupType>(type: T, id: string, 
   return await createPopup(type, id, initialData ?? {}, shouldForce);
 }
 
-const answers = new WeakMap<WebContents, (answer: Types.PopupAnswer) => void>();
+const questions = createQuestions<WebContents>();
 
-// Resolves for the window that asked, so no other window hears the answer.
-async function askPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupInitialData[T]): Promise<Types.PopupAnswer> {
+// Only the window that asked hears the answer.
+async function askPopup<T extends Types.PopupType>(asker: WebContents, type: T, id: string, initialData: Types.PopupInitialData[T]): Promise<Types.PopupAnswer> {
   const popup = await openPopup(type, id, initialData);
   if (popup.isDestroyed()) return null;
+  const { webContents } = popup;
+  const abandon = () => questions.abandon(webContents);
+  asker.once('destroyed', abandon);
 
-  return await new Promise((resolve) => {
-    answers.set(popup.webContents, resolve);
-    popup.once('closed', () => resolve(null));
+  popup.once('closed', () => {
+    asker.off('destroyed', abandon);
+    questions.drop(webContents);
   });
+
+  return await questions.wait(webContents);
 }
 
 export function registerPopupHandlers(): void {
@@ -51,8 +57,8 @@ export function registerPopupHandlers(): void {
     void openPopup(type, id, initialData, shouldForce);
   });
 
-  ipcMain.handle('ask-popup', async (_, type: Types.PopupType, id: string, initialData: Types.PopupInitialData[Types.PopupType]) => {
-    return await askPopup(type, id, initialData);
+  ipcMain.handle('ask-popup', async (event, type: Types.PopupType, id: string, initialData: Types.PopupInitialData[Types.PopupType]) => {
+    return await askPopup(event.sender, type, id, initialData);
   });
 
   ipcMain.on('receive-direct-message', (_, targetId: string, event: Types.DirectMessageEvent, options?: Types.DirectMessageOptions) => {
@@ -80,7 +86,11 @@ export function registerPopupHandlers(): void {
   });
 
   // The window itself says which question it answers; its ID may already belong to the window that replaced it.
-  ipcMain.on('popup-submit', (event, _id: string, data: unknown | null = null) => {
-    answers.get(event.sender)?.({ data });
+  ipcMain.handle('popup-submit', async (event, data: unknown = null) => {
+    return await questions.answer(event.sender, data);
+  });
+
+  ipcMain.handle('reply-to-popup', async (_, replyId: number, isDone: boolean) => {
+    return await questions.reply(replyId, isDone);
   });
 }

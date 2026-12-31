@@ -197,6 +197,21 @@ test('a stored date that does not exist is put right and saved with the next cha
   assert.deepEqual(profile.sent(), [{ name: 'Somebody else', birthDay: 28 }]);
 });
 
+for (const status of [403, 0]) {
+  test(`changes that are ${status ? 'refused' : 'not answered'} stay in their fields, and can be confirmed again`, async (t) => {
+    t.after(() => delete calls.results.editUser);
+    calls.results.editUser = { ok: false, error: { status, message: 'message:invalid-request' } };
+    const profile = await editProfile(t);
+    await profile.write('name', 'Somebody else');
+    await profile.click('confirm');
+    assert.deepEqual([profile.field('name').value, profile.withText('edit-profile').length], ['Somebody else', 0]);
+    delete calls.results.editUser;
+    await profile.click('confirm');
+    assert.deepEqual(profile.sent(), [{ name: 'Somebody else' }, { name: 'Somebody else' }]);
+    assert.equal(profile.withText('edit-profile').length, 1);
+  });
+}
+
 test('a picture that was changed while the profile is edited stays after "confirm"', async (t) => {
   const profile = await editProfile(t, OLD_PICTURE);
   await profile.write('name', 'Somebody else');

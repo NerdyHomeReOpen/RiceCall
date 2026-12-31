@@ -7,16 +7,22 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { CONNECT_SERVER_FAILURE } from '@/constants';
+
 import { store } from '@/store';
 
 import LoadingOverlay from '@/components/features/loading-overlay';
 
-import { type ServerEntryTracker, startServerEntryTracker } from '@/utils/server-entry';
 import { showFailure } from '@/utils/show-failure';
+
+// Longer than reading the group with every retry, which reports its own failure before this.
+const SERVER_DATA_TIMEOUT_MS = 70_000;
+
+type ServerEntry = { serverId: string; timer?: NodeJS.Timeout };
 
 interface LoadingContextType {
   getIsLoading: () => boolean;
-  loadServer: (serverId: Types.Server['serverId'], displayId: string) => void;
+  loadServer: (serverId: Types.Server['serverId'], displayId: string) => Promise<void>;
   stopLoading: (serverId: Types.Server['serverId'], failure?: ApiFailure) => void;
 }
 
@@ -39,44 +45,52 @@ interface LoadingProviderProps {
 const LoadingProvider = ({ children }: LoadingProviderProps): React.JSX.Element => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [loadingServerId, setLoadingServerId] = useState<string>('');
-  const trackerRef = useRef<ServerEntryTracker | null>(null);
+
+  // The group that the user waits for. An answer about any other one, or after the user has closed the overlay, ends nothing.
+  const entryRef = useRef<ServerEntry | null>(null);
 
   const getIsLoading = useCallback(() => {
     return isLoading;
   }, [isLoading]);
 
-  const loadServer = useCallback((serverId: string, displayId: string) => {
-    setIsLoading(true);
-    setLoadingServerId(displayId);
-    trackerRef.current?.enter(serverId);
+  const endEntry = useCallback((failure?: ApiFailure) => {
+    clearTimeout(entryRef.current?.timer);
+    entryRef.current = null;
+    setIsLoading(false);
+    if (failure) showFailure(failure);
   }, []);
 
-  const stopLoading = useCallback((serverId: string, failure?: ApiFailure) => {
-    trackerRef.current?.end(serverId, failure);
-  }, []);
+  const loadServer = useCallback(
+    async (serverId: string, displayId: string) => {
+      clearTimeout(entryRef.current?.timer);
+      const entry: ServerEntry = { serverId };
+      entryRef.current = entry;
+      setIsLoading(true);
+      setLoadingServerId(displayId);
+      const result = await ipc.socket.send('connectServer', { serverId });
+      if (entryRef.current !== entry) return;
+      const isInside = result.ok && result.data.hasEntered;
+      const isLoaded = store.getState().currentServer.data.serverId === serverId;
+
+      // Who is let in still waits for the group itself, which SocketManager reads.
+      if (isInside && !isLoaded) entry.timer = setTimeout(() => endEntry(CONNECT_SERVER_FAILURE), SERVER_DATA_TIMEOUT_MS);
+      else endEntry();
+    },
+    [endEntry],
+  );
+
+  const stopLoading = useCallback(
+    (serverId: string, failure?: ApiFailure) => {
+      if (entryRef.current?.serverId === serverId) endEntry(failure);
+    },
+    [endEntry],
+  );
 
   const handleCloseLoading = () => {
-    setIsLoading(false);
-    trackerRef.current?.close();
+    endEntry();
   };
 
-  useEffect(() => {
-    const tracker = startServerEntryTracker({
-      connect: (serverId) => ipc.socket.send('connectServer', { serverId }),
-      getCurrentServerId: () => store.getState().currentServer.data.serverId,
-      onUserUpdate: (callback) => ipc.socket.on('userUpdate', callback),
-      onOpenPopup: (callback) => ipc.socket.on('openPopup', callback),
-      onFailure: ipc.socket.onFailure,
-      onEnd: (failure) => {
-        setIsLoading(false);
-        if (failure) showFailure(failure);
-      },
-    });
-
-    trackerRef.current = tracker;
-    return () => tracker.stop();
-  }, []);
-
+  useEffect(() => () => clearTimeout(entryRef.current?.timer), []);
   const contextValue = useMemo(() => ({ getIsLoading, loadServer, stopLoading }), [getIsLoading, loadServer, stopLoading]);
 
   return (

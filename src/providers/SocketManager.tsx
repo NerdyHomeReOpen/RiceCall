@@ -8,7 +8,7 @@ import * as ipc from '@/main/ipc';
 
 import * as Store from '@/store';
 
-import { REFRESH_REGION_INFO_INTERVAL } from '@/constants';
+import { CONNECT_SERVER_FAILURE, REFRESH_REGION_INFO_INTERVAL } from '@/constants';
 
 import { useReturnToPlace } from '@/hooks/useReturnToPlace';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
@@ -16,7 +16,6 @@ import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { getRegion, getDefaultFriendActivity } from '@/utils';
 import { getDirectMessageTargetId } from '@/utils/direct-message';
 import { startMyUserSync } from '@/utils/my-user-sync';
-import { CONNECT_SERVER_FAILURE } from '@/utils/server-entry';
 import { showFailure } from '@/utils/show-failure';
 import { createStoreSync } from '@/utils/store-sync';
 

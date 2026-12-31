@@ -69,7 +69,8 @@ export type PopupOpenArgs<T extends PopupType> =
 export type PopupQuestion = { [T in PopupType]: { type: T; id: string; initialData: PopupInitialData[T] } }[PopupType];
 
 // null when that popup was closed or replaced without an answer.
-export type PopupAnswer = { data: unknown } | null;
+// The window that asked replies to an answer whether the popup is done with.
+export type PopupAnswer = { data: unknown; replyId: number } | null;
 
 export type PopupOpenRequest = PopupQuestion & { shouldForce?: boolean };
 export type PopupProps<T extends PopupType> = { id: string } & PopupInitialData[T];

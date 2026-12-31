@@ -17,7 +17,7 @@ import type {
   QueueMemberEntry,
   RecommendServer,
 } from '@/shared/entities';
-import type { ClientToServerEventsWithAck as SharedClientToServerEventsWithAck, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/main-service-socket';
+import type { ClientToServerEvents, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/main-service-socket';
 import type { Locale } from '@/shared/locales';
 
 // A queue slot joined with the online member in it; the App builds it, Main Service sends only the slots.
@@ -206,7 +206,13 @@ export type ServerToClientEvents = SharedServerToClientEvents & {
   heartbeat: (...args: { seq: number; latency: number }[]) => void;
 };
 
-export type ClientToServerEventsWithAck = SharedClientToServerEventsWithAck & {
+type ShowRequests = Pick<ClientToServerEvents, 'getShowViewer' | 'sendShowGift'>;
+
+// What the user does: sent once until it is answered.
+export type SocketActions = Omit<ClientToServerEvents, keyof ShowRequests>;
+
+// What the voice and the Show ask for. They decide themselves what follows when nobody answers.
+export type SocketRequests = ShowRequests & {
   createSfuTransport: (payload: SfuCreateTransportParams) => SfuCreateTransportReturnType;
   connectSfuTransport: (payload: SfuConnectTransportParams) => void;
   createSfuProducer: (payload: SfuCreateProducerParams) => SfuCreateProducerReturnType;

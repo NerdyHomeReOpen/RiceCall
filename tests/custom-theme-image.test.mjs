@@ -99,8 +99,9 @@ const versions = {
       openPopup: (type, _, data) => void opened.push([type, data]),
       askPopup: (type, _, data) => {
         opened.push([type, data]);
-        return new Promise((resolve) => (answer = (picture) => resolve({ data: picture })));
+        return new Promise((resolve) => (answer = (picture) => resolve({ data: picture, replyId: 1 })));
       },
+      replyToPopup: async () => null,
       listen: () => noop,
     };
 
@@ -124,7 +125,7 @@ const versions = {
 
     return {
       opened,
-      cut: (picture) => web.popupSubmit('imageCropper', picture),
+      cut: (picture) => void web.popupSubmit('imageCropper', picture),
       current: () => web.getCurrentTheme(),
       themes: () => web.getCustomThemes().filter((theme) => theme.headerImage),
       files: () => [],
