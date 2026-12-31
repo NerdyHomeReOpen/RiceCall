@@ -388,9 +388,9 @@ export type table_users = {
   xp: number;
   requiredXp: number;
   progress: number;
-  birthYear: number;
-  birthMonth: number;
-  birthDay: number;
+  birthYear: number | null;
+  birthMonth: number | null;
+  birthDay: number | null;
   isVerified: boolean;
   status: string;
   gender: string;
