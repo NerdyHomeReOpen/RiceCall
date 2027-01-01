@@ -89,8 +89,8 @@ export type MyUserSetting = Pick<
 // Friends
 // ---------------------------------------------------------------------------
 
-// The signed-in user's side of a friends row: note, relation, block, group and when the two last wrote to each other (null for never); the properties of MyFriend.
-export type UserFriend = Pick<table_friends, 'note' | 'relationStatus' | 'isBlocked' | 'friendGroupId' | 'lastMessageAt'>;
+// The signed-in user's side of a friends row: note, relation, block, whether the user looks offline to the friend, whether to tell the user when the friend comes online, group and when the two last wrote to each other (null for never); the properties of MyFriend.
+export type UserFriend = Pick<table_friends, 'note' | 'relationStatus' | 'isBlocked' | 'hideOnline' | 'notifyOnline' | 'friendGroupId' | 'lastMessageAt'>;
 
 // The other user of one of the signed-in user's friends rows, only for the owner; currentServerId is null unless that user shares it (share_current_server), both friends rows say Friend and neither side blocks.
 export type MyFriend = User &

@@ -72,6 +72,7 @@ export type ClientToServerEvents = {
   approveFriendApplication: (payload: { senderId: string; friendGroupId: string | null; note: string }) => null;
   rejectFriendApplication: (payload: OneOrMany<{ senderId: string }>) => null;
   favoriteServer: (payload: { serverId: string }) => null;
+  removeRecentServer: (payload: { serverId: string }) => null;
   // Not entered: a hidden group that takes applications opens the window for one instead.
   connectServer: (payload: { serverId: string }) => { hasEntered: boolean };
   disconnectServer: (payload: { serverId: string }) => null;
