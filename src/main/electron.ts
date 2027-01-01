@@ -538,7 +538,7 @@ export function showMainWindow(shouldFocus = false): void {
   if (shouldMaximize && !isWindowMaximized(mainWindow)) maximizeWindow(mainWindow);
 
   // After a login the main window covers what was open before, such as the window about RiceCall.
-  if (!shouldFocus) bringPopupsToFront();
+  if (!shouldFocus) bringPopupsToFront(getOpenPopups());
 }
 
 function getOpenPopups(): BrowserWindow[] {
@@ -546,17 +546,17 @@ function getOpenPopups(): BrowserWindow[] {
 }
 
 // Without the focus, which can be in another program. A window that is not ready yet would appear behind the main window.
-function bringPopupsToFront(): void {
-  for (const popup of getOpenPopups()) {
+function bringPopupsToFront(openPopups: BrowserWindow[]): void {
+  for (const popup of openPopups) {
     if (popup.isVisible()) popup.moveTop();
     else popup.once('show', () => popup.moveTop());
   }
 }
 
-// On Windows a window whose level changes goes in front of the others there: first the main window, and last the one in which the user has changed the setting.
+// On Windows a window whose level changes goes in front of the others there: first the login and the main window, and last the one in which the user has changed the setting.
 export function setAlwaysOnTop(isEnabled: boolean, changedIn: WebContents): void {
   const openPopups = getOpenPopups().sort((a, b) => Number(a.webContents === changedIn) - Number(b.webContents === changedIn));
-  for (const window of [mainWindow, ...openPopups]) window?.setAlwaysOnTop(isEnabled);
+  for (const window of [authWindow, mainWindow, ...openPopups]) window?.setAlwaysOnTop(isEnabled);
 }
 
 export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
@@ -564,6 +564,8 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     title: title || VERSION_TITLE,
     width: 610,
     height: 450,
+    // On a lower level it would stay behind the small windows, wherever the user clicks.
+    alwaysOnTop: store.get('isAlwaysOnTop'),
     thickFrame: true,
     titleBarStyle: 'hidden',
     maximizable: false,
@@ -711,8 +713,17 @@ export function broadcast(channel: string, ...args: unknown[]): void {
   });
 }
 
+// It appears after the login, and on macOS in front of it. Without the setting the login is not moved: it would also cover another program that the user has gone on to.
+async function openAboutUs(): Promise<void> {
+  const aboutUs = await createPopup('aboutUs', 'aboutUs');
+  await waitUntilDrawn(aboutUs);
+  if (aboutUs.isDestroyed() || !authWindow?.isVisible() || !store.get('isAlwaysOnTop')) return;
+  authWindow.moveTop();
+  bringPopupsToFront(getOpenPopups().filter((popup) => popup !== aboutUs));
+}
+
 export function openApp(): void {
-  if (!store.get('isDisclaimerHidden')) createPopup('aboutUs', 'aboutUs');
+  if (!store.get('isDisclaimerHidden')) void openAboutUs();
   createAuthWindow().then((authWindow) => authWindow.showInactive());
   createMainWindow().then((mainWindow) => mainWindow.hide());
   void openLogin();

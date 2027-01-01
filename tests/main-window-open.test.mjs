@@ -8,10 +8,10 @@ const MINUTE = 60_000;
 const LINK = 'ricecall://join?serverDisplayId=20000001';
 
 for (const isAlwaysOnTop of [true, false]) {
-  test(`the main window opens ${isAlwaysOnTop ? 'above all others' : 'like any other'}, as the setting says`, async (t) => {
+  test(`the login and the main window open ${isAlwaysOnTop ? 'above all others' : 'like any other'}, as the setting says`, async (t) => {
     const app = await startApp(t, { stored: { isAlwaysOnTop } });
     assert.equal(!!app.mainWindow.options.alwaysOnTop, isAlwaysOnTop);
-    assert.equal(!!app.authWindow.options.alwaysOnTop, false);
+    assert.equal(!!app.authWindow.options.alwaysOnTop, isAlwaysOnTop);
   });
 }
 
