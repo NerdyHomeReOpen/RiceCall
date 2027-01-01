@@ -17,7 +17,7 @@ const HomePagePersonalExclusive: React.FC = React.memo(() => {
 
   return (
     <>
-      <ServerList title={t('recent-servers')} servers={recentServers} />
+      <ServerList title={t('recent-servers')} servers={recentServers} isRecentList />
       <ServerList title={t('my-servers')} servers={ownedServers} />
       <ServerList title={t('favorited-servers')} servers={favoriteServers} />
     </>
