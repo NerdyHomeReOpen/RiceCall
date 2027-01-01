@@ -81,7 +81,7 @@ test('a window that is ready only after the login comes in front too', async (t)
 });
 
 test('the main window that is called back from the tray comes in front of the small ones', async (t) => {
-  const app = await start(t);
+  const app = await start(t, { stored: { closeToTray: true } });
   await app.createPopup('directMessage', 'directMessage', {});
   app.mainWindow.close();
   app.app.emit('second-instance', {}, ['RiceCall', 'ricecall://join?serverDisplayId=1']);

@@ -31,7 +31,7 @@ const WAYS_BACK = {
 
 for (const [name, comeBack] of Object.entries(WAYS_BACK)) {
   test(`${name} shows the main window again`, async (t) => {
-    const app = await startApp(t);
+    const app = await startApp(t, { stored: { closeToTray: true } });
     app.mainWindow.show();
     app.authWindow.hide();
     app.mainWindow.close();
