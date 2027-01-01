@@ -4,8 +4,6 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
-import * as ipc from '@/main/ipc';
-
 import { controlQueue, editChannel } from '@/actions';
 
 import { VOICE_MODES } from '@/constants';
@@ -29,9 +27,11 @@ const VoiceModeMenu: React.FC = React.memo(() => {
   const [isSwitching, setIsSwitching] = useState<boolean>(false);
   const isQueueMode = voiceMode === 'queue';
 
-  const handleVoiceModeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Whatever the answer is, the channel has changed by then if it does.
+  const handleVoiceModeChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     setIsSwitching(true);
-    editChannel(serverId, channelId, { voiceMode: e.target.value as Types.Channel['voiceMode'] });
+    await editChannel(serverId, channelId, { voiceMode: e.target.value as Types.Channel['voiceMode'] });
+    setIsSwitching(false);
   };
 
   const handleForbidQueueClick = () => {
@@ -45,8 +45,6 @@ const VoiceModeMenu: React.FC = React.memo(() => {
   useEffect(() => {
     setIsSwitching(false);
   }, [channelId, voiceMode]);
-
-  useEffect(() => ipc.socket.onFailure(() => setIsSwitching(false)), []);
 
   return (
     <div

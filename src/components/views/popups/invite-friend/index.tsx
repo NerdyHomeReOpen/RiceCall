@@ -7,6 +7,7 @@ import { RelationStatus } from '@/types';
 
 import { inviteFriendsToServer } from '@/actions';
 
+import { useLoadedServer } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
@@ -17,9 +18,10 @@ import FriendRow from './FriendRow';
 
 type InviteFriendPopupProps = Types.PopupProps<'inviteFriend'>;
 
-const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, server }) => {
+const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, userId, serverId }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
+  const server = useLoadedServer(userId, serverId);
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
   const [query, setQuery] = useState<string>('');
@@ -43,7 +45,7 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
   };
 
   const handleInviteFriendButtonClick = () => {
-    if (selectedFriends.length === 0) return;
+    if (!server || selectedFriends.length === 0) return;
 
     inviteFriendsToServer(
       selectedFriends.map((friend) => friend.userId),
@@ -66,7 +68,7 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, se
           />
           <div className="shrink-0 w-[16px] h-[16px] bg-[url('/icon_search.png')]" />
         </div>
-        <button type="button" className="invite-button" disabled={selectedFriends.length === 0} onClick={handleInviteFriendButtonClick}>
+        <button type="button" className="invite-button" disabled={!server || selectedFriends.length === 0} onClick={handleInviteFriendButtonClick}>
           {t('invite')}
         </button>
       </div>

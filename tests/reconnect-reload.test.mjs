@@ -22,7 +22,7 @@ const READS = {
 };
 
 const NAMES = Object.values(READS);
-const user = { userId: 'me', name: 'me', status: 'online', currentServerId: 's1', currentChannelId: 'c1' };
+const user = { userId: 'me', name: 'me', status: 'online', globalPermissionLevel: 1, currentServerId: 's1', currentChannelId: 'c1' };
 const server = (name, serverPermissionLevel = ADMIN) => ({ serverId: 's1', name, properties: { serverPermissionLevel } });
 const channel = (channelId, name) => ({ channelId, serverId: 's1', name, type: 'channel', properties: {} });
 const friend = (userId, status) => ({ userId, status, signature: '', properties: { relationStatus: 2 } });
@@ -425,3 +425,19 @@ test('the page says once that it can hear the socket, not again after a reconnec
   await app.receive('userUpdate', { update: { status: 'online' } });
   assert.equal(count, 1);
 });
+
+for (const [name, globalPermissionLevel, isRead] of [
+  ['the staff of RiceCall reads the applications of every group', 7, true],
+  ['a guest reads none', 1, false],
+]) {
+  test(name, async (t) => {
+    const app = await openInChannel(t);
+    await app.lose();
+    app.service.user = { ...user, globalPermissionLevel };
+    app.service.currentServer = server('old', MEMBER);
+    app.reads();
+    await app.connect();
+    assert.equal(app.reads().includes('memberApplications'), isRead);
+    assert.deepEqual(shown('memberApplications'), isRead ? BEFORE.memberApplications : []);
+  });
+}

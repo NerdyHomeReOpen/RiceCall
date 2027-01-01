@@ -10,7 +10,8 @@ import { setTokenRenewer } from '@/api';
 import { convertAccounts } from '@/main/accounts/saved-accounts';
 import { createApiFailureListener } from '@/main/api/failures';
 import { appUpdateStartRequired } from '@/main/app-update/web';
-import { autoLogin, logout, renewToken } from '@/main/auth/web';
+import { convertStoredLogin } from '@/main/auth/login-token';
+import { autoLogin, loginToken, logout, renewToken } from '@/main/auth/web';
 import { waitForStrings } from '@/main/i18n/web';
 import { convertDefaultFontSize } from '@/main/system-settings/default-font-size';
 
@@ -80,6 +81,7 @@ export const store = new WebStore({
     mainWindowState: null,
     env: 'prod',
     token: '',
+    autoLoginToken: '',
   },
 });
 
@@ -227,7 +229,8 @@ async function onReady() {
   // Main Service tells a user once, right after the connection, which channel to join again. The screens that hear it need their strings first.
   await waitForStrings(store.get('locale'));
 
-  const token = store.get('token');
+  convertStoredLogin(store, loginToken, localStorage.getItem('login-account'));
+  const token = loginToken.get();
 
   if (!token) {
     if (!isLoginPage()) window.location.replace('/auth');

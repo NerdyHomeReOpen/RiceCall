@@ -115,6 +115,7 @@ const { default: DirectMessagePopup } = await import('@/components/views/popups/
 const { default: ContextMenuProvider } = await import('@/providers/ContextMenu');
 const { setCurrentChannel, setCurrentServer, setUser, store } = await import('@/store');
 const { getDefaultChannel, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+const { settle, toOpenData } = await import('./window-records.mjs');
 
 store.dispatch(setUser(getDefaultUser({ userId: 'me' })));
 store.dispatch(setCurrentServer(getDefaultServer({ serverId: 'server', properties: { serverPermissionLevel: 5 } })));
@@ -162,13 +163,18 @@ const BOXES = {
   announcement: () => createElement(AnnouncementEditor, { announcement, hasVideoField: true, onChange: handleAnnouncementChange }),
   serverAnnouncement: () => createElement(AnnouncementEditor, { announcement, onChange: handleAnnouncementChange }),
   message: () => createElement(MessageInputBox),
-  directMessage: () => createElement(DirectMessagePopup, { id: 'directMessage-other', target }),
+  directMessage: () => createElement(DirectMessagePopup, { id: 'directMessage-other', ...toOpenData('directMessage', { target, answers }) }),
 };
 
 let target = getDefaultUser({ userId: 'other' });
 
 // The person that the next window for private messages is opened for.
 export const setTarget = (user) => void (target = getDefaultUser({ userId: 'other', ...user }));
+
+// How Main Service answers the question about the other person of the private chat, instead of with their data.
+let answers = {};
+
+export const setAnswers = (next) => void (answers = next);
 
 // Opens one of the boxes, an announcement editor with what was saved before. `saved` is the announcement that would be saved, or what a press of Enter sends.
 export async function openBox(t, name, content = '') {
@@ -180,6 +186,7 @@ export async function openBox(t, name, content = '') {
   changeCount = 0;
   sent = [];
   await act(async () => root.render(createElement(Provider, { store }, createElement(ContextMenuProvider, null, BOXES[name]()))));
+  await act(settle);
 
   t.after(async () => {
     await act(async () => root.unmount());

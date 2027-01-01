@@ -134,3 +134,14 @@ test('nothing is said about the repeated password before there is one', async (t
   await page.write('password', OTHER_PASSWORD);
   assert.equal(page.isMismatched(), false);
 });
+
+test('the spaces around the account and the name are not sent, as they do not count when the two are checked', async (t) => {
+  const page = await openRegisterPage(t);
+  await page.fill({ account: ' account1 ', username: ' Somebody ', password: PASSWORD, confirmPassword: PASSWORD });
+  await page.register();
+
+  assert.deepEqual(
+    registered.map(({ account, name }) => [account, name]),
+    [['account1', 'Somebody']],
+  );
+});

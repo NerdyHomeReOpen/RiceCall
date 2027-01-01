@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 
 import type * as Types from '@/types';
@@ -14,6 +15,9 @@ interface FriendActivityProps {
 }
 
 const FriendActivity: React.FC<FriendActivityProps> = React.memo(({ friendActivity }) => {
+  // getFormatTimeDiff does not draw this again in another language by itself.
+  useTranslation();
+
   const hasVip = friendActivity.user.vip > 0;
 
   const handleUserNameClick = () => {

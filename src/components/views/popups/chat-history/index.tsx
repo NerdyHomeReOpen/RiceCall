@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
 
 import type { ApiResult } from '@/shared/http';
+import { HISTORY_KEYWORD_MAX_LENGTH } from '@/shared/limits';
 
 import type * as Types from '@/types';
 import { RelationStatus } from '@/types';
@@ -22,6 +23,7 @@ import MarkdownContent from '@/components/features/markdown-content';
 import Logger from '@/utils/logger';
 import { getDefaultFriendGroup } from '@/utils/default';
 import { getChannelDisplayName, getFormatDate } from '@/utils/language';
+import { showFailure } from '@/utils/show-failure';
 
 import PageButtons from './PageButtons';
 
@@ -90,10 +92,12 @@ ContactGroup.displayName = 'ContactGroup';
 const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ message }) => {
   const { t } = useTranslation();
   const { sender } = message;
+  const isOwnMessage = useAppSelector((state) => state.user.data.userId === sender.userId);
 
-  // System messages store translation keys among their words, as the chat views show them.
+  // System messages store translation keys among their words, as the chat views show them. A shake is stored once for both sides, in the words of its sender.
   const content = message.content
     .split(' ')
+    .map((word) => (word === 'message:send-shake-window' && !isOwnMessage ? 'message:receive-shake-window' : word))
     .map((word) => (ALLOWED_MESSAGE_KEYS.includes(word) ? t(word) : word))
     .join(' ');
 
@@ -128,8 +132,8 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   const [rangeDays, setRangeDays] = useState<number>(RANGES[0].days);
   const [keywordInput, setKeywordInput] = useState<string>('');
   const [keyword, setKeyword] = useState<string>('');
-  const [page, setPage] = useState<number>(1);
-  const [history, setHistory] = useState<Types.HistoryPage | null>(null);
+  const [chosenPage, setChosenPage] = useState<{ filter: string; page: number } | null>(null);
+  const [answer, setAnswer] = useState<{ conversation: string; history: Types.HistoryPage } | null>(null);
   const contactListRef = useRef<HTMLDivElement>(null);
   const contactListHandle = useResizeHandle(contactListRef, 'width');
   const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: 0 }), [t]);
@@ -137,6 +141,16 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   const contacts = friends.filter((f) => f.properties.relationStatus === RelationStatus.Friend || f.properties.isBlocked);
   const sortedFriendGroups = [defaultFriendGroup, ...friendGroups].sort((a, b) => a.order - b.order);
   const targetFriend = friends.find((f) => f.userId === targetId) ?? null;
+  const isInChannel = !!user.currentServerId && !!user.currentChannelId;
+  const hasConversation = source === 'direct' ? !!targetId : isInChannel;
+
+  // Another person or channel begins with an empty window, and any other choice with the first page.
+  const conversation = source === 'direct' ? `direct-${targetId}` : `channel-${user.currentChannelId}`;
+
+  const filter = `${conversation} ${rangeDays} ${keyword}`;
+  const page = chosenPage?.filter === filter ? chosenPage.page : 1;
+  const history = answer?.conversation === conversation ? answer.history : null;
+  const isEmpty = !hasConversation || history?.messages.length === 0;
   const totalPages = history ? Math.max(1, Math.ceil(history.total / history.pageSize)) : 1;
 
   const getTitle = () => {
@@ -165,12 +179,10 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
 
   const handleSourceChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setSource(e.target.value as HistorySource);
-    setPage(1);
   };
 
   const handleRangeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     setRangeDays(Number(e.target.value));
-    setPage(1);
   };
 
   const handleKeywordInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -179,17 +191,19 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
 
   const handleSearch = () => {
     setKeyword(keywordInput.trim());
-    setPage(1);
   };
 
   const handleKeywordKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === 'Enter') handleSearch();
+    if (e.key === 'Enter' && !e.nativeEvent.isComposing) handleSearch();
+  };
+
+  const handlePageChange = (page: number) => {
+    setChosenPage({ filter, page });
   };
 
   const handleContactSelect = (userId: string) => {
     setSource('direct');
     setTargetId(userId);
-    setPage(1);
   };
 
   useEffect(() => {
@@ -211,35 +225,28 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
   }, [targetId, friends]);
 
   useEffect(() => {
-    const filter = { page, sinceMs: Date.now() - rangeDays * DAY_MILLISECONDS, keyword };
-    const currentServerId = user.currentServerId;
-    const currentChannelId = user.currentChannelId;
-    const isInChannel = !!currentServerId && !!currentChannelId;
+    const query = { page, sinceMs: Date.now() - rangeDays * DAY_MILLISECONDS, keyword };
+    const { currentServerId: serverId, currentChannelId: channelId } = user;
     let request: Promise<ApiResult<Types.HistoryPage | null>> | null = null;
 
     if (source === 'direct') {
-      if (targetId) request = ipc.api.fetchDirectMessages({ targetId, ...filter });
-    } else if (isInChannel) {
-      request = ipc.api.fetchChannelMessages({ serverId: currentServerId, channelId: currentChannelId, ...filter });
-    }
-
-    if (!request) {
-      setHistory(null);
-      return;
+      if (targetId) request = ipc.api.fetchDirectMessages({ targetId, ...query });
+    } else if (serverId && channelId) {
+      request = ipc.api.fetchChannelMessages({ serverId, channelId, ...query });
     }
 
     let isCancelled = false;
 
-    request.then((result) => {
+    request?.then((result) => {
       if (isCancelled) return;
-      if (!result.ok) new Logger('CHAT_HISTORY').error(`Failed to fetch chat history: ${result.error.message}`);
-      setHistory(result.ok ? result.data : null);
+      setAnswer(result.ok && result.data ? { conversation, history: result.data } : null);
+      if (!result.ok) showFailure(result.error);
     });
 
     return () => {
       isCancelled = true;
     };
-  }, [source, targetId, user.currentServerId, user.currentChannelId, rangeDays, keyword, page]);
+  }, [source, targetId, user, conversation, rangeDays, keyword, page]);
 
   return (
     <div className="popup-wrapper">
@@ -269,6 +276,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
               type="text"
               className="flex-1 min-w-0 bg-transparent border-none"
               value={keywordInput}
+              maxLength={HISTORY_KEYWORD_MAX_LENGTH}
               onChange={handleKeywordInputChange}
               onKeyDown={handleKeywordKeyDown}
             />
@@ -303,7 +311,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
               </button>
             </div>
             <div className="flex-1 min-h-0 px-[10px] pb-[10px] overflow-x-hidden overflow-y-scroll bg-popup-page">
-              {messageDays.length === 0 && <div className="p-[13px] text-text-color-quinary text-center">{t('chat-history-empty')}</div>}
+              {isEmpty && <div className="p-[13px] text-text-color-quinary text-center">{t('chat-history-empty')}</div>}
               {messageDays.map((day) => (
                 <React.Fragment key={day.date}>
                   <div className="flex items-end h-[39px] pb-[3px] pl-[7px] mb-[3px] font-bold leading-[20px] text-text-popup-name border-b border-history-line">
@@ -320,7 +328,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
             <div className="flex shrink-0 gap-[5px] items-start h-[33px] pt-[8px] px-[5px] bg-popup-box-title border-t border-history-content-line">
               <div className="leading-[20px]">{`${page}/${totalPages}`}</div>
               <div className="flex flex-1 justify-center min-w-0">
-                <PageButtons page={page} totalPages={totalPages} onPageChange={setPage} />
+                <PageButtons page={page} totalPages={totalPages} onPageChange={handlePageChange} />
               </div>
             </div>
           </div>

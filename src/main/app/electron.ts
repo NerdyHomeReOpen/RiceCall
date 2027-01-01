@@ -1,5 +1,4 @@
 import { ipcMain } from 'electron';
-import { t } from 'i18next';
 
 import { broadcast, checkForUpdates, createPopup, store } from '@/main/electron';
 
@@ -15,8 +14,8 @@ export function registerAppHandlers(): void {
   ipcMain.on('check-for-updates', async () => {
     try {
       const result = await checkForUpdates(true);
-      const text = result ? t('app-update-downloaded-in-background', { version: result.updateInfo.version }) : t('system:is-latest-version');
-      createPopup('dialogInfo', 'dialogInfo', { text, timestamp: Date.now() }, true);
+      const hint = result ? { message: 'app-update-downloaded-in-background', parameter: { version: result.updateInfo.version } } : { message: 'system:is-latest-version' };
+      createPopup('dialogInfo', 'dialogInfo', { ...hint, timestamp: Date.now() }, true);
     } catch {
       createPopup('dialogError', 'dialogError', { message: 'message:service-unavailable', parameter: {} }, true);
     }

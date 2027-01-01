@@ -5,7 +5,10 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import NumberField from '@/components/ui/number-field';
+
 import { getFontFamily } from '@/utils/default-font';
+import { splitAtElement } from '@/utils/language';
 
 interface BasicSettingPageProps {
   isVisible: boolean;
@@ -16,6 +19,7 @@ interface BasicSettingPageProps {
 const BasicSettingPage: React.FC<BasicSettingPageProps> = React.memo(({ isVisible, systemSettings, onSystemSettingsChange }) => {
   const { t } = useTranslation();
   const [fontList, setFontList] = useState<string[]>([]);
+  const [textBeforeMinutes, textAfterMinutes] = splitAtElement(t('status-auto-idle-label'));
 
   const handleIsAutoLaunchEnabledChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     onSystemSettingsChange({ isAutoLaunchEnabled: e.target.checked });
@@ -29,8 +33,8 @@ const BasicSettingPage: React.FC<BasicSettingPageProps> = React.memo(({ isVisibl
     onSystemSettingsChange({ isStatusAutoIdleEnabled: e.target.checked });
   };
 
-  const handleStatusAutoIdleMinutesChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onSystemSettingsChange({ statusAutoIdleMinutes: Math.max(1, Math.min(60, Number(e.target.value))) });
+  const handleStatusAutoIdleMinutesChange = (statusAutoIdleMinutes: number) => {
+    onSystemSettingsChange({ statusAutoIdleMinutes });
   };
 
   const handleChannelUIModeClassicSelect = () => {
@@ -57,8 +61,8 @@ const BasicSettingPage: React.FC<BasicSettingPageProps> = React.memo(({ isVisibl
     onSystemSettingsChange({ font: e.target.value });
   };
 
-  const handleFontSizeChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onSystemSettingsChange({ fontSize: Math.max(10, Math.min(14, Number(e.target.value))) });
+  const handleFontSizeChange = (fontSize: number) => {
+    onSystemSettingsChange({ fontSize });
   };
 
   useEffect(() => {
@@ -91,18 +95,17 @@ const BasicSettingPage: React.FC<BasicSettingPageProps> = React.memo(({ isVisibl
       <div className="setting-group">
         <div className="setting-row">
           <input name="status-auto-idle" type="checkbox" checked={systemSettings.isStatusAutoIdleEnabled} onChange={handleIsStatusAutoIdleEnabledChange} />
-          <div className="flex flex-wrap gap-x-[3px] items-center py-0">
-            <div className="py-[3px]">{t('status-auto-idle-label-1')}</div>
-            <input
+          <div dir="auto" className="py-0 leading-[22px]">
+            {textBeforeMinutes}
+            <NumberField
               name="status-auto-idle-minutes"
-              type="number"
               value={systemSettings.statusAutoIdleMinutes}
               min={1}
               max={60}
-              className="field w-[30px] [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
+              className="field w-[30px] align-top [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none"
               onChange={handleStatusAutoIdleMinutesChange}
             />
-            <div className="py-[3px]">{t('status-auto-idle-label-2')}</div>
+            {textAfterMinutes}
           </div>
         </div>
         <div className="setting-row disabled">
@@ -153,7 +156,7 @@ const BasicSettingPage: React.FC<BasicSettingPageProps> = React.memo(({ isVisibl
             </select>
           </div>
           <div className="shrink-0 pr-[3px] pl-[15px]">{t('font-size')}</div>
-          <input name="font-size" type="number" value={systemSettings.fontSize} min={10} max={14} className="field w-[50px]" onChange={handleFontSizeChange} />
+          <NumberField name="font-size" value={systemSettings.fontSize} min={10} max={14} className="field w-[50px]" onChange={handleFontSizeChange} />
         </div>
       </div>
     </div>

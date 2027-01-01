@@ -10,7 +10,6 @@ const COUNTRIES = ['afghanistan', 'japan', 'taiwan'];
 const SAVED = { userId: 'me', name: 'Somebody', gender: 'male', country: 'taiwan', birthYear: 2000, birthMonth: 1, birthDay: 31 };
 
 window.ipcRenderer.fetchCountries = async () => ({ ok: true, data: COUNTRIES });
-store.dispatch(actions.setUser(getDefaultUser({ userId: 'me' })));
 
 const OLD_PICTURE = { avatar: 'old', avatarUrl: 'https://example.com/old.webp' };
 const NEW_PICTURE = { avatar: 'new', avatarUrl: 'https://example.com/new.webp' };
@@ -22,7 +21,9 @@ const settle = async () => {
 
 async function editProfile(t, saved = {}) {
   t.mock.timers.enable({ apis: ['Date'], now: NOW });
-  const profile = await openWindow(t, 'userInfo', { target: getDefaultUser({ ...SAVED, ...saved }), targetServers: { recentServers: [], joinedServers: [], favoriteServers: [] } });
+  const target = getDefaultUser({ ...SAVED, ...saved });
+  store.dispatch(actions.setUser(target));
+  const profile = await openWindow(t, 'userInfo', { target });
   const field = (id) => profile.all((node) => [node.attributes.id, node.attributes.name, node.name].includes(id))[0];
   const selectAfter = (label) => profile.all((node) => node.nodeName === 'SELECT' && node.parentNode.parentNode.childNodes[0].ownText === label)[0];
   const select = (name) => (name.startsWith('birth') ? field(name) : selectAfter(name));
@@ -38,10 +39,11 @@ async function editProfile(t, saved = {}) {
       }),
     chosen: (name) => select(name).options.find((option) => option.selected)?.value,
     birthDate: () => ['birthYear', 'birthMonth', 'birthDay'].map((name) => Number(field(name).options.find((option) => option.selected)?.value)),
-    days: () => field('birthDay').options.length,
+    // The empty one is always the first.
+    days: () => field('birthDay').options.length - 1,
     canConfirm: () => !profile.withText('confirm')[0].attributes.class.split(' ').includes('disabled'),
     // What the profile says about its owner, below the name.
-    summary: () => profile.text().match(/male \. -?\d+ \. \w+/)[0],
+    summary: () => profile.all((node) => node.nodeName === 'P' && node.ownText.startsWith('male . '))[0].ownText,
     picture: () => profile.all((node) => node.attributes.alt === 'user_avatar')[0].attributes.src,
     // Chooses another picture and cuts it. The upload is over once the function this returns is called with an answer.
     changePicture: async () => {
@@ -104,6 +106,51 @@ test('a date in the future becomes today', async (t) => {
   assert.deepEqual(profile.birthDate(), [2026, 6, 15]);
 });
 
+const NO_BIRTH_DATE = { birthYear: null, birthMonth: null, birthDay: null };
+const birthFields = (profile) => Object.keys(NO_BIRTH_DATE).map(profile.chosen);
+
+for (const [name, saved, summary] of [
+  ['with a birth date the profile tells the age', {}, 'male . 26 . taiwan'],
+  ['without one it tells only the gender and the country', NO_BIRTH_DATE, 'male . taiwan'],
+]) {
+  test(name, async (t) => assert.equal((await editProfile(t, saved)).summary(), summary));
+}
+
+test('a profile without a birth date shows none, and saves something else without one', async (t) => {
+  const profile = await editProfile(t, NO_BIRTH_DATE);
+  assert.deepEqual([birthFields(profile), profile.canConfirm()], [['', '', ''], true]);
+  await profile.write('name', 'Somebody else');
+  await profile.click('confirm');
+  assert.deepEqual(profile.sent(), [{ name: 'Somebody else' }]);
+});
+
+test('a birth date is filled in as a whole', async (t) => {
+  const profile = await editProfile(t, NO_BIRTH_DATE);
+  await profile.choose('birthMonth', 2);
+  assert.deepEqual([profile.days(), profile.canConfirm()], [29, false]);
+  await profile.choose('birthDay', 29);
+  assert.equal(profile.canConfirm(), false);
+  await profile.click('confirm');
+  assert.deepEqual(profile.sent(), []);
+  await profile.choose('birthYear', 2001);
+  assert.deepEqual([birthFields(profile), profile.canConfirm()], [['2001', '2', '28'], true]);
+  await profile.click('confirm');
+  assert.deepEqual(profile.sent(), [{ birthYear: 2001, birthMonth: 2, birthDay: 28 }]);
+  assert.equal(profile.summary(), 'male . 25 . taiwan');
+});
+
+test('a birth date is taken away as a whole', async (t) => {
+  const profile = await editProfile(t);
+  await profile.choose('birthYear', '');
+  await profile.choose('birthMonth', '');
+  assert.deepEqual([birthFields(profile), profile.canConfirm()], [['', '', '31'], false]);
+  await profile.choose('birthDay', '');
+  assert.equal(profile.canConfirm(), true);
+  await profile.click('confirm');
+  assert.deepEqual(profile.sent(), [NO_BIRTH_DATE]);
+  assert.equal(profile.summary(), 'male . taiwan');
+});
+
 test('a profile without a country can be confirmed once one is chosen', async (t) => {
   const profile = await editProfile(t, { country: '' });
   assert.equal(profile.canConfirm(), false);
@@ -149,6 +196,21 @@ test('a stored date that does not exist is put right and saved with the next cha
   await profile.click('confirm');
   assert.deepEqual(profile.sent(), [{ name: 'Somebody else', birthDay: 28 }]);
 });
+
+for (const status of [403, 0]) {
+  test(`changes that are ${status ? 'refused' : 'not answered'} stay in their fields, and can be confirmed again`, async (t) => {
+    t.after(() => delete calls.results.editUser);
+    calls.results.editUser = { ok: false, error: { status, message: 'message:invalid-request' } };
+    const profile = await editProfile(t);
+    await profile.write('name', 'Somebody else');
+    await profile.click('confirm');
+    assert.deepEqual([profile.field('name').value, profile.withText('edit-profile').length], ['Somebody else', 0]);
+    delete calls.results.editUser;
+    await profile.click('confirm');
+    assert.deepEqual(profile.sent(), [{ name: 'Somebody else' }, { name: 'Somebody else' }]);
+    assert.equal(profile.withText('edit-profile').length, 1);
+  });
+}
 
 test('a picture that was changed while the profile is edited stays after "confirm"', async (t) => {
   const profile = await editProfile(t, OLD_PICTURE);

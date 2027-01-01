@@ -9,8 +9,8 @@ import { usePromptMessageContextMenu } from '@/hooks/context-menus/usePromptMess
 
 import MarkdownContent from '@/components/features/markdown-content';
 
-import { escapeHtml } from '@/utils/tag-converter';
 import { getPermissionText } from '@/utils/language';
+import { escapeParameter } from '@/utils/markdown-text';
 
 interface PromptMessageProps {
   messageGroup: Types.PromptMessage & { contents: string[] };
@@ -20,7 +20,7 @@ interface PromptMessageProps {
 const PromptMessage: React.FC<PromptMessageProps> = React.memo(({ messageGroup, messageType = 'info' }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
-  const escapedMessageParameter = Object.fromEntries(Object.entries(messageGroup.parameter).map(([key, value]) => [key, escapeHtml(value)]));
+  const escapedMessageParameter = escapeParameter(messageGroup.parameter);
 
   const formattedMessagesContents = useMemo(
     () =>

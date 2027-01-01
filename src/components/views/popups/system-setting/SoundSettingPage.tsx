@@ -60,7 +60,10 @@ const SoundSettingPage: React.FC<SoundSettingPageProps> = React.memo(({ isVisibl
                       onClick={() => playSound(sound, true)}
                     />
                   </td>
-                  <td className="whitespace-nowrap cursor-pointer" onClick={() => handleSoundEnabledChange(setting)}>
+                  <td
+                    className={`whitespace-nowrap ${systemSettings.disableAllSoundEffect ? '' : 'cursor-pointer'}`}
+                    onClick={systemSettings.disableAllSoundEffect ? undefined : () => handleSoundEnabledChange(setting)}
+                  >
                     {!systemSettings[setting] || systemSettings.disableAllSoundEffect ? <div className="disabled">{t('disable')}</div> : <div>{t('enable')}</div>}
                   </td>
                 </tr>

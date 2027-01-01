@@ -1,20 +1,21 @@
 import Image from 'next/image';
-import React, { useEffect, useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 import { RelationStatus } from '@/types';
 
-import * as ipc from '@/main/ipc';
-
 import * as Store from '@/store';
+
+import * as ipc from '@/main/ipc';
 
 import { openDirectMessage } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 import { useLoading } from '@/providers/Loading';
 
+import { useLoaded } from '@/hooks/useLoaded';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useFriendTabContextMenu } from '@/hooks/context-menus/useFriendTabContextMenu';
 
@@ -50,7 +51,10 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
 
   const friendGroups = useAppSelector((state) => state.friendGroups.data, shallowEqual);
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `friend-${friend.userId}`, shallowEqual);
-  const [friendCurrentServer, setFriendCurrentServer] = useState<Types.Server | null>(null);
+
+  // Main Service leaves currentServerId null unless the friend shares it, so the App does not filter it again.
+  const friendCurrentServer = useLoaded(ipc.api.fetchServer, friend.currentServerId ? { serverId: friend.currentServerId } : null);
+
   const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: -1 }), [t]);
   const isOnline = friend.status === 'online';
   const isOffline = friend.status === 'offline';
@@ -94,20 +98,6 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
     showContextMenu(x, y, 'right-bottom', buildFriendTabContextMenu());
   };
 
-  // Main Service leaves currentServerId null unless the friend shares it, so the App does not filter it again.
-  useEffect(() => {
-    const serverId = friend.currentServerId;
-
-    if (!serverId) {
-      setFriendCurrentServer(null);
-      return;
-    }
-
-    ipc.api.fetchServer({ serverId }).then((result) => {
-      if (result.ok && result.data) setFriendCurrentServer(result.data);
-    });
-  }, [friend.currentServerId]);
-
   return (
     <div
       className={`friend-item relative flex gap-[10px] items-center justify-start h-[54px] pl-[4px] mr-[2px] ${isSelected ? 'selected' : ''}`}
@@ -127,7 +117,7 @@ const FriendTab: React.FC<FriendTabProps> = React.memo(({ friend }) => {
           <div className={`truncate font-bold ${hasVip ? 'text-text-vip-name' : 'text-text-friend-name'}`}>
             {friend.properties.note || friend.name} {hasNote ? `(${friend.name})` : ''}
           </div>
-          <LevelIcon level={friend.level} xp={friend.xp} requiredXp={friend.requiredXp} showTooltip={false} />
+          <LevelIcon level={friend.level} xp={friend.xp} requiredXp={friend.requiredXp} />
           <BadgeList badges={friend.badges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
         </div>
         {isPending && <div className="max-w-full min-h-[18px] truncate text-text-color-quaternary select-none">{`(${t('pending')})`}</div>}

@@ -109,12 +109,12 @@ const RootPageComponent: React.FC = React.memo(() => {
         break;
       case 'server':
         ipc.discord.updatePresence({
-          details: `${t('in')} ${currentServer.name}`,
+          details: t('in-server', { '0': currentServer.name }),
           state: `${t('rpc:chat-with-members', { '0': onlineMembersLength.toString() })}`,
           largeImageKey: 'app_icon',
           largeImageText: 'RiceCall',
           smallImageKey: 'home_icon',
-          smallImageText: t('rpc:viewing-server-page'),
+          smallImageText: t('rpc:server-page'),
           timestamp: Date.now(),
           buttons: [{ label: t('rpc:join-discord-server'), url: 'https://discord.gg/adCWzv6wwS' }],
         });

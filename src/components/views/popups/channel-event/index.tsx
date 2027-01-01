@@ -46,7 +46,8 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
 
   const channels = useAppSelector((state) => state.channels.data, shallowEqual);
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
-  const { buildContextMenu } = useChannelEventContextMenu({ user, currentServer, event, permissionLevel });
+  const onlineMember = useAppSelector((state) => state.onlineMembers.data.find(({ userId }) => userId === event.userId), shallowEqual);
+  const { buildContextMenu } = useChannelEventContextMenu({ user, currentServer, event, onlineMember, permissionLevel });
 
   const getChannelName = (channelId: string | null) => {
     const channel = channels.find((c) => c.channelId === channelId);

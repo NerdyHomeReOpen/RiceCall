@@ -8,14 +8,19 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { WindowNameContext } from '@/hooks/useWindowName';
+
 import StoreSyncer from '@/providers/StoreSyncer';
 
 import PopupHeader from '@/components/layout/popup-header';
 import { buildPopup } from '@/components/views/popups/popup-registry';
 
+import { afterFirstPaint } from '@/utils/first-paint';
+
 const PopupPageComponent: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const [popup, setPopup] = useState<Types.Popup | null>(null);
+  const [name, setName] = useState<string | null>(null);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   const handleMaximize = () => {
@@ -44,18 +49,17 @@ const PopupPageComponent: React.FC = React.memo(() => {
   }, []);
 
   useEffect(() => {
-    if (window.location.search) {
-      const params = new URLSearchParams(window.location.search);
-      const type = params.get('type') as Types.PopupType;
-      const id = params.get('id') as string;
-      const initialData = ipc.initialData.get(id);
-
-      // initialData was loaded for this popup type by main/popup before the window opened.
-      const popup = buildPopup(id, { type, data: initialData } as Types.PopupData);
-
-      setPopup(popup);
-    }
+    if (!window.location.search) return;
+    const params = new URLSearchParams(window.location.search);
+    const type = params.get('type') as Types.PopupType;
+    const id = params.get('id') as string;
+    setPopup(buildPopup(id, { type, data: ipc.initialData.get(id) } as Types.PopupData));
   }, []);
+
+  // The values that a window reads come later, into a layout that stays as it is.
+  useEffect(() => {
+    if (popup) return afterFirstPaint(ipc.popup.tellDrawn);
+  }, [popup]);
 
   return (
     <>
@@ -64,7 +68,7 @@ const PopupPageComponent: React.FC = React.memo(() => {
         <div className={`${popup.hideFrame || isFullscreen ? '' : 'popup-frame'} relative flex flex-1 flex-col min-h-0 overflow-hidden`}>
           {!popup.hideHeader && (
             <PopupHeader
-              title={popup.getTitle(t)}
+              title={popup.getTitle(t, name)}
               buttons={popup.buttons}
               popupType={popup.type}
               isFullscreen={isFullscreen}
@@ -74,7 +78,7 @@ const PopupPageComponent: React.FC = React.memo(() => {
               onClose={handleClose}
             />
           )}
-          {popup.node()}
+          <WindowNameContext value={setName}>{popup.node()}</WindowNameContext>
         </div>
       )}
     </>

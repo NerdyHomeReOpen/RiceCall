@@ -41,11 +41,13 @@ export const systemSettings = {
     if (settings.isStopSpeakingSoundEnabled !== undefined) modules.default.setIsStopSpeakingSoundEnabled(settings.isStopSpeakingSoundEnabled);
     if (settings.isReceiveDirectMessageSoundEnabled !== undefined) modules.default.setIsReceiveDirectMessageSoundEnabled(settings.isReceiveDirectMessageSoundEnabled);
     if (settings.isReceiveChannelMessageSoundEnabled !== undefined) modules.default.setIsReceiveChannelMessageSoundEnabled(settings.isReceiveChannelMessageSoundEnabled);
-    if (settings.isAutoCheckForUpdatesEnabled !== undefined) modules.default.setIsAutoCheckForUpdatesEnabled(settings.isAutoCheckForUpdatesEnabled);
     if (settings.updateCheckInterval !== undefined) modules.default.setUpdateCheckInterval(settings.updateCheckInterval);
     if (settings.updateChannel !== undefined) modules.default.setUpdateChannel(settings.updateChannel);
+
+    // Turning the checks on begins with one, which asks the source that is saved by then.
+    if (settings.isAutoCheckForUpdatesEnabled !== undefined) modules.default.setIsAutoCheckForUpdatesEnabled(settings.isAutoCheckForUpdatesEnabled);
   },
-  get: (): Types.SystemSettings | null => {
+  get: (): Types.SystemSettings => {
     return modules.default.getSystemSettings();
   },
   isAutoLoginEnabled: {

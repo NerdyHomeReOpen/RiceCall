@@ -7,32 +7,43 @@ import { setToken, getToken, removeToken, setTokenRenewer } from '@/api';
 import { emitApiFailure } from '@/api/failure-events';
 
 import { toFailureDialog } from '@/utils/failure-message';
+import Logger from '@/utils/logger';
 
 import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail, showMainWindow } from '@/main/electron';
-import { connectSocket, disconnectSocket, setSocketToken } from '@/main/socket/electron';
+import { connectSocket, disconnectSocket } from '@/main/socket/electron';
 
+import { OUTDATED_LOGIN, startLoginRequest } from './login-request';
+import { convertStoredLogin, createLoginToken } from './login-token';
 import { renewSession } from './renewal';
 import { login as _login, register as _register, autoLogin as _autoLogin } from './requests';
 import { isLoginRefused } from './stored-login';
+
+let passingToken = '';
+
+export const loginToken = createLoginToken(() => store, { read: () => passingToken, write: (token) => (passingToken = token) });
 
 async function register(formData: { account: string; password: string; email: string; name: string; locale: string }): Promise<ApiResult<null>> {
   return await _register(formData);
 }
 
-let isLoggingIn = false;
+let pendingLogins = 0;
 
-export async function login(formData: { account: string; password: string }): Promise<ApiResult<{ token: string }>> {
-  isLoggingIn = true;
+export async function login({ isAutoLoginEnabled, ...formData }: { account: string; password: string; isAutoLoginEnabled: boolean }): Promise<ApiResult<{ token: string }>> {
+  const isLatest = startLoginRequest();
+  pendingLogins++;
   const result = await _login(formData);
-  isLoggingIn = false;
+  pendingLogins--;
+  if (!isLatest()) return OUTDATED_LOGIN;
 
   if (result.ok) {
-    store.set('token', result.data.token);
+    loginToken.start(result.data.token, isAutoLoginEnabled);
     setToken(result.data.token);
-    connectSocket(result.data.token);
+    connectSocket();
     setTrayDetail(true);
     showMainWindow();
     authWindow?.hide();
+  } else {
+    emitApiFailure(result.error);
   }
 
   return result;
@@ -41,7 +52,7 @@ export async function login(formData: { account: string; password: string }): Pr
 // Without a session there is nothing to end: the failure listener also runs for a refused login, and logging out then would close the login screen's popups.
 export async function logout(reason?: ApiFailure): Promise<void> {
   if (!getToken()) return;
-  store.set('token', '');
+  loginToken.clear();
   removeToken();
   disconnectSocket();
   setTrayDetail(false);
@@ -56,10 +67,10 @@ export async function logout(reason?: ApiFailure): Promise<void> {
 export async function renewToken(): Promise<ApiResult<null>> {
   return await renewSession(getToken(), {
     verify: _autoLogin,
+    getStoredToken: loginToken.get,
     saveToken: (token) => {
-      store.set('token', token);
+      loginToken.renew(token);
       setToken(token);
-      setSocketToken(token);
     },
   });
 }
@@ -68,20 +79,20 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
   const result = await _autoLogin(token);
 
   // The answer is about a login that is no longer stored: the user logged in by hand or changed the server.
-  if (store.get('token') !== token) return result;
+  if (loginToken.get() !== token) return result;
 
   if (result.ok) {
-    store.set('token', result.data.token);
-    if (isLoggingIn) return result;
+    loginToken.renew(result.data.token);
+    if (pendingLogins) return result;
     setToken(result.data.token);
-    connectSocket(result.data.token);
+    connectSocket();
     setTrayDetail(true);
     showMainWindow();
     authWindow?.hide();
     return result;
   }
 
-  if (isLoginRefused(result.error)) store.set('token', '');
+  if (isLoginRefused(result.error)) loginToken.clear();
   const dialog = toFailureDialog(result.error);
 
   // The login screen is already showing, so a stale token opens nothing.
@@ -91,10 +102,29 @@ export async function autoLogin(token: string): Promise<ApiResult<{ token: strin
   return result;
 }
 
+// Without a login the login page, which is already shown, stays.
+export async function openLogin(): Promise<void> {
+  if (store.get('token')) {
+    try {
+      convertStoredLogin(store, loginToken, await authWindow?.webContents.executeJavaScript("localStorage.getItem('login-account')"));
+    } catch (e) {
+      // The login page did not load, so the next start asks it again.
+      new Logger('AUTH').error(`Reading the last account failed: ${e instanceof Error ? e.message : String(e)}`);
+
+      return;
+    }
+  }
+
+  const token = loginToken.get();
+
+  // The user may have logged in by hand while the page was asked.
+  if (token && !getToken()) await autoLogin(token);
+}
+
 export function registerAuthHandlers(): void {
   setTokenRenewer(renewToken);
 
-  ipcMain.handle('auth-login', async (_, formData: { account: string; password: string }) => {
+  ipcMain.handle('auth-login', async (_, formData: { account: string; password: string; isAutoLoginEnabled: boolean }) => {
     return await login(formData);
   });
 

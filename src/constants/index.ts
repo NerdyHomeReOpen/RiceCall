@@ -1,3 +1,5 @@
+import type { ApiFailure } from '@/shared/http';
+
 import type * as Types from '@/types';
 
 export const SYSTEM_FONT_LIST = ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', 'LiHei Pro', 'sans-serif'];
@@ -79,6 +81,7 @@ export const FONT_LIST: ({ label: string; value: string } | { translationKey: st
 ];
 
 export const MAX_FILE_SIZE = 5 * 1024 * 1024;
+export const CONNECT_SERVER_FAILURE: ApiFailure = { status: 0, message: 'message:connect-server-failed' };
 export const SHAKE_COOLDOWN = 3 * 1000;
 export const MAX_INPUT_LENGTH = 1000;
 export const MAX_BROADCAST_LENGTH = 300;
@@ -159,22 +162,19 @@ export const ANNOUNCEMENT_SLIDE_INTERVAL = 8000;
 export const REFRESH_REGION_INFO_INTERVAL = 1000 * 60 * 10;
 export const MESSAGE_VIEWER_DEVIATION = 100;
 
-// Main Service refuses a longer note of a friend request, a member application or a member invitation.
-export const REQUEST_NOTE_MAX_LENGTH = 200;
-
 export const ENVIRONMENT_OPTIONS: { translationKey: string; value: 'prod' | 'dev' }[] = [
   { translationKey: 'prod-server', value: 'prod' },
   { translationKey: 'test-server', value: 'dev' },
 ];
 
-export const KICK_TIME_FORMAT_OPTIONS = [
-  { translationKey: 'second', value: 'seconds' },
-  { translationKey: 'minute', value: 'minutes' },
-  { translationKey: 'hour', value: 'hours' },
-  { translationKey: 'day', value: 'days' },
-  { translationKey: 'month', value: 'month' },
-  { translationKey: 'year', value: 'years' },
-];
+export const KICK_TIME_UNITS = {
+  seconds: { translationKey: 'second', maxTime: 60, durationMs: 1000 },
+  minutes: { translationKey: 'minute', maxTime: 60, durationMs: 60 * 1000 },
+  hours: { translationKey: 'hour', maxTime: 24, durationMs: 60 * 60 * 1000 },
+  days: { translationKey: 'day', maxTime: 30, durationMs: 24 * 60 * 60 * 1000 },
+  month: { translationKey: 'month', maxTime: 12, durationMs: 30 * 24 * 60 * 60 * 1000 },
+  years: { translationKey: 'year', maxTime: 100, durationMs: 12 * 30 * 24 * 60 * 60 * 1000 },
+};
 
 export const KICK_REASON_OPTIONS = [
   { translationKey: 'reason-spam', value: 'spam' },

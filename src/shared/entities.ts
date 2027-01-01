@@ -89,10 +89,10 @@ export type MyUserSetting = Pick<
 // Friends
 // ---------------------------------------------------------------------------
 
-// The signed-in user's side of a friends row: note, relation, block and group; the properties of MyFriend.
-export type UserFriend = Pick<table_friends, 'note' | 'relationStatus' | 'isBlocked' | 'friendGroupId'>;
+// The signed-in user's side of a friends row: note, relation, block, group and when the two last wrote to each other (null for never); the properties of MyFriend.
+export type UserFriend = Pick<table_friends, 'note' | 'relationStatus' | 'isBlocked' | 'friendGroupId' | 'lastMessageAt'>;
 
-// The other user of one of the signed-in user's friends rows, only for the owner; currentServerId is null unless that user shares it (share_current_server), the relation is Friend and neither side blocks.
+// The other user of one of the signed-in user's friends rows, only for the owner; currentServerId is null unless that user shares it (share_current_server), both friends rows say Friend and neither side blocks.
 export type MyFriend = User &
   Pick<table_users, 'currentServerId'> & {
     properties: UserFriend;
@@ -155,13 +155,6 @@ export type SharedServer = Server & {
   properties: Pick<UserServer, 'isOwned' | 'serverPermissionLevel' | 'contribution'>;
 };
 
-// A user's recent, joined and favorite servers as their share settings allow; a list is null when that user does not share it (GET /shared-servers).
-export type SharedServerLists = {
-  recentServers: SharedServer[] | null;
-  joinedServers: SharedServer[] | null;
-  favoriteServers: SharedServer[] | null;
-};
-
 // A server on the home page recommendation list with its tags and online count; public, no sign-in needed.
 export type RecommendServer = Server &
   Pick<table_recommend_servers, 'tags'> & {
@@ -217,10 +210,9 @@ export type ServerMember = Pick<table_members, 'serverId' | 'nickname' | 'contri
   serverBlockedUntil: number;
 };
 
-// A member's channel-level permission and channel block in one channel; added to Member properties by GET /channel-members.
+// A member's channel-level permission in one channel; added to Member properties by GET /channel-members.
 export type ChannelMember = {
   channelPermissionLevel: Permission;
-  channelBlockedUntil: number;
 };
 
 // A user as a member of one server (GET /member, /server-members); GET /channel-members returns Member<ServerMember & ChannelMember>.

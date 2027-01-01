@@ -8,6 +8,8 @@ import * as ipc from '@/main/ipc';
 
 import { approveFriendApplication, openCreateFriendGroup } from '@/actions';
 
+import { FRIEND_NOTE_MAX_LENGTH } from '@/shared/limits';
+
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
@@ -61,7 +63,7 @@ const ApproveFriendPopup: React.FC<ApproveFriendPopupProps> = React.memo(({ id, 
             </div>
           </div>
           <div className="label">{t('friend-note-name')}</div>
-          <input className="field w-[178px] ml-[2px]" type="text" onChange={handleFriendNotesChange} />
+          <input name="friend-note" className="field w-[178px] ml-[2px]" type="text" maxLength={FRIEND_NOTE_MAX_LENGTH} onChange={handleFriendNotesChange} />
         </div>
       </div>
       <div className="popup-footer large">

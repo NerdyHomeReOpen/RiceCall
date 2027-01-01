@@ -9,7 +9,7 @@ async function openWindow(t, type) {
   const popup = await app.createPopup(type, type);
   const shownBy = [];
   for (const method of ['show', 'showInactive']) popup[method] = () => void shownBy.push(method);
-  popup.emit('ready-to-show');
+  await app.tellDrawn(popup);
   return shownBy;
 }
 

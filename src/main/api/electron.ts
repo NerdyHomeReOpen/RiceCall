@@ -3,6 +3,7 @@ import { ipcMain } from 'electron';
 import {
   fetchUser,
   fetchMyUser,
+  fetchUserSetting,
   fetchFriend,
   fetchFriends,
   fetchFriendActivities,
@@ -12,6 +13,9 @@ import {
   fetchFriendApplications,
   fetchServer,
   fetchServers,
+  fetchRecentServers,
+  fetchJoinedServers,
+  fetchFavoriteServers,
   fetchServerMembers,
   fetchServerOnlineMembers,
   fetchChannel,
@@ -41,6 +45,10 @@ export function registerApiHandlers(): void {
 
   ipcMain.handle('fetch-my-user', async () => {
     return await fetchMyUser();
+  });
+
+  ipcMain.handle('fetch-user-setting', async (_, params: { userId: string }) => {
+    return await fetchUserSetting(params);
   });
 
   ipcMain.handle('fetch-friend', async (_, params: { userId: string; targetId: string }) => {
@@ -77,6 +85,18 @@ export function registerApiHandlers(): void {
 
   ipcMain.handle('fetch-servers', async (_, params: { userId: string }) => {
     return await fetchServers(params);
+  });
+
+  ipcMain.handle('fetch-recent-servers', async (_, params: { userId: string }) => {
+    return await fetchRecentServers(params);
+  });
+
+  ipcMain.handle('fetch-joined-servers', async (_, params: { userId: string }) => {
+    return await fetchJoinedServers(params);
+  });
+
+  ipcMain.handle('fetch-favorite-servers', async (_, params: { userId: string }) => {
+    return await fetchFavoriteServers(params);
   });
 
   ipcMain.handle('fetch-server-members', async (_, params: { serverId: string }) => {

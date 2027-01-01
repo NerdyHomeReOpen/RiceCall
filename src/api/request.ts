@@ -1,4 +1,4 @@
-import { MAX_RETRIES, noResponseFailure, retryDelayMs, shouldRetry, toApiFailure } from '@/shared/api-error';
+import { MAX_RETRIES, isFailureIn, noResponseFailure, retryDelayMs, shouldRetry, toApiFailure } from '@/shared/api-error';
 import type { HttpMethod } from '@/shared/api-error';
 import type { ApiResult } from '@/shared/http';
 
@@ -30,16 +30,21 @@ export async function sendRequest<T>(request: ApiRequest<T>): Promise<ApiResult<
   const logger = new Logger('API');
 
   // Each attempt gets its own timeout; writes have none since a lost answer may still mean the write happened.
-  const timeout = method === 'GET' ? { signal: AbortSignal.timeout(timeoutMs) } : {};
+  const signal = method === 'GET' ? AbortSignal.timeout(timeoutMs) : undefined;
 
   let response: Response;
   let body: unknown;
 
   try {
-    response = await fetch(url, { ...init, method, ...timeout });
+    response = await fetch(url, { ...init, method, ...(signal && { signal }) });
 
-    // A body that is empty, not JSON or cut off reads the same: there is nothing to use.
-    body = await readBody(response).catch(() => null);
+    body = await readBody(response).catch(() => {
+      // The time also covers the body: an answer that is still on its way when it is over did not arrive.
+      if (signal?.aborted) throw signal.reason;
+
+      // A body that is empty, not JSON or cut off reads the same: there is nothing to use.
+      return null;
+    });
   } catch (e) {
     const error = noResponseFailure(e);
     logger.error(`HTTP ${method} ${label} [${error.status}]: ${error.message}`);
@@ -60,10 +65,11 @@ export async function sendRequest<T>(request: ApiRequest<T>): Promise<ApiResult<
   return { ok: true, data: parsed.data, ...(parsed.message === undefined ? {} : { message: parsed.message }) };
 }
 
-export async function withRetry<T>(method: HttpMethod, send: () => Promise<ApiResult<T>>): Promise<ApiResult<T>> {
+export async function withRetry<T>(method: HttpMethod, send: () => Promise<ApiResult<T>>, isTimeoutFinal: boolean = false): Promise<ApiResult<T>> {
   for (let attempt = 0; ; attempt++) {
     const result = await send();
     if (result.ok || attempt >= MAX_RETRIES || !shouldRetry(result.error, method)) return result;
+    if (isTimeoutFinal && isFailureIn(result.error, ['message:request-timeout'])) return result;
     await new Promise((resolve) => setTimeout(resolve, retryDelayMs(attempt)));
   }
 }

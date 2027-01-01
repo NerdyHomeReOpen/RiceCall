@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 
+import { useMenuClose } from '@/hooks/useMenuClose';
 import { useAppSelector } from '@/hooks/useStore';
 
 import { useWebRTC } from '@/providers/WebRTC';
@@ -34,9 +35,9 @@ const MicVolumeSlider = React.memo(() => {
     setIsMicModeMenuVisible(true);
   };
 
-  const handleMicModeMenuClose = () => {
+  const handleMicModeMenuClose = useCallback(() => {
     setIsMicModeMenuVisible(false);
-  };
+  }, []);
 
   const handleButtonWheel = (e: React.WheelEvent<HTMLInputElement>) => {
     if (!isButtonHoveredRef.current || !sliderRef.current) return;
@@ -48,16 +49,7 @@ const MicVolumeSlider = React.memo(() => {
     changeMicVolume(parseInt(sliderRef.current.value));
   };
 
-  useEffect(() => {
-    const onPointerDown = (e: MouseEvent) => {
-      if (!(e.target as HTMLElement).closest('.mic-mode-menu')) {
-        setIsMicModeMenuVisible(false);
-      }
-    };
-
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
-  }, []);
+  useMenuClose(isMicModeMenuVisible, '.mic-mode-menu', handleMicModeMenuClose);
 
   return (
     <div className="relative flex items-center">

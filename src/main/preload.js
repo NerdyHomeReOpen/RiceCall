@@ -10,7 +10,6 @@ const SOCKET_SEND_CHANNELS = new Set([
   'approveFriendApplication',
   'approveMemberApplication',
   'blockUser',
-  'blockUserFromChannel',
   'blockUserFromServer',
   'clearQueue',
   'connectChannel',
@@ -41,8 +40,8 @@ const SOCKET_SEND_CHANNELS = new Set([
   'favoriteServer',
   'increaseUserQueueTime',
   'joinQueue',
+  'kickUserFromChannel',
   'leaveQueue',
-  'markStranger',
   'moveUserQueuePosition',
   'moveUserToChannel',
   'muteUserInChannel',
@@ -59,7 +58,6 @@ const SOCKET_SEND_CHANNELS = new Set([
   'shakeWindow',
   'terminateMember',
   'unblockUser',
-  'unblockUserFromChannel',
   'unblockUserFromServer',
 ]);
 
@@ -152,7 +150,6 @@ const LISTEN_CHANNELS = new Set([
   'sfuProducerAdd',
   'sfuProducerRemove',
   'shakeWindow',
-  'socket-failure',
   'speaking-mode',
   'status-auto-idle-minutes',
   'store-state',
@@ -179,15 +176,16 @@ const ipcRendererHandlers = {
     ipcRenderer.on(channel, wrappedListener);
     return () => ipcRenderer.removeListener(channel, wrappedListener);
   },
-  socketSend: (event, ...args) => {
+  socketSend: (event, payload) => {
     assertAllowed(event, SOCKET_SEND_CHANNELS.has(event));
-    ipcRenderer.send(event, ...args);
+    return ipcRenderer.invoke(event, payload);
   },
-  socketEmit: (event, ...args) => {
+  socketEmit: (event, payload) => {
     assertAllowed(event, SOCKET_EMIT_CHANNELS.has(event));
-    return ipcRenderer.invoke(event, ...args);
+    return ipcRenderer.invoke(event, payload);
   },
   startReceivingSocketEvents: () => ipcRenderer.send('start-receiving-socket-events'),
+  retrySocket: () => ipcRenderer.send('retry-socket'),
   getInitialData: (id) => ipcRenderer.sendSync(`get-initial-data?id=${id}`),
   syncStoreState: (state) => ipcRenderer.send('sync-store-state', state),
   getStoreState: () => ipcRenderer.sendSync('get-store-state'),
@@ -199,9 +197,11 @@ const ipcRendererHandlers = {
   windowClose: () => ipcRenderer.send('window-control-close'),
   openPopup: (...args) => ipcRenderer.send('open-popup', ...args),
   askPopup: (...args) => ipcRenderer.invoke('ask-popup', ...args),
+  tellPopupDrawn: () => ipcRenderer.send('popup-drawn'),
   closePopup: (...args) => ipcRenderer.send('close-popup', ...args),
   closeAllPopups: () => ipcRenderer.send('close-all-popups'),
-  popupSubmit: (...args) => ipcRenderer.send('popup-submit', ...args),
+  popupSubmit: (_id, data) => ipcRenderer.invoke('popup-submit', data),
+  replyToPopup: (...args) => ipcRenderer.invoke('reply-to-popup', ...args),
   receiveDirectMessage: (...args) => ipcRenderer.send('receive-direct-message', ...args),
   takeDirectMessages: (id) => ipcRenderer.sendSync('take-direct-messages', id),
   addAccount: (...args) => ipcRenderer.send('add-account', ...args),
@@ -211,7 +211,7 @@ const ipcRendererHandlers = {
   deleteCustomTheme: (...args) => ipcRenderer.send('delete-custom-theme', ...args),
   setCurrentTheme: (...args) => ipcRenderer.send('set-current-theme', ...args),
   updateDiscordPresence: (...args) => ipcRenderer.send('update-discord-presence', ...args),
-  saveRecord: (...args) => ipcRenderer.send('save-record', ...args),
+  saveRecord: (...args) => ipcRenderer.invoke('save-record', ...args),
   setTrayTitle: (...args) => ipcRenderer.send('set-tray-title', ...args),
   editText: (...args) => ipcRenderer.send('edit-text', ...args),
   hideDisclaimerNextTime: () => ipcRenderer.send('hide-disclaimer-next-time'),
@@ -273,6 +273,7 @@ const ipcRendererHandlers = {
   autoLogin: (...args) => ipcRenderer.invoke('auth-auto-login', ...args),
   fetchUser: (...args) => ipcRenderer.invoke('fetch-user', ...args),
   fetchMyUser: () => ipcRenderer.invoke('fetch-my-user'),
+  fetchUserSetting: (...args) => ipcRenderer.invoke('fetch-user-setting', ...args),
   fetchFriend: (...args) => ipcRenderer.invoke('fetch-friend', ...args),
   fetchFriends: (...args) => ipcRenderer.invoke('fetch-friends', ...args),
   fetchFriendActivities: (...args) => ipcRenderer.invoke('fetch-friend-activities', ...args),
@@ -282,6 +283,9 @@ const ipcRendererHandlers = {
   fetchFriendApplications: (...args) => ipcRenderer.invoke('fetch-friend-applications', ...args),
   fetchServer: (...args) => ipcRenderer.invoke('fetch-server', ...args),
   fetchServers: (...args) => ipcRenderer.invoke('fetch-servers', ...args),
+  fetchRecentServers: (...args) => ipcRenderer.invoke('fetch-recent-servers', ...args),
+  fetchJoinedServers: (...args) => ipcRenderer.invoke('fetch-joined-servers', ...args),
+  fetchFavoriteServers: (...args) => ipcRenderer.invoke('fetch-favorite-servers', ...args),
   fetchServerMembers: (...args) => ipcRenderer.invoke('fetch-server-members', ...args),
   fetchServerOnlineMembers: (...args) => ipcRenderer.invoke('fetch-server-online-members', ...args),
   fetchChannel: (...args) => ipcRenderer.invoke('fetch-channel', ...args),

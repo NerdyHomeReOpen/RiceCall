@@ -2,6 +2,7 @@
 import { registerHooks } from 'node:module';
 
 import { json } from './api-stubs.mjs';
+import { readHandshake } from './handshake-stub.mjs';
 import './dom-stubs.mjs';
 
 const SOURCE = new URL('../src/', import.meta.url).href;
@@ -51,12 +52,14 @@ const settle = async () => {
 
 let pageCount = 0;
 
-// requests holds every login request that Main Service got; each waits until the test answers it. strings answers what is asked of StaticJson.
-export function openTab(t, { token = '', env = 'prod', strings = async () => json(200, {}) } = {}) {
+// requests holds every login request that Main Service got; each waits until the test answers it. connections has the token of each connection that was begun. strings answers what is asked of StaticJson.
+export function openTab(t, { token = '', env = 'prod', values = new Map(), strings = async () => json(200, {}) } = {}) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const requests = [];
   const connections = [];
+  const handshakes = [];
+  const receivers = new Map();
   let listeners = [];
 
   t.mock.method(globalThis, 'fetch', async (url, init) => {
@@ -66,15 +69,23 @@ export function openTab(t, { token = '', env = 'prod', strings = async () => jso
     return await new Promise((resolve, reject) => requests.push({ origin, pathname, body: JSON.parse(init.body), resolve, reject }));
   });
 
-  globalThis.localStorage = createStorage();
+  globalThis.localStorage = createStorage(values);
   globalThis.sessionStorage = createStorage();
   window.addEventListener = (type, listener) => void listeners.push({ type, listener });
   window.removeEventListener = (_, listener) => void (listeners = listeners.filter((entry) => entry.listener !== listener));
 
   globalThis.webPageStubs = {
-    connect: (_, { query }) => {
-      connections.push(query.token);
-      return { io: { opts: {}, on: noop }, on: noop, emit: noop, connect: noop, disconnect: noop };
+    connect: (_, options) => {
+      const manager = { opts: options, on: noop };
+
+      const connect = () => {
+        const handshake = readHandshake(manager.opts);
+        handshakes.push(handshake);
+        connections.push(handshake.auth?.token);
+      };
+
+      tab.breakConnection = connect;
+      return { io: manager, on: (event, listener) => void receivers.set(event, listener), emit: noop, connect, disconnect: noop };
     },
   };
 
@@ -83,11 +94,15 @@ export function openTab(t, { token = '', env = 'prod', strings = async () => jso
   const tab = {
     requests,
     connections,
+    handshakes,
     settle,
-    storedToken: () => JSON.parse(localStorage.getItem('token') ?? '""'),
+    // What Main Service sends over the connection.
+    receive: (event, data) => receivers.get(event)(data),
+    storedToken: () => JSON.parse(localStorage.getItem('auto-login-token') ?? '""'),
+    heldToken: () => sessionStorage.getItem('login-token') ?? tab.storedToken(),
     // What another tab of the same browser does.
-    storeToken: (value) => localStorage.setItem('token', JSON.stringify(value)),
-    load: async (pathname, { hasPopups = true } = {}) => {
+    storeToken: (value) => localStorage.setItem('auto-login-token', JSON.stringify(value)),
+    load: async (pathname, { hasPopups = true, isListening = pathname === '/' } = {}) => {
       listeners = [];
 
       // Where the page sent the browser, and whether Back can return to it.
@@ -108,7 +123,11 @@ export function openTab(t, { token = '', env = 'prod', strings = async () => jso
         if (kept) page.shown.push([kept.type, kept.data.message]);
       };
 
+      // As in providers/SocketManager.tsx, which only the home page has.
+      page.listen = () => page.main.startReceivingSocketEvents();
+
       if (hasPopups) page.mountPopups();
+      if (isListening) page.listen();
       await settle();
       tab.page = page;
       return page;

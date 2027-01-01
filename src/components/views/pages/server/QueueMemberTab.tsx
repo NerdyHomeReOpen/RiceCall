@@ -60,7 +60,6 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `queue-${queueMemberId}`, shallowEqual);
   const isSpeaking = useAppSelector((state) => (queueMemberId === user.userId ? !!state.webrtc.speakingById['user'] : !!state.webrtc.speakingById[queueMemberId]), shallowEqual);
   const isMuted = useAppSelector((state) => !!state.webrtc.mutedById[queueMemberId], shallowEqual);
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
 
   const queueMember = useMemo(() => {
     const onlineMember = onlineMembers.find((om) => om.userId === queueMemberId);
@@ -68,12 +67,14 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
     return { ...queueEntry, ...onlineMember };
   }, [onlineMembers, queueEntry, queueMemberId]);
 
-  const isFriend = useMemo(() => friends.some((f) => f.userId === queueMember.userId && f.properties.relationStatus === RelationStatus.Friend), [friends, queueMember.userId]);
+  const relation = useMemo(() => friends.find((f) => f.userId === queueMember.userId)?.properties, [friends, queueMember.userId]);
+  const isFriend = relation?.relationStatus === RelationStatus.Friend;
+  const isBlocked = relation?.isBlocked === true;
   const isSelf = queueMember.userId === user.userId;
   const hasVip = queueMember.vip > 0;
   const isOnMic = queueMember.position === 0;
-  const isControlled = isOnMic && queueMember.isQueueControlled && permissionLevel < Permission.ChannelMod;
-  const isMemberSilenced = isMuted || queueMember.properties.isVoiceMuted || (permissionLevel < Permission.ChannelMod && isControlled);
+  const isControlled = isOnMic && queueMember.isQueueControlled && queueMember.properties.effectivePermissionLevel < Permission.ChannelMod;
+  const isMemberSilenced = isMuted || queueMember.properties.isVoiceMuted || isControlled;
 
   const getStatusIconPosition = () => {
     if (isMemberSilenced) return 'bg-[position:-12px_0]';
@@ -95,6 +96,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
     queueLength,
     isMuted,
     isFriend,
+    isBlocked,
     onMuteUser: muteUser,
     onUnmuteUser: unmuteUser,
   });

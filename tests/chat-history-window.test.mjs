@@ -35,7 +35,7 @@ globalThis.navigator.userAgent = 'Electron';
 const { createRoot } = await import('react-dom/client');
 const { Provider } = await import('react-redux');
 const { default: ChatHistoryPopup } = await import('@/components/views/popups/chat-history');
-const { setFriends, store } = await import('@/store');
+const { setFriends, store, updateUser } = await import('@/store');
 const { RelationStatus } = await import('@/types');
 const { getDefaultUser } = await import('@/utils/default');
 const friend = { ...getDefaultUser({ userId: 'other', name: 'Other' }), properties: { relationStatus: RelationStatus.Friend, isBlocked: false, note: '', friendGroupId: null } };
@@ -94,6 +94,21 @@ test('every message has its sender and the minute, and the day stands above', as
   assert.match(history.text(), /chat-history-date.*Other23:42text 1Other23:42text 2chat-history-date.*Other00:05text 3/);
 });
 
+test('a shake of the window says who sent it', async (t) => {
+  store.dispatch(updateUser({ userId: 'me' }));
+  const at = new Date(2026, 5, 26, 23, 42);
+  const shake = { content: 'message:send-shake-window' };
+
+  const history = await open(t, {
+    messages: [
+      { ...messageAt(1, at), ...shake },
+      { ...messageAt(2, at), ...shake, sender: { ...getDefaultUser({ userId: 'me', name: 'Me' }), properties: { nickname: null } } },
+    ],
+  });
+
+  assert.match(history.text(), /Other23:42message:receive-shake-windowMe23:42message:send-shake-window/);
+});
+
 test('deleting the history does not work yet: the button is grey and says nothing about it', async (t) => {
   const history = await open(t, {});
   const button = history.buttons().find((node) => textOf(node) === 'chat-history-delete');
@@ -119,4 +134,107 @@ test('five numbers around the current page are there', async (t) => {
   await history.goTo(7);
   await history.goTo(9);
   assert.deepEqual(history.pages(), ['5', '6', '7', '8', '9']);
+});
+
+// Every read waits until the test answers it. `asked` has what each one asked for.
+async function openWaiting(t, props = { targetId: 'other' }) {
+  const asked = [];
+  const waiting = [];
+  const dialogs = [];
+
+  const wait = (source) => (query) => {
+    asked.push({ source, ...query });
+    return new Promise((resolve) => waiting.push(resolve));
+  };
+
+  Object.assign(window.ipcRenderer, { fetchDirectMessages: wait('direct'), fetchChannelMessages: wait('channel'), openPopup: (type, id, data) => void dialogs.push([type, data.message]) });
+  t.after(() => void Object.assign(window.ipcRenderer, { fetchDirectMessages, fetchChannelMessages: undefined, openPopup: undefined }));
+  for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
+  store.dispatch(setFriends([friend, { ...friend, userId: 'second', name: 'Second' }]));
+  const container = document.body.appendChild(new Node(1, 'DIV'));
+  const root = createRoot(container);
+
+  t.after(async () => {
+    await act(async () => root.unmount());
+    document.body.removeChild(container);
+  });
+
+  await act(async () => root.render(createElement(Provider, { store }, createElement(ChatHistoryPopup, { id: 'chatHistory', ...props }))));
+
+  const run = (action) =>
+    act(async () => {
+      action();
+      await settle();
+    });
+
+  const find = (matches) => container.find((node) => node.nodeType === 1 && matches(node));
+
+  return {
+    asked,
+    dialogs,
+    text: () => textOf(container),
+    field: () => find((node) => node.attributes.id === 'chat-history-keyword'),
+    answer: (result) => run(() => waiting.pop()(result)),
+    choose: (name) => run(() => find((node) => node.attributes.class?.includes('friend-item') && textOf(node) === name).dispatch('click')),
+    goTo: (page) => run(() => find((node) => node.nodeName === 'BUTTON' && textOf(node) === String(page)).dispatch('click')),
+    enter: (update) => run(() => store.dispatch(updateUser(update))),
+    chooseSource: (value) =>
+      run(() => {
+        const select = find((node) => node.nodeName === 'SELECT' && node.options.some((option) => option.value === 'channel'));
+        select.value = value;
+        select.dispatch('change');
+      }),
+  };
+}
+
+const found = (text, total = 1) => ({ ok: true, data: { messages: [{ ...messageAt(1, new Date(2026, 5, 26, 23, 42)), content: text }], total, page: 1, pageSize: PAGE_SIZE } });
+const NOTHING = { ok: true, data: { messages: [], total: 0, page: 1, pageSize: PAGE_SIZE } };
+const EMPTY = /chat-history-empty/;
+
+test('a history that cannot be read says why and does not say that there is none', async (t) => {
+  const history = await openWaiting(t);
+  assert.doesNotMatch(history.text(), EMPTY);
+  await history.answer({ ok: false, error: { status: 500, message: 'message:server-error' } });
+  assert.deepEqual(history.dialogs, [['dialogError', 'message:server-error']]);
+  assert.doesNotMatch(history.text(), EMPTY);
+  await history.choose('Second');
+  await history.answer(NOTHING);
+  assert.match(history.text(), EMPTY);
+});
+
+test('another person has none of the messages of the one before', async (t) => {
+  const history = await openWaiting(t);
+  await history.answer(found('from the first'));
+  assert.match(history.text(), /from the first/);
+  await history.choose('Second');
+  assert.doesNotMatch(history.text(), /from the first/);
+  assert.doesNotMatch(history.text(), EMPTY);
+  await history.answer(found('from the second'));
+  assert.match(history.text(), /from the second/);
+});
+
+test('turning the page keeps the present one until the next is there', async (t) => {
+  const history = await openWaiting(t);
+  await history.answer(found('first page', 30));
+  await history.goTo(2);
+  assert.match(history.text(), /first page/);
+  assert.equal(history.asked.at(-1).page, 2);
+});
+
+test('another channel begins with its first page', async (t) => {
+  t.after(() => store.dispatch(updateUser({ currentServerId: null, currentChannelId: null })));
+  const history = await openWaiting(t);
+  await history.enter({ currentServerId: 'server', currentChannelId: 'one' });
+  await history.chooseSource('channel');
+  await history.answer(found('in one', 30));
+  await history.goTo(3);
+  await history.answer(found('in one', 30));
+  await history.enter({ currentChannelId: 'two' });
+  assert.deepEqual([history.asked.at(-1).channelId, history.asked.at(-1).page], ['two', 1]);
+  assert.doesNotMatch(history.text(), /in one/);
+});
+
+test('the keyword takes no more than Main Service does', async (t) => {
+  const history = await openWaiting(t);
+  assert.equal(history.field().attributes.maxLength, '100');
 });

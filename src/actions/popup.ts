@@ -2,6 +2,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { isAccepted, isAnswered } from '@/utils/action-result';
 import { getDirectMessagePopupId } from '@/utils/direct-message';
 import { readImage } from '@/utils/image';
 import { showFailure } from '@/utils/show-failure';
@@ -10,15 +11,18 @@ export function openAboutUs(): void {
   ipc.popup.open('aboutUs', 'aboutUs');
 }
 
-export function openAlertDialog(text: string, callback: () => void): void {
-  ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { text } }, callback);
+// The question stays open while nobody answers what the callback sends. A refusal is explained in a window of its own.
+export function openAlertDialog(message: string, parameter: Types.Message['parameter'], callback: () => unknown): void {
+  ipc.popup.ask({ type: 'dialogAlert', id: 'dialogAlert', initialData: { message, parameter } }, async () => isAnswered(await callback()));
 }
 
 export async function openApplyFriend(senderId: Types.User['userId'], receiverId: Types.User['userId']): Promise<void> {
-  const result = await ipc.api.fetchFriendApplication({ receiverId, senderId });
+  // The other one may have asked first. A request of one's own is read by the window that sends it.
+  const result = await ipc.api.fetchFriendApplication({ senderId: receiverId, receiverId: senderId });
+
   if (!result.ok) return showFailure(result.error);
 
-  if (result.data) ipc.popup.open('approveFriend', 'approveFriend', { senderId });
+  if (result.data) ipc.popup.open('approveFriend', 'approveFriend', { senderId: receiverId });
   else ipc.popup.open('applyFriend', 'applyFriend', { senderId, receiverId });
 }
 
@@ -42,8 +46,9 @@ export function openChannelEvent(): void {
   ipc.popup.open('channelEvent', 'channelEvent');
 }
 
-export function openChannelPassword(channelName: string, onSubmit: (password: string) => void): void {
-  ipc.popup.ask({ type: 'channelPassword', id: 'channelPassword', initialData: { channelName } }, onSubmit);
+// A password that is refused can be typed again.
+export function openChannelPassword(channelName: string, onSubmit: (password: string) => unknown): void {
+  ipc.popup.ask({ type: 'channelPassword', id: 'channelPassword', initialData: { channelName } }, async (password: string) => isAccepted(await onSubmit(password)));
 }
 
 export function openChannelSetting(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {
@@ -67,15 +72,16 @@ export function openCreateServer(): void {
 }
 
 export function openDirectMessage(targetId: Types.User['userId']): void {
-  ipc.popup.open('directMessage', getDirectMessagePopupId(targetId), { targetId });
+  // A chat that is open already keeps what it shows.
+  ipc.popup.open('directMessage', getDirectMessagePopupId(targetId), { targetId }, false);
 }
 
 export function openEditChannelName(userId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {
   ipc.popup.open('editChannelName', 'editChannelName', { userId, serverId, channelId });
 }
 
-export function openEditChannelOrder(userId: Types.User['userId'], serverId: Types.Server['serverId']): void {
-  ipc.popup.open('editChannelOrder', 'editChannelOrder', { serverId, userId });
+export function openEditChannelOrder(serverId: Types.Server['serverId']): void {
+  ipc.popup.open('editChannelOrder', 'editChannelOrder', { serverId });
 }
 
 export function openEditFriendGroupName(userId: Types.User['userId'], friendGroupId: Types.MyFriendGroup['friendGroupId']): void {
@@ -115,10 +121,6 @@ export function openInviteFriend(userId: Types.User['userId'], serverId: Types.S
 
 export function openInviteMember(userId: Types.User['userId'], serverId: Types.Server['serverId']): void {
   ipc.popup.open('inviteMember', `inviteMember`, { receiverId: userId, serverId });
-}
-
-export function openKickMemberFromChannel(userId: Types.User['userId'], targetId: Types.User['userId'], serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {
-  ipc.popup.open('kickMemberFromChannel', `kickMemberFromChannel`, { userId, targetId, serverId, channelId });
 }
 
 export function openKickMemberFromServer(userId: Types.User['userId'], serverId: Types.Server['serverId']): void {

@@ -30,7 +30,7 @@ export const useChannelListContextMenu = ({ user, currentServer, currentChannel,
         .addSeparator()
         .addBroadcastOption({ isShown: canBroadcast }, () => openServerBroadcast(currentServer.serverId, currentChannel.channelId))
         .addSeparator()
-        .addEditChannelOrderOption({ isShown: canEditChannelOrder }, () => openEditChannelOrder(user.userId, currentServer.serverId))
+        .addEditChannelOrderOption({ isShown: canEditChannelOrder }, () => openEditChannelOrder(currentServer.serverId))
         .build(),
     [user, currentServer, currentChannel, movableServerMemberIds, canCreateChannel, canKickAllMembersFromServer, canBroadcast, canEditChannelOrder],
   );

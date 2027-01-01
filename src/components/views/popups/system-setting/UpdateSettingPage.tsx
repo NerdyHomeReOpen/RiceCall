@@ -3,15 +3,16 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
-import * as ipc from '@/main/ipc';
+import NumberField from '@/components/ui/number-field';
 
 interface UpdateSettingPageProps {
   isVisible: boolean;
   systemSettings: Types.SystemSettings;
   onSystemSettingsChange: (update: Partial<Types.SystemSettings>) => void;
+  onCheckForUpdates: () => void;
 }
 
-const UpdateSettingPage: React.FC<UpdateSettingPageProps> = React.memo(({ isVisible, systemSettings, onSystemSettingsChange }) => {
+const UpdateSettingPage: React.FC<UpdateSettingPageProps> = React.memo(({ isVisible, systemSettings, onSystemSettingsChange, onCheckForUpdates }) => {
   const { t } = useTranslation();
 
   const handleIsAutoCheckForUpdatesEnabledChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -23,11 +24,11 @@ const UpdateSettingPage: React.FC<UpdateSettingPageProps> = React.memo(({ isVisi
   };
 
   const handleCheckForUpdatesButtonClick = () => {
-    ipc.checkForUpdates();
+    onCheckForUpdates();
   };
 
-  const handleUpdateCheckIntervalChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    onSystemSettingsChange({ updateCheckInterval: Math.max(1, Math.min(600, Number(e.target.value))) * 60 * 1000 });
+  const handleUpdateCheckIntervalChange = (minutes: number) => {
+    onSystemSettingsChange({ updateCheckInterval: minutes * 60 * 1000 });
   };
 
   return (
@@ -47,15 +48,7 @@ const UpdateSettingPage: React.FC<UpdateSettingPageProps> = React.memo(({ isVisi
         </div>
         <div className="setting-label mt-[5px]">{t('update-check-interval-label')}</div>
         <div className="setting-row">
-          <input
-            name="update-check-interval"
-            type="number"
-            min={1}
-            max={600}
-            value={systemSettings.updateCheckInterval / 60 / 1000}
-            className="field w-[60px]"
-            onChange={handleUpdateCheckIntervalChange}
-          />
+          <NumberField name="update-check-interval" min={1} max={600} value={systemSettings.updateCheckInterval / 60 / 1000} className="field w-[60px]" onChange={handleUpdateCheckIntervalChange} />
           <div>{t('minute')}</div>
         </div>
         <div className="button min-w-[100px] mt-[15px]" onClick={handleCheckForUpdatesButtonClick}>

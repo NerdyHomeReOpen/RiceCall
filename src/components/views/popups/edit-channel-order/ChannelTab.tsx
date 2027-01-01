@@ -1,28 +1,21 @@
 import React from 'react';
-import { shallowEqual } from 'react-redux';
 
 import type * as Types from '@/types';
 
-import * as Store from '@/store';
-
-import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
-
 interface ChannelTabProps {
   channel: Types.MyChannel;
-  onSelect: (channel: Types.MyChannel) => void;
+  // The place that the list shows, which is what will be saved.
+  order: number;
+  selectedChannelId: string | null;
+  onSelect: (channelId: string | null) => void;
 }
 
-const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, onSelect }) => {
-  const dispatch = useAppDispatch();
-  const isSelected = useAppSelector((state) => state.ui.selectedItemId === `channel-${channel.channelId}`, shallowEqual);
+const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, order, selectedChannelId, onSelect }) => {
+  const isSelected = selectedChannelId === channel.channelId;
 
   const handleTabClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-
-    if (isSelected) dispatch(Store.setSelectedItemId(null));
-    else dispatch(Store.setSelectedItemId(`channel-${channel.channelId}`));
-
-    onSelect(channel);
+    onSelect(isSelected ? null : channel.channelId);
   };
 
   return (
@@ -32,7 +25,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, onSelect })
       />
       <div className="inline-flex overflow-hidden text-ellipsis text-text-color-secondary whitespace-nowrap">
         {channel.name}
-        <div className="ml-[5px] text-text-warning">{`(${channel.order})`}</div>
+        <div className="ml-[5px] text-text-warning">{`(${order})`}</div>
       </div>
     </div>
   );

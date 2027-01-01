@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { shallowEqual } from 'react-redux';
-import { useTranslation } from 'react-i18next';
 import { useEditor, EditorContent } from '@tiptap/react';
 import type { Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
@@ -15,7 +14,7 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog, sendChannelMessage } from '@/actions';
 
-import { DEFAULT_FONT_SIZE, MAX_FILE_SIZE } from '@/constants';
+import { MAX_FILE_SIZE } from '@/constants';
 
 import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
 
@@ -31,6 +30,8 @@ import { ImageNode } from '@/extensions/image-node';
 import { LineBreak } from '@/extensions/line-break';
 
 import { getEditorHtml } from '@/utils/editor-html';
+import { applyChosenStyles } from '@/utils/editor-styles';
+import type { ChosenStyles } from '@/utils/editor-styles';
 import { showFailure } from '@/utils/show-failure';
 
 // Main Service counts the sent HTML without its tags and emoji codes, so line breaks, emoji and embeds add nothing.
@@ -39,7 +40,6 @@ function getTextLength(editor: Editor): number {
 }
 
 const MessageInputBox: React.FC = React.memo(() => {
-  const { t } = useTranslation();
   const { showEmojiPicker } = useContextMenu();
 
   const editor = useEditor({
@@ -97,8 +97,7 @@ const MessageInputBox: React.FC = React.memo(() => {
 
   const isUploadingRef = useRef<boolean>(false);
   const isComposingRef = useRef<boolean>(false);
-  const fontSizeRef = useRef<string>(`${DEFAULT_FONT_SIZE}px`);
-  const textColorRef = useRef<string>('#000000');
+  const chosenStylesRef = useRef<ChosenStyles>({ fontSize: null, textColor: null });
   const [lastJoinChannelTime, setLastJoinChannelTime] = useState<number>(0);
   const [lastMessageTime, setLastMessageTime] = useState<number>(0);
   const [messageInput, setMessageInput] = useState<string>('');
@@ -118,21 +117,21 @@ const MessageInputBox: React.FC = React.memo(() => {
   const waitEndTime = permissionLevel < Permission.Member ? Math.max(lastJoinChannelTime + currentChannel.guestTextWaitSeconds * 1000, lastMessageTime + currentChannel.guestTextGapSeconds * 1000) : 0;
 
   const setStyles = useCallback(() => {
-    editor?.chain().setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
+    if (editor) applyChosenStyles(editor.chain(), chosenStylesRef.current).focus().run();
   }, [editor]);
 
   const handleEmojiSelect = (code: string) => {
-    editor?.chain().insertEmoji({ code }).setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
+    editor?.chain().insertEmoji({ code }).focus().run();
     setStyles();
   };
 
   const handleFontSizeChange = (size: string) => {
-    fontSizeRef.current = size;
+    chosenStylesRef.current.fontSize = size;
     editor?.chain().setFontSize(size).focus().run();
   };
 
   const handleTextColorChange = (color: string) => {
-    textColorRef.current = color;
+    chosenStylesRef.current.textColor = color;
     editor?.chain().setColor(color).focus().run();
   };
 
@@ -140,7 +139,9 @@ const MessageInputBox: React.FC = React.memo(() => {
     e.preventDefault();
     e.stopPropagation();
     const { left: x, top: y } = e.currentTarget.getBoundingClientRect();
-    showEmojiPicker(x, y, 'right-top', e.currentTarget as HTMLElement, true, fontSizeRef.current, textColorRef.current, handleEmojiSelect, handleFontSizeChange, handleTextColorChange);
+    const { fontSize, textColor } = chosenStylesRef.current;
+    const shownFontSize = fontSize ?? `${ipc.systemSettings.fontSize.get()}px`;
+    showEmojiPicker(x, y, 'right-top', e.currentTarget as HTMLElement, true, shownFontSize, textColor ?? undefined, handleEmojiSelect, handleFontSizeChange, handleTextColorChange);
   };
 
   const handleInputPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
@@ -156,7 +157,7 @@ const MessageInputBox: React.FC = React.memo(() => {
           isUploadingRef.current = true;
 
           if (imageUint8Array.length > MAX_FILE_SIZE) {
-            openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
+            openAlertDialog('image-too-large', { '0': '5MB' }, () => {});
             isUploadingRef.current = false;
             return;
           }
@@ -183,7 +184,7 @@ const MessageInputBox: React.FC = React.memo(() => {
     if (!canSend || isComposingRef.current || now < waitEndTime) return;
     sendChannelMessage(currentServer.serverId, currentChannel.channelId, { type: 'general', content: messageInput });
     setLastMessageTime(now);
-    editor?.chain().setContent('').setColor(textColorRef.current).setFontSize(fontSizeRef.current).focus().run();
+    editor?.chain().setContent('').focus().run();
     setStyles();
   };
 

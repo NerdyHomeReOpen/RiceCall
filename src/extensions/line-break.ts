@@ -143,9 +143,10 @@ function startBlock(editor: Editor, from: number, to: number, text: string): boo
   return true;
 }
 
-function parseText(text: string, $context: ResolvedPos): Slice {
+// The stored marks are a size or a colour that was chosen and has no text yet.
+function parseText(text: string, $context: ResolvedPos, storedMarks: readonly Mark[] | null): Slice {
   const { schema } = $context.doc.type;
-  const marks = $context.marks();
+  const marks = storedMarks ?? $context.marks();
 
   const paragraphs = text
     .replace(/\r\n?/g, '\n')
@@ -193,7 +194,7 @@ export const LineBreak = Extension.create<{ isEnterSend: boolean }>({
       new Plugin({
         props: {
           handleTextInput: (_, from, to, text) => startBlock(editor, from, to, text),
-          clipboardTextParser: parseText,
+          clipboardTextParser: (text, $context, _, { state }) => parseText(text, $context, state.storedMarks),
           // Pasted text does not take the fonts, sizes and colours of a style sheet; without a closing tag, the style sheet goes on to the end.
           transformPastedHTML: (html) => html.replace(/<style(?![\w-])[^>]*>[\s\S]*?(?:<\/style(?![\w-])[^>]*>|$)/gi, ''),
         },

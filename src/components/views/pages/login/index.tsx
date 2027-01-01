@@ -29,8 +29,13 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isAccountSelectBoxVisible, setIsAccountSelectBoxVisible] = useState<boolean>(false);
 
-  const deleteAccount = (account: string) => {
-    ipc.accounts.delete(account);
+  const deleteAccount = (name: string) => {
+    ipc.accounts.delete(name);
+    if (name !== account) return;
+    setAccount('');
+    setPassword('');
+    setRememberAccount(false);
+    setIsAutoLoginEnabled(false);
   };
 
   const readPassword = (account: string): string => {
@@ -79,11 +84,19 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
     }
 
     setIsLoading(true);
-    const result = await ipc.auth.login({ account, password });
+    const result = await ipc.auth.login({ account, password, isAutoLoginEnabled });
 
     if (result.ok) {
-      if (rememberAccount) ipc.accounts.add(account, { isAutoLoginEnabled, rememberAccount, password });
-      else if (accounts[account]) ipc.accounts.delete(account);
+      if (rememberAccount) {
+        ipc.accounts.add(account, { isAutoLoginEnabled, rememberAccount, password });
+
+        // The page is there again after a logout, with what the computer keeps and not with what was typed.
+        setPassword(ipc.accounts.getPassword(account));
+      } else {
+        if (accounts[account]) ipc.accounts.delete(account);
+        setAccount('');
+        setPassword('');
+      }
 
       localStorage.setItem('login-account', account);
     } else {
@@ -102,19 +115,25 @@ const LoginPageComponent: React.FC<LoginPageProps> = React.memo(({ isVisible, on
   };
 
   useEffect(() => {
-    const loginAccount = localStorage.getItem('login-account') || '';
-    setAccount(accounts[loginAccount] ? loginAccount : '');
-    setPassword(accounts[loginAccount] ? ipc.accounts.getPassword(loginAccount) : '');
-    setRememberAccount(!!accounts[loginAccount]?.rememberAccount);
-    setIsAutoLoginEnabled(!!accounts[loginAccount]?.isAutoLoginEnabled);
-  }, [accounts]);
-
-  useEffect(() => {
     const changeAccounts = (accounts: Record<string, Types.RememberedAccount>) => {
       setAccounts(accounts);
     };
 
-    changeAccounts(ipc.accounts.get());
+    const savedAccounts = ipc.accounts.get();
+    changeAccounts(savedAccounts);
+
+    // Only once: a list that changes later must not take away what the user is typing.
+    const loginAccount = localStorage.getItem('login-account') ?? '';
+
+    const lastAccount = savedAccounts[loginAccount];
+
+    if (lastAccount) {
+      setAccount(loginAccount);
+      setPassword(ipc.accounts.getPassword(loginAccount));
+      setRememberAccount(lastAccount.rememberAccount);
+      setIsAutoLoginEnabled(lastAccount.isAutoLoginEnabled);
+    }
+
     const unsubscribe = ipc.accounts.onUpdate(changeAccounts);
     return () => unsubscribe();
   }, []);

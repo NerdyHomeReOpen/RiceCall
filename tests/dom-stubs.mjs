@@ -20,6 +20,10 @@ export class Node {
     return document;
   }
 
+  get parentElement() {
+    return this.parentNode;
+  }
+
   get lastChild() {
     return this.childNodes.at(-1) ?? null;
   }
@@ -127,9 +131,10 @@ export class Node {
     return !!node && (node === this || this === document || this.contains(node.parentNode));
   }
 
-  // Knows selectors like [name] only.
+  // Knows selectors like [name] and .name only.
   closest(selector) {
-    return selector.slice(1, -1) in this.attributes ? this : (this.parentNode?.closest(selector) ?? null);
+    const isMatch = selector.startsWith('.') ? this.attributes.class?.split(' ').includes(selector.slice(1)) : selector.slice(1, -1) in this.attributes;
+    return isMatch ? this : (this.parentNode?.closest(selector) ?? null);
   }
 
   addEventListener(type, listener, options) {
@@ -179,6 +184,39 @@ class AudioStub {
   pause = noop;
 }
 
-const globals = { window, document, location, localStorage, navigator: { userAgent: 'Chrome', language: 'zh-TW', languages: ['zh-TW'] }, Audio: AudioStub, IS_REACT_ACT_ENVIRONMENT: true };
+// Nothing changes its size here by itself.
+class ResizeObserverStub {
+  observe = noop;
+  disconnect = noop;
+}
+
+// The page is asked only about its first picture, which is there soon.
+class PerformanceObserverStub {
+  constructor(callback) {
+    this.callback = callback;
+  }
+
+  observe() {
+    this.report = setImmediate(() => this.callback({ getEntriesByName: (name) => [{ name }] }));
+  }
+
+  disconnect() {
+    clearImmediate(this.report);
+  }
+}
+
+const globals = {
+  ResizeObserver: ResizeObserverStub,
+  window,
+  document,
+  location,
+  localStorage,
+  navigator: { userAgent: 'Chrome', language: 'zh-TW', languages: ['zh-TW'] },
+  Audio: AudioStub,
+  IS_REACT_ACT_ENVIRONMENT: true,
+  PerformanceObserver: PerformanceObserverStub,
+  requestAnimationFrame: (callback) => setImmediate(callback),
+  cancelAnimationFrame: (frame) => clearImmediate(frame),
+};
 
 for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });

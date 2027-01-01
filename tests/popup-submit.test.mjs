@@ -23,15 +23,31 @@ registerHooks({
   },
 });
 
+const DONE = { ok: true, data: null };
+const REFUSED = { ok: false, error: { status: 403, message: 'message:permission-denied' } };
+const NO_ANSWER = { ok: false, error: { status: 0, message: 'message:request-timeout' } };
+
 let sent = [];
 let closed = [];
 let bridge = {};
 
+// What Main Service answers, and what the window that asked says about its popup.
+let result = DONE;
+
+let isAskerDone = true;
+
 // closePopup does not unmount: a desktop window stays until the main process destroys it, and that gap is what these tests are about.
 window.ipcRenderer = new Proxy(
   {
-    socketSend: (event) => void sent.push(event),
-    popupSubmit: (id, data) => void sent.push(`submit ${id}${typeof data === 'string' ? ` ${data}` : ''}`),
+    socketSend: async (event) => {
+      sent.push(event);
+      return result;
+    },
+    popupSubmit: async (id, data) => {
+      sent.push(`submit ${id}${typeof data === 'string' ? ` ${data}` : ''}`);
+      return isAskerDone;
+    },
+    replyToPopup: async () => null,
     getFontList: () => [],
     closePopup: (id) => void closed.push(id),
   },
@@ -46,12 +62,15 @@ URL.createObjectURL = () => 'blob:test';
 
 const { createRoot } = await import('react-dom/client');
 const { Provider } = await import('react-redux');
+const { default: i18next } = await import('i18next');
+const { initReactI18next } = await import('react-i18next');
 const { buildPopup } = await import('@/components/views/popups/popup-registry');
 const { default: ContextMenuProvider } = await import('@/providers/ContextMenu');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
-const { openAlertDialog } = await import('@/actions');
+const { openAlertDialog, openChannelPassword } = await import('@/actions');
 const { setChannels, setFriends, setUser, store } = await import('@/store');
 const { getDefaultChannel, getDefaultFriendGroup, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+const { toOpenData } = await import('./window-records.mjs');
 
 const settle = async () => {
   for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
@@ -61,8 +80,9 @@ async function openPopup(t, type, data = {}) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   const container = document.body.appendChild(new Node(1, 'DIV'));
   const root = createRoot(container);
-  const children = [ContextMenuProvider, SoundPlayerProvider].reduceRight((child, Wrapper) => createElement(Wrapper, null, child), buildPopup(type, { type, data }).node());
+  const children = [ContextMenuProvider, SoundPlayerProvider].reduceRight((child, Wrapper) => createElement(Wrapper, null, child), buildPopup(type, { type, data: toOpenData(type, data) }).node());
   await act(async () => root.render(createElement(Provider, { store }, children)));
+  await act(settle);
 
   const close = async () => {
     if (!container.parentNode) return;
@@ -109,12 +129,14 @@ const reset = () => {
   sent = [];
   closed = [];
   bridge = {};
+  result = DONE;
+  isAskerDone = true;
 };
 
 // Like the main process, takes one answer for each popup that asks.
 const answerOpener = () => {
   let answer;
-  bridge.askPopup = () => new Promise((resolve) => (answer = (data) => resolve({ data })));
+  bridge.askPopup = () => new Promise((resolve) => (answer = (data) => resolve({ data, replyId: 1 })));
   return (data) => answer(data);
 };
 
@@ -147,10 +169,9 @@ const POPUPS = {
   },
   'blockMember': { data: { serverId: 'server', member }, button: 'confirm', sends: ['blockUserFromServer', 'terminateMember'] },
   'kickMemberFromServer': { data: { serverId: 'server', member }, button: 'confirm', sends: ['blockUserFromServer', 'terminateMember'] },
-  'kickMemberFromChannel': { data: { serverId: 'server', channel, member }, button: 'confirm', sends: ['blockUserFromChannel'] },
   'channelPassword': { data: { channelName: 'Room' }, button: 'confirm', sends: ['submit channelPassword '] },
-  'channelSetting': { data: { server, channel, channelMembers: [] }, button: 'save', sends: ['editChannel'] },
-  'serverSetting': { data: { server, serverMembers: [], memberApplications: [] }, button: 'save', sends: ['editServer'] },
+  'channelSetting': { data: { server, channel }, button: 'save', sends: ['editChannel'] },
+  'serverSetting': { data: { server }, button: 'save', sends: ['editServer'] },
   'systemSetting': { data: { userSettings: {}, systemSettings: {} }, button: 'save', sends: ['editUserSetting'] },
   'memberApplicationSetting': { data: { server }, button: 'confirm', sends: ['editServer'] },
   'editChannelName': { data: { serverId: 'server', channel }, button: 'confirm', sends: ['editChannel'] },
@@ -191,11 +212,100 @@ for (const [name, { data, before, button, sends }] of Object.entries(POPUPS)) {
   });
 }
 
+for (const [name, { data, before, button, sends }] of Object.entries(POPUPS)) {
+  const [type] = name.split(',');
+  const isAsked = sends[0].startsWith('submit');
+
+  // The cropper hands its picture over and is done.
+  if (type === 'imageCropper') continue;
+
+  for (const [answer, failure] of Object.entries({ 'a refusal': REFUSED, 'no answer': NO_ANSWER })) {
+    // What it asks has no input, so a refusal, which is explained elsewhere, leaves nothing to do in it.
+    const isClosed = type === 'blockMember' && failure === REFUSED;
+
+    test(`${name}: ${answer} ${isClosed ? 'closes it' : 'leaves it open, to be sent again'}`, async (t) => {
+      reset();
+      result = failure;
+      isAskerDone = false;
+      const popup = await openPopup(t, type, data);
+      await before?.(popup);
+      await popup.click(button);
+      assert.deepEqual([sent, closed.length], [sends, isClosed ? 1 : 0]);
+      if (isClosed) return;
+      result = DONE;
+      isAskerDone = true;
+      await popup.click(button);
+      assert.deepEqual([sent, closed.length], [[...sends, ...sends], 1]);
+      if (isAsked) assert.equal(sends.length, 1);
+    });
+  }
+}
+
+for (const [name, outcome, isDone] of [
+  ['is done', DONE, true],
+  ['is refused', REFUSED, true],
+  ['is not answered', NO_ANSWER, false],
+  ['sends nothing', undefined, true],
+]) {
+  test(`a question whose action ${name} ${isDone ? 'is closed' : 'stays open'}`, async () => {
+    reset();
+    const answer = answerOpener();
+    const replies = [];
+
+    bridge.replyToPopup = async (...reply) => {
+      replies.push(reply);
+      return null;
+    };
+
+    openAlertDialog('sure', {}, async () => outcome);
+    answer(null);
+    await settle();
+    assert.deepEqual(replies, [[1, isDone]]);
+  });
+}
+
+test('the password of a channel can be typed again after a refusal', async () => {
+  reset();
+  const answer = answerOpener();
+  const passwords = [];
+  let outcome = REFUSED;
+  const replies = [];
+
+  bridge.replyToPopup = async (_, isDone) => {
+    replies.push(isDone);
+    if (isDone) return null;
+    outcome = DONE;
+    return { data: 'right', replyId: 2 };
+  };
+
+  openChannelPassword('Room', async (password) => {
+    passwords.push(password);
+    return outcome;
+  });
+
+  answer('wrong');
+  await settle();
+
+  assert.deepEqual(
+    [passwords, replies],
+    [
+      ['wrong', 'right'],
+      [false, true],
+    ],
+  );
+});
+
 test('the callback of a confirmation runs once on a double click', async (t) => {
   reset();
   let runs = 0;
-  bridge.popupSubmit = answerOpener();
-  openAlertDialog('sure', () => runs++);
+  const answer = answerOpener();
+
+  bridge.popupSubmit = async (_, data) => {
+    answer(data);
+    return true;
+  };
+
+  openAlertDialog('sure', {}, () => runs++);
   const popup = await openPopup(t, 'dialogAlert', dialog.data);
   await popup.doubleClick('confirm');
   await popup.click('confirm');
@@ -204,10 +314,14 @@ test('the callback of a confirmation runs once on a double click', async (t) => 
 
 test('the notice about a server for members only leads to the application form, once', async (t) => {
   reset();
+
+  // The link is a marked part of a sentence, which has to be there.
+  await i18next.use(initReactI18next).init({ lng: 'en-US', resources: { 'en-US': { translation: { 'members-only-server-apply-label': 'To enter, <0>apply</0>.' } } } });
+
   const opened = [];
   bridge.openPopup = (type, id, data) => void opened.push([type, id, data]);
   const popup = await openPopup(t, 'membersOnlyServer', { userId: 'me', serverId: 'server' });
-  await popup.doubleClick('members-only-server-apply.link');
+  await popup.doubleClick('apply');
   assert.deepEqual(opened, [['applyMember', 'applyMember', { userId: 'me', serverId: 'server' }]]);
   assert.deepEqual(closed, ['membersOnlyServer']);
 });
@@ -278,7 +392,12 @@ test('a new server without a picture is sent without an address, and with the ad
   reset();
   const presets = [];
   const answer = answerOpener();
-  bridge.socketSend = (event, { preset }) => void presets.push(preset);
+
+  bridge.socketSend = async (event, { preset }) => {
+    presets.push(preset);
+    return DONE;
+  };
+
   bridge.uploadImage = async () => ({ ok: true, data: { imageName: 'picture', imageUrl: 'https://example.com/picture.webp' } });
 
   for (const isUploading of [false, true]) {

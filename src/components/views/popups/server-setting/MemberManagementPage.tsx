@@ -16,7 +16,7 @@ import { useServerSettingMemberContextMenu } from '@/hooks/context-menus/useServ
 
 import SettingList from '@/components/ui/setting-list';
 
-import { getPermissionText } from '@/utils/language';
+import { getCountedTitle, getPermissionText } from '@/utils/language';
 
 // Column keys of MEMBER_MANAGEMENT_TABLE_FIELDS; the server member list carries the server-level permission.
 function getMemberSortValue(member: Types.Member, field: string): unknown {
@@ -44,6 +44,9 @@ interface ServerSettingMemberRowProps {
 }
 
 const ServerSettingMemberRow: React.FC<ServerSettingMemberRowProps> = React.memo(({ user, server, member, permissionLevel }) => {
+  // getPermissionText does not draw this again in another language by itself.
+  useTranslation();
+
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
@@ -83,7 +86,7 @@ interface MemberManagementPageProps {
   isVisible: boolean;
   user: { userId: string };
   server: Pick<Types.Server, 'serverId'>;
-  members: Types.Member[];
+  members: Types.Member[] | null;
   permissionLevel: Types.Permission;
 }
 
@@ -94,7 +97,7 @@ const MemberManagementPage: React.FC<MemberManagementPageProps> = React.memo(({ 
   return (
     <div className="setting-page pt-[10px] pr-[16px] pb-[7px] pl-[17px]" style={isVisible ? {} : { display: 'none' }}>
       <SettingList
-        title={`${t('member')} (${members.length})`}
+        title={getCountedTitle(t('member'), members)}
         fields={MEMBER_MANAGEMENT_TABLE_FIELDS}
         query={list.query}
         sortField={list.sortField}

@@ -33,7 +33,7 @@ export function objectDiff<T extends object>(newObject: Partial<T>, originalObje
 export * from './color';
 export * from './context-menu';
 export * from './default';
-export * from './encode-audio';
+export * from './recorded-audio';
 export * from './env';
 export * from './language';
 export * from './logger';

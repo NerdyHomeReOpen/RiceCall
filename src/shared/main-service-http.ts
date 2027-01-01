@@ -20,7 +20,7 @@ import type {
   RecommendServer,
   Server,
   ServerMember,
-  SharedServerLists,
+  SharedServer,
   User,
 } from './entities';
 import type { Get, HttpBody, HttpData, HttpGetPath, HttpPostPath, HttpQuery, Post } from './http';
@@ -35,9 +35,9 @@ export type UserProfileUpdate = {
   signature?: string;
   about?: string;
   country?: string;
-  birthYear?: number;
-  birthMonth?: number;
-  birthDay?: number;
+  birthYear?: number | null;
+  birthMonth?: number | null;
+  birthDay?: number | null;
   gender?: 'male' | 'female';
   avatar?: string;
   avatarUrl?: string | null;
@@ -77,8 +77,7 @@ export type MainServiceHttp = {
   '/server/unblock': Post<{ serverId: string; visibility: Exclude<table_servers['visibility'], 'blocked'> }, null>;
   '/server/block-user': Post<{ userId: string; serverId: string; blockedUntil?: number }, { serverBlockedUntil: number } | null>;
   '/server/unblock-user': Post<{ userId: string; serverId: string }, null>;
-  '/channel/block-user': Post<{ userId: string; serverId: string; channelId: string; blockedUntil?: number }, { channelBlockedUntil: number } | null>;
-  '/channel/unblock-user': Post<{ userId: string; serverId: string; channelId: string }, null>;
+  '/channel/kick-user': Post<{ userId: string; serverId: string; channelId: string }, null>;
   '/channel/create': Post<{ serverId: string; preset: ChannelUpdate & { name: string } }, { channelId: string }>;
   '/channel/edit': Post<{ serverId: string; channelId: string; update: ChannelUpdate }, null>;
   '/channel/delete': Post<{ serverId: string; channelId: string }, null>;
@@ -104,16 +103,19 @@ export type MainServiceHttp = {
   '/recommend-servers': Get<{ region?: string }, RecommendServer[]>;
   '/server': Get<{ userId?: string; serverId: string }, MyServer | Server | null>;
   '/servers': Get<{ userId: string }, MyServer[]>;
+  // Anyone signed in reads the three lists of a user's profile; null when that user does not share the list.
+  '/servers/recent': Get<{ userId: string }, SharedServer[] | null>;
+  '/servers/joined': Get<{ userId: string }, SharedServer[] | null>;
+  '/servers/favorite': Get<{ userId: string }, SharedServer[] | null>;
   '/server/search': Get<{ query: string }, Server[]>;
   '/server-members': Get<{ serverId: string }, Member[]>;
   '/server-online-members': Get<{ serverId: string }, OnlineMember[]>;
-  '/shared-servers': Get<{ userId: string }, SharedServerLists>;
   '/user': Get<{ userId: string }, MyUser | User | null>;
   '/user-setting': Get<{ userId: string }, MyUserSetting | null>;
   '/user/search': Get<{ query: string }, User[]>;
   '/ip-monitor': Get<Record<string, never>, Record<string, number>>;
-  '/ip-data-by-ip': Get<{ ip: string }, Record<string, unknown[]>>;
-  '/ip-data-by-user-id': Get<{ userId: string }, Record<string, unknown[]>>;
+  '/ip-data-by-ip': Get<{ ip: string }, Record<string, { userId: string; timestamp: string }[]>>;
+  '/ip-data-by-user-id': Get<{ userId: string }, Record<string, { userId: string; timestamp: string }[]>>;
 };
 
 export type MainServiceGetPath = HttpGetPath<MainServiceHttp>;

@@ -2,15 +2,17 @@
 import { EventEmitter } from 'node:events';
 import { registerHooks } from 'node:module';
 
+import { readHandshake } from './handshake-stub.mjs';
+
 const STUBS = {
   'electron': 'export const { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, screen, session, shell, Tray } = globalThis.mainProcessStubs.electron;',
   'electron-updater': 'export default { autoUpdater: globalThis.mainProcessStubs.autoUpdater };',
-  'electron-serve': 'export default () => async () => {};',
+  'electron-serve': "export default () => async (window) => void (await window.loadURL('app://-'));",
   'electron-store': 'export default globalThis.mainProcessStubs.Store;',
   'electron-log': 'export default { initialize() {}, transports: { file: {} }, functions: {} };',
   'electron-audio-loopback-josh': 'export const initMain = () => {};',
   'discord-rpc': 'export default globalThis.mainProcessStubs.DiscordRPC;',
-  'socket.io-client': 'export const io = () => globalThis.mainProcessStubs.socket;',
+  'socket.io-client': 'export const io = (...args) => globalThis.mainProcessStubs.open(...args);',
 };
 
 const SOURCE = new URL('../src/', import.meta.url).href;
@@ -19,12 +21,12 @@ const SOURCE = new URL('../src/', import.meta.url).href;
 registerHooks({
   resolve: (specifier, context, nextResolve) => {
     const start = context.parentURL?.match(/[?&]start=\d+/)?.[0].slice(1);
-    if (start && STUBS[specifier]) return { url: `stub:${specifier}?${start}`, format: 'module', shortCircuit: true };
+    if (start && STUBS[specifier]) return { url: `main-stub:${specifier}?${start}`, format: 'module', shortCircuit: true };
     const resolved = nextResolve(specifier, context);
     const isOwnFile = start && resolved.url.startsWith(SOURCE) && !resolved.url.includes(start);
     return isOwnFile ? { ...resolved, url: `${resolved.url}${resolved.url.includes('?') ? '&' : '?'}${start}` } : resolved;
   },
-  load: (url, context, nextLoad) => (url.startsWith('stub:') ? { format: 'module', source: STUBS[url.slice('stub:'.length, url.indexOf('?'))], shortCircuit: true } : nextLoad(url, context)),
+  load: (url, context, nextLoad) => (url.startsWith('main-stub:') ? { format: 'module', source: STUBS[url.slice('main-stub:'.length, url.indexOf('?'))], shortCircuit: true } : nextLoad(url, context)),
 });
 
 export const SOCKET_RECONNECT_DELAY_MS = 1000;
@@ -37,46 +39,125 @@ const settle = async () => {
 // Any method a test does not care about exists and does nothing.
 const withDefaults = (target) => new Proxy(target, { get: (object, name) => (name in object || typeof name === 'symbol' || name === 'then' ? object[name] : noop) });
 
-// The part of each screen that windows can use, the main one first.
+// A rectangle in other units. As in Electron, every edge that does not fall on a whole number is rounded outwards.
+function scaleOutwards({ x, y, width, height }, convert) {
+  const [left, top, right, bottom] = [Math.floor(convert(x)), Math.floor(convert(y)), Math.ceil(convert(x + width)), Math.ceil(convert(y + height))];
+  return { x: left, y: top, width: right - left, height: bottom - top };
+}
+
+// The part of each screen that windows can use, the main one first, and how many pixels a unit of Electron has.
 export const screen = {
   workAreas: [],
+  pixelRatio: 1,
   getAllDisplays: () => screen.workAreas.map((workArea) => ({ workArea })),
   getDisplayMatching: ({ x, width }) => ({ workArea: screen.workAreas.find((area) => x < area.x + area.width && x + width > area.x) ?? screen.workAreas[0] }),
 };
 
-function createElectron(record, folder) {
+function createElectron(record, folder, lastAccount, isShownInFront) {
   const windows = new Set();
+
+  // From the back to the front, whatever the level. A new window is in front of the older ones.
+  const stack = [];
+
+  const putInFront = (window) => {
+    if (stack.includes(window)) stack.splice(stack.indexOf(window), 1);
+    stack.push(window);
+  };
+
   const requestHandlers = [];
   const openedLinks = [];
   const invokeHandlers = new Map();
+  const permissions = {};
   const clipboard = { formats: [], availableFormats: () => clipboard.formats };
 
   class Window extends EventEmitter {
     isShown = true;
     isFilling = false;
     isIconic = false;
-    webContents = withDefaults(Object.assign(new EventEmitter(), { mainFrame: {}, navigationHistory: { clear: noop }, send: (...message) => this.hear(...message) }));
+
+    // What the user sees. Electron tells and takes its own units, which are not always whole pixels.
+    pixels = null;
+
+    get bounds() {
+      return scaleOutwards(this.pixels, (value) => value / screen.pixelRatio);
+    }
+
+    set bounds(bounds) {
+      this.pixels = scaleOutwards(bounds, (value) => value * screen.pixelRatio);
+    }
+
+    webContents = withDefaults(
+      Object.assign(new EventEmitter(), {
+        mainFrame: {},
+        navigationHistory: { clear: noop },
+        send: (...message) => this.hear(...message),
+        // The App asks a page only for the account that the login page remembers.
+        executeJavaScript: async () => lastAccount,
+      }),
+    );
+
     sent = [];
+
+    // The pages that the window was told to load.
+    loaded = [];
+
     hear = (channel) => void this.sent.push(channel);
 
     constructor(options) {
       super();
       this.options = options;
-      const { x = 0, y = 0, width, height } = options;
+      const { width, height } = options;
+      const [mainArea] = screen.workAreas;
+
+      // Without a place, Electron opens a window in the middle of the main screen.
+      const { x = Math.round(mainArea.x + (mainArea.width - width) / 2), y = Math.round(mainArea.y + (mainArea.height - height) / 2) } = options;
 
       // Electron measures the size of a new window with the scale of the main screen, wherever the window opens.
       const { scale = 1 } = screen.workAreas.find((area) => x >= area.x && x < area.x + area.width) ?? {};
 
       this.bounds = { x, y, width: width * scale, height: height * scale };
+      this.isOnTop = !!options.alwaysOnTop;
       windows.add(this);
+      putInFront(this);
       app.emit('web-contents-created', {}, this.webContents);
       return withDefaults(this);
     }
 
+    async loadURL(url) {
+      this.loaded.push(url);
+    }
+
     static getAllWindows = () => [...windows];
+
+    // What the user sees, from the front to the back.
+    static getShownWindows = () =>
+      stack
+        .filter((window) => windows.has(window) && window.isShown)
+        .reverse()
+        .sort((a, b) => Number(b.isOnTop) - Number(a.isOnTop));
+
     static fromWebContents = (webContents) => [...windows].find((window) => window.webContents === webContents) ?? null;
-    show = () => void (this.isShown = true);
-    showInactive = this.show;
+
+    show = () => {
+      putInFront(this);
+      this.showInactive();
+    };
+
+    // Without the focus a window appears where it is among the others, on macOS in front of them.
+    showInactive = () => {
+      if (isShownInFront) putInFront(this);
+      this.isShown = true;
+      this.emit('show');
+    };
+
+    moveTop = () => putInFront(this);
+
+    // As on Windows: the window goes in front of the others of its new level.
+    setAlwaysOnTop = (isOnTop) => {
+      this.isOnTop = isOnTop;
+      putInFront(this);
+    };
+
     hide = () => void (this.isShown = false);
     isVisible = () => this.isShown;
     isMinimized = () => this.isIconic;
@@ -87,6 +168,15 @@ function createElectron(record, folder) {
     // What the user does with the frame of the window; Electron reports a change of the size and one of the place on their own.
     drag = (bounds) => {
       this.bounds = { ...this.bounds, ...bounds };
+      this.reportBounds();
+    };
+
+    dragToPixels = (pixels) => {
+      this.pixels = pixels;
+      this.reportBounds();
+    };
+
+    reportBounds = () => {
       this.emit('resize');
       this.emit('move');
     };
@@ -181,14 +271,21 @@ function createElectron(record, folder) {
     protocol: withDefaults({}),
     safeStorage: withDefaults({}),
     screen,
-    session: { defaultSession: { webRequest: { onBeforeSendHeaders: (...handler) => void requestHandlers.push(handler) } } },
+    permissions,
+    session: {
+      defaultSession: {
+        webRequest: { onBeforeSendHeaders: (...handler) => void requestHandlers.push(handler) },
+        setPermissionRequestHandler: (handler) => void (permissions.request = handler),
+        setPermissionCheckHandler: (handler) => void (permissions.check = handler),
+      },
+    },
     shell: withDefaults({ openExternal: (url) => void openedLinks.push(url) }),
   };
 }
 
 let starts = 0;
 
-// Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files.
+// Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files, isPackaged is true for the installed App, isShownInFront is true where a window that appears without the focus comes in front of the others, as on macOS.
 export async function startApp(
   t,
   {
@@ -200,22 +297,33 @@ export async function startApp(
     stored = {},
     folder = '/data',
     workAreas = [{ x: 0, y: 0, width: 1920, height: 1040 }],
+    pixelRatio = 1,
+    isPackaged = false,
+    lastAccount = null,
+    isShownInFront = false,
     fetch = async () => Response.json({}),
   } = {},
 ) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   t.mock.method(globalThis, 'fetch', fetch);
   const argv = process.argv;
-  process.argv = [...argv.slice(0, 2), '--dev'];
+
+  // An installed App with a profile of its own does not look for an update when it starts, as in development.
+  process.argv = [...argv.slice(0, 2), isPackaged ? '--profile=test' : '--dev'];
+
   t.after(() => void (process.argv = argv));
   const events = [];
   const record = (event) => void events.push(event);
-  screen.workAreas = workAreas;
-  const electron = createElectron(record, folder);
+  Object.assign(screen, { workAreas, pixelRatio });
+  const electron = createElectron(record, folder, lastAccount, isShownInFront);
+  electron.app.isPackaged = isPackaged;
+  const handshakes = [];
 
   // As in Socket.IO: a connection that is lost begins again by itself, unlike one that was closed with disconnect.
   const socket = Object.assign(new EventEmitter(), {
     connected: false,
+    // Whether Socket.IO connects again by itself.
+    active: true,
     connections: 0,
     io: Object.assign(new EventEmitter(), {
       opts: {},
@@ -228,13 +336,16 @@ export async function startApp(
       },
     }),
     connect: () => {
+      socket.active = true;
       if (socket.connected || server === 'unreachable') return;
       socket.connected = true;
       socket.connections++;
+      handshakes.push(readHandshake(socket.io.opts));
       receive('connect');
     },
     timeout: () => ({ emit: noop }),
     disconnect: () => {
+      socket.active = false;
       if (!socket.connected) return;
       socket.connected = false;
       record('socket closed');
@@ -250,6 +361,7 @@ export async function startApp(
     if (server === 'answers') {
       setImmediate(() => {
         socket.connected = false;
+        socket.active = false;
         record('server knows');
         receive('disconnect', 'io server disconnect');
       });
@@ -288,11 +400,16 @@ export async function startApp(
     set = (key, value) => void (this.data[key] = value);
   }
 
-  globalThis.mainProcessStubs = { electron, autoUpdater, Store, DiscordRPC: { register: noop, Client: DiscordClient }, socket };
+  const open = (_, options) => {
+    socket.io.opts = options;
+    return socket;
+  };
+
+  globalThis.mainProcessStubs = { electron, autoUpdater, Store, DiscordRPC: { register: noop, Client: DiscordClient }, open, socket };
   const start = `start=${++starts}`;
   const main = await import(`../src/main/electron.ts?${start}`);
   const { setToken } = await import(`../src/api/index.ts?${start}`);
-  const { login: loginByHand, logout } = await import(`../src/main/auth/electron.ts?${start}`);
+  const { login: loginByHand, loginToken, logout, renewToken } = await import(`../src/main/auth/electron.ts?${start}`);
   const { connectSocket } = await import(`../src/main/socket/electron.ts?${start}`);
   const { runStartupUpdate } = await import(`../src/main/app-update/electron.ts?${start}`);
   electron.app.emit('ready');
@@ -301,8 +418,9 @@ export async function startApp(
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
 
   const login = () => {
+    loginToken.start(token, true);
     setToken(token);
-    connectSocket(token);
+    connectSocket();
     main.setTrayDetail(true);
   };
 
@@ -319,23 +437,39 @@ export async function startApp(
     invoke: async (channel, ...args) => await electron.invokeHandlers.get(channel)({}, ...args),
     invokeFrom: async (event, channel, ...args) => await electron.invokeHandlers.get(channel)(event, ...args),
     requestHandlers: electron.requestHandlers,
+    permissions: electron.permissions,
     clipboard: electron.clipboard,
     dialog: electron.dialog,
     openedLinks: electron.openedLinks,
+    // The page of a small window says that it has drawn its layout.
+    tellDrawn: async ({ webContents }) => {
+      electron.ipcMain.emit('popup-drawn', { sender: webContents });
+      await settle();
+    },
     windows: () => electron.BrowserWindow.getAllWindows(),
+    shownWindows: () => electron.BrowserWindow.getShownWindows(),
     authWindow: main.authWindow,
     quitApp: main.quitApp,
     loadPage,
     countConnections: () => socket.connections,
+    handshakes,
+    // The connection is lost, and Socket.IO begins a new one.
+    breakConnection: () => socket.io.engine.close(),
     // Main Service closes the connection, after which Socket.IO does not begin a new one.
     endConnection: () => {
       socket.connected = false;
+      socket.active = false;
       receive('disconnect', 'io server disconnect');
     },
     login,
     loginByHand,
     logout,
+    renewToken,
     stored: (key) => main.store.get(key),
+    disk: () => main.store.data,
+    heldToken: loginToken.get,
+    // What Main Service sends over the connection.
+    receive,
     mainWindow: main.mainWindow,
     popups: () => main.popups,
     createPopup: main.createPopup,

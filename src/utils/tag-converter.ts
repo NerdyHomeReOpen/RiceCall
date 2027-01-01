@@ -16,7 +16,7 @@ const P_TAG_REGEX = /<p><\/p>/g;
 const EMBED_ID_REGEX = /^[\w-]+$/;
 const WIDTH_REGEX = /\swidth=['"]([^'"]*)['"]/;
 const HEIGHT_REGEX = /\sheight=['"]([^'"]*)['"]/;
-const EMBED_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
+export const EMBED_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture';
 
 // Twitch plays only inside the page whose domain parent names. It accepts no app:// page, so the desktop App has no domain to give.
 export function getTwitchUrl(channel: string): string {

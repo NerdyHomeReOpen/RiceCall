@@ -8,14 +8,14 @@ import * as ipc from '@/main/ipc';
 
 import * as Store from '@/store';
 
-import { REFRESH_REGION_INFO_INTERVAL } from '@/constants';
+import { CONNECT_SERVER_FAILURE, REFRESH_REGION_INFO_INTERVAL } from '@/constants';
 
+import { useReturnToPlace } from '@/hooks/useReturnToPlace';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 
 import { getRegion, getDefaultFriendActivity } from '@/utils';
 import { getDirectMessageTargetId } from '@/utils/direct-message';
 import { startMyUserSync } from '@/utils/my-user-sync';
-import { CONNECT_SERVER_FAILURE } from '@/utils/server-entry';
 import { showFailure } from '@/utils/show-failure';
 import { createStoreSync } from '@/utils/store-sync';
 
@@ -64,8 +64,25 @@ const SocketManager: React.FC = React.memo(() => {
     [dispatch],
   );
 
+  // Main Service adds somebody new to the friends before the first message, and sends no change of them for the message itself.
+  const updateMessageTime = useCallback(
+    (message: Types.DirectMessage | Types.DirectMessageNotice) => {
+      if (message.type !== 'dm') return;
+      const targetId = getDirectMessageTargetId(message, userRef.current.userId);
+      syncs.friends.update(Store.updateFriendMessageTimes([{ targetId, sentAt: message.sentAt }]));
+    },
+    [syncs],
+  );
+
   // The answer comes after every effect of this render, so also the listeners of the other components are there.
   useEffect(() => ipc.socket.startReceiving(), []);
+
+  useEffect(() => {
+    window.addEventListener('online', ipc.socket.retryNow);
+    return () => window.removeEventListener('online', ipc.socket.retryNow);
+  }, []);
+
+  useReturnToPlace();
 
   useEffect(() => {
     userRef.current = user;
@@ -173,7 +190,7 @@ const SocketManager: React.FC = React.memo(() => {
       stopLoading(serverId);
 
       // Main Service shows a server's member applications to its admins only.
-      if (result.data.properties.serverPermissionLevel < Permission.ServerAdmin) dispatch(Store.clearMemberApplications());
+      if (Math.max(userRef.current.globalPermissionLevel, result.data.properties.serverPermissionLevel) < Permission.ServerAdmin) dispatch(Store.clearMemberApplications());
       else void syncs.memberApplications.load(() => ipc.api.fetchMemberApplications({ serverId }));
     };
 
@@ -544,23 +561,25 @@ const SocketManager: React.FC = React.memo(() => {
       args.forEach((item) => {
         if (!item) return;
         const targetId = getDirectMessageTargetId(item, userRef.current.userId);
-        ipc.directMessages.receive(targetId, { event: 'shakeWindow', message: item });
+        ipc.directMessages.receive(targetId, { event: 'shakeWindow', message: item }, { isOwn: item.type !== 'dm' || item.sender.userId === userRef.current.userId });
+        updateMessageTime(item);
       });
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [updateMessageTime]);
 
   useEffect(() => {
     const unsubscribe = ipc.socket.on('directMessage', (...args) => {
       args.forEach((item) => {
         const targetId = getDirectMessageTargetId(item, userRef.current.userId);
-        ipc.directMessages.receive(targetId, { event: 'directMessage', message: item });
+        ipc.directMessages.receive(targetId, { event: 'directMessage', message: item }, { isOwn: item.type !== 'dm' || item.sender.userId === userRef.current.userId });
+        updateMessageTime(item);
       });
     });
 
     return () => unsubscribe();
-  }, []);
+  }, [updateMessageTime]);
 
   return null;
 });

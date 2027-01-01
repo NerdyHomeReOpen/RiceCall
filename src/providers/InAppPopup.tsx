@@ -7,15 +7,17 @@ import type * as Types from '@/types';
 import Logger from '@/utils/logger';
 
 import { eventEmitter } from '@/main/event';
-import { answerPopup } from '@/main/popup/web-answers';
+import { questions } from '@/main/popup/web-answers';
 import { loginPageDialog } from '@/main/web-store';
+
+import { WindowNameContext } from '@/hooks/useWindowName';
 
 import PopupHeader from '@/components/layout/popup-header';
 import MaximizedPopup from '@/components/features/maximized-popup';
 import { buildPopup } from '@/components/views/popups/popup-registry';
 
 // A popup that is opened again starts anew, as a new window does on the desktop, although it keeps its id.
-type OpenPopup = Types.Popup & { key: number };
+type OpenPopup = Types.Popup & { key: number; zIndex: number; name: string | null };
 
 interface InAppPopupProviderProps {
   children: ReactNode;
@@ -40,7 +42,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
   // Every way out of a popup passes here: its buttons, the cross and a new popup with the same ID.
   const close = useCallback(
     (id: string) => {
-      answerPopup(id, null);
+      questions.drop(id);
 
       setMinimizedIds((prev) => {
         const next = new Set(prev);
@@ -69,8 +71,17 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
     });
   }, []);
 
+  // The same name again changes nothing, so a popup may give it with every drawing.
+  const changeName = useCallback(
+    (key: number, name: string) => {
+      const isNew = popupsRef.current.some((popup) => popup.key === key && popup.name !== name);
+      if (isNew) updatePopups((prev) => prev.map((popup) => (popup.key === key ? { ...popup, name } : popup)));
+    },
+    [updatePopups],
+  );
+
   const open = useCallback(
-    async (type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true) => {
+    (type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true) => {
       new Logger('POPUP').info(`Opening ${type} Popup(${id})`);
 
       if (shouldForce) {
@@ -86,9 +97,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
         }
       }
 
-      // initialData was loaded for this popup type by main/popup before it was emitted.
       const popup = buildPopup(id, { type, data: initialData } as Types.PopupData);
-
       const screenWidth = window.innerWidth;
       const screenHeight = window.innerHeight;
       const popupWidth = popup.size.width;
@@ -96,7 +105,8 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
       const centerX = Math.max(0, (screenWidth - popupWidth) / 2);
       const centerY = Math.max(0, (screenHeight - popupHeight) / 2);
       const key = ++lastKeyRef.current;
-      updatePopups((prev) => [...prev, { ...popup, key, position: { top: centerY, left: centerX } }]);
+      const zIndex = ++topZIndexRef.current;
+      updatePopups((prev) => [...prev, { ...popup, key, zIndex, name: null, position: { top: centerY, left: centerX } }]);
     },
     [close, restore, updatePopups],
   );
@@ -104,7 +114,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
   useEffect(() => {
     eventEmitter.on('open-popup', open);
     const kept = loginPageDialog.take();
-    if (kept) void open(kept.type, kept.type, kept.data);
+    if (kept) open(kept.type, kept.type, kept.data);
 
     return () => {
       eventEmitter.off('open-popup', open);
@@ -199,14 +209,14 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
           style={{
             top: popup.position.top,
             left: popup.position.left,
-            zIndex: topZIndexRef.current,
+            zIndex: popup.zIndex,
             height: popup.size.height,
             width: popup.size.width,
           }}
         >
           {!popup.hideHeader && (
             <PopupHeader
-              title={popup.getTitle(t)}
+              title={popup.getTitle(t, popup.name)}
               buttons={popup.buttons}
               popupType={popup.type}
               isFullscreen={false}
@@ -215,13 +225,13 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
               onClose={() => close(popup.id)}
             />
           )}
-          {popup.node()}
+          <WindowNameContext value={(name) => changeName(popup.key, name)}>{popup.node()}</WindowNameContext>
         </div>
       ))}
       {minimizedPopups.length > 0 && (
         <div className="fixed bottom-[12px] left-[12px] z-9999 flex flex-row flex-wrap gap-[6px] items-center">
           {minimizedPopups.map((popup) => (
-            <MaximizedPopup key={popup.id} id={popup.id} title={popup.getTitle(t)} buttons={popup.buttons} onRestore={() => restore(popup.id)} />
+            <MaximizedPopup key={popup.id} id={popup.id} title={popup.getTitle(t, popup.name)} buttons={popup.buttons} onRestore={() => restore(popup.id)} />
           ))}
         </div>
       )}

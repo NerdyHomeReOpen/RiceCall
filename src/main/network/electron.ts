@@ -5,6 +5,7 @@ import type * as Types from '@/types';
 import Logger from '@/utils/logger';
 
 import { broadcast } from '@/main/electron';
+import { getDiagnosisDuration, isDiagnosisTarget } from '@/main/network/targets';
 
 type RawDiagnosisResult = {
   domain: string;
@@ -55,7 +56,9 @@ async function loadTool() {
 export function registerNetworkHandlers(): void {
   ipcMain.handle('run-network-diagnosis', async (event, params: { domains: string[]; duration?: number }): Promise<Types.FullReport | { error: string }> => {
     const sender = event.sender;
-    new Logger('NETWORK_DIAGNOSIS_TOOL').info(`Running network diagnosis for ${params.domains.length} domains (${params.duration ?? 3}s)`);
+    const domains = Array.from(new Set(params.domains)).filter(isDiagnosisTarget);
+    const duration = getDiagnosisDuration(params.duration);
+    new Logger('NETWORK_DIAGNOSIS_TOOL').info(`Running network diagnosis for ${domains.length} domains (${duration}s)`);
 
     try {
       const Tool = await loadTool();
@@ -68,14 +71,14 @@ export function registerNetworkHandlers(): void {
       if (activeTool) {
         try {
           activeTool.cancel?.();
-        } catch {}
+        } catch {
+          // An old diagnosis that cannot be stopped must not keep the new one from starting.
+        }
       }
 
       return new Promise<Types.FullReport | { error: string }>((resolve) => {
         try {
-          const { domains, duration = 3 } = params;
-          const uniqueDomains = Array.from(new Set(domains)).filter(Boolean);
-          const tool = new Tool(uniqueDomains, duration);
+          const tool = new Tool(domains, duration);
           activeTool = tool;
 
           tool
@@ -126,7 +129,7 @@ export function registerNetworkHandlers(): void {
     broadcast('request-sfu-diagnosis');
   });
 
-  ipcMain.on('sfu-diagnosis-response', (_, data: { targetSenderId: number; info: unknown } | null) => {
-    broadcast('sfu-diagnosis-response', data?.info ?? null);
+  ipcMain.on('sfu-diagnosis-response', (_, info: Types.SfuDiagnosisInfo | null) => {
+    broadcast('sfu-diagnosis-response', info);
   });
 }

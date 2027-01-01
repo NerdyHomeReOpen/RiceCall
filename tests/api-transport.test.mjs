@@ -69,9 +69,33 @@ test('a GET is retried when the network fails', async (t) => {
 });
 
 test('a GET that times out fails as request-timeout with status 0', async (t) => {
-  stubFetch(t, [new DOMException('The operation timed out.', 'TimeoutError')]);
+  const calls = stubFetch(t, [new DOMException('The operation timed out.', 'TimeoutError')]);
   assert.deepEqual(await settle(t, api.get('/user', { userId: 'u1' })), failed(0, 'message:request-timeout'));
+  assert.equal(calls.length, 4);
 });
+
+for (const [name, read] of Object.entries({ fetchServerMembers: { serverId: 's1' }, fetchChannelMembers: { serverId: 's1', channelId: 'c1' } })) {
+  test(`${name}: a list of members that takes too long is not asked for again, after any other failure it is`, async (t) => {
+    const requests = await import('@/main/api/requests');
+    const slow = stubFetch(t, [new DOMException('The operation timed out.', 'TimeoutError')]);
+    assert.deepEqual(await settle(t, requests[name](read)), failed(0, 'message:request-timeout'));
+    assert.equal(slow.length, 1);
+    t.mock.restoreAll();
+
+    for (const [answer, attempts] of [
+      [new TypeError('fetch failed'), 4],
+      [() => json(503, 'message:service-unavailable'), 4],
+      [() => json(500, 'message:internal-server-error'), 1],
+      [() => json(429, 'message:too-many-requests'), 1],
+    ]) {
+      t.mock.timers.reset();
+      const calls = stubFetch(t, [answer]);
+      assert.equal((await settle(t, requests[name](read))).ok, false);
+      assert.equal(calls.length, attempts);
+      t.mock.restoreAll();
+    }
+  });
+}
 
 test('a POST is not resent after a network failure and fails with status 0', async (t) => {
   const calls = stubFetch(t, [new TypeError('fetch failed')]);
@@ -87,6 +111,12 @@ test('a POST is resent after an unavailable service but not after a gateway time
   const timedOut = stubFetch(t, [() => html(504)]);
   assert.deepEqual(await settle(t, api.post('/server/create', {})), failed(504, 'message:service-unavailable'));
   assert.equal(timedOut.length, 1);
+});
+
+test('a read does not wait for another one of the same address, which browsers do for the sake of their cache', async (t) => {
+  const calls = stubFetch(t, [() => json(200, 'success', null)]);
+  await settle(t, api.get('/user', { userId: 'u1' }));
+  assert.equal(calls[0].cache, 'no-store');
 });
 
 test('retries wait before sending again', async (t) => {
@@ -123,7 +153,7 @@ function stubRejectedSession(t, answerTokenCheck) {
   });
 
   api.setToken('old-token');
-  api.setTokenRenewer(() => renewSession(api.getToken(), { verify: autoLogin, saveToken: api.setToken }));
+  api.setTokenRenewer(() => renewSession(api.getToken(), { verify: autoLogin, getStoredToken: api.getToken, saveToken: api.setToken }));
   return { countOf: (path) => paths.filter((sent) => sent === path).length };
 }
 

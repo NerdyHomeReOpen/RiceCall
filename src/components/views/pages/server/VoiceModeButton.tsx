@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { VOICE_MODES } from '@/constants';
 
+import { useMenuClose } from '@/hooks/useMenuClose';
 import { useAppSelector } from '@/hooks/useStore';
 
 import VoiceModeMenu from './VoiceModeMenu';
@@ -16,16 +17,11 @@ const VoiceModeButton: React.FC = React.memo(() => {
     setIsMenuVisible(true);
   };
 
-  useEffect(() => {
-    const onPointerDown = (e: MouseEvent) => {
-      if (!(e.target as HTMLElement).closest('.voice-mode-menu')) {
-        setIsMenuVisible(false);
-      }
-    };
-
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => document.removeEventListener('pointerdown', onPointerDown);
+  const handleMenuClose = useCallback(() => {
+    setIsMenuVisible(false);
   }, []);
+
+  useMenuClose(isMenuVisible, '.voice-mode-menu', handleMenuClose);
 
   return (
     <div className="relative">

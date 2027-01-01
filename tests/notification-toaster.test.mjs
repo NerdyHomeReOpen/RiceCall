@@ -18,6 +18,7 @@ async function open(t, ...ids) {
   return {
     // What the user sees: null when the notice is below the window.
     shown: () => (notice.attributes.class.includes('away') ? null : textOf(notice).replace('system-notify', '')),
+    text: () => textOf(notice).replace('system-notify', ''),
     close: () => window.click(closeButton),
     wait: (time) => act(async () => t.mock.timers.tick(time)),
   };
@@ -47,12 +48,28 @@ test('a notice that is no longer in the list leaves its place to one that still 
   assert.equal(toaster.shown(), 'notice 21');
 });
 
-test('two notices closed one after the other leave nothing behind', async (t) => {
+test('after a notice was closed, the next one waits two seconds', async (t) => {
   const toaster = await open(t, 31, 32);
   await toaster.close();
+  assert.equal(toaster.shown(), null);
+  await toaster.wait(1999);
+  assert.equal(toaster.shown(), null);
+  await toaster.wait(1);
   assert.equal(toaster.shown(), 'notice 31');
   await toaster.close();
+  await toaster.wait(5000);
   assert.equal(toaster.shown(), null);
+});
+
+test('a closed notice does not come back with the next reading of the list, and does not change while it goes', async (t) => {
+  const toaster = await open(t, 41, 42);
+  await toaster.close();
+  assert.equal(toaster.text(), 'notice 42');
+  await setList(41, 42);
+  await toaster.wait(2000);
+  assert.equal(toaster.shown(), 'notice 41');
+  await toaster.close();
+  await setList(41, 42);
   await toaster.wait(5000);
   assert.equal(toaster.shown(), null);
 });

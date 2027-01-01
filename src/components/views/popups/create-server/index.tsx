@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import Image from 'next/image';
@@ -33,7 +33,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
   );
 
   const servers = useAppSelector((state) => state.servers.data, shallowEqual);
-  const isUploadingRef = useRef<boolean>(false);
+  const [isUploading, setIsUploading] = useState<boolean>(false);
   const [section, setSection] = useState<number>(0);
   const [serverType, setServerType] = useState<Types.Server['type']>(getDefaultServer().type);
   const [serverName, setServerName] = useState<Types.Server['name']>(getDefaultServer().name);
@@ -42,21 +42,20 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
   const [serverAvatarUrl, setServerAvatarUrl] = useState<Types.Server['avatarUrl']>(null);
   const ownedServerCount = servers.filter((s) => s.properties.isOwned).length;
   const remainingServers = Math.max(0, getOwnedServerMaxCount(user.level) - ownedServerCount);
-  const canSubmit = remainingServers > 0 && serverName.trim().length > 0;
+  const canSubmit = remainingServers > 0 && serverName.trim().length > 0 && !isUploading;
 
   const handleImageChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const image = e.target.files?.[0];
     e.target.value = '';
-    if (!image || isUploadingRef.current) return;
+    if (!image || isUploading) return;
 
     openImageCropper(image, async (imageUint8Array) => {
-      isUploadingRef.current = true;
-
       if (imageUint8Array.length > MAX_FILE_SIZE) {
-        openAlertDialog(t('image-too-large', { '0': '5MB' }), () => {});
-        isUploadingRef.current = false;
+        openAlertDialog('image-too-large', { '0': '5MB' }, () => {});
         return;
       }
+
+      setIsUploading(true);
 
       ipc.api.uploadImage({ folder: 'server', imageName: serverAvatar, imageUint8Array }).then((result) => {
         if (!result.ok) {
@@ -66,7 +65,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
           setServerAvatarUrl(result.data.imageUrl);
         }
 
-        isUploadingRef.current = false;
+        setIsUploading(false);
       });
     });
   };

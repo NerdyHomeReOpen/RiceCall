@@ -7,23 +7,26 @@ import type * as Types from '@/types';
 
 import { editChannel } from '@/actions';
 
+import { useLoadedChannel } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 type EditChannelNamePopupProps = Types.PopupProps<'editChannelName'>;
 
-const EditChannelNamePopup: React.FC<EditChannelNamePopupProps> = React.memo(({ id, serverId, channel }) => {
+const EditChannelNamePopup: React.FC<EditChannelNamePopupProps> = React.memo(({ id, userId, serverId, channelId }) => {
   const { t } = useTranslation();
-  const submitAndClose = usePopupSubmit(id);
-  const [channelName, setChannelName] = useState<string>(channel.name);
-  const canSubmit = channelName.trim().length > 0;
+  const channel = useLoadedChannel(userId, serverId, channelId);
+  const submitAndClose = usePopupSubmit(id, !!channel);
+  const [typedName, setTypedName] = useState<string | null>(null);
+  const channelName = typedName ?? channel?.name ?? '';
+  const canSubmit = !!channel && channelName.trim().length > 0;
 
   const handleChannelNameChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setChannelName(e.target.value);
+    setTypedName(e.target.value);
   };
 
   const handleConfirmButtonClick = () => {
     if (!canSubmit) return;
-    submitAndClose(() => editChannel(serverId, channel.channelId, { name: channelName }));
+    submitAndClose(() => editChannel(serverId, channelId, { name: channelName }));
   };
 
   const handleCloseButtonClick = () => {
@@ -32,7 +35,7 @@ const EditChannelNamePopup: React.FC<EditChannelNamePopupProps> = React.memo(({ 
 
   return (
     <div className="popup-wrapper">
-      <div className="popup-body">
+      <div className="popup-body" inert={!channel}>
         <div className="dialog-rows gap-x-[5px]">
           <div className="label">{t('channel-name-label')}</div>
           <input name="channel-name" className="field" type="text" value={channelName} maxLength={32} onChange={handleChannelNameChange} />

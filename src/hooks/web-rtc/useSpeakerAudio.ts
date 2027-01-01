@@ -1,17 +1,17 @@
 import { useCallback, useEffect } from 'react';
 
-import * as ipc from '@/main/ipc';
-
 import * as Store from '@/store';
 
 import Logger from '@/utils/logger';
+import { setOutputDevice } from '@/utils/output-device';
 
 import { logFailure } from './log-failure';
 import type { SharedRefs } from './useSharedRefs';
-import { detectSpeaking } from './detect-speaking';
+import { createSpeakingCheck } from './detect-speaking';
 import { getPreviousVolume } from './previous-volume';
 
 interface UseSpeakerAudioDependencies {
+  outputAudioDevice: string;
   initAudioContext: () => Promise<void>;
 }
 
@@ -26,15 +26,12 @@ export type UseSpeakerAudioResult = {
 
 const BASE_VOLUME = 4;
 
-export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeakerAudioDependencies): UseSpeakerAudioResult => {
-  const { audioContextRef, outputDestinationRef, masterGainNodeRef, speakerNodesRef, animationFrameIdsRef, speakerRef, audioProducerRef } = refs;
+export const useSpeakerAudio = (refs: SharedRefs, { outputAudioDevice, initAudioContext }: UseSpeakerAudioDependencies): UseSpeakerAudioResult => {
+  const { audioContextRef, outputDestinationRef, masterGainNodeRef, speakerNodesRef, speakingChecksRef, speakerRef, audioProducerRef, outputAudioDeviceRef } = refs;
 
   const removeSpeakerAudio = useCallback(
     (userId: string) => {
-      if (animationFrameIdsRef.current[userId]) {
-        cancelAnimationFrame(animationFrameIdsRef.current[userId]);
-        delete animationFrameIdsRef.current[userId];
-      }
+      delete speakingChecksRef.current[userId];
 
       if (speakerNodesRef.current[userId]) {
         const { stream, source, gain, analyser } = speakerNodesRef.current[userId];
@@ -47,7 +44,7 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
 
       Store.store.dispatch(Store.setSpeakingId({ id: userId, isSpeaking: false }));
     },
-    [animationFrameIdsRef, speakerNodesRef],
+    [speakingChecksRef, speakerNodesRef],
   );
 
   const initSpeakerAudio = useCallback(
@@ -61,11 +58,6 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
       }
 
       removeSpeakerAudio(userId);
-
-      stream.getAudioTracks().forEach((track) => {
-        track.enabled = !Store.store.getState().webrtc.mutedById[userId];
-      });
-
       const sourceNode = audioContextRef.current.createMediaStreamSource(stream);
       const gainNode = audioContextRef.current.createGain();
       gainNode.gain.value = 1;
@@ -75,8 +67,7 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
       gainNode.connect(analyserNode);
       gainNode.connect(masterGainNodeRef.current);
       analyserNode.fftSize = 2048;
-      const dataArray = new Uint8Array(analyserNode.fftSize) as Uint8Array<ArrayBuffer>;
-      detectSpeaking(userId, analyserNode, dataArray, animationFrameIdsRef, audioProducerRef);
+      speakingChecksRef.current[userId] = createSpeakingCheck(userId, analyserNode, audioProducerRef);
       const speaker = new Audio();
       speaker.srcObject = stream;
       speaker.volume = 0;
@@ -85,7 +76,7 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
       speaker.play().catch(logFailure('Play speaker audio'));
       speaker.remove();
     },
-    [removeSpeakerAudio, initAudioContext, audioContextRef, outputDestinationRef, masterGainNodeRef, speakerNodesRef, animationFrameIdsRef, audioProducerRef],
+    [removeSpeakerAudio, initAudioContext, audioContextRef, outputDestinationRef, masterGainNodeRef, speakerNodesRef, speakingChecksRef, audioProducerRef],
   );
 
   const changeSpeakerVolume = useCallback(
@@ -124,22 +115,10 @@ export const useSpeakerAudio = (refs: SharedRefs, { initAudioContext }: UseSpeak
   }, [changeSpeakerVolume]);
 
   useEffect(() => {
-    const changeOutputAudioDevice = (outputAudioDevice: string) => {
-      new Logger('WEB_RTC').info(`Output audio device updated: ${outputAudioDevice}`);
-      const element = speakerRef.current;
-
-      if (element && typeof element.setSinkId === 'function') {
-        element.setSinkId(outputAudioDevice).catch((e: unknown) => {
-          const errorMessage = e instanceof Error ? e.message : String(e);
-          new Logger('WEB_RTC').warn(`Set output device failed: ${errorMessage}`);
-        });
-      }
-    };
-
-    changeOutputAudioDevice(ipc.systemSettings.outputAudioDevice.get());
-    const unsubscribe = ipc.systemSettings.outputAudioDevice.onUpdate(changeOutputAudioDevice);
-    return () => unsubscribe();
-  }, [speakerRef]);
+    new Logger('WEB_RTC').info(`Output audio device updated: ${outputAudioDevice}`);
+    outputAudioDeviceRef.current = outputAudioDevice;
+    if (speakerRef.current) setOutputDevice(speakerRef.current, outputAudioDevice);
+  }, [outputAudioDevice, outputAudioDeviceRef, speakerRef]);
 
   return {
     initSpeakerAudio,

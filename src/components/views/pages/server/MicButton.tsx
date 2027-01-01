@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
@@ -12,7 +12,9 @@ import { leaveQueue, joinQueue } from '@/actions';
 import { useWebRTC } from '@/providers/WebRTC';
 import { useContextMenu } from '@/providers/ContextMenu';
 
+import { useSpeakingKey } from '@/hooks/useSpeakingKey';
 import { useAppSelector } from '@/hooks/useStore';
+import { useFittingFontSize } from '@/hooks/useFittingFontSize';
 import { logFailure } from '@/hooks/web-rtc/log-failure';
 
 // The menu has the width of the button, with its shadow on both sides.
@@ -34,6 +36,7 @@ const MicButton: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const { showMicContextMenu } = useContextMenu();
   const { takeMic, releaseMic, stopMixing } = useWebRTC();
+  const micTextRef = useRef<HTMLDivElement>(null);
 
   const user = useAppSelector(
     (state) => ({
@@ -64,10 +67,11 @@ const MicButton: React.FC = React.memo(() => {
   const isQueueControlled = useAppSelector((state) => state.queueMembers.data.some((q) => q.isQueueControlled), shallowEqual);
   const isSpeakKeyPressed = useAppSelector((state) => state.webrtc.isSpeakKeyPressed, shallowEqual);
   const isMixModeActive = useAppSelector((state) => state.webrtc.isMixModeActive, shallowEqual);
+  const isMicAvailable = useAppSelector((state) => state.webrtc.isMicAvailable);
   const isMicMuted = useAppSelector((state) => state.webrtc.isMicMuted, shallowEqual);
   const volumeLevel = useAppSelector((state) => state.webrtc.volumeLevel, shallowEqual);
   const [speakingMode, setSpeakingMode] = useState<Types.SpeakingMode>('key');
-  const [speakingKey, setSpeakingKey] = useState<string>('');
+  const speakingKey = useSpeakingKey();
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isCurrentChannelQueueMode = currentChannel.voiceMode === 'queue';
   const isControlled = permissionLevel < Permission.ChannelMod && isQueueControlled;
@@ -86,6 +90,7 @@ const MicButton: React.FC = React.memo(() => {
     if (isQueuing) return t('in-queue-position', { '0': queuePosition });
     if (currentChannel.properties.isVoiceMuted) return t('mic-forbidden');
     if (isControlled) return t('mic-controlled');
+    if (!isMicAvailable && !isMixModeActive) return t('mic-unavailable');
 
     if (speakingMode === 'key' && !isSpeakKeyPressed) {
       return t('press-key-to-speak', { '0': speakingKey });
@@ -181,29 +186,27 @@ const MicButton: React.FC = React.memo(() => {
       setSpeakingMode(speakingMode);
     };
 
-    const changeDefaultSpeakingKey = (key: string) => {
-      setSpeakingKey(key);
-    };
-
     changeSpeakingMode(ipc.systemSettings.speakingMode.get());
-    changeDefaultSpeakingKey(ipc.systemSettings.defaultSpeakingKey.get());
-    const unsubscribes = [ipc.systemSettings.speakingMode.onUpdate(changeSpeakingMode), ipc.systemSettings.defaultSpeakingKey.onUpdate(changeDefaultSpeakingKey)];
-    return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
+    const unsubscribe = ipc.systemSettings.speakingMode.onUpdate(changeSpeakingMode);
+    return () => unsubscribe();
   }, []);
 
   const getMicStatusTextClass = () => {
-    if (isMicTaken) return 'text-[14px] text-status-mic-taken';
-    if (isQueuing) return 'text-[14px] text-status-mic-queuing';
-
-    // A long text, as in Spanish, only fits in the smaller size.
-    return `${getMicText().length > 24 ? 'text-[13px] leading-[15px]' : 'text-[18px] leading-[20px]'} font-bold text-status-mic-idle`;
+    if (isMicTaken) return 'text-status-mic-taken';
+    if (isQueuing) return 'text-status-mic-queuing';
+    return 'leading-[20px] font-bold text-status-mic-idle';
   };
+
+  // A long text, as in Spanish, only fits in a smaller size.
+  useFittingFontSize(micTextRef, { text: getMicText(), max: isIdling ? 18 : 14, min: 14 });
 
   return (
     <div className={getMicButtonClass()} onClick={handleMicButtonClick}>
       <div className={getMicIconClass()} />
       <div className="flex-1 min-w-[94px] text-center max-[850px]:min-w-[110px]">
-        <div className={getMicStatusTextClass()}>{getMicText()}</div>
+        <div ref={micTextRef} className={`w-max mx-auto whitespace-nowrap ${getMicStatusTextClass()}`}>
+          {getMicText()}
+        </div>
         <div className="text-[12px] text-text-muted">{getMicSubText()}</div>
       </div>
     </div>

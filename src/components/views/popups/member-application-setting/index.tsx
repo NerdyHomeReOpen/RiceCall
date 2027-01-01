@@ -9,26 +9,30 @@ import { editServer } from '@/actions';
 
 import { SERVER_APPLY_NOTICE_MAX_LENGTH } from '@/shared/limits';
 
+import { useLoadedServer } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 type MemberApplicationSettingPopupProps = Types.PopupProps<'memberApplicationSetting'>;
 
-const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps> = React.memo(({ id, server }) => {
+const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps> = React.memo(({ id, userId, serverId }) => {
   const { t } = useTranslation();
-  const submitAndClose = usePopupSubmit(id);
-  const [isAutoReject, setIsAutoReject] = useState<boolean>(!server.receiveApply);
-  const [serverApplyNote, setServerApplyNote] = useState<string>(server.applyNotice);
+  const server = useLoadedServer(userId, serverId);
+  const submitAndClose = usePopupSubmit(id, !!server);
+  const [chosenAutoReject, setChosenAutoReject] = useState<boolean | null>(null);
+  const [typedApplyNote, setTypedApplyNote] = useState<string | null>(null);
+  const isAutoReject = chosenAutoReject ?? (!!server && !server.receiveApply);
+  const serverApplyNote = typedApplyNote ?? server?.applyNotice ?? '';
 
   const handleAutoRejectChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setIsAutoReject(e.target.checked);
+    setChosenAutoReject(e.target.checked);
   };
 
   const handleApplyNoteChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setServerApplyNote(e.target.value);
+    setTypedApplyNote(e.target.value);
   };
 
   const handleConfirmButtonClick = () => {
-    submitAndClose(() => editServer(server.serverId, { receiveApply: !isAutoReject, applyNotice: serverApplyNote }));
+    submitAndClose(() => editServer(serverId, { receiveApply: !isAutoReject, applyNotice: serverApplyNote }));
   };
 
   const handleCloseButtonClick = () => {
@@ -37,7 +41,7 @@ const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps
 
   return (
     <div className="popup-wrapper">
-      <div className="popup-body">
+      <div className="popup-body" inert={!server}>
         <div className="dialog-form px-[40px] pt-[15px]">
           <div className="label py-[3px]">{t('apply-member-note')}</div>
           <textarea name="apply-note" className="field w-[336px] h-[76px]" value={serverApplyNote} maxLength={SERVER_APPLY_NOTICE_MAX_LENGTH} onChange={handleApplyNoteChange} />
@@ -50,7 +54,7 @@ const MemberApplicationSettingPopup: React.FC<MemberApplicationSettingPopupProps
         </div>
       </div>
       <div className="popup-footer small">
-        <div className="button" onClick={handleConfirmButtonClick}>
+        <div className={`button ${server ? '' : 'disabled'}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
         <div className="button" onClick={handleCloseButtonClick}>

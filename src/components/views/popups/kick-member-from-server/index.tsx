@@ -7,64 +7,28 @@ import type * as Types from '@/types';
 
 import { blockMemberFromServer } from '@/actions';
 
-import { KICK_TIME_FORMAT_OPTIONS, KICK_REASON_OPTIONS, KICK_REASON_OTHER_MAX_LENGTH } from '@/constants';
+import { KICK_REASON_OPTIONS, KICK_REASON_OTHER_MAX_LENGTH, KICK_TIME_UNITS } from '@/constants';
 
+import { useKickTime } from '@/hooks/useKickTime';
+import { useLoaded } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 type KickMemberFromServerPopupProps = Types.PopupProps<'kickMemberFromServer'>;
 
-const KickMemberFromServerPopup: React.FC<KickMemberFromServerPopupProps> = React.memo(({ id, serverId, member }) => {
+const KickMemberFromServerPopup: React.FC<KickMemberFromServerPopupProps> = React.memo(({ id, userId, serverId }) => {
   const { t } = useTranslation();
-  const submitAndClose = usePopupSubmit(id);
-  const [formatType, setFormatType] = useState<string>('hours');
-  const [time, setTime] = useState<number>(1);
+  const member = useLoaded(ipc.api.fetchMember, { userId, serverId });
+  const submitAndClose = usePopupSubmit(id, !!member);
+  const { time, unit, timeOptions, changeTime, changeUnit, getBlockedUntil } = useKickTime();
   const [reason, setReason] = useState<string>('');
   const [otherReason, setOtherReason] = useState<string>('');
 
-  const getLengthOptions = () => {
-    switch (formatType) {
-      case 'seconds':
-        return Array.from({ length: 60 }, (_, i) => i + 1);
-      case 'minutes':
-        return Array.from({ length: 60 }, (_, i) => i + 1);
-      case 'hours':
-        return Array.from({ length: 24 }, (_, i) => i + 1);
-      case 'days':
-        return Array.from({ length: 30 }, (_, i) => i + 1);
-      case 'month':
-        return Array.from({ length: 12 }, (_, i) => i + 1);
-      case 'years':
-        return Array.from({ length: 100 }, (_, i) => i + 1);
-      default:
-        return [];
-    }
-  };
-
-  const getBlockTime = () => {
-    switch (formatType) {
-      case 'seconds':
-        return 1000 * time;
-      case 'minutes':
-        return 1000 * 60 * time;
-      case 'hours':
-        return 1000 * 60 * 60 * time;
-      case 'days':
-        return 1000 * 60 * 60 * 24 * time;
-      case 'month':
-        return 1000 * 60 * 60 * 24 * 30 * time;
-      case 'years':
-        return 1000 * 60 * 60 * 24 * 30 * 12 * time;
-      default:
-        return 1000;
-    }
-  };
-
   const handleTimeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setTime(parseInt(e.target.value));
+    changeTime(parseInt(e.target.value));
   };
 
-  const handleFormatTypeChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    setFormatType(e.target.value);
+  const handleUnitChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
+    changeUnit(e.target.value);
   };
 
   const handleReasonChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
@@ -76,7 +40,7 @@ const KickMemberFromServerPopup: React.FC<KickMemberFromServerPopupProps> = Reac
   };
 
   const handleConfirmButtonClick = () => {
-    submitAndClose(() => blockMemberFromServer(member.userId, serverId, Date.now() + getBlockTime()));
+    submitAndClose(() => blockMemberFromServer(userId, serverId, getBlockedUntil()));
   };
 
   const handleCloseButtonClick = () => {
@@ -90,13 +54,13 @@ const KickMemberFromServerPopup: React.FC<KickMemberFromServerPopupProps> = Reac
         <div className="dialog-form gap-0 px-0 pt-0 before:h-[37px] before:min-h-0 before:-mb-[7px] before:content-['']">
           <div className="dialog-question gap-[4px]">
             <div className="dialog-icon alert" />
-            <div className="label shrink min-w-0">{t('confirm-kick-user-from-server', { '0': member.properties.nickname || member.name })}</div>
+            <div className="label shrink min-w-0">{t('confirm-kick-user-from-server', { '0': member?.properties.nickname || member?.name || '' })}</div>
           </div>
           <div className="label ml-[154px] py-[3px]">{t('kick-time')}</div>
           <div className="flex gap-[5px] ml-[154px]">
             <div className="select-box">
               <select value={time} onChange={handleTimeChange}>
-                {getLengthOptions().map((option) => (
+                {timeOptions.map((option) => (
                   <option key={option} value={option}>
                     {option}
                   </option>
@@ -104,10 +68,10 @@ const KickMemberFromServerPopup: React.FC<KickMemberFromServerPopupProps> = Reac
               </select>
             </div>
             <div className="select-box">
-              <select value={formatType} onChange={handleFormatTypeChange}>
-                {KICK_TIME_FORMAT_OPTIONS.map((option) => (
-                  <option key={option.value} value={option.value}>
-                    {t(option.translationKey)}
+              <select value={unit} onChange={handleUnitChange}>
+                {Object.entries(KICK_TIME_UNITS).map(([value, { translationKey }]) => (
+                  <option key={value} value={value}>
+                    {t(translationKey)}
                   </option>
                 ))}
               </select>
@@ -136,7 +100,7 @@ const KickMemberFromServerPopup: React.FC<KickMemberFromServerPopupProps> = Reac
         </div>
       </div>
       <div className="popup-footer small h-[38px] pb-0">
-        <div className="button" onClick={handleConfirmButtonClick}>
+        <div className={`button ${member ? '' : 'disabled'}`} onClick={handleConfirmButtonClick}>
           {t('confirm')}
         </div>
         <div className="button" onClick={handleCloseButtonClick}>

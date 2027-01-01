@@ -1,4 +1,3 @@
-import type { TFunction } from 'i18next';
 import React from 'react';
 
 import type * as Types from '@/types';
@@ -27,7 +26,6 @@ import EditNickname from '@/components/views/popups/edit-nickname';
 import EditFriendNote from '@/components/views/popups/edit-friend-note';
 import EditFriendGroupName from '@/components/views/popups/edit-friend-group-name';
 import FriendVerification from '@/components/views/popups/friend-verification';
-import KickMemberFromChannel from '@/components/views/popups/kick-member-from-channel';
 import KickMemberFromServer from '@/components/views/popups/kick-member-from-server';
 import MemberApplicationSetting from '@/components/views/popups/member-application-setting';
 import MemberInvitation from '@/components/views/popups/member-invitation';
@@ -44,8 +42,6 @@ import ServerSetting from '@/components/views/popups/server-setting';
 import ServerBroadcast from '@/components/views/popups/server-broadcast';
 import SystemSetting from '@/components/views/popups/system-setting';
 import UserInfo from '@/components/views/popups/user-info';
-
-import { getChannelDisplayName } from '@/utils/language';
 
 const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupInitialData[T]) => React.ReactNode } = {
   aboutUs: (id, data) => <About id={id} {...data} />,
@@ -78,7 +74,6 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   imageCropper: (id, data) => <ImageCropper id={id} {...data} />,
   inviteFriend: (id, data) => <InviteFriend id={id} {...data} />,
   inviteMember: (id, data) => <InviteMember id={id} {...data} />,
-  kickMemberFromChannel: (id, data) => <KickMemberFromChannel id={id} {...data} />,
   kickMemberFromServer: (id, data) => <KickMemberFromServer id={id} {...data} />,
   memberApplicationSetting: (id, data) => <MemberApplicationSetting id={id} {...data} />,
   memberInvitation: () => <MemberInvitation />,
@@ -95,19 +90,8 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   userSetting: (id, data) => <UserInfo id={id} {...data} />,
 };
 
-function getPopupName(popup: Types.PopupData, t: TFunction): string {
-  switch (popup.type) {
-    case 'channelSetting':
-      return getChannelDisplayName(popup.data.channel, t);
-    case 'directMessage':
-    case 'userInfo':
-      return popup.data.target.name;
-    case 'serverSetting':
-      return popup.data.server.name;
-    default:
-      return '';
-  }
-}
+// The title of these is a name that the window finds out by itself, and empty until then.
+const NAMED_POPUPS: ReadonlySet<Types.PopupType> = new Set(['channelSetting', 'directMessage', 'serverSetting', 'userInfo']);
 
 export function buildPopup(id: string, popup: Types.PopupData): Types.Popup {
   const { title: titleKey, ...config } = POPUP_CONFIGS[popup.type];
@@ -118,7 +102,7 @@ export function buildPopup(id: string, popup: Types.PopupData): Types.Popup {
     type: popup.type,
     position: { top: 0, left: 0 },
     ...config,
-    getTitle: (t) => getPopupName(popup, t) || t(titleKey),
+    getTitle: (t, name) => (NAMED_POPUPS.has(popup.type) && name === null ? '' : name || t(titleKey)),
     node: () => render(id, popup.data),
   };
 }

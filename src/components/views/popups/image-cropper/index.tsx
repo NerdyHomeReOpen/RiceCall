@@ -139,6 +139,8 @@ const ImageCropperPopup: React.FC<ImageCropperPopupProps> = React.memo(({ id, im
       const cropY = drawY + (drawHeight - maxCropSize) / 2;
       setCropBox({ x: cropX, y: cropY, size: maxCropSize });
     };
+
+    return () => URL.revokeObjectURL(imageUrl);
   }, [imageUint8Array]);
 
   useEffect(() => {

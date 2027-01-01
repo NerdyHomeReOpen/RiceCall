@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { useTranslation } from 'react-i18next';
+import { Trans, useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
@@ -40,11 +40,13 @@ const MembersOnlyServerPopup: React.FC<MembersOnlyServerPopupProps> = React.memo
           <div className="flex-1 min-w-0 leading-[17px]">
             <div>{t('members-only-server-description')}</div>
             <div>
-              {t('members-only-server-apply.prefix')}{' '}
-              <button type="button" className="p-0 text-text-link underline bg-transparent border-none cursor-pointer hover:text-text-link-hover" onClick={handleApplyLinkClick}>
-                {t('members-only-server-apply.link')}
-              </button>
-              {t('members-only-server-apply.suffix')}
+              <Trans
+                t={t}
+                i18nKey="members-only-server-apply-label"
+                components={[
+                  <button key="link" type="button" className="p-0 text-text-link underline bg-transparent border-none cursor-pointer hover:text-text-link-hover" onClick={handleApplyLinkClick} />,
+                ]}
+              />
             </div>
           </div>
         </div>

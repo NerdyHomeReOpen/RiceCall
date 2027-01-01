@@ -6,6 +6,7 @@ import * as ipc from '@/main/ipc';
 
 import { sendMemberApplication, editMemberApplication } from '@/actions';
 
+import { useLoaded, useLoadedServer } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 import SendSection from './SendSection';
@@ -14,30 +15,35 @@ import EditSection from './EditSection';
 
 type ApplyMemberPopupProps = Types.PopupProps<'applyMember'>;
 
-const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, server, memberApplication }) => {
-  const submitAndClose = usePopupSubmit(id);
-  const [section, setSection] = useState<number>(memberApplication ? 1 : 0);
-  const [applicationDescription, setApplicationDescription] = useState<Types.MemberApplication['description']>(memberApplication?.description || '');
+const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, userId, serverId }) => {
+  const server = useLoadedServer(userId, serverId);
+  const memberApplication = useLoaded(ipc.api.fetchMemberApplication, { userId, serverId });
+  const isReady = !!server && memberApplication !== undefined;
+  const submitAndClose = usePopupSubmit(id, isReady);
+  const [chosenSection, setChosenSection] = useState<number | null>(null);
+  const [typedDescription, setTypedDescription] = useState<string | null>(null);
+  const applicationDescription = typedDescription ?? memberApplication?.description ?? '';
+  const section = chosenSection ?? (isReady && memberApplication ? 1 : 0);
   const isSendSection = section === 0;
   const isSentSection = section === 1;
   const isEditSection = section === 2;
 
   const handleApplicationDescriptionChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setApplicationDescription(e.target.value);
+    setTypedDescription(e.target.value);
   };
 
   const handleModifyButtonClick = () => {
-    setSection(2);
+    setChosenSection(2);
   };
 
   const handleServerNameLinkClick = () => {};
 
   const handleSubmitButtonClick = () => {
-    submitAndClose(() => sendMemberApplication(server.serverId, { description: applicationDescription }));
+    submitAndClose(() => sendMemberApplication(serverId, { description: applicationDescription }));
   };
 
   const handleSubmitEditButtonClick = () => {
-    submitAndClose(() => editMemberApplication(server.serverId, { description: applicationDescription }));
+    submitAndClose(() => editMemberApplication(serverId, { description: applicationDescription }));
   };
 
   const handleConfirmButtonClick = () => {
@@ -52,6 +58,7 @@ const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, serv
     <div className="popup-wrapper">
       {isSendSection && (
         <SendSection
+          isReady={isReady}
           server={server}
           applicationDescription={applicationDescription}
           onServerNameLinkClick={handleServerNameLinkClick}
@@ -60,8 +67,10 @@ const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, serv
           onCancelButtonClick={handleCancelButtonClick}
         />
       )}
-      {isSentSection && <SentSection server={server} onServerNameLinkClick={handleServerNameLinkClick} onModifyButtonClick={handleModifyButtonClick} onConfirmButtonClick={handleConfirmButtonClick} />}
-      {isEditSection && (
+      {isSentSection && server && (
+        <SentSection server={server} onServerNameLinkClick={handleServerNameLinkClick} onModifyButtonClick={handleModifyButtonClick} onConfirmButtonClick={handleConfirmButtonClick} />
+      )}
+      {isEditSection && server && (
         <EditSection
           server={server}
           applicationDescription={applicationDescription}

@@ -12,13 +12,11 @@ function contractEvents(typeName) {
 }
 
 const sorted = (names) => [...names].sort();
+const SHOW_REQUESTS = ['getShowViewer', 'sendShowGift'];
 
-test('the main process forwards every client event of the shared contract to Main Service', () => {
-  assert.deepEqual(sorted(ON_EVENTS), sorted(contractEvents('ClientToServerEvents')));
-});
-
-test('the main process forwards every ack request of the shared contract and the SFU requests', () => {
-  assert.deepEqual(sorted(EMIT_EVENTS), sorted([...contractEvents('ClientToServerEventsWithAck'), ...SFU_REQUESTS]));
+test('the main process sends every event of the shared contract, as an action of the user or as a request of the voice or the Show', () => {
+  assert.deepEqual(sorted([...ON_EVENTS, ...SHOW_REQUESTS]), sorted(contractEvents('ClientToServerEvents')));
+  assert.deepEqual(sorted(EMIT_EVENTS), sorted([...SHOW_REQUESTS, ...SFU_REQUESTS]));
 });
 
 // tokenUpdate and error stay in the main process (src/main/socket/{electron,web}.ts): it keeps the token and shows the failures.
@@ -27,7 +25,7 @@ test('the main process relays every server event of the shared contract to the s
 });
 
 test('the App uses the 0.5.0 socket event names', () => {
-  for (const name of ['sendChannelMessage', 'sendActionMessage', 'sendDirectMessage', 'markStranger']) assert.ok(ON_EVENTS.includes(name), name);
+  for (const name of ['sendChannelMessage', 'sendActionMessage', 'sendDirectMessage']) assert.ok(ON_EVENTS.includes(name), name);
   for (const name of ['getShowViewer', 'sendShowGift', ...SFU_REQUESTS]) assert.ok(EMIT_EVENTS.includes(name), name);
   for (const name of ['joinSfuChannel', 'leaveSfuChannel', 'directMessage', 'channelMessage', 'actionMessage']) assert.ok(SEND_EVENTS.includes(name), name);
   for (const name of ['channelMessage', 'actionMessage', 'directMessage', 'stranger']) assert.ok(!ON_EVENTS.includes(name), name);

@@ -44,6 +44,7 @@ const { default: ChannelMessage } = await import('@/components/features/message-
 const { default: ChannelSettingPopup } = await import('@/components/views/popups/channel-setting');
 const { removeOnlineMembers, setCurrentChannel, setCurrentServer, setOnlineMembers, setUser, store, updateOnlineMembers } = await import('@/store');
 const { getDefaultChannel, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+const { settle, toOpenData } = await import('./window-records.mjs');
 const { Permission } = await import('@/types');
 const { Guest, Member, ChannelMod, ChannelAdmin, ServerAdmin, ServerOwner } = Permission;
 const MANAGEMENT = 'member-management';
@@ -57,6 +58,7 @@ async function show(t, screen) {
   const container = document.body.appendChild(new Node(1, 'DIV'));
   const root = createRoot(container);
   await act(async () => root.render(createElement(Provider, { store }, createElement(ContextMenuProvider, null, screen))));
+  await act(settle);
 
   t.after(async () => {
     await act(async () => root.unmount());
@@ -169,12 +171,13 @@ async function openSetting(t, { viewer, inServer, inChannel }) {
     contribution: 0,
     joinedAt: 1,
     serverBlockedUntil: 0,
-    channelBlockedUntil: 0,
     serverPermissionLevel: inServer,
     channelPermissionLevel: inChannel,
   };
 
-  const screen = await show(t, createElement(ChannelSettingPopup, { id: 'channelSetting', server: server(viewer), channel, channelMembers: [{ ...other, properties }] }));
+  window.ipcRenderer.fetchChannelMembers = async () => ({ ok: true, data: [{ ...other, properties }] });
+  store.dispatch(setCurrentServer(server(viewer)));
+  const screen = await show(t, createElement(ChannelSettingPopup, { id: 'channelSetting', ...toOpenData('channelSetting', { server: server(viewer), channel }) }));
   const row = () => screen.container.find((node) => node.nodeName === 'TR' && textOf(node).includes('Other'));
 
   return {

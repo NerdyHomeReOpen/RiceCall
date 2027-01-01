@@ -11,6 +11,7 @@ import ActionLink from '@/components/features/action-link';
 import { separateCodeBlocks } from '@/utils/code-block';
 import { isInviteLink } from '@/utils/invite-link';
 import { REHYPE_PLUGINS, SANITIZE_OPTIONS, VIDEO_TAGS } from '@/utils/markdown-allowlist';
+import { unescapeSymbols } from '@/utils/markdown-text';
 import { fromTags } from '@/utils/tag-converter';
 
 import 'highlight.js/styles/github.css';
@@ -22,8 +23,9 @@ interface MarkdownContentProps {
   hasVideos?: boolean;
 }
 
+// The tag has the name in an attribute, where a backslash is only a backslash.
 // DOMPurify drops an attribute whose text looks like the end of a comment or an element, so the escapes in a name are escaped once more until it is done.
-const protectUser = (user: string): string => user.replace(/&/g, '&amp;').replace(/"/g, '&quot;');
+const protectUser = (user: string): string => unescapeSymbols(user).replace(/&/g, '&amp;').replace(/"/g, '&quot;');
 
 const restoreUsers = (html: string): string => html.replace(/(?<=<tag data-tag=")[^"]*/g, (user) => user.replace(/&amp;/g, '&'));
 

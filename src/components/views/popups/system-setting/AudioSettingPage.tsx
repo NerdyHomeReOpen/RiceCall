@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
+import DeviceSelect from './DeviceSelect';
+
 interface AudioSettingPageProps {
   isVisible: boolean;
   systemSettings: Types.SystemSettings;
@@ -14,12 +16,12 @@ const AudioSettingPage: React.FC<AudioSettingPageProps> = React.memo(({ isVisibl
   const [inputDevices, setInputDevices] = useState<MediaDeviceInfo[]>([]);
   const [outputDevices, setOutputDevices] = useState<MediaDeviceInfo[]>([]);
 
-  const handleInputAudioDeviceSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    onSystemSettingsChange({ inputAudioDevice: e.target.value });
+  const handleInputAudioDeviceChange = (inputAudioDevice: string) => {
+    onSystemSettingsChange({ inputAudioDevice });
   };
 
-  const handleOutputAudioDeviceSelect = (e: React.ChangeEvent<HTMLSelectElement>) => {
-    onSystemSettingsChange({ outputAudioDevice: e.target.value });
+  const handleOutputAudioDeviceChange = (outputAudioDevice: string) => {
+    onSystemSettingsChange({ outputAudioDevice });
   };
 
   const handleIsEchoCancellationEnabledChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -35,12 +37,16 @@ const AudioSettingPage: React.FC<AudioSettingPageProps> = React.memo(({ isVisibl
   };
 
   useEffect(() => {
-    navigator.mediaDevices.enumerateDevices().then((devices) => {
-      const inputs = devices.filter((device) => device.kind === 'audioinput');
-      const outputs = devices.filter((device) => device.kind === 'audiooutput');
-      setInputDevices(inputs);
-      setOutputDevices(outputs);
-    });
+    const readDevices = () => {
+      navigator.mediaDevices.enumerateDevices().then((devices) => {
+        setInputDevices(devices.filter((device) => device.kind === 'audioinput'));
+        setOutputDevices(devices.filter((device) => device.kind === 'audiooutput'));
+      });
+    };
+
+    readDevices();
+    navigator.mediaDevices.addEventListener('devicechange', readDevices);
+    return () => navigator.mediaDevices.removeEventListener('devicechange', readDevices);
   }, []);
 
   return (
@@ -48,31 +54,23 @@ const AudioSettingPage: React.FC<AudioSettingPageProps> = React.memo(({ isVisibl
       <div className="setting-title min-h-[20px]">{t('advanced-setting')}</div>
       <div className="setting-group">
         <div className="setting-label min-h-[18px] py-0">{t('output-device')}</div>
-        <div className="select-box w-[280px] min-w-0 mb-px ml-[5px]">
-          <select name="output-audio-device" value={systemSettings.outputAudioDevice} onChange={handleOutputAudioDeviceSelect}>
-            <option value="">
-              {t('default-speaker')} ({outputDevices[0]?.label || t('unknown-device')})
-            </option>
-            {outputDevices.map((device) => (
-              <option key={device.deviceId} value={device.deviceId}>
-                {device.label || `${t('speaker')} ${outputDevices.indexOf(device) + 1}`}
-              </option>
-            ))}
-          </select>
-        </div>
+        <DeviceSelect
+          name="output-audio-device"
+          defaultLabel={t('default-speaker')}
+          deviceLabel={t('speaker')}
+          devices={outputDevices}
+          value={systemSettings.outputAudioDevice}
+          onChange={handleOutputAudioDeviceChange}
+        />
         <div className="setting-label min-h-[18px] py-0 mt-[2px]">{t('input-device')}</div>
-        <div className="select-box w-[280px] min-w-0 mb-px ml-[5px]">
-          <select name="input-audio-device" value={systemSettings.inputAudioDevice} onChange={handleInputAudioDeviceSelect}>
-            <option value="">
-              {t('default-microphone')} ({inputDevices[0]?.label || t('unknown-device')})
-            </option>
-            {inputDevices.map((device) => (
-              <option key={device.deviceId} value={device.deviceId}>
-                {device.label || `${t('microphone')} ${inputDevices.indexOf(device) + 1}`}
-              </option>
-            ))}
-          </select>
-        </div>
+        <DeviceSelect
+          name="input-audio-device"
+          defaultLabel={t('default-microphone')}
+          deviceLabel={t('microphone')}
+          devices={inputDevices}
+          value={systemSettings.inputAudioDevice}
+          onChange={handleInputAudioDeviceChange}
+        />
         <div className="button disabled min-w-[100px] mt-[5px] ml-[5px]">{t('voice-test')}</div>
       </div>
       <div className="setting-title mt-[3px]">{t('audio-effect')}</div>

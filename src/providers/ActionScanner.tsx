@@ -3,15 +3,18 @@ import React, { useContext, createContext, useRef, useEffect, useCallback, useSt
 
 import * as ipc from '@/main/ipc';
 
+import { MODIFIER_KEYS, isTypedKey, toHotKey } from '@/utils/hot-key';
 import Logger from '@/utils/logger';
+import { isTextField } from '@/utils/text-field';
 
 import { useWebRTC } from './WebRTC';
 
 type ActionScannerContextType = {
   isIdling: boolean;
-  isManualIdling: boolean;
-  setIsManualIdling: (value: boolean) => void;
 };
+
+// As toHotKey writes them.
+const MODIFIER_NAMES: Record<string, string | undefined> = { Control: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Meta: 'Cmd' };
 
 const ActionScannerContext = createContext<ActionScannerContextType | null>(null);
 
@@ -30,6 +33,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
   const isCheckingIdleRef = useRef<boolean>(false);
   const idleMinutes = useRef<number>(0);
   const speakingKeyRef = useRef<string>('v');
+  const speakingCodeRef = useRef<string>('');
   const openMainWindowKeyRef = useRef<string>('F1');
   const increaseVolumeKeyRef = useRef<string>('Ctrl+m');
   const decreaseVolumeKeyRef = useRef<string>('Shift+m');
@@ -37,22 +41,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
   const toggleMicrophoneKeyRef = useRef<string>('Alt+v');
   const lastActiveRef = useRef<number>(Date.now());
   const isSpeakingRef = useRef<boolean>(false);
-  const isManualIdlingRef = useRef<boolean>(false);
   const [isIdling, setIsIdling] = useState<boolean>(false);
-
-  const buildKey = (e: KeyboardEvent) => {
-    const parts: string[] = [];
-    if (e.ctrlKey) parts.push('Ctrl');
-    if (e.shiftKey) parts.push('Shift');
-    if (e.altKey) parts.push('Alt');
-    if (e.metaKey) parts.push('Cmd');
-    let key = e.key;
-    if (key === ' ') key = 'Space';
-    if (/^f\d+$/i.test(key)) key = key.toUpperCase();
-    if (key === 'Meta') key = 'Cmd';
-    parts.push(key.length === 1 ? key.toLowerCase() : key);
-    return parts.join('+');
-  };
 
   const startSpeak = useCallback(() => {
     if (isSpeakingRef.current) return;
@@ -86,14 +75,6 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     toggleMicMuted();
   }, [toggleMicMuted]);
 
-  const setIsManualIdling = useCallback((value: boolean) => {
-    isManualIdlingRef.current = value;
-
-    requestAnimationFrame(() => {
-      setIsIdling(value);
-    });
-  }, []);
-
   useEffect(() => {
     const interval = setInterval(() => {
       const now = Date.now();
@@ -115,7 +96,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
 
         requestAnimationFrame(() => {
           lastActiveRef.current = Date.now();
-          if (isIdling && !isManualIdlingRef.current) setIsIdling(false);
+          if (isIdling) setIsIdling(false);
           isTicking = false;
         });
       }
@@ -132,12 +113,14 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
-      if (new Set(['Shift', 'Control', 'Alt', 'Meta']).has(e.key)) return;
+      if (MODIFIER_KEYS.has(e.key)) return;
       if (e.repeat) return;
-      const mk = buildKey(e);
+      const hotKey = toHotKey(e);
+      if (isTypedKey(hotKey) && isTextField(e.target)) return;
 
-      switch (mk) {
+      switch (hotKey) {
         case speakingKeyRef.current:
+          speakingCodeRef.current = e.code;
           startSpeak();
           break;
         case openMainWindowKeyRef.current:
@@ -158,15 +141,13 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
       }
     };
 
+    // Any part of a combination ends it. The code of a key stays the same when another one is held with it, its name does not.
     const onKeyUp = (e: KeyboardEvent) => {
-      if (new Set(['Shift', 'Control', 'Alt', 'Meta']).has(e.key)) return;
-      const mk = buildKey(e);
+      const modifier = MODIFIER_NAMES[e.key];
+      const isPartOfCombination = !!modifier && speakingKeyRef.current.split('+').includes(modifier);
 
-      switch (mk) {
-        case speakingKeyRef.current:
-          stopSpeak();
-          break;
-      }
+      // macOS does not report the release of another key while Command is held.
+      if (e.code === speakingCodeRef.current || isPartOfCombination || e.key === 'Meta') stopSpeak();
     };
 
     // TODO(backlog#6): Use system event instead of window event
@@ -278,7 +259,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     return () => unsubscribe();
   }, []);
 
-  const contextValue = useMemo(() => ({ isIdling, isManualIdling: isManualIdlingRef.current, setIsManualIdling }), [isIdling, setIsManualIdling]);
+  const contextValue = useMemo(() => ({ isIdling }), [isIdling]);
   return <ActionScannerContext.Provider value={contextValue}>{children}</ActionScannerContext.Provider>;
 };
 

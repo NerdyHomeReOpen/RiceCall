@@ -73,7 +73,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const sortedCategoryChannels = [...categoryChannels].sort((a, b) => a.order - b.order);
   const sortedCategoryMembers = [...categoryMembers].sort((a, b) => b.properties.lastJoinChannelAt - a.properties.lastJoinChannelAt);
   const isInChannel = currentChannel.channelId === category.channelId;
-  const isInCategory = categoryMembers.some((m) => m.currentChannelId === currentChannel.channelId);
+  const isInCategory = isInChannel || categoryChannels.some((c) => c.channelId === currentChannel.channelId);
   const isReceptionLobby = currentServer.receptionLobbyId === category.channelId;
   const isMemberChannel = category.visibility === 'member';
   const isPrivateChannel = category.visibility === 'private';

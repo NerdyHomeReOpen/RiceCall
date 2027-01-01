@@ -7,21 +7,28 @@ import type * as Types from '@/types';
 
 import { editFriend } from '@/actions';
 
+import { FRIEND_NOTE_MAX_LENGTH } from '@/shared/limits';
+
+import { useLoaded } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+import { useAppSelector } from '@/hooks/useStore';
 
 type EditFriendNotePopupProps = Types.PopupProps<'editFriendNote'>;
 
-const EditFriendNotePopup: React.FC<EditFriendNotePopupProps> = React.memo(({ id, friend }) => {
+const EditFriendNotePopup: React.FC<EditFriendNotePopupProps> = React.memo(({ id, userId, targetId }) => {
   const { t } = useTranslation();
-  const submitAndClose = usePopupSubmit(id);
-  const [friendNote, setFriendNote] = useState<string>(friend.properties.note);
+  const heldFriend = useAppSelector((state) => state.friends.data.find((f) => f.userId === targetId));
+  const friend = useLoaded(ipc.api.fetchFriend, { userId, targetId }, heldFriend);
+  const submitAndClose = usePopupSubmit(id, !!friend);
+  const [typedNote, setTypedNote] = useState<string | null>(null);
+  const friendNote = typedNote ?? friend?.properties.note ?? '';
 
   const handleFriendNoteChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFriendNote(e.target.value);
+    setTypedNote(e.target.value);
   };
 
   const handleSaveButtonClick = () => {
-    submitAndClose(() => editFriend(friend.userId, { note: friendNote }));
+    submitAndClose(() => editFriend(targetId, { note: friendNote }));
   };
 
   const handleCloseButtonClick = () => {
@@ -30,14 +37,14 @@ const EditFriendNotePopup: React.FC<EditFriendNotePopupProps> = React.memo(({ id
 
   return (
     <div className="popup-wrapper">
-      <div className="popup-body">
+      <div className="popup-body" inert={!friend}>
         <div className="dialog-form">
           <div className="label">{t('friend-note-name')}</div>
-          <input className="field" type="text" value={friendNote} placeholder={friend.name} onChange={handleFriendNoteChange} />
+          <input name="friend-note" className="field" type="text" value={friendNote} maxLength={FRIEND_NOTE_MAX_LENGTH} placeholder={friend?.name} onChange={handleFriendNoteChange} />
         </div>
       </div>
       <div className="popup-footer large">
-        <div className="button" onClick={handleSaveButtonClick}>
+        <div className={`button ${friend ? '' : 'disabled'}`} onClick={handleSaveButtonClick}>
           {t('confirm')}
         </div>
         <div className="button" onClick={handleCloseButtonClick}>

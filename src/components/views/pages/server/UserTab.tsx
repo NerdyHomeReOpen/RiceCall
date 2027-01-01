@@ -64,10 +64,12 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   const isMuted = useAppSelector((state) => !!state.webrtc.mutedById[member.userId], shallowEqual);
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
   const isSelf = member.userId === user.userId;
-  const isFriend = useMemo(() => friends.some((f) => f.userId === member.userId && f.properties.relationStatus === RelationStatus.Friend), [friends, member.userId]);
-  const isLowerLevel = member.properties.effectivePermissionLevel < permissionLevel;
+  const relation = useMemo(() => friends.find((f) => f.userId === member.userId)?.properties, [friends, member.userId]);
+  const isFriend = relation?.relationStatus === RelationStatus.Friend;
+  const isBlocked = relation?.isBlocked === true;
+  const isEqualOrLowerLevel = member.properties.effectivePermissionLevel <= permissionLevel;
   const isChannelQueueMode = channel.voiceMode === 'queue';
-  const isDraggable = !isSelf && isLowerLevel && permissionLevel >= Permission.ChannelMod;
+  const isDraggable = !isSelf && isEqualOrLowerLevel && permissionLevel >= Permission.ChannelMod;
   const hasVip = member.vip > 0;
 
   const { buildContextMenu } = useMemberContextMenu({
@@ -78,6 +80,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
     currentChannel,
     isMuted,
     isFriend,
+    isBlocked,
     isInQueue,
     isChannelQueueMode,
     isPasswordNeeded,
@@ -161,7 +164,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
       <div className={`permission-${member.gender} permission-lv-${member.properties.effectivePermissionLevel}`} />
       {hasVip && <div className={`vip-icon vip-${member.vip}`} />}
       <div className={`mr-[6px] truncate ${getNameClass()}`}>{member.properties.nickname || member.name}</div>
-      <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} showTooltip={false} />
+      <LevelIcon level={member.level} xp={member.xp} requiredXp={member.requiredXp} />
       <BadgeList badges={member.badges} position="left-bottom" direction="right-bottom" maxDisplay={5} />
       {isSelf && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat" />}
     </div>

@@ -13,66 +13,6 @@ export type table_accounts = {
   createdAt: number;
 };
 
-export type table_admin_account_permission_rules = {
-  account: string;
-  permissionId: number;
-  effect: string;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_admin_accounts = {
-  account: string;
-  password: string;
-  totpSecret: string;
-  isTotpEnabled: boolean;
-  updatedAt: number;
-  createdAt: number;
-  googleId: string | null;
-  googleEmail: string | null;
-  oauthProfile: string | null;
-  roleId: number | null;
-};
-
-export type table_admin_permissions = {
-  permissionId: number;
-  name: string;
-  category: string;
-  action: string;
-  displayName: string;
-  description: string;
-  isSystem: boolean;
-  createdAt: number;
-  updatedAt: number;
-};
-
-export type table_admin_role_permissions = {
-  rolePermissionId: number;
-  roleId: number;
-  permissionId: number;
-  grantedAt: number;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_admin_roles = {
-  roleId: number;
-  name: string;
-  displayName: string;
-  description: string;
-  isSystem: boolean;
-  level: number;
-  updatedAt: number;
-  createdAt: number;
-};
-
-export type table_admin_sessions = {
-  token: string;
-  adminAccount: string;
-  createdAt: number;
-  updatedAt: number;
-};
-
 export type table_announcements = {
   announcementId: number;
   title: string;
@@ -192,6 +132,7 @@ export type table_friends = {
   relationStatus: RelationStatus;
   isBlocked: boolean;
   friendGroupId: string | null;
+  lastMessageAt: number | null;
   updatedAt: number;
   createdAt: number;
 };
@@ -358,6 +299,13 @@ export type table_user_badges = {
   createdAt: number;
 };
 
+export type table_user_blocked_users = {
+  userId: string;
+  blockedUserId: string;
+  updatedAt: number;
+  createdAt: number;
+};
+
 export type table_user_liked_anchors = {
   userId: string;
   anchorId: string;
@@ -440,9 +388,9 @@ export type table_users = {
   xp: number;
   requiredXp: number;
   progress: number;
-  birthYear: number;
-  birthMonth: number;
-  birthDay: number;
+  birthYear: number | null;
+  birthMonth: number | null;
+  birthDay: number | null;
   isVerified: boolean;
   status: string;
   gender: string;

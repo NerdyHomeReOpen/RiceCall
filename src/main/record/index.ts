@@ -1,8 +1,9 @@
 import { modules } from '@/main/modules';
 
 export const record = {
-  save: (record: ArrayBuffer): void => {
-    modules.default.saveRecord(record);
+  // Resolves to false when the file could not be written; the log has the reason.
+  save: async (record: ArrayBuffer): Promise<boolean> => {
+    return await modules.default.saveRecord(record);
   },
   savePath: {
     select: async (): Promise<string | null> => {

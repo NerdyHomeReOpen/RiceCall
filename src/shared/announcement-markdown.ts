@@ -1,13 +1,14 @@
 // Copied from RiceCallBlueprint/shared/announcement-markdown.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
 // Official announcements (the announcements table), see docs/shared/announcements.md. Admin Panel, Website and App render them only through this file, so all three show the same result.
 
-import { Marked, Renderer, type Token, type Tokens, type TokenizerAndRendererExtension } from 'marked';
+import { Marked, Renderer, Tokenizer, type Token, type Tokens, type TokenizerAndRendererExtension } from 'marked';
 
 type TimestampToken = { type: 'announcementTimestamp'; raw: string; epochSeconds: number; style: string };
 
 const BANNER_LINE = /^!\[banner\]\([^)]*\)[ \t]*(?:\r?\n)*/;
 const TIMESTAMP = /^<t:(\d+)(?::([tTdDfFR]))?>/;
 const DEFAULT_TIMESTAMP_STYLE = 'f';
+const FULL_WIDTH_MARK = /[，。、；：！？…（）「」『』《》〈〉【】]/;
 const SITE_PATH_BASE = 'https://site.invalid';
 const HTML_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 
@@ -75,6 +76,13 @@ function createMarked(locale: string): Marked {
     gfm: true,
     breaks: true,
     extensions: [timestampExtension(locale)],
+    tokenizer: {
+      // GFM ends a bare URL only at a space or a half-width mark, but Chinese text goes on without a space.
+      url(src) {
+        const end = src.search(FULL_WIDTH_MARK);
+        return end === -1 ? false : Tokenizer.prototype.url.call(this, src.slice(0, end));
+      },
+    },
     renderer: {
       // Raw HTML is shown as text, so an author sees it in the Admin Panel preview instead of it vanishing elsewhere.
       html({ text }) {

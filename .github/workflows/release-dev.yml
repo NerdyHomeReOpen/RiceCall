@@ -6,7 +6,7 @@ on:
       - '[0-9]+.[0-9]+.[0-9]+-dev.*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -72,13 +72,11 @@ jobs:
           printf 'MAIN_SERVICE_URL=%s\nMAIN_SERVICE_WS_URL=%s\nDOCS_BASE_URL=%s\nWEBSITE_PUBLIC_URL=%s\nSHOW_PUBLIC_URL=%s\n' "$MAIN_SERVICE_URL" "$MAIN_SERVICE_WS_URL" "$DOCS_BASE_URL" "$WEBSITE_PUBLIC_URL" "$SHOW_PUBLIC_URL" > .env
           printf 'MAIN_SERVICE_URL=%s\nMAIN_SERVICE_WS_URL=%s\nDOCS_BASE_URL=%s\nWEBSITE_PUBLIC_URL=%s\nSHOW_PUBLIC_URL=%s\n' "$MAIN_SERVICE_DEV_URL" "$MAIN_SERVICE_WS_DEV_URL" "$DOCS_BASE_DEV_URL" "$WEBSITE_PUBLIC_DEV_URL" "$SHOW_PUBLIC_DEV_URL" > .env.dev
 
+      - name: Build app
+        run: yarn build:ci
+
       - name: Build electron
-        uses: samuelmeuli/action-electron-builder@v1
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          release: false
-          build_script_name: build:ci
-          args: ${{ matrix.args }}
+        run: yarn electron-builder ${{ matrix.args }}
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
@@ -101,13 +99,15 @@ jobs:
   release:
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - name: Download artifacts
         uses: actions/download-artifact@v4
         with: { path: dist }
 
       - name: Publish rolling prerelease
-        uses: ncipollo/release-action@v1
+        uses: ncipollo/release-action@339a81892b84b4eeb0f6e744e4574d79d0d9b8dd # v1.21.0
         with:
           tag: ${{ github.ref_name }}
           name: Dev Release ${{ github.ref_name }}

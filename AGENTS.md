@@ -29,7 +29,7 @@ The Blueprint has no module specification for the App; its shared rules apply (c
 Component layout (`src/components/` & `src/providers/`):
 
 - `src/components/layout/`: Shell frames shared across pages and popups (`auth-header`, `header`, `popup-header`, `window-frame`).
-- `src/components/ui/`: Domain-agnostic reusable UI components (`color-picker`, `context-menu`, `emoji-picker`, `image-viewer`, `loading-spinner`, `send-button`, `setting-list`, `tooltip`). Must not import from `features/` or domain-specific `ipc`/`store`.
+- `src/components/ui/`: Domain-agnostic reusable UI components (`color-picker`, `context-menu`, `emoji-picker`, `image-viewer`, `loading-spinner`, `number-field`, `send-button`, `setting-list`, `tooltip`). Must not import from `features/` or domain-specific `ipc`/`store`.
 - `src/components/features/`: Business-coupled components (`action-link`, `announcement-*`, `badge-*`, `favorite-tip`, `level-icon`, `loading-overlay`, `markdown-content`, `maximized-popup`, `message-content`, `mic-context-menu`, `notification-*`, `request-list`, `status-dropdown`, `unread-message-alert`, `user-info-card`).
 - `src/components/views/pages/`: Page view components (`change-environment`, `friend`, `home`, `login`, `register`, `server`).
 - `src/components/views/popups/`: Electron/in-app popup view components and `popup-registry.tsx`.
@@ -37,7 +37,7 @@ Component layout (`src/components/` & `src/providers/`):
 
 File names (`yarn check-names`):
 
-- Directories and ordinary files in `src/`, `scripts/` and `build-deb/` use `kebab-case`; exported classes and types may still use PascalCase identifiers.
+- Directories and ordinary files in `src/`, `scripts/`, `build-deb/` and `build-nsis/` use `kebab-case`; exported classes and types may still use PascalCase identifiers.
 - React components under `components/` (`layout/`, `ui/`, `features/`, `views/pages/`, `views/popups/`) and `providers/` use `PascalCase.tsx`; existing `index.tsx` entry points keep their name. `views/popups/popup-registry.tsx` keeps its registry file name.
 - Hooks use `usePascalCase.ts` or `usePascalCase.tsx`; other hook support files use `kebab-case`.
 - Next.js route files (`page.tsx`, `layout.tsx`, `[parameterName]`) keep their framework names. Files in `public/` and Electron resources are not renamed, since their paths can be referenced from outside.

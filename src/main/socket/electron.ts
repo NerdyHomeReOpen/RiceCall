@@ -2,25 +2,34 @@ import { ipcMain } from 'electron';
 import type { Socket } from 'socket.io-client';
 import { io } from 'socket.io-client';
 
-import { setToken, renewRejectedToken } from '@/api';
+import { setToken, getToken, renewRejectedToken } from '@/api';
 
 import type { FailureDialog } from '@/utils/failure-message';
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 
-import { NO_LOG_ON_EVENTS, ON_EVENTS, RECONNECT_DELAY_MAX_MS, SEND_EVENTS, EMIT_EVENTS, EMIT_EVENT_METHODS } from '@/configs/socket';
+import { NO_LOG_ON_EVENTS, ON_EVENTS, RECONNECT_DELAY_MAX_MS, RECONNECT_DELAY_MS, SEND_EVENTS, EMIT_EVENTS, EMIT_EVENT_METHODS } from '@/configs/socket';
 
-import { broadcast, createPopup, store } from '@/main/electron';
+import { loginToken } from '@/main/auth/electron';
+import { broadcast, createPopup } from '@/main/electron';
 
-import { emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced } from './failures';
-import { handshakeQuery } from './handshake';
+import { createAddressWatch } from './address-watch';
+import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced, showRefusal } from './failures';
+import { giveHandshake } from './handshake';
+import { createNetworkRetry } from './network-retry';
+import { createOutbox } from './outbox';
 
 const openError = (dialog: FailureDialog): void => void createPopup('dialogError', 'dialogError', dialog, true);
+const openAlert = (dialog: FailureDialog): void => void createPopup('dialogAlert', 'alert', dialog, true);
 
 export let socket: Socket | null = null;
 export let seq: number = 0;
 export let interval: NodeJS.Timeout | null = null;
 let isReceiving = false;
+
+const retryAfterBreak = createNetworkRetry();
+const addressWatch = createAddressWatch(() => retryAfterBreak(socket));
+const outbox = createOutbox({ getSocket: () => socket, onRefused: (failure) => showRefusal(failure, { openError, openAlert }) });
 
 function sendHeartbeat() {
   const start = Date.now();
@@ -36,22 +45,24 @@ function sendHeartbeat() {
   });
 }
 
-export function connectSocket(token: string): void {
-  if (!token) return;
+export function connectSocket(): void {
+  if (!getToken()) return;
   if (socket) disconnectSocket();
   seq = 0;
 
   socket = io(Env.get().MAIN_SERVICE_WS_URL, {
     transports: ['websocket'],
     reconnection: true,
-    reconnectionDelay: 1000,
+    reconnectionDelay: RECONNECT_DELAY_MS,
     reconnectionDelayMax: RECONNECT_DELAY_MAX_MS,
     timeout: 10000,
     autoConnect: false,
-    query: handshakeQuery(token),
+    auth: giveHandshake,
   });
 
   const current = socket;
+  const reconnect = () => reconnectUnlessReplaced(() => socket, current);
+  const reconnectTimer = createReconnectTimer(reconnect);
 
   SEND_EVENTS.forEach((event) => {
     socket!.on(event, (...args: unknown[]) => {
@@ -61,13 +72,14 @@ export function connectSocket(token: string): void {
   });
 
   socket.on('tokenUpdate', ({ token: newToken }: { token: string }) => {
-    setSocketToken(newToken);
-    store.set('token', newToken);
+    loginToken.renew(newToken);
     setToken(newToken);
     new Logger('SOCKET').info('Token refreshed');
   });
 
   socket.on('connect', () => {
+    addressWatch.stop();
+    reconnectTimer.reset();
     sendHeartbeat();
     if (interval) clearInterval(interval);
     interval = setInterval(sendHeartbeat, 30000);
@@ -78,18 +90,26 @@ export function connectSocket(token: string): void {
   socket.on('disconnect', (reason) => {
     if (interval) clearInterval(interval);
     new Logger('SOCKET').info(`Socket disconnected, reason: ${reason}`);
+
+    // Whoever has logged in elsewhere or has left must not be connected again by a new address.
+    if (current.active) addressWatch.start();
+
     broadcast('disconnect', reason);
   });
 
   socket.on('connect_error', (e: unknown) => {
+    // Main Service has refused the connection, which a new address does not change.
+    if (!current.active) addressWatch.stop();
+
     handleConnectError(e, {
       renewToken: renewRejectedToken,
-      reconnect: () => reconnectUnlessReplaced(() => socket, current),
+      reconnect,
+      reconnectLater: reconnectTimer.start,
       openError,
     });
   });
 
-  socket.on('error', (payload: unknown) => handleSocketError(payload, { openError, notifyScreens: (failure) => broadcast('socket-failure', failure) }));
+  socket.on('error', (payload: unknown) => handleSocketError(payload, openError));
 
   // The Manager emits these two, not the socket.
   socket.io.on('reconnect', (attemptNumber) => {
@@ -118,16 +138,15 @@ function startReceiving(): void {
   if (socket?.connected) socket.io.engine.close();
 }
 
-// Reconnects use the query of the first connection, so a renewed token must replace it.
-export function setSocketToken(token: string): void {
-  if (socket) socket.io.opts.query = handshakeQuery(token);
-}
-
 export function disconnectSocket(): void {
+  // leaveMainService has already let go of the socket when the App quits.
+  addressWatch.stop();
+
   if (!socket) return;
   socket.emit('disconnectUser');
   socket.disconnect();
   socket = null;
+  outbox.clear();
 }
 
 // Main Service closes the connection once it knows that the user left, so its close confirms that the message arrived.
@@ -145,24 +164,14 @@ export async function leaveMainService(): Promise<void> {
 
 export function registerSocketHandlers(): void {
   ipcMain.on('start-receiving-socket-events', startReceiving);
+  ipcMain.on('retry-socket', () => retryAfterBreak(socket));
 
   EMIT_EVENTS.forEach((event) => {
-    ipcMain.handle(event, (_, payload) => {
-      new Logger('SOCKET').info(`Socket emitting ${event}`);
-
-      return emitWithRetry(() => socket, event, payload, EMIT_EVENT_METHODS[event]).then((ack) => {
-        if (ack.ok) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
-        else new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
-
-        return ack;
-      });
-    });
+    ipcMain.handle(event, async (_, payload) => await emitWithRetry(() => socket, event, payload, EMIT_EVENT_METHODS[event]));
   });
 
+  // The windows share it, so the same action from two of them is sent once.
   ON_EVENTS.forEach((event) => {
-    ipcMain.on(event, (_, ...args) => {
-      new Logger('SOCKET').info(`Socket emitting ${event}`);
-      socket?.emit(event, ...args);
-    });
+    ipcMain.handle(event, async (_, payload) => await outbox.send(event, payload));
   });
 }

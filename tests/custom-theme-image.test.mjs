@@ -99,8 +99,9 @@ const versions = {
       openPopup: (type, _, data) => void opened.push([type, data]),
       askPopup: (type, _, data) => {
         opened.push([type, data]);
-        return new Promise((resolve) => (answer = (picture) => resolve({ data: picture })));
+        return new Promise((resolve) => (answer = (picture) => resolve({ data: picture, replyId: 1 })));
       },
+      replyToPopup: async () => null,
       listen: () => noop,
     };
 
@@ -124,7 +125,7 @@ const versions = {
 
     return {
       opened,
-      cut: (picture) => web.popupSubmit('imageCropper', picture),
+      cut: (picture) => void web.popupSubmit('imageCropper', picture),
       current: () => web.getCurrentTheme(),
       themes: () => web.getCustomThemes().filter((theme) => theme.headerImage),
       files: () => [],
@@ -206,13 +207,13 @@ for (const [version, start] of Object.entries(versions)) {
 
   test(`${version}: a cut picture that cannot be read is announced and leaves nothing behind`, async (t) => {
     const app = await choosePicture(t, start, PICTURE, noop, NO_PICTURE);
-    assert.deepEqual(app.opened, [['dialogAlert', { text: 'cannot-read-image' }]]);
+    assert.deepEqual(app.opened, [['dialogAlert', { message: 'cannot-read-image', parameter: {} }]]);
     assert.deepEqual([app.current(), app.themes(), app.files()], [null, [], []]);
   });
 
   test(`${version}: a picture whose pixels are out of reach is announced too`, async (t) => {
     const app = await choosePicture(t, start, PICTURE, () => void (canReadPixels = false));
-    assert.deepEqual(app.opened, [['dialogAlert', { text: 'cannot-read-image' }]]);
+    assert.deepEqual(app.opened, [['dialogAlert', { message: 'cannot-read-image', parameter: {} }]]);
     assert.deepEqual([app.current(), app.themes(), app.files()], [null, [], []]);
   });
 }
@@ -235,7 +236,7 @@ const FAILURES = {
 for (const [name, saveImage] of Object.entries(FAILURES)) {
   test(`desktop: a picture that could not be saved is announced and does not become the theme: ${name}`, async (t) => {
     const app = await choosePicture(t, versions.desktop, PICTURE, () => void (desktop.saveImage = saveImage));
-    assert.deepEqual(app.opened, [['dialogAlert', { text: 'message:upload-image-failed' }]]);
+    assert.deepEqual(app.opened, [['dialogAlert', { message: 'message:upload-image-failed', parameter: {} }]]);
     assert.deepEqual([app.current(), app.themes()], [null, []]);
   });
 }

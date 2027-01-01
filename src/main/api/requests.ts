@@ -7,6 +7,9 @@ import { getCountries, getStaffList } from '@/api/static-json';
 
 import { getTokenUserId } from '@/utils/token';
 
+// Every member of a large group, over a slow connection.
+const MEMBER_LIST_OPTIONS = { timeoutMs: 60_000, isTimeoutFinal: true };
+
 type UploadImageParams = {
   folder: string;
   imageName: string;
@@ -75,12 +78,20 @@ export async function fetchServers(params: Types.MainServiceQuery<'/servers'>): 
   return await get('/servers', params);
 }
 
-export async function fetchSharedServers(params: Types.MainServiceQuery<'/shared-servers'>): Promise<ApiResult<Types.MainServiceData<'/shared-servers'>>> {
-  return await get('/shared-servers', params);
+export async function fetchRecentServers(params: Types.MainServiceQuery<'/servers/recent'>): Promise<ApiResult<Types.MainServiceData<'/servers/recent'>>> {
+  return await get('/servers/recent', params);
+}
+
+export async function fetchJoinedServers(params: Types.MainServiceQuery<'/servers/joined'>): Promise<ApiResult<Types.MainServiceData<'/servers/joined'>>> {
+  return await get('/servers/joined', params);
+}
+
+export async function fetchFavoriteServers(params: Types.MainServiceQuery<'/servers/favorite'>): Promise<ApiResult<Types.MainServiceData<'/servers/favorite'>>> {
+  return await get('/servers/favorite', params);
 }
 
 export async function fetchServerMembers(params: Types.MainServiceQuery<'/server-members'>): Promise<ApiResult<Types.MainServiceData<'/server-members'>>> {
-  return await get('/server-members', params);
+  return await get('/server-members', params, MEMBER_LIST_OPTIONS);
 }
 
 export async function fetchServerOnlineMembers(params: Types.MainServiceQuery<'/server-online-members'>): Promise<ApiResult<Types.MainServiceData<'/server-online-members'>>> {
@@ -96,7 +107,7 @@ export async function fetchChannels(params: Types.MainServiceQuery<'/channels'>)
 }
 
 export async function fetchChannelMembers(params: Types.MainServiceQuery<'/channel-members'>): Promise<ApiResult<Types.MainServiceData<'/channel-members'>>> {
-  return await get('/channel-members', params);
+  return await get('/channel-members', params, MEMBER_LIST_OPTIONS);
 }
 
 export async function fetchMember(params: Types.MainServiceQuery<'/member'>): Promise<ApiResult<Types.MainServiceData<'/member'>>> {

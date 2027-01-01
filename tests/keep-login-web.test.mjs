@@ -143,7 +143,7 @@ test('logging in by hand replaces the kept login', async (t) => {
   const tab = openTab(t, { token: 'kept' });
   await tab.load('/auth');
   await tab.answer(NO_ANSWER);
-  void tab.page.main.login({ account: 'other', password: 'secret' });
+  void tab.page.main.login({ account: 'other', password: 'secret', isAutoLoginEnabled: true });
   await tab.answer(...accept('other'));
   assert.deepEqual([tab.storedToken(), tab.page.sentTo], ['other', '/']);
   await tab.follow();
@@ -160,7 +160,7 @@ for (const [name, answer] of [
     const page = await tab.load('/auth');
     const [kept] = tab.requests;
     kept.isAnswered = true;
-    void page.main.login({ account: 'other', password: 'secret' });
+    void page.main.login({ account: 'other', password: 'secret', isAutoLoginEnabled: true });
     await tab.answer(...accept('other'));
     kept.isAnswered = false;
     await tab.answer(...answer);
@@ -171,7 +171,7 @@ for (const [name, answer] of [
 test('the kept login does not take over while the user logs in by hand', async (t) => {
   const tab = openTab(t, { token: 'kept' });
   const page = await tab.load('/auth');
-  void page.main.login({ account: 'other', password: 'secret' });
+  void page.main.login({ account: 'other', password: 'secret', isAutoLoginEnabled: true });
   await tab.answer(...accept('renewed'));
   assert.deepEqual([page.sentTo, tab.storedToken()], [null, 'renewed']);
   await tab.answer(...accept('other'));

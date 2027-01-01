@@ -10,6 +10,11 @@ export const HTML_CASES = [
     markdown: 'see https://ricecall.com/vip',
     includes: ['<a href="https://ricecall.com/vip" target="_blank" rel="noopener noreferrer">https://ricecall.com/vip</a>'],
   },
+  {
+    name: 'a bare URL ends before full-width punctuation',
+    markdown: '（https://ricecall.com/vip）請看 https://ricecall.com/faq。謝謝，https://ricecall.com/台灣/頁！',
+    includes: ['href="https://ricecall.com/vip"', '</a>）請看', 'href="https://ricecall.com/faq"', '</a>。謝謝，', '>https://ricecall.com/台灣/頁</a>！'],
+  },
   { name: 'a single line break becomes <br>', markdown: 'line one\nline two', includes: ['line one<br>line two'] },
   { name: 'raw HTML is shown as text', markdown: 'a <span style="color:red">red</span> word', includes: ['&lt;span style=&quot;color:red&quot;&gt;red&lt;/span&gt;'], excludes: ['<span'] },
   { name: 'raw HTML blocks are shown as text', markdown: '<script>alert(1)</script>', includes: ['&lt;script&gt;alert(1)&lt;/script&gt;'], excludes: ['<script'] },

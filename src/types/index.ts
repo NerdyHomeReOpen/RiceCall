@@ -17,7 +17,7 @@ import type {
   QueueMemberEntry,
   RecommendServer,
 } from '@/shared/entities';
-import type { ClientToServerEventsWithAck as SharedClientToServerEventsWithAck, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/main-service-socket';
+import type { ClientToServerEvents, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/main-service-socket';
 import type { Locale } from '@/shared/locales';
 
 // A queue slot joined with the online member in it; the App builds it, Main Service sends only the slots.
@@ -140,7 +140,8 @@ export type Popup = {
   type: PopupType;
   size: { height: number; width: number };
   position: { top: number; left: number };
-  getTitle: (t: TFunction) => string;
+  // The name of what the window is about, null while the window does not know it.
+  getTitle: (t: TFunction, name: string | null) => string;
   hideHeader: boolean;
   hideFrame?: boolean;
   buttons: ('close' | 'minimize' | 'maximize')[];
@@ -178,7 +179,6 @@ export type PopupType =
   | 'imageCropper'
   | 'inviteFriend'
   | 'inviteMember'
-  | 'kickMemberFromChannel'
   | 'kickMemberFromServer'
   | 'memberApplicationSetting'
   | 'memberInvitation'
@@ -206,7 +206,13 @@ export type ServerToClientEvents = SharedServerToClientEvents & {
   heartbeat: (...args: { seq: number; latency: number }[]) => void;
 };
 
-export type ClientToServerEventsWithAck = SharedClientToServerEventsWithAck & {
+type ShowRequests = Pick<ClientToServerEvents, 'getShowViewer' | 'sendShowGift'>;
+
+// What the user does: sent once until it is answered.
+export type SocketActions = Omit<ClientToServerEvents, keyof ShowRequests>;
+
+// What the voice and the Show ask for. They decide themselves what follows when nobody answers.
+export type SocketRequests = ShowRequests & {
   createSfuTransport: (payload: SfuCreateTransportParams) => SfuCreateTransportReturnType;
   connectSfuTransport: (payload: SfuConnectTransportParams) => void;
   createSfuProducer: (payload: SfuCreateProducerParams) => SfuCreateProducerReturnType;
@@ -270,7 +276,10 @@ export type StoreType = {
   pendingUpdateVersion: string | null;
   mainWindowState: { bounds: { x: number; y: number; width: number; height: number }; isMaximized: boolean } | null;
   env: 'prod' | 'dev';
+  // Where older versions stored every login.
   token: string;
+  // Only of a user who chose to log in automatically.
+  autoLoginToken: string;
 };
 
 export type SfuCreateTransportParams = {
@@ -392,7 +401,7 @@ export type StepStatus = 'pending' | 'active' | 'completed' | 'failed';
 
 export type Stage = {
   id: string;
-  label: string;
+  labelKey: string;
   icon: React.ReactNode;
   status: StepStatus;
 };

@@ -51,6 +51,10 @@ for (const [label, voiceMode, before] of [
   ['queue-speech', 'queue', 'free'],
 ]) {
   test(`choosing ${label} asks for that mode and waits until the channel has it`, async (t) => {
+    // Main Service sends the change first, and answers after it.
+    calls.results.editChannel = new Promise(() => {});
+
+    t.after(() => delete calls.results.editChannel);
     const menu = await openVoiceModeMenu(t, { voiceMode: before });
     assert.equal(menu.isSwitching(), false);
     await menu.choose(label);
@@ -61,11 +65,20 @@ for (const [label, voiceMode, before] of [
   });
 }
 
-test('a refused mode ends the wait, and so does another channel', async (t) => {
+test('a mode that is refused or not answered ends the wait, and so does another channel', async (t) => {
+  t.after(() => delete calls.results.editChannel);
   const menu = await openVoiceModeMenu(t);
-  await menu.choose('queue-speech');
-  await tell('socket-failure', { status: 403, message: 'message:permission-denied' });
-  assert.equal(menu.isSwitching(), false);
+
+  for (const status of [403, 0]) {
+    const answer = Promise.withResolvers();
+    calls.results.editChannel = answer.promise;
+    await menu.choose('queue-speech');
+    assert.equal(menu.isSwitching(), true);
+    await act(async () => answer.resolve({ ok: false, error: { status, message: 'message:permission-denied' } }));
+    assert.equal(menu.isSwitching(), false);
+  }
+
+  calls.results.editChannel = new Promise(() => {});
   await menu.choose('queue-speech');
   assert.equal(menu.isSwitching(), true);
   await change(actions.setCurrentChannel(getDefaultChannel({ channelId: 'another', voiceMode: 'free' })));

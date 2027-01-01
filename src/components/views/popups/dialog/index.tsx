@@ -10,6 +10,7 @@ import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import MarkdownContent from '@/components/features/markdown-content';
 
 import Logger from '@/utils/logger';
+import { escapeParameter } from '@/utils/markdown-text';
 
 enum DialogIcon {
   ALERT = 'alert',
@@ -22,10 +23,10 @@ enum DialogIcon {
 
 type DialogPopupProps = Types.PopupProps<'dialogInfo'> & { iconType: keyof typeof DialogIcon };
 
-const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, text, message, parameter, error }) => {
+const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, text, message, parameter, error, isCancelAnswered }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
-  const content = text ?? t(message ?? error?.message ?? '', parameter);
+  const content = text ?? t(message ?? error?.message ?? '', escapeParameter(parameter));
 
   // crypto.randomUUID only exists in secure contexts; getRandomValues also works on plain http.
   const errorId = error ? Array.from(crypto.getRandomValues(new Uint8Array(4)), (byte) => byte.toString(16).padStart(2, '0')).join('') : undefined;
@@ -34,8 +35,9 @@ const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, text
     submitAndClose(() => ipc.popup.submit(id));
   };
 
-  const handleCloseButtonClick = () => {
-    ipc.popup.close(id);
+  const handleCancelButtonClick = () => {
+    if (isCancelAnswered) submitAndClose(() => ipc.popup.submit(id, 'cancel'));
+    else ipc.popup.close(id);
   };
 
   useEffect(() => {
@@ -58,7 +60,7 @@ const DialogPopup: React.FC<DialogPopupProps> = React.memo(({ id, iconType, text
         <div className="button" onClick={handleSubmitButtonClick}>
           {t('confirm')}
         </div>
-        <div className="button" onClick={handleCloseButtonClick}>
+        <div className="button" onClick={handleCancelButtonClick}>
           {t('cancel')}
         </div>
       </div>

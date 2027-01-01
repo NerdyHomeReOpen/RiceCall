@@ -4,7 +4,7 @@ import type { ApiFailure, ApiResult } from '@/shared/http';
 
 import { emitApiFailure } from '@/api/failure-events';
 
-import { RECONNECT_DELAY_MAX_MS } from '@/configs/socket';
+import { NO_LOG_EMIT_EVENTS, PLAIN_REFUSALS, RECONNECT_DELAY_MAX_MS, RECONNECT_DELAY_MS } from '@/configs/socket';
 
 import type * as Types from '@/types';
 
@@ -21,13 +21,19 @@ export type AckSocket = {
 export type ConnectErrorActions = {
   renewToken: () => Promise<ApiResult<null>>;
   reconnect: () => void;
+  reconnectLater: () => void;
   openError: (dialog: FailureDialog) => void;
 };
 
-export type SocketErrorActions = {
+export type RefusalActions = {
   openError: (dialog: FailureDialog) => void;
-  notifyScreens: (failure: ApiFailure) => void;
+  openAlert: (dialog: FailureDialog) => void;
 };
+
+function openFailure(failure: ApiFailure, openError: (dialog: FailureDialog) => void): void {
+  const dialog = toFailureDialog(failure);
+  if (dialog) openError(dialog);
+}
 
 async function emitOnce<T>(getSocket: () => AckSocket | null, event: string, payload: unknown, timeoutMs: number): Promise<Types.ACK<T>> {
   const socket = getSocket();
@@ -56,11 +62,19 @@ export async function emitWithRetry<T>(
   method: HttpMethod,
   { timeoutMs = 5000 }: { timeoutMs?: number } = {},
 ): Promise<Types.ACK<T>> {
+  const isLogged = !NO_LOG_EMIT_EVENTS.some((name) => name === event);
+  if (isLogged) new Logger('SOCKET').info(`Socket emitting ${event}`);
+
   for (let attempt = 0; ; attempt++) {
     const ack = await emitOnce<T>(getSocket, event, payload, timeoutMs);
-    if (ack.ok) return ack;
+
+    if (ack.ok) {
+      if (isLogged) new Logger('SOCKET').info(`Socket acknowledged ${event}`);
+      return ack;
+    }
 
     if (attempt >= MAX_RETRIES || !shouldRetry(ack.error, method)) {
+      if (isLogged) new Logger('SOCKET').error(`Socket emit ${event} failed: ${ack.error.message}`);
       emitApiFailure(ack.error);
       return ack;
     }
@@ -92,13 +106,25 @@ export function handleConnectError(e: unknown, actions: ConnectErrorActions): Ap
   } else {
     emitApiFailure(failure);
 
-    // A lost connection is retried by Socket.IO itself; any other refusal is final, so the user is told.
-    const dialog = failure.status === 0 ? null : toFailureDialog(failure);
-
-    if (dialog) actions.openError(dialog);
+    // Main Service could not check the connection, which says nothing about the user. A lost connection is retried by Socket.IO itself; any other refusal is final, so the user is told.
+    if (failure.status >= 500) actions.reconnectLater();
+    else if (failure.status !== 0) openFailure(failure, actions.openError);
   }
 
   return failure;
+}
+
+// Waits longer after every attempt, as Socket.IO does for a lost connection, and never the same time for all Apps that were refused together.
+export function createReconnectTimer(reconnect: () => void): { start: () => void; reset: () => void } {
+  let attempt = 0;
+
+  return {
+    start: () => {
+      const spread = 1 + Math.random() / 2;
+      setTimeout(reconnect, Math.min(RECONNECT_DELAY_MS * 2 ** attempt++, RECONNECT_DELAY_MAX_MS / 1.5) * spread);
+    },
+    reset: () => void (attempt = 0),
+  };
 }
 
 // The refused socket may have been closed by logout or replaced by a login since, and connect() would reopen it.
@@ -106,15 +132,19 @@ export function reconnectUnlessReplaced<S extends { connect: () => unknown }>(ge
   if (getSocket() === refused) refused.connect();
 }
 
-// The error event reports a refused write: no caller is waiting for it, so a failure that has no central handling is shown here.
-export function handleSocketError(payload: unknown, { openError, notifyScreens }: SocketErrorActions): void {
+// Explains why an action of the user was refused, once for all windows that wait for its answer.
+export function showRefusal(failure: ApiFailure, { openError, openAlert }: RefusalActions): void {
+  emitApiFailure(failure);
+  openFailure(failure, isFailureIn(failure, PLAIN_REFUSALS) ? openAlert : openError);
+}
+
+// The error event reports what no action of the user has caused; those are answered.
+export function handleSocketError(payload: unknown, openError: (dialog: FailureDialog) => void): void {
   if (!isApiFailure(payload)) {
     new Logger('SOCKET').error('Socket error event dropped: the payload is not an ApiFailure');
     return;
   }
 
   emitApiFailure(payload);
-  notifyScreens(payload);
-  const dialog = toFailureDialog(payload);
-  if (dialog) openError(dialog);
+  openFailure(payload, openError);
 }

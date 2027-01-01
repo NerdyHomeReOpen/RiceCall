@@ -7,11 +7,12 @@ import { Node, document } from './dom-stubs.mjs';
 
 const noop = () => {};
 
-// These need a real browser. Markdown shows the text it was given, because that text is what a dialog says.
+// These need a real browser.
 const STUBS = {
   '@tiptap/react': `export * from "${import.meta.resolve('@tiptap/react')}"; export const useEditor = () => null; export const EditorContent = () => null;`,
   'next/image': 'export default () => null;',
-  '@/components/features/markdown-content': 'export default ({ markdownText }) => markdownText;',
+  'dompurify': `export { default } from "${import.meta.resolve('./dompurify-stub.mjs')}";`,
+  '@/providers/ImageViewer': 'export const useImageViewer = () => ({ selectImage: () => {} });',
 };
 
 registerHooks({
@@ -52,6 +53,7 @@ window.ipcRenderer = new Proxy(
     getInitialData: () => initialData,
     getStoreState: () => null,
     getFontList: () => [],
+    fetchChannelMessages: async () => ({ ok: true, data: { messages: [], total: 0, page: 1, pageSize: 10 } }),
     askPopup: async (type, id, data) => {
       dialogs.push({ type, data });
       return null;
@@ -83,6 +85,7 @@ const { buildPopup } = await import('@/components/views/popups/popup-registry');
 const { deleteChannel } = await import('@/actions');
 const { setChannelEvents, setChannels, setCurrentChannel, setCurrentServer, setUser, store } = await import('@/store');
 const { getDefaultChannel, getDefaultFriendGroup, getDefaultServer, getDefaultUser } = await import('@/utils/default');
+const { toOpenData } = await import('./window-records.mjs');
 const { startI18n } = await import('@/utils/i18n');
 
 await startI18n('zh-TW', async ({ locale, namespace }) => ({ ok: true, data: LOCALES[locale]?.[namespace] ?? {} }), [initReactI18next]);
@@ -123,8 +126,8 @@ const channel = getDefaultChannel({ channelId: 'channel', serverId: 'server', na
 const lobby = getDefaultChannel({ channelId: 'lobby-id', serverId: 'server', name: 'lobby', isLobby: true });
 
 const NAMED_POPUPS = {
-  channelSetting: (name) => ({ server, channel: { ...channel, name }, channelMembers: [] }),
-  serverSetting: (name) => ({ server: { ...server, name }, serverMembers: [], memberApplications: [] }),
+  channelSetting: (name) => ({ server, channel: { ...channel, name } }),
+  serverSetting: (name) => ({ server: { ...server, name } }),
   directMessage: (name) => ({ target: getDefaultUser({ userId: 'other', name }) }),
   userInfo: (name) => ({ target: getDefaultUser({ userId: 'other', name }) }),
 };
@@ -133,13 +136,16 @@ const NAMED_POPUPS = {
 const VERSIONS = {
   web: async (t, type, data) => {
     const container = await show(t, createElement(InAppPopupProvider));
-    await perform(() => eventEmitter.emit('open-popup', type, type, data));
+    await perform(() => eventEmitter.emit('open-popup', type, type, toOpenData(type, data)));
+    await act(settle);
     return container;
   },
   desktop: async (t, type, data) => {
-    initialData = data;
+    initialData = toOpenData(type, data);
     window.location.search = `?type=${type}&id=${type}`;
-    return await show(t, createElement(PopupPage));
+    const container = await show(t, createElement(PopupPage));
+    await act(settle);
+    return container;
   },
 };
 
@@ -151,7 +157,7 @@ for (const [version, open] of Object.entries(VERSIONS)) {
   }
 
   test(`${version}: the setting of the lobby has the translated name as its title, in the language chosen while it is open`, async (t) => {
-    const container = await open(t, 'channelSetting', { server, channel: lobby, channelMembers: [] });
+    const container = await open(t, 'channelSetting', { server, channel: lobby });
     assert.equal(titleOf(container), '大廳');
     await perform(() => i18next.changeLanguage('en-US'));
     assert.equal(titleOf(container), 'Lounge');
@@ -171,12 +177,21 @@ for (const [version, open] of Object.entries(VERSIONS)) {
   });
 }
 
-test('the user info popup, which shows no title bar, has the name as its title too', () => {
-  for (const name of NAMES) assert.equal(buildPopup('userInfo', { type: 'userInfo', data: NAMED_POPUPS.userInfo(name) }).getTitle(translate), name);
+test('the user info popup, which shows no title bar, has the name as its title too', async (t) => {
+  for (const name of NAMES) {
+    const container = await VERSIONS.web(t, 'userInfo', NAMED_POPUPS.userInfo(name));
+    await perform(() => eventEmitter.emit('minimize-popup', 'userInfo'));
+    assert.equal(textOf(container.find((node) => node.nodeName === 'BUTTON' && node.attributes['data-tooltip'] === name)), name);
+  }
 });
 
-test('a popup for something without a name has its general title', () => {
-  assert.equal(buildPopup('channelSetting', { type: 'channelSetting', data: NAMED_POPUPS.channelSetting('') }).getTitle(translate), '編輯頻道');
+test('a popup has no title until it knows the name, and its general one for something without a name', () => {
+  const { getTitle } = buildPopup('channelSetting', { type: 'channelSetting', data: {} });
+
+  assert.deepEqual(
+    [null, '', 'Room'].map((name) => getTitle(translate, name)),
+    ['', '編輯頻道', 'Room'],
+  );
 });
 
 test('the button of a minimised popup shows the name as it was typed', async (t) => {
@@ -189,7 +204,7 @@ test('the button of a minimised popup shows the name as it was typed', async (t)
 });
 
 test('the button of a minimised popup changes with the language', async (t) => {
-  const container = await VERSIONS.web(t, 'channelSetting', { server, channel: lobby, channelMembers: [] });
+  const container = await VERSIONS.web(t, 'channelSetting', { server, channel: lobby });
   await perform(() => eventEmitter.emit('minimize-popup', 'channelSetting'));
   await perform(() => i18next.changeLanguage('en-US'));
   const button = container.find((node) => node.nodeName === 'BUTTON' && node.attributes['data-tooltip'] !== undefined);
@@ -211,7 +226,7 @@ const PLACES = {
   'the current channel': { open: (t) => show(t, createElement(ServerPageSidebar)) },
   'the channel events': { open: (t) => VERSIONS.web(t, 'channelEvent', {}) },
   'the channel setting': {
-    open: (t, shown) => VERSIONS.web(t, 'channelSetting', { server, channel: shown, channelMembers: [] }),
+    open: (t, shown) => VERSIONS.web(t, 'channelSetting', { server, channel: shown }),
     read: (container) => fieldOf(container, 'channel-name').value,
   },
   'the message history': {

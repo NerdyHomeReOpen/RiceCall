@@ -20,6 +20,9 @@ export const api = {
   fetchMyUser: async (): Promise<ApiResult<Types.MyUser | null>> => {
     return await modules.default.fetchMyUser();
   },
+  fetchUserSetting: async (params: { userId: string }): Promise<ApiResult<Types.MyUserSetting | null>> => {
+    return await modules.default.fetchUserSetting(params);
+  },
   fetchFriend: async (params: { userId: string; targetId: string }): Promise<ApiResult<Types.MyFriend | null>> => {
     return await modules.default.fetchFriend(params);
   },
@@ -44,6 +47,15 @@ export const api = {
   fetchServer,
   fetchServers: async (params: { userId: string }): Promise<ApiResult<Types.MyServer[]>> => {
     return await modules.default.fetchServers(params);
+  },
+  fetchRecentServers: async (params: { userId: string }): Promise<ApiResult<Types.SharedServer[] | null>> => {
+    return await modules.default.fetchRecentServers(params);
+  },
+  fetchJoinedServers: async (params: { userId: string }): Promise<ApiResult<Types.SharedServer[] | null>> => {
+    return await modules.default.fetchJoinedServers(params);
+  },
+  fetchFavoriteServers: async (params: { userId: string }): Promise<ApiResult<Types.SharedServer[] | null>> => {
+    return await modules.default.fetchFavoriteServers(params);
   },
   fetchServerMembers: async (params: { serverId: string }): Promise<ApiResult<Types.Member[]>> => {
     return await modules.default.fetchServerMembers(params);

@@ -2,15 +2,14 @@ import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import DOMPurify from 'dompurify';
 
-import * as ipc from '@/main/ipc';
+import { selectServerByDisplayId } from '@/actions';
 
 import { useImageViewer } from '@/providers/ImageViewer';
 
 import { renderAnnouncementHtml } from '@/shared/announcement-markdown';
 
-import { getDefaultServer } from '@/utils/default';
+import { Env } from '@/utils/env';
 import { isInviteLink } from '@/utils/invite-link';
-import { showFailure } from '@/utils/show-failure';
 
 interface AnnouncementContentProps {
   content: string;
@@ -46,16 +45,18 @@ const AnnouncementContent: React.FC<AnnouncementContentProps> = React.memo(({ co
     }
 
     const href = target.closest('a')?.getAttribute('href') ?? '';
+
+    // A path of the website, which has no target. The page of the App would go there itself.
+    if (/^[/#]/.test(href)) {
+      e.preventDefault();
+      window.open(new URL(href, Env.get().WEBSITE_PUBLIC_URL).href, '_blank');
+      return;
+    }
+
     if (!isInviteLink(href)) return;
     e.preventDefault();
     const serverDisplayId = new URL(href).searchParams.get('serverDisplayId');
-    if (!serverDisplayId) return;
-
-    ipc.api.searchServer({ query: serverDisplayId }).then((result) => {
-      if (!result.ok) return showFailure(result.error);
-      const server = result.data[0] ?? getDefaultServer();
-      ipc.server.select({ serverDisplayId, serverId: server.serverId, sentAt: Date.now() });
-    });
+    if (serverDisplayId) void selectServerByDisplayId(serverDisplayId);
   };
 
   return <div className="markdown-content announcement-content" onClick={handleContentClick} dangerouslySetInnerHTML={{ __html: html }} />;

@@ -22,7 +22,8 @@ registerHooks({
 });
 
 // What the windows ask the main process to do.
-export const calls = { sent: [], opened: [], openedWith: [], submitted: [], closed: [], edited: [] };
+// `results` has what Main Service answers to an event, where it is not simply done.
+export const calls = { sent: [], results: {}, opened: [], openedWith: [], submitted: [], closed: [], edited: [] };
 
 const listeners = new Map();
 
@@ -36,7 +37,10 @@ export const answer = (id, data = null) => act(async () => questions.get(id)({ d
 
 window.ipcRenderer = new Proxy(
   {
-    socketSend: (event, data) => void calls.sent.push([event, data]),
+    socketSend: async (event, data) => {
+      calls.sent.push([event, data]);
+      return calls.results[event] ?? { ok: true, data: null };
+    },
     openPopup: (type, id, data) => {
       calls.opened.push(type);
       calls.openedWith.push(data);
@@ -45,7 +49,11 @@ window.ipcRenderer = new Proxy(
       window.ipcRenderer.openPopup(type, id, data);
       return await new Promise((resolve) => questions.set(id, resolve));
     },
-    popupSubmit: (id, data) => void calls.submitted.push([id, data]),
+    popupSubmit: async (id, data) => {
+      calls.submitted.push([id, data]);
+      return true;
+    },
+    replyToPopup: async () => null,
     closePopup: (id) => void calls.closed.push(id),
     editText: (command) => void calls.edited.push(command),
     getEnv: () => ({ WEBSITE_PUBLIC_URL: 'https://website.example' }),
@@ -118,4 +126,10 @@ export async function draw(t, element) {
   };
 }
 
-export const openWindow = (t, type, data = {}) => draw(t, buildPopup(type, { type, data }).node());
+// A window with these records, once it has read them. `wrap` puts something around it.
+export async function openWindow(t, type, records = {}, wrap = (element) => element) {
+  const { toOpenData, settle } = await import('./window-records.mjs');
+  const page = await draw(t, wrap(buildPopup(type, { type, data: toOpenData(type, records) }).node()));
+  await act(settle);
+  return page;
+}

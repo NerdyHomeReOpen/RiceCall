@@ -1,5 +1,6 @@
 import path from 'path';
 import { spawn } from 'child_process';
+import type { WebContents } from 'electron';
 import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net, session } from 'electron';
 import { pathToFileURL } from 'url';
 import type { ProgressInfo, UpdateInfo } from 'electron-updater';
@@ -28,7 +29,7 @@ import { registerAppHandlers } from '@/main/app/electron';
 import { isInstallingUpdate, registerAppUpdateHandlers, runRequiredUpdate, runStartupUpdate } from '@/main/app-update/electron';
 import { findUpdate } from '@/main/app-update/find';
 import { AUTO_INSTANCE_FLAG, decideSecondInstance } from '@/main/instance/decide';
-import { registerAuthHandlers, autoLogin, logout } from '@/main/auth/electron';
+import { registerAuthHandlers, openLogin, logout } from '@/main/auth/electron';
 import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
 import { findThemeImage } from '@/main/custom-themes/images';
 import { registerDiscordRPCHandlers, configureDiscordRPC, clearDiscordPresence } from '@/main/discord/electron';
@@ -38,6 +39,7 @@ import { loadMainLocale, registerI18nHandlers } from '@/main/i18n/electron';
 import { registerLogHandlers } from '@/main/log/electron';
 import { registerNetworkHandlers } from '@/main/network/electron';
 import { clearDirectMessages } from '@/main/popup/direct-message-queue';
+import { waitUntilDrawn } from '@/main/popup/drawn';
 import { openPopup, registerPopupHandlers } from '@/main/popup/electron';
 import { registerRecordHandlers } from '@/main/record/electron';
 import { registerSocketHandlers, disconnectSocket, leaveMainService } from '@/main/socket/electron';
@@ -46,10 +48,11 @@ import { convertDefaultFontSize } from '@/main/system-settings/default-font-size
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTextFieldHandlers } from '@/main/text-field/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
-import { isWindowMaximized, maximizeWindow, registerWindowHandlers } from '@/main/window/electron';
+import { isWindowMaximized, maximizeWindow, registerWindowHandlers, reportMaximizedState } from '@/main/window/electron';
 import { YOUTUBE_EMBED_FILTER, createEmbedRefererListener } from '@/main/window/embed-referer';
 import { MAIN_WINDOW_MIN_SIZE, MainWindowStateKeeper } from '@/main/window/main-window-state';
 import { createWindowOpenHandler } from '@/main/window/open-handler';
+import { createNavigationHandler, isPermissionGiven } from '@/main/window/page-limits';
 
 import { POPUP_SIZES, POPUP_BEHAVIORS } from '@/configs/popup';
 
@@ -70,6 +73,7 @@ export const IS_DEVELOPMENT = process.argv.includes('--dev');
 export const PORT = 3000;
 export const PRELOAD_PATH = IS_DEVELOPMENT ? path.join(app.getAppPath(), 'preload.js') : path.join(app.getAppPath(), 'build', 'src', 'main', 'preload.js');
 export const BASE_URI = IS_DEVELOPMENT ? `http://localhost:${PORT}` : 'app://-';
+const PAGE_EXTENSION = app.isPackaged || !IS_DEVELOPMENT ? '.html' : '';
 export const APP_ICON = getIconPath('icon');
 const QUIT_TIMEOUT_MS = 2000;
 
@@ -105,6 +109,8 @@ async function openDeepLink(url: string) {
         broadcast('deepLink', serverDisplayId);
         break;
     }
+
+    openAppWindow();
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
     new Logger('SYSTEM').error(`Error parsing deep link: ${errorMessage}`);
@@ -169,12 +175,20 @@ if (process.platform === 'linux') {
 protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, standard: true } }]);
 
 const handleWindowOpen = createWindowOpenHandler((url) => shell.openExternal(url));
-const appServe = serve({ directory: path.join(app.getAppPath(), 'out') });
+const handleNavigation = createNavigationHandler(BASE_URI);
+
+app.on('web-contents-created', (_, contents) => {
+  contents.on('will-navigate', handleNavigation);
+});
+
+// Registers the protocol once the App is ready. The function that it gives is not used: it always loads the main page.
+serve({ directory: path.join(app.getAppPath(), 'out') });
 
 // A window opens without the focus, but from the tray no other window of the App has it either.
-async function openPopupInFront<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupOpenData<T>): Promise<void> {
+async function openPopupInFront<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupInitialData[T]): Promise<void> {
   const popup = await openPopup(type, id, initialData);
-  popup?.once('ready-to-show', () => popup.focus());
+  await waitUntilDrawn(popup);
+  if (!popup.isDestroyed()) popup.focus();
 }
 
 function openSystemSetting(): void {
@@ -279,10 +293,18 @@ function checkForUpdatesInBackground(): void {
   checkForUpdates().catch(() => null);
 }
 
-export function startCheckForUpdates(): void {
+function startUpdateTimer(): void {
   if (_updateCheckInterval) clearInterval(_updateCheckInterval);
   _updateCheckInterval = setInterval(checkForUpdatesInBackground, store.get('updateCheckInterval'));
+}
+
+export function startCheckForUpdates(): void {
+  startUpdateTimer();
   checkForUpdatesInBackground();
+}
+
+export function restartUpdateTimer(): void {
+  if (_updateCheckInterval) startUpdateTimer();
 }
 
 export function stopCheckForUpdates(): void {
@@ -375,6 +397,7 @@ export const store = new Store<Types.StoreType>({
     mainWindowState: null,
     env: 'prod',
     token: '',
+    autoLoginToken: '',
   },
 });
 
@@ -454,16 +477,10 @@ export function getSystemLocale(): Types.Locale {
 }
 
 export async function createMainWindow(title?: string): Promise<BrowserWindow> {
-  if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.showInactive();
-    mainWindow.setAlwaysOnTop(true);
-    mainWindow.flashFrame(true);
-    return mainWindow;
-  }
-
   mainWindow = new BrowserWindow({
     title: title || VERSION_TITLE,
     ...mainWindowState.getInitialBounds(),
+    alwaysOnTop: store.get('isAlwaysOnTop'),
     minWidth: MAIN_WINDOW_MIN_SIZE.width,
     minHeight: MAIN_WINDOW_MIN_SIZE.height,
     thickFrame: true,
@@ -486,31 +503,20 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !IS_DEVELOPMENT) {
-    appServe(mainWindow).then(() => {
-      mainWindow?.loadURL(`${BASE_URI}`);
-    });
-  } else {
-    mainWindow.loadURL(`${BASE_URI}`);
-  }
-
+  void loadPage(mainWindow, 'main', BASE_URI);
   mainWindowState.watch(mainWindow);
+  reportMaximizedState(mainWindow);
 
   mainWindow.on('focus', () => {
     mainWindow?.flashFrame(false);
   });
 
+  // Alt+F4 and the taskbar do what the button in the window does. On macOS, closing its last window does not end an App.
   mainWindow.on('close', (e) => {
     e.preventDefault();
-    mainWindow?.hide();
-  });
 
-  mainWindow.on('maximize', () => {
-    mainWindow?.webContents.send('maximize');
-  });
-
-  mainWindow.on('unmaximize', () => {
-    mainWindow?.webContents.send('unmaximize');
+    if (process.platform === 'darwin' || store.get('closeToTray')) mainWindow?.hide();
+    else void quitApp();
   });
 
   mainWindow.webContents.on('did-finish-load', () => {
@@ -530,19 +536,36 @@ export function showMainWindow(shouldFocus = false): void {
   else mainWindow.showInactive();
 
   if (shouldMaximize && !isWindowMaximized(mainWindow)) maximizeWindow(mainWindow);
+
+  // After a login the main window covers what was open before, such as the window about RiceCall.
+  if (!shouldFocus) bringPopupsToFront(getOpenPopups());
+}
+
+function getOpenPopups(): BrowserWindow[] {
+  return Object.values(popups).filter((popup) => !popup.isDestroyed());
+}
+
+// Without the focus, which can be in another program. A window that is not ready yet would appear behind the main window.
+function bringPopupsToFront(openPopups: BrowserWindow[]): void {
+  for (const popup of openPopups) {
+    if (popup.isVisible()) popup.moveTop();
+    else popup.once('show', () => popup.moveTop());
+  }
+}
+
+// On Windows a window whose level changes goes in front of the others there: first the login and the main window, and last the one in which the user has changed the setting.
+export function setAlwaysOnTop(isEnabled: boolean, changedIn: WebContents): void {
+  const openPopups = getOpenPopups().sort((a, b) => Number(a.webContents === changedIn) - Number(b.webContents === changedIn));
+  for (const window of [authWindow, mainWindow, ...openPopups]) window?.setAlwaysOnTop(isEnabled);
 }
 
 export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
-  if (authWindow && !authWindow.isDestroyed()) {
-    authWindow.showInactive();
-    authWindow.flashFrame(true);
-    return authWindow;
-  }
-
   authWindow = new BrowserWindow({
     title: title || VERSION_TITLE,
     width: 610,
     height: 450,
+    // On a lower level it would stay behind the small windows, wherever the user clicks.
+    alwaysOnTop: store.get('isAlwaysOnTop'),
     thickFrame: true,
     titleBarStyle: 'hidden',
     maximizable: false,
@@ -562,13 +585,7 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !IS_DEVELOPMENT) {
-    appServe(authWindow).then(() => {
-      authWindow?.loadURL(`${BASE_URI}/auth.html`);
-    });
-  } else {
-    authWindow.loadURL(`${BASE_URI}/auth`);
-  }
+  void loadPage(authWindow, 'auth', `${BASE_URI}/auth${PAGE_EXTENSION}`);
 
   authWindow.on('focus', () => {
     authWindow?.flashFrame(false);
@@ -587,6 +604,26 @@ export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
   return authWindow;
 }
 
+async function loadPage(window: BrowserWindow, name: string, url: string): Promise<void> {
+  try {
+    await window.loadURL(url);
+  } catch (e) {
+    // The load of a window that is closed or replaced ends with an error too.
+    if (window.isDestroyed()) return;
+
+    new Logger('SYSTEM').error(`Loading the page of ${name} failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
+
+// Before its page has drawn the layout, a window is only a white box.
+async function showOnceDrawn(popup: BrowserWindow, shouldFocus = false): Promise<void> {
+  await waitUntilDrawn(popup);
+  if (popup.isDestroyed()) return;
+  if (shouldFocus) return popup.show();
+  popup.showInactive();
+  popup.flashFrame(true);
+}
+
 export async function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true, title?: string): Promise<BrowserWindow> {
   const fullTitle = title ? `${title} · ${MAIN_TITLE}` : VERSION_TITLE;
   const behavior = POPUP_BEHAVIORS[type] ?? { resizable: false, maximizable: false, fullscreenable: false };
@@ -598,16 +635,17 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     }
   } else {
     if (popups[id] && !popups[id].isDestroyed()) {
-      popups[id].showInactive();
-      popups[id].flashFrame(true);
+      void showOnceDrawn(popups[id]);
       return popups[id];
     }
   }
 
-  popups[id] = new BrowserWindow({
+  const popup = new BrowserWindow({
     title: fullTitle,
     width: size.width,
     height: size.height,
+    // On a lower level it would open behind the main window.
+    alwaysOnTop: store.get('isAlwaysOnTop'),
     minWidth: size.width,
     minHeight: size.height,
     thickFrame: true,
@@ -629,27 +667,14 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     trafficLightPosition: { x: -100, y: -100 },
   });
 
-  if (app.isPackaged || !IS_DEVELOPMENT) {
-    appServe(popups[id]).then(() => {
-      popups[id].loadURL(`${BASE_URI}/popup.html?type=${type}&id=${id}`);
-    });
-  } else {
-    popups[id].loadURL(`${BASE_URI}/popup?type=${type}&id=${id}`);
-  }
+  popups[id] = popup;
+  void loadPage(popup, type, `${BASE_URI}/popup${PAGE_EXTENSION}?type=${type}&id=${id}`);
+  const giveInitialData = (event: Electron.IpcMainEvent) => void (event.returnValue = initialData);
+  ipcMain.on(`get-initial-data?id=${id}`, giveInitialData);
+  popup.once('closed', () => ipcMain.removeListener(`get-initial-data?id=${id}`, giveInitialData));
 
-  ipcMain.removeAllListeners(`get-initial-data?id=${id}`);
-
-  ipcMain.on(`get-initial-data?id=${id}`, (event) => {
-    event.returnValue = initialData;
-  });
-
-  popups[id].on('ready-to-show', () => {
-    // Whoever enters a channel wants to type its password at once.
-    if (type === 'channelPassword') return popups[id].show();
-
-    popups[id].showInactive();
-    popups[id].flashFrame(true);
-  });
+  // Whoever enters a channel wants to type its password at once.
+  void showOnceDrawn(popup, type === 'channelPassword');
 
   popups[id].on('focus', () => {
     popups[id].flashFrame(false);
@@ -659,16 +684,9 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     e.preventDefault();
     popups[id].destroy();
     delete popups[id];
-    clearDirectMessages(id);
   });
 
-  popups[id].on('maximize', () => {
-    popups[id]?.webContents.send('maximize');
-  });
-
-  popups[id].on('unmaximize', () => {
-    popups[id]?.webContents.send('unmaximize');
-  });
+  reportMaximizedState(popups[id]);
 
   popups[id].webContents.on('did-finish-load', () => {
     popups[id]?.webContents.navigationHistory.clear();
@@ -695,12 +713,20 @@ export function broadcast(channel: string, ...args: unknown[]): void {
   });
 }
 
+// It appears after the login, and on macOS in front of it. Without the setting the login is not moved: it would also cover another program that the user has gone on to.
+async function openAboutUs(): Promise<void> {
+  const aboutUs = await createPopup('aboutUs', 'aboutUs');
+  await waitUntilDrawn(aboutUs);
+  if (aboutUs.isDestroyed() || !authWindow?.isVisible() || !store.get('isAlwaysOnTop')) return;
+  authWindow.moveTop();
+  bringPopupsToFront(getOpenPopups().filter((popup) => popup !== aboutUs));
+}
+
 export function openApp(): void {
-  if (!store.get('isDisclaimerHidden')) createPopup('aboutUs', 'aboutUs');
+  if (!store.get('isDisclaimerHidden')) void openAboutUs();
   createAuthWindow().then((authWindow) => authWindow.showInactive());
   createMainWindow().then((mainWindow) => mainWindow.hide());
-  const token = store.get('token');
-  if (token) autoLogin(token);
+  void openLogin();
 
   // The startup check turns automatic download off for itself; checks from here on download in the background.
   autoUpdater.autoDownload = true;
@@ -722,6 +748,8 @@ app.on('ready', async () => {
     createEmbedRefererListener(() => Env.get().WEBSITE_PUBLIC_URL),
   );
 
+  session.defaultSession.setPermissionRequestHandler((_, permission, callback, details) => callback(isPermissionGiven(permission, details)));
+  session.defaultSession.setPermissionCheckHandler((_, permission, _origin, details) => isPermissionGiven(permission, details));
   const protocolClient = process.execPath;
   const args = !app.isPackaged && process.platform === 'win32' && process.argv[1] ? [path.resolve(process.argv[1])] : undefined;
   app.setAsDefaultProtocolClient('ricecall', app.isPackaged ? undefined : protocolClient, args);
@@ -790,11 +818,10 @@ app.on('window-all-closed', () => {
   if (process.platform !== 'darwin') app.quit();
 });
 
+// macOS: a click on the icon in the Dock. A window that is there already stays where it is, below the small ones that the user may have come for.
 app.on('activate', () => {
-  if (BrowserWindow.getAllWindows().length === 0) {
-    createAuthWindow().then((authWindow) => authWindow.showInactive());
-    createMainWindow().then((mainWindow) => mainWindow.showInactive());
-  }
+  const window = _isLogin ? mainWindow : authWindow;
+  if (!window?.isVisible()) openAppWindow();
 });
 
 app.on('open-url', (event, url) => {

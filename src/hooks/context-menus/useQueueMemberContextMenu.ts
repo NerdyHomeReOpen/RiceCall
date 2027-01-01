@@ -16,7 +16,7 @@ import {
   openEditNickname,
   forbidMemberVoiceInChannel,
   forbidMemberTextInChannel,
-  openKickMemberFromChannel,
+  kickMemberFromChannel,
   openKickMemberFromServer,
   openBlockMember,
   terminateMember,
@@ -38,6 +38,7 @@ interface UseQueueMemberContextMenuProps {
   queueLength: number;
   isMuted: boolean;
   isFriend: boolean;
+  isBlocked: boolean;
   onMuteUser: (userId: string) => void;
   onUnmuteUser: (userId: string) => void;
 }
@@ -50,6 +51,7 @@ export const useQueueMemberContextMenu = ({
   queueLength,
   isMuted,
   isFriend,
+  isBlocked,
   onMuteUser,
   onUnmuteUser,
 }: UseQueueMemberContextMenuProps): Types.ContextMenuBuilder => {
@@ -63,7 +65,7 @@ export const useQueueMemberContextMenu = ({
   const canIncreaseQueueTime = queueMember.position === 0 && isChannelMod;
   const canMoveUpQueue = queueMember.position > 1 && isChannelMod;
   const canMoveDownQueue = queueMember.position > 0 && queueMember.position < queueLength - 1 && isChannelMod;
-  const canAddFriend = !isSelf && !isFriend;
+  const canAddFriend = !isSelf && !isFriend && !isBlocked;
   const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && queueMember.properties.effectivePermissionLevel >= Permission.Member;
   const canMuteInChannel = !isSelf && isLowerLevel && isChannelMod;
   const canKickFromChannel = !isSelf && isLowerLevel && !isInLobby && isChannelMod;
@@ -100,7 +102,9 @@ export const useQueueMemberContextMenu = ({
       .addForbidTextOption({ isShown: canMuteInChannel, isTextMuted: queueMember.properties.isTextMuted }, () =>
         forbidMemberTextInChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, !queueMember.properties.isTextMuted),
       )
-      .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () => openKickMemberFromChannel(user.userId, queueMember.userId, currentServer.serverId, currentChannel.channelId))
+      .addKickMemberFromChannelOption({ isShown: canKickFromChannel }, () =>
+        kickMemberFromChannel(queueMember.userId, currentServer.serverId, currentChannel.channelId, queueMember.properties.nickname || queueMember.name),
+      )
       .addKickMemberFromServerOption({ isShown: canKickFromServer }, () => openKickMemberFromServer(queueMember.userId, currentServer.serverId))
       .addBlockMemberFromServerOption({ isShown: canBlockFromServer }, () => openBlockMember(queueMember.userId, currentServer.serverId))
       .addSeparator()
