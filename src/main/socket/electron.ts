@@ -13,6 +13,7 @@ import { NO_LOG_ON_EVENTS, ON_EVENTS, RECONNECT_DELAY_MAX_MS, RECONNECT_DELAY_MS
 import { loginToken } from '@/main/auth/electron';
 import { broadcast, createPopup } from '@/main/electron';
 
+import { createAddressWatch } from './address-watch';
 import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced, showRefusal } from './failures';
 import { giveHandshake } from './handshake';
 import { createNetworkRetry } from './network-retry';
@@ -27,6 +28,7 @@ export let interval: NodeJS.Timeout | null = null;
 let isReceiving = false;
 
 const retryAfterBreak = createNetworkRetry();
+const addressWatch = createAddressWatch(() => retryAfterBreak(socket));
 const outbox = createOutbox({ getSocket: () => socket, onRefused: (failure) => showRefusal(failure, { openError, openAlert }) });
 
 function sendHeartbeat() {
@@ -76,6 +78,7 @@ export function connectSocket(): void {
   });
 
   socket.on('connect', () => {
+    addressWatch.stop();
     reconnectTimer.reset();
     sendHeartbeat();
     if (interval) clearInterval(interval);
@@ -87,10 +90,17 @@ export function connectSocket(): void {
   socket.on('disconnect', (reason) => {
     if (interval) clearInterval(interval);
     new Logger('SOCKET').info(`Socket disconnected, reason: ${reason}`);
+
+    // Whoever has logged in elsewhere or has left must not be connected again by a new address.
+    if (current.active) addressWatch.start();
+
     broadcast('disconnect', reason);
   });
 
   socket.on('connect_error', (e: unknown) => {
+    // Main Service has refused the connection, which a new address does not change.
+    if (!current.active) addressWatch.stop();
+
     handleConnectError(e, {
       renewToken: renewRejectedToken,
       reconnect,
@@ -129,6 +139,9 @@ function startReceiving(): void {
 }
 
 export function disconnectSocket(): void {
+  // leaveMainService has already let go of the socket when the App quits.
+  addressWatch.stop();
+
   if (!socket) return;
   socket.emit('disconnectUser');
   socket.disconnect();
