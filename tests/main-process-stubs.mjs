@@ -53,7 +53,7 @@ export const screen = {
   getDisplayMatching: ({ x, width }) => ({ workArea: screen.workAreas.find((area) => x < area.x + area.width && x + width > area.x) ?? screen.workAreas[0] }),
 };
 
-function createElectron(record, folder, lastAccount) {
+function createElectron(record, folder, lastAccount, isShownInFront) {
   const windows = new Set();
 
   // From the back to the front, whatever the level. A new window is in front of the older ones.
@@ -143,8 +143,9 @@ function createElectron(record, folder, lastAccount) {
       this.showInactive();
     };
 
-    // Without the focus a window appears where it is among the others.
+    // Without the focus a window appears where it is among the others, on macOS in front of them.
     showInactive = () => {
+      if (isShownInFront) putInFront(this);
       this.isShown = true;
       this.emit('show');
     };
@@ -284,7 +285,7 @@ function createElectron(record, folder, lastAccount) {
 
 let starts = 0;
 
-// Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files, isPackaged is true for the installed App.
+// Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files, isPackaged is true for the installed App, isShownInFront is true where a window that appears without the focus comes in front of the others, as on macOS.
 export async function startApp(
   t,
   {
@@ -299,6 +300,7 @@ export async function startApp(
     pixelRatio = 1,
     isPackaged = false,
     lastAccount = null,
+    isShownInFront = false,
     fetch = async () => Response.json({}),
   } = {},
 ) {
@@ -313,7 +315,7 @@ export async function startApp(
   const events = [];
   const record = (event) => void events.push(event);
   Object.assign(screen, { workAreas, pixelRatio });
-  const electron = createElectron(record, folder, lastAccount);
+  const electron = createElectron(record, folder, lastAccount, isShownInFront);
   electron.app.isPackaged = isPackaged;
   const handshakes = [];
 
