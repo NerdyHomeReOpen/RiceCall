@@ -29,7 +29,7 @@ async function build(t, useMenu, props) {
   };
 
   await draw(t, createElement(Screen));
-  const find = (id) => items.find((item) => item.id === id);
+  const find = (id) => items.flatMap((item) => [item, ...(item.submenuItems ?? [])]).find((item) => item.id === id);
 
   return {
     // One line for each group, with the items that cannot be used in brackets.
@@ -40,6 +40,7 @@ async function build(t, useMenu, props) {
         .split(' | '),
     has: (id) => !!find(id),
     isDisabled: (id) => !!find(id).isDisabled,
+    isChecked: (id) => find(id).icon === 'checked',
     icons: () => Object.fromEntries(items.flatMap((item) => (item.icon ? [[item.id, item.icon]] : []))),
     choose: (id) => find(id).onClick(),
   };
@@ -92,8 +93,8 @@ test('someone can be moved to the second place of the queue from behind it, by t
 
 const FRIEND = 2;
 
-function friendOf({ relationStatus = FRIEND, isBlocked = false, friendGroupId = null } = {}) {
-  return { ...getDefaultUser({ userId: 'friend', name: 'Friend' }), properties: { relationStatus, isBlocked, friendGroupId, note: '' } };
+function friendOf({ relationStatus = FRIEND, isBlocked = false, friendGroupId = null, hideOnline = false, notifyOnline = false } = {}) {
+  return { ...getDefaultUser({ userId: 'friend', name: 'Friend' }), properties: { relationStatus, isBlocked, friendGroupId, hideOnline, notifyOnline, note: '' } };
 }
 
 const openFriend = (t, { friend, currentServer = serverAs(Member), ...props } = {}) =>
@@ -112,8 +113,37 @@ test('the menu of a friend', async (t) => {
   assert.deepEqual((await openFriend(t, { friend: { friendGroupId: 'group' } })).groups(), [
     'direct-message (start-temporary-chat) view-profile edit-note',
     'join-friend-server invite-friend-to-current-server',
-    '(permission-setting) edit-friend-friend-group remove-from-friend-group block delete-friend',
+    'permission-setting edit-friend-friend-group remove-from-friend-group block delete-friend',
   ]);
+});
+
+for (const [id, field] of [
+  ['hide-online-to-friend', 'hideOnline'],
+  ['notify-friend-online', 'notifyOnline'],
+]) {
+  test(`${id} shows whether it is on, and changes that`, async (t) => {
+    for (const isOn of [false, true]) {
+      const menu = await openFriend(t, { friend: { [field]: isOn } });
+      assert.equal(menu.isChecked(id), isOn);
+      menu.choose(id);
+      assert.deepEqual(calls.sent, [['editFriend', { targetId: 'friend', update: { [field]: !isOn } }]]);
+    }
+  });
+}
+
+test('the browser is asked about notices when the user wants to hear of a friend, and not otherwise', async (t) => {
+  let asked = 0;
+  window.Notification = { requestPermission: async () => void asked++ };
+  t.after(() => delete window.Notification);
+
+  for (const [friend, id, count] of [
+    [{ notifyOnline: true }, 'notify-friend-online', 0],
+    [{}, 'hide-online-to-friend', 0],
+    [{}, 'notify-friend-online', 1],
+  ]) {
+    (await openFriend(t, { friend })).choose(id);
+    assert.equal(asked, count);
+  }
 });
 
 test('what only friends can do is missing for strangers and for those who have not accepted yet', async (t) => {

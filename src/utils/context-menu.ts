@@ -554,16 +554,15 @@ export class ContextMenu {
     return this;
   }
 
-  addPermissionSettingOption(params: { isShown: boolean; isDisabled: boolean; onHideOrShowOnlineClick: () => void; onNotifyFriendOnlineClick: () => void }): this {
+  addPermissionSettingOption(params: { isShown: boolean; hideOnline: boolean; notifyOnline: boolean; onHideOrShowOnlineClick: () => void; onNotifyFriendOnlineClick: () => void }): this {
     this.options.push({
       id: 'permission-setting',
       label: 'permission-setting',
       isShown: params.isShown,
-      isDisabled: params.isDisabled,
       hasSubmenu: true,
       submenuItems: [
-        { id: 'hide-online-to-friend', label: 'hide-online-to-friend', isDisabled: params.isDisabled, onClick: params.onHideOrShowOnlineClick },
-        { id: 'notify-friend-online', label: 'notify-friend-online', isDisabled: params.isDisabled, onClick: params.onNotifyFriendOnlineClick },
+        { id: 'hide-online-to-friend', label: 'hide-online-to-friend', icon: params.hideOnline ? 'checked' : undefined, onClick: params.onHideOrShowOnlineClick },
+        { id: 'notify-friend-online', label: 'notify-friend-online', icon: params.notifyOnline ? 'checked' : undefined, onClick: params.onNotifyFriendOnlineClick },
       ],
     });
 

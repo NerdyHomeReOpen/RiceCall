@@ -1,4 +1,4 @@
-const OWN_PERMISSIONS = new Set(['clipboard-sanitized-write', 'display-capture', 'fullscreen', 'media', 'speaker-selection']);
+const OWN_PERMISSIONS = new Set(['clipboard-sanitized-write', 'display-capture', 'fullscreen', 'media', 'notifications', 'speaker-selection']);
 
 // What the videos in announcements and messages use.
 const EMBED_PERMISSIONS = new Set(['clipboard-sanitized-write', 'fullscreen', 'mediaKeySystem']);

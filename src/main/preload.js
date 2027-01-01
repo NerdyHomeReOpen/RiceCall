@@ -216,6 +216,7 @@ const ipcRendererHandlers = {
   setTrayTitle: (...args) => ipcRenderer.send('set-tray-title', ...args),
   editText: (...args) => ipcRenderer.send('edit-text', ...args),
   hideDisclaimerNextTime: () => ipcRenderer.send('hide-disclaimer-next-time'),
+  showApp: () => ipcRenderer.send('show-app'),
   checkForUpdates: () => ipcRenderer.send('check-for-updates'),
   getAppUpdateState: () => ipcRenderer.sendSync('app-update-get-state'),
   appUpdateOpenWebsite: () => ipcRenderer.send('app-update-open-website'),

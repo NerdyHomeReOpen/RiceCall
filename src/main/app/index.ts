@@ -15,6 +15,10 @@ export const hideDisclaimerNextTime = (): void => {
   modules.default.hideDisclaimerNextTime();
 };
 
+export const showApp = (): void => {
+  modules.default.showApp();
+};
+
 export const checkForUpdates = (): void => {
   modules.default.checkForUpdates();
 };

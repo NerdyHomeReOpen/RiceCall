@@ -43,6 +43,7 @@ export type IpcRendererHandlers = {
   setTrayTitle: (title: string) => void;
   editText: (command: Types.TextFieldCommand) => void;
   hideDisclaimerNextTime: () => void;
+  showApp: () => void;
   checkForUpdates: () => void;
   getAppUpdateState: () => Types.AppUpdateState;
   appUpdateOpenWebsite: () => void;

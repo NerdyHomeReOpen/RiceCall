@@ -1,10 +1,14 @@
 import { ipcMain } from 'electron';
 
-import { broadcast, checkForUpdates, createPopup, store } from '@/main/electron';
+import { broadcast, checkForUpdates, createPopup, showApp, store } from '@/main/electron';
 
 export function registerAppHandlers(): void {
   ipcMain.on('hide-disclaimer-next-time', () => {
     store.set('isDisclaimerHidden', true);
+  });
+
+  ipcMain.on('show-app', () => {
+    showApp();
   });
 
   ipcMain.on('server-select', (_, data: { serverDisplayId: string; serverId: string; sentAt: number }) => {
