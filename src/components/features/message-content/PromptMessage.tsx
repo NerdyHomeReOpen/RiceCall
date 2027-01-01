@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
@@ -13,29 +13,21 @@ import { getPermissionText } from '@/utils/language';
 import { escapeParameter } from '@/utils/markdown-text';
 
 interface PromptMessageProps {
-  messageGroup: Types.PromptMessage & { contents: string[] };
-  messageType?: Types.PromptMessage['type'];
+  message: Types.PromptMessage;
 }
 
-const PromptMessage: React.FC<PromptMessageProps> = React.memo(({ messageGroup, messageType = 'info' }) => {
+const PromptMessage: React.FC<PromptMessageProps> = React.memo(({ message }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
-  const escapedMessageParameter = escapeParameter(messageGroup.parameter);
 
-  const formattedMessagesContents = useMemo(
-    () =>
-      messageGroup.contents.map((content) =>
-        content
-          .split(' ')
-          .map((c) =>
-            c.startsWith('message:') ? t(c, { ns: 'message', ...{ ...escapedMessageParameter, permissionText: getPermissionText(Number(messageGroup.parameter.userPermissionLevel)) } }) : c,
-          )
-          .join(' '),
-      ),
-    [messageGroup.contents, escapedMessageParameter, messageGroup.parameter, t],
-  );
+  const content = message.content
+    .split(' ')
+    .map((word) =>
+      word.startsWith('message:') ? t(word, { ns: 'message', ...escapeParameter(message.parameter), permissionText: getPermissionText(Number(message.parameter.userPermissionLevel)) }) : word,
+    )
+    .join(' ');
 
-  const { buildContextMenu: buildMessageContextMenu } = usePromptMessageContextMenu({ contentMetadata: messageGroup.contentMetadata });
+  const { buildContextMenu: buildMessageContextMenu } = usePromptMessageContextMenu({ contentMetadata: message.contentMetadata });
 
   const handleMessageContextMenu = (e: React.MouseEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -47,11 +39,9 @@ const PromptMessage: React.FC<PromptMessageProps> = React.memo(({ messageGroup, 
   return (
     <div className="prompt-message" onContextMenu={handleMessageContextMenu}>
       <div
-        className={`prompt-icon ${{ info: "bg-[url('/channel/NT_NOTIFY.png')]", event: "bg-[url('/channel/NT_NOTIFY.png')]", warn: "bg-[url('/channel/NT_WARNING.png')]", alert: "bg-[url('/channel/NT_ANNOUNCEMENT.png')]" }[messageType]}`}
+        className={`prompt-icon ${{ info: "bg-[url('/channel/NT_NOTIFY.png')]", event: "bg-[url('/channel/NT_NOTIFY.png')]", warn: "bg-[url('/channel/NT_WARNING.png')]", alert: "bg-[url('/channel/NT_ANNOUNCEMENT.png')]" }[message.type]}`}
       />
-      {formattedMessagesContents.map((content, index) => (
-        <MarkdownContent key={index} markdownText={content} />
-      ))}
+      <MarkdownContent markdownText={content} />
     </div>
   );
 });

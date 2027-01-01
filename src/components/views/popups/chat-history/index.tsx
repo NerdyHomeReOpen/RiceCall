@@ -19,6 +19,7 @@ import { useResizeHandle } from '@/hooks/useResizeHandle';
 import { useAppSelector } from '@/hooks/useStore';
 
 import MarkdownContent from '@/components/features/markdown-content';
+import MessageAttachments from '@/components/features/message-attachments';
 
 import Logger from '@/utils/logger';
 import { getDefaultFriendGroup } from '@/utils/default';
@@ -113,7 +114,8 @@ const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ mess
         </div>
         <div className="shrink-0 text-text-message-time">{getFormatDate(message.sentAt, 'minute')}</div>
       </div>
-      <MarkdownContent markdownText={content} />
+      {content && <MarkdownContent markdownText={content} />}
+      <MessageAttachments attachments={message.attachments} />
     </div>
   );
 });
