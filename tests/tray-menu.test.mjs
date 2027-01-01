@@ -33,7 +33,7 @@ for (const [name, leave] of Object.entries({ hidden: (window) => window.hide(), 
       let isFocused = false;
       window.focus = () => void (isFocused = true);
       window.hide();
-      window.emit('ready-to-show');
+      await app.tellDrawn(window);
       assert.deepEqual([window.isVisible(), isFocused], [true, true]);
     }
 

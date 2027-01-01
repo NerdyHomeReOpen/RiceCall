@@ -15,6 +15,8 @@ import StoreSyncer from '@/providers/StoreSyncer';
 import PopupHeader from '@/components/layout/popup-header';
 import { buildPopup } from '@/components/views/popups/popup-registry';
 
+import { afterFirstPaint } from '@/utils/first-paint';
+
 const PopupPageComponent: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const [popup, setPopup] = useState<Types.Popup | null>(null);
@@ -53,6 +55,11 @@ const PopupPageComponent: React.FC = React.memo(() => {
     const id = params.get('id') as string;
     setPopup(buildPopup(id, { type, data: ipc.initialData.get(id) } as Types.PopupData));
   }, []);
+
+  // The values that a window reads come later, into a layout that stays as it is.
+  useEffect(() => {
+    if (popup) return afterFirstPaint(ipc.popup.tellDrawn);
+  }, [popup]);
 
   return (
     <>

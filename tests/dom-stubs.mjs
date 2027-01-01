@@ -190,6 +190,21 @@ class ResizeObserverStub {
   disconnect = noop;
 }
 
+// The page is asked only about its first picture, which is there soon.
+class PerformanceObserverStub {
+  constructor(callback) {
+    this.callback = callback;
+  }
+
+  observe() {
+    this.report = setImmediate(() => this.callback({ getEntriesByName: (name) => [{ name }] }));
+  }
+
+  disconnect() {
+    clearImmediate(this.report);
+  }
+}
+
 const globals = {
   ResizeObserver: ResizeObserverStub,
   window,
@@ -199,6 +214,7 @@ const globals = {
   navigator: { userAgent: 'Chrome', language: 'zh-TW', languages: ['zh-TW'] },
   Audio: AudioStub,
   IS_REACT_ACT_ENVIRONMENT: true,
+  PerformanceObserver: PerformanceObserverStub,
 };
 
 for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });

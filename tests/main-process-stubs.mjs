@@ -439,6 +439,11 @@ export async function startApp(
     clipboard: electron.clipboard,
     dialog: electron.dialog,
     openedLinks: electron.openedLinks,
+    // The page of a small window says that it has drawn its layout.
+    tellDrawn: async ({ webContents }) => {
+      electron.ipcMain.emit('popup-drawn', { sender: webContents });
+      await settle();
+    },
     windows: () => electron.BrowserWindow.getAllWindows(),
     shownWindows: () => electron.BrowserWindow.getShownWindows(),
     authWindow: main.authWindow,

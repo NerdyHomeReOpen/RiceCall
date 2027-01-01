@@ -25,6 +25,7 @@ export type IpcRendererHandlers = {
   windowClose: () => void;
   openPopup: <T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupInitialData[T], shouldForce?: boolean) => void;
   askPopup: <T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupInitialData[T]) => Promise<Types.PopupAnswer>;
+  tellPopupDrawn: () => void;
   closePopup: (id: string) => void;
   closeAllPopups: () => void;
   popupSubmit: (id: string, data?: unknown) => Promise<boolean>;

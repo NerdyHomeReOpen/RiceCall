@@ -33,6 +33,10 @@ export const popup = {
   openRequest: async ({ type, id, initialData, shouldForce }: Types.PopupOpenRequest): Promise<unknown> => {
     return await modules.default.openPopup(type, id, initialData, shouldForce);
   },
+  // The page of a window of its own has drawn its layout, so the window can be shown.
+  tellDrawn: (): void => {
+    modules.default.tellPopupDrawn();
+  },
   close: (id: string): void => {
     modules.default.closePopup(id);
   },

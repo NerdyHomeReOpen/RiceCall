@@ -186,6 +186,7 @@ test('a window that is opened by hand again comes to the front with the keyboard
     await desktop.app.settle();
     const shown = desktop.startPage('other');
     const window = desktop.app.popups()['directMessage-other'];
+    await desktop.app.tellDrawn(window);
     const done = [];
     for (const method of ['restore', 'show', 'showInactive']) window[method] = () => void done.push(method);
     window.isIconic = isIconic;

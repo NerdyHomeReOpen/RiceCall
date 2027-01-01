@@ -76,7 +76,7 @@ test('a window that is ready only after the login comes in front too', async (t)
   aboutUs.hide();
   await app.loginByHand(FORM);
   assert.deepEqual(app.front(), ['main']);
-  aboutUs.emit('ready-to-show');
+  await app.tellDrawn(aboutUs);
   assert.deepEqual(app.front(), ['aboutUs', 'main']);
 });
 
