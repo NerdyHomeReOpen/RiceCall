@@ -34,7 +34,6 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
   const idleMinutes = useRef<number>(0);
   const speakingKeyRef = useRef<string>('v');
   const speakingCodeRef = useRef<string>('');
-  const openMainWindowKeyRef = useRef<string>('F1');
   const increaseVolumeKeyRef = useRef<string>('Ctrl+m');
   const decreaseVolumeKeyRef = useRef<string>('Shift+m');
   const toggleSpeakerKeyRef = useRef<string>('Alt+m');
@@ -54,10 +53,6 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
     isSpeakingRef.current = false;
     releaseSpeakKey();
   }, [releaseSpeakKey]);
-
-  const toggleMainWindows = useCallback(() => {
-    // TODO(backlog#5): key detection in background
-  }, []);
 
   const toggleUpVolume = useCallback(() => {
     addSpeakerVolume();
@@ -123,9 +118,6 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
           speakingCodeRef.current = e.code;
           startSpeak();
           break;
-        case openMainWindowKeyRef.current:
-          toggleMainWindows();
-          break;
         case increaseVolumeKeyRef.current:
           toggleUpVolume();
           break;
@@ -168,7 +160,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
       window.removeEventListener('blur', onBlur);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [startSpeak, stopSpeak, toggleMainWindows, toggleUpVolume, toggleDownVolume, toggleSpeakerMute, toggleMicMute]);
+  }, [startSpeak, stopSpeak, toggleUpVolume, toggleDownVolume, toggleSpeakerMute, toggleMicMute]);
 
   useEffect(() => {
     const changeIsStatusAutoIdleEnabled = (isEnabled: boolean) => {
@@ -201,17 +193,6 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
 
     changeDefaultSpeakingKey(ipc.systemSettings.defaultSpeakingKey.get());
     const unsubscribe = ipc.systemSettings.defaultSpeakingKey.onUpdate(changeDefaultSpeakingKey);
-    return () => unsubscribe();
-  }, []);
-
-  useEffect(() => {
-    const changeHotKeyOpenMainWindow = (key: string) => {
-      new Logger('ACTION_SCANNER').info(`Hot key open main window updated: ${key}`);
-      openMainWindowKeyRef.current = key;
-    };
-
-    changeHotKeyOpenMainWindow(ipc.systemSettings.hotKeyOpenMainWindow.get());
-    const unsubscribe = ipc.systemSettings.hotKeyOpenMainWindow.onUpdate(changeHotKeyOpenMainWindow);
     return () => unsubscribe();
   }, []);
 

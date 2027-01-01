@@ -114,7 +114,7 @@ export function getDisableMessageHistory(): boolean {
 }
 
 export function getHotKeyOpenMainWindow(): string {
-  return store.get('hotKeyOpenMainWindow');
+  return '';
 }
 
 export function getHotKeyIncreaseVolume(): string {

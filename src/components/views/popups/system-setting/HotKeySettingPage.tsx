@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
+import { isElectron } from '@/utils/platform';
+
 import HotKeyField from './HotKeyField';
 
 interface HotKeySettingPageProps {
@@ -16,13 +18,15 @@ const HotKeySettingPage: React.FC<HotKeySettingPageProps> = React.memo(({ isVisi
 
   return (
     <div className="setting-page gap-[5px]" style={isVisible ? {} : { display: 'none' }}>
-      <HotKeyField
-        name="hot-key-open-main-window"
-        setting="hotKeyOpenMainWindow"
-        label={t('hot-key-open-main-window-label')}
-        systemSettings={systemSettings}
-        onSystemSettingsChange={onSystemSettingsChange}
-      />
+      {isElectron() && (
+        <HotKeyField
+          name="hot-key-open-main-window"
+          setting="hotKeyOpenMainWindow"
+          label={t('hot-key-open-main-window-label')}
+          systemSettings={systemSettings}
+          onSystemSettingsChange={onSystemSettingsChange}
+        />
+      )}
       <div className="disabled flex shrink-0 flex-col">
         <div className="setting-label">{t('hot-key-screenshot-label')}</div>
         <input name="hot-key-screenshot" type="text" value={systemSettings.hotKeyScreenshot} className="field w-full" disabled readOnly />
