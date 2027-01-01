@@ -19,6 +19,9 @@ async function open(t, { waitMs = 30_000 } = {}) {
   const heard = [];
   let connections = 0;
 
+  // Sends something to the client that came last.
+  let say;
+
   // The language of Engine.IO over plain requests: 0 opens, 4 is a message, and in it 40 enters and 41 leaves.
   const listen = async () => {
     const waiting = new Map();
@@ -28,6 +31,8 @@ async function open(t, { waitMs = 30_000 } = {}) {
       queues.get(sid).push(text);
       waiting.get(sid)?.();
     };
+
+    say = (text) => send(`engine${connections}`, text);
 
     http = createServer(async (request, response) => {
       const sid = new URL(request.url, 'http://localhost').searchParams.get('sid');
@@ -74,7 +79,7 @@ async function open(t, { waitMs = 30_000 } = {}) {
   });
 
   assert.ok(await until(() => socket.connected));
-  return { socket, heard, listen, close, connections: () => connections, retry: createNetworkRetry() };
+  return { socket, heard, listen, close, say, connections: () => connections, retry: createNetworkRetry() };
 }
 
 test('a client that waits for its next attempt connects at once', async (t) => {
@@ -121,6 +126,43 @@ test('after an attempt that fails the client goes on by itself', async (t) => {
   assert.ok(await until(() => app.socket.connected, 3_000));
 });
 
+test('an attempt that comes too early for the network lets the waits begin anew, and a second one too soon after it does not stop them', async (t) => {
+  const app = await open(t, { waitMs: 200 });
+  await app.close();
+  assert.ok(await until(() => !app.socket.connected));
+
+  // Until the network can be used, every attempt fails.
+  await wait(700);
+
+  const attempts = [];
+  app.socket.io.on('reconnect_attempt', (attempt) => void attempts.push(attempt));
+  assert.equal(app.retry(app.socket), true);
+  await wait(150);
+  assert.equal(app.retry(app.socket), false);
+  assert.ok(await until(() => attempts.length > 1, 3_000));
+  assert.deepEqual(attempts.slice(0, 2), [1, 2]);
+  await app.listen();
+  assert.ok(await until(() => app.socket.connected, 3_000));
+});
+
+// The desktop App looks for new addresses only while Socket.IO means to connect again.
+test('Socket.IO says whether it connects again by itself: after a break it does, after a goodbye of either side it does not', async (t) => {
+  const broken = await open(t);
+  let isActive = null;
+  broken.socket.on('disconnect', () => void (isActive = broken.socket.active));
+  await broken.close();
+  assert.ok(await until(() => isActive !== null));
+  assert.equal(isActive, true);
+  broken.socket.disconnect();
+  assert.equal(broken.socket.active, false);
+  const ended = await open(t);
+  isActive = null;
+  ended.socket.on('disconnect', () => void (isActive = ended.socket.active));
+  ended.say('41');
+  assert.ok(await until(() => isActive !== null));
+  assert.equal(isActive, false);
+});
+
 test('without a login there is nothing to try', () => {
-  assert.doesNotThrow(() => createNetworkRetry()(null));
+  assert.equal(createNetworkRetry()(null), false);
 });

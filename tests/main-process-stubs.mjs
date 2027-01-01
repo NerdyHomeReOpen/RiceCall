@@ -320,6 +320,8 @@ export async function startApp(
   // As in Socket.IO: a connection that is lost begins again by itself, unlike one that was closed with disconnect.
   const socket = Object.assign(new EventEmitter(), {
     connected: false,
+    // Whether Socket.IO connects again by itself.
+    active: true,
     connections: 0,
     io: Object.assign(new EventEmitter(), {
       opts: {},
@@ -332,6 +334,7 @@ export async function startApp(
       },
     }),
     connect: () => {
+      socket.active = true;
       if (socket.connected || server === 'unreachable') return;
       socket.connected = true;
       socket.connections++;
@@ -340,6 +343,7 @@ export async function startApp(
     },
     timeout: () => ({ emit: noop }),
     disconnect: () => {
+      socket.active = false;
       if (!socket.connected) return;
       socket.connected = false;
       record('socket closed');
@@ -355,6 +359,7 @@ export async function startApp(
     if (server === 'answers') {
       setImmediate(() => {
         socket.connected = false;
+        socket.active = false;
         record('server knows');
         receive('disconnect', 'io server disconnect');
       });
@@ -446,6 +451,7 @@ export async function startApp(
     // Main Service closes the connection, after which Socket.IO does not begin a new one.
     endConnection: () => {
       socket.connected = false;
+      socket.active = false;
       receive('disconnect', 'io server disconnect');
     },
     login,
