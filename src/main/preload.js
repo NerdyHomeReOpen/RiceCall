@@ -197,6 +197,7 @@ const ipcRendererHandlers = {
   windowClose: () => ipcRenderer.send('window-control-close'),
   openPopup: (...args) => ipcRenderer.send('open-popup', ...args),
   askPopup: (...args) => ipcRenderer.invoke('ask-popup', ...args),
+  tellPopupDrawn: () => ipcRenderer.send('popup-drawn'),
   closePopup: (...args) => ipcRenderer.send('close-popup', ...args),
   closeAllPopups: () => ipcRenderer.send('close-all-popups'),
   popupSubmit: (_id, data) => ipcRenderer.invoke('popup-submit', data),

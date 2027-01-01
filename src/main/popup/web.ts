@@ -37,6 +37,9 @@ export function receiveDirectMessage(targetId: string, event: Types.DirectMessag
   );
 }
 
+// Here the popups are part of the page, which shows them itself.
+export function tellPopupDrawn(): void {}
+
 export function closePopup(id: string): void {
   eventEmitter.emit('close-popup', id);
 }

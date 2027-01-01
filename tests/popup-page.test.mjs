@@ -66,3 +66,14 @@ test('a window can be closed before anything is there', async (t) => {
   await page.click(page.all((node) => node.attributes.class?.includes('btn-close.png'))[0]);
   assert.deepEqual(calls.closed, ['userInfo']);
 });
+
+test('the page says once that it has drawn its layout, before any answer is there', async (t) => {
+  let count = 0;
+  window.ipcRenderer.tellPopupDrawn = () => void count++;
+  t.after(() => delete window.ipcRenderer.tellPopupDrawn);
+  const page = await openPage(t, 'userInfo', { targetId: 'other' });
+  assert.ok(page.root());
+  assert.equal(count, 1);
+  await page.answerAll();
+  assert.equal(count, 1);
+});

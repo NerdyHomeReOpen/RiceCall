@@ -8,6 +8,7 @@ import Logger from '@/utils/logger';
 import { closeAllPopups, createPopup, popups } from '@/main/electron';
 
 import { receiveDirectMessage, takeDirectMessages } from './direct-message-queue';
+import { tellDrawn, waitUntilDrawn } from './drawn';
 import { createQuestions } from './questions';
 
 function isPopupOpen(id: string): boolean {
@@ -46,11 +47,14 @@ async function askPopup<T extends Types.PopupType>(asker: WebContents, type: T, 
 }
 
 export function registerPopupHandlers(): void {
-  ipcMain.on('open-popup', (_, type: Types.PopupType, id: string, initialData: Types.PopupInitialData[Types.PopupType], shouldForce?: boolean) => {
+  ipcMain.on('open-popup', async (_, type: Types.PopupType, id: string, initialData: Types.PopupInitialData[Types.PopupType], shouldForce?: boolean) => {
     // The user has asked for it, unlike for a window that a message brings up, so the one that is there takes the keyboard.
     if (shouldForce === false && isPopupOpen(id)) {
-      if (popups[id].isMinimized()) popups[id].restore();
-      popups[id].show();
+      const popup = popups[id];
+      await waitUntilDrawn(popup);
+      if (popup.isDestroyed()) return;
+      if (popup.isMinimized()) popup.restore();
+      popup.show();
       return;
     }
 
@@ -75,6 +79,10 @@ export function registerPopupHandlers(): void {
 
   ipcMain.on('take-direct-messages', (event, id: string) => {
     event.returnValue = takeDirectMessages(id);
+  });
+
+  ipcMain.on('popup-drawn', (event) => {
+    tellDrawn(event.sender);
   });
 
   ipcMain.on('close-popup', (_, id: string) => {

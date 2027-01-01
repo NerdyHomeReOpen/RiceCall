@@ -134,7 +134,7 @@ test('a window comes up without the keyboard, and it flashes', async (t) => {
   const window = desktop.popups().userInfo;
   const shownBy = [];
   for (const method of ['show', 'showInactive', 'focus', 'flashFrame']) window[method] = () => void shownBy.push(method);
-  window.emit('ready-to-show');
+  await desktop.tellDrawn(window);
   assert.deepEqual(shownBy, ['showInactive', 'flashFrame']);
 });
 
@@ -150,6 +150,6 @@ test('the settings opened from the tray take the keyboard', async (t) => {
   const window = desktop.popups().systemSetting;
   let isFocused = false;
   window.focus = () => void (isFocused = true);
-  window.emit('ready-to-show');
+  await desktop.tellDrawn(window);
   assert.equal(isFocused, true);
 });

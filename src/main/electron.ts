@@ -39,6 +39,7 @@ import { loadMainLocale, registerI18nHandlers } from '@/main/i18n/electron';
 import { registerLogHandlers } from '@/main/log/electron';
 import { registerNetworkHandlers } from '@/main/network/electron';
 import { clearDirectMessages } from '@/main/popup/direct-message-queue';
+import { waitUntilDrawn } from '@/main/popup/drawn';
 import { openPopup, registerPopupHandlers } from '@/main/popup/electron';
 import { registerRecordHandlers } from '@/main/record/electron';
 import { registerSocketHandlers, disconnectSocket, leaveMainService } from '@/main/socket/electron';
@@ -186,7 +187,8 @@ serve({ directory: path.join(app.getAppPath(), 'out') });
 // A window opens without the focus, but from the tray no other window of the App has it either.
 async function openPopupInFront<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupInitialData[T]): Promise<void> {
   const popup = await openPopup(type, id, initialData);
-  popup.once('ready-to-show', () => popup.focus());
+  await waitUntilDrawn(popup);
+  if (!popup.isDestroyed()) popup.focus();
 }
 
 function openSystemSetting(): void {
@@ -611,6 +613,15 @@ async function loadPage(window: BrowserWindow, name: string, url: string): Promi
   }
 }
 
+// Before its page has drawn the layout, a window is only a white box.
+async function showOnceDrawn(popup: BrowserWindow, shouldFocus = false): Promise<void> {
+  await waitUntilDrawn(popup);
+  if (popup.isDestroyed()) return;
+  if (shouldFocus) return popup.show();
+  popup.showInactive();
+  popup.flashFrame(true);
+}
+
 export async function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true, title?: string): Promise<BrowserWindow> {
   const fullTitle = title ? `${title} · ${MAIN_TITLE}` : VERSION_TITLE;
   const behavior = POPUP_BEHAVIORS[type] ?? { resizable: false, maximizable: false, fullscreenable: false };
@@ -622,8 +633,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     }
   } else {
     if (popups[id] && !popups[id].isDestroyed()) {
-      popups[id].showInactive();
-      popups[id].flashFrame(true);
+      void showOnceDrawn(popups[id]);
       return popups[id];
     }
   }
@@ -661,13 +671,8 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
   ipcMain.on(`get-initial-data?id=${id}`, giveInitialData);
   popup.once('closed', () => ipcMain.removeListener(`get-initial-data?id=${id}`, giveInitialData));
 
-  popups[id].on('ready-to-show', () => {
-    // Whoever enters a channel wants to type its password at once.
-    if (type === 'channelPassword') return popups[id].show();
-
-    popups[id].showInactive();
-    popups[id].flashFrame(true);
-  });
+  // Whoever enters a channel wants to type its password at once.
+  void showOnceDrawn(popup, type === 'channelPassword');
 
   popups[id].on('focus', () => {
     popups[id].flashFrame(false);
