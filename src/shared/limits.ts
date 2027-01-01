@@ -3,6 +3,9 @@
 export const MEMBER_TEXT_MAX_LENGTH = 3000;
 
 export const IMAGE_MAX_SIZE_BYTES = 5 * 1024 * 1024;
+export const ATTACHMENT_MAX_SIZE_BYTES = 25 * 1024 * 1024;
+export const ATTACHMENT_MAX_COUNT = 10;
+export const ATTACHMENT_NAME_MAX_LENGTH = 255;
 export const ACCOUNT_MIN_LENGTH = 4;
 export const ACCOUNT_MAX_LENGTH = 16;
 export const ACCOUNT_PATTERN = /^[A-Za-z0-9_.]+$/;
@@ -23,6 +26,39 @@ export const FRIEND_NOTE_MAX_LENGTH = 255;
 
 // The announcements of a server and of a channel, counted in UTF-8 bytes like the TEXT column they are stored in.
 export const ANNOUNCEMENT_MAX_BYTES = 65_535;
+
+// Without the dot, in lower case. A program would run when it is opened.
+export const ATTACHMENT_PROGRAM_EXTENSIONS: ReadonlySet<string> = new Set([
+  'apk',
+  'app',
+  'appimage',
+  'bat',
+  'cmd',
+  'com',
+  'deb',
+  'dmg',
+  'exe',
+  'hta',
+  'jar',
+  'js',
+  'jse',
+  'lnk',
+  'msi',
+  'msix',
+  'pif',
+  'pkg',
+  'ps1',
+  'reg',
+  'rpm',
+  'scr',
+  'sh',
+  'vbe',
+  'vbs',
+  'wsf',
+]);
+
+// Videos would take the bandwidth the voice needs.
+export const ATTACHMENT_VIDEO_EXTENSIONS: ReadonlySet<string> = new Set(['3gp', 'avi', 'flv', 'm2ts', 'm4v', 'mkv', 'mov', 'mp4', 'mpeg', 'mpg', 'mts', 'ogv', 'vob', 'webm', 'wmv']);
 
 export const GUEST_TEXT_WAIT_MAX_SECONDS = 9999;
 export const GUEST_TEXT_GAP_MAX_SECONDS = 9999;
