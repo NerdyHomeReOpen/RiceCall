@@ -171,15 +171,13 @@ const openChannel = (t, level) =>
     isPasswordNeeded: false,
   });
 
-test('the menu of a channel has no line between the broadcast and moving everyone, and the navigation channel is unavailable', async (t) => {
-  assert.deepEqual((await openChannel(t, ServerAdmin)).groups(), [
+test('the menu of a channel has no line between the broadcast and moving everyone, and no navigation channel, which has no function yet', async (t) => {
+  assert.deepEqual((await openChannel(t, ServerOwner)).groups(), [
     'join-channel view-or-edit',
     'create-channel create-sub-channel delete-channel',
     'broadcast move-all-user-to-channel edit-channel-order',
-    'set-reception-lobby (set-navigation-channel)',
+    'set-reception-lobby',
   ]);
-
-  assert.equal((await openChannel(t, ChannelMod)).has('set-navigation-channel'), false);
 });
 
 test("the menu of one's own server ends with removing it from the list, which is unavailable", async (t) => {
