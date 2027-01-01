@@ -215,6 +215,8 @@ const globals = {
   Audio: AudioStub,
   IS_REACT_ACT_ENVIRONMENT: true,
   PerformanceObserver: PerformanceObserverStub,
+  requestAnimationFrame: (callback) => setImmediate(callback),
+  cancelAnimationFrame: (frame) => clearImmediate(frame),
 };
 
 for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });

@@ -4,8 +4,8 @@ import { test } from 'node:test';
 
 const { afterFirstPaint } = await import('@/utils/first-paint');
 
-// A browser that reports its pictures when the test says so.
-function start(t) {
+// A browser that gives its frames and reports its pictures when the test says so.
+function start(t, { isDrawing = true } = {}) {
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const observers = new Set();
 
@@ -30,9 +30,20 @@ function start(t) {
     },
   );
 
+  const frames = new Map();
+  globalThis.requestAnimationFrame = (callback) => frames.set(frames.size + 1, callback).size;
+  globalThis.cancelAnimationFrame = (id) => void frames.delete(id);
+
+  const draw = () => {
+    const waiting = [...frames.values()];
+    frames.clear();
+    waiting.forEach((callback) => callback(0));
+  };
+
   let runs = 0;
   const cancel = afterFirstPaint(() => void runs++);
-  return { cancel, runs: () => runs, wait: (ms) => t.mock.timers.tick(ms), report: (name) => [...observers].forEach((observer) => observer.report(name)) };
+  if (isDrawing) draw();
+  return { cancel, draw, countFrames: () => frames.size, runs: () => runs, wait: (ms) => t.mock.timers.tick(ms), report: (name) => [...observers].forEach((observer) => observer.report(name)) };
 }
 
 test('it waits for the picture with something in it, and runs once', (t) => {
@@ -56,10 +67,35 @@ test('a page whose picture is never reported does not wait for long', (t) => {
   assert.equal(page.runs(), 1);
 });
 
-test('a page that is gone says nothing', (t) => {
-  const page = start(t);
-  page.cancel();
+test('a page that gets no frame is not waited for, since it draws only once its window is shown', (t) => {
+  const page = start(t, { isDrawing: false });
+  page.wait(49);
+  assert.equal(page.runs(), 0);
+  page.wait(1);
+  assert.equal(page.runs(), 1);
+  page.draw();
   page.report('first-contentful-paint');
   page.wait(1_000);
-  assert.equal(page.runs(), 0);
+  assert.equal(page.runs(), 1);
 });
+
+test('a page whose first frame comes late is waited for like any other', (t) => {
+  const page = start(t, { isDrawing: false });
+  page.wait(40);
+  page.draw();
+  page.wait(400);
+  assert.equal(page.runs(), 0);
+  page.report('first-contentful-paint');
+  assert.equal(page.runs(), 1);
+});
+
+for (const isDrawing of [true, false]) {
+  test(`a page that is gone says nothing, ${isDrawing ? 'after' : 'before'} its first frame`, (t) => {
+    const page = start(t, { isDrawing });
+    page.cancel();
+    assert.equal(page.countFrames(), 0);
+    page.report('first-contentful-paint');
+    page.wait(1_000);
+    assert.equal(page.runs(), 0);
+  });
+}
