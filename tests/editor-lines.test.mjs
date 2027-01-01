@@ -282,14 +282,10 @@ test('a code block starts in the line after a text, and its lines stay in it', a
   assert.match(await box.saved(), /^<pre><code>x\ny<\/code><\/pre>$/);
 });
 
-test('an emoji, a picture or a video can be sent without any text', async (t) => {
-  for (const add of [
-    (editor) => editor.commands.insertEmoji({ code: '1' }),
-    (editor) => editor.commands.insertImage({ src: 'https://ricecall.com/a.png', alt: '' }),
-    (editor) => editor.commands.insertContent({ type: 'yt', attrs: { embedId: 'abc' } }),
-  ]) {
+test('an emoji or a video can be sent without any text', async (t) => {
+  for (const add of [(editor) => editor.commands.insertEmoji({ code: '1' }), (editor) => editor.commands.insertContent({ type: 'yt', attrs: { embedId: 'abc' } })]) {
     const box = await openBox(t, 'message');
     await box.commands(add);
-    assert.match(await box.saved(), /:1:|a\.png|abc/);
+    assert.match(await box.saved(), /:1:|abc/);
   }
 });

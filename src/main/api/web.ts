@@ -33,6 +33,7 @@ import {
   fetchRecommendServers as _fetchRecommendServers,
   fetchDirectMessages as _fetchDirectMessages,
   fetchChannelMessages as _fetchChannelMessages,
+  createAttachments as _createAttachments,
   uploadImage as _uploadImage,
   searchServer as _searchServer,
   searchUser as _searchUser,
@@ -158,6 +159,10 @@ export async function fetchDirectMessages(params: { targetId: string; page: numb
 
 export async function fetchChannelMessages(params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }): Promise<ApiResult<Types.HistoryPage | null>> {
   return await _fetchChannelMessages(params);
+}
+
+export async function createAttachments(params: Types.MainServiceBody<'/attachments/create'>): Promise<ApiResult<Types.MainServiceData<'/attachments/create'>>> {
+  return await _createAttachments(params);
 }
 
 export async function uploadImage(params: {

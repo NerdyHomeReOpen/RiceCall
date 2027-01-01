@@ -102,6 +102,9 @@ export const api = {
   fetchChannelMessages: async (params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }): Promise<ApiResult<Types.HistoryPage | null>> => {
     return await modules.default.fetchChannelMessages(params);
   },
+  createAttachments: async (params: Types.MainServiceBody<'/attachments/create'>): Promise<ApiResult<Types.MainServiceData<'/attachments/create'>>> => {
+    return await modules.default.createAttachments(params);
+  },
   uploadImage: async (params: {
     folder: string;
     imageName: string;

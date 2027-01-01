@@ -303,6 +303,7 @@ const ipcRendererHandlers = {
   fetchRecommendServers: (...args) => ipcRenderer.invoke('fetch-recommend-servers', ...args),
   fetchDirectMessages: (...args) => ipcRenderer.invoke('fetch-direct-messages', ...args),
   fetchChannelMessages: (...args) => ipcRenderer.invoke('fetch-channel-messages', ...args),
+  createAttachments: (...args) => ipcRenderer.invoke('create-attachments', ...args),
   uploadImage: (...args) => ipcRenderer.invoke('upload-image', ...args),
   searchServer: (...args) => ipcRenderer.invoke('search-server', ...args),
   searchUser: (...args) => ipcRenderer.invoke('search-user', ...args),
