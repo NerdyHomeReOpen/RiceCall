@@ -8,7 +8,7 @@ import { actions, calls, draw, getDefaultServer, getDefaultUser, store, tell, te
 // The real ones take the microphone, and scroll a real list.
 const PROVIDERS = {
   '@/providers/WebRTC': 'export const useWebRTC = () => ({ changeVoiceThreshold() {} });',
-  '@/providers/LocateMe': 'const noop = () => {}; const context = new Proxy({}, { get: () => noop }); export const useLocateMeContext = () => context;',
+  '@/providers/LocateMe': 'const noop = () => {}; export const useLocateMeContext = () => ({ located: null, locate: noop, locateMe: noop });',
 };
 
 registerHooks({

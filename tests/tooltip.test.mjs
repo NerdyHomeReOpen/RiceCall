@@ -7,7 +7,7 @@ import { document } from './dom-stubs.mjs';
 import { actions, draw, getDefaultServer, getDefaultUser, store, textOf } from './window-stubs.mjs';
 
 // The real one scrolls a real list.
-const LOCATE_ME = 'const noop = () => {}; const context = new Proxy({}, { get: () => noop }); export const useLocateMeContext = () => context;';
+const LOCATE_ME = 'const noop = () => {}; export const useLocateMeContext = () => ({ located: null, locate: noop, locateMe: noop });';
 
 registerHooks({
   resolve: (specifier, context, nextResolve) => (specifier === '@/providers/LocateMe' ? { url: 'provider:locate-me', format: 'module', shortCircuit: true } : nextResolve(specifier, context)),

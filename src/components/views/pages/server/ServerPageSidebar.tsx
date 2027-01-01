@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import { Permission } from '@/types';
-import type { MyChannel } from '@/types';
+import type { MyChannel, OnlineMember } from '@/types';
 
 import * as Store from '@/store';
 
@@ -21,6 +21,7 @@ import { getChannelDisplayName } from '@/utils/language';
 
 import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
+import ChannelSearch from './ChannelSearch';
 import ChannelTab from './ChannelTab';
 import CategoryTab from './CategoryTab';
 import QueueMemberTab from './QueueMemberTab';
@@ -35,7 +36,7 @@ const CONNECT_STATUS_POSITIONS: Record<number, string> = {
 const ServerPageSidebar: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
-  const { locateMe } = useLocateMeContext();
+  const { locate, locateMe } = useLocateMeContext();
   const dispatch = useAppDispatch();
 
   const user = useAppSelector(
@@ -71,6 +72,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const queueListRef = useRef<HTMLDivElement>(null);
   const isResizingQueueListRef = useRef<boolean>(false);
   const [selectedTabId, setSelectedTabId] = useState<'all' | 'current'>('all');
+  const [searchScope, setSearchScope] = useState<'everyone' | 'admins' | null>(null);
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
 
   const movableServerMemberIds = useMemo(
@@ -95,6 +97,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const { buildContextMenu: buildServerSettingContextMenu } = useServerSettingContextMenu({
     user,
     currentServer,
+    onViewAdmins: () => setSearchScope('admins'),
     onLocateMe: handleLocateMe,
   });
 
@@ -144,6 +147,41 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const handleAllChannelTabClick = () => {
     setSelectedTabId('all');
   };
+
+  const handleSearchClick = () => {
+    setSearchScope('everyone');
+  };
+
+  const handleSearchClose = useCallback(() => {
+    setSearchScope(null);
+  }, []);
+
+  const handleAdminsOnlyChange = (isAdminsOnly: boolean) => {
+    setSearchScope(isAdminsOnly ? 'admins' : 'everyone');
+  };
+
+  const showInAllChannels = useCallback(
+    (itemId: string, channelIds: (string | null)[]) => {
+      setSelectedTabId('all');
+      dispatch(Store.setSelectedItemId(itemId));
+      locate({ itemId, channelIds });
+    },
+    [dispatch, locate],
+  );
+
+  const handleMemberSelect = useCallback(
+    (member: OnlineMember) => {
+      const channel = channels.find((c) => c.channelId === member.currentChannelId);
+      if (channel) showInAllChannels(`user-${member.userId}`, [channel.channelId, channel.categoryId]);
+    },
+    [channels, showInAllChannels],
+  );
+
+  const handleChannelSelect = useCallback((channel: MyChannel) => showInAllChannels(`${channel.type}-${channel.channelId}`, [channel.categoryId]), [showInAllChannels]);
+
+  useEffect(() => {
+    setSearchScope(null);
+  }, [currentServer.serverId]);
 
   useEffect(() => {
     const onPointerup = () => {
@@ -252,11 +290,26 @@ const ServerPageSidebar: React.FC = React.memo(() => {
           >
             {t('all-channel')}
           </div>
-          {/* The style of the list and the search do not exist yet. */}
+          {/* The style of the list does not exist yet. */}
           <div className="disabled flex flex-[1_0_17px] items-center justify-center max-w-[22px] h-[22px] mt-[7px] before:w-[12px] before:h-[14px] before:content-[''] before:bg-[url('/channel/icon_mode_channel_firstlevel.png')] before:opacity-50" />
-          <div className="disabled flex flex-[1_0_16px] items-center justify-center max-w-[22px] h-[22px] mt-[6px] mr-[6px] ml-auto before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_search.png')] before:bg-position-[-48px_0]" />
+          <button
+            type="button"
+            className="flex flex-[1_0_16px] items-center justify-center max-w-[22px] h-[22px] mt-[6px] mr-[6px] ml-auto bg-transparent cursor-pointer before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_search.png')] before:bg-position-[0_0] hover:before:bg-position-[-16px_0]"
+            aria-label={t('search')}
+            data-tooltip={t('search')}
+            onClick={handleSearchClick}
+          />
         </div>
       </div>
+      {searchScope && (
+        <ChannelSearch
+          isAdminsOnly={searchScope === 'admins'}
+          onIsAdminsOnlyChange={handleAdminsOnlyChange}
+          onMemberSelect={handleMemberSelect}
+          onChannelSelect={handleChannelSelect}
+          onClose={handleSearchClose}
+        />
+      )}
     </>
   );
 });

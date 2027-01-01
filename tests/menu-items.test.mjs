@@ -45,12 +45,12 @@ async function build(t, useMenu, props) {
   };
 }
 
-const openGear = (t, level) => build(t, useServerSettingContextMenu, { user, currentServer: serverAs(level), onLocateMe: noop });
+const openGear = (t, level) => build(t, useServerSettingContextMenu, { user, currentServer: serverAs(level), onViewAdmins: noop, onLocateMe: noop });
 
-test('the menu of a server lists its admins, and the group chat for members, both unavailable', async (t) => {
-  assert.deepEqual((await openGear(t, Guest)).groups(), ['apply-member (view-server-admins)', 'locate-me', 'report favorite-server']);
-  assert.deepEqual((await openGear(t, Member)).groups(), ['(view-server-admins)', 'edit-nickname (member-group-chat) locate-me', 'report favorite-server']);
-  assert.deepEqual((await openGear(t, ServerOwner)).groups()[0], 'member-management (view-server-admins)');
+test('the menu of a server lists its admins, and the group chat for members, which is unavailable', async (t) => {
+  assert.deepEqual((await openGear(t, Guest)).groups(), ['apply-member view-server-admins', 'locate-me', 'report favorite-server']);
+  assert.deepEqual((await openGear(t, Member)).groups(), ['view-server-admins', 'edit-nickname (member-group-chat) locate-me', 'report favorite-server']);
+  assert.deepEqual((await openGear(t, ServerOwner)).groups()[0], 'member-management view-server-admins');
 });
 
 test('every item in the menu of a server has its icon', async (t) => {
