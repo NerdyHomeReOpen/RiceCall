@@ -190,6 +190,21 @@ for (const [name, end] of [
   });
 }
 
+// The page passes on what the system says.
+for (const [name, end, more] of [
+  ['who lost the connection', (app) => app.lose(), 1],
+  ['nobody after a login on another device', (app) => app.endConnection(), 0],
+]) {
+  test(`when the system says that the network is back, it connects ${name}`, async (t) => {
+    const app = await openApp(t);
+    const count = app.countConnections();
+    end(app);
+    app.ipc.emit('retry-socket', {});
+    await app.wait(10_000);
+    assert.equal(app.countConnections(), count + more);
+  });
+}
+
 test('a logout during a break ends the looking', async (t) => {
   const app = await openApp(t);
   app.have(VIRTUAL);
