@@ -103,7 +103,7 @@ for (const [name, channelId, isOpened] of [
       return null;
     };
 
-    const page = await draw(t, createElement(LocateMeProvider, null, createElement(CategoryTab, { category }), createElement(Go)));
+    const page = await draw(t, createElement(LocateMeProvider, null, createElement(CategoryTab, { category, initialViewMode: 'users' }), createElement(Go)));
     const isExpanded = () => page.all((node) => node.style?.display === 'none').length === 0;
     await page.click(page.all((node) => node.attributes.class?.includes('channelIcon.png'))[0]);
     assert.equal(isExpanded(), false);
