@@ -46,7 +46,7 @@ async function loadTool() {
       return diagnosisTool;
     } catch (e2) {
       const errorMessage = e2 instanceof Error ? e2.message : String(e2);
-      new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Failed to load networkdiagnosistool via all methods: ${errorMessage}`);
+      new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Loading networkdiagnosistool failed: ${errorMessage}`);
       throw new Error(`Tool loading failed: ${errorMessage}`);
     }
   }
@@ -89,12 +89,12 @@ export function registerNetworkHandlers(): void {
             })
             .catch((e: unknown) => {
               const errorMessage = e instanceof Error ? e.message : String(e);
-              new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Diagnosis execution error: ${errorMessage}`);
+              new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Network diagnosis failed: ${errorMessage}`);
               resolve({ error: errorMessage });
             });
         } catch (e) {
           const errorMessage = e instanceof Error ? e.message : String(e);
-          new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Tool instantiation error: ${errorMessage}`);
+          new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Creating the diagnosis tool failed: ${errorMessage}`);
           resolve({ error: errorMessage });
         }
       });

@@ -58,7 +58,7 @@ const SoundPlayerProvider = ({ children }: SoundPlayerProviderProps): React.JSX.
     audioRef.current = new Audio(source);
     setOutputDevice(audioRef.current, outputDeviceIdRef.current);
     audioRef.current.volume = 0.5;
-    audioRef.current.play();
+    audioRef.current.play().catch((e: unknown) => new Logger('SOUND_PLAYER').warn(`Playing the sound ${sound} failed: ${e instanceof Error ? e.message : String(e)}`));
   }, []);
 
   useEffect(() => {

@@ -320,3 +320,22 @@ test('outside of a channel nothing is written, as there is nobody to read it', a
   await app.plug(...BUILT_IN);
   assert.deepEqual(notices(), []);
 });
+
+test('a sound that cannot be played is written to the log', async (t) => {
+  const app = await open(t, { getSpeakingMode: () => 'key', getIsStartSpeakingSoundEnabled: () => true });
+  const warnings = [];
+  const { warn } = window.electronLog;
+  window.electronLog.warn = (message) => void warnings.push(message);
+  sound.failure = new Error('no device');
+
+  t.after(() => {
+    window.electronLog.warn = warn;
+    sound.failure = null;
+  });
+
+  await app.run('startSpeaking');
+  await app.requests.mic[0].give();
+  store.dispatch(setWebRTC({ isMicTaken: true }));
+  await app.run('pressSpeakKey');
+  assert.deepEqual(warnings, ['[SOUND_PLAYER] Playing the sound startSpeaking failed: no device']);
+});

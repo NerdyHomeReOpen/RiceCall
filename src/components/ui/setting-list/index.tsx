@@ -33,10 +33,10 @@ const SettingList: React.FC<SettingListProps> = React.memo(({ title, action, foo
 
   const tableWidth = columnWidths ? `${columnWidths.reduce((sum, width) => sum + width, hasCheckColumn ? CHECK_COLUMN_WIDTH : 0)}px` : '100%';
 
-  const getColumnWidth = (index: number): string | undefined => {
+  const getColumnWidth = (index: number): string => {
     if (columnWidths) return `${columnWidths[index]}px`;
     if (index < fields.length - 1) return `${fields[index].minWidth}px`;
-    return undefined;
+    return 'auto';
   };
 
   const handleQueryChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -64,12 +64,12 @@ const SettingList: React.FC<SettingListProps> = React.memo(({ title, action, foo
   };
 
   useEffect(() => {
-    const onPointerup = () => {
+    const onPointerUp = () => {
       isResizingRef.current = false;
     };
 
-    window.addEventListener('pointerup', onPointerup);
-    return () => window.removeEventListener('pointerup', onPointerup);
+    window.addEventListener('pointerup', onPointerUp);
+    return () => window.removeEventListener('pointerup', onPointerUp);
   }, []);
 
   return (

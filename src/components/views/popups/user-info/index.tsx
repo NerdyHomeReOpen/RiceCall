@@ -61,8 +61,9 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
   const isFriend = relation?.relationStatus === RelationStatus.Friend;
 
   // Main Service sends every change of the user, and of a friend who is not blocked. What the App has of anybody else can be old.
-  const heldTarget = isSelf ? user : isFriend && !relation?.isBlocked ? friend : null;
+  const heldFriend = isFriend && !relation?.isBlocked ? friend : null;
 
+  const heldTarget = isSelf ? user : heldFriend;
   const loadedTarget = useLoaded(ipc.api.fetchUser, { userId: targetId }, heldTarget);
 
   // What was saved since the window opened, and what is being edited on top of it.

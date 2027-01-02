@@ -24,7 +24,7 @@ const listeners = new Map();
 const gains = [];
 
 // What the App made of the sound of the browser: every node, what the audio thread reports to, and every player with its device.
-export const sound = { nodes: [], worklets: [], players: [], samples: 128 };
+export const sound = { nodes: [], worklets: [], players: [], samples: 128, failure: null };
 
 let stored = {};
 
@@ -88,7 +88,11 @@ class AudioContextStub {
 
 class AudioStub {
   style = {};
-  play = async () => {};
+
+  play = async () => {
+    if (sound.failure) throw sound.failure;
+  };
+
   pause = noop;
   remove = noop;
 

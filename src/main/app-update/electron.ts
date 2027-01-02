@@ -48,7 +48,7 @@ function openApp(): void {
 
 function fail(version: string, isMajor: boolean, reason: string): void {
   stopWatching();
-  new Logger('SYSTEM').error(`Update to ${version} failed: ${reason}`);
+  new Logger('APP_UPDATE').error(`Update to ${version} failed: ${reason}`);
   setState({ status: 'failed', version, isMajor });
 }
 
@@ -98,7 +98,7 @@ export async function runStartupUpdate(open: () => void): Promise<void> {
     },
   });
 
-  new Logger('SYSTEM').info(`Startup update decision: ${decision.kind}`);
+  new Logger('APP_UPDATE').info(`Startup update decision: ${decision.kind}`);
 
   if (decision.kind === 'open') openApp();
   else if (decision.kind === 'failed') setState({ status: 'failed', version: decision.version, isMajor: decision.isMajor });

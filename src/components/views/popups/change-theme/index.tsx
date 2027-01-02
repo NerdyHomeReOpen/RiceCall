@@ -126,7 +126,7 @@ const ChangeThemePopup: React.FC<ChangeThemePopupProps> = React.memo(({ id }) =>
 
     getPaletteColor(event.clientX - rect.left, event.clientY - rect.top, rect.width, rect.height)
       .then(setPickedColor)
-      .catch((e: unknown) => new Logger('COLOR_SELECTOR').error(`Error loading the colour palette image: ${e instanceof Error ? e.message : String(e)}`));
+      .catch((e: unknown) => new Logger('COLOR_SELECTOR').error(`Loading the colour palette failed: ${e instanceof Error ? e.message : String(e)}`));
   };
 
   const handleColorSaveButtonClick = () => {
@@ -174,7 +174,7 @@ const ChangeThemePopup: React.FC<ChangeThemePopupProps> = React.memo(({ id }) =>
     openImageCropper(image, async (imageUint8Array) => {
       const dominantColor = await getDominantColor(imageUint8Array).catch((e: unknown) => {
         const errorMessage = e instanceof Error ? e.message : String(e);
-        new Logger('CHANGE_THEME').error(`Error reading the colours of the image: ${errorMessage}`);
+        new Logger('CHANGE_THEME').error(`Reading the colours of the image failed: ${errorMessage}`);
         return null;
       });
 
@@ -183,7 +183,7 @@ const ChangeThemePopup: React.FC<ChangeThemePopupProps> = React.memo(({ id }) =>
 
       const imageUrl = await ipc.customThemes.saveImage(imageUint8Array).catch((e: unknown) => {
         const errorMessage = e instanceof Error ? e.message : String(e);
-        new Logger('CHANGE_THEME').error(`Error saving image: ${errorMessage}`);
+        new Logger('CHANGE_THEME').error(`Saving the image failed: ${errorMessage}`);
         return null;
       });
 

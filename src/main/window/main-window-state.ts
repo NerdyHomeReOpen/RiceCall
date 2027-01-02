@@ -104,7 +104,7 @@ export class MainWindowStateKeeper {
     try {
       this.store.set('mainWindowState', this.state);
     } catch (e) {
-      new Logger('SYSTEM').error(`Saving the main window state failed: ${e instanceof Error ? e.message : String(e)}`);
+      new Logger('WINDOW').error(`Saving the main window state failed: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 

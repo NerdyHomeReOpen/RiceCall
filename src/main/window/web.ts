@@ -4,7 +4,7 @@ export function windowMinimize(popupId?: string): void {
   eventEmitter.emit('minimize-popup', popupId);
 }
 
-// The browser has the size of the window.
+// A browser has no window of its own to enlarge.
 export function windowMaximize(): void {}
 
 export function windowUnmaximize(): void {}

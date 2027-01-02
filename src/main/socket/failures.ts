@@ -93,7 +93,7 @@ export function toHandshakeFailure(e: unknown): ApiFailure {
 // Socket.IO does not reconnect after Main Service refuses the handshake, so a session failure reconnects only with a renewed token.
 export function handleConnectError(e: unknown, actions: ConnectErrorActions): ApiFailure {
   const failure = toHandshakeFailure(e);
-  new Logger('SOCKET').error(`Socket connect error: ${failure.message} [${failure.status}]`);
+  new Logger('SOCKET').error(`Socket connect failed: ${failure.message} [${failure.status}]`);
 
   if (isFailureIn(failure, SESSION_FAILURES)) {
     void actions.renewToken().then((result) => {

@@ -739,9 +739,7 @@
 
   *:disabled,
   .disabled {
-    @apply pointer-events-none! cursor-not-allowed! grayscale!;
-
-    color: var(--disabled-text, var(--text-color-senary)) !important;
+    @apply pointer-events-none! cursor-not-allowed! grayscale! [color:var(--disabled-text,var(--text-color-senary))]!;
   }
 
   *[datatype='read-only'] {
