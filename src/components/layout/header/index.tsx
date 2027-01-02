@@ -6,15 +6,14 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { editUserStatus, openUserInfo, openFriendVerification, openMemberInvitation } from '@/actions';
+import { editUserStatus, openUserInfo } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 import { useActionScanner } from '@/providers/ActionScanner';
 
 import { useAppSelector } from '@/hooks/useStore';
 import { useHeaderContextMenu } from '@/hooks/context-menus/useHeaderContextMenu';
-
-import { DEFAULT_SERVER_AVATAR_URL, DEFAULT_USER_AVATAR_URL } from '@/constants';
+import { useNotificationMenu } from '@/hooks/context-menus/useNotificationMenu';
 
 import MainTabItem from './MainTabItem';
 
@@ -52,11 +51,7 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
   // Main Service sets everybody online on a new connection, so the choice is kept here. null follows what the user does.
   const [chosenStatus, setChosenStatus] = useState<Types.User['status'] | null>(null);
 
-  const safeFriendApplications = friendApplications ?? [];
-  const safeMemberInvitations = memberInvitations ?? [];
-  const hasNotification = !!safeFriendApplications.length || !!safeMemberInvitations.length;
-  const hasFriendApplication = !!safeFriendApplications.length;
-  const hasMemberInvitation = !!safeMemberInvitations.length;
+  const hasNotification = !!friendApplications.length || !!memberInvitations.length;
 
   const mainTabs = useMemo(
     () => [
@@ -85,32 +80,7 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
     onExit: exit,
   });
 
-  // TODO(backlog#7): Make a NotificationMenuBuilder
-  const buildNotificationMenuItems = () => [
-    {
-      id: 'no-unread-notify',
-      label: t('no-unread-notify'),
-      isShown: !hasNotification,
-    },
-    {
-      id: 'friend-verification',
-      label: t('friend-verification'),
-      icon: 'friend' as const,
-      isShown: hasFriendApplication,
-      count: safeFriendApplications.length,
-      pictures: safeFriendApplications.map((fa) => fa.sender.avatarUrl || DEFAULT_USER_AVATAR_URL),
-      onClick: () => openFriendVerification(),
-    },
-    {
-      id: 'member-invitation',
-      label: t('member-invitation'),
-      icon: 'friend' as const,
-      isShown: hasMemberInvitation,
-      count: safeMemberInvitations.length,
-      pictures: safeMemberInvitations.map((mi) => mi.server.avatarUrl || DEFAULT_SERVER_AVATAR_URL),
-      onClick: () => openMemberInvitation(),
-    },
-  ];
+  const { buildNotificationMenu } = useNotificationMenu({ friendApplications, memberInvitations });
 
   const handleMaximizeButtonClick = () => {
     if (isFullscreen) return;
@@ -154,7 +124,7 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
     e.preventDefault();
     e.stopPropagation();
     const { left: x, bottom: y } = e.currentTarget.getBoundingClientRect();
-    showNotificationMenu(x, y, 'right-bottom', buildNotificationMenuItems());
+    showNotificationMenu(x, y, 'right-bottom', buildNotificationMenu());
   };
 
   const handleNameClick = () => {

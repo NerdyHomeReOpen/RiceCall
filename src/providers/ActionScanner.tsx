@@ -142,7 +142,7 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
       if (e.code === speakingCodeRef.current || isPartOfCombination || e.key === 'Meta') stopSpeak();
     };
 
-    // TODO(backlog#6): Use system event instead of window event
+    // TODO(#608): Use system event instead of window event
     const onBlur = () => stopSpeak();
 
     const onVisibility = () => {
