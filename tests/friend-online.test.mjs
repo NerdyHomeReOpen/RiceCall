@@ -51,7 +51,7 @@ async function open(t, friends) {
   return { ...app, change, names: () => shown.map(({ tag }) => tag) };
 }
 
-test('a friend who comes online is told once, and somebody who is there already is not', async (t) => {
+test('the user hears once of a friend who comes online, and not of one who is there already', async (t) => {
   const app = await open(t, [friend('ann', 'offline'), friend('ben', 'online'), friend('cat', 'offline')]);
   assert.deepEqual(app.names(), []);
   await app.change('ann', { status: 'dnd' });
@@ -73,19 +73,19 @@ test('a friend who comes online is told once, and somebody who is there already 
   assert.deepEqual(app.names(), ['friend-online-ann', 'friend-online-ben']);
 });
 
-test('several changes at once tell each friend who came online', async (t) => {
+test('several changes at once tell the user of each friend who came online', async (t) => {
   const app = await open(t, [friend('ann', 'offline'), friend('ben', 'offline')]);
   await app.receive('friendUpdate', { targetId: 'ann', update: { status: 'online' } }, { targetId: 'ann', update: { status: 'idle' } }, { targetId: 'ben', update: { status: 'online' } });
   assert.deepEqual([...new Set(app.names())], ['friend-online-ann', 'friend-online-ben']);
 });
 
-test('a friend whom the user has not chosen is not told', async (t) => {
+test('the user does not hear of a friend they have not chosen', async (t) => {
   const app = await open(t, [friend('ann', 'offline', { notifyOnline: false })]);
   await app.change('ann', { status: 'online' });
   assert.deepEqual(app.names(), []);
 });
 
-test('a friend who is online in a list that is read again is not told', async (t) => {
+test('the user does not hear of a friend who is online in a list that is read again', async (t) => {
   const friends = [friend('ann', 'offline')];
   const app = await open(t, friends);
   friends[0] = friend('ann', 'online');
