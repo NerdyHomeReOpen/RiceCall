@@ -30,10 +30,10 @@
     "lint": "eslint --max-warnings 0 \"src/**/*.{ts,tsx,js,jsx}\" && stylelint \"src/**/*.css\" && prettier --check \"src/**/*.{ts,tsx,js,jsx,css}\" \"tests/*.mjs\" \"scripts/*.cjs\" \"next.config.ts\" \"eslint.config.mjs\" \"postcss.config.mjs\"",
     "check-names": "node scripts/check-file-names.cjs",
     "check-source": "node scripts/check-channels.cjs && node scripts/check-language.cjs && node scripts/check-packages.cjs && node scripts/check-release.cjs",
+    "check-pictures": "node scripts/check-pictures.cjs && node scripts/check-made-pictures.cjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "test": "node --import tsx --test tests/*.test.mjs",
-    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,css}\" \"tests/*.mjs\" \"scripts/*.cjs\" \"next.config.ts\" \"eslint.config.mjs\" \"postcss.config.mjs\"",
-    "check-pictures": "node scripts/check-pictures.cjs && node scripts/check-made-pictures.cjs"
+    "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,css}\" \"tests/*.mjs\" \"scripts/*.cjs\" \"next.config.ts\" \"eslint.config.mjs\" \"postcss.config.mjs\""
   },
   "dependencies": {
     "discord-rpc": "^4.0.1",
