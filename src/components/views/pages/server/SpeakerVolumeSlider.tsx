@@ -40,7 +40,7 @@ const SpeakerVolumeSlider = React.memo(() => {
   return (
     <div className="relative flex items-center">
       <div
-        className={`peer relative w-[20px] h-[20px] cursor-pointer before:absolute before:top-px before:left-px before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/speaker.png')] after:absolute after:top-px after:left-px after:w-[18px] after:h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-position-[-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+        className={`peer relative w-[20px] h-[20px] before:absolute before:top-px before:left-px before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/speaker.png')] after:absolute after:top-px after:left-px after:w-[18px] after:h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-position-[-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
       />
       <div className="volume-box absolute -bottom-[2px] -left-[4px] z-10000 hidden flex-col items-center justify-between w-[28px] h-[136px] pt-[4px] pb-[2px] peer-hover:flex hover:flex">
         <input

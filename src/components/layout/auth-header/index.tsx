@@ -27,7 +27,7 @@ const AuthHeader: React.FC<AuthHeaderProps> = React.memo(({ title, onMinimize, o
           <div className="w-[80px] h-[24px] ml-[-3px] bg-[url('/login_logo_title.png')] bg-no-repeat bg-center bg-contain" />
         )}
       </div>
-      <div className="flex gap-[5px] items-center justify-end min-w-fit [-webkit-app-region:no-drag] cursor-pointer">
+      <div className="flex gap-[5px] items-center justify-end min-w-fit [-webkit-app-region:no-drag]">
         <div
           className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-[url('/Button_Minsize.png')] bg-no-repeat bg-[position:0_0] bg-cover hover:bg-[position:-20px_0] active:bg-[position:-40px_0]"
           onClick={handleMinimizeClick}
