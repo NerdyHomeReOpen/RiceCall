@@ -40,9 +40,6 @@ export const popup = {
   close: (id: string): void => {
     modules.default.closePopup(id);
   },
-  closeAll: (): void => {
-    modules.default.closeAllPopups();
-  },
   // Runs onSubmit when the user confirms the popup opened here, and never for another popup with the same ID. If it gives false, the popup stays open and can be confirmed again.
   ask: async <T>({ type, id, initialData }: Types.PopupQuestion, onSubmit: (data: T) => unknown): Promise<void> => {
     let answer = await modules.default.askPopup(type, id, initialData);

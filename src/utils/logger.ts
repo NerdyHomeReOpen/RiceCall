@@ -37,16 +37,6 @@ export default class Logger {
     logger.info(`[${this.origin}] ${messages.join(' ')}`);
   }
 
-  command(...messages: string[]): void {
-    if (!logger) return;
-    logger.info(`[${this.origin}] ${messages.join(' ')}`);
-  }
-
-  success(...messages: string[]): void {
-    if (!logger) return;
-    logger.info(`[${this.origin}] ${messages.join(' ')}`);
-  }
-
   warn(...messages: string[]): void {
     if (!logger) return;
     logger.warn(`[${this.origin}] ${messages.join(' ')}`);

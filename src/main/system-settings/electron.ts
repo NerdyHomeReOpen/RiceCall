@@ -12,10 +12,8 @@ import {
   store,
   getSettings,
   broadcast,
-  isAutoLaunchEnabled,
   setIsAutoLaunchEnabled,
   setAlwaysOnTop,
-  getMainWindowHotKey,
   registerMainWindowHotKey,
   getSystemLocale,
   setTrayDetail,
@@ -29,28 +27,12 @@ export function registerSystemHandlers(): void {
     event.returnValue = getSettings();
   });
 
-  ipcMain.on('get-is-auto-login-enabled', (event) => {
-    event.returnValue = store.get('isAutoLoginEnabled');
-  });
-
-  ipcMain.on('get-is-auto-launch-enabled', (event) => {
-    event.returnValue = isAutoLaunchEnabled();
-  });
-
-  ipcMain.on('get-is-always-on-top', (event) => {
-    event.returnValue = store.get('isAlwaysOnTop');
-  });
-
   ipcMain.on('get-is-status-auto-idle-enabled', (event) => {
     event.returnValue = store.get('isStatusAutoIdleEnabled');
   });
 
   ipcMain.on('get-status-auto-idle-minutes', (event) => {
     event.returnValue = store.get('statusAutoIdleMinutes');
-  });
-
-  ipcMain.on('get-is-status-auto-dnd-enabled', (event) => {
-    event.returnValue = store.get('isStatusAutoDndEnabled');
   });
 
   ipcMain.on('get-channel-ui-mode', (event) => {
@@ -87,26 +69,6 @@ export function registerSystemHandlers(): void {
     event.returnValue = store.get('outputAudioDevice');
   });
 
-  ipcMain.on('get-record-format', (event) => {
-    event.returnValue = store.get('recordFormat');
-  });
-
-  ipcMain.on('get-record-save-path', (event) => {
-    event.returnValue = store.get('recordSavePath');
-  });
-
-  ipcMain.on('get-is-mix-effect-enabled', (event) => {
-    event.returnValue = store.get('isMixEffectEnabled');
-  });
-
-  ipcMain.on('get-mix-effect-type', (event) => {
-    event.returnValue = store.get('mixEffectType');
-  });
-
-  ipcMain.on('get-is-auto-mix-setting-enabled', (event) => {
-    event.returnValue = store.get('isAutoMixSettingEnabled');
-  });
-
   ipcMain.on('get-is-echo-cancellation-enabled', (event) => {
     event.returnValue = store.get('isEchoCancellationEnabled');
   });
@@ -119,28 +81,12 @@ export function registerSystemHandlers(): void {
     event.returnValue = store.get('isMicrophoneAmplificationEnabled');
   });
 
-  ipcMain.on('get-is-manual-mix-mode', (event) => {
-    event.returnValue = store.get('isManualMixMode');
-  });
-
-  ipcMain.on('get-mix-mode', (event) => {
-    event.returnValue = store.get('mixMode');
-  });
-
   ipcMain.on('get-speaking-mode', (event) => {
     event.returnValue = store.get('speakingMode');
   });
 
   ipcMain.on('get-default-speaking-key', (event) => {
     event.returnValue = store.get('defaultSpeakingKey');
-  });
-
-  ipcMain.on('get-disable-message-history', (event) => {
-    event.returnValue = store.get('disableMessageHistory');
-  });
-
-  ipcMain.on('get-hot-key-open-main-window', (event) => {
-    event.returnValue = getMainWindowHotKey();
   });
 
   ipcMain.on('get-hot-key-increase-volume', (event) => {
@@ -187,35 +133,20 @@ export function registerSystemHandlers(): void {
     event.returnValue = store.get('isReceiveChannelMessageSoundEnabled');
   });
 
-  ipcMain.on('get-is-auto-check-for-updates-enabled', (event) => {
-    event.returnValue = store.get('isAutoCheckForUpdatesEnabled');
-  });
-
-  ipcMain.on('get-update-check-interval', (event) => {
-    event.returnValue = store.get('updateCheckInterval');
-  });
-
-  ipcMain.on('get-update-channel', (event) => {
-    event.returnValue = store.get('updateChannel');
-  });
-
   ipcMain.on('get-locale', (event) => {
     event.returnValue = store.get('locale');
   });
 
   ipcMain.on('set-is-auto-login-enabled', (_, isEnabled = false) => {
     store.set('isAutoLoginEnabled', isEnabled);
-    broadcast('is-auto-login-enabled', isEnabled);
   });
 
   ipcMain.on('set-is-auto-launch-enabled', (_, isEnabled = false) => {
     setIsAutoLaunchEnabled(isEnabled);
-    broadcast('is-auto-launch-enabled', isEnabled);
   });
 
   ipcMain.on('set-is-always-on-top', (event, isEnabled = false) => {
     store.set('isAlwaysOnTop', isEnabled);
-    broadcast('is-always-on-top', isEnabled);
     setAlwaysOnTop(isEnabled, event.sender);
   });
 
@@ -231,7 +162,6 @@ export function registerSystemHandlers(): void {
 
   ipcMain.on('set-is-status-auto-dnd-enabled', (_, isEnabled = false) => {
     store.set('isStatusAutoDndEnabled', isEnabled);
-    broadcast('is-status-auto-dnd-enabled', isEnabled);
   });
 
   ipcMain.on('set-channel-ui-mode', (_, mode = 'classic') => {
@@ -241,7 +171,6 @@ export function registerSystemHandlers(): void {
 
   ipcMain.on('set-close-to-tray', (_, isEnabled = false) => {
     store.set('closeToTray', isEnabled);
-    broadcast('close-to-tray', isEnabled);
   });
 
   ipcMain.on('set-font', (_, font = '') => {
@@ -266,27 +195,22 @@ export function registerSystemHandlers(): void {
 
   ipcMain.on('set-record-format', (_, format = 'wav') => {
     store.set('recordFormat', format);
-    broadcast('record-format', format);
   });
 
   ipcMain.on('set-record-save-path', (_, path = app.getPath('documents')) => {
     store.set('recordSavePath', path);
-    broadcast('record-save-path', path);
   });
 
   ipcMain.on('set-is-mix-effect-enabled', (_, isEnabled = false) => {
     store.set('isMixEffectEnabled', isEnabled);
-    broadcast('is-mix-effect-enabled', isEnabled);
   });
 
   ipcMain.on('set-mix-effect-type', (_, type = '') => {
     store.set('mixEffectType', type);
-    broadcast('mix-effect-type', type);
   });
 
   ipcMain.on('set-is-auto-mix-setting-enabled', (_, isEnabled = false) => {
     store.set('isAutoMixSettingEnabled', isEnabled);
-    broadcast('is-auto-mix-setting-enabled', isEnabled);
   });
 
   ipcMain.on('set-is-echo-cancellation-enabled', (_, isEnabled = false) => {
@@ -306,12 +230,10 @@ export function registerSystemHandlers(): void {
 
   ipcMain.on('set-is-manual-mix-mode', (_, isEnabled = false) => {
     store.set('isManualMixMode', isEnabled);
-    broadcast('is-manual-mix-mode', isEnabled);
   });
 
   ipcMain.on('set-mix-mode', (_, mode = 'all') => {
     store.set('mixMode', mode);
-    broadcast('mix-mode', mode);
   });
 
   ipcMain.on('set-speaking-mode', (_, mode = 'key') => {
@@ -326,13 +248,11 @@ export function registerSystemHandlers(): void {
 
   ipcMain.on('set-disable-message-history', (_, isDisabled = false) => {
     store.set('disableMessageHistory', isDisabled);
-    broadcast('disable-message-history', isDisabled);
   });
 
   ipcMain.on('set-hot-key-open-main-window', (_, key = '') => {
     store.set('hotKeyOpenMainWindow', key);
     registerMainWindowHotKey();
-    broadcast('hot-key-open-main-window', key);
   });
 
   ipcMain.on('set-hot-key-increase-volume', (_, key = '') => {
@@ -395,19 +315,15 @@ export function registerSystemHandlers(): void {
 
     if (isEnabled) startCheckForUpdates();
     else stopCheckForUpdates();
-
-    broadcast('is-auto-check-for-updates-enabled', isEnabled);
   });
 
   ipcMain.on('set-update-check-interval', (_, interval = 1 * 60 * 1000) => {
     store.set('updateCheckInterval', interval);
     restartUpdateTimer();
-    broadcast('update-check-interval', interval);
   });
 
   ipcMain.on('set-update-channel', (_, channel = 'latest') => {
     store.set('updateChannel', channel);
-    broadcast('update-channel', channel);
   });
 
   ipcMain.on('set-locale', async (_, locale: Types.Locale = getSystemLocale()) => {

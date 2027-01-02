@@ -44,10 +44,6 @@ export function closePopup(id: string): void {
   eventEmitter.emit('close-popup', id);
 }
 
-export function closeAllPopups(): void {
-  eventEmitter.emit('close-all-popups');
-}
-
 export async function popupSubmit(id: string, data: unknown = null): Promise<boolean> {
   return await questions.answer(id, data);
 }

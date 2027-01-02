@@ -4,13 +4,10 @@ export function windowMinimize(popupId?: string): void {
   eventEmitter.emit('minimize-popup', popupId);
 }
 
-export function windowMaximize(): void {
-  eventEmitter.emit('maximize-popup');
-}
+// The browser has the size of the window.
+export function windowMaximize(): void {}
 
-export function windowUnmaximize(): void {
-  eventEmitter.emit('unmaximize-popup');
-}
+export function windowUnmaximize(): void {}
 
 export function getIsWindowMaximized(): boolean {
   return false;

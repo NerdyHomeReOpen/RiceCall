@@ -17,16 +17,8 @@ import { convertDefaultFontSize } from '@/main/system-settings/default-font-size
 
 import { DEFAULT_FONT_SIZE } from '@/constants';
 
-import packageJson from '../../package.json';
 import { type LoginPageDialogData, WebStore, loginPageDialog } from './web-store';
 import { eventEmitter } from './event';
-
-export const START_TIMESTAMP = Date.now();
-export const MAIN_TITLE = 'RiceCall';
-export const VERSION_TITLE = `RiceCall v${packageJson.version}`;
-export const IS_DEVELOPMENT = typeof process !== 'undefined' && Array.isArray(process.argv) ? process.argv.includes('--dev') : false;
-export const PORT = 3000;
-export const BASE_URI = `http://localhost:${PORT}`;
 
 export const store = new WebStore({
   defaults: {
@@ -166,12 +158,9 @@ export function goToLoginPage(): void {
   window.location.href = '/auth';
 }
 
-export function closeAllPopups(): void {
-  eventEmitter.emit('close-all-popups');
-}
-
-export function getInitialData(id: string): null {
-  return id ? null : null;
+// Only a window of its own asks what it was opened with.
+export function getInitialData(): null {
+  return null;
 }
 
 export async function enableLoopbackAudio(): Promise<void> {
