@@ -69,6 +69,7 @@ export function openTab(t, { token = '', env = 'prod', values = new Map(), strin
       };
 
       tab.breakConnection = connect;
+
       return {
         io: manager,
         on: (event, listener) => void receivers.set(event, listener),
