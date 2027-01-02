@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
-import { CHANNEL_MAX_USER_LIMIT, CHANNEL_NAME_MAX_LENGTH } from '@/shared/limits';
+import { CHANNEL_MAX_USER_LIMIT, CHANNEL_NAME_MAX_LENGTH, CHANNEL_MAX_QUEUE_SECONDS, CHANNEL_MIN_QUEUE_SECONDS } from '@/shared/limits';
 
 import NumberField from '@/components/ui/number-field';
 
@@ -90,7 +90,15 @@ const ChannelInfoPage: React.FC<ChannelInfoPageProps> = React.memo(({ isVisible,
         {channel?.voiceMode === 'queue' && (
           <div className="flex flex-1 flex-col min-w-0">
             <div className="setting-label min-h-[23px]">{t('queue-time')}</div>
-            <NumberField name="queue-time" className="field w-[128px] h-[24px]" value={channel?.queueSeconds} min={10} max={3600} isReadOnly={isReadOnly} onChange={handleQueueTimeChange} />
+            <NumberField
+              name="queue-time"
+              className="field w-[128px] h-[24px]"
+              value={channel?.queueSeconds}
+              min={CHANNEL_MIN_QUEUE_SECONDS}
+              max={CHANNEL_MAX_QUEUE_SECONDS}
+              isReadOnly={isReadOnly}
+              onChange={handleQueueTimeChange}
+            />
           </div>
         )}
       </div>
