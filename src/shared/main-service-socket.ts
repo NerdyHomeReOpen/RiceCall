@@ -117,6 +117,12 @@ export type ClientToServerEvents = {
   sendShowGift: (payload: { channelId: string; action: ShowAction; requestId: string }) => { isDuplicate: boolean; viewer: ShowViewer };
 };
 
+// What keeps and ends the connection itself. Neither is a request of the user: a heartbeat is answered without an ACK around it, and who leaves waits for no answer.
+export type ConnectionEvents = {
+  heartbeat: (payload: { seq: number }) => { seq: number; t: number };
+  disconnectUser: () => void;
+};
+
 // Each <entity>Update carries the changed fields in the shape of the full type: outer keys replace, properties merge key by key.
 export type ServerToClientEvents = {
   tokenUpdate: (...args: { token: string }[]) => void;

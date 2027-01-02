@@ -5,6 +5,8 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
+import { FRIEND_GROUP_NAME_MAX_LENGTH } from '@/shared/limits';
+
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 import { getDefaultFriendGroup } from '@/utils/default';
@@ -35,7 +37,7 @@ const CreateFriendGroupPopup: React.FC<CreateFriendGroupPopupProps> = React.memo
       <div className="popup-body">
         <div className="dialog-form gap-0 px-[20px]">
           <div className="label">{t('please-input-friend-group-name')}</div>
-          <input name="friend-group-name" className="field" type="text" maxLength={32} onChange={handleFriendGroupNameChange} />
+          <input name="friend-group-name" className="field" type="text" maxLength={FRIEND_GROUP_NAME_MAX_LENGTH} onChange={handleFriendGroupNameChange} />
         </div>
       </div>
       <div className="popup-footer large">

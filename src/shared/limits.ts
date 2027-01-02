@@ -23,7 +23,10 @@ export const USER_NAME_PATTERN = /^[A-Za-z0-9\u4e00-\u9fa5]+$/;
 export const USER_SIGNATURE_MAX_LENGTH = 100;
 export const USER_ABOUT_MAX_LENGTH = 200;
 export const USER_SUSPENSION_REASON_MAX_LENGTH = 500;
+export const MEMBER_NICKNAME_MAX_LENGTH = 32;
+export const FRIEND_GROUP_NAME_MAX_LENGTH = 32;
 export const SERVER_NAME_MAX_LENGTH = 32;
+export const SERVER_SPECIAL_ID_MAX_LENGTH = 24;
 export const SERVER_SLOGAN_MAX_LENGTH = 30;
 export const SERVER_DESCRIPTION_MAX_LENGTH = 200;
 export const SERVER_APPLY_NOTICE_MAX_LENGTH = 200;
@@ -32,6 +35,7 @@ export const CHANNEL_PASSWORD_MAX_LENGTH = 4;
 export const CHANNEL_MIN_BITRATE = 1000;
 export const CHANNEL_MAX_BITRATE = 1_000_000;
 export const CHANNEL_MAX_USER_LIMIT = 999;
+export const CHANNEL_MAX_ORDER = 9999;
 
 // A server or a user is searched by name or display ID.
 export const SEARCH_QUERY_MAX_LENGTH = 100;
@@ -84,6 +88,7 @@ export function getFileExtension(fileName: string): string {
   return keptName.slice(keptName.lastIndexOf('.') + 1).toLowerCase();
 }
 
+export const GUEST_TEXT_MAX_LENGTH_LIMIT = 9999;
 export const GUEST_TEXT_WAIT_MAX_SECONDS = 9999;
 export const GUEST_TEXT_GAP_MAX_SECONDS = 9999;
 export const HISTORY_KEYWORD_MAX_LENGTH = 100;
