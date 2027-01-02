@@ -19,8 +19,8 @@ const settle = async () => {
   for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
 };
 
-async function editProfile(t, saved = {}) {
-  t.mock.timers.enable({ apis: ['Date'], now: NOW });
+async function editProfile(t, saved = {}, now = NOW) {
+  t.mock.timers.enable({ apis: ['Date'], now });
   const target = getDefaultUser({ ...SAVED, ...saved });
   store.dispatch(actions.setUser(target));
   const profile = await openWindow(t, 'userInfo', { target });
@@ -114,6 +114,21 @@ for (const [name, saved, summary] of [
   ['without one it tells only the gender and the country', NO_BIRTH_DATE, 'male . taiwan'],
 ]) {
   test(name, async (t) => assert.equal((await editProfile(t, saved)).summary(), summary));
+}
+
+for (const [name, birthMonth, birthDay, today, age] of [
+  ['the day before the birthday', 6, 16, NOW, 25],
+  ['the birthday', 6, 15, NOW, 26],
+  ['the day after the birthday', 6, 14, NOW, 26],
+  ['less than a month before the birthday', 7, 10, NOW, 25],
+  ['the month before the birthday, later in it', 7, 20, NOW, 25],
+  ['the month after the birthday, earlier in it', 5, 20, NOW, 26],
+  ['January, with the birthday later in it', 1, 20, new Date(2027, 0, 2), 26],
+  ['January, with the birthday at the end of last year', 12, 31, new Date(2027, 0, 2), 26],
+]) {
+  test(`${name}: somebody who was born in 2000 is ${age}`, async (t) => {
+    assert.equal((await editProfile(t, { birthMonth, birthDay }, today)).summary(), `male . ${age} . taiwan`);
+  });
 }
 
 test('a profile without a birth date shows none, and saves something else without one', async (t) => {

@@ -109,14 +109,10 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
 
   const getUserAge = ({ birthYear, birthMonth, birthDay }: Types.User) => {
     if (birthYear === null || birthMonth === null || birthDay === null) return null;
-    const birthDate = new Date(birthYear, birthMonth - 1, birthDay);
-    let age = currentYear - birthDate.getFullYear();
-    const monthDiff = currentMonth - birthDate.getMonth();
-    const isBeforeBirthdayThisYear = monthDiff < 0 || (monthDiff === 0 && currentDay < birthDate.getDate());
-    if (isBeforeBirthdayThisYear) age--;
+    const isBeforeBirthday = currentMonth < birthMonth || (currentMonth === birthMonth && currentDay < birthDay);
 
     // The date that is stored can be in the future.
-    return Math.max(0, age);
+    return Math.max(0, currentYear - birthYear - (isBeforeBirthday ? 1 : 0));
   };
 
   const isFutureDate = useCallback(
