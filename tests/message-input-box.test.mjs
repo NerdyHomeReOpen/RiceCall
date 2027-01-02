@@ -226,6 +226,19 @@ for (const name of ['message', 'directMessage']) {
   });
 }
 
+test('a private message that is not delivered comes back into the box, and one that is does not', async (t) => {
+  const box = await openAny(t, 'directMessage');
+  setSendAnswer({ ok: true, data: { isDelivered: false } });
+  await box.type('hello');
+  await box.press('Enter');
+  assert.equal(box.messages().length, 1);
+  assert.match(box.shown(), /hello/);
+  setSendAnswer({ ok: true, data: { isDelivered: true } });
+  await box.press('Enter');
+  assert.equal(box.messages().length, 2);
+  assert.doesNotMatch(box.shown(), /hello/);
+});
+
 test('a message that was refused does not make a guest wait', async (t) => {
   const box = await open(t, { channelId: 'refusing', level: Permission.Guest, guestTextMaxLength: 100, guestTextWaitSeconds: 0, guestTextGapSeconds: 30 });
   const answer = holdAnswer();

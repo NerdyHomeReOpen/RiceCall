@@ -23,18 +23,26 @@ export type PendingAttachment = {
   progressPercent: number;
 };
 
+// A message in a channel is answered with null.
+type DeliveryResult = ApiResult<{ isDelivered: boolean } | null>;
+
 export type Attachments = {
   items: PendingAttachment[];
   isPreparing: boolean;
   isSending: boolean;
   add: (files: File[]) => Promise<void>;
   remove: (id: number) => void;
-  send: (deliver: (attachmentIds: string[]) => Promise<ApiResult<null>>, onRefused: () => void) => Promise<boolean>;
+  send: (deliver: (attachmentIds: string[]) => Promise<DeliveryResult>, onReturned: () => void) => Promise<boolean>;
   cancel: () => void;
   handlePaste: (e: React.ClipboardEvent) => void;
   handleDragOver: (e: React.DragEvent) => void;
   handleDrop: (e: React.DragEvent) => void;
 };
+
+// Whether the message goes back to its writer. Without an answer it does not, since it may have arrived.
+function isReturned(result: DeliveryResult): boolean {
+  return result.ok ? result.data?.isDelivered === false : result.error.status !== 0;
+}
 
 // The page sends a file itself: the browser reads it from the disk bit by bit, tells how far it is and can stop. Resolves with the status, 0 without an answer.
 function uploadFile(url: string, file: Blob, signal: AbortSignal, onProgress: (progressPercent: number) => void): Promise<number> {
@@ -149,15 +157,14 @@ export function useAttachments(): Attachments {
     [editItem],
   );
 
-  // Resolves with whether the message was sent. Until then everything stays as it is. A text alone does not wait for the answer, so `onRefused` takes it back.
+  // Resolves with whether the message was sent. Until then everything stays as it is. A text alone does not wait for the answer, so `onReturned` takes it back.
   const send = useCallback(
-    async (deliver: (attachmentIds: string[]) => Promise<ApiResult<null>>, onRefused: () => void): Promise<boolean> => {
+    async (deliver: (attachmentIds: string[]) => Promise<DeliveryResult>, onReturned: () => void): Promise<boolean> => {
       if (abortRef.current) return false;
 
       if (itemsRef.current.length === 0) {
         void deliver([]).then((result) => {
-          // Without an answer the message may have arrived.
-          if (!result.ok && result.error.status !== 0) onRefused();
+          if (isReturned(result)) onReturned();
         });
 
         return true;
@@ -171,14 +178,18 @@ export function useAttachments(): Attachments {
         if (!(await upload(abort.signal))) return false;
         const result = await deliver(itemsRef.current.flatMap(({ registration }) => registration?.attachmentId ?? []));
 
+        if (isReturned(result)) {
+          replaceItems(itemsRef.current.map((item) => ({ ...item, registration: null, status: 'waiting', progressPercent: 0 })));
+          return false;
+        }
+
         if (result.ok) {
           replaceItems([]);
           return true;
         }
 
-        // Without an answer the message may have arrived, and the same files cannot be sent with a second one.
-        if (result.error.status === 0) showFailure(result.error);
-        else replaceItems(itemsRef.current.map((item) => ({ ...item, registration: null, status: 'waiting', progressPercent: 0 })));
+        // The message may have arrived, and the same files cannot be sent with a second one.
+        showFailure(result.error);
 
         return false;
       } finally {

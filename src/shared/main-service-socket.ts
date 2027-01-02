@@ -111,7 +111,8 @@ export type ClientToServerEvents = {
   controlQueue: (payload: { serverId: string; channelId: string }) => null;
   sendChannelMessage: (payload: { serverId: string; channelId: string; preset: Pick<ChannelMessage, 'type' | 'content'> & { attachmentIds: string[] } }) => null;
   sendActionMessage: (payload: { serverId: string; channelId?: string; preset: { type: 'alert'; content: string } }) => null;
-  sendDirectMessage: (payload: { targetId: string; preset: Pick<DirectMessage, 'type' | 'content'> & { attachmentIds: string[] } }) => null;
+  // Not delivered to somebody who takes no messages from strangers. That is no failure: the sender gets a `directMessage` that says so.
+  sendDirectMessage: (payload: { targetId: string; preset: Pick<DirectMessage, 'type' | 'content'> & { attachmentIds: string[] } }) => { isDelivered: boolean };
   shakeWindow: (payload: { targetId: string }) => null;
   getShowViewer: (payload: { channelId: string }) => { viewer: ShowViewer };
   sendShowGift: (payload: { channelId: string; action: ShowAction; requestId: string }) => { isDuplicate: boolean; viewer: ShowViewer };
