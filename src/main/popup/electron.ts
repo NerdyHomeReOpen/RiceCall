@@ -5,7 +5,7 @@ import type * as Types from '@/types';
 
 import Logger from '@/utils/logger';
 
-import { closeAllPopups, createPopup, popups } from '@/main/electron';
+import { createPopup, popups } from '@/main/electron';
 
 import { receiveDirectMessage, takeDirectMessages } from './direct-message-queue';
 import { tellDrawn, waitUntilDrawn } from './drawn';
@@ -87,10 +87,6 @@ export function registerPopupHandlers(): void {
 
   ipcMain.on('close-popup', (_, id: string) => {
     if (isPopupOpen(id)) popups[id].close();
-  });
-
-  ipcMain.on('close-all-popups', () => {
-    closeAllPopups();
   });
 
   // The window itself says which question it answers; its ID may already belong to the window that replaced it.

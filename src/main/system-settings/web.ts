@@ -8,28 +8,12 @@ export function getSystemSettings(): Types.SystemSettings {
   return getSettings();
 }
 
-export function getIsAutoLoginEnabled(): boolean {
-  return store.get('isAutoLoginEnabled');
-}
-
-export function getIsAutoLaunchEnabled(): boolean {
-  return false;
-}
-
-export function getIsAlwaysOnTop(): boolean {
-  return store.get('isAlwaysOnTop');
-}
-
 export function getIsStatusAutoIdleEnabled(): boolean {
   return store.get('isStatusAutoIdleEnabled');
 }
 
 export function getStatusAutoIdleMinutes(): number {
   return store.get('statusAutoIdleMinutes');
-}
-
-export function getIsStatusAutoDndEnabled(): boolean {
-  return store.get('isStatusAutoDndEnabled');
 }
 
 export function getChannelUIMode(): Types.ChannelUIMode {
@@ -61,26 +45,6 @@ export function getOutputAudioDevice(): string {
   return store.get('outputAudioDevice');
 }
 
-export function getRecordFormat(): Types.RecordFormat {
-  return store.get('recordFormat');
-}
-
-export function getRecordSavePath(): string {
-  return store.get('recordSavePath');
-}
-
-export function getIsMixEffectEnabled(): boolean {
-  return store.get('isMixEffectEnabled');
-}
-
-export function getMixEffectType(): string {
-  return store.get('mixEffectType');
-}
-
-export function getIsAutoMixSettingEnabled(): boolean {
-  return store.get('isAutoMixSettingEnabled');
-}
-
 export function getIsEchoCancellationEnabled(): boolean {
   return store.get('isEchoCancellationEnabled');
 }
@@ -93,28 +57,12 @@ export function getIsMicrophoneAmplificationEnabled(): boolean {
   return store.get('isMicrophoneAmplificationEnabled');
 }
 
-export function getIsManualMixMode(): boolean {
-  return store.get('isManualMixMode');
-}
-
-export function getMixMode(): Types.MixMode {
-  return store.get('mixMode');
-}
-
 export function getSpeakingMode(): Types.SpeakingMode {
   return store.get('speakingMode');
 }
 
 export function getDefaultSpeakingKey(): string {
   return store.get('defaultSpeakingKey');
-}
-
-export function getDisableMessageHistory(): boolean {
-  return store.get('disableMessageHistory');
-}
-
-export function getHotKeyOpenMainWindow(): string {
-  return '';
 }
 
 export function getHotKeyIncreaseVolume(): string {
@@ -161,35 +109,20 @@ export function getIsReceiveChannelMessageSoundEnabled(): boolean {
   return store.get('isReceiveChannelMessageSoundEnabled');
 }
 
-export function getIsAutoCheckForUpdatesEnabled(): boolean {
-  return store.get('isAutoCheckForUpdatesEnabled');
-}
-
-export function getUpdateCheckInterval(): number {
-  return store.get('updateCheckInterval');
-}
-
-export function getUpdateChannel(): string {
-  return store.get('updateChannel');
-}
-
 export function getLocale(): Types.Locale {
   return store.get('locale');
 }
 
 export function setIsAutoLoginEnabled(isEnabled: boolean = false): void {
   store.set('isAutoLoginEnabled', isEnabled);
-  eventEmitter.emit('is-auto-login-enabled', isEnabled);
 }
 
 export function setIsAutoLaunchEnabled(isEnabled: boolean = false): void {
   store.set('isAutoLaunchEnabled', isEnabled);
-  eventEmitter.emit('is-auto-launch-enabled', isEnabled);
 }
 
 export function setIsAlwaysOnTop(isEnabled: boolean = false): void {
   store.set('isAlwaysOnTop', isEnabled);
-  eventEmitter.emit('is-always-on-top', isEnabled);
 }
 
 export function setIsStatusAutoIdleEnabled(isEnabled: boolean = false): void {
@@ -204,7 +137,6 @@ export function setStatusAutoIdleMinutes(minutes: number = 10): void {
 
 export function setIsStatusAutoDndEnabled(isEnabled: boolean = false): void {
   store.set('isStatusAutoDndEnabled', isEnabled);
-  eventEmitter.emit('is-status-auto-dnd-enabled', isEnabled);
 }
 
 export function setChannelUIMode(mode: Types.ChannelUIMode = 'classic'): void {
@@ -214,7 +146,6 @@ export function setChannelUIMode(mode: Types.ChannelUIMode = 'classic'): void {
 
 export function setCloseToTray(isEnabled: boolean = false): void {
   store.set('closeToTray', isEnabled);
-  eventEmitter.emit('close-to-tray', isEnabled);
 }
 
 export function setFont(font: string = ''): void {
@@ -239,27 +170,22 @@ export function setOutputAudioDevice(deviceId: string = ''): void {
 
 export function setRecordFormat(format: Types.RecordFormat = 'wav'): void {
   store.set('recordFormat', format);
-  eventEmitter.emit('record-format', format);
 }
 
 export function setRecordSavePath(path: string = ''): void {
   store.set('recordSavePath', path);
-  eventEmitter.emit('record-save-path', path);
 }
 
 export function setIsMixEffectEnabled(isEnabled: boolean = false): void {
   store.set('isMixEffectEnabled', isEnabled);
-  eventEmitter.emit('is-mix-effect-enabled', isEnabled);
 }
 
 export function setMixEffectType(type: string = ''): void {
   store.set('mixEffectType', type);
-  eventEmitter.emit('mix-effect-type', type);
 }
 
 export function setIsAutoMixSettingEnabled(isEnabled: boolean = false): void {
   store.set('isAutoMixSettingEnabled', isEnabled);
-  eventEmitter.emit('is-auto-mix-setting-enabled', isEnabled);
 }
 
 export function setIsEchoCancellationEnabled(isEnabled: boolean = false): void {
@@ -279,12 +205,10 @@ export function setIsMicrophoneAmplificationEnabled(isEnabled: boolean = false):
 
 export function setIsManualMixMode(isEnabled: boolean = false): void {
   store.set('isManualMixMode', isEnabled);
-  eventEmitter.emit('is-manual-mix-mode', isEnabled);
 }
 
 export function setMixMode(mode: Types.MixMode = 'all'): void {
   store.set('mixMode', mode);
-  eventEmitter.emit('mix-mode', mode);
 }
 
 export function setSpeakingMode(mode: 'key' | 'auto' = 'key'): void {
@@ -299,12 +223,10 @@ export function setDefaultSpeakingKey(key: string = ''): void {
 
 export function setDisableMessageHistory(isDisabled: boolean = false): void {
   store.set('disableMessageHistory', isDisabled);
-  eventEmitter.emit('disable-message-history', isDisabled);
 }
 
 export function setHotKeyOpenMainWindow(key: string = ''): void {
   store.set('hotKeyOpenMainWindow', key);
-  eventEmitter.emit('hot-key-open-main-window', key);
 }
 
 export function setHotKeyIncreaseVolume(key: string = ''): void {
@@ -364,17 +286,14 @@ export function setIsReceiveChannelMessageSoundEnabled(isEnabled: boolean = fals
 
 export function setIsAutoCheckForUpdatesEnabled(isEnabled: boolean = false): void {
   store.set('isAutoCheckForUpdatesEnabled', isEnabled);
-  eventEmitter.emit('is-auto-check-for-updates-enabled', isEnabled);
 }
 
 export function setUpdateCheckInterval(interval: number = 1 * 60 * 1000): void {
   store.set('updateCheckInterval', interval);
-  eventEmitter.emit('update-check-interval', interval);
 }
 
 export function setUpdateChannel(channel: string = 'latest'): void {
   store.set('updateChannel', channel);
-  eventEmitter.emit('update-channel', channel);
 }
 
 export function setLocale(locale: string = getSystemLocale()): void {

@@ -2,7 +2,7 @@
 import { act, createElement } from 'react';
 
 const noop = () => {};
-const settings = { getInputAudioDevice: '', getOutputAudioDevice: '', getSpeakingMode: 'auto', getMixMode: 'all' };
+const settings = { getInputAudioDevice: '', getOutputAudioDevice: '', getSpeakingMode: 'auto' };
 const listeners = new Map();
 const gains = [];
 

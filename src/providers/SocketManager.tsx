@@ -246,7 +246,6 @@ const SocketManager: React.FC = React.memo(() => {
     const unsubscribe = ipc.socket.on('connect', () => {
       if (hasLostConnectionRef.current) awaitedAfterReconnectRef.current = new Set(['myUser', 'userUpdate']);
       hasLostConnectionRef.current = false;
-      ipc.popup.close('errorDialog');
       if (disconnectTimerRef.current) clearTimeout(disconnectTimerRef.current);
       dispatch(Store.setIsSocketConnected(true));
     });

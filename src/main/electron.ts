@@ -151,7 +151,7 @@ function toggleMainWindow(): void {
 }
 
 // Older versions saved any key here, also one that every program needs for typing.
-export function getMainWindowHotKey(): string {
+function getMainWindowHotKey(): string {
   const hotKey = store.get('hotKeyOpenMainWindow');
   return isGlobalHotKey(hotKey) ? hotKey : '';
 }
@@ -458,7 +458,7 @@ export function setIsAutoLaunchEnabled(isEnabled: boolean): void {
   }
 }
 
-export function isAutoLaunchEnabled(): boolean {
+function isAutoLaunchEnabled(): boolean {
   try {
     const settings = app.getLoginItemSettings();
     return settings.openAtLogin;
