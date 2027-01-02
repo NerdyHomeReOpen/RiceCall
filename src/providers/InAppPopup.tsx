@@ -19,6 +19,22 @@ import { buildPopup } from '@/components/views/popups/popup-registry';
 // A popup that is opened again starts anew, as a new window does on the desktop, although it keeps its id.
 type OpenPopup = Types.Popup & { key: number; zIndex: number; name: string | null };
 
+// Keeps the title bar and the buttons at the bottom in sight, also in a browser that is lower than the popup or gets smaller later.
+function getPopupStyle({ position, size, zIndex }: OpenPopup): React.CSSProperties {
+  const style = {
+    '--top': `${position.top}px`,
+    '--left': `${position.left}px`,
+    'top': `max(0px, min(var(--top), 100% - ${size.height}px))`,
+    'left': `max(0px, min(var(--left), 100% - ${size.width}px))`,
+    'height': size.height,
+    'maxHeight': '100%',
+    'width': size.width,
+    zIndex,
+  };
+
+  return style;
+}
+
 interface InAppPopupProviderProps {
   children: ReactNode;
 }
@@ -172,16 +188,8 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
       if (!id) return;
       const popupElement = document.querySelector(`[data-popup-id="${id}"]`) as HTMLElement;
       if (!popupElement) return;
-      const dx = e.clientX - startX;
-      const dy = e.clientY - startY;
-      let newLeft = popupStartX + dx;
-      let newTop = popupStartY + dy;
-      const popupWidth = popupElement.offsetWidth;
-      const popupHeight = popupElement.offsetHeight;
-      newLeft = Math.max(0, Math.min(newLeft, window.innerWidth - popupWidth));
-      newTop = Math.max(0, Math.min(newTop, window.innerHeight - popupHeight));
-      popupElement.style.left = `${newLeft}px`;
-      popupElement.style.top = `${newTop}px`;
+      popupElement.style.setProperty('--left', `${popupStartX + e.clientX - startX}px`);
+      popupElement.style.setProperty('--top', `${popupStartY + e.clientY - startY}px`);
     };
 
     const handleMouseUp = () => {
@@ -206,13 +214,7 @@ const InAppPopupProvider = ({ children }: InAppPopupProviderProps): React.JSX.El
           key={popup.key}
           data-popup-id={popup.id}
           className={`${popup.hideFrame ? '' : 'popup-frame rounded-[3px]'} ${minimizedIds.has(popup.id) ? 'hidden' : 'flex'} floating flex-col absolute overflow-hidden`}
-          style={{
-            top: popup.position.top,
-            left: popup.position.left,
-            zIndex: popup.zIndex,
-            height: popup.size.height,
-            width: popup.size.width,
-          }}
+          style={getPopupStyle(popup)}
         >
           {!popup.hideHeader && (
             <PopupHeader
