@@ -13,7 +13,6 @@ interface ContextMenuItemProps {
 }
 
 const ContextMenuItem: React.FC<ContextMenuItemProps> = React.memo(({ children, item, onClose, onMouseEnter, onMouseLeave }) => {
-
   const handleClick = () => {
     if (item.isDisabled) return;
     item.onClick?.();
