@@ -1,6 +1,9 @@
 // Runs the desktop App's real main process in Node. Electron, the updater, Discord and the socket library are replaced; everything else is its own.
 import { EventEmitter } from 'node:events';
-import { registerHooks } from 'node:module';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { Script } from 'node:vm';
+import { build } from 'esbuild';
 
 import { readHandshake } from './handshake-stub.mjs';
 
@@ -16,19 +19,45 @@ const STUBS = {
   'socket.io-client': 'export const io = (...args) => globalThis.mainProcessStubs.open(...args);',
 };
 
-const SOURCE = new URL('../src/', import.meta.url).href;
+const ROOT = fileURLToPath(new URL('..', import.meta.url));
 
-// Whether the App is quitting lives in the modules, so every start gets modules of its own: the number is handed from importer to imported file.
-registerHooks({
-  resolve: (specifier, context, nextResolve) => {
-    const start = context.parentURL?.match(/[?&]start=\d+/)?.[0].slice(1);
-    if (start && STUBS[specifier]) return { url: `main-stub:${specifier}?${start}`, format: 'module', shortCircuit: true };
-    const resolved = nextResolve(specifier, context);
-    const isOwnFile = start && resolved.url.startsWith(SOURCE) && !resolved.url.includes(start);
-    return isOwnFile ? { ...resolved, url: `${resolved.url}${resolved.url.includes('?') ? '&' : '?'}${start}` } : resolved;
-  },
-  load: (url, context, nextLoad) => (url.startsWith('main-stub:') ? { format: 'module', source: STUBS[url.slice('main-stub:'.length, url.indexOf('?'))], shortCircuit: true } : nextLoad(url, context)),
+const ENTRY = `
+  export * as main from './src/main/electron.ts';
+  export * as api from './src/api/index.ts';
+  export * as auth from './src/main/auth/electron.ts';
+  export * as socket from './src/main/socket/electron.ts';
+  export * as appUpdate from './src/main/app-update/electron.ts';
+`;
+
+// Whether the App is quitting lives in the modules, so every start runs them anew. They are put into one script for each test file, since loading a hundred files takes far longer than running them.
+const { outputFiles } = await build({
+  stdin: { contents: ENTRY, resolveDir: ROOT, loader: 'ts' },
+  bundle: true,
+  write: false,
+  platform: 'node',
+  format: 'cjs',
+  packages: 'external',
+  tsconfig: `${ROOT}tsconfig.json`,
+  define: { 'import.meta.url': '"file:///main.js"' },
+  plugins: [
+    {
+      name: 'stubs',
+      setup: ({ onResolve, onLoad }) => {
+        onResolve({ filter: /.*/ }, ({ path }) => (STUBS[path] ? { path, namespace: 'stub' } : undefined));
+        onLoad({ filter: /.*/, namespace: 'stub' }, ({ path }) => ({ contents: STUBS[path], loader: 'js' }));
+      },
+    },
+  ],
 });
+
+const script = new Script(`(function (require, module, exports) {${outputFiles[0].text}\n})`, { filename: `${ROOT}main.js` });
+const requireFromRoot = createRequire(`${ROOT}package.json`);
+
+function runMainProcess() {
+  const module = { exports: {} };
+  script.runInThisContext()(requireFromRoot, module, module.exports);
+  return module.exports;
+}
 
 export const SOCKET_RECONNECT_DELAY_MS = 1000;
 const ACCELERATOR = /^((Ctrl|Shift|Alt|Cmd)\+)*([!-*,-~]|F\d+|Plus|Space|Tab|Enter|Delete|Insert|Home|End|PageUp|PageDown|Up|Down|Left|Right)$/;
@@ -310,8 +339,6 @@ function createElectron(record, folder, lastAccount, isShownInFront, takenShortc
   };
 }
 
-let starts = 0;
-
 // Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files, isPackaged is true for the installed App, isShownInFront is true where a window that appears without the focus comes in front of the others, as on macOS, takenShortcuts are the keys that another program has, args are what the system starts the App with.
 export async function startApp(
   t,
@@ -435,12 +462,11 @@ export async function startApp(
   };
 
   globalThis.mainProcessStubs = { electron, autoUpdater, Store, DiscordRPC: { register: noop, Client: DiscordClient }, open, socket };
-  const start = `start=${++starts}`;
-  const main = await import(`../src/main/electron.ts?${start}`);
-  const { setToken } = await import(`../src/api/index.ts?${start}`);
-  const { login: loginByHand, loginToken, logout, renewToken } = await import(`../src/main/auth/electron.ts?${start}`);
-  const { connectSocket } = await import(`../src/main/socket/electron.ts?${start}`);
-  const { runStartupUpdate } = await import(`../src/main/app-update/electron.ts?${start}`);
+  const { main, api, auth, socket: socketModule, appUpdate } = runMainProcess();
+  const { setToken } = api;
+  const { login: loginByHand, loginToken, logout, renewToken } = auth;
+  const { connectSocket } = socketModule;
+  const { runStartupUpdate } = appUpdate;
   electron.app.emit('ready');
   for (let i = 0; i < 200 && !main.mainWindow; i++) await new Promise((resolve) => setTimeout(resolve, 5));
   if (!main.mainWindow) throw new Error('The App did not open');

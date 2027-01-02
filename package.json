@@ -74,6 +74,7 @@
     "dotenv-cli": "^8.0.0",
     "electron": "^39.8.10",
     "electron-builder": "^25.1.8",
+    "esbuild": "~0.28.0",
     "eslint": "^9",
     "eslint-config-next": "15.3.2",
     "marked": "^18.4.0",
