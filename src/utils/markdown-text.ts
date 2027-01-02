@@ -1,6 +1,6 @@
 import type * as Types from '@/types';
 
-import { escapeHtml } from '@/utils/tag-converter';
+import { escapeHtml } from './tag-converter';
 
 // Every symbol that Markdown lets a backslash take the meaning from, except &, < and >, which HTML would read first.
 const SYMBOL = "[!-%'-/:;=?@[-`{-~]";

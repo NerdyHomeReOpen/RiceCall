@@ -1,5 +1,5 @@
-import { createVideoTag, findVideo, getEmbedUrl, readVideoSize } from '@/utils/tag-converter';
-import type { Video, VideoSite, VideoSize } from '@/utils/tag-converter';
+import { createVideoTag, findVideo, getEmbedUrl, readVideoSize } from './tag-converter';
+import type { Video, VideoSite, VideoSize } from './tag-converter';
 
 // An announcement as its editor shows it: one video has a field of its own, and further ones stay in the text.
 export type AnnouncementParts = { video: Video | null; text: string };

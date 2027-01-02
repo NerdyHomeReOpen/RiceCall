@@ -4,7 +4,7 @@ import rehypeRaw from 'rehype-raw';
 
 import { TEXT_SIZES } from '@/constants';
 
-import { EMBED_ALLOW, getEmbedUrl, getVideoStyle, readVideoSize } from '@/utils/tag-converter';
+import { EMBED_ALLOW, getEmbedUrl, getVideoStyle, readVideoSize } from './tag-converter';
 
 type MarkdownElement = Parameters<AllowElement>[0];
 type MarkdownNode = MarkdownElement['children'][number];

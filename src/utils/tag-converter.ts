@@ -2,7 +2,7 @@ import { Permission } from '@/types';
 
 import { EMOJIS } from '@/constants';
 
-import { isWebVersion } from '@/utils/platform';
+import { isWebVersion } from './platform';
 
 const EMOJI_REGEX = /(?<![a-zA-Z0-9]):([^:]+):(?![a-zA-Z0-9])/g;
 const DISCORD_TIMESTAMP_REGEX = /<time[^>]+data-timestamp=['"]([^'"]+)['"][^>]*><\/time>/g;

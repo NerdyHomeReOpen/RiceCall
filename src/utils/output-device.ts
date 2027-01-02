@@ -1,4 +1,4 @@
-import Logger from '@/utils/logger';
+import Logger from './logger';
 
 // Not every browser can choose the device. The sound then goes to the one of the system.
 export function setOutputDevice(player: HTMLAudioElement, deviceId: string): void {
