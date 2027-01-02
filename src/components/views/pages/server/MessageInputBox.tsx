@@ -13,12 +13,14 @@ import * as ipc from '@/main/ipc';
 
 import { sendChannelMessage } from '@/actions';
 
+import * as Store from '@/store';
+
 import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import type { Attachments } from '@/hooks/useAttachments';
-import { useAppSelector } from '@/hooks/useStore';
+import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 
 import PendingAttachmentList from '@/components/features/pending-attachment-list';
 import SendButton from '@/components/ui/send-button';
@@ -38,6 +40,7 @@ interface MessageInputBoxProps {
 const MessageInputBox: React.FC<MessageInputBoxProps> = React.memo(({ attachments }) => {
   const { items, isPreparing, isSending, remove, send, cancel, handlePaste } = attachments;
   const { showEmojiPicker } = useContextMenu();
+  const dispatch = useAppDispatch();
 
   const editor = useEditor({
     extensions: [
@@ -92,6 +95,7 @@ const MessageInputBox: React.FC<MessageInputBoxProps> = React.memo(({ attachment
   );
 
   const isComposingRef = useRef<boolean>(false);
+  const toldWaitEndTimeRef = useRef<number>(0);
   const chosenStylesRef = useRef<ChosenStyles>({ fontSize: null, textColor: null });
   const [lastJoinChannelTime, setLastJoinChannelTime] = useState<number>(0);
   const [lastMessageTime, setLastMessageTime] = useState<number>(0);
@@ -110,8 +114,10 @@ const MessageInputBox: React.FC<MessageInputBoxProps> = React.memo(({ attachment
   const canSend = !isDisabled && !isWarning && !isPreparing && !isSending && (messageInput.trim().length > 0 || hasAttachments);
 
   // A guest waits after entering the channel and after each message.
-  const waitEndTime =
-    effectivePermissionLevel < Permission.Member ? Math.max(lastJoinChannelTime + currentChannel.guestTextWaitSeconds * 1000, lastMessageTime + currentChannel.guestTextGapSeconds * 1000) : 0;
+  const waitAfterJoinEndTime = lastJoinChannelTime + currentChannel.guestTextWaitSeconds * 1000;
+
+  const waitAfterMessageEndTime = lastMessageTime + currentChannel.guestTextGapSeconds * 1000;
+  const waitEndTime = effectivePermissionLevel < Permission.Member ? Math.max(waitAfterJoinEndTime, waitAfterMessageEndTime) : 0;
 
   const setStyles = useCallback(() => {
     if (editor) applyChosenStyles(editor.chain(), chosenStylesRef.current).focus().run();
@@ -142,11 +148,24 @@ const MessageInputBox: React.FC<MessageInputBoxProps> = React.memo(({ attachment
     showEmojiPicker(x, y, 'right-top', e.currentTarget as HTMLElement, true, shownFontSize, textColor ?? undefined, handleEmojiSelect, handleFontSizeChange, handleTextColorChange);
   };
 
+  // Once for each wait, however often the guest tries.
+  const tellWait = (seconds: number) => {
+    if (toldWaitEndTimeRef.current === waitEndTime) return;
+    toldWaitEndTimeRef.current = waitEndTime;
+    const content = waitEndTime === waitAfterJoinEndTime ? 'message:guest-text-wait-left' : 'message:guest-text-gap-left';
+    dispatch(Store.addChannelMessages([{ type: 'warn', content, parameter: { 0: String(seconds) }, contentMetadata: {}, sentAt: Date.now() }]));
+  };
+
   const sendInput = async () => {
     // Measured again, since the timer only decides how the button looks.
     const now = Date.now();
 
-    if (!canSend || isComposingRef.current || now < waitEndTime) return;
+    if (!canSend || isComposingRef.current) return;
+
+    if (now < waitEndTime) {
+      tellWait(Math.ceil((waitEndTime - now) / 1000));
+      return;
+    }
 
     // The user can go on to another channel during the upload, where the message must not go. Main Service refuses it then.
     const deliver = (attachmentIds: string[]) => sendChannelMessage(currentServer.serverId, currentChannel.channelId, { type: 'general', content: messageInput, attachmentIds });
