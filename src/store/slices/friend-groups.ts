@@ -34,12 +34,9 @@ export const friendGroupsSlice = createSlice({
       const remove = new Set(action.payload.map((i) => `${i.friendGroupId}`));
       state.data = state.data.filter((fg) => !remove.has(`${fg.friendGroupId}`));
     },
-    clearFriendGroups: (state) => {
-      state.data = [];
-    },
   },
 });
 
-export const { setFriendGroups, addFriendGroups, updateFriendGroups, removeFriendGroups, clearFriendGroups } = friendGroupsSlice.actions;
+export const { setFriendGroups, addFriendGroups, updateFriendGroups, removeFriendGroups } = friendGroupsSlice.actions;
 
 export default friendGroupsSlice.reducer;

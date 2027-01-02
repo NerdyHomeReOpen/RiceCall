@@ -5,7 +5,7 @@ import { act } from 'react';
 
 import { emitToApp, openApp, sound } from './web-rtc-stubs.mjs';
 
-const { setChannelMessages, setCurrentChannel, setWebRTC, store } = await import('@/store');
+const { clearChannelMessages, setCurrentChannel, setWebRTC, store } = await import('@/store');
 const { getDefaultChannel } = await import('@/utils/default');
 const state = () => store.getState().webrtc;
 
@@ -248,7 +248,7 @@ const notices = () => store.getState().channelMessages.data.map(({ type, content
 test('a microphone that is pulled out is replaced by the one of the system, and used again when it is back', async (t) => {
   const app = await open(t, { getInputAudioDevice: () => 'headset' });
   inChannel();
-  store.dispatch(setChannelMessages([]));
+  store.dispatch(clearChannelMessages());
   await app.plug(...BUILT_IN, HEADSET_MIC);
   await app.run('startSpeaking');
   await app.requests.mic[0].give();
@@ -278,7 +278,7 @@ test('a microphone that is pulled out while nobody speaks is not opened, and the
 test('speakers that are pulled out are replaced by those of the system for the voices and the sounds, and used again when they are back', async (t) => {
   const app = await open(t, { getOutputAudioDevice: () => 'headset', getIsStartSpeakingSoundEnabled: () => true, getSpeakingMode: () => 'key' });
   inChannel();
-  store.dispatch(setChannelMessages([]));
+  store.dispatch(clearChannelMessages());
   await app.plug(...BUILT_IN, HEADSET_EARS);
   assert.equal(voicePlayer().deviceId, 'headset');
   await app.plug(...BUILT_IN);
@@ -295,7 +295,7 @@ test('speakers that are pulled out are replaced by those of the system for the v
 test('a headset that is both is told of once', async (t) => {
   const app = await open(t, { getInputAudioDevice: () => 'headset', getOutputAudioDevice: () => 'headset' });
   inChannel();
-  store.dispatch(setChannelMessages([]));
+  store.dispatch(clearChannelMessages());
   await app.plug(...BUILT_IN, HEADSET_MIC, HEADSET_EARS);
   await app.plug(...BUILT_IN);
   assert.equal(notices().length, 1);
@@ -304,7 +304,7 @@ test('a headset that is both is told of once', async (t) => {
 test('another device that comes or goes changes nothing', async (t) => {
   const app = await open(t, { getInputAudioDevice: () => 'headset' });
   inChannel();
-  store.dispatch(setChannelMessages([]));
+  store.dispatch(clearChannelMessages());
   await app.plug(...BUILT_IN, HEADSET_MIC, ['audioinput', 'webcam', 'Webcam']);
   await app.run('startSpeaking');
   await app.requests.mic[0].give();
@@ -315,7 +315,7 @@ test('another device that comes or goes changes nothing', async (t) => {
 test('outside of a channel nothing is written, as there is nobody to read it', async (t) => {
   const app = await open(t, { getInputAudioDevice: () => 'headset' });
   store.dispatch(setCurrentChannel(getDefaultChannel()));
-  store.dispatch(setChannelMessages([]));
+  store.dispatch(clearChannelMessages());
   await app.plug(...BUILT_IN, HEADSET_MIC);
   await app.plug(...BUILT_IN);
   assert.deepEqual(notices(), []);

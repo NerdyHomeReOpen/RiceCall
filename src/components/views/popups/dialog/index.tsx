@@ -14,9 +14,7 @@ import { escapeParameter } from '@/utils/markdown-text';
 
 enum DialogIcon {
   ALERT = 'alert',
-  ALERT2 = 'alert2',
   ERROR = 'error',
-  WARNING = 'warning',
   INFO = 'info',
   SUCCESS = 'success',
 }

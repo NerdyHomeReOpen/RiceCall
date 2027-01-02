@@ -18,15 +18,9 @@ export const recommendServersSlice = createSlice({
     setRecommendServers: (state, action: PayloadAction<Types.RecommendServer[]>) => {
       state.data = action.payload;
     },
-    addRecommendServers: (state, action: PayloadAction<Types.RecommendServer[]>) => {
-      state.data = state.data.concat(action.payload);
-    },
-    clearRecommendServers: (state) => {
-      state.data = [];
-    },
   },
 });
 
-export const { setRecommendServers, addRecommendServers, clearRecommendServers } = recommendServersSlice.actions;
+export const { setRecommendServers } = recommendServersSlice.actions;
 
 export default recommendServersSlice.reducer;

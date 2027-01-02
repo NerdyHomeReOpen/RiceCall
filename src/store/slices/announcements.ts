@@ -18,15 +18,9 @@ export const announcementsSlice = createSlice({
     setAnnouncements: (state, action: PayloadAction<Types.Announcement[]>) => {
       state.data = action.payload;
     },
-    addAnnouncements: (state, action: PayloadAction<Types.Announcement[]>) => {
-      state.data = state.data.concat(action.payload);
-    },
-    clearAnnouncements: (state) => {
-      state.data = [];
-    },
   },
 });
 
-export const { setAnnouncements, addAnnouncements, clearAnnouncements } = announcementsSlice.actions;
+export const { setAnnouncements } = announcementsSlice.actions;
 
 export default announcementsSlice.reducer;

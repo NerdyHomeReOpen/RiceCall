@@ -20,12 +20,11 @@ type RawFullReport = {
 };
 
 // networkdiagnosistool ships without types; these are the parts this module uses.
-type DiagnosisToolInstance = { run: (onProgress: (progress: Types.ProgressData) => void) => Promise<RawFullReport>; cancel?: () => void };
+type DiagnosisToolInstance = { run: (onProgress: (progress: Types.ProgressData) => void) => Promise<RawFullReport> };
 
 type DiagnosisToolConstructor = new (domains: string[], duration: number) => DiagnosisToolInstance;
 
 let diagnosisTool: DiagnosisToolConstructor | null = null;
-let activeTool: DiagnosisToolInstance | null = null;
 
 async function loadTool() {
   if (diagnosisTool) return diagnosisTool;
@@ -68,18 +67,9 @@ export function registerNetworkHandlers(): void {
         return { error: 'Network diagnosis tool could not be loaded. Please check node_modules.' };
       }
 
-      if (activeTool) {
-        try {
-          activeTool.cancel?.();
-        } catch {
-          // An old diagnosis that cannot be stopped must not keep the new one from starting.
-        }
-      }
-
       return new Promise<Types.FullReport | { error: string }>((resolve) => {
         try {
           const tool = new Tool(domains, duration);
-          activeTool = tool;
 
           tool
             .run((progress: Types.ProgressData) => {
@@ -88,8 +78,6 @@ export function registerNetworkHandlers(): void {
               }
             })
             .then((rawReport: RawFullReport) => {
-              activeTool = null;
-
               resolve({
                 ...rawReport,
                 diagnosis: rawReport.diagnosis.map((item) => ({
@@ -100,13 +88,11 @@ export function registerNetworkHandlers(): void {
               });
             })
             .catch((e: unknown) => {
-              activeTool = null;
               const errorMessage = e instanceof Error ? e.message : String(e);
               new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Diagnosis execution error: ${errorMessage}`);
               resolve({ error: errorMessage });
             });
         } catch (e) {
-          activeTool = null;
           const errorMessage = e instanceof Error ? e.message : String(e);
           new Logger('NETWORK_DIAGNOSIS_TOOL').error(`Tool instantiation error: ${errorMessage}`);
           resolve({ error: errorMessage });
@@ -115,13 +101,6 @@ export function registerNetworkHandlers(): void {
     } catch (e) {
       const errorMessage = e instanceof Error ? e.message : String(e);
       return { error: errorMessage };
-    }
-  });
-
-  ipcMain.on('cancel-network-diagnosis', () => {
-    if (activeTool) {
-      activeTool.cancel?.();
-      activeTool = null;
     }
   });
 

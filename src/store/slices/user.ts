@@ -24,12 +24,9 @@ export const userSlice = createSlice({
     updateUser: (state, action: PayloadAction<Types.MyUserUpdate>) => {
       state.data = applyEntityUpdate(state.data, action.payload);
     },
-    clearUser: (state) => {
-      state.data = getDefaultUser();
-    },
   },
 });
 
-export const { setUser, updateUser, clearUser } = userSlice.actions;
+export const { setUser, updateUser } = userSlice.actions;
 
 export default userSlice.reducer;

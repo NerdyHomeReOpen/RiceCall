@@ -34,16 +34,9 @@ export const friendsSlice = createSlice({
         if (properties) properties.lastMessageAt = Math.max(properties.lastMessageAt ?? 0, sentAt);
       }
     },
-    removeFriends: (state, action: PayloadAction<{ targetId: string }[]>) => {
-      const remove = new Set(action.payload.map((i) => `${i.targetId}`));
-      state.data = state.data.filter((f) => !remove.has(`${f.userId}`));
-    },
-    clearFriends: (state) => {
-      state.data = [];
-    },
   },
 });
 
-export const { setFriends, addFriends, updateFriends, updateFriendMessageTimes, removeFriends, clearFriends } = friendsSlice.actions;
+export const { setFriends, addFriends, updateFriends, updateFriendMessageTimes } = friendsSlice.actions;
 
 export default friendsSlice.reducer;

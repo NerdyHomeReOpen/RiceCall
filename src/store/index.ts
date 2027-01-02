@@ -19,7 +19,6 @@ import queueMembersReducer from './slices/queue-members';
 import recommendServersReducer from './slices/recommend-servers';
 import serversReducer from './slices/servers';
 import socketReducer from './slices/socket';
-import systemNotificationsReducer from './slices/system-notifications';
 import uiReducer from './slices/ui';
 import userReducer from './slices/user';
 import webrtcReducer from './slices/web-rtc';
@@ -44,7 +43,6 @@ export const rootReducer = combineReducers({
   recommendServers: recommendServersReducer,
   servers: serversReducer,
   socket: socketReducer,
-  systemNotifications: systemNotificationsReducer,
   ui: uiReducer,
   user: userReducer,
   webrtc: webrtcReducer,
@@ -80,7 +78,6 @@ export * from './slices/queue-members';
 export * from './slices/recommend-servers';
 export * from './slices/servers';
 export * from './slices/socket';
-export * from './slices/system-notifications';
 export * from './slices/ui';
 export * from './slices/user';
 export * from './slices/web-rtc';

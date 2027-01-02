@@ -2612,16 +2612,8 @@
     background-image: url('/pic_alert.png');
   }
 
-  .dialog-icon.alert2 {
-    background-image: url('/pic_alert2.png');
-  }
-
   .dialog-icon.error {
     background-image: url('/pic_error.png');
-  }
-
-  .dialog-icon.warning {
-    background-image: url('/pic_warning.png');
   }
 
   .dialog-icon.info {

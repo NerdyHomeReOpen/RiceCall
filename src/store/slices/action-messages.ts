@@ -15,9 +15,6 @@ export const actionMessagesSlice = createSlice({
   name: 'actionMessages',
   initialState,
   reducers: {
-    setActionMessages: (state, action: PayloadAction<(Types.ChannelMessage | Types.PromptMessage)[]>) => {
-      state.data = action.payload;
-    },
     addActionMessages: (state, action: PayloadAction<(Types.ChannelMessage | Types.PromptMessage)[]>) => {
       state.data = state.data.concat(action.payload);
     },
@@ -27,6 +24,6 @@ export const actionMessagesSlice = createSlice({
   },
 });
 
-export const { setActionMessages, addActionMessages, clearActionMessages } = actionMessagesSlice.actions;
+export const { addActionMessages, clearActionMessages } = actionMessagesSlice.actions;
 
 export default actionMessagesSlice.reducer;

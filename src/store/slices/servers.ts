@@ -27,16 +27,9 @@ export const serversSlice = createSlice({
     updateServers: (state, action: PayloadAction<{ serverId: string; update: Types.MyServerUpdate }[]>) => {
       state.data = action.payload.reduce<Types.MyServer[]>((servers, i) => servers.map((s) => (s.serverId === i.serverId ? applyEntityUpdate(s, i.update) : s)), state.data);
     },
-    removeServers: (state, action: PayloadAction<{ serverId: string }[]>) => {
-      const remove = new Set(action.payload.map((i) => `${i.serverId}`));
-      state.data = state.data.filter((s) => !remove.has(`${s.serverId}`));
-    },
-    clearServers: (state) => {
-      state.data = [];
-    },
   },
 });
 
-export const { setServers, addServers, updateServers, removeServers, clearServers } = serversSlice.actions;
+export const { setServers, addServers, updateServers } = serversSlice.actions;
 
 export default serversSlice.reducer;

@@ -47,7 +47,6 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
 
   const friendApplications = useAppSelector((state) => state.friendApplications.data, shallowEqual);
   const memberInvitations = useAppSelector((state) => state.memberInvitations.data, shallowEqual);
-  const systemNotifications = useAppSelector((state) => state.systemNotifications.data, shallowEqual);
   const [isFullscreen, setIsFullscreen] = useState(false);
 
   // Main Service sets everybody online on a new connection, so the choice is kept here. null follows what the user does.
@@ -55,11 +54,9 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
 
   const safeFriendApplications = friendApplications ?? [];
   const safeMemberInvitations = memberInvitations ?? [];
-  const safeSystemNotifications = systemNotifications ?? [];
-  const hasNotification = !!safeFriendApplications.length || !!safeMemberInvitations.length || !!safeSystemNotifications.length;
+  const hasNotification = !!safeFriendApplications.length || !!safeMemberInvitations.length;
   const hasFriendApplication = !!safeFriendApplications.length;
   const hasMemberInvitation = !!safeMemberInvitations.length;
-  const hasSystemNotification = !!safeSystemNotifications.length;
 
   const mainTabs = useMemo(
     () => [
@@ -112,14 +109,6 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
       count: safeMemberInvitations.length,
       pictures: safeMemberInvitations.map((mi) => mi.server.avatarUrl || DEFAULT_SERVER_AVATAR_URL),
       onClick: () => openMemberInvitation(),
-    },
-    {
-      id: 'system-notify',
-      label: t('system-notify'),
-      icon: 'system' as const,
-      isShown: hasSystemNotification,
-      count: safeSystemNotifications.length,
-      pictures: ['/im/SysmsgDefault.png'],
     },
   ];
 

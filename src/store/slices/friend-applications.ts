@@ -34,12 +34,9 @@ export const friendApplicationsSlice = createSlice({
       const remove = new Set(action.payload.map((i) => `${i.senderId}`));
       state.data = state.data.filter((fa) => !remove.has(`${fa.sender.userId}`));
     },
-    clearFriendApplications: (state) => {
-      state.data = [];
-    },
   },
 });
 
-export const { setFriendApplications, addFriendApplications, updateFriendApplications, removeFriendApplications, clearFriendApplications } = friendApplicationsSlice.actions;
+export const { setFriendApplications, addFriendApplications, updateFriendApplications, removeFriendApplications } = friendApplicationsSlice.actions;
 
 export default friendApplicationsSlice.reducer;
