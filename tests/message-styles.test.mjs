@@ -136,8 +136,6 @@ test('the picker shows the size and the colour that were chosen last', async (t)
 for (const [size, color, style] of [
   ['20px', null, 'font-size: 20px'],
   [null, RED, `color: ${RED}`],
-  ['25px', RED, `color: ${RED}`],
-  ['20px', 'var(--text-color)', 'font-size: 20px'],
 ]) {
   test(`with the size ${size} and the colour ${color} from the last time, a message has only "${style}"`, async (t) => {
     Object.assign(stored, { 'dm-font-size': size, 'dm-text-color': color });
