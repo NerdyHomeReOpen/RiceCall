@@ -26,8 +26,10 @@ type MainWindowStore = {
   set: (key: 'mainWindowState', state: MainWindowState) => void;
 };
 
+type Place = Pick<MainWindowState, 'bounds' | 'workArea'>;
+
 // What was asked for when the window opened, and what it has been since: Electron rounds every edge outwards, from its units to pixels and back, so the two differ wherever the scale of the screen is not 100%.
-type OpenedBounds = { asked: Rectangle; actual: Rectangle };
+type OpenedPlace = { asked: Place; actual: Rectangle };
 
 const clamp = (value: number, min: number, max: number) => Math.max(min, Math.min(value, max));
 
@@ -40,11 +42,14 @@ function isReachable({ x, y, width }: Rectangle, area: Rectangle): boolean {
   return reachableWidth >= MIN_REACHABLE_WIDTH && y >= area.y - INVISIBLE_BORDER && y + HEADER_HEIGHT <= area.y + area.height;
 }
 
-// Stays as the user left it unless a screen is gone or got smaller; then the whole window moves onto the nearest one.
-function toVisibleBounds(bounds: Rectangle): Rectangle {
+const getPlace = (bounds: Rectangle): Place => ({ bounds, workArea: screen.getDisplayMatching(bounds).workArea });
+
+// Stays as the user left it unless the screen is gone or has changed; then the whole window moves onto the nearest one.
+function toVisibleBounds({ bounds, workArea: savedWorkArea }: Place): Rectangle {
   const { workArea } = screen.getDisplayMatching(bounds);
+  const isScreenChanged = !!savedWorkArea && !isSame(savedWorkArea, workArea);
   const isFitting = bounds.width <= workArea.width + INVISIBLE_BORDER && bounds.height <= workArea.height + INVISIBLE_BORDER;
-  if (isFitting && screen.getAllDisplays().some((display) => isReachable(bounds, display.workArea))) return bounds;
+  if (!isScreenChanged && isFitting && screen.getAllDisplays().some((display) => isReachable(bounds, display.workArea))) return bounds;
   const width = clamp(bounds.width, MAIN_WINDOW_MIN_SIZE.width, Math.max(MAIN_WINDOW_MIN_SIZE.width, workArea.width));
   const height = clamp(bounds.height, MAIN_WINDOW_MIN_SIZE.height, Math.max(MAIN_WINDOW_MIN_SIZE.height, workArea.height));
 
@@ -67,7 +72,7 @@ export class MainWindowStateKeeper {
 
   // Without a place Electron opens the window in the middle of the screen.
   public getInitialBounds(): Partial<Rectangle> {
-    return this.state ? toVisibleBounds(this.state.bounds) : MAIN_WINDOW_SIZE;
+    return this.state ? toVisibleBounds(this.state) : MAIN_WINDOW_SIZE;
   }
 
   public isMaximized(): boolean {
@@ -75,10 +80,10 @@ export class MainWindowStateKeeper {
   }
 
   public watch(window: BrowserWindow): void {
-    const asked = this.state?.bounds ?? window.getBounds();
+    const asked: Place = this.state ?? getPlace(window.getBounds());
 
     // Electron sizes a new window with the scale of the main screen, which is wrong on a screen with another one. The first window is set as well, so that the next start asks for the same and gets the same.
-    window.setBounds(this.state ? toVisibleBounds(asked) : asked);
+    window.setBounds(this.state ? toVisibleBounds(asked) : asked.bounds);
 
     const opened = { asked, actual: window.getBounds() };
     const remember = () => this.remember(window, opened);
@@ -104,11 +109,12 @@ export class MainWindowStateKeeper {
   }
 
   // A hidden or minimized window is not where the user put it. Where it has been since it opened, the user has not moved it, and what was asked for stays: the rounding would make it larger at every start.
-  private remember(window: BrowserWindow, { asked, actual }: OpenedBounds): void {
+  private remember(window: BrowserWindow, { asked, actual }: OpenedPlace): void {
     if (!window.isVisible() || window.isMinimized()) return;
     const isMaximized = isWindowMaximized(window);
     const bounds = isMaximized ? window.getNormalBounds() : window.getBounds();
-    this.state = { bounds: isSame(bounds, actual) ? asked : bounds, isMaximized };
+    const place = isSame(bounds, actual) ? asked : getPlace(bounds);
+    this.state = { ...getPlace(place.bounds), ...place, isMaximized };
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.save(), SAVE_DELAY_MS);
   }

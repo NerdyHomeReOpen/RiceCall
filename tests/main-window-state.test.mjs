@@ -52,7 +52,7 @@ test('a move is saved a moment later, so a crash does not lose it', async (t) =>
   app.mainWindow.drag({ x: 40, y: 50 });
   assert.equal(app.stored('mainWindowState'), null);
   await app.wait(SAVE_DELAY_MS);
-  assert.deepEqual(app.stored('mainWindowState'), { bounds: { x: 40, y: 50, width: 900, height: 620 }, isMaximized: false });
+  assert.deepEqual(app.stored('mainWindowState'), { bounds: { x: 40, y: 50, width: 900, height: 620 }, workArea: SCREEN, isMaximized: false });
 });
 
 test('neither a minimized nor a hidden window changes what is remembered', async (t) => {
@@ -63,7 +63,7 @@ test('neither a minimized nor a hidden window changes what is remembered', async
   app.mainWindow.isIconic = false;
   app.mainWindow.hide();
   app.mainWindow.drag({ x: 0, y: 0 });
-  assert.deepEqual((await quit(app)).mainWindowState, { bounds: place, isMaximized: false });
+  assert.deepEqual((await quit(app)).mainWindowState, { bounds: place, workArea: SCREEN, isMaximized: false });
 });
 
 // The button in the header maximizes on Windows and Linux and fills the screen on macOS.
@@ -221,4 +221,34 @@ test('a window that had to come onto another screen goes back when its own is th
   assert.equal(placeOf(moved).x, 1020);
   moved.mainWindow.reportBounds();
   assert.equal(placeOf(await openMainWindow(t, await quit(moved), { workAreas: [SCREEN, SECOND_SCREEN] })).x, 2000);
+});
+
+// The same screen after the scale was set from 100 to 150%.
+const ENLARGED_SCREEN = { x: 0, y: 0, width: 1280, height: 680 };
+
+for (const [name, place, expected] of [
+  ['at the bottom', { x: 300, y: 400, width: 900, height: 620 }, { x: 300, y: 60, width: 900, height: 620 }],
+  ['partly past the edge', { x: 1000, y: 30, width: 900, height: 620 }, { x: 380, y: 30, width: 900, height: 620 }],
+  ['where it still fits', { x: 100, y: 40, width: 900, height: 620 }, { x: 100, y: 40, width: 900, height: 620 }],
+]) {
+  test(`a main window that was left ${name} is inside the screen after its scale has changed, and back in its place after the change is undone`, async (t) => {
+    const app = await openMainWindow(t);
+    app.mainWindow.drag(place);
+    const moved = await openMainWindow(t, await quit(app), { workAreas: [ENLARGED_SCREEN] });
+    assert.deepEqual(placeOf(moved), expected);
+    moved.mainWindow.reportBounds();
+    const again = await openMainWindow(t, await quit(moved), { workAreas: [ENLARGED_SCREEN] });
+    assert.deepEqual(placeOf(again), expected);
+    again.mainWindow.reportBounds();
+    assert.deepEqual(placeOf(await openMainWindow(t, await quit(again))), place);
+  });
+}
+
+test('a main window that the user drags past the edge of the changed screen stays there', async (t) => {
+  const place = { x: 800, y: 300, width: 900, height: 620 };
+  const first = await openMainWindow(t);
+  first.mainWindow.drag({ x: 300, y: 400 });
+  const second = await openMainWindow(t, await quit(first), { workAreas: [ENLARGED_SCREEN] });
+  second.mainWindow.drag(place);
+  assert.deepEqual(placeOf(await openMainWindow(t, await quit(second), { workAreas: [ENLARGED_SCREEN] })), place);
 });
