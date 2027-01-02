@@ -81,6 +81,8 @@ const QUIT_TIMEOUT_MS = 2000;
 // Windows and Linux repeat a hot key that is held, by default from half a second on, and Electron has no way to turn that off.
 const HOT_KEY_REPEAT_MS = 600;
 
+const POPUP_INPUT_GAP_MS = 1_000;
+
 export const APP_TRAY_ICON = {
   gray: getIconPath('tray_gray'),
   normal: getIconPath('tray'),
@@ -95,6 +97,7 @@ let _isQuitting: boolean = false;
 let _isUpdateNotified: boolean = false;
 let _updateCheckInterval: NodeJS.Timeout | null = null;
 let _lastHotKeyAt: number = 0;
+let _lastPopupInputAt: number = 0;
 
 // The group of the last invitation link, until the page asks for it.
 let _linkedServerDisplayId: string | null = null;
@@ -624,6 +627,14 @@ async function showOnceDrawn(popup: BrowserWindow, shouldFocus = false): Promise
   popup.flashFrame(true);
 }
 
+// The page of the main window finds out whether the user is idle, and sees only its own input.
+function tellPopupInput(): void {
+  const now = Date.now();
+  if (now - _lastPopupInputAt < POPUP_INPUT_GAP_MS) return;
+  _lastPopupInputAt = now;
+  mainWindow?.webContents.send('popup-input');
+}
+
 export async function createPopup(type: Types.PopupType, id: string, initialData: unknown = {}, shouldForce = true, title?: string): Promise<BrowserWindow> {
   const fullTitle = title ? `${title} · ${MAIN_TITLE}` : VERSION_TITLE;
   const behavior = POPUP_BEHAVIORS[type] ?? { resizable: false, maximizable: false, fullscreenable: false };
@@ -652,6 +663,7 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
   });
 
   popups[id] = popup;
+  popup.webContents.on('input-event', tellPopupInput);
   void loadPage(popup, type, `${BASE_URI}/popup${PAGE_EXTENSION}?type=${type}&id=${id}`);
   const giveInitialData = (event: Electron.IpcMainEvent) => void (event.returnValue = initialData);
   ipcMain.on(`get-initial-data?id=${id}`, giveInitialData);

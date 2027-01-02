@@ -16,6 +16,7 @@ type ActionScannerContextType = {
 // As toHotKey writes them.
 const MODIFIER_NAMES: Record<string, string | undefined> = { Control: 'Ctrl', Shift: 'Shift', Alt: 'Alt', Meta: 'Cmd' };
 
+const ACTIVITY_EVENTS: (keyof WindowEventMap)[] = ['mousemove', 'pointerdown', 'wheel', 'keydown'];
 const ActionScannerContext = createContext<ActionScannerContextType | null>(null);
 
 export const useActionScanner = (): ActionScannerContextType => {
@@ -83,28 +84,22 @@ const ActionScannerProvider = ({ children }: ActionScannerProviderProps): React.
   }, []);
 
   useEffect(() => {
-    let isTicking = false;
-
     const updateActivity = () => {
-      if (!isTicking) {
-        isTicking = true;
-
-        requestAnimationFrame(() => {
-          lastActiveRef.current = Date.now();
-          if (isIdling) setIsIdling(false);
-          isTicking = false;
-        });
-      }
+      lastActiveRef.current = Date.now();
+      setIsIdling(false);
     };
 
-    const events: Array<[keyof WindowEventMap, AddEventListenerOptions?]> = [
-      ['mousemove', { passive: true }],
-      ['scroll', { passive: true }],
-    ];
+    // Before any other listener, since menus and small windows keep some events to themselves.
+    const options = { capture: true, passive: true };
 
-    events.forEach(([e, opt]) => window.addEventListener(e, updateActivity, opt));
-    return () => events.forEach(([e, opt]) => window.removeEventListener(e, updateActivity, opt));
-  }, [isIdling]);
+    for (const type of ACTIVITY_EVENTS) window.addEventListener(type, updateActivity, options);
+    const unsubscribe = ipc.popup.onInput(updateActivity);
+
+    return () => {
+      for (const type of ACTIVITY_EVENTS) window.removeEventListener(type, updateActivity, options);
+      unsubscribe();
+    };
+  }, []);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {

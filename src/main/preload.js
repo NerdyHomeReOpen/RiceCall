@@ -120,6 +120,7 @@ const LISTEN_CHANNELS = new Set([
   'openPopup',
   'output-audio-device',
   'playSound',
+  'popup-input',
   'queueMembersSet',
   'request-sfu-diagnosis',
   'server-select',
