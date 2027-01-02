@@ -29,7 +29,7 @@ import { createApiFailureListener } from '@/main/api/failures';
 import { registerAppHandlers } from '@/main/app/electron';
 import { isInstallingUpdate, registerAppUpdateHandlers, runRequiredUpdate, runStartupUpdate } from '@/main/app-update/electron';
 import { findUpdate } from '@/main/app-update/find';
-import { AUTO_INSTANCE_FLAG, decideSecondInstance } from '@/main/instance/decide';
+import { AUTO_INSTANCE_FLAG, decideSecondInstance, findDeepLink } from '@/main/instance/decide';
 import { registerAuthHandlers, openLogin, logout } from '@/main/auth/electron';
 import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
 import { findThemeImage } from '@/main/custom-themes/images';
@@ -96,6 +96,9 @@ let _isUpdateNotified: boolean = false;
 let _updateCheckInterval: NodeJS.Timeout | null = null;
 let _lastHotKeyAt: number = 0;
 
+// The group of the last invitation link, until the page asks for it.
+let _linkedServerDisplayId: string | null = null;
+
 function getIconPath(name: string): string {
   if (IS_DEVELOPMENT) return path.join(app.getAppPath(), '..', '..', 'resources', `${name}.ico`);
   const extension = process.platform === 'win32' ? 'ico' : 'png';
@@ -110,8 +113,8 @@ async function openDeepLink(url: string) {
 
     switch (hostname) {
       case 'join':
-        const serverDisplayId = new URL(url).searchParams.get('serverDisplayId');
-        broadcast('deepLink', serverDisplayId);
+        _linkedServerDisplayId = new URL(url).searchParams.get('serverDisplayId');
+        broadcast('deep-link-waiting');
         break;
     }
 
@@ -120,6 +123,12 @@ async function openDeepLink(url: string) {
     const errorMessage = e instanceof Error ? e.message : String(e);
     new Logger('SYSTEM').error(`Error parsing deep link: ${errorMessage}`);
   }
+}
+
+export function takeDeepLink(): string | null {
+  const serverDisplayId = _linkedServerDisplayId;
+  _linkedServerDisplayId = null;
+  return serverDisplayId;
 }
 
 // In a development run the executable is Electron itself, so the script and its flags have to be passed on too.
@@ -196,13 +205,18 @@ if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
   app.on('second-instance', (_, argv) => {
-    if (_isQuitting) return app.relaunch();
+    // Otherwise it would start with the link of this run.
+    if (_isQuitting) return app.relaunch({ args: argv.slice(1) });
+
     const decision = decideSecondInstance(argv, PROFILE);
 
     if (decision.kind === 'deep-link') openDeepLink(decision.url);
     else if (decision.kind === 'open') openInstance(decision.profile);
     else openAppWindow();
   });
+
+  const url = findDeepLink(process.argv);
+  if (url) openDeepLink(url);
 }
 
 if (process.platform === 'linux') {

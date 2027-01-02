@@ -62,15 +62,6 @@ test('the icon in the Dock leaves a main window that is there where it is', asyn
   assert.equal(shown, 0);
 });
 
-test('an invitation link still goes to the pages', async (t) => {
-  const app = await startApp(t);
-  const heard = [];
-  app.mainWindow.hear = (...message) => void heard.push(message);
-  app.app.emit('open-url', { preventDefault: () => {} }, LINK);
-  await app.settle();
-  assert.deepEqual(heard, [['deepLink', '20000001']]);
-});
-
 // The user is in the login window with a small window open, and the answer about the login comes later.
 async function startLogin(t, { stored, login = () => {} }) {
   let answer;

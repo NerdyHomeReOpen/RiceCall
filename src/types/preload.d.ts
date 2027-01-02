@@ -44,6 +44,7 @@ export type IpcRendererHandlers = {
   editText: (command: Types.TextFieldCommand) => void;
   hideDisclaimerNextTime: () => void;
   showApp: () => void;
+  takeDeepLink: () => string | null;
   checkForUpdates: () => void;
   getAppUpdateState: () => Types.AppUpdateState;
   appUpdateOpenWebsite: () => void;
