@@ -9,6 +9,7 @@ const { useAttachments } = await import('@/hooks/useAttachments');
 const { ATTACHMENT_MAX_COUNT, ATTACHMENT_MAX_SIZE_BYTES } = await import('@/shared/limits');
 const fileOf = (name, size = 10) => new File([new Uint8Array(size)], name, { type: name.endsWith('.gif') ? 'image/gif' : '' });
 const REFUSED = { ok: false, error: { status: 400, message: 'message:invalid-request' } };
+const NOT_DELIVERED = { ok: true, data: { isDelivered: false } };
 const NO_ANSWER = { ok: false, error: { status: 0, message: 'message:service-unavailable' } };
 
 // The hook with a Main Service that registers every file, and a browser whose uploads the test ends.
@@ -242,20 +243,25 @@ test('a registration that fails after the message was cancelled says nothing', a
   assert.deepEqual([sending.isSent, page.dialogs()], [false, []]);
 });
 
-test('when the message is refused, every file is registered and uploaded anew', async (t) => {
-  const page = await open(t);
-  await page.add(fileOf('a.pdf'));
-  const sending = await page.send(async () => REFUSED);
-  await page.requests[0].answer(200);
+for (const [what, answer] of [
+  ['is refused', REFUSED],
+  ['is not delivered', NOT_DELIVERED],
+]) {
+  test(`when the message ${what}, every file is registered and uploaded anew`, async (t) => {
+    const page = await open(t);
+    await page.add(fileOf('a.pdf'));
+    const sending = await page.send(async () => answer);
+    await page.requests[0].answer(200);
 
-  // The refusal is explained where every refusal is.
-  assert.deepEqual([sending.isSent, page.states(), page.dialogs()], [false, ['waiting 0'], []]);
+    // The reason is told elsewhere.
+    assert.deepEqual([sending.isSent, page.states(), page.dialogs()], [false, ['waiting 0'], []]);
 
-  await page.send();
-  assert.equal(page.registrations.length, 2);
-  await page.requests[1].answer(200);
-  assert.deepEqual(page.delivered, [['a.pdf 1'], ['a.pdf 2']]);
-});
+    await page.send();
+    assert.equal(page.registrations.length, 2);
+    await page.requests[1].answer(200);
+    assert.deepEqual(page.delivered, [['a.pdf 1'], ['a.pdf 2']]);
+  });
+}
 
 test('without an answer nobody knows whether the message arrived, so the same files are sent again', async (t) => {
   const page = await open(t);

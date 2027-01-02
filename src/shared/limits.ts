@@ -37,6 +37,8 @@ export const CHANNEL_MIN_BITRATE = 1000;
 export const CHANNEL_MAX_BITRATE = 1_000_000;
 export const CHANNEL_MAX_USER_LIMIT = 999;
 export const CHANNEL_MAX_ORDER = 9999;
+export const CHANNEL_MIN_QUEUE_SECONDS = 10;
+export const CHANNEL_MAX_QUEUE_SECONDS = 3600;
 
 // A server or a user is searched by name or display ID.
 export const SEARCH_QUERY_MAX_LENGTH = 100;

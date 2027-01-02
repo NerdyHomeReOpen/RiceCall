@@ -303,7 +303,7 @@ export async function sendMemberInvitation(receiverId: Types.Member['userId'], s
   return await ipc.socket.send('sendMemberInvitation', { receiverId, serverId, preset });
 }
 
-export async function sendMessage(targetId: Types.User['userId'], preset: Pick<Types.DirectMessage, 'type' | 'content'> & { attachmentIds: string[] }): Promise<ApiResult<null>> {
+export async function sendMessage(targetId: Types.User['userId'], preset: Pick<Types.DirectMessage, 'type' | 'content'> & { attachmentIds: string[] }): Promise<ApiResult<{ isDelivered: boolean }>> {
   return await ipc.socket.send('sendDirectMessage', { targetId, preset });
 }
 
