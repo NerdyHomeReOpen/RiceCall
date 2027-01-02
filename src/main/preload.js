@@ -267,7 +267,6 @@ const ipcRendererHandlers = {
   setUpdateCheckInterval: (...args) => ipcRenderer.send('set-update-check-interval', ...args),
   setUpdateChannel: (...args) => ipcRenderer.send('set-update-channel', ...args),
   runNetworkDiagnosis: (...args) => ipcRenderer.invoke('run-network-diagnosis', ...args),
-  cancelNetworkDiagnosis: () => ipcRenderer.send('cancel-network-diagnosis'),
   requestSfuDiagnosis: () => ipcRenderer.send('request-sfu-diagnosis'),
   sfuDiagnosisResponse: (...args) => ipcRenderer.send('sfu-diagnosis-response', ...args),
   login: (...args) => ipcRenderer.invoke('auth-login', ...args),

@@ -34,12 +34,9 @@ export const memberInvitationsSlice = createSlice({
       const remove = new Set(action.payload.map((i) => `${i.serverId}`));
       state.data = state.data.filter((mi) => !remove.has(`${mi.server.serverId}`));
     },
-    clearMemberInvitations: (state) => {
-      state.data = [];
-    },
   },
 });
 
-export const { setMemberInvitations, addMemberInvitations, updateMemberInvitations, removeMemberInvitations, clearMemberInvitations } = memberInvitationsSlice.actions;
+export const { setMemberInvitations, addMemberInvitations, updateMemberInvitations, removeMemberInvitations } = memberInvitationsSlice.actions;
 
 export default memberInvitationsSlice.reducer;

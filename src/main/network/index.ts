@@ -6,9 +6,6 @@ export const networkDiagnosis = {
   run: async (params: { domains: string[]; duration?: number }): Promise<Types.FullReport | { error: string }> => {
     return await modules.default.runNetworkDiagnosis(params);
   },
-  cancel: (): void => {
-    modules.default.cancelNetworkDiagnosis();
-  },
   onProgress: (callback: (progress: Types.ProgressData) => void): (() => void) => {
     return modules.default.listen('network-diagnosis-progress', callback);
   },

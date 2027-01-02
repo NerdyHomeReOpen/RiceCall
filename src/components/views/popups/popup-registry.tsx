@@ -59,11 +59,9 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   createFriendGroup: (id, data) => <CreateFriendGroup id={id} {...data} />,
   createServer: (id, data) => <CreateServer id={id} {...data} />,
   dialogAlert: (id, data) => <Dialog id={id} iconType="ALERT" {...data} />,
-  dialogAlert2: (id, data) => <Dialog id={id} iconType="ALERT" {...data} />,
   dialogError: (id, data) => <Dialog id={id} iconType="ERROR" {...data} />,
   dialogInfo: (id, data) => <Dialog id={id} iconType="INFO" {...data} />,
   dialogSuccess: (id, data) => <Dialog id={id} iconType="SUCCESS" {...data} />,
-  dialogWarning: (id, data) => <Dialog id={id} iconType="WARNING" {...data} />,
   directMessage: (id, data) => <DirectMessage id={id} {...data} />,
   editChannelOrder: (id, data) => <EditChannelOrder id={id} {...data} />,
   editChannelName: (id, data) => <EditChannelName id={id} {...data} />,
@@ -87,7 +85,6 @@ const POPUP_NODES: { [T in Types.PopupType]: (id: string, data: Types.PopupIniti
   serverSetting: (id, data) => <ServerSetting id={id} {...data} />,
   systemSetting: (id, data) => <SystemSetting id={id} {...data} />,
   userInfo: (id, data) => <UserInfo id={id} {...data} />,
-  userSetting: (id, data) => <UserInfo id={id} {...data} />,
 };
 
 // The title of these is a name that the window finds out by itself, and empty until then.

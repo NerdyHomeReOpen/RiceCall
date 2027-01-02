@@ -24,6 +24,8 @@ jobs:
   check:
     name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    # A test that never ends would take the place of other runs for six hours.
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:

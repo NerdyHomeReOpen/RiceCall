@@ -38,16 +38,7 @@ const NotificationMenuItem: React.FC<NotificationMenuItemProps> = React.memo(({ 
       </div>
       <div className="flex gap-[5px] items-center h-[48px] pb-[10px] pl-[34px]">
         {pictures.slice(0, MAX_PICTURES).map((picture, index) => (
-          <Image
-            key={index}
-            className={icon === 'friend' ? 'border border-request-avatar-border' : ''}
-            src={picture}
-            alt="notification_image"
-            width={32}
-            height={32}
-            loading="lazy"
-            draggable="false"
-          />
+          <Image key={index} className="border border-request-avatar-border" src={picture} alt="notification_image" width={32} height={32} loading="lazy" draggable="false" />
         ))}
         {pictures.length > MAX_PICTURES && <span>...({pictures.length - MAX_PICTURES})</span>}
       </div>

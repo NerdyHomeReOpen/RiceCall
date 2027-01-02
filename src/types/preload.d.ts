@@ -94,7 +94,6 @@ export type IpcRendererHandlers = {
   setUpdateCheckInterval: (interval: number) => void;
   setUpdateChannel: (channel: string) => void;
   runNetworkDiagnosis: (params: { domains: string[]; duration?: number }) => Promise<Types.FullReport | { error: string }>;
-  cancelNetworkDiagnosis: () => void;
   requestSfuDiagnosis: () => void;
   sfuDiagnosisResponse: (info: Types.SfuDiagnosisInfo | null) => void;
   login: (formData: { account: string; password: string; isAutoLoginEnabled: boolean }) => Promise<ApiResult<{ token: string }>>;

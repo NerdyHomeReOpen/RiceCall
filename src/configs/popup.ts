@@ -46,9 +46,7 @@ export const POPUP_SIZES: Record<Types.PopupType, PopupSizeConfig> = {
   createFriendGroup: { width: 370, height: 200 },
   directMessage: { width: 532, height: 492 },
   dialogAlert: { width: 370, height: 200 },
-  dialogAlert2: { width: 370, height: 200 },
   dialogSuccess: { width: 370, height: 200 },
-  dialogWarning: { width: 370, height: 200 },
   dialogError: { width: 370, height: 200 },
   dialogInfo: { width: 370, height: 200 },
   editChannelOrder: { width: 514, height: 554 },
@@ -73,7 +71,6 @@ export const POPUP_SIZES: Record<Types.PopupType, PopupSizeConfig> = {
   serverBroadcast: { width: 468, height: 295 },
   systemSetting: { width: 610, height: 500 },
   userInfo: { width: 440, height: 630 },
-  userSetting: { width: 500, height: 700 },
 };
 
 export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
@@ -92,11 +89,9 @@ export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
   createChannel: { buttons: ['close'], hideHeader: false },
   createFriendGroup: { buttons: ['close'], hideHeader: false },
   dialogAlert: { buttons: ['close'], hideHeader: false },
-  dialogAlert2: { buttons: ['close'], hideHeader: false },
   dialogError: { buttons: ['close'], hideHeader: false },
   dialogInfo: { buttons: ['close'], hideHeader: false },
   dialogSuccess: { buttons: ['close'], hideHeader: false },
-  dialogWarning: { buttons: ['close'], hideHeader: false },
   directMessage: { buttons: ['close', 'minimize', 'maximize'], hideHeader: true },
   editChannelOrder: { buttons: ['close'], hideHeader: false },
   editChannelName: { buttons: ['close'], hideHeader: false },
@@ -120,7 +115,6 @@ export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
   serverSetting: { buttons: ['close'], hideHeader: false },
   systemSetting: { buttons: ['close'], hideHeader: false },
   userInfo: { buttons: ['close'], hideHeader: true },
-  userSetting: { buttons: ['close'], hideHeader: false },
 };
 
 export const POPUP_TITLE_KEYS: Record<Types.PopupType, string> = {
@@ -139,11 +133,9 @@ export const POPUP_TITLE_KEYS: Record<Types.PopupType, string> = {
   createChannel: 'create-channel',
   createFriendGroup: 'create-friend-group',
   dialogAlert: 'alert',
-  dialogAlert2: 'alert',
   dialogError: 'error',
   dialogInfo: 'info',
   dialogSuccess: 'success',
-  dialogWarning: 'warning',
   directMessage: 'direct-message',
   editChannelOrder: 'edit-channel-order',
   editChannelName: 'edit-channel-name',
@@ -167,7 +159,6 @@ export const POPUP_TITLE_KEYS: Record<Types.PopupType, string> = {
   serverSetting: 'server-setting',
   systemSetting: 'system-setting',
   userInfo: 'user-info',
-  userSetting: 'user-setting',
 };
 
 export const POPUP_BEHAVIORS: Record<Types.PopupType, PopupBehaviorConfig> = {
@@ -187,9 +178,7 @@ export const POPUP_BEHAVIORS: Record<Types.PopupType, PopupBehaviorConfig> = {
   createFriendGroup: { resizable: false, maximizable: false, fullscreenable: false },
   directMessage: { resizable: true, maximizable: true, fullscreenable: true },
   dialogAlert: { resizable: false, maximizable: false, fullscreenable: false },
-  dialogAlert2: { resizable: false, maximizable: false, fullscreenable: false },
   dialogSuccess: { resizable: false, maximizable: false, fullscreenable: false },
-  dialogWarning: { resizable: false, maximizable: false, fullscreenable: false },
   dialogError: { resizable: false, maximizable: false, fullscreenable: false },
   dialogInfo: { resizable: false, maximizable: false, fullscreenable: false },
   editChannelOrder: { resizable: false, maximizable: false, fullscreenable: false },
@@ -214,7 +203,6 @@ export const POPUP_BEHAVIORS: Record<Types.PopupType, PopupBehaviorConfig> = {
   serverBroadcast: { resizable: false, maximizable: false, fullscreenable: false },
   systemSetting: { resizable: false, maximizable: false, fullscreenable: false },
   userInfo: { resizable: false, maximizable: false, fullscreenable: false },
-  userSetting: { resizable: false, maximizable: false, fullscreenable: false },
 };
 
 export const POPUP_CONFIGS: Record<Types.PopupType, PopupConfig> = {
@@ -308,12 +296,6 @@ export const POPUP_CONFIGS: Record<Types.PopupType, PopupConfig> = {
     ...POPUP_HEADERS.dialogAlert,
     ...POPUP_BEHAVIORS.dialogAlert,
   },
-  dialogAlert2: {
-    size: POPUP_SIZES.dialogAlert2,
-    title: POPUP_TITLE_KEYS.dialogAlert2,
-    ...POPUP_HEADERS.dialogAlert2,
-    ...POPUP_BEHAVIORS.dialogAlert2,
-  },
   dialogError: {
     size: POPUP_SIZES.dialogError,
     title: POPUP_TITLE_KEYS.dialogError,
@@ -331,12 +313,6 @@ export const POPUP_CONFIGS: Record<Types.PopupType, PopupConfig> = {
     title: POPUP_TITLE_KEYS.dialogSuccess,
     ...POPUP_HEADERS.dialogSuccess,
     ...POPUP_BEHAVIORS.dialogSuccess,
-  },
-  dialogWarning: {
-    size: POPUP_SIZES.dialogWarning,
-    title: POPUP_TITLE_KEYS.dialogWarning,
-    ...POPUP_HEADERS.dialogWarning,
-    ...POPUP_BEHAVIORS.dialogWarning,
   },
   directMessage: {
     size: POPUP_SIZES.directMessage,
@@ -475,11 +451,5 @@ export const POPUP_CONFIGS: Record<Types.PopupType, PopupConfig> = {
     title: POPUP_TITLE_KEYS.userInfo,
     ...POPUP_HEADERS.userInfo,
     ...POPUP_BEHAVIORS.userInfo,
-  },
-  userSetting: {
-    size: POPUP_SIZES.userSetting,
-    title: POPUP_TITLE_KEYS.userSetting,
-    ...POPUP_HEADERS.userSetting,
-    ...POPUP_BEHAVIORS.userSetting,
   },
 };

@@ -6,10 +6,6 @@ export async function runNetworkDiagnosis(_params: { domains: string[]; duration
   return { error: 'Network diagnosis only available in desktop version' };
 }
 
-export function cancelNetworkDiagnosis(): void {
-  new Logger('NETWORK_DIAGNOSIS_TOOL').info(`Network diagnosis only available in desktop version`);
-}
-
 export function requestSfuDiagnosis(): void {
   new Logger('NETWORK_DIAGNOSIS_TOOL').info(`Network diagnosis only available in desktop version`);
 }

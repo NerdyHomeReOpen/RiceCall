@@ -29,11 +29,9 @@ export type PopupInitialData = {
   createFriendGroup: NoData;
   createServer: NoData;
   dialogAlert: DialogData;
-  dialogAlert2: DialogData;
   dialogError: DialogData;
   dialogInfo: DialogData;
   dialogSuccess: DialogData;
-  dialogWarning: DialogData;
   directMessage: { targetId: User['userId'] };
   editChannelName: { userId: User['userId']; serverId: Server['serverId']; channelId: Channel['channelId'] };
   editChannelOrder: { serverId: Server['serverId'] };
@@ -57,7 +55,6 @@ export type PopupInitialData = {
   serverSetting: { userId: User['userId']; serverId: Server['serverId'] };
   systemSetting: { page?: SystemSettingPage };
   userInfo: { targetId: User['userId'] };
-  userSetting: { targetId: User['userId'] };
 };
 
 export type SystemSettingPage = 'basic' | 'audio' | 'voice' | 'privacy' | 'hot-key' | 'file' | 'sound' | 'update';

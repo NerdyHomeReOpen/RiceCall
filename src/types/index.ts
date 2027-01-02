@@ -95,7 +95,7 @@ export type NotificationMenuItem = {
   label: string;
   isShown?: boolean;
   isDisabled?: boolean;
-  icon?: 'friend' | 'system';
+  icon?: 'friend';
   count?: number;
   pictures?: string[];
   onClick?: () => void;
@@ -165,11 +165,9 @@ export type PopupType =
   | 'createFriendGroup'
   | 'createServer'
   | 'dialogAlert'
-  | 'dialogAlert2'
   | 'dialogError'
   | 'dialogInfo'
   | 'dialogSuccess'
-  | 'dialogWarning'
   | 'directMessage'
   | 'editChannelName'
   | 'editChannelOrder'
@@ -192,8 +190,7 @@ export type PopupType =
   | 'serverBroadcast'
   | 'serverSetting'
   | 'systemSetting'
-  | 'userInfo'
-  | 'userSetting';
+  | 'userInfo';
 
 // Extended here because socket.io's connection events and the main process's own events never come from Main Service.
 export type ServerToClientEvents = SharedServerToClientEvents & {

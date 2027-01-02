@@ -26,12 +26,9 @@ export const friendActivitiesSlice = createSlice({
       const isMissing = (activity: Types.MyFriendActivity) => state.data.find((fa) => fa.user.userId === activity.user.userId)?.content !== activity.content;
       state.data = action.payload.filter(isMissing).concat(state.data);
     },
-    clearFriendActivities: (state) => {
-      state.data = [];
-    },
   },
 });
 
-export const { setFriendActivities, addFriendActivities, addMissingFriendActivities, clearFriendActivities } = friendActivitiesSlice.actions;
+export const { setFriendActivities, addFriendActivities, addMissingFriendActivities } = friendActivitiesSlice.actions;
 
 export default friendActivitiesSlice.reducer;
