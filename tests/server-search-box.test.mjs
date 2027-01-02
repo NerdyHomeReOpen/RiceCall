@@ -102,11 +102,48 @@ test('Enter goes to the group whose ID is in the box, not to the one of an earli
   const { type, enter, wait } = await open(t, (query) => [server(query)]);
   await type('10');
   await type('101');
+  await enter(true);
+  await wait();
+  assert.deepEqual(globalThis.enteredServers, [], 'an Enter that picks a word of an input method');
+  await enter();
+  assert.deepEqual(globalThis.enteredServers, ['server-101']);
+});
+
+test('Enter before the results are there goes to the group as soon as they are', async (t) => {
+  const { type, enter, wait } = await open(t, (query) => [server(query)]);
+  await type('10');
+  await type('101');
   await enter();
   assert.deepEqual(globalThis.enteredServers, []);
   await wait();
-  await enter(true);
-  assert.deepEqual(globalThis.enteredServers, [], 'an Enter that picks a word of an input method');
+  assert.deepEqual(globalThis.enteredServers, ['server-101']);
+});
+
+for (const [name, change] of [
+  ['goes on typing', ({ type }) => type('1012')],
+  ['comes back to the same text', async ({ type }) => (await type('1012'), await type('101'))],
+  ['clears the box', ({ find }) => act(async () => find('searchCancel').dispatch('click'))],
+]) {
+  test(`after Enter, somebody who ${name} is not taken anywhere`, async (t) => {
+    const box = await open(t, (query) => [server(query)]);
+    await box.type('10');
+    await box.type('101');
+    await box.enter();
+    await change(box);
+    await box.wait();
+    await box.wait();
+    assert.deepEqual(globalThis.enteredServers, []);
+  });
+}
+
+test('Enter counts once: a later click into the box, which searches again, takes nobody anywhere', async (t) => {
+  const { input, type, enter, wait } = await open(t, (query) => [server(query)]);
+  await type('10');
+  await type('101');
   await enter();
+  await wait();
+  await wait();
+  await act(async () => input.dispatch('focusin'));
+  await wait();
   assert.deepEqual(globalThis.enteredServers, ['server-101']);
 });

@@ -24,6 +24,10 @@ const ServerSearchBar: React.FC = React.memo(() => {
   const canSearchRef = useRef<boolean>(true);
   const inputRef = useRef<HTMLInputElement>(null);
   const queryRef = useRef<string>('');
+
+  // What Enter was pressed for before its results were there.
+  const enteredQueryRef = useRef<string | null>(null);
+
   const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
   const currentServerId = useAppSelector((state) => state.user.data.currentServerId);
   const servers = useAppSelector((state) => state.servers.data, shallowEqual);
@@ -45,6 +49,8 @@ const ServerSearchBar: React.FC = React.memo(() => {
       // The user has since typed something else, cleared the box or clicked away, which clears it.
       if (inputRef.current?.value.trim() !== query) return;
 
+      const isEntered = enteredQueryRef.current === query;
+      enteredQueryRef.current = null;
       clearSearchState();
 
       if (!result.ok) {
@@ -77,6 +83,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
       setExactMatch(exact);
       setPersonalResults(personal);
       setRelatedResults(related);
+      if (exact && isEntered) handleServerSelect(exact);
     });
 
     queryRef.current = query;
@@ -110,6 +117,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
   };
 
   const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    enteredQueryRef.current = null;
     setHasInput(!!e.target.value.trim());
     if (canSearchRef.current) searchServers(e.target.value);
   };
@@ -120,12 +128,12 @@ const ServerSearchBar: React.FC = React.memo(() => {
   };
 
   const handleSearchInputKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
-    if (e.key !== 'Enter' || e.nativeEvent.isComposing || !exactMatch) return;
+    if (e.key !== 'Enter' || e.nativeEvent.isComposing) return;
+    const query = e.currentTarget.value.trim();
 
     // The results of an earlier search stay until the next ones are there.
-    const isStillWanted = findServerByDisplayId([exactMatch], e.currentTarget.value.trim()) !== null;
-
-    if (isStillWanted) handleServerSelect(exactMatch);
+    if (exactMatch && findServerByDisplayId([exactMatch], query)) handleServerSelect(exactMatch);
+    else enteredQueryRef.current = query;
   };
 
   const handleClearSearchInputButtonClick = () => {
