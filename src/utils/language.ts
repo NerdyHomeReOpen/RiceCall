@@ -39,14 +39,14 @@ export function getFormatTimeDiff(timestamp: number): string {
     { translationKey: 'hours', seconds: 3600 },
     { translationKey: 'minutes', seconds: 60 },
     { translationKey: 'seconds', seconds: 1 },
-  ];
+  ] as const;
 
   if (absDiff > 10) {
     for (const interval of intervals) {
       const count = Math.floor(absDiff / interval.seconds);
 
       if (count >= 1) {
-        const translationKey = `${interval.translationKey}-${isFuture ? 'later' : 'ago'}`;
+        const translationKey = `${interval.translationKey}-${isFuture ? 'later' : 'ago'}` as const;
         return t(translationKey, { 0: count.toString() });
       }
     }

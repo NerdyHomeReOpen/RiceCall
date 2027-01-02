@@ -7,7 +7,8 @@ const PICTURE_QUALITY = 0.8;
 const KEPT_PICTURE_TYPES = ['image/gif', 'image/webp'];
 
 type PreparedFile = { file: Blob; fileName: string; isPicture: boolean };
-type Refusal = { refusalKey: string };
+export type AttachmentRefusal = 'attachment-program-unsupported' | 'attachment-video-unsupported' | 'attachment-too-large' | 'attachment-limit-exceeded' | 'message:invalid-file';
+type Refusal = { refusalKey: AttachmentRefusal };
 
 // Drawn anew, a picture is smaller and no longer says where it was taken.
 async function convertPicture(file: File): Promise<PreparedFile | null> {

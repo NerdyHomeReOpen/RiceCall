@@ -28,6 +28,7 @@ import { showFailure } from '@/utils/show-failure';
 import BadgeRow from './BadgeRow';
 import ServerCard from './ServerCard';
 
+type ServerListName = 'recent' | 'joined' | 'favorite';
 type UserInfoPopupProps = Types.PopupProps<'userInfo'>;
 
 // Main Service answers these three lists of anybody else, as far as they share them. The signed-in user sees all of their own groups.
@@ -289,7 +290,12 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
     </div>
   );
 
-  const renderServerList = (servers: Types.SharedServer[] | null | undefined, hiddenTipKey: string, emptyTipKey: string, renderDetails: (server: Types.SharedServer) => React.ReactNode) => {
+  const renderServerList = (
+    servers: Types.SharedServer[] | null | undefined,
+    hiddenTipKey: `hidden-${ServerListName}-servers`,
+    emptyTipKey: `no-${ServerListName}-servers`,
+    renderDetails: (server: Types.SharedServer) => React.ReactNode,
+  ) => {
     if (servers === undefined) return null;
     if (!servers) return renderTip(t(hiddenTipKey).split('\n'));
     if (!servers.length) return renderTip([t(emptyTipKey)]);

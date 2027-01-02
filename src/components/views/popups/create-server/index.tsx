@@ -108,7 +108,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
                 key={type.value}
                 className="button w-full h-[33px]"
                 onClick={() => {
-                  setServerType(type.value as Types.Server['type']);
+                  setServerType(type.value);
                   setSection(1);
                 }}
               >
@@ -138,7 +138,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
           </div>
           <div className="flex shrink-0 gap-[10px] items-center h-[25px] mt-[10px]">
             <div className="text-text-color-secondary">{t('server-type')}</div>
-            <div className="text-text-color-quaternary">{t(serverType as keyof typeof t)}</div>
+            <div className="text-text-color-quaternary">{t(serverType)}</div>
           </div>
           <div className="flex shrink-0 items-center h-[25px] mt-[17px] text-text-color-secondary">{t('server-name')}</div>
           <input name="server-name" type="text" maxLength={32} onChange={handleServerNameChange} className="field shrink-0 w-[390px] h-[24px] px-[4px]" />

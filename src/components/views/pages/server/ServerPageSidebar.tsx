@@ -33,7 +33,7 @@ const CONNECT_STATUS_POSITIONS: Record<number, string> = {
   4: 'bg-[position:-80px_0]',
 };
 
-const VIEW_MODES: Record<ChannelViewMode, { next: ChannelViewMode; label: string; icon: string }> = {
+const VIEW_MODES = {
   users: {
     next: 'collapsed',
     label: 'view-all-channel-users',
@@ -49,7 +49,7 @@ const VIEW_MODES: Record<ChannelViewMode, { next: ChannelViewMode; label: string
     label: 'view-all-channels',
     icon: "before:w-[16px] before:h-[16px] before:bg-[url('/channel/icon_mode_channel_allonly.png')] hover:before:bg-position-[-32px_0]",
   },
-};
+} as const satisfies Record<ChannelViewMode, { next: ChannelViewMode; label: string; icon: string }>;
 
 const ServerPageSidebar: React.FC = React.memo(() => {
   const { t } = useTranslation();

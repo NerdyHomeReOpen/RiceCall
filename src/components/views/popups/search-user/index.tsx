@@ -16,6 +16,7 @@ import { useAppSelector } from '@/hooks/useStore';
 
 import { showFailure } from '@/utils/show-failure';
 
+type SearchRefusal = 'user-not-found' | 'user-is-friend' | 'cannot-add-yourself';
 type SearchUserPopupProps = Types.PopupProps<'searchUser'>;
 
 const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
@@ -30,7 +31,7 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
   );
 
   const [query, setQuery] = useState<string>('');
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<SearchRefusal | null>(null);
   const canSubmit = query.trim().length > 0;
 
   const fail = (failure: ApiFailure) => {
@@ -38,7 +39,7 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
     return false;
   };
 
-  const refuse = (reason: string) => {
+  const refuse = (reason: SearchRefusal) => {
     setError(reason);
     return false;
   };
@@ -47,11 +48,11 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
     const searchResult = await ipc.api.searchUser({ query });
     if (!searchResult.ok) return fail(searchResult.error);
     const target = searchResult.data[0];
-    if (!target) return refuse(t('user-not-found'));
+    if (!target) return refuse('user-not-found');
     const friendResult = await ipc.api.fetchFriend({ userId: user.userId, targetId: target.userId });
     if (!friendResult.ok) return fail(friendResult.error);
-    if (friendResult.data?.properties.relationStatus === RelationStatus.Friend) return refuse(t('user-is-friend'));
-    if (target.userId === user.userId) return refuse(t('cannot-add-yourself'));
+    if (friendResult.data?.properties.relationStatus === RelationStatus.Friend) return refuse('user-is-friend');
+    if (target.userId === user.userId) return refuse('cannot-add-yourself');
     await openApplyFriend(user.userId, target.userId);
     return true;
   };

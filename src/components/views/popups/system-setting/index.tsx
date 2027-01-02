@@ -23,7 +23,7 @@ import VoiceSettingPage from './VoiceSettingPage';
 type SystemSettingPopupProps = Types.PopupProps<'systemSetting'>;
 
 // A tab without a page belongs to a feature that does not exist yet.
-const TABS: { title: string; page?: Types.SystemSettingPage }[] = [
+const TABS = [
   { title: 'basic-setting', page: 'basic' },
   { title: 'audio-setting', page: 'audio' },
   { title: 'voice-setting', page: 'voice' },
@@ -31,10 +31,10 @@ const TABS: { title: string; page?: Types.SystemSettingPage }[] = [
   { title: 'hot-key-setting', page: 'hot-key' },
   { title: 'file-management', page: 'file' },
   { title: 'sound-effect-setting', page: 'sound' },
-  { title: 'game-overlay' },
-  { title: 'discord-connection' },
+  { title: 'game-overlay', page: null },
+  { title: 'discord-connection', page: null },
   { title: 'update-setting', page: 'update' },
-];
+] as const satisfies readonly { title: string; page: Types.SystemSettingPage | null }[];
 
 const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, page: firstPage = 'basic' }) => {
   const { t } = useTranslation();
