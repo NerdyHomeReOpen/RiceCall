@@ -15,6 +15,7 @@ import ColorPicker from '@/components/ui/color-picker';
 import StatusDropdown from '@/components/features/status-dropdown';
 
 import { getMenuPosition } from '@/utils/menu-position';
+import { isTextField } from '@/utils/text-field';
 
 interface ContextMenuContextType {
   showContextMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => void;
@@ -219,6 +220,16 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
       document.removeEventListener('mousemove', onMouseMove);
     };
   }, [closeMenus, closeUserInfoBlock, closeBadgeInfoCard, closeColorPicker]);
+
+  // The focus would go from the field in which somebody types to the page, and what they type next would be lost.
+  useEffect(() => {
+    const onMouseDown = (e: MouseEvent) => {
+      if (e.button === 2 && isTextField(document.activeElement) && !isTextField(e.target)) e.preventDefault();
+    };
+
+    document.addEventListener('mousedown', onMouseDown);
+    return () => document.removeEventListener('mousedown', onMouseDown);
+  }, []);
 
   const contextValue = useMemo(
     () => ({
