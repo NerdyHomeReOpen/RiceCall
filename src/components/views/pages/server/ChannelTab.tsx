@@ -21,6 +21,7 @@ import UserTab from './UserTab';
 
 interface ChannelTabProps {
   channel: Types.MyChannel;
+  initialViewMode: Types.ChannelViewMode;
 }
 
 const ICON_POSITIONS: Record<string, [string, string]> = {
@@ -32,7 +33,7 @@ const ICON_POSITIONS: Record<string, [string, string]> = {
 
 const DEFAULT_ICON_POSITIONS: [string, string] = ['bg-[position:0_0]', 'bg-[position:-14px_0]'];
 
-const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
+const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, initialViewMode }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
   const { setExpandChannelHandlerRef } = useLocateMeContext();
@@ -66,7 +67,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel }) => {
 
   const onlineMembers = useAppSelector((state) => state.onlineMembers.data, shallowEqual);
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `channel-${channel.channelId}`, shallowEqual);
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [isExpanded, setIsExpanded] = useState(initialViewMode === 'users');
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
   const channelMembers = onlineMembers.filter((om) => om.currentChannelId === channel.channelId);
   const movableServerMemberIds = onlineMembers.filter((om) => om.userId !== user.userId && om.properties.effectivePermissionLevel <= permissionLevel).map((om) => om.userId);
