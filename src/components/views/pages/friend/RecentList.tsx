@@ -6,6 +6,8 @@ import { openFriendVerification } from '@/actions';
 
 import { useAppSelector } from '@/hooks/useStore';
 
+import { isMatch } from '@/utils/search';
+
 import FriendTab from './FriendTab';
 import RecentTab from './RecentTab';
 
@@ -33,7 +35,7 @@ const RecentList: React.FC<RecentListProps> = React.memo(({ query }) => {
     { tabId: 'stranger-greetings', name: t('stranger-greetings'), iconUrl: '/im/GreetDefault.png', lastAt: 0 },
   ].map<Row>(({ lastAt, ...tab }) => ({ key: tab.tabId, names: [tab.name], lastAt, node: <RecentTab {...tab} /> }));
 
-  const rows = [...people, ...fixedRows].filter(({ names }) => names.some((name) => name?.toLowerCase().includes(query.toLowerCase()))).sort((a, b) => b.lastAt - a.lastAt);
+  const rows = [...people, ...fixedRows].filter(({ names }) => isMatch(query, names)).sort((a, b) => b.lastAt - a.lastAt);
   return rows.map(({ key, node }) => <React.Fragment key={key}>{node}</React.Fragment>);
 });
 

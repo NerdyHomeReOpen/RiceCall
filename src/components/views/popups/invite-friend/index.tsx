@@ -12,6 +12,7 @@ import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
 
 import { getDefaultFriendGroup } from '@/utils/default';
+import { isMatch } from '@/utils/search';
 
 import FriendGroup from './FriendGroup';
 import FriendRow from './FriendRow';
@@ -28,7 +29,7 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, us
   const [selectedUserIds, setSelectedUserIds] = useState<Types.User['userId'][]>([]);
   const defaultFriendGroup = useMemo(() => getDefaultFriendGroup({ name: t('my-friends'), order: 0 }), [t]);
   const availableFriends = friends.filter((f) => !f.properties.isBlocked && f.properties.relationStatus === RelationStatus.Friend);
-  const listedFriends = availableFriends.filter((f) => f.name.includes(query)).sort((a, b) => a.name.localeCompare(b.name));
+  const listedFriends = availableFriends.filter((f) => isMatch(query, [f.name, f.properties.note])).sort((a, b) => a.name.localeCompare(b.name));
 
   // In the order in which they were chosen, without anyone who stopped being a friend in the meantime.
   const selectedFriends = selectedUserIds.flatMap((userId) => availableFriends.find((f) => f.userId === userId) ?? []);
