@@ -21,8 +21,9 @@ interface ContextMenuContextType {
   showContextMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => void;
   showMicContextMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.ContextMenuItem[]) => void;
   showNotificationMenu: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', items: Types.NotificationMenuItem[]) => void;
-  showUserInfoBlock: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', member: Types.OnlineMember) => void;
-  showBadgeInfoCard: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', badge: Types.User['badges'][number]) => void;
+  // Both give the function that closes the card, as long as it is the one that is shown.
+  showUserInfoBlock: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', member: Types.OnlineMember) => () => void;
+  showBadgeInfoCard: (x: number, y: number, position: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', badge: Types.User['badges'][number]) => () => void;
   showEmojiPicker: (
     x: number,
     y: number,
@@ -107,7 +108,9 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
   }, []);
 
   const showUserInfoBlock = useCallback((x: number, y: number, direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', member: Types.OnlineMember) => {
-    setUserInfo(<UserInfoCard x={x} y={y} direction={direction} member={member} />);
+    const card = <UserInfoCard x={x} y={y} direction={direction} member={member} />;
+    setUserInfo(card);
+    return () => setUserInfo((shown) => (shown === card ? null : shown));
   }, []);
 
   const closeBadgeInfoCard = useCallback(() => {
@@ -115,7 +118,9 @@ const ContextMenuProvider = ({ children }: ContextMenuProviderProps): React.JSX.
   }, []);
 
   const showBadgeInfoCard = useCallback((x: number, y: number, direction: 'left-top' | 'left-bottom' | 'right-top' | 'right-bottom', badge: Types.User['badges'][number]) => {
-    setBadgeInfo(<BadgeInfoCard x={x} y={y} direction={direction} badge={badge} />);
+    const card = <BadgeInfoCard x={x} y={y} direction={direction} badge={badge} />;
+    setBadgeInfo(card);
+    return () => setBadgeInfo((shown) => (shown === card ? null : shown));
   }, []);
 
   const closeEmojiPicker = useCallback(() => {

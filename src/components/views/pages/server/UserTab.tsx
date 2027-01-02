@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo } from 'react';
 import { shallowEqual } from 'react-redux';
 
 import type * as Types from '@/types';
@@ -11,6 +11,7 @@ import { openDirectMessage } from '@/actions';
 import { useContextMenu } from '@/providers/ContextMenu';
 import { useWebRTC } from '@/providers/WebRTC';
 
+import { useHoverCard } from '@/hooks/useHoverCard';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useMemberContextMenu } from '@/hooks/context-menus/useMemberContextMenu';
 
@@ -27,7 +28,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   const { showContextMenu, showUserInfoBlock } = useContextMenu();
   const { muteUser, unmuteUser } = useWebRTC();
   const dispatch = useAppDispatch();
-  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const cardHover = useHoverCard(({ right, top }) => showUserInfoBlock(right, top, 'right-bottom', member));
 
   const user = useAppSelector(
     (state) => ({
@@ -115,22 +116,6 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
     showContextMenu(x, y, 'right-bottom', buildContextMenu());
   };
 
-  const handleTabMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
-    e.preventDefault();
-    e.stopPropagation();
-    const { right: x, top: y } = e.currentTarget.getBoundingClientRect();
-    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-
-    hoverTimerRef.current = setTimeout(() => {
-      showUserInfoBlock(x, y, 'right-bottom', member);
-    }, 200);
-  };
-
-  const handleTabMouseLeave = () => {
-    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    hoverTimerRef.current = null;
-  };
-
   const getNameClass = () => {
     if (hasVip) return 'text-text-vip-name';
     if (member.properties.nickname) return 'text-text-nickname';
@@ -143,8 +128,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
       className={`user-info-card-container channel-item h-[24px] text-shadow-[0_1px_var(--text-shadow-light)] ${isSelected ? 'selected' : ''}`}
       onClick={handleTabClick}
       onDoubleClick={handleTabDoubleClick}
-      onMouseEnter={handleTabMouseEnter}
-      onMouseLeave={handleTabMouseLeave}
+      {...cardHover}
       draggable={isDraggable}
       onDragStart={handleTabDragStart}
       onContextMenu={handleTabContextMenu}
