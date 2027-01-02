@@ -9,9 +9,9 @@ import * as ipc from '@/main/ipc';
 
 import { createServer, openImageCropper, openAlertDialog } from '@/actions';
 
-import { MAX_FILE_SIZE, SERVER_TYPES, DEFAULT_SERVER_AVATAR_URL } from '@/constants';
+import { SERVER_TYPES, DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
-import { SERVER_SLOGAN_MAX_LENGTH, getOwnedServerMaxCount } from '@/shared/limits';
+import { IMAGE_MAX_SIZE_BYTES, SERVER_SLOGAN_MAX_LENGTH, getOwnedServerMaxCount } from '@/shared/limits';
 
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
@@ -50,8 +50,8 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
     if (!image || isUploading) return;
 
     openImageCropper(image, async (imageUint8Array) => {
-      if (imageUint8Array.length > MAX_FILE_SIZE) {
-        openAlertDialog('image-too-large', { '0': '5MB' }, () => {});
+      if (imageUint8Array.length > IMAGE_MAX_SIZE_BYTES) {
+        openAlertDialog('image-too-large', {}, () => {});
         return;
       }
 

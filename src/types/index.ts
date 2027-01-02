@@ -17,7 +17,7 @@ import type {
   QueueMemberEntry,
   RecommendServer,
 } from '@/shared/entities';
-import type { ClientToServerEvents, ServerToClientEvents as SharedServerToClientEvents } from '@/shared/main-service-socket';
+import type { ClientToServerEvents, ServerToClientEvents } from '@/shared/main-service-socket';
 import type { Locale } from '@/shared/locales';
 
 // A queue slot joined with the online member in it; the App builds it, Main Service sends only the slots.
@@ -193,7 +193,7 @@ export type PopupType =
   | 'userInfo';
 
 // Extended here because socket.io's connection events and the main process's own events never come from Main Service.
-export type ServerToClientEvents = SharedServerToClientEvents & {
+export type AppSocketEvents = ServerToClientEvents & {
   connect: () => void;
   disconnect: () => void;
   heartbeat: (...args: { seq: number; latency: number }[]) => void;

@@ -142,4 +142,4 @@ export const PLAIN_REFUSALS: string[] = [
 // useSFUTransport writes about these itself, and less the longer a break lasts.
 export const NO_LOG_EMIT_EVENTS: (keyof Types.SocketRequests)[] = ['createSfuTransport', 'connectSfuTransport', 'createSfuProducer', 'createSfuConsumer'];
 
-export const NO_LOG_ON_EVENTS: (keyof Types.ServerToClientEvents)[] = ['queueMembersSet', 'serverOnlineMemberUpdate'];
+export const NO_LOG_ON_EVENTS: (keyof Types.AppSocketEvents)[] = ['queueMembersSet', 'serverOnlineMemberUpdate'];

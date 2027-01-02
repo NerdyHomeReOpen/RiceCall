@@ -24,7 +24,7 @@ export const socket = {
     const results = await Promise.all(parts.map((part) => modules.default.socketSend(event, part as typeof payload)));
     return results.find((result) => !result.ok) ?? results[0] ?? { ok: true, data: null };
   },
-  on: <T extends keyof Types.ServerToClientEvents>(event: T, callback: (...args: Parameters<Types.ServerToClientEvents[T]>) => ReturnType<Types.ServerToClientEvents[T]>): (() => void) => {
+  on: <T extends keyof Types.AppSocketEvents>(event: T, callback: (...args: Parameters<Types.AppSocketEvents[T]>) => ReturnType<Types.AppSocketEvents[T]>): (() => void) => {
     return modules.default.listen(event, callback);
   },
   emit: async <T extends keyof Types.SocketRequests>(event: T, payload: Parameters<Types.SocketRequests[T]>[0]): Promise<ApiResult<ReturnType<Types.SocketRequests[T]>>> => {

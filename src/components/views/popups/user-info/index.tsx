@@ -10,7 +10,9 @@ import * as ipc from '@/main/ipc';
 
 import { openImageCropper, openAlertDialog, editUser, openApplyFriend, openDirectMessage } from '@/actions';
 
-import { MAX_FILE_SIZE, DEFAULT_USER_AVATAR_URL } from '@/constants';
+import { DEFAULT_USER_AVATAR_URL } from '@/constants';
+
+import { IMAGE_MAX_SIZE_BYTES } from '@/shared/limits';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -142,8 +144,8 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
       openImageCropper(image, async (imageUint8Array) => {
         isUploadingRef.current = true;
 
-        if (imageUint8Array.length > MAX_FILE_SIZE) {
-          openAlertDialog('image-too-large', { '0': '5MB' }, () => {});
+        if (imageUint8Array.length > IMAGE_MAX_SIZE_BYTES) {
+          openAlertDialog('image-too-large', {}, () => {});
           isUploadingRef.current = false;
           return;
         }

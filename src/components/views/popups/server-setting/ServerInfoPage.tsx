@@ -8,9 +8,9 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog, openImageCropper } from '@/actions';
 
-import { DEFAULT_SERVER_AVATAR_URL, MAX_FILE_SIZE } from '@/constants';
+import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
-import { SERVER_DESCRIPTION_MAX_LENGTH, SERVER_SLOGAN_MAX_LENGTH } from '@/shared/limits';
+import { IMAGE_MAX_SIZE_BYTES, SERVER_DESCRIPTION_MAX_LENGTH, SERVER_SLOGAN_MAX_LENGTH } from '@/shared/limits';
 
 import { Env } from '@/utils/env';
 import { showFailure } from '@/utils/show-failure';
@@ -41,8 +41,8 @@ const ServerInfoPage: React.FC<ServerInfoPageProps> = React.memo(({ isVisible, s
     if (!file || isUploading) return;
 
     openImageCropper(file, async (imageUint8Array) => {
-      if (imageUint8Array.length > MAX_FILE_SIZE) {
-        openAlertDialog('image-too-large', { '0': '5MB' }, () => {});
+      if (imageUint8Array.length > IMAGE_MAX_SIZE_BYTES) {
+        openAlertDialog('image-too-large', {}, () => {});
         return;
       }
 

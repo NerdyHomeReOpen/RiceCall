@@ -10,7 +10,7 @@ import { getTokenUserId } from '@/utils/token';
 // Every member of a large group, over a slow connection.
 const MEMBER_LIST_OPTIONS = { timeoutMs: 60_000, isTimeoutFinal: true };
 
-type UploadImageParams = {
+export type UploadImageParams = {
   folder: string;
   imageName: string;
   imageUint8Array: Uint8Array;
