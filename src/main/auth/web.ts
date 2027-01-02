@@ -35,7 +35,7 @@ export async function login({ isAutoLoginEnabled, ...formData }: { account: stri
   if (result.ok) {
     loginToken.start(result.data.token, isAutoLoginEnabled);
     setToken(result.data.token);
-    window.location.href = '/';
+    window.location.replace('/');
   } else {
     emitApiFailure(result.error);
   }

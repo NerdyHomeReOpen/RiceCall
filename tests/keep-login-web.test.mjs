@@ -235,3 +235,16 @@ test('a refused login does not drop the one that another tab stored meanwhile', 
   await tab.answer(...accept('renewed'));
   assert.equal(tab.page.sentTo, '/');
 });
+
+test('Back leads neither to the login page after a login, nor to the home page after a logout', async (t) => {
+  const tab = openTab(t);
+  const loginPage = await tab.load('/auth');
+  void loginPage.main.login({ account: 'somebody', password: 'a password', isAutoLoginEnabled: false });
+  await tab.settle();
+  await tab.answer(...accept('by-hand'));
+  assert.deepEqual([loginPage.sentTo, loginPage.isReplaced], ['/', true]);
+  const home = await tab.follow();
+  await tab.answer(...accept('by-hand'));
+  await home.main.logout();
+  assert.deepEqual([home.sentTo, home.isReplaced], ['/auth', true]);
+});
