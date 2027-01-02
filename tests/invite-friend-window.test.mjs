@@ -52,7 +52,7 @@ test('a search keeps the friends that were chosen before', async (t) => {
 test('a search finds names and notes, in upper and lower case', async (t) => {
   const invitation = await openInvitation(t, [friend('Ann'), friend('Ben', null, 'Brother'), friend('Cid')]);
 
-  for (const [query, found] of Object.entries({ ann: ['Ann'], BROTHER: ['Brother (Ben)'], ben: ['Brother (Ben)'], nobody: [] })) {
+  for (const [query, found] of Object.entries({ 'ann': ['Ann'], ' ann ': ['Ann'], 'BROTHER': ['Brother (Ben)'], 'ben': ['Brother (Ben)'], 'nobody': [] })) {
     await invitation.write('query', query);
     const [list] = invitation.all((node) => node.attributes['data-list'] === 'friends');
     assert.deepEqual(invitation.all((node) => node.attributes.class?.includes('invite-row'), list).map(textOf), found, query);

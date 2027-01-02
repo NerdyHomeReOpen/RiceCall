@@ -7,6 +7,8 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { USER_SIGNATURE_MAX_LENGTH } from '@/shared/limits';
+
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
@@ -107,7 +109,7 @@ const FriendPageHeader: React.FC = React.memo(() => {
           ref={signatureInputRef}
           className="z-1 w-full h-full leading-[14px] resize-none empty:before:block empty:before:pointer-events-none empty:before:content-[attr(data-placeholder-text)]"
           defaultValue={user.signature}
-          maxLength={100}
+          maxLength={USER_SIGNATURE_MAX_LENGTH}
           placeholder={t('signature-placeholder')}
           onBlur={handleSignatureInputBlur}
           onKeyDown={handleSignatureInputKeyDown}

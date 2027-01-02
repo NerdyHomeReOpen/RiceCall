@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
+import { CHANNEL_PASSWORD_MAX_LENGTH } from '@/shared/limits';
+
 interface AccessPermissionPageProps {
   isVisible: boolean;
   channel: Types.MyChannel | null;
@@ -43,7 +45,7 @@ const AccessPermissionPage: React.FC<AccessPermissionPageProps> = React.memo(({ 
               type="text"
               className="field w-[300px] max-w-full h-[23px]"
               value={channel?.password ?? ''}
-              maxLength={4}
+              maxLength={CHANNEL_PASSWORD_MAX_LENGTH}
               placeholder={t('require-password-placeholder')}
               onChange={handlePasswordChange}
               readOnly={isReadOnly}

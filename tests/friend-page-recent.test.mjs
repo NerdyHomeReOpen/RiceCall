@@ -143,7 +143,7 @@ test('a double click opens the private chat, and the right button the menu of a 
 test('the search box finds names and notes', async (t) => {
   const page = await openRecentTab(t, { friends: [chat('Ann', 3), chat('Ben', 2, { properties: { note: 'Brother' } }), chat('Cid', 1)] });
 
-  for (const [query, found] of Object.entries({ ANN: ['Ann'], brother: ['Brother (Ben)'], ben: ['Brother (Ben)'], c: ['Cid', 'friend-verification'] })) {
+  for (const [query, found] of Object.entries({ 'ANN': ['Ann'], ' ann ': ['Ann'], 'brother': ['Brother (Ben)'], 'ben': ['Brother (Ben)'], 'c': ['Cid', 'friend-verification'] })) {
     await page.write('query', query);
     assert.deepEqual(order(page), found, query);
   }
@@ -155,7 +155,7 @@ test('the search box finds names and notes in the list of friends too', async (t
   const page = await draw(t, createElement(FriendPageSidebar));
   const found = () => ['Ann', 'Ben', 'Cid'].filter((name) => page.text().includes(name));
 
-  for (const [query, names] of Object.entries({ ANN: ['Ann'], brother: ['Ben'], ben: ['Ben'], nobody: [] })) {
+  for (const [query, names] of Object.entries({ 'ANN': ['Ann'], ' ann ': ['Ann'], 'brother': ['Ben'], 'ben': ['Ben'], 'nobody': [] })) {
     await page.write('query', query);
     assert.deepEqual(found(), names, query);
   }

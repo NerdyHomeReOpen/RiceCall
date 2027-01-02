@@ -1,6 +1,6 @@
 import { ipcMain } from 'electron';
 
-import { broadcast, checkForUpdates, createPopup, showApp, store, takeDeepLink } from '@/main/electron';
+import { broadcast, checkForUpdates, createPopup, quitApp, showApp, store } from '@/main/electron';
 
 export function registerAppHandlers(): void {
   ipcMain.on('hide-disclaimer-next-time', () => {
@@ -11,8 +11,8 @@ export function registerAppHandlers(): void {
     showApp();
   });
 
-  ipcMain.on('take-deep-link', (event) => {
-    event.returnValue = takeDeepLink();
+  ipcMain.on('exit', () => {
+    void quitApp();
   });
 
   ipcMain.on('server-select', (_, data: { serverDisplayId: string; serverId: string; sentAt: number }) => {

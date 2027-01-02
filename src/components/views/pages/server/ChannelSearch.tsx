@@ -8,6 +8,7 @@ import { useEscapeKey } from '@/hooks/useEscapeKey';
 import { useAppSelector } from '@/hooks/useStore';
 
 import { getChannelDisplayName } from '@/utils/language';
+import { isSearchMatch } from '@/utils/search';
 
 import PopupHeader from '@/components/layout/popup-header';
 
@@ -37,16 +38,13 @@ const ChannelSearch: React.FC<ChannelSearchProps> = React.memo(({ scope, onScope
   const deferredQuery = useDeferredValue(query);
 
   const results = useMemo(() => {
-    const keyword = deferredQuery.trim().toLowerCase();
-    const isMatch = (...texts: (string | null)[]) => texts.some((text) => text?.toLowerCase().includes(keyword));
-
     if (selectedTab === 'channel-name') {
       const sortedChannels = [...channels].sort((a, b) => a.order - b.order);
 
       return sortedChannels
         .filter((channel) => !channel.categoryId)
         .flatMap((channel) => [channel, ...sortedChannels.filter((other) => other.categoryId === channel.channelId)])
-        .filter((channel) => isMatch(getChannelDisplayName(channel, t)))
+        .filter((channel) => isSearchMatch([getChannelDisplayName(channel, t)], deferredQuery))
         .map((channel) => (
           <div key={channel.channelId} className="channel-item channel-search-result" onClick={() => onChannelSelect(channel)}>
             <div className="truncate">{getChannelDisplayName(channel, t)}</div>
@@ -57,7 +55,7 @@ const ChannelSearch: React.FC<ChannelSearchProps> = React.memo(({ scope, onScope
     return onlineMembers
       .filter((member) => selectedTab === 'all-channel' || member.currentChannelId === currentChannelId)
       .filter((member) => !isAdminsOnly || member.properties.effectivePermissionLevel >= Permission.ChannelMod)
-      .filter((member) => isMatch(member.properties.nickname, member.name, member.displayId))
+      .filter((member) => isSearchMatch([member.properties.nickname, member.name, member.displayId], deferredQuery))
       .map((member) => (
         <div key={member.userId} className="channel-item channel-search-result" onClick={() => onMemberSelect(member)}>
           <div className={`permission-${member.gender} permission-lv-${member.properties.effectivePermissionLevel}`} />

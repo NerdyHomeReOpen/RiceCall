@@ -31,9 +31,9 @@ import { AUTO_INSTANCE_FLAG, decideSecondInstance, findDeepLink } from '@/main/i
 import { registerAuthHandlers, openLogin, logout } from '@/main/auth/electron';
 import { registerCustomThemesHandlers } from '@/main/custom-themes/electron';
 import { findThemeImage } from '@/main/custom-themes/images';
+import { registerDeepLinkHandlers } from '@/main/deep-link/electron';
 import { registerDiscordRPCHandlers, configureDiscordRPC, clearDiscordPresence } from '@/main/discord/electron';
 import { registerEnvHandlers } from '@/main/env/electron';
-import { registerErrorHandlers } from '@/main/error/electron';
 import { loadMainLocale, registerI18nHandlers } from '@/main/i18n/electron';
 import { registerLogHandlers } from '@/main/log/electron';
 import { registerNetworkHandlers } from '@/main/network/electron';
@@ -47,6 +47,7 @@ import { convertDefaultFontSize } from '@/main/system-settings/default-font-size
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTextFieldHandlers } from '@/main/text-field/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
+import { registerWebRTCHandlers } from '@/main/webrtc/electron';
 import { createWindow } from '@/main/window/create-window';
 import { isWindowMaximized, maximizeWindow, registerWindowHandlers, reportMaximizedState } from '@/main/window/electron';
 import { YOUTUBE_EMBED_FILTER, createEmbedRefererListener } from '@/main/window/embed-referer';
@@ -742,9 +743,9 @@ app.on('ready', async () => {
   registerAppHandlers();
   registerAuthHandlers();
   registerCustomThemesHandlers();
+  registerDeepLinkHandlers();
   registerDiscordRPCHandlers();
   registerEnvHandlers();
-  registerErrorHandlers();
   registerI18nHandlers();
   registerLogHandlers();
   registerNetworkHandlers();
@@ -755,6 +756,7 @@ app.on('ready', async () => {
   registerSystemHandlers();
   registerTextFieldHandlers();
   registerTrayHandlers();
+  registerWebRTCHandlers();
   registerWindowHandlers();
   registerAppUpdateHandlers();
 
@@ -771,10 +773,6 @@ app.on('ready', async () => {
 
   if (isStartupUpdateSkipped) openApp();
   else runStartupUpdate(openApp);
-
-  ipcMain.on('exit', () => {
-    void quitApp();
-  });
 });
 
 app.on('before-quit', (event) => {

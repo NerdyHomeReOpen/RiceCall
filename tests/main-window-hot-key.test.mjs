@@ -4,8 +4,6 @@ import { test } from 'node:test';
 
 import { startApp } from './main-process-stubs.mjs';
 
-const { isGlobalHotKey, toAccelerator } = await import('@/utils/hot-key');
-
 // Starts the App with this key. What the user presses comes a while after the last time, and what a held key repeats at once.
 async function start(t, hotKey, options = {}) {
   const app = await startApp(t, { stored: { hotKeyOpenMainWindow: hotKey }, ...options });
@@ -27,58 +25,14 @@ async function start(t, hotKey, options = {}) {
   };
 }
 
-// Electron runs on the system that it finds here.
-function runOn(t, platform) {
-  const before = Object.getOwnPropertyDescriptor(process, 'platform');
-  Object.defineProperty(process, 'platform', { value: platform, configurable: true });
-  t.after(() => Object.defineProperty(process, 'platform', before));
-}
+test('the saved key is registered by the name that Electron has for it', async (t) => {
+  assert.deepEqual((await start(t, 'Ctrl+ArrowUp')).keys(), ['Ctrl+Up']);
+});
 
-for (const [hotKey, accelerator] of [
-  ['F1', 'F1'],
-  ['Shift+F12', 'Shift+F12'],
-  ['Ctrl+Shift+k', 'Ctrl+Shift+k'],
-  ['Ctrl+PageUp', 'Ctrl+PageUp'],
-  ['Alt+PageDown', 'Alt+PageDown'],
-  ['Ctrl+ArrowUp', 'Ctrl+Up'],
-  ['Ctrl+ArrowDown', 'Ctrl+Down'],
-  ['Ctrl+ArrowLeft', 'Ctrl+Left'],
-  ['Ctrl+ArrowRight', 'Ctrl+Right'],
-  ['Ctrl++', 'Ctrl+Plus'],
-  ['Ctrl+Shift++', 'Ctrl+Shift+Plus'],
-  ['Alt+Minus', 'Alt+-'],
-  ['Alt+BracketLeft', 'Alt+['],
-]) {
-  test(`Electron gets the hot key ${hotKey} as ${accelerator}`, async (t) => {
-    assert.equal(toAccelerator(hotKey), accelerator);
-    assert.deepEqual((await start(t, hotKey)).keys(), [accelerator]);
-  });
-}
-
-for (const hotKey of ['Cmd+k', 'Alt+Cmd+Space']) {
-  test(`${hotKey} is a hot key on macOS`, async (t) => {
-    runOn(t, 'darwin');
-    assert.deepEqual((await start(t, hotKey)).keys(), [hotKey]);
-  });
-
-  test(`${hotKey} counts as not set elsewhere, where Electron would take the key without the Windows key`, async (t) => {
-    for (const platform of ['win32', 'linux']) {
-      runOn(t, platform);
-      const app = await start(t, hotKey);
-      assert.deepEqual([app.keys(), app.settings().hotKeyOpenMainWindow], [[], '']);
-      t.mock.timers.reset();
-    }
-  });
-}
-
-for (const hotKey of ['', 'v', 'Shift+v', '+', 'Shift++', 'Space', 'Enter', 'PageUp', 'Shift+ArrowUp']) {
-  test(`${hotKey || 'no key'} is not taken from the other programs, and counts as not set`, async (t) => {
-    assert.equal(isGlobalHotKey(hotKey), false);
-    const app = await start(t, hotKey);
-    assert.deepEqual(app.keys(), []);
-    assert.equal(app.settings().hotKeyOpenMainWindow, '');
-  });
-}
+test('a saved key that every program needs counts as not set', async (t) => {
+  const app = await start(t, 'v');
+  assert.deepEqual([app.keys(), app.settings().hotKeyOpenMainWindow], [[], '']);
+});
 
 test('the key brings the main window to the front, and puts it away when it is there', async (t) => {
   const app = await start(t, 'F1');

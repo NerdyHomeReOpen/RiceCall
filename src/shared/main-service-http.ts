@@ -60,7 +60,8 @@ export type MainServiceHttp = {
   '/account/web-login': Post<{ account: string; password: string }, LoginResult>;
   '/account/register': Post<{ account: string; password: string; name: string; email: string; locale?: string }, { account: string }>;
   '/account/password-forget/send': Post<{ account: string; locale?: string }, null>;
-  '/account/password/change': Post<{ code?: string; password: string }, null>;
+  // The code from the mail, or the present password of whoever is signed in.
+  '/account/password/change': Post<{ code: string; password: string } | { currentPassword: string; password: string }, null>;
   '/account/email-reset/send': Post<{ locale?: string }, string | null>;
   '/account/email-verification/send': Post<{ code: string; email: string; locale?: string }, null>;
   '/account/email/change': Post<{ code: string; email: string }, null>;

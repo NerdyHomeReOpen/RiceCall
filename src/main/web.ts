@@ -127,10 +127,6 @@ export function getSystemLocale(): Types.Locale {
   return pickLocale(navigator.languages?.length ? navigator.languages : [navigator.language]);
 }
 
-export function exit(): void {
-  window.close();
-}
-
 export function listen<A extends unknown[]>(channel: string, listener: (...args: A) => void): () => void {
   eventEmitter.on(channel, listener as (...args: unknown[]) => void);
   return () => eventEmitter.removeListener(channel, listener as (...args: unknown[]) => void);
@@ -163,24 +159,17 @@ export function getInitialData(): null {
   return null;
 }
 
-export async function enableLoopbackAudio(): Promise<void> {
-  return;
-}
-
-export async function disableLoopbackAudio(): Promise<void> {
-  return;
-}
-
 export * from '@/main/accounts/web';
 export * from '@/main/api/web';
 export * from '@/main/app/web';
 export * from '@/main/app-update/web';
 export * from '@/main/auth/web';
 export * from '@/main/custom-themes/web';
+export * from '@/main/deep-link/web';
 export * from '@/main/discord/web';
 export * from '@/main/env/web';
-export * from '@/main/error/web';
 export * from '@/main/i18n/web';
+export * from '@/main/loopback-audio/web';
 export * from '@/main/network/web';
 export * from '@/main/popup/web';
 export * from '@/main/record/web';
@@ -189,6 +178,7 @@ export * from '@/main/system-settings/web';
 export * from '@/main/store-state/web';
 export * from '@/main/text-field/web';
 export * from '@/main/tray/web';
+export * from '@/main/webrtc/web';
 export * from '@/main/window/web';
 export { eventEmitter };
 

@@ -5,7 +5,7 @@ import type * as Types from '@/types';
 export const SYSTEM_FONT_LIST = ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'Helvetica Neue', 'Arial', 'Noto Sans TC', 'Microsoft JhengHei', 'Heiti TC', 'LiHei Pro', 'sans-serif'];
 
 // A font has a name of its own, only the one of the system is translated.
-export const FONT_LIST: ({ label: string; value: string } | { translationKey: string; value: string })[] = [
+export const FONT_LIST = [
   {
     translationKey: 'default-font',
     value: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans TC", "Microsoft JhengHei", "Heiti TC", "LiHei Pro", sans-serif',
@@ -78,26 +78,24 @@ export const FONT_LIST: ({ label: string; value: string } | { translationKey: st
     label: '標楷體 (KaiTi)',
     value: '"KaiTi", "BiauKai", "DFKai-SB", serif',
   },
-];
+] as const satisfies readonly ({ label: string; value: string } | { translationKey: string; value: string })[];
 
 export const CONNECT_SERVER_FAILURE: ApiFailure = { status: 0, message: 'message:connect-server-failed' };
 export const SHAKE_COOLDOWN = 3 * 1000;
 export const MAX_BROADCAST_LENGTH = 300;
-
-// Main Service refuses a longer search for groups or users.
-export const SEARCH_QUERY_MAX_LENGTH = 100;
-
 export const ALLOWED_MESSAGE_KEYS = ['guest-send-an-external-link', 'message:send-shake-window', 'message:receive-shake-window'];
 export const STATUS_OPTIONS: Types.User['status'][] = ['online', 'dnd', 'idle', 'gn'];
 
-export const VOICE_MODES: { voiceMode: Types.Channel['voiceMode']; translationKey: string }[] = [
+export const VOICE_MODES = [
   { voiceMode: 'free', translationKey: 'free-speech' },
   { voiceMode: 'admin', translationKey: 'admin-speech' },
   { voiceMode: 'queue', translationKey: 'queue-speech' },
-];
+] as const satisfies readonly { voiceMode: Types.Channel['voiceMode']; translationKey: string }[];
+
+type TableField = { translationKey: string; key: string; minWidth: number };
 
 // The widths of a list in the group and channel settings add up to the width of its box.
-export const MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
+export const MEMBER_MANAGEMENT_TABLE_FIELDS = [
   {
     translationKey: 'nickname',
     key: 'name',
@@ -118,9 +116,9 @@ export const MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: stri
     key: 'joinedAt',
     minWidth: 108,
   },
-];
+] as const satisfies readonly TableField[];
 
-export const MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
+export const MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS = [
   {
     translationKey: 'nickname',
     key: 'name',
@@ -136,9 +134,9 @@ export const MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS: { translationKey: strin
     key: 'sentAt',
     minWidth: 90,
   },
-];
+] as const satisfies readonly TableField[];
 
-export const BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key: string; minWidth: number }[] = [
+export const BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS = [
   {
     translationKey: 'nickname',
     key: 'name',
@@ -149,16 +147,18 @@ export const BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key
     key: 'serverBlockedUntil',
     minWidth: 233,
   },
-];
+] as const satisfies readonly TableField[];
+
+export type SettingListField = (typeof MEMBER_MANAGEMENT_TABLE_FIELDS | typeof MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS | typeof BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS)[number];
 
 export const ANNOUNCEMENT_SLIDE_INTERVAL = 8000;
 export const REFRESH_REGION_INFO_INTERVAL = 1000 * 60 * 10;
 export const MESSAGE_VIEWER_DEVIATION = 100;
 
-export const ENVIRONMENT_OPTIONS: { translationKey: string; value: 'prod' | 'dev' }[] = [
+export const ENVIRONMENT_OPTIONS = [
   { translationKey: 'prod-server', value: 'prod' },
   { translationKey: 'test-server', value: 'dev' },
-];
+] as const satisfies readonly { translationKey: string; value: 'prod' | 'dev' }[];
 
 export const KICK_TIME_UNITS = {
   seconds: { translationKey: 'second', maxTime: 60, durationMs: 1000 },
@@ -167,7 +167,7 @@ export const KICK_TIME_UNITS = {
   days: { translationKey: 'day', maxTime: 30, durationMs: 24 * 60 * 60 * 1000 },
   month: { translationKey: 'month', maxTime: 12, durationMs: 30 * 24 * 60 * 60 * 1000 },
   years: { translationKey: 'year', maxTime: 100, durationMs: 12 * 30 * 24 * 60 * 60 * 1000 },
-};
+} as const;
 
 export const KICK_REASON_OPTIONS = [
   { translationKey: 'reason-spam', value: 'spam' },
@@ -175,15 +175,15 @@ export const KICK_REASON_OPTIONS = [
   { translationKey: 'reason-harassment', value: 'harassment' },
   { translationKey: 'reason-inappropriate-content', value: 'inappropriate-content' },
   { translationKey: 'reason-other', value: 'other' },
-];
+] as const;
 
 export const KICK_REASON_OTHER_MAX_LENGTH = 20;
 
-export const SERVER_TYPES: { translationKey: string; value: Types.Server['type'] }[] = [
+export const SERVER_TYPES = [
   { translationKey: 'game', value: 'game' },
   { translationKey: 'entertainment', value: 'entertainment' },
   { translationKey: 'other', value: 'other' },
-];
+] as const satisfies readonly { translationKey: string; value: Types.Server['type'] }[];
 
 export const DEFAULT_FONT_SIZE = 12;
 
