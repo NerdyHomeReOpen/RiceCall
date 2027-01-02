@@ -328,8 +328,9 @@ test('the menu that moves a friend to another group shows the names of the group
   assert.deepEqual(groups().childNodes.at(-1).childNodes.map(textOf), NAMES);
 });
 
-for (const menuName of ['showContextMenu', 'showMicContextMenu']) {
-  test(`${menuName}: a label is a translation key unless the item says that it is a name`, async (t) => {
+// Taken for a key, the first would become another text, and the second would lose what stands before the colon.
+for (const menuName of ['showContextMenu', 'showMicContextMenu', 'showNotificationMenu']) {
+  test(`${menuName}: an entry shows its text as it is`, async (t) => {
     let menu;
 
     const Screen = () => {
@@ -338,13 +339,9 @@ for (const menuName of ['showContextMenu', 'showMicContextMenu']) {
     };
 
     const container = await show(t, createElement(Screen));
-
-    const items = [
-      { id: 'key', label: 'confirm' },
-      { id: 'name', label: 'confirm', isLabelLiteral: true },
-    ];
-
+    const texts = ['confirm', 'Now:confirm'];
+    const items = texts.map((label) => ({ id: label, label }));
     await perform(() => menu[menuName](0, 0, 'right-bottom', items));
-    assert.equal(textOf(container), '確定confirm');
+    assert.equal(textOf(container), texts.join(''));
   });
 }

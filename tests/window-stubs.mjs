@@ -1,5 +1,6 @@
 // Draws the small windows of the App in Node, for tests that click through them.
 import { registerHooks } from 'node:module';
+import i18next from 'i18next';
 import { act, createElement } from 'react';
 
 import { Node, document } from './dom-stubs.mjs';
@@ -79,6 +80,10 @@ const { default: ContextMenuProvider } = await import('@/providers/ContextMenu')
 export const { store, ...actions } = await import('@/store');
 export const { getDefaultFriendGroup, getDefaultServer, getDefaultUser } = await import('@/utils/default');
 const { buildPopup } = await import('@/components/views/popups/popup-registry');
+
+// Every text is its own key, unless a test brings translations.
+await i18next.init({ lng: 'cimode' });
+
 export const textOf = (node) => node.childNodes.map(textOf).join('') || node.nodeValue || node.textContent || '';
 
 export async function draw(t, element) {

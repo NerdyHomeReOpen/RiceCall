@@ -1,3 +1,5 @@
+import { t } from 'i18next';
+
 import type * as Types from '@/types';
 
 export class NotificationMenu {
@@ -6,7 +8,7 @@ export class NotificationMenu {
   addNoUnreadOption(params: { isShown: boolean }): this {
     this.options.push({
       id: 'no-unread-notify',
-      label: 'no-unread-notify',
+      label: t('no-unread-notify'),
       isShown: params.isShown,
     });
 
@@ -16,7 +18,7 @@ export class NotificationMenu {
   addFriendVerificationOption(params: { isShown: boolean; pictures: string[] }, onClick: () => void): this {
     this.options.push({
       id: 'friend-verification',
-      label: 'friend-verification',
+      label: t('friend-verification'),
       icon: 'friend',
       isShown: params.isShown,
       count: params.pictures.length,
@@ -30,7 +32,7 @@ export class NotificationMenu {
   addMemberInvitationOption(params: { isShown: boolean; pictures: string[] }, onClick: () => void): this {
     this.options.push({
       id: 'member-invitation',
-      label: 'member-invitation',
+      label: t('member-invitation'),
       icon: 'friend',
       isShown: params.isShown,
       count: params.pictures.length,
