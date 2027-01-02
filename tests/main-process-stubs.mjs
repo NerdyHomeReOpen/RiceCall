@@ -130,6 +130,7 @@ function createElectron(record, folder, lastAccount, isShownInFront, takenShortc
     }
 
     static focused = null;
+    static getFocusedWindow = () => Window.focused;
     static getAllWindows = () => [...windows];
 
     // What the user sees, from the front to the back.
@@ -473,6 +474,8 @@ export async function startApp(
     },
     windows: () => electron.BrowserWindow.getAllWindows(),
     shownWindows: () => electron.BrowserWindow.getShownWindows(),
+    // The user goes to another program.
+    leaveApp: () => void (electron.BrowserWindow.focused = null),
     authWindow: main.authWindow,
     quitApp: main.quitApp,
     loadPage,

@@ -71,6 +71,55 @@ test('an invitation link still goes to the pages', async (t) => {
   assert.deepEqual(heard, [['deepLink', '20000001']]);
 });
 
+// The user is in the login window with a small window open, and the answer about the login comes later.
+async function startLogin(t, { stored, login = () => {} }) {
+  let answer;
+
+  const fetch = (url) =>
+    /\/(account|token)\//.test(url) ? new Promise((resolve) => (answer = () => resolve(Response.json({ message: 'ok', data: { token: 'new' } })))) : Promise.resolve(Response.json({}));
+
+  const app = await startApp(t, { isLoggedIn: false, stored, fetch });
+  const popup = await app.createPopup('aboutUs', 'aboutUs', {});
+  popup.show();
+  app.authWindow.show();
+  void login(app);
+  await app.settle();
+
+  return {
+    ...app,
+    popup,
+    finishLogin: async () => {
+      answer();
+      await app.settle();
+    },
+  };
+}
+
+const loginByHand = (app) => app.loginByHand({ account: 'ann', password: 'secret', isAutoLoginEnabled: false });
+
+test('after a login by hand the user goes on in the main window, behind the small windows that were open', async (t) => {
+  const app = await startLogin(t, { login: loginByHand });
+  await app.finishLogin();
+  assert.deepEqual([app.mainWindow.isFocused(), app.authWindow.isShown], [true, false]);
+
+  assert.deepEqual(
+    app.shownWindows().map(({ webContents }) => webContents),
+    [app.popup.webContents, app.mainWindow.webContents],
+  );
+});
+
+for (const [name, options, goAway] of [
+  ['a login by hand, after which the user has gone to another program,', { login: loginByHand }, (app) => app.leaveApp()],
+  ['a login by itself', { stored: { autoLoginToken: 'old' } }, () => {}],
+]) {
+  test(`${name} shows the main window without taking the focus`, async (t) => {
+    const app = await startLogin(t, options);
+    goAway(app);
+    await app.finishLogin();
+    assert.deepEqual([app.mainWindow.isShown, app.mainWindow.isFocused(), app.authWindow.isShown], [true, false, false]);
+  });
+}
+
 // Counts the checks, and lets a test say what they find.
 async function openWithUpdates(t) {
   const app = await startApp(t, { stored: { updateCheckInterval: 5 * MINUTE } });
