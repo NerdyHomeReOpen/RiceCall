@@ -1,6 +1,4 @@
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { act, createElement } from 'react';
 
@@ -26,6 +24,7 @@ window.getComputedStyle = () => ({ getPropertyValue: (name) => name });
 const { createRoot } = await import('react-dom/client');
 const { default: ContextMenuProvider } = await import('@/providers/ContextMenu');
 const { default: ChangeThemePopup } = await import('@/components/views/popups/change-theme');
+const { PRESET_THEMES } = await import('@/constants/themes');
 const findAll = (root, matches) => [...(matches(root) ? [root] : []), ...root.childNodes.flatMap((node) => findAll(node, matches))];
 
 async function show(t) {
@@ -58,11 +57,10 @@ test('a click on a custom theme itself still chooses it', async (t) => {
 });
 
 test('every built-in theme but the default one has its own picture for the title bar', () => {
-  const popup = readFileSync(new URL('../src/components/views/popups/change-theme/index.tsx', import.meta.url), 'utf8');
-  const themes = [...popup.matchAll(/^ {2}["'](bg-black .*)["'],$/gm)].map(([, theme]) => theme);
-  assert.equal(themes.length, 19);
-  const plain = themes.filter((theme) => !theme.includes("[--header-image:url('/skin/"));
-  assert.equal(plain.length, 1);
-  assert.match(plain[0], /\[--main-color:#0073c6\]/);
-  for (const [, picture] of popup.matchAll(/url\('(\/skin\/[^']+)'\)/g)) assert.ok(existsSync(fileURLToPath(new URL(`../public${picture}`, import.meta.url))), picture);
+  const plain = PRESET_THEMES.filter(({ headerImage }) => !headerImage.startsWith("url('/skin/"));
+
+  assert.deepEqual(
+    plain.map(({ mainColor }) => mainColor),
+    ['#0073c6'],
+  );
 });

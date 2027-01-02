@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { openTab } from './web-page-stubs.mjs';
 
 const { customThemes } = await import('@/main/custom-themes');
-const popup = readFileSync(new URL('../src/components/views/popups/change-theme/index.tsx', import.meta.url), 'utf8');
-const presetImages = [...popup.matchAll(/--header-image:url\('(\/skin\/[^']+\.jpg)'\)/g)].map((match) => match[1]);
+const { PRESET_THEMES } = await import('@/constants/themes');
+const presetImages = PRESET_THEMES.map(({ headerImage }) => headerImage.match(/'(.+\.jpg)'/)?.[1]).filter(Boolean);
 
 const OTHER_IMAGES = [
   // The plain themes were gradients before they got their pictures.

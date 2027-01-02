@@ -13,28 +13,11 @@ import { openAlertDialog, openImageCropper } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
-// Preset theme tiles: handleThemeSelect reads --header-image / --main-color / --secondary-color back with getComputedStyle.
-const PRESET_THEMES = [
-  "bg-black bg-[url('/skin/57KJ57SF5Zue5oa2_preview.jpg')] [--header-image:url('/skin/57KJ57SF5Zue5oa2.jpg')] [--main-color:#f6e6d7] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/57SU55yf56ul5bm0_preview.jpg')] [--header-image:url('/skin/57SU55yf56ul5bm0.jpg')] [--main-color:#1b71ac] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/5Y+v5oSb6LKT5ZKq_preview.jpg')] [--header-image:url('/skin/5Y+v5oSb6LKT5ZKq.jpg')] [--main-color:#efd1ab] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/6YKj5LiA5bm0_preview.jpg')] [--header-image:url('/skin/6YKj5LiA5bm0.jpg')] [--main-color:#d4be99] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_greenmood_preview.jpg')] [--header-image:url('/skin/img_greenmood.jpg')] [--main-color:#89c68b] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_sunflower_preview.jpg')] [--header-image:url('/skin/img_sunflower.jpg')] [--main-color:#edd569] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_sunset_preview.jpg')] [--header-image:url('/skin/img_sunset.jpg')] [--main-color:#7464ad] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_colddrink_preview.jpg')] [--header-image:url('/skin/img_colddrink.jpg')] [--main-color:#e3908f] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_pebble_preview.jpg')] [--header-image:url('/skin/img_pebble.jpg')] [--main-color:#a4cfd5] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_love_preview.jpg')] [--header-image:url('/skin/img_love.jpg')] [--main-color:#aa7a52] [--secondary-color:#000]",
-  "bg-black bg-[url('/skin/img_hamburger_preview.jpg')] [--header-image:url('/skin/img_hamburger.jpg')] [--main-color:#591234] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_coastline_preview.jpg')] [--header-image:url('/skin/img_coastline.jpg')] [--main-color:#313131] [--secondary-color:#fff]",
-  'bg-black bg-[linear-gradient(to_bottom,#0073c6,#0073c6)] [--header-image:linear-gradient(to_bottom,#0073c6,#0073c6)] [--main-color:#0073c6] [--secondary-color:#fff]',
-  "bg-black bg-[url('/skin/img_darkblue_preview.png')] [--header-image:url('/skin/img_darkblue.png')] [--main-color:#6d95da] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_green_preview.png')] [--header-image:url('/skin/img_green.png')] [--main-color:#91b719] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_naturals_preview.png')] [--header-image:url('/skin/img_naturals.png')] [--main-color:#d7aa35] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_paleyellow_preview.png')] [--header-image:url('/skin/img_paleyellow.png')] [--main-color:#f3c89a] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_red_preview.png')] [--header-image:url('/skin/img_red.png')] [--main-color:#d74a33] [--secondary-color:#fff]",
-  "bg-black bg-[url('/skin/img_pink_preview.png')] [--header-image:url('/skin/img_pink.png')] [--main-color:#ae6b73] [--secondary-color:#fff]",
-];
+import { PRESET_THEMES } from '@/constants/themes';
+
+// handleThemeSelect reads them back with getComputedStyle.
+const getThemeVariables = ({ headerImage, mainColor, secondaryColor }: Types.Theme) =>
+  ({ '--main-color': mainColor, '--secondary-color': secondaryColor, '--header-image': headerImage }) as React.CSSProperties;
 
 const TILE_CLASS = 'cursor-pointer bg-no-repeat bg-cover bg-origin-border border border-transparent hover:border-border-highlight';
 
@@ -68,15 +51,7 @@ const CustomThemeItem: React.FC<CustomThemeItemProps> = React.memo(({ index, cus
   return customTheme ? (
     <div
       className={`group relative h-[60px] bg-theme-slot ${TILE_CLASS}`}
-      style={
-        {
-          'backgroundColor': customTheme.mainColor,
-          'backgroundImage': customTheme.headerImage,
-          '--main-color': customTheme.mainColor,
-          '--secondary-color': customTheme.secondaryColor,
-          '--header-image': customTheme.headerImage,
-        } as React.CSSProperties
-      }
+      style={{ backgroundColor: customTheme.mainColor, backgroundImage: customTheme.headerImage, ...getThemeVariables(customTheme) }}
       onClick={handleThemeSelect}
       onContextMenu={handleThemeContextMenu}
     >
@@ -246,20 +221,22 @@ const ChangeThemePopup: React.FC<ChangeThemePopupProps> = React.memo(({ id }) =>
       </header>
       <div className="flex flex-col gap-px pt-[5px] pl-[5px]">
         <div className="flex gap-px">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div key={i} className={`group w-[121px] h-[121px] ${TILE_CLASS} ${PRESET_THEMES[i]}`} onClick={handleThemeSelect}>
+          {PRESET_THEMES.slice(0, 4).map((theme) => (
+            <div
+              key={theme.mainColor}
+              className={`group w-[121px] h-[121px] bg-black ${TILE_CLASS}`}
+              style={{ backgroundImage: theme.preview, ...getThemeVariables(theme) }}
+              onClick={handleThemeSelect}
+            >
               <div className="invisible flex items-center justify-center w-full h-full text-text-inverse bg-[url('/skin_name_bg.png')] group-hover:visible">
-                {i === 0 && t('pink-memory')}
-                {i === 1 && t('pure-childhood')}
-                {i === 2 && t('cute-cat')}
-                {i === 3 && t('that-year')}
+                {theme.translationKey && t(theme.translationKey)}
               </div>
             </div>
           ))}
         </div>
         <div className="grid grid-cols-[repeat(8,60px)] gap-px">
-          {Array.from({ length: 15 }, (_, i) => (
-            <div key={i + 4} className={`h-[60px] ${TILE_CLASS} ${PRESET_THEMES[i + 4]}`} onClick={handleThemeSelect} />
+          {PRESET_THEMES.slice(4).map((theme) => (
+            <div key={theme.mainColor} className={`h-[60px] bg-black ${TILE_CLASS}`} style={{ backgroundImage: theme.preview, ...getThemeVariables(theme) }} onClick={handleThemeSelect} />
           ))}
           <div className={`h-[60px] bg-[url('/palette.png')] ${TILE_CLASS}`} onClick={handleColorSelectButtonClick} />
           {customThemes.slice(0, 7).map((customTheme, i) => (
