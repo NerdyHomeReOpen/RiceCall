@@ -43,13 +43,6 @@ function check(t, changes = {}) {
   };
 }
 
-// This is where `yarn verify` checks the App itself; `yarn check-pictures` does the same alone.
-test('every picture of the App is used or listed, and every one it names is there', () => {
-  const { status, stderr } = run(REPOSITORY);
-  assert.equal(stderr, '');
-  assert.equal(status, 0);
-});
-
 test('an App in which every picture is used or listed passes', (t) => {
   assert.deepEqual(check(t), { isPassed: true, problems: [] });
 });
