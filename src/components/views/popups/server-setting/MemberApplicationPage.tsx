@@ -40,10 +40,10 @@ interface ServerSettingApplicationRowProps {
   user: { userId: string };
   server: Pick<Types.Server, 'serverId'>;
   application: Types.MemberApplication;
-  permissionLevel: Types.Permission;
+  effectivePermissionLevel: Types.Permission;
 }
 
-const ServerSettingApplicationRow: React.FC<ServerSettingApplicationRowProps> = React.memo(({ user, server, application, permissionLevel }) => {
+const ServerSettingApplicationRow: React.FC<ServerSettingApplicationRowProps> = React.memo(({ user, server, application, effectivePermissionLevel }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
@@ -61,7 +61,7 @@ const ServerSettingApplicationRow: React.FC<ServerSettingApplicationRowProps> = 
     {
       id: 'accept-application',
       label: t('accept-application'),
-      isShown: !isSelf && permissionLevel >= Permission.ServerAdmin,
+      isShown: !isSelf && effectivePermissionLevel >= Permission.ServerAdmin,
       onClick: () => {
         approveMemberApplication(application.sender.userId, server.serverId);
       },
@@ -69,7 +69,7 @@ const ServerSettingApplicationRow: React.FC<ServerSettingApplicationRowProps> = 
     {
       id: 'deny-application',
       label: t('deny-application'),
-      isShown: !isSelf && permissionLevel >= Permission.ServerAdmin,
+      isShown: !isSelf && effectivePermissionLevel >= Permission.ServerAdmin,
       onClick: () => {
         rejectMemberApplication(application.sender.userId, server.serverId);
       },
@@ -104,10 +104,10 @@ interface MemberApplicationPageProps {
   user: { userId: string };
   server: Pick<Types.Server, 'serverId'>;
   applications: Types.MemberApplication[] | null;
-  permissionLevel: Types.Permission;
+  effectivePermissionLevel: Types.Permission;
 }
 
-const MemberApplicationPage: React.FC<MemberApplicationPageProps> = React.memo(({ isVisible, user, server, applications, permissionLevel }) => {
+const MemberApplicationPage: React.FC<MemberApplicationPageProps> = React.memo(({ isVisible, user, server, applications, effectivePermissionLevel }) => {
   const { t } = useTranslation();
   const list = useSortedList({ items: applications, defaultSortField: 'name', getSortValue: getApplicationSortValue, getSearchTexts: getApplicationSearchTexts });
 
@@ -132,7 +132,7 @@ const MemberApplicationPage: React.FC<MemberApplicationPageProps> = React.memo((
         onSort={list.onSort}
       >
         {list.items.map((application) => (
-          <ServerSettingApplicationRow key={application.sender.userId} user={user} server={server} application={application} permissionLevel={permissionLevel} />
+          <ServerSettingApplicationRow key={application.sender.userId} user={user} server={server} application={application} effectivePermissionLevel={effectivePermissionLevel} />
         ))}
       </SettingList>
     </div>

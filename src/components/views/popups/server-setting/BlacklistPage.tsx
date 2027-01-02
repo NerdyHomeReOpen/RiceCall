@@ -19,7 +19,7 @@ import SettingList from '@/components/ui/setting-list';
 // Column keys of BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS; the server member list carries the server-level block.
 function getMemberSortValue(member: Types.Member, field: string): unknown {
   switch (field) {
-    case 'blockedUntil':
+    case 'serverBlockedUntil':
       return member.properties.serverBlockedUntil;
     default:
       return member.name;
@@ -33,17 +33,17 @@ function getMemberSearchTexts(member: Types.Member) {
 interface ServerSettingBlockedMemberRowProps {
   server: Pick<Types.Server, 'serverId'>;
   member: Types.Member;
-  permissionLevel: Types.Permission;
+  effectivePermissionLevel: Types.Permission;
 }
 
-const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps> = React.memo(({ server, member, permissionLevel }) => {
+const ServerSettingBlockedMemberRow: React.FC<ServerSettingBlockedMemberRowProps> = React.memo(({ server, member, effectivePermissionLevel }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `blocked-${member.userId}`;
   const blockedUntilText = member.properties.serverBlockedUntil === -1 ? t('permanent') : t('until-date', { '0': new Date(member.properties.serverBlockedUntil).toLocaleString() });
-  const { buildContextMenu } = useServerSettingBlockedMemberContextMenu({ server, member, permissionLevel });
+  const { buildContextMenu } = useServerSettingBlockedMemberContextMenu({ server, member, effectivePermissionLevel });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));
@@ -74,10 +74,10 @@ interface BlacklistPageProps {
   isVisible: boolean;
   server: Pick<Types.Server, 'serverId'>;
   members: Types.Member[] | null;
-  permissionLevel: Types.Permission;
+  effectivePermissionLevel: Types.Permission;
 }
 
-const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, server, members, permissionLevel }) => {
+const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, server, members, effectivePermissionLevel }) => {
   const { t } = useTranslation();
   const list = useSortedList({ items: members, defaultSortField: 'name', getSortValue: getMemberSortValue, getSearchTexts: getMemberSearchTexts });
 
@@ -108,7 +108,7 @@ const BlacklistPage: React.FC<BlacklistPageProps> = React.memo(({ isVisible, ser
           onSort={list.onSort}
         >
           {list.items.map((member) => (
-            <ServerSettingBlockedMemberRow key={member.userId} server={server} member={member} permissionLevel={permissionLevel} />
+            <ServerSettingBlockedMemberRow key={member.userId} server={server} member={member} effectivePermissionLevel={effectivePermissionLevel} />
           ))}
         </SettingList>
       </div>

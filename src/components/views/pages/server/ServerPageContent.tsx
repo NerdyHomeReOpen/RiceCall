@@ -96,8 +96,8 @@ const ServerPageContent: React.FC = React.memo(() => {
     },
   });
 
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
-  const isChannelMod = permissionLevel >= Permission.ChannelMod;
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
+  const isChannelMod = effectivePermissionLevel >= Permission.ChannelMod;
   const isCentralAreaNoneMode = centralAreaMode === 'none';
   const isCentralAreaAnnouncementMode = centralAreaMode === 'announcement';
   const isCentralAreaShowMode = centralAreaMode === 'show';

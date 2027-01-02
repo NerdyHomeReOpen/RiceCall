@@ -68,10 +68,10 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, initialView
   const onlineMembers = useAppSelector((state) => state.onlineMembers.data, shallowEqual);
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `channel-${channel.channelId}`, shallowEqual);
   const [isExpanded, setIsExpanded] = useState(initialViewMode === 'users');
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
   const channelMembers = onlineMembers.filter((om) => om.currentChannelId === channel.channelId);
-  const movableServerMemberIds = onlineMembers.filter((om) => om.userId !== user.userId && om.properties.effectivePermissionLevel <= permissionLevel).map((om) => om.userId);
-  const movableChannelMemberIds = channelMembers.filter((cm) => cm.userId !== user.userId && cm.properties.effectivePermissionLevel <= permissionLevel).map((cm) => cm.userId);
+  const movableServerMemberIds = onlineMembers.filter((om) => om.userId !== user.userId && om.properties.effectivePermissionLevel <= effectivePermissionLevel).map((om) => om.userId);
+  const movableChannelMemberIds = channelMembers.filter((cm) => cm.userId !== user.userId && cm.properties.effectivePermissionLevel <= effectivePermissionLevel).map((cm) => cm.userId);
   const sortedChannelMembers = [...channelMembers].sort((a, b) => b.properties.lastJoinChannelAt - a.properties.lastJoinChannelAt);
   const isInChannel = currentChannel.channelId === channel.channelId;
   const isLobby = currentServer.lobbyId === channel.channelId;
@@ -80,9 +80,9 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, initialView
   const isPrivateChannel = channel.visibility === 'private';
   const isReadonlyChannel = channel.visibility === 'readonly';
   const isFull = channel.userLimit > 0 && channel.userLimit <= channelMembers.length;
-  const isDraggable = permissionLevel >= Permission.ChannelMod && movableChannelMemberIds.length > 0;
-  const isPasswordNeeded = permissionLevel < Permission.ChannelMod && isPrivateChannel;
-  const canJoin = !isInChannel && !isReadonlyChannel && !(isMemberChannel && permissionLevel < Permission.Member) && (!isFull || permissionLevel >= Permission.ChannelMod);
+  const isDraggable = effectivePermissionLevel >= Permission.ChannelMod && movableChannelMemberIds.length > 0;
+  const isPasswordNeeded = effectivePermissionLevel < Permission.ChannelMod && isPrivateChannel;
+  const canJoin = !isInChannel && !isReadonlyChannel && !(isMemberChannel && effectivePermissionLevel < Permission.Member) && (!isFull || effectivePermissionLevel >= Permission.ChannelMod);
 
   const { buildContextMenu } = useChannelContextMenu({
     user,
@@ -113,7 +113,7 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, initialView
   };
 
   const handleTabDragOver = (e: React.DragEvent) => {
-    if (permissionLevel >= Permission.ChannelMod && !isReadonlyChannel) e.preventDefault();
+    if (effectivePermissionLevel >= Permission.ChannelMod && !isReadonlyChannel) e.preventDefault();
     else e.dataTransfer.dropEffect = 'none';
   };
 

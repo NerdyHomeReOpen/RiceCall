@@ -158,7 +158,7 @@ for (const [level, blocked, canUnblock, globalLevel] of [
   });
 }
 
-const event = (effectivePermissionLevel) => ({ ...online(effectivePermissionLevel), type: 'join', previousChannelId: null, nextChannelId: 'channel', timestamp: 1 });
+const event = (effectivePermissionLevel) => ({ ...online(effectivePermissionLevel), type: 'join', previousChannelId: null, nextChannelId: 'channel', occurredAt: 1 });
 
 for (const [name, before, now, items] of [
   ['was a guest and is a server admin now', Guest, ServerAdmin, ['view-profile']],

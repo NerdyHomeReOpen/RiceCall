@@ -23,7 +23,7 @@ import type { Locale } from '@/shared/locales';
 // A queue slot joined with the online member in it; the App builds it, Main Service sends only the slots.
 export type QueueMember = QueueMemberEntry & OnlineMember;
 
-export type ChannelEvent = OnlineMember & { type: 'join' | 'move' | 'leave'; previousChannelId: string | null; nextChannelId: string | null; timestamp: number };
+export type ChannelEvent = OnlineMember & { type: 'join' | 'move' | 'leave'; previousChannelId: string | null; nextChannelId: string | null; occurredAt: number };
 
 export type SystemSettings = {
   isAutoLoginEnabled: boolean;

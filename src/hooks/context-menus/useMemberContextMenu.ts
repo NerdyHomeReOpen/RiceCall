@@ -57,26 +57,26 @@ export const useMemberContextMenu = ({
   onUnmuteUser,
 }: UseMemberContextMenuProps): Types.ContextMenuBuilder => {
   const { t } = useTranslation();
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
   const currentPermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isSelf = member.userId === user.userId;
-  const isLowerLevel = member.properties.effectivePermissionLevel < permissionLevel;
-  const isEqualOrLowerLevel = member.properties.effectivePermissionLevel <= permissionLevel;
+  const isLowerLevel = member.properties.effectivePermissionLevel < effectivePermissionLevel;
+  const isEqualOrLowerLevel = member.properties.effectivePermissionLevel <= effectivePermissionLevel;
   const isInSameChannel = member.currentChannelId === currentChannel.channelId;
   const isInSameServer = member.properties.serverId === currentServer.serverId;
   const isInLobby = member.currentChannelId === currentServer.lobbyId;
   const canJoinMemberChannel = !isSelf && !isInSameChannel;
-  const canAddToQueue = !isSelf && isChannelQueueMode && permissionLevel >= Permission.ChannelMod;
+  const canAddToQueue = !isSelf && isChannelQueueMode && effectivePermissionLevel >= Permission.ChannelMod;
   const canAddFriend = !isSelf && !isFriend && !isBlocked;
-  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && member.properties.effectivePermissionLevel >= Permission.Member;
-  const canMoveToChannel = !isSelf && !isInSameChannel && isEqualOrLowerLevel && currentPermissionLevel >= Permission.ChannelMod && permissionLevel >= Permission.ChannelMod;
-  const canMuteInChannel = !isSelf && isLowerLevel && permissionLevel >= Permission.ChannelMod;
-  const canKickFromChannel = !isSelf && isLowerLevel && !isInLobby && permissionLevel >= Permission.ChannelMod;
-  const canKickFromServer = !isSelf && isLowerLevel && isInSameServer && permissionLevel >= Permission.ServerAdmin;
-  const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
-  const canTerminateSelfMembership = isSelf && permissionLevel >= Permission.Member && permissionLevel < Permission.ServerOwner;
-  const canInviteToBeMember = !isSelf && member.properties.effectivePermissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;
-  const canManageMember = !isSelf && isLowerLevel && member.properties.effectivePermissionLevel >= Permission.Member && permissionLevel >= Permission.ChannelMod;
+  const canEditNickname = (isSelf || (effectivePermissionLevel >= Permission.ServerAdmin && isLowerLevel)) && member.properties.effectivePermissionLevel >= Permission.Member;
+  const canMoveToChannel = !isSelf && !isInSameChannel && isEqualOrLowerLevel && currentPermissionLevel >= Permission.ChannelMod && effectivePermissionLevel >= Permission.ChannelMod;
+  const canMuteInChannel = !isSelf && isLowerLevel && effectivePermissionLevel >= Permission.ChannelMod;
+  const canKickFromChannel = !isSelf && isLowerLevel && !isInLobby && effectivePermissionLevel >= Permission.ChannelMod;
+  const canKickFromServer = !isSelf && isLowerLevel && isInSameServer && effectivePermissionLevel >= Permission.ServerAdmin;
+  const canBlockFromServer = !isSelf && isLowerLevel && effectivePermissionLevel >= Permission.ServerAdmin;
+  const canTerminateSelfMembership = isSelf && effectivePermissionLevel >= Permission.Member && effectivePermissionLevel < Permission.ServerOwner;
+  const canInviteToBeMember = !isSelf && member.properties.effectivePermissionLevel < Permission.Member && effectivePermissionLevel >= Permission.ServerAdmin;
+  const canManageMember = !isSelf && isLowerLevel && member.properties.effectivePermissionLevel >= Permission.Member && effectivePermissionLevel >= Permission.ChannelMod;
   const { buildMemberManagementContextMenu } = useMemberManagementContextMenu({ user, currentServer, channel, member });
 
   const buildContextMenu = useCallback(() => {

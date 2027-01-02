@@ -2,7 +2,7 @@ import { Permission } from '@/types';
 
 import { EMOJIS } from '@/constants';
 
-import { isWebsite } from '@/utils/platform';
+import { isWebVersion } from '@/utils/platform';
 
 const EMOJI_REGEX = /(?<![a-zA-Z0-9]):([^:]+):(?![a-zA-Z0-9])/g;
 const DISCORD_TIMESTAMP_REGEX = /<time[^>]+data-timestamp=['"]([^'"]+)['"][^>]*><\/time>/g;
@@ -20,7 +20,7 @@ export const EMBED_ALLOW = 'accelerometer; autoplay; clipboard-write; encrypted-
 
 // Twitch plays only inside the page whose domain parent names. It accepts no app:// page, so the desktop App has no domain to give.
 export function getTwitchUrl(channel: string): string {
-  const parent = isWebsite() ? window.location.hostname : 'localhost';
+  const parent = isWebVersion() ? window.location.hostname : 'localhost';
   return `https://player.twitch.tv/?channel=${channel}&autoplay=true&parent=${parent}`;
 }
 

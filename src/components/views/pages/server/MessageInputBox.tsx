@@ -98,19 +98,20 @@ const MessageInputBox: React.FC<MessageInputBoxProps> = React.memo(({ attachment
   const [messageInput, setMessageInput] = useState<string>('');
   const [textLength, setTextLength] = useState<number>(0);
   const [isWaiting, setIsWaiting] = useState<boolean>(false);
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
-  const maxLength = permissionLevel < Permission.Member ? currentChannel.guestTextMaxLength : MEMBER_TEXT_MAX_LENGTH;
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
+  const maxLength = effectivePermissionLevel < Permission.Member ? currentChannel.guestTextMaxLength : MEMBER_TEXT_MAX_LENGTH;
   const isCloseToMaxLength = textLength >= maxLength - 100;
   const isWarning = textLength > maxLength;
-  const isForbidByMutedText = currentChannel.properties.isTextMuted;
-  const isForbidByForbidText = permissionLevel < Permission.ChannelMod && currentChannel.forbidText;
-  const isForbidByForbidGuestText = permissionLevel < Permission.Member && currentChannel.forbidGuestText;
-  const isDisabled = isForbidByMutedText || isForbidByForbidText || isForbidByForbidGuestText;
+  const isBlockedByTextMuted = currentChannel.properties.isTextMuted;
+  const isBlockedByForbidText = effectivePermissionLevel < Permission.ChannelMod && currentChannel.forbidText;
+  const isBlockedByForbidGuestText = effectivePermissionLevel < Permission.Member && currentChannel.forbidGuestText;
+  const isDisabled = isBlockedByTextMuted || isBlockedByForbidText || isBlockedByForbidGuestText;
   const hasAttachments = items.length > 0;
   const canSend = !isDisabled && !isWarning && !isPreparing && !isSending && (messageInput.trim().length > 0 || hasAttachments);
 
   // A guest waits after entering the channel and after each message.
-  const waitEndTime = permissionLevel < Permission.Member ? Math.max(lastJoinChannelTime + currentChannel.guestTextWaitSeconds * 1000, lastMessageTime + currentChannel.guestTextGapSeconds * 1000) : 0;
+  const waitEndTime =
+    effectivePermissionLevel < Permission.Member ? Math.max(lastJoinChannelTime + currentChannel.guestTextWaitSeconds * 1000, lastMessageTime + currentChannel.guestTextGapSeconds * 1000) : 0;
 
   const setStyles = useCallback(() => {
     if (editor) applyChosenStyles(editor.chain(), chosenStylesRef.current).focus().run();

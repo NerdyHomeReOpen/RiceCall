@@ -53,16 +53,16 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
   // What the user may do in one of their own groups is known before the group is read. For any other group, the window begins as the one of somebody who may only look at it.
   const ownServer = useAppSelector((state) => state.servers.data.find((s) => s.serverId === serverId));
 
-  const permissionLevel = Math.max(user.globalPermissionLevel, (savedServer ?? ownServer)?.properties.serverPermissionLevel ?? Permission.Guest);
-  const isReadOnly = permissionLevel < Permission.ServerAdmin;
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, (savedServer ?? ownServer)?.properties.serverPermissionLevel ?? Permission.Guest);
+  const isReadOnly = effectivePermissionLevel < Permission.ServerAdmin;
   const canSubmit = !!server && server.name.trim().length > 0 && !isUploadingAvatar;
   const readServerMembers = useCallback(() => ipc.api.fetchServerMembers({ serverId }), [serverId]);
   const readMemberApplications = useCallback(() => ipc.api.fetchMemberApplications({ serverId }), [serverId]);
-  const { items: serverMembers, update: updateServerMembers } = useLoadedList({ isNeeded: permissionLevel >= Permission.Member, read: readServerMembers });
+  const { items: serverMembers, update: updateServerMembers } = useLoadedList({ isNeeded: effectivePermissionLevel >= Permission.Member, read: readServerMembers });
 
   // Main Service shows a server's member applications to its admins only.
   const { items: memberApplications, update: updateMemberApplications } = useLoadedList({
-    isNeeded: permissionLevel >= Permission.ServerAdmin,
+    isNeeded: effectivePermissionLevel >= Permission.ServerAdmin,
     read: readMemberApplications,
   });
 
@@ -79,9 +79,9 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
       { page: 'announcement', title: t('announcement') },
     ];
 
-    if (permissionLevel >= Permission.Member) tabs.push({ page: 'member-management', title: t('member-management') });
+    if (effectivePermissionLevel >= Permission.Member) tabs.push({ page: 'member-management', title: t('member-management') });
 
-    if (permissionLevel >= Permission.ServerAdmin) {
+    if (effectivePermissionLevel >= Permission.ServerAdmin) {
       tabs.push(
         { page: 'access-permission', title: t('access-permission') },
         { page: 'member-application', title: getCountedTitle(t('member-application-management'), memberApplications) },
@@ -185,10 +185,10 @@ const ServerSettingPopup: React.FC<ServerSettingPopupProps> = React.memo(({ id, 
           targetServerId={serverId}
           onAnnouncementChange={handleAnnouncementChange}
         />
-        <MemberManagementPage isVisible={activePage === 'member-management'} user={user} server={target} members={members} permissionLevel={permissionLevel} />
+        <MemberManagementPage isVisible={activePage === 'member-management'} user={user} server={target} members={members} effectivePermissionLevel={effectivePermissionLevel} />
         <AccessPermissionPage isVisible={activePage === 'access-permission'} server={server} isReadOnly={isReadOnly} onServerChange={handleServerChange} />
-        <MemberApplicationPage isVisible={activePage === 'member-application'} user={user} server={target} applications={memberApplications} permissionLevel={permissionLevel} />
-        <BlacklistPage isVisible={activePage === 'blacklist'} server={target} members={blockedMembers} permissionLevel={permissionLevel} />
+        <MemberApplicationPage isVisible={activePage === 'member-application'} user={user} server={target} applications={memberApplications} effectivePermissionLevel={effectivePermissionLevel} />
+        <BlacklistPage isVisible={activePage === 'blacklist'} server={target} members={blockedMembers} effectivePermissionLevel={effectivePermissionLevel} />
       </div>
       <div className="popup-footer setting h-[41px] pb-px px-[30px]">
         {!isReadOnly && (

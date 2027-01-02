@@ -44,7 +44,7 @@ async function openRegisterPage(t) {
       }),
     isMismatched: () => page.withText(MISMATCH).length > 0,
     fill: async (values) => {
-      for (const [name, value] of Object.entries({ account: 'account1', email: 'a@example.com', username: 'Somebody', ...values })) await page.write(name, value);
+      for (const [name, value] of Object.entries({ account: 'account1', email: 'a@example.com', name: 'Somebody', ...values })) await page.write(name, value);
     },
   };
 }
@@ -63,7 +63,7 @@ for (const [name, value, error] of [
   ['account', 'a', 'account-min-length'],
   ['password', 'short', 'password-min-length'],
   ['email', 'somebody', 'email-invalid-format'],
-  ['username', ' ', 'please-input-nickname'],
+  ['name', ' ', 'please-input-nickname'],
 ]) {
   test(`the cursor goes to the field "${name}" when only that one is wrong`, async (t) => {
     const page = await openRegisterPage(t);
@@ -137,7 +137,7 @@ test('nothing is said about the repeated password before there is one', async (t
 
 test('the spaces around the account and the name are not sent, as they do not count when the two are checked', async (t) => {
   const page = await openRegisterPage(t);
-  await page.fill({ account: ' account1 ', username: ' Somebody ', password: PASSWORD, confirmPassword: PASSWORD });
+  await page.fill({ account: ' account1 ', name: ' Somebody ', password: PASSWORD, confirmPassword: PASSWORD });
   await page.register();
 
   assert.deepEqual(

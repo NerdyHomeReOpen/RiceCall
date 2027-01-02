@@ -51,7 +51,7 @@ async function showDialog(t, props) {
   const root = createRoot(container);
 
   await act(async () => {
-    root.render(createElement(Dialog, { id: 'dialogError', iconType: 'ERROR', ...props }));
+    root.render(createElement(Dialog, { id: 'dialogError', iconType: 'Error', ...props }));
     await settle();
   });
 

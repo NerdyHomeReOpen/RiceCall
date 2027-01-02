@@ -248,7 +248,7 @@ for (const [place, { open, read = textOf }] of Object.entries(PLACES)) {
     store.dispatch(setChannels([shown]));
 
     store.dispatch(
-      setChannelEvents([{ ...getDefaultUser({ userId: 'other', name: 'Other' }), type: 'move', previousChannelId: shown.channelId, nextChannelId: shown.channelId, timestamp: 1, properties: {} }]),
+      setChannelEvents([{ ...getDefaultUser({ userId: 'other', name: 'Other' }), type: 'move', previousChannelId: shown.channelId, nextChannelId: shown.channelId, occurredAt: 1, properties: {} }]),
     );
   };
 

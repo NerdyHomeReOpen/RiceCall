@@ -13,14 +13,14 @@ interface UseChannelEventContextMenuProps {
   event: Pick<Types.ChannelEvent, 'userId' | 'properties'>;
   // The person as they are now, undefined once they left the server: an event has the role of its moment.
   onlineMember: Pick<Types.OnlineMember, 'properties'> | undefined;
-  permissionLevel: Types.Permission;
+  effectivePermissionLevel: Types.Permission;
 }
 
-export const useChannelEventContextMenu = ({ user, currentServer, event, onlineMember, permissionLevel }: UseChannelEventContextMenuProps): Types.ContextMenuBuilder => {
+export const useChannelEventContextMenu = ({ user, currentServer, event, onlineMember, effectivePermissionLevel }: UseChannelEventContextMenuProps): Types.ContextMenuBuilder => {
   const isSelf = event.userId === user.userId;
-  const isLowerLevel = (onlineMember ?? event).properties.effectivePermissionLevel < permissionLevel;
-  const canKickFromServer = !isSelf && isLowerLevel && onlineMember !== undefined && permissionLevel >= Permission.ServerAdmin;
-  const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
+  const isLowerLevel = (onlineMember ?? event).properties.effectivePermissionLevel < effectivePermissionLevel;
+  const canKickFromServer = !isSelf && isLowerLevel && onlineMember !== undefined && effectivePermissionLevel >= Permission.ServerAdmin;
+  const canBlockFromServer = !isSelf && isLowerLevel && effectivePermissionLevel >= Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(
     () =>

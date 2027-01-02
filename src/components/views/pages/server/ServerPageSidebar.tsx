@@ -3,7 +3,7 @@ import Image from 'next/image';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
-import { Permission } from '@/types';
+import { Permission, QueuePosition } from '@/types';
 import type { ChannelViewMode, MyChannel, OnlineMember } from '@/types';
 
 import * as Store from '@/store';
@@ -84,7 +84,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const memberApplicationsCount = useAppSelector((state) => state.memberApplications.data.length, shallowEqual);
   const onlineMembers = useAppSelector((state) => state.onlineMembers.data, shallowEqual);
   const channels = useAppSelector((state) => state.channels.data, shallowEqual);
-  const queueMemberIds = useAppSelector((state) => state.queueMembers.data.filter((q) => q.position >= 0).map((q) => q.userId), shallowEqual);
+  const queueMemberIds = useAppSelector((state) => state.queueMembers.data.filter((q) => q.position !== QueuePosition.Direct).map((q) => q.userId), shallowEqual);
   const latency = useAppSelector((state) => state.socket.latency, shallowEqual);
   const rtcLatency = useAppSelector((state) => state.webrtc.latency, shallowEqual);
   const queueListRef = useRef<HTMLDivElement>(null);
@@ -93,11 +93,11 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const [viewMode, setViewMode] = useState<ChannelViewMode>('users');
   const nextViewMode = VIEW_MODES[viewMode].next;
   const [searchScope, setSearchScope] = useState<SearchScope | null>(null);
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
 
   const movableServerMemberIds = useMemo(
-    () => onlineMembers.filter((om) => om.userId !== user.userId && om.properties.effectivePermissionLevel <= permissionLevel).map((om) => om.userId),
-    [onlineMembers, user.userId, permissionLevel],
+    () => onlineMembers.filter((om) => om.userId !== user.userId && om.properties.effectivePermissionLevel <= effectivePermissionLevel).map((om) => om.userId),
+    [onlineMembers, user.userId, effectivePermissionLevel],
   );
 
   const sortedChannels = useMemo(() => [...channels].filter((c) => !c.categoryId).sort((a, b) => a.order - b.order), [channels]);
@@ -107,7 +107,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const isCurrentChannelQueueMode = currentChannel.voiceMode === 'queue';
   const connectStatus = 4 - Math.floor(Number(Math.max(latency, rtcLatency)) / 50);
   const latencyText = `${t('latency', { 0: latency || '-' })}\n${t('audio-latency', { 0: rtcLatency || '-' })}`;
-  const hasNewMemberApplications = permissionLevel >= Permission.ServerAdmin && memberApplicationsCount > 0;
+  const hasNewMemberApplications = effectivePermissionLevel >= Permission.ServerAdmin && memberApplicationsCount > 0;
 
   const handleLocateMe = () => {
     locateMe();

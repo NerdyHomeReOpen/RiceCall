@@ -14,6 +14,6 @@ export function isMac(): boolean {
   return typeof window === 'undefined' ? process.platform === 'darwin' : navigator.userAgent.includes('Mac');
 }
 
-export function isWebsite(): boolean {
+export function isWebVersion(): boolean {
   return typeof window !== 'undefined' && !isRenderer() && !(window as { electron?: unknown }).electron && !(window as { process?: NodeJS.Process }).process?.versions?.electron;
 }

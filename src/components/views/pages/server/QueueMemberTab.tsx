@@ -1,7 +1,7 @@
 import React, { useMemo, useRef } from 'react';
 import { shallowEqual } from 'react-redux';
 
-import { Permission, RelationStatus } from '@/types';
+import { Permission, QueuePosition, RelationStatus } from '@/types';
 
 import * as Store from '@/store';
 
@@ -56,7 +56,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
   const onlineMembers = useAppSelector((state) => state.onlineMembers.data, shallowEqual);
   const queueEntry = useAppSelector((state) => state.queueMembers.data.find((qm) => qm.userId === queueMemberId), shallowEqual);
-  const queueLength = useAppSelector((state) => state.queueMembers.data.filter((qm) => qm.position >= 0).length, shallowEqual);
+  const queueLength = useAppSelector((state) => state.queueMembers.data.filter((qm) => qm.position !== QueuePosition.Direct).length, shallowEqual);
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `queue-${queueMemberId}`, shallowEqual);
   const isSpeaking = useAppSelector((state) => (queueMemberId === user.userId ? !!state.webrtc.speakingById['user'] : !!state.webrtc.speakingById[queueMemberId]), shallowEqual);
   const isMuted = useAppSelector((state) => !!state.webrtc.mutedById[queueMemberId], shallowEqual);
@@ -72,7 +72,7 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
   const isBlocked = relation?.isBlocked === true;
   const isSelf = queueMember.userId === user.userId;
   const hasVip = queueMember.vip > 0;
-  const isOnMic = queueMember.position === 0;
+  const isOnMic = queueMember.position === QueuePosition.Default;
   const isControlled = isOnMic && queueMember.isQueueControlled && queueMember.properties.effectivePermissionLevel < Permission.ChannelMod;
   const isMemberSilenced = isMuted || queueMember.properties.isVoiceMuted || isControlled;
 

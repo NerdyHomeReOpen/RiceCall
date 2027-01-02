@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/no-require-imports -- Lazy CommonJS require avoids bundling web IPC handlers into Electron or renderer builds */
 import type { IpcRendererHandlers } from '@/types/preload';
 
-import { isRenderer, isWebsite } from '@/utils/platform';
+import { isRenderer, isWebVersion } from '@/utils/platform';
 
 import type * as WebMain from './web';
 
@@ -17,7 +17,7 @@ export const modules = {
       }
 
       return _ipcRenderer!;
-    } else if (isWebsite()) {
+    } else if (isWebVersion()) {
       if (!_webMain) {
         const webMain: typeof WebMain = require('@/main/web');
         _webMain = webMain;

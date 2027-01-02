@@ -10,11 +10,11 @@ import { ContextMenu } from '@/utils/context-menu';
 interface UseServerSettingBlockedMemberContextMenuProps {
   server: Pick<Types.Server, 'serverId'>;
   member: Pick<Types.Member, 'userId' | 'name' | 'properties'>;
-  permissionLevel: Types.Permission;
+  effectivePermissionLevel: Types.Permission;
 }
 
-export const useServerSettingBlockedMemberContextMenu = ({ server, member, permissionLevel }: UseServerSettingBlockedMemberContextMenuProps): Types.ContextMenuBuilder => {
-  const canUnblock = permissionLevel >= Permission.ServerAdmin && permissionLevel > member.properties.serverPermissionLevel;
+export const useServerSettingBlockedMemberContextMenu = ({ server, member, effectivePermissionLevel }: UseServerSettingBlockedMemberContextMenuProps): Types.ContextMenuBuilder => {
+  const canUnblock = effectivePermissionLevel >= Permission.ServerAdmin && effectivePermissionLevel > member.properties.serverPermissionLevel;
 
   const buildContextMenu = useCallback(
     () =>
