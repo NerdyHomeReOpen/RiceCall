@@ -7,6 +7,8 @@ import { draw, openWindow, textOf } from './window-stubs.mjs';
 
 const { default: HotKeySettingPage } = await import('@/components/views/popups/system-setting/HotKeySettingPage');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
+const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Electron/39.0.0';
+const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Electron/39.0.0';
 
 const SOUNDS = [
   'isEnterVoiceChannelSoundEnabled',
@@ -29,6 +31,12 @@ const HOT_KEYS = {
 const device = (kind, deviceId, label) => ({ kind, deviceId, label });
 const HEADSET = [device('audioinput', 'headset-in', 'Headset'), device('audiooutput', 'headset-out', 'Headset')];
 const BUILT_IN = [device('audioinput', 'built-in-in', 'Built-in microphone'), device('audiooutput', 'built-in-out', 'Built-in speaker')];
+
+function useUserAgent(t, userAgent) {
+  const before = navigator.userAgent;
+  navigator.userAgent = userAgent;
+  t.after(() => (navigator.userAgent = before));
+}
 
 // Opens the window with these settings. `saved` has what the save button wrote.
 async function openSettings(t, settings = {}, devices = BUILT_IN) {
@@ -174,13 +182,11 @@ for (const [key, hotKey] of [
 }
 
 for (const [name, userAgent, hotKey] of [
-  ['macOS has', 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Electron/39.0.0', 'Cmd+k'],
-  ['Windows does not have', 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Electron/39.0.0', undefined],
+  ['macOS has', MAC, 'Cmd+k'],
+  ['Windows does not have', WINDOWS, undefined],
 ]) {
   test(`${name} a hot key for the main window with Cmd`, async (t) => {
-    const before = navigator.userAgent;
-    navigator.userAgent = userAgent;
-    t.after(() => (navigator.userAgent = before));
+    useUserAgent(t, userAgent);
     const page = await openSettings(t, { hotKeyOpenMainWindow: '' });
     await page.click(page.field('hot-key-open-main-window'));
     await page.press('k', { metaKey: true });
@@ -201,9 +207,7 @@ for (const [name, userAgent, isShown] of [
   ['the web version', 'Chrome', false],
 ]) {
   test(`${name} ${isShown ? 'has' : 'does not have'} the hot key for the main window`, async (t) => {
-    const before = navigator.userAgent;
-    navigator.userAgent = userAgent;
-    t.after(() => (navigator.userAgent = before));
+    useUserAgent(t, userAgent);
     const page = await draw(t, createElement(HotKeySettingPage, { isVisible: true, systemSettings: HOT_KEYS, onSystemSettingsChange: () => {} }));
     assert.equal(!!page.field('hot-key-open-main-window'), isShown);
     assert.ok(page.field('hot-key-increase-volume'));
@@ -236,9 +240,6 @@ test('with all sounds off, the state of a single one cannot be changed', async (
   assert.deepEqual(await page.saved(), { disableAllSoundEffect: false });
 });
 
-const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Electron/39.0.0';
-const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Electron/39.0.0';
-
 // With Option held, macOS gives the character that the key types then, and none at all for some keys. On Windows nothing may change, also not for the characters that AltGr types.
 for (const [userAgent, press, name] of [
   [MAC, { key: '√', code: 'KeyV', altKey: true }, 'Alt+v'],
@@ -258,9 +259,7 @@ for (const [userAgent, press, name] of [
   [WINDOWS, { key: ' ', code: 'Space', altKey: true }, 'Alt+Space'],
 ]) {
   test(`${userAgent === MAC ? 'macOS' : 'Windows'}: ${JSON.stringify(press)} is the hot key ${name}`, async (t) => {
-    const before = navigator.userAgent;
-    navigator.userAgent = userAgent;
-    t.after(() => (navigator.userAgent = before));
+    useUserAgent(t, userAgent);
     const { toHotKey } = await import('@/utils/hot-key');
     assert.equal(toHotKey({ ctrlKey: false, shiftKey: false, altKey: false, metaKey: false, ...press }), name);
   });

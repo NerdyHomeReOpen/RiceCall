@@ -11,7 +11,7 @@ export function isElectron(): boolean {
 }
 
 export function isMac(): boolean {
-  return isRenderer() || isWebsite() ? navigator.userAgent.includes('Mac') : process.platform === 'darwin';
+  return typeof window === 'undefined' ? process.platform === 'darwin' : navigator.userAgent.includes('Mac');
 }
 
 export function isWebsite(): boolean {
