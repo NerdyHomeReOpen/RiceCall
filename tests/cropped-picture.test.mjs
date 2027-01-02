@@ -87,7 +87,7 @@ for (const [name, { open, choose }] of Object.entries(PLACES)) {
     await choose(window, t, picture);
     assert.deepEqual(calls.opened, ['imageCropper']);
     await answer('imageCropper', tooLarge);
-    assert.deepEqual([uploads.length, calls.opened.at(-1), calls.openedWith.at(-1)], [0, 'dialogAlert', { message: 'image-too-large', parameter: { 0: '5MB' } }]);
+    assert.deepEqual([uploads.length, calls.opened.at(-1), calls.openedWith.at(-1)], [0, 'dialogAlert', { message: 'image-too-large', parameter: {} }]);
   });
 
   test(`a cut picture of 5 MB is uploaded from ${name}`, async (t) => {

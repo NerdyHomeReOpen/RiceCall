@@ -2,6 +2,8 @@ import type { ApiFailure, ApiResult } from '@/shared/http';
 
 import type { EnvType } from '@/utils/env';
 
+import type * as apiRequests from '@/main/api/requests';
+
 import type * as Types from './index';
 
 export type ElectronLogHandlers = {
@@ -10,7 +12,10 @@ export type ElectronLogHandlers = {
   error: (...messages: string[]) => void;
 };
 
-export type IpcRendererHandlers = {
+// The requests of the main process, which the preload script passes on.
+export type ApiHandlers = typeof apiRequests;
+
+export type IpcRendererHandlers = ApiHandlers & {
   listen: <A extends unknown[]>(channel: string, listener: (...args: A) => void) => () => void;
   socketSend: <T extends keyof Types.SocketActions>(event: T, payload: Parameters<Types.SocketActions[T]>[0]) => Promise<ApiResult<ReturnType<Types.SocketActions[T]>>>;
   socketEmit: <T extends keyof Types.SocketRequests>(event: T, payload: Parameters<Types.SocketRequests[T]>[0]) => Promise<ApiResult<ReturnType<Types.SocketRequests[T]>>>;
@@ -99,49 +104,7 @@ export type IpcRendererHandlers = {
   logout: (reason?: ApiFailure) => Promise<void>;
   register: (formData: { account: string; password: string; email: string; name: string; locale: string }) => Promise<ApiResult<null>>;
   autoLogin: (token: string) => Promise<ApiResult<{ token: string }>>;
-  fetchUser: (params: { userId: string }) => Promise<ApiResult<Types.User | null>>;
-  fetchMyUser: () => Promise<ApiResult<Types.MyUser | null>>;
-  fetchUserSetting: (params: { userId: string }) => Promise<ApiResult<Types.MyUserSetting | null>>;
-  fetchFriend: (params: { userId: string; targetId: string }) => Promise<ApiResult<Types.MyFriend | null>>;
-  fetchFriends: (params: { userId: string }) => Promise<ApiResult<Types.MyFriend[]>>;
-  fetchFriendActivities: (params: { userId: string }) => Promise<ApiResult<Types.MyFriendActivity[]>>;
-  fetchFriendGroup: (params: { userId: string; friendGroupId: string }) => Promise<ApiResult<Types.MyFriendGroup | null>>;
-  fetchFriendGroups: (params: { userId: string }) => Promise<ApiResult<Types.MyFriendGroup[]>>;
-  fetchFriendApplication: (params: { receiverId: string; senderId: string }) => Promise<ApiResult<Types.FriendApplication | null>>;
-  fetchFriendApplications: (params: { receiverId: string }) => Promise<ApiResult<Types.FriendApplication[]>>;
-  fetchServer: (params: { userId?: string; serverId: string }) => Promise<ApiResult<Types.MyServer | Types.Server | null>>;
-  fetchServers: (params: { userId: string }) => Promise<ApiResult<Types.MyServer[]>>;
-  fetchRecentServers: (params: { userId: string }) => Promise<ApiResult<Types.SharedServer[] | null>>;
-  fetchJoinedServers: (params: { userId: string }) => Promise<ApiResult<Types.SharedServer[] | null>>;
-  fetchFavoriteServers: (params: { userId: string }) => Promise<ApiResult<Types.SharedServer[] | null>>;
-  fetchServerMembers: (params: { serverId: string }) => Promise<ApiResult<Types.Member[]>>;
-  fetchServerOnlineMembers: (params: { serverId: string }) => Promise<ApiResult<Types.OnlineMember[]>>;
-  fetchChannel: (params: { userId: string; serverId: string; channelId: string }) => Promise<ApiResult<Types.MyChannel | null>>;
-  fetchChannels: (params: { userId: string; serverId: string }) => Promise<ApiResult<Types.MyChannel[]>>;
-  fetchChannelMembers: (params: { serverId: string; channelId: string }) => Promise<ApiResult<Types.Member<Types.ServerMember & Types.ChannelMember>[]>>;
-  fetchMember: (params: { userId: string; serverId: string }) => Promise<ApiResult<Types.Member | null>>;
-  fetchMemberApplication: (params: { userId: string; serverId: string }) => Promise<ApiResult<Types.MemberApplication | null>>;
-  fetchMemberApplications: (params: { serverId: string }) => Promise<ApiResult<Types.MemberApplication[]>>;
-  fetchMemberInvitation: (params: { receiverId: string; serverId: string }) => Promise<ApiResult<Types.MemberInvitation | null>>;
-  fetchMemberInvitations: (params: { receiverId: string }) => Promise<ApiResult<Types.MemberInvitation[]>>;
-  fetchNotifications: (params: { region: Types.Locale }) => Promise<ApiResult<Types.Notification[]>>;
-  fetchAnnouncements: (params: { region: Types.Locale }) => Promise<ApiResult<Types.Announcement[]>>;
-  fetchRecommendServers: (params: { region: Types.Locale }) => Promise<ApiResult<Types.RecommendServer[]>>;
-  fetchDirectMessages: (params: { targetId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<ApiResult<Types.HistoryPage | null>>;
-  fetchChannelMessages: (params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<ApiResult<Types.HistoryPage | null>>;
-  createAttachments: (params: Types.MainServiceBody<'/attachments/create'>) => Promise<ApiResult<Types.MainServiceData<'/attachments/create'>>>;
-  uploadImage: (params: {
-    folder: string;
-    imageName: string;
-    imageUint8Array: Uint8Array;
-    targetServerId?: string;
-    targetChannelId?: string;
-  }) => Promise<ApiResult<{ imageName: string; imageUrl: string } | null>>;
-  searchServer: (params: { query: string }) => Promise<ApiResult<Types.MainServiceData<'/server/search'>>>;
-  searchUser: (params: { query: string }) => Promise<ApiResult<Types.MainServiceData<'/user/search'>>>;
   fetchStrings: (request: Types.StringsRequest) => Promise<ApiResult<Types.LocaleStrings>>;
-  fetchCountries: () => Promise<ApiResult<string[]>>;
-  fetchStaffList: () => Promise<ApiResult<Types.Staff[]>>;
   saveImage: (image: Uint8Array) => Promise<string | null>;
   selectRecordSavePath: () => Promise<string | null>;
   enableLoopbackAudio: () => Promise<void>;

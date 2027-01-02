@@ -10,7 +10,9 @@ import * as ipc from '@/main/ipc';
 
 import { openAlertDialog } from '@/actions';
 
-import { DEFAULT_FONT_SIZE, FONT_LIST, MAX_FILE_SIZE, TEXT_SIZES } from '@/constants';
+import { DEFAULT_FONT_SIZE, FONT_LIST, TEXT_SIZES } from '@/constants';
+
+import { IMAGE_MAX_SIZE_BYTES } from '@/shared/limits';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -186,8 +188,8 @@ const AnnouncementEditor: React.FC<AnnouncementEditorProps> = React.memo(({ anno
           const imageUint8Array = new Uint8Array(arrayBuffer);
           isUploadingRef.current = true;
 
-          if (imageUint8Array.length > MAX_FILE_SIZE) {
-            openAlertDialog('image-too-large', { '0': '5MB' }, () => {});
+          if (imageUint8Array.length > IMAGE_MAX_SIZE_BYTES) {
+            openAlertDialog('image-too-large', {}, () => {});
             isUploadingRef.current = false;
             return;
           }
