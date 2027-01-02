@@ -1,9 +1,10 @@
-import { app, ipcMain, shell } from 'electron';
+import { app, ipcMain } from 'electron';
 import ElectronUpdater from 'electron-updater';
 
 import type * as Types from '@/types';
 
 import { broadcast, checkForUpdates, createPopup, popups, quitApp, store } from '@/main/electron';
+import { openInBrowser } from '@/main/window/open-in-browser';
 
 import { Env } from '@/utils/env';
 import Logger from '@/utils/logger';
@@ -134,7 +135,7 @@ export function registerAppUpdateHandlers(): void {
   });
 
   ipcMain.on('app-update-open-website', () => {
-    shell.openExternal(Env.get().WEBSITE_PUBLIC_URL);
+    openInBrowser(Env.get().WEBSITE_PUBLIC_URL);
   });
 
   ipcMain.on('app-update-continue', () => {

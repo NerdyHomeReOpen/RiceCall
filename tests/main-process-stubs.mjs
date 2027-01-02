@@ -81,6 +81,7 @@ function createElectron(record, folder, lastAccount, isShownInFront, takenShortc
       Object.assign(new EventEmitter(), {
         mainFrame: {},
         navigationHistory: { clear: noop },
+        setWindowOpenHandler: (handler) => void (this.openLink = (url) => handler({ url })),
         send: (...message) => this.hear(...message),
         // The App asks a page only for the account that the login page remembers.
         executeJavaScript: async () => lastAccount,
