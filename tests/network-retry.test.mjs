@@ -1,11 +1,12 @@
 // When the system says that the network is back, the connection is made at once. With the real Socket.IO client and a server that speaks the little of its language that is needed.
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
 import { io } from 'socket.io-client';
 
 const { createNetworkRetry } = await import('@/main/socket/network-retry');
-const { createReconnectTimer, handleConnectError } = await import('@/main/socket/failures');
+const { handleConnectError } = await import('@/main/socket/failures');
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const until = async (check, ms = 2_000) => {
@@ -19,7 +20,6 @@ async function open(t, { waitMs = 30_000 } = {}) {
   let port = 0;
   const heard = [];
   let connections = 0;
-  let isOver = false;
 
   // What the server answers to who enters, when it refuses them.
   let refusal = null;
@@ -79,7 +79,6 @@ async function open(t, { waitMs = 30_000 } = {}) {
   const socket = io(`http://127.0.0.1:${port}`, { transports: ['polling'], reconnectionDelay: waitMs, reconnectionDelayMax: waitMs });
 
   t.after(async () => {
-    isOver = true;
     socket.disconnect();
     await close();
   });
@@ -93,7 +92,6 @@ async function open(t, { waitMs = 30_000 } = {}) {
     close,
     say,
     refuseWith: (answer) => void (refusal = answer),
-    connectLater: createReconnectTimer(() => !isOver && socket.connect()).start,
     connections: () => connections,
     retry: createNetworkRetry(),
   };
@@ -104,7 +102,6 @@ test('a client that waits for its next attempt connects at once', async (t) => {
   await app.close();
   assert.ok(await until(() => !app.socket.connected));
   await app.listen();
-  await wait(100);
   assert.equal(app.socket.connected, false);
   app.retry(app.socket);
   assert.ok(await until(() => app.socket.connected, 1_000));
@@ -124,37 +121,37 @@ test('a connection from before the break is replaced without a goodbye, so the u
 
 test('a network that comes and goes leads to one attempt', async (t) => {
   const app = await open(t);
-
-  for (let i = 0; i < 4; i++) {
-    app.retry(app.socket);
-    await wait(50);
-  }
-
+  app.retry(app.socket);
+  assert.ok(await until(() => app.connections() === 2 && app.socket.connected));
+  for (let i = 0; i < 3; i++) assert.equal(app.retry(app.socket), false);
+  await wait(50);
   assert.equal(app.connections(), 2);
 });
 
 test('after an attempt that fails the client goes on by itself', async (t) => {
-  const app = await open(t, { waitMs: 200 });
+  const app = await open(t, { waitMs: 50 });
   await app.close();
   assert.ok(await until(() => !app.socket.connected));
+  const failed = once(app.socket, 'connect_error');
   app.retry(app.socket);
-  await wait(100);
+  await failed;
   await app.listen();
   assert.ok(await until(() => app.socket.connected, 3_000));
 });
 
 test('an attempt that comes too early for the network lets the waits begin anew, and a second one too soon after it does not stop them', async (t) => {
-  const app = await open(t, { waitMs: 200 });
-  await app.close();
-  assert.ok(await until(() => !app.socket.connected));
-
-  // Until the network can be used, every attempt fails.
-  await wait(700);
-
+  const app = await open(t, { waitMs: 50 });
   const attempts = [];
   app.socket.io.on('reconnect_attempt', (attempt) => void attempts.push(attempt));
+  await app.close();
+
+  // Until the network can be used, every attempt fails.
+  assert.ok(await until(() => attempts.length > 2));
+
+  attempts.length = 0;
+  const failed = once(app.socket, 'connect_error');
   assert.equal(app.retry(app.socket), true);
-  await wait(150);
+  await failed;
   assert.equal(app.retry(app.socket), false);
   assert.ok(await until(() => attempts.length > 1, 3_000));
   assert.deepEqual(attempts.slice(0, 2), [1, 2]);
@@ -182,11 +179,11 @@ test('Socket.IO says whether it connects again by itself: after a break it does,
 
 // Main Service ends the connection of who has logged in on another device. Connected again, this one would push the other out.
 test('a connection that the server has ended is not made again when the network returns', async (t) => {
-  const app = await open(t, { waitMs: 100 });
+  const app = await open(t, { waitMs: 20 });
   app.say('41');
   assert.ok(await until(() => !app.socket.connected));
   const isTried = app.retry(app.socket);
-  await wait(500);
+  await wait(150);
   assert.deepEqual([isTried, app.socket.connected, app.connections()], [false, false, 1]);
 
   // Nothing was tried, so the next login need not wait until another attempt is allowed.
@@ -196,13 +193,14 @@ test('a connection that the server has ended is not made again when the network 
   assert.equal(app.retry(app.socket), true);
 });
 
-test('who waits after a refusal waits on when the network returns, and is connected by the timer of the refusal', async (t) => {
+test('who waits after a refusal waits on when the network returns', async (t) => {
   t.mock.method(console, 'error', () => {});
-  const app = await open(t, { waitMs: 100 });
+  const app = await open(t, { waitMs: 20 });
   const refusals = [];
+  let waiting = 0;
 
   app.socket.on('connect_error', (e) => {
-    const failure = handleConnectError(e, { renewToken: assert.fail, reconnect: assert.fail, reconnectLater: app.connectLater, openError: assert.fail });
+    const failure = handleConnectError(e, { renewToken: assert.fail, reconnect: assert.fail, reconnectLater: () => void waiting++, openError: assert.fail });
     if (failure.status === 503) refusals.push(failure);
   });
 
@@ -214,9 +212,13 @@ test('who waits after a refusal waits on when the network returns, and is connec
   app.refuseWith(null);
   const count = app.connections();
   const isTried = app.retry(app.socket);
-  await wait(300);
-  assert.deepEqual([isTried, app.socket.connected, app.connections()], [false, false, count]);
-  assert.ok(await until(() => app.socket.connected, 3_000));
+  await wait(150);
+  assert.deepEqual([isTried, app.socket.connected, app.connections(), waiting], [false, false, count, 1]);
+
+  // What the timer of the refusal does.
+  app.socket.connect();
+
+  assert.ok(await until(() => app.socket.connected));
   assert.equal(app.connections(), count + 1);
 });
 

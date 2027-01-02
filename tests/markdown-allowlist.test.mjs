@@ -5,6 +5,8 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import ReactMarkdown from 'react-markdown';
 
+import { bundle } from './bundle.mjs';
+
 const { EMOJIS, FONT_LIST } = await import('@/constants');
 const { REHYPE_PLUGINS } = await import('@/utils/markdown-allowlist');
 const { fromTags } = await import('@/utils/tag-converter');
@@ -13,9 +15,20 @@ const { joinAnnouncement, splitAnnouncement } = await import('@/utils/announceme
 // React puts a preload link for every image in front of the content.
 const render = (markdown) => renderToStaticMarkup(createElement(ReactMarkdown, { rehypePlugins: REHYPE_PLUGINS }, fromTags(markdown))).replace(/^(<link rel="preload"[^>]*>)+/, '');
 
-test('the message component renders with the allowlist', () => {
-  const component = readFileSync(new URL('../src/components/features/markdown-content/index.tsx', import.meta.url), 'utf8');
-  assert.match(component, /rehypePlugins=\{REHYPE_PLUGINS\}/);
+test('the message component shows only what is allowed, also when DOMPurify lets something through', async () => {
+  const COMPONENT = 'components/features/markdown-content/index.tsx';
+
+  const load = await bundle([COMPONENT], {
+    'dompurify': 'export default { sanitize: (html) => html };',
+    'highlight.js/styles/github.css': 'export {};',
+    '@/components/features/action-link': 'export default () => null;',
+    '@/providers/ImageViewer': 'export const useImageViewer = () => ({ selectImage: () => {} });',
+  });
+
+  const markdownText = '<p onclick="alert()">a</p><script>b</script><form>c</form>';
+  const shown = renderToStaticMarkup(createElement(load()[COMPONENT].default, { markdownText }));
+  assert.match(shown, /<p[^>]*>a<\/p>/);
+  assert.doesNotMatch(shown, /onclick|<script|<form/);
 });
 
 test('Markdown keeps its elements and attributes', () => {
