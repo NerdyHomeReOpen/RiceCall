@@ -149,9 +149,10 @@ export function isLoginPage(): boolean {
   return window.location.pathname === '/auth';
 }
 
+// Always in place of the page before, as the way back from the login: Back would show a page whose session has ended, or a login that is done.
 export function goToLoginPage(): void {
   loginPageDialog.isLeaving = true;
-  window.location.href = '/auth';
+  window.location.replace('/auth');
 }
 
 // Only a window of its own asks what it was opened with.
@@ -188,11 +189,6 @@ async function onReady() {
 
   convertAccounts(store, () => null);
   convertDefaultFontSize(store);
-
-  // Back can restore the page that was left for the login page, with its state intact.
-  window.addEventListener('pageshow', (e) => {
-    if (e.persisted) loginPageDialog.isLeaving = false;
-  });
 
   onApiFailure(
     createApiFailureListener({
