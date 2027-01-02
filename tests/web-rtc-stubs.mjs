@@ -1,5 +1,22 @@
 // Runs the real WebRTC provider in Node: the browser parts it touches are replaced, the effects and the store are the App's own.
+import { registerHooks } from 'node:module';
 import { act, createElement } from 'react';
+
+// Only the transport begins and ends the own voice. What the provider gives it is kept, so that a test can do the same without a server.
+const TRANSPORT = new URL('../src/hooks/web-rtc/useSFUTransport.ts', import.meta.url).href;
+
+const WRAPPED_TRANSPORT = `
+  import { useSFUTransport as useTransport } from '${TRANSPORT}';
+  export const useSFUTransport = (refs, actions) => { globalThis.transportActions = actions; return useTransport(refs, actions); };
+`;
+
+registerHooks({
+  resolve: (specifier, context, nextResolve) =>
+    specifier === '@/hooks/web-rtc/useSFUTransport' && context.parentURL?.includes('/providers/WebRTC')
+      ? { url: 'wrapped:transport', format: 'module', shortCircuit: true }
+      : nextResolve(specifier, context),
+  load: (url, context, nextLoad) => (url === 'wrapped:transport' ? { format: 'module', source: WRAPPED_TRANSPORT, shortCircuit: true } : nextLoad(url, context)),
+});
 
 const noop = () => {};
 const settings = { getInputAudioDevice: '', getOutputAudioDevice: '', getSpeakingMode: 'auto', getMixMode: 'all' };
@@ -141,7 +158,8 @@ export async function openApp(t, localStorageBefore, { isMicrophoneAmplification
   let webRTC;
 
   const Screen = () => {
-    webRTC = useWebRTC();
+    const { startSpeaking, stopSpeaking } = globalThis.transportActions;
+    webRTC = { ...useWebRTC(), startSpeaking, stopSpeaking };
     return null;
   };
 

@@ -15,12 +15,8 @@ interface UseMixAudioDependencies {
 }
 
 export type UseMixAudioResult = {
-  initMixAudio: (systemStream: MediaStream) => void;
-  removeMixAudio: () => void;
-  startMixing: () => void;
   stopMixing: () => void;
   toggleMixMode: () => void;
-  changeMixVolume: (volume: number) => void;
 };
 
 export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioDependencies): UseMixAudioResult => {
@@ -59,7 +55,6 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
 
       const sourceNode = audioContextRef.current.createMediaStreamSource(systemStream);
       const gainNode = audioContextRef.current.createGain();
-      gainNode.gain.value = Store.store.getState().webrtc.mixVolume / 100;
       mixNodesRef.current = { stream: systemStream, source: sourceNode, gain: gainNode };
       sourceNode.connect(gainNode);
       gainNode.connect(inputDestinationRef.current);
@@ -116,15 +111,5 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
     else startMixing();
   }, [startMixing, stopMixing]);
 
-  const changeMixVolume = useCallback(
-    (volume: number) => {
-      volume = Math.min(100, Math.max(0, volume));
-      if (mixNodesRef.current.gain) mixNodesRef.current.gain.gain.value = volume / 100;
-      Store.store.dispatch(Store.setWebRTC({ mixVolume: volume }));
-      window.localStorage.setItem('mix-volume', volume.toString());
-    },
-    [mixNodesRef],
-  );
-
-  return { initMixAudio, removeMixAudio, startMixing, stopMixing, toggleMixMode, changeMixVolume };
+  return { stopMixing, toggleMixMode };
 };

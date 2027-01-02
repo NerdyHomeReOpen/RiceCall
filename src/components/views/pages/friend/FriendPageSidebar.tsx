@@ -91,14 +91,12 @@ const FriendPageSidebar: React.FC = React.memo(() => {
         <div className="flex gap-[5px] items-center justify-between min-w-[min(230px,100%)] max-w-full">
           <div
             className="button shrink min-w-[min(100px,calc(50%-3px))] h-auto min-h-[25px] px-[4px] text-text-bottom-bar before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-(image:--tinted-add-group)"
-            datatype="addGroup"
             onClick={handleCreateFriendGroupButtonClick}
           >
             {t('create-friend-group')}
           </div>
           <div
             className="button shrink min-w-[min(100px,calc(50%-3px))] h-auto min-h-[25px] px-[4px] text-text-bottom-bar before:min-w-[16px] before:min-h-[16px] before:mr-[5px] before:content-[''] before:bg-(image:--tinted-add-friend)"
-            datatype="addFriend"
             onClick={handleAddFriendButtonClick}
           >
             {t('apply-friend')}

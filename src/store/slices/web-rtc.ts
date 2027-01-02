@@ -15,7 +15,6 @@ export interface WebRTCState {
   volumePercent: number;
   volumeLevel: number;
   micVolume: number;
-  mixVolume: number;
   speakerVolume: number;
   voiceThreshold: number;
   speakingMode: Types.SpeakingMode;
@@ -37,7 +36,6 @@ const initialState: WebRTCState = {
   volumePercent: 0,
   volumeLevel: 0,
   micVolume: 100,
-  mixVolume: 100,
   speakerVolume: 100,
   voiceThreshold: 1,
   speakingMode: 'key',

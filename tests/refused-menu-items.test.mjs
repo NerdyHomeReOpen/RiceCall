@@ -20,15 +20,18 @@ registerHooks({
 const { default: QueueMemberTab } = await import('@/components/views/pages/server/QueueMemberTab');
 const { default: UserTab } = await import('@/components/views/pages/server/UserTab');
 const { useFriendTabContextMenu } = await import('@/hooks/context-menus/useFriendTabContextMenu');
-const { getDefaultChannel, getDefaultFriend, getDefaultFriendGroup } = await import('@/utils/default');
+const { getDefaultChannel, getDefaultFriendGroup } = await import('@/utils/default');
 const { Permission, RelationStatus } = await import('@/types');
 const { Guest, Member, ChannelMod, ChannelAdmin, ServerAdmin, ServerOwner, Staff } = Permission;
 const isItem = (node) => node.attributes.class?.split(' ').includes('relative');
 const channel = getDefaultChannel({ channelId: 'channel', serverId: 'server', name: 'Channel', voiceMode: 'queue' });
 const serverAs = (level) => getDefaultServer({ serverId: 'server', name: 'Group', lobbyId: 'lobby', properties: { ...getDefaultServer().properties, serverPermissionLevel: level } });
 
-const relationOf = (more) =>
-  getDefaultFriend({ ...getDefaultUser({ userId: 'other', name: 'Other' }), properties: { note: '', friendGroupId: null, relationStatus: RelationStatus.Stranger, isBlocked: false, ...more } });
+const relationOf = (more) => ({
+  ...getDefaultUser({ userId: 'other', name: 'Other' }),
+  currentServerId: null,
+  properties: { note: '', friendGroupId: null, relationStatus: RelationStatus.Stranger, isBlocked: false, ...more },
+});
 
 const online = (effectivePermissionLevel, more = {}) => ({
   ...getDefaultUser({ userId: 'other', name: 'Other' }),

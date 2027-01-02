@@ -223,7 +223,7 @@ test('a choice from before does not end the mixing that was started since', asyn
 
 test('the own voice is in a recording that began before the mic was taken, also with another device', async (t) => {
   const app = await open(t);
-  await app.run('startRecording');
+  await app.run('toggleRecording');
   const recorder = sound.worklets.find(({ name }) => name === 'recorder-processor');
   await app.run('startSpeaking');
   await app.requests.mic[0].give();
@@ -231,7 +231,7 @@ test('the own voice is in a recording that began before the mic was taken, also 
   await app.tell('input-audio-device', 'headset');
   await app.requests.mic[1].give();
   assert.equal(app.isHeardAt(app.requests.mic[1].stream, recorder), true);
-  await app.run('stopRecording');
+  await app.run('toggleRecording');
 });
 
 const HEADSET_MIC = ['audioinput', 'headset', 'Headset (USB)'];

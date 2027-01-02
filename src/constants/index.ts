@@ -148,15 +148,6 @@ export const BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key
   },
 ];
 
-export const RECOMMEND_SERVER_CATEGORY_TABS = [
-  { key: 'all', translationKey: 'all' },
-  { key: 'radio', translationKey: 'radio' },
-  { key: 'entertainment', translationKey: 'entertainment' },
-  { key: 'sing', translationKey: 'sing' },
-  { key: 'game', translationKey: 'game' },
-  { key: 'community', translationKey: 'community' },
-];
-
 export const ANNOUNCEMENT_SLIDE_INTERVAL = 8000;
 export const REFRESH_REGION_INFO_INTERVAL = 1000 * 60 * 10;
 export const MESSAGE_VIEWER_DEVIATION = 100;

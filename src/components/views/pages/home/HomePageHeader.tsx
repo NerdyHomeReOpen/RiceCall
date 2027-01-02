@@ -24,26 +24,21 @@ const HomePageHeader: React.FC<HomePageHeaderProps> = React.memo(
         <div className="flex flex-1 items-center justify-center">
           <div
             className={`home-tab before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_home_page.png')] before:bg-contain ${isHomeSection ? 'selected' : ''}`}
-            data-key="60060"
             onClick={onHomeSectionButtonClick}
           >
             {t('home')}
           </div>
         </div>
-        <div className="home-button before:w-[12px] before:h-[12px] before:content-[''] before:bg-[url('/icon_create.png')]" data-key="30014" onClick={onCreateServerButtonClick}>
+        <div className="home-button before:w-[12px] before:h-[12px] before:content-[''] before:bg-[url('/icon_create.png')]" onClick={onCreateServerButtonClick}>
           {t('create-server')}
         </div>
         {!isPersonalExclusiveSection && (
-          <div
-            className="home-button ml-[5px] before:w-[12px] before:h-[11px] before:content-[''] before:bg-[url('/icon_person.png')]"
-            data-key="60004"
-            onClick={onPersonalExclusiveSectionButtonClick}
-          >
+          <div className="home-button ml-[5px] before:w-[12px] before:h-[11px] before:content-[''] before:bg-[url('/icon_person.png')]" onClick={onPersonalExclusiveSectionButtonClick}>
             {t('personal-exclusive')}
           </div>
         )}
         {isPersonalExclusiveSection && (
-          <div className="home-button ml-[5px] before:w-[12px] before:h-[11px] before:content-[''] before:bg-[url('/back.png')]" data-key="60005" onClick={onBackButtonClick}>
+          <div className="home-button ml-[5px] before:w-[12px] before:h-[11px] before:content-[''] before:bg-[url('/back.png')]" onClick={onBackButtonClick}>
             {t('back')}
           </div>
         )}
