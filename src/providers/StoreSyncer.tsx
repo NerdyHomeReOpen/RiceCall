@@ -109,7 +109,6 @@ const StoreSyncerSlave: React.FC = React.memo(() => {
   useEffect(() => {
     const applyChanges = (changes: Partial<Types.StoreStateSnapshot>) => {
       for (const action of toActions(changes)) dispatch(action);
-      dispatch(Store.setIsSocketConnected(true));
     };
 
     const snapshot = ipc.storeState.get();
