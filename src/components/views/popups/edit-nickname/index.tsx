@@ -7,6 +7,8 @@ import type * as Types from '@/types';
 
 import { editMember } from '@/actions';
 
+import { MEMBER_NICKNAME_MAX_LENGTH } from '@/shared/limits';
+
 import { useLoaded } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
@@ -43,7 +45,7 @@ const EditNicknamePopup: React.FC<EditNicknamePopupProps> = React.memo(({ id, us
             <div className="label shrink min-w-0 text-text-popup-hint">{member?.name}</div>
           </div>
           <div className="label">{isSelf ? t('please-enter-your-nickname') : t('please-enter-the-member-nickname')}</div>
-          <input name="nickname" className="field" type="text" value={memberNickname} maxLength={32} onChange={(e) => setTypedNickname(e.target.value)} />
+          <input name="nickname" className="field" type="text" value={memberNickname} maxLength={MEMBER_NICKNAME_MAX_LENGTH} onChange={(e) => setTypedNickname(e.target.value)} />
         </div>
       </div>
       <div className="popup-footer small">

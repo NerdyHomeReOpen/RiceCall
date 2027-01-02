@@ -62,7 +62,8 @@ export type MainServiceHttp = {
   '/account/password-forget/send': Post<{ account: string; locale?: string }, null>;
   // The code from the mail, or the present password of whoever is signed in.
   '/account/password/change': Post<{ code: string; password: string } | { currentPassword: string; password: string }, null>;
-  '/account/email-reset/send': Post<{ locale?: string }, string | null>;
+  // An account without an address gets the code in the answer and not in a mail, so its password has to prove who asks.
+  '/account/email-reset/send': Post<{ currentPassword?: string; locale?: string }, string | null>;
   '/account/email-verification/send': Post<{ code: string; email: string; locale?: string }, null>;
   '/account/email/change': Post<{ code: string; email: string }, null>;
   '/token/verify': Post<{ token: string; version?: string }, { token: string }>;

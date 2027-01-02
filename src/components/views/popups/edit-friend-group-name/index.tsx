@@ -7,6 +7,8 @@ import type * as Types from '@/types';
 
 import { editFriendGroup } from '@/actions';
 
+import { FRIEND_GROUP_NAME_MAX_LENGTH } from '@/shared/limits';
+
 import { useLoaded } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
@@ -40,7 +42,7 @@ const EditFriendGroupNamePopup: React.FC<EditFriendGroupNamePopupProps> = React.
       <div className="popup-body" inert={!friendGroup}>
         <div className="dialog-form gap-0 px-[20px]">
           <div className="label">{t('please-input-friend-group-name')}</div>
-          <input name="friend-group-name" className="field" type="text" value={friendGroupName} maxLength={32} onChange={handleFriendGroupNameChange} />
+          <input name="friend-group-name" className="field" type="text" value={friendGroupName} maxLength={FRIEND_GROUP_NAME_MAX_LENGTH} onChange={handleFriendGroupNameChange} />
         </div>
       </div>
       <div className="popup-footer large">

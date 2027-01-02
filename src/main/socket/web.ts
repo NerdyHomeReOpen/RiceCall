@@ -17,6 +17,7 @@ import { eventEmitter } from '@/main/event';
 import { loginToken } from '@/main/auth/web';
 import { createPopup } from '@/main/web';
 
+import { sendGoodbye, sendHeartbeat } from './connection-events';
 import { createReconnectTimer, emitWithRetry, handleConnectError, handleSocketError, reconnectUnlessReplaced, showRefusal } from './failures';
 import { giveHandshake } from './handshake';
 import { createNetworkRetry } from './network-retry';
@@ -32,20 +33,6 @@ let isReceiving = false;
 
 const retryAfterBreak = createNetworkRetry();
 const outbox = createOutbox({ getSocket: () => socket, onRefused: (failure) => showRefusal(failure, { openError, openAlert }) });
-
-function sendHeartbeat() {
-  const start = Date.now();
-
-  socket?.timeout(5000).emit('heartbeat', { seq: ++seq }, (e: unknown, ack: { seq: number; t: number }) => {
-    if (e) {
-      new Logger('SOCKET').warn(`Heartbeat ${seq} timeout`);
-    } else {
-      const latency = Date.now() - start;
-      new Logger('SOCKET').info(`ACK for #${ack.seq} in ${latency} ms`);
-      eventEmitter.emit('heartbeat', { seq: ack.seq, latency });
-    }
-  });
-}
 
 export function connectSocket(): void {
   if (!getToken()) return;
@@ -81,9 +68,10 @@ export function connectSocket(): void {
 
   socket.on('connect', () => {
     reconnectTimer.reset();
-    sendHeartbeat();
+    const beat = () => sendHeartbeat(current, ++seq, (heartbeat) => eventEmitter.emit('heartbeat', heartbeat));
+    beat();
     if (interval) clearInterval(interval);
-    interval = setInterval(sendHeartbeat, 30000);
+    interval = setInterval(beat, 30000);
     new Logger('SOCKET').info(`Socket connected`);
     eventEmitter.emit('connect', null);
   });
@@ -120,7 +108,7 @@ export function connectSocket(): void {
 
 export function disconnectSocket(): void {
   if (!socket) return;
-  socket.emit('disconnectUser');
+  sendGoodbye(socket);
   socket.disconnect();
   socket = null;
   outbox.clear();
