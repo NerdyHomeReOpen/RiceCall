@@ -20,5 +20,5 @@ export function serverSelect(data: { serverDisplayId: string; serverId: string; 
 }
 
 export async function checkForUpdates(): Promise<void> {
-  new Logger('SYSTEM').info(`Check for updates only available in desktop version`);
+  new Logger('APP').info(`Check for updates only available in desktop version`);
 }

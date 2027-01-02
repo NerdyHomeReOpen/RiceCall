@@ -19,6 +19,6 @@ export function convertDefaultFontSize(store: FontStore): void {
     if (!store.get('font') && store.get('fontSize') === OLD_DEFAULT_FONT_SIZE) store.set('fontSize', DEFAULT_FONT_SIZE);
     store.set('isFontSizeConverted', true);
   } catch (e) {
-    new Logger('SYSTEM').error(`Converting the default font size failed: ${e instanceof Error ? e.message : String(e)}`);
+    new Logger('SYSTEM_SETTINGS').error(`Converting the default font size failed: ${e instanceof Error ? e.message : String(e)}`);
   }
 }

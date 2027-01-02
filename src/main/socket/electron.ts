@@ -118,7 +118,7 @@ export function connectSocket(): void {
 
   socket.io.on('reconnect_error', (e: unknown) => {
     const errorMessage = e instanceof Error ? e.message : String(e);
-    new Logger('SOCKET').error(`Socket reconnect error: ${errorMessage}`);
+    new Logger('SOCKET').error(`Socket reconnect failed: ${errorMessage}`);
   });
 
   if (isReceiving) socket.connect();

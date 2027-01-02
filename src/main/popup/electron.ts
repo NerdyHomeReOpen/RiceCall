@@ -24,7 +24,7 @@ function raiseDirectMessage(id: string, isOwn: boolean): boolean {
 }
 
 export async function openPopup<T extends Types.PopupType>(type: T, id: string, initialData: Types.PopupInitialData[T], shouldForce = true): Promise<BrowserWindow> {
-  new Logger('SYSTEM').info(`Opening ${type} Popup(${id})`);
+  new Logger('POPUP').info(`Opening ${type} Popup(${id})`);
   return await createPopup(type, id, initialData ?? {}, shouldForce);
 }
 

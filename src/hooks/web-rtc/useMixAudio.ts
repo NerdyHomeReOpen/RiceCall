@@ -99,7 +99,7 @@ export const useMixAudio = (refs: SharedRefs, { initAudioContext }: UseMixAudioD
       })
       .catch((e: unknown) => {
         const errorMessage = e instanceof Error ? e.message : String(e);
-        new Logger('WEB_RTC').error(`Error capturing audio from system: ${errorMessage}`);
+        new Logger('WEB_RTC').error(`Capturing the sound of the system failed: ${errorMessage}`);
         if (mixIdRef.current === mixId) stopMixing();
       });
 

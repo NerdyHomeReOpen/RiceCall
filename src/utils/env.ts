@@ -80,7 +80,7 @@ async function loadEnv(environment: 'dev' | 'prod' = 'prod') {
       expand(config);
       loadedEnvironment = pickEnv((config.parsed ?? {}) as Record<string, string | undefined>, loadedEnvironment);
     } catch (e) {
-      new Logger('ENV').error(`Failed to load Electron env files: ${e instanceof Error ? e.message : String(e)}`);
+      new Logger('ENV').error(`Loading the Electron env files failed: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
 

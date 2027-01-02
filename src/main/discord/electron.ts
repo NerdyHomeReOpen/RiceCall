@@ -21,7 +21,7 @@ export async function clearDiscordPresence(): Promise<void> {
 
   await current?.clearActivity().catch((e: unknown) => {
     const errorMessage = e instanceof Error ? e.message : String(e);
-    new Logger('DISCORD_RPC').error(`Cannot clear discord presence: ${errorMessage}`);
+    new Logger('DISCORD').error(`Clearing the Discord presence failed: ${errorMessage}`);
   });
 }
 
@@ -31,7 +31,7 @@ export async function configureDiscordRPC(): Promise<void> {
 
   rpc = await rpc.login({ clientId: DISCORD_RPC_CLIENT_ID }).catch((e: unknown) => {
     const errorMessage = e instanceof Error ? e.message : String(e);
-    new Logger('DISCORD_RPC').error(`Cannot login to discord rpc: ${errorMessage}`);
+    new Logger('DISCORD').error(`Discord login failed: ${errorMessage}`);
     return null;
   });
 }

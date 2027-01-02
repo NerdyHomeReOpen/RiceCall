@@ -119,7 +119,7 @@ async function openDeepLink(url: string) {
     openAppWindow();
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
-    new Logger('SYSTEM').error(`Error parsing deep link: ${errorMessage}`);
+    new Logger('MAIN').error(`Parsing the deep link failed: ${errorMessage}`);
   }
 }
 
@@ -164,10 +164,10 @@ export function registerMainWindowHotKey(): void {
   // Electron throws for a key that it has no name for.
   try {
     const isRegistered = globalShortcut.register(toAccelerator(hotKey), toggleMainWindow);
-    if (!isRegistered) new Logger('SYSTEM').warn(`Registering the hot key ${hotKey} failed: another program uses it`);
+    if (!isRegistered) new Logger('MAIN').warn(`Registering the hot key ${hotKey} failed: another program uses it`);
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
-    new Logger('SYSTEM').warn(`Registering the hot key ${hotKey} failed: ${errorMessage}`);
+    new Logger('MAIN').warn(`Registering the hot key ${hotKey} failed: ${errorMessage}`);
   }
 }
 
@@ -312,7 +312,7 @@ async function checkChannel(channel: string): Promise<ElectronUpdater.UpdateChec
     return await autoUpdater.checkForUpdates();
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
-    new Logger('SYSTEM').error(`Cannot check for updates in ${channel} channel: ${errorMessage}`);
+    new Logger('MAIN').error(`Checking for updates in the ${channel} channel failed: ${errorMessage}`);
     throw e;
   }
 }
@@ -327,7 +327,7 @@ export async function checkForUpdates(shouldForce = false): Promise<ElectronUpda
   }
 
   const channel = store.get('updateChannel');
-  new Logger('SYSTEM').info(`Checking for updates, channel: ${channel}`);
+  new Logger('MAIN').info(`Checking for updates, channel: ${channel}`);
   return await findUpdate(channel, checkChannel);
 }
 
@@ -361,20 +361,20 @@ export async function configureAutoUpdater(): Promise<void> {
   autoUpdater.autoInstallOnAppQuit = true;
 
   autoUpdater.on('update-available', (info: UpdateInfo) => {
-    new Logger('SYSTEM').info(`Update available: ${info.version}`);
+    new Logger('MAIN').info(`Update available: ${info.version}`);
     _isUpdateNotified = true;
   });
 
   autoUpdater.on('update-not-available', () => {
-    new Logger('SYSTEM').info(`Is latest version`);
+    new Logger('MAIN').info(`Is latest version`);
   });
 
   autoUpdater.on('download-progress', (progressInfo: ProgressInfo) => {
-    new Logger('SYSTEM').info(`Downloading update: ${progressInfo.percent}% (${progressInfo.transferred}/${progressInfo.total})`);
+    new Logger('MAIN').info(`Downloading update: ${progressInfo.percent}% (${progressInfo.transferred}/${progressInfo.total})`);
   });
 
   autoUpdater.on('update-downloaded', (info: UpdateInfo) => {
-    new Logger('SYSTEM').info(`Update downloaded: ${info.version}, installs on quit`);
+    new Logger('MAIN').info(`Update downloaded: ${info.version}, installs on quit`);
   });
 }
 
@@ -454,7 +454,7 @@ export function setIsAutoLaunchEnabled(isEnabled: boolean): void {
     });
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
-    new Logger('SYSTEM').error(`Set auto launch error: ${errorMessage}`);
+    new Logger('MAIN').error(`Setting the auto launch failed: ${errorMessage}`);
   }
 }
 
@@ -464,7 +464,7 @@ function isAutoLaunchEnabled(): boolean {
     return settings.openAtLogin;
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
-    new Logger('SYSTEM').error(`Get auto launch error: ${errorMessage}`);
+    new Logger('MAIN').error(`Reading the auto launch failed: ${errorMessage}`);
     return false;
   }
 }
@@ -660,7 +660,7 @@ async function loadPage(window: BrowserWindow, name: string, url: string): Promi
     // The load of a window that is closed or replaced ends with an error too.
     if (window.isDestroyed()) return;
 
-    new Logger('SYSTEM').error(`Loading the page of ${name} failed: ${e instanceof Error ? e.message : String(e)}`);
+    new Logger('MAIN').error(`Loading the page of ${name} failed: ${e instanceof Error ? e.message : String(e)}`);
   }
 }
 
@@ -881,10 +881,10 @@ app.on('open-url', (event, url) => {
 
 process.on('uncaughtException', (e: unknown) => {
   const errorMessage = e instanceof Error ? e.message : String(e);
-  new Logger('SYSTEM').error(`Uncaught exception: ${errorMessage}`);
+  new Logger('MAIN').error(`Uncaught exception: ${errorMessage}`);
 });
 
 process.on('unhandledRejection', (e: unknown) => {
   const errorMessage = e instanceof Error ? e.message : String(e);
-  new Logger('SYSTEM').error(`Unhandled rejection: ${errorMessage}`);
+  new Logger('MAIN').error(`Unhandled rejection: ${errorMessage}`);
 });

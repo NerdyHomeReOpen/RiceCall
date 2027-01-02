@@ -41,7 +41,7 @@ export function registerRecordHandlers(): void {
 
       return true;
     } catch (e) {
-      new Logger('SYSTEM').error(`Save audio error: ${e instanceof Error ? e.message : String(e)}`);
+      new Logger('RECORD').error(`Saving the recording failed: ${e instanceof Error ? e.message : String(e)}`);
 
       // Half a file is of no use, and the recording is saved again as another one.
       await fs.promises.rm(outputPath, { force: true }).catch(() => {});

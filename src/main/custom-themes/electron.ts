@@ -50,7 +50,7 @@ export function registerCustomThemesHandlers(): void {
       return saveThemeImage(app.getPath('userData'), image);
     } catch (e) {
       const errorMessage = e instanceof Error ? e.message : String(e);
-      new Logger('FILE_STORAGE').error(`Electron Storage Error: ${errorMessage}`);
+      new Logger('CUSTOM_THEMES').error(`Saving the image failed: ${errorMessage}`);
       return null;
     }
   });

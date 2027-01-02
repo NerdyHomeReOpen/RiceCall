@@ -16,12 +16,12 @@ export async function saveRecord(record: ArrayBuffer): Promise<boolean> {
     return true;
   } catch (e) {
     const errorMessage = e instanceof Error ? e.message : String(e);
-    new Logger('SYSTEM').error(`Save audio error: ${errorMessage}`);
+    new Logger('RECORD').error(`Saving the recording failed: ${errorMessage}`);
     return false;
   }
 }
 
 export async function selectRecordSavePath(): Promise<null> {
-  new Logger('SYSTEM').info(`Select record save path only available in desktop version`);
+  new Logger('RECORD').info(`Select record save path only available in desktop version`);
   return null;
 }

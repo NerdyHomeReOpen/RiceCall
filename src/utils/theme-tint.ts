@@ -51,7 +51,7 @@ async function tintPicture(url: string, mainColor: RGB): Promise<string> {
 async function tintValue(name: string, mainColor: RGB, styles: CSSStyleDeclaration): Promise<string | null> {
   const value = styles.getPropertyValue(name).trim();
   const [, url] = value.match(/^url\(["']?([^"')]+)["']?\)$/) ?? [];
-  if (url) return tintPicture(url, mainColor);
+  if (url) return await tintPicture(url, mainColor);
   const color = parseColor(value);
   if (!color) return null;
   const tinted = tintColor(color, mainColor);
@@ -69,7 +69,7 @@ export async function applyThemeTint(themeColor: string): Promise<void> {
     TINTED_VARIABLES.map((name) =>
       isTinted
         ? tintValue(name, mainColor, styles).catch((e: unknown) => {
-            new Logger('THEME').error(`Error colouring ${name}: ${e instanceof Error ? e.message : String(e)}`);
+            new Logger('THEME').error(`Colouring ${name} failed: ${e instanceof Error ? e.message : String(e)}`);
             return null;
           })
         : null,

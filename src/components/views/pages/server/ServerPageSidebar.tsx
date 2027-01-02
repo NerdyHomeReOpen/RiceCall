@@ -205,12 +205,12 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   }, [currentServer.serverId]);
 
   useEffect(() => {
-    const onPointerup = () => {
+    const onPointerUp = () => {
       isResizingQueueListRef.current = false;
     };
 
-    document.addEventListener('pointerup', onPointerup);
-    return () => document.removeEventListener('pointerup', onPointerup);
+    document.addEventListener('pointerup', onPointerUp);
+    return () => document.removeEventListener('pointerup', onPointerUp);
   }, []);
 
   useEffect(() => {

@@ -10,5 +10,5 @@ export function webRTCSignalStateChange(formData: { signalState: string; userId:
     createPopup('rtcDisconnect', 'rtcDisconnect', { count: rtcDisconnectCount });
   }
 
-  new Logger('SYSTEM').info(`WebRTC signal state changed: User(${formData.userId}) Channel(${formData.channelId}) state=${formData.signalState}`);
+  new Logger('ERROR').info(`WebRTC signal state changed: User(${formData.userId}) Channel(${formData.channelId}) state=${formData.signalState}`);
 }

@@ -56,7 +56,7 @@ export function registerSystemHandlers(): void {
     try {
       event.returnValue = await fontList.getFonts();
     } catch (e) {
-      new Logger('SYSTEM').error(`Get font list failed: ${e instanceof Error ? e.message : String(e)}`);
+      new Logger('SYSTEM_SETTINGS').error(`Get font list failed: ${e instanceof Error ? e.message : String(e)}`);
       event.returnValue = SYSTEM_FONT_LIST;
     }
   });

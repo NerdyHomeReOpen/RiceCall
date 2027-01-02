@@ -213,7 +213,7 @@ const ChatHistoryPopup: React.FC<ChatHistoryPopupProps> = React.memo(({ targetId
       if (isCancelled) return;
 
       if (result.ok) setTargetName(result.data?.name ?? '');
-      else new Logger('CHAT_HISTORY').warn(`Failed to fetch User(${targetId}): ${result.error.message}`);
+      else new Logger('CHAT_HISTORY').warn(`Fetching User(${targetId}) failed: ${result.error.message}`);
     });
 
     return () => {
