@@ -13,7 +13,7 @@ interface UseRecordingDependencies {
   initAudioContext: () => Promise<void>;
 }
 
-export type UseRecordingResult = { startRecording: () => void; stopRecording: () => void; toggleRecording: () => void };
+export type UseRecordingResult = { toggleRecording: () => void };
 
 const ASK_AGAIN_DELAY_MS = 60_000;
 
@@ -95,5 +95,5 @@ export const useRecording = (refs: SharedRefs, { initAudioContext }: UseRecordin
     else startRecording();
   }, [startRecording, stopRecording]);
 
-  return { startRecording, stopRecording, toggleRecording };
+  return { toggleRecording };
 };

@@ -14,7 +14,6 @@ import { getFormatDate } from '@/utils/language';
 import HomePageHeader from './HomePageHeader';
 import HomePageContent from './HomePageContent';
 import HomePagePersonalExclusive from './HomePagePersonalExclusive';
-import HomePageNotAvailable from './HomePageNotAvailable';
 
 interface HomePageProps {
   isVisible: boolean;
@@ -99,12 +98,6 @@ const HomePageComponent: React.FC<HomePageProps> = React.memo(({ isVisible }) =>
           style={isPersonalExclusiveSection ? {} : { display: 'none' }}
         >
           <HomePagePersonalExclusive />
-        </main>
-        <main
-          className="relative flex flex-col gap-[20px] items-center justify-start w-full h-full max-h-full px-[5px] pt-[26px] pb-[20px] overflow-y-scroll bg-home-background"
-          style={!isHomeSection && !isPersonalExclusiveSection ? {} : { display: 'none' }}
-        >
-          <HomePageNotAvailable />
         </main>
       </main>
     </main>

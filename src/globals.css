@@ -36,12 +36,10 @@
   --color-text-color-quaternary: var(--text-color-quaternary);
   --color-text-color-quinary: var(--text-color-quinary);
   --color-text-color-senary: var(--text-color-senary);
-  --color-text-color-septenary: var(--text-color-septenary);
   --color-text-warning: var(--text-warning);
   --color-text-link: var(--text-link);
   --color-text-link-hover: var(--text-link-hover);
   --color-text-username: var(--text-username);
-  --color-text-username-hover: var(--text-username-hover);
   --color-text-vip-name: var(--text-vip-name);
   --color-text-vip-name-hover: var(--text-vip-name-hover);
   --color-text-nickname: var(--text-nickname);
@@ -367,12 +365,10 @@
   --text-color-quaternary: #666;
   --text-color-quinary: #999;
   --text-color-senary: #a8a8a8;
-  --text-color-septenary: #ccc;
   --text-warning: #f00;
   --text-link: #0059a1;
   --text-link-hover: #0059a1;
   --text-username: #2f94db;
-  --text-username-hover: #1d4ed8;
   --text-vip-name: #e4493e;
   --text-vip-name-hover: #9c3028;
   --text-nickname: #6e849b;
@@ -645,8 +641,8 @@
       url('/ctrl/cells/mic-button-queuing-active.png'), url('/ctrl/cells/mic-button-speaking-normal.png'), url('/ctrl/cells/mic-button-speaking-hover.png'),
       url('/ctrl/cells/mic-button-speaking-active.png'), var(--tinted-list-item-hover), var(--tinted-list-item-selected), url('/ctrl/cells/friend-avatar-offline.png'),
       url('/channel/threshold_frontgrd.png'), url('/channel/threshold_icon.png'), url('/ctrl/cells/message-tool-button-hover.png'), url('/ctrl/cells/message-tool-button-active.png'),
-      url('/ctrl/radiobox_icon.png'), url('/ctrl/checkbox_icon.png'), url('/ctrl/cells/slider-horizontal-track.png'), url('/ctrl/SliderBar_drager.png'), url('/channel/icon_radiobox_styleview.png'),
-      url('/loading_small.gif'), url('/channel/defSetting.png'), url('/toolwindow_bg.png'), url('/pic_ok.png');
+      url('/ctrl/radiobox_icon.png'), url('/ctrl/checkbox_icon.png'), url('/ctrl/SliderBar_drager.png'), url('/channel/icon_radiobox_styleview.png'), url('/loading_small.gif'),
+      url('/channel/defSetting.png'), url('/toolwindow_bg.png'), url('/pic_ok.png');
   }
 
   ::-webkit-scrollbar {
@@ -1003,10 +999,6 @@
     @apply cursor-pointer bg-hover;
   }
 
-  .markdown-content table .p1 {
-    @apply overflow-hidden text-ellipsis whitespace-pre-wrap;
-  }
-
   .markdown-content img {
     @apply mt-0 mx-0 cursor-pointer rounded-[5px];
   }
@@ -1038,14 +1030,6 @@
   .markdown-content > :last-child,
   .markdown-content > .tiptap > :last-child {
     @apply mb-0;
-  }
-
-  .markdown-container {
-    @apply flex-1 overflow-x-hidden;
-  }
-
-  .markdown-code-wrapper {
-    @apply p-[7px] font-[monospace]! bg-background-secondary border border-border rounded-[4px];
   }
 
   .editable-markdown-container {
@@ -1595,10 +1579,6 @@
   input[type='radio'] + .label,
   input[type='checkbox'] + .label {
     @apply shrink;
-  }
-
-  .sub-text {
-    @apply text-text-color-quaternary;
   }
 
   .link-text {
@@ -2458,27 +2438,6 @@
     background-position: -16px 0;
   }
 
-  /* The same lying down. Only a function that does not exist yet has one, so there is no other state. */
-  .slider-horizontal {
-    @apply shrink-0 w-[120px] h-[16px] bg-transparent;
-
-    appearance: none;
-  }
-
-  .slider-horizontal::-webkit-slider-runnable-track {
-    @apply h-[12px];
-
-    border-image: url('/ctrl/cells/slider-horizontal-track.png') 5 fill / 5px;
-  }
-
-  .slider-horizontal::-webkit-slider-thumb {
-    @apply relative w-[16px] h-[16px] mt-[-2px];
-
-    appearance: none;
-    background-image: url('/ctrl/SliderBar_drager.png');
-    background-position: -48px 0;
-  }
-
   /*
    * How loud the microphone has to be. While it is louder, the bar shows its volume, `--volume` from 0 to 1, up to the right side of the thumb
    * for that value.
@@ -2589,7 +2548,7 @@
     background-position: 0 0;
   }
 
-  .search-box:hover:not(:has(.search-prev:hover, .search-next:hover)) .search-icon {
+  .search-box:hover .search-icon {
     background-position: -17px 0;
   }
 

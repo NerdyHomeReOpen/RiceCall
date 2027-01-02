@@ -67,7 +67,7 @@ async function openWithKey(t, speakingKey) {
     putCursorIn: (element) => void (target = element),
     down: (key) => press('keydown', key),
     up: (key) => press('keyup', key),
-    takeMic: () => act(async () => webRTC.startSpeaking()),
+    takeMic: () => act(async () => globalThis.transportActions.startSpeaking()),
     loseMic: () => act(async () => webRTC.releaseMic()),
     changeMode: (mode) => act(async () => window.ipcRenderer.tellMode(mode)),
     isOpen: () => tracks.at(-1)?.enabled === true,

@@ -19,12 +19,7 @@ import { useSFUTransport } from '@/hooks/web-rtc/useSFUTransport';
 import { useSoundPlayer } from './SoundPlayer';
 
 interface WebRTCContextType {
-  startSpeaking: () => void;
-  stopSpeaking: () => void;
-  startMixing: () => void;
   stopMixing: () => void;
-  startRecording: () => void;
-  stopRecording: () => void;
   muteUser: (userId: string) => void;
   unmuteUser: (userId: string) => void;
   pressSpeakKey: () => void;
@@ -37,7 +32,6 @@ interface WebRTCContextType {
   toggleMicMuted: () => void;
   changeBitrate: (bitrate: number) => void;
   changeMicVolume: (volume: number) => void;
-  changeMixVolume: (volume: number) => void;
   changeSpeakerVolume: (volume: number) => void;
   addSpeakerVolume: (value?: number) => void;
   subtractSpeakerVolume: (value?: number) => void;
@@ -71,8 +65,8 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
     initAudioContext,
   });
 
-  const { startMixing, stopMixing, toggleMixMode, changeMixVolume } = useMixAudio(refs, { initAudioContext });
-  const { startRecording, stopRecording, toggleRecording } = useRecording(refs, { initAudioContext });
+  const { stopMixing, toggleMixMode } = useMixAudio(refs, { initAudioContext });
+  const { toggleRecording } = useRecording(refs, { initAudioContext });
   const { takeMic, releaseMic, muteUser, unmuteUser, changeBitrate } = useSFUTransport(refs, { initAudioContext, initSpeakerAudio, removeSpeakerAudio, startSpeaking, stopSpeaking, releaseSpeakKey });
 
   const initLocalStorage = useCallback(() => {
@@ -110,12 +104,7 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
 
   const contextValue = useMemo(
     () => ({
-      startSpeaking,
-      stopSpeaking,
-      startMixing,
       stopMixing,
-      startRecording,
-      stopRecording,
       muteUser,
       unmuteUser,
       pressSpeakKey,
@@ -128,19 +117,13 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
       toggleMicMuted,
       changeBitrate,
       changeMicVolume,
-      changeMixVolume,
       changeSpeakerVolume,
       addSpeakerVolume,
       subtractSpeakerVolume,
       changeVoiceThreshold,
     }),
     [
-      startSpeaking,
-      stopSpeaking,
-      startMixing,
       stopMixing,
-      startRecording,
-      stopRecording,
       muteUser,
       unmuteUser,
       pressSpeakKey,
@@ -153,7 +136,6 @@ const WebRTCProvider = ({ children }: WebRTCProviderProps): React.JSX.Element =>
       toggleMicMuted,
       changeBitrate,
       changeMicVolume,
-      changeMixVolume,
       changeSpeakerVolume,
       addSpeakerVolume,
       subtractSpeakerVolume,

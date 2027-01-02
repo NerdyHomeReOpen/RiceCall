@@ -169,10 +169,10 @@ async function record(t, outcomes) {
   t.after(() => void Object.assign(window.ipcRenderer, { saveRecord: undefined, askPopup: undefined }));
   Object.values(sound).forEach((list) => Array.isArray(list) && (list.length = 0));
   const app = await openApp(t, {});
-  await act(async () => void app.webRTC.startRecording());
+  await act(async () => void app.webRTC.toggleRecording());
   const recorder = sound.worklets.find(({ name }) => name === 'recorder-processor');
   recorder.port.onmessage({ data: { left: piece(1), right: piece(-1) } });
-  await act(async () => void app.webRTC.stopRecording());
+  await act(async () => void app.webRTC.toggleRecording());
   return { app, saved, questions, recorder };
 }
 
@@ -221,15 +221,15 @@ test('closing the window keeps the recording, and the question comes back a minu
 
 test('two recordings that wait are asked about in windows of their own', async (t) => {
   const { app, questions } = await record(t, [false, false]);
-  await act(async () => void app.webRTC.startRecording());
-  await act(async () => void app.webRTC.stopRecording());
+  await act(async () => void app.webRTC.toggleRecording());
+  await act(async () => void app.webRTC.toggleRecording());
   assert.equal(new Set(questions.map(({ id }) => id)).size, 2);
 });
 
 test('what the audio thread still sends after the end is not in the next recording', async (t) => {
   const { app, saved, recorder } = await record(t, [true, true]);
   recorder.port.onmessage({ data: { left: piece(0.5), right: piece(0.5) } });
-  await act(async () => void app.webRTC.startRecording());
-  await act(async () => void app.webRTC.stopRecording());
+  await act(async () => void app.webRTC.toggleRecording());
+  await act(async () => void app.webRTC.toggleRecording());
   assert.deepEqual(samplesOf(saved[1]), []);
 });

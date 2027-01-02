@@ -5,7 +5,7 @@ import { act } from 'react';
 
 import { actions, answer, calls, getDefaultServer, getDefaultUser, openWindow, store } from './window-stubs.mjs';
 
-const { getDefaultChannel, getDefaultFriend } = await import('@/utils/default');
+const { getDefaultChannel } = await import('@/utils/default');
 const { Permission } = await import('@/types');
 
 store.dispatch(actions.setUser(getDefaultUser({ userId: 'me' })));
@@ -123,7 +123,7 @@ for (const [type, getData] of Object.entries(HAS_ADD_BUTTON)) {
   test(`${type}: somebody whom the user blocks cannot be asked to be a friend`, async (t) => {
     t.after(() => store.dispatch(actions.setFriends([])));
     const target = getDefaultUser({ userId: 'other', name: 'Other' });
-    const blocked = (isBlocked) => getDefaultFriend({ ...target, properties: { note: '', friendGroupId: null, relationStatus: 0, isBlocked } });
+    const blocked = (isBlocked) => ({ ...target, currentServerId: null, properties: { note: '', friendGroupId: null, relationStatus: 0, isBlocked } });
     store.dispatch(actions.setFriends([blocked(false)]));
     const window = await openWindow(t, type, getData(target));
     assert.ok(ADD_BUTTONS[type](window));
