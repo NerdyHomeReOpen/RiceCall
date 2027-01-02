@@ -275,6 +275,10 @@ export function removeMemberFromQueue(userId: Types.User['userId'], serverId: Ty
   openAlertDialog('confirm-remove-from-queue', { '0': userName }, () => ipc.socket.send('removeUserFromQueue', { serverId, channelId, userId }));
 }
 
+export async function removeRecentServer(serverId: Types.Server['serverId']): Promise<ApiResult<null>> {
+  return await ipc.socket.send('removeRecentServer', { serverId });
+}
+
 export async function sendChannelMessage(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], preset: Pick<Types.ChannelMessage, 'type' | 'content'>): Promise<ApiResult<null>> {
   return await ipc.socket.send('sendChannelMessage', { serverId, channelId, preset });
 }

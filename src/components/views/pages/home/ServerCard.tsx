@@ -14,9 +14,10 @@ import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
 interface ServerCardProps {
   server: Types.MyServer;
+  isInRecentList: boolean;
 }
 
-const ServerCard: React.FC<ServerCardProps> = React.memo(({ server }) => {
+const ServerCard: React.FC<ServerCardProps> = React.memo(({ server, isInRecentList }) => {
   const { showContextMenu } = useContextMenu();
   const { getIsLoading, loadServer } = useLoading();
 
@@ -35,7 +36,7 @@ const ServerCard: React.FC<ServerCardProps> = React.memo(({ server }) => {
     loadServer(server.serverId, server.specialId || server.displayId);
   };
 
-  const { buildContextMenu: buildServerCardContextMenu } = useServerCardContextMenu({ user, server, onJoinServer: joinServer });
+  const { buildContextMenu: buildServerCardContextMenu } = useServerCardContextMenu({ user, server, isInRecentList, onJoinServer: joinServer });
 
   const handleServerCardClick = () => {
     joinServer();

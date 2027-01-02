@@ -9,9 +9,10 @@ import RecommendServerCard from './RecommendServerCard';
 interface ServerListProps {
   title: string;
   servers: (Types.MyServer | Types.RecommendServer)[];
+  isRecentList?: boolean;
 }
 
-const ServerList: React.FC<ServerListProps> = React.memo(({ title, servers }) => {
+const ServerList: React.FC<ServerListProps> = React.memo(({ title, servers, isRecentList = false }) => {
   const { t } = useTranslation();
   const [isExpanded, setIsExpanded] = useState(false);
   const displayedServers = isExpanded ? servers : servers.slice(0, 6);
@@ -26,7 +27,9 @@ const ServerList: React.FC<ServerListProps> = React.memo(({ title, servers }) =>
       <div className="w-full min-h-[22px] text-[18px] font-bold leading-[22px] text-text-section-title">{title}</div>
       {/* Always three in a row: in a narrow window the space between them shrinks. */}
       <div className="grid grid-cols-[repeat(3,256px)] gap-y-[10px] justify-between w-full">
-        {displayedServers.map((server) => ('online' in server ? <RecommendServerCard key={server.serverId} recommendServer={server} /> : <ServerCard key={server.serverId} server={server} />))}
+        {displayedServers.map((server) =>
+          'online' in server ? <RecommendServerCard key={server.serverId} recommendServer={server} /> : <ServerCard key={server.serverId} server={server} isInRecentList={isRecentList} />,
+        )}
       </div>
       {canExpand && (
         <div

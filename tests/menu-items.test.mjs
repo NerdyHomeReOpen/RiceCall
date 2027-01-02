@@ -180,9 +180,11 @@ test('the menu of a channel has no line between the broadcast and moving everyon
   ]);
 });
 
-test("the menu of one's own server ends with removing it from the list, which is unavailable", async (t) => {
-  for (const level of [Member, ServerOwner]) {
-    const menu = await build(t, useServerCardContextMenu, { user, server: serverAs(level), onJoinServer: noop });
-    assert.match(menu.groups().at(-1), / \(remove-server-from-list\)$/);
-  }
+test('a server in the list of recent ones can be removed from it, and in no other list', async (t) => {
+  const recent = await build(t, useServerCardContextMenu, { user, server: serverAs(Member), isInRecentList: true, onJoinServer: noop });
+  assert.match(recent.groups().at(-1), / remove-server-from-list$/);
+  recent.choose('remove-server-from-list');
+  assert.deepEqual(calls.sent, [['removeRecentServer', { serverId: 'server' }]]);
+  const other = await build(t, useServerCardContextMenu, { user, server: serverAs(Member), isInRecentList: false, onJoinServer: noop });
+  assert.equal(other.has('remove-server-from-list'), false);
 });

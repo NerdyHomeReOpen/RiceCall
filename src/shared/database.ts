@@ -131,6 +131,8 @@ export type table_friends = {
   note: string;
   relationStatus: RelationStatus;
   isBlocked: boolean;
+  hideOnline: boolean;
+  notifyOnline: boolean;
   friendGroupId: string | null;
   lastMessageAt: number | null;
   updatedAt: number;

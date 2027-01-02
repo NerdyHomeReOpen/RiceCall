@@ -658,11 +658,12 @@ export class ContextMenu {
     return this;
   }
 
-  addRemoveServerFromListOption(): this {
+  addRemoveServerFromListOption(params: { isShown: boolean }, onClick: () => void): this {
     this.options.push({
       id: 'remove-server-from-list',
       label: 'remove-server-from-list',
-      isDisabled: true,
+      isShown: params.isShown,
+      onClick: onClick,
     });
 
     return this;

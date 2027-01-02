@@ -48,6 +48,7 @@ const SOCKET_SEND_CHANNELS = new Set([
   'rejectFriendApplication',
   'rejectMemberApplication',
   'rejectMemberInvitation',
+  'removeRecentServer',
   'removeUserFromQueue',
   'sendActionMessage',
   'sendChannelMessage',

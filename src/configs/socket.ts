@@ -62,6 +62,7 @@ export const ON_EVENTS: (keyof Types.SocketActions)[] = [
   'rejectFriendApplication',
   'rejectMemberApplication',
   'rejectMemberInvitation',
+  'removeRecentServer',
   'removeUserFromQueue',
   'sendActionMessage',
   'sendChannelMessage',
