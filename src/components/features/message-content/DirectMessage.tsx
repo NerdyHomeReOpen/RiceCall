@@ -1,35 +1,24 @@
-import React, { useMemo } from 'react';
+import React from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
 import { openUserInfo } from '@/actions';
 
-import { ALLOWED_MESSAGE_KEYS } from '@/constants';
-
-import MarkdownContent from '@/components/features/markdown-content';
-
 import { getFormatTimestamp } from '@/utils/language';
 
+import MessageBody from './MessageBody';
+
 interface DirectMessageProps {
-  messageGroup: Types.DirectMessage & { contents: string[] };
+  messageGroup: Types.DirectMessage & { messages: Pick<Types.DirectMessage, 'content' | 'attachments'>[] };
 }
 
 const DirectMessage: React.FC<DirectMessageProps> = React.memo(({ messageGroup }) => {
-  const { t } = useTranslation();
+  // getFormatTimestamp does not draw this again in another language by itself.
+  useTranslation();
+
   const hasVip = messageGroup.sender.vip > 0;
   const formattedTimestamp = getFormatTimestamp(messageGroup.sentAt);
-
-  const formattedMessageContents = useMemo(
-    () =>
-      messageGroup.contents.map((content) =>
-        content
-          .split(' ')
-          .map((c) => (ALLOWED_MESSAGE_KEYS.includes(c) ? t(c) : c))
-          .join(' '),
-      ),
-    [messageGroup.contents, t],
-  );
 
   const handleUsernameClick = () => {
     openUserInfo(messageGroup.sender.userId);
@@ -46,8 +35,8 @@ const DirectMessage: React.FC<DirectMessageProps> = React.memo(({ messageGroup }
         </div>
         <div className="min-w-fit ml-[5px] text-text-color-quinary select-text">{formattedTimestamp}</div>
       </div>
-      {formattedMessageContents.map((content, index) => (
-        <MarkdownContent key={index} markdownText={content} />
+      {messageGroup.messages.map((message, index) => (
+        <MessageBody key={index} message={message} />
       ))}
     </div>
   );

@@ -13,12 +13,12 @@ import * as ipc from '@/main/ipc';
 
 import { openUserInfo } from '@/actions';
 
-import { ALLOWED_MESSAGE_KEYS, DEFAULT_USER_AVATAR_URL } from '@/constants';
+import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 
 import { useResizeHandle } from '@/hooks/useResizeHandle';
 import { useAppSelector } from '@/hooks/useStore';
 
-import MarkdownContent from '@/components/features/markdown-content';
+import MessageBody from '@/components/features/message-content/MessageBody';
 
 import Logger from '@/utils/logger';
 import { getDefaultFriendGroup } from '@/utils/default';
@@ -90,16 +90,13 @@ const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, con
 ContactGroup.displayName = 'ContactGroup';
 
 const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ message }) => {
-  const { t } = useTranslation();
   const { sender } = message;
   const isOwnMessage = useAppSelector((state) => state.user.data.userId === sender.userId);
 
-  // System messages store translation keys among their words, as the chat views show them. A shake is stored once for both sides, in the words of its sender.
-  const content = message.content
-    .split(' ')
-    .map((word) => (word === 'message:send-shake-window' && !isOwnMessage ? 'message:receive-shake-window' : word))
-    .map((word) => (ALLOWED_MESSAGE_KEYS.includes(word) ? t(word) : word))
-    .join(' ');
+  // A shake is stored once for both sides, in the words of its sender.
+  const isShakeOfOther = !isOwnMessage && message.content === 'message:send-shake-window';
+
+  const shownMessage = isShakeOfOther ? { ...message, content: 'message:receive-shake-window' } : message;
 
   const handleUsernameClick = () => {
     openUserInfo(sender.userId);
@@ -113,7 +110,7 @@ const HistoryMessageItem: React.FC<HistoryMessageItemProps> = React.memo(({ mess
         </div>
         <div className="shrink-0 text-text-message-time">{getFormatDate(message.sentAt, 'minute')}</div>
       </div>
-      <MarkdownContent markdownText={content} />
+      <MessageBody message={shownMessage} />
     </div>
   );
 });

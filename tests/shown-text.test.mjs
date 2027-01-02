@@ -64,7 +64,7 @@ const render = (component, props) => renderToStaticMarkup(createElement(componen
 const show = (markdownText) => render(MarkdownContent, { markdownText });
 
 const showAsNotice = (key, parameter) =>
-  render(PromptMessage, { messageGroup: { type: 'info', contents: [`message:${key}`], parameter, contentMetadata: {} } }).match(/<div class="markdown-content[^>]*>.*<\/div>/s)[0];
+  render(PromptMessage, { message: { type: 'info', content: `message:${key}`, parameter, contentMetadata: {} } }).match(/<div class="markdown-content[^>]*>.*<\/div>/s)[0];
 
 const showInDialog = (data) => render(Dialog, { id: 'dialog', iconType: 'ALERT', ...data }).match(/<div class="dialog-message">(.*?)<\/div><\/div>/s)[1];
 

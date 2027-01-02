@@ -280,7 +280,7 @@ export async function removeRecentServer(serverId: Types.Server['serverId']): Pr
 }
 
 export async function sendChannelMessage(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], preset: Pick<Types.ChannelMessage, 'type' | 'content'>): Promise<ApiResult<null>> {
-  return await ipc.socket.send('sendChannelMessage', { serverId, channelId, preset });
+  return await ipc.socket.send('sendChannelMessage', { serverId, channelId, preset: { ...preset, attachmentIds: [] } });
 }
 
 export async function sendFriendApplication(
@@ -300,7 +300,7 @@ export async function sendMemberInvitation(receiverId: Types.Member['userId'], s
 }
 
 export async function sendMessage(targetId: Types.User['userId'], preset: Pick<Types.DirectMessage, 'type' | 'content'>): Promise<ApiResult<null>> {
-  return await ipc.socket.send('sendDirectMessage', { targetId, preset });
+  return await ipc.socket.send('sendDirectMessage', { targetId, preset: { ...preset, attachmentIds: [] } });
 }
 
 export function terminateMember(userId: Types.User['userId'], serverId: Types.Server['serverId'], userName: Types.User['name']): void {
