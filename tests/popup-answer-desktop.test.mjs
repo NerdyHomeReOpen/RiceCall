@@ -1,9 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { connect } from './desktop-window-stubs.mjs';
+import { prepareWindows } from './desktop-window-stubs.mjs';
 import { startApp } from './main-process-stubs.mjs';
 
+const connect = await prepareWindows();
 const TOKEN = `head.${btoa(JSON.stringify({ userId: 'me' }))}.sign`;
 const PICTURE = new Blob(['picture']);
 

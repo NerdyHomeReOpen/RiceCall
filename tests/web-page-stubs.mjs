@@ -1,26 +1,11 @@
 // Runs the web version's real main module in Node, one page load after another in the same browser tab.
-import { registerHooks } from 'node:module';
-
 import { json } from './api-stubs.mjs';
+import { bundle } from './bundle.mjs';
 import { readHandshake } from './handshake-stub.mjs';
 import './dom-stubs.mjs';
 
-const SOURCE = new URL('../src/', import.meta.url).href;
-
-const STUBS = {
-  'socket.io-client': 'export const io = (...args) => globalThis.webPageStubs.connect(...args);',
-};
-
-// A page load starts with modules of its own: the number is handed from importer to imported file.
-registerHooks({
-  resolve: (specifier, context, nextResolve) => {
-    const page = context.parentURL?.match(/[?&]page=\d+/)?.[0].slice(1);
-    if (page && STUBS[specifier]) return { url: `stub:${specifier}`, format: 'module', shortCircuit: true };
-    const resolved = nextResolve(specifier, context);
-    return page && resolved.url.startsWith(SOURCE) ? { ...resolved, url: `${resolved.url.split('?')[0]}?${page}` } : resolved;
-  },
-  load: (url, context, nextLoad) => (url.startsWith('stub:') ? { format: 'module', source: STUBS[url.slice('stub:'.length)], shortCircuit: true } : nextLoad(url, context)),
-});
+// A page load starts with modules of its own.
+const loadPage = await bundle(['main/web.ts', 'main/web-store.ts'], { 'socket.io-client': 'export const io = (...args) => globalThis.webPageStubs.connect(...args);' });
 
 Object.assign(process.env, {
   MAIN_SERVICE_URL: 'https://api.example',
@@ -49,8 +34,6 @@ const createStorage = (values = new Map()) => ({
 const settle = async () => {
   for (let i = 0; i < 20; i++) await new Promise((resolve) => setImmediate(resolve));
 };
-
-let pageCount = 0;
 
 // requests holds every login request that Main Service got; each waits until the test answers it. connections has the token of each connection that was begun. strings answers what is asked of StaticJson.
 export function openTab(t, { token = '', env = 'prod', values = new Map(), strings = async () => json(200, {}) } = {}) {
@@ -112,9 +95,9 @@ export function openTab(t, { token = '', env = 'prod', values = new Map(), strin
       window.location = { pathname, search: '', replace: (to) => goTo(to, true) };
       Object.defineProperty(window.location, 'href', { get: () => `http://localhost${pathname}`, set: (to) => goTo(to, false) });
       globalThis.location = window.location;
-      const query = `page=${++pageCount}`;
-      page.main = await import(`../src/main/web.ts?${query}`);
-      const { loginPageDialog } = await import(`../src/main/web-store.ts?${query}`);
+      const modules = loadPage();
+      page.main = modules['main/web.ts'];
+      const { loginPageDialog } = modules['main/web-store.ts'];
 
       // As in providers/InAppPopup.tsx, which mounts once the translations are there.
       page.mountPopups = () => {
