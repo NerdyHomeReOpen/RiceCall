@@ -148,3 +148,15 @@ test('the search box finds names and notes', async (t) => {
     assert.deepEqual(order(page), found, query);
   }
 });
+
+test('the search box finds names and notes in the list of friends too', async (t) => {
+  store.dispatch(actions.setUser(getDefaultUser({ userId: 'me' })));
+  store.dispatch(actions.setFriends([chat('Ann', null), chat('Ben', null, { properties: { note: 'Brother' } }), chat('Cid', null)]));
+  const page = await draw(t, createElement(FriendPageSidebar));
+  const found = () => ['Ann', 'Ben', 'Cid'].filter((name) => page.text().includes(name));
+
+  for (const [query, names] of Object.entries({ ANN: ['Ann'], brother: ['Ben'], ben: ['Ben'], nobody: [] })) {
+    await page.write('query', query);
+    assert.deepEqual(found(), names, query);
+  }
+});

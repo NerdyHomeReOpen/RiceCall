@@ -2,9 +2,9 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act } from 'react';
 
-import { actions, answer, calls, getDefaultFriendGroup, getDefaultServer, getDefaultUser, openWindow, store } from './window-stubs.mjs';
+import { actions, answer, calls, getDefaultFriendGroup, getDefaultServer, getDefaultUser, openWindow, store, textOf } from './window-stubs.mjs';
 
-const friend = (name, friendGroupId = null) => ({ ...getDefaultUser({ userId: name, name }), properties: { note: '', friendGroupId, relationStatus: 2, isBlocked: false } });
+const friend = (name, friendGroupId = null, note = '') => ({ ...getDefaultUser({ userId: name, name }), properties: { note, friendGroupId, relationStatus: 2, isBlocked: false } });
 
 store.dispatch(actions.setFriendGroups([getDefaultFriendGroup({ friendGroupId: 'group', name: 'Group', order: 1 })]));
 
@@ -47,6 +47,16 @@ test('a search keeps the friends that were chosen before', async (t) => {
   assert.deepEqual(invitation.chosen(), ['Bob']);
   await invitation.choose('Anna');
   assert.deepEqual(invitation.chosen(), ['Anna', 'Bob']);
+});
+
+test('a search finds names and notes, in upper and lower case', async (t) => {
+  const invitation = await openInvitation(t, [friend('Ann'), friend('Ben', null, 'Brother'), friend('Cid')]);
+
+  for (const [query, found] of Object.entries({ ann: ['Ann'], BROTHER: ['Brother (Ben)'], ben: ['Brother (Ben)'], nobody: [] })) {
+    await invitation.write('query', query);
+    const [list] = invitation.all((node) => node.attributes['data-list'] === 'friends');
+    assert.deepEqual(invitation.all((node) => node.attributes.class?.includes('invite-row'), list).map(textOf), found, query);
+  }
 });
 
 test('friends are chosen one by one, without check boxes and without a number of them', async (t) => {
