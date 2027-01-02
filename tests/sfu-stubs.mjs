@@ -296,7 +296,7 @@ export async function openVoice(t, { mutedById = {} } = {}) {
     await act(settle);
   };
 
-  const join = (producers) => service.emit('joinSfuChannel', { channelId: service.channelId, ...(producers && { producers }) });
+  const join = (producers) => service.emit('joinSfuChannel', { channelId: service.channelId, producers });
 
   return {
     service,
@@ -327,11 +327,10 @@ export async function openVoice(t, { mutedById = {} } = {}) {
     },
     stopSpeaking: (userId) => run(() => service.getProducerIds(userId).forEach((id) => service.removeProducer(id))),
     loseConnection: () => run(() => setIsOnline(false)),
-    // hasProducers is false for Main Service up to 0.5.2.
-    reconnect: ({ hasProducers = true } = {}) =>
+    reconnect: () =>
       run(() => {
         setIsOnline(true);
-        join(hasProducers ? service.getSpeakers() : undefined);
+        join(service.getSpeakers());
       }),
     // Everything about voice is only in the memory of Main Service, and the App does not notice at once that the other end of its transports is gone.
     restartService: () =>

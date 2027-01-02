@@ -68,11 +68,11 @@ export async function controlQueue(serverId: Types.Server['serverId'], channelId
   return await ipc.socket.send('controlQueue', { serverId, channelId });
 }
 
-export async function createChannel(serverId: Types.Server['serverId'], preset: Partial<Types.table_channels>): Promise<ApiResult<{ channelId: string }>> {
+export async function createChannel(serverId: Types.Server['serverId'], preset: { name: string } & Partial<Types.table_channels>): Promise<ApiResult<{ channelId: string }>> {
   return await ipc.socket.send('createChannel', { serverId, preset });
 }
 
-export async function createServer(preset: Partial<Types.table_servers>): Promise<ApiResult<{ serverId: string }>> {
+export async function createServer(preset: { name: string } & Partial<Types.table_servers>): Promise<ApiResult<{ serverId: string }>> {
   return await ipc.socket.send('createServer', { preset });
 }
 

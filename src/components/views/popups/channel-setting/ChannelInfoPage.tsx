@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
+import { CHANNEL_MAX_USER_LIMIT, CHANNEL_NAME_MAX_LENGTH } from '@/shared/limits';
+
 import NumberField from '@/components/ui/number-field';
 
 import { getChannelDisplayName } from '@/utils/language';
@@ -52,7 +54,7 @@ const ChannelInfoPage: React.FC<ChannelInfoPageProps> = React.memo(({ isVisible,
             type="text"
             className="field h-[23px]"
             value={channel ? getChannelDisplayName(channel, t) : ''}
-            maxLength={32}
+            maxLength={CHANNEL_NAME_MAX_LENGTH}
             disabled={isLobby}
             onChange={handleChannelNameChange}
             readOnly={isReadOnly}
@@ -65,7 +67,7 @@ const ChannelInfoPage: React.FC<ChannelInfoPageProps> = React.memo(({ isVisible,
             className="field w-[70px] h-[23px]"
             value={channel?.userLimit}
             min={0}
-            max={999}
+            max={CHANNEL_MAX_USER_LIMIT}
             isDisabled={isReadOnly || isLobby}
             isReadOnly={isReadOnly}
             onChange={handleUserLimitChange}

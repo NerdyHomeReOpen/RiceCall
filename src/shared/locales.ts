@@ -17,6 +17,11 @@ export type Locale = (typeof LOCALES)[number]['code'];
 export const LOCALE_CODES: readonly Locale[] = LOCALES.map(({ code }) => code);
 export const DEFAULT_LOCALE: Locale = 'zh-TW';
 
+// An announcement, a notification or a recommendation is written for one of these.
+export const REGIONS = ['zh-TW', 'zh-CN', 'en-US'] as const satisfies readonly Locale[];
+
+export type Region = (typeof REGIONS)[number];
+
 // The language part of a tag picks the locale; Chinese also needs its script or region.
 const LOCALE_BY_LANGUAGE: Record<string, Locale> = { en: 'en-US', ru: 'ru-RU', pt: 'pt-BR', es: 'es-ES', fa: 'fa-IR', tr: 'tr-TR' };
 

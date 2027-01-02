@@ -10,7 +10,7 @@ import { openAlertDialog, openImageCropper } from '@/actions';
 
 import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
-import { IMAGE_MAX_SIZE_BYTES, SERVER_DESCRIPTION_MAX_LENGTH, SERVER_SLOGAN_MAX_LENGTH } from '@/shared/limits';
+import { IMAGE_MAX_SIZE_BYTES, SERVER_DESCRIPTION_MAX_LENGTH, SERVER_NAME_MAX_LENGTH, SERVER_SLOGAN_MAX_LENGTH } from '@/shared/limits';
 
 import { Env } from '@/utils/env';
 import { showFailure } from '@/utils/show-failure';
@@ -94,7 +94,7 @@ const ServerInfoPage: React.FC<ServerInfoPageProps> = React.memo(({ isVisible, s
           <div className="flex gap-[10px] items-end">
             <div className="flex flex-1 flex-col min-w-0">
               <div className="setting-label">{t('name')}</div>
-              <input name="name" type="text" className="field h-[23px]" value={server?.name ?? ''} maxLength={32} onChange={handleNameChange} readOnly={isReadOnly} />
+              <input name="name" type="text" className="field h-[23px]" value={server?.name ?? ''} maxLength={SERVER_NAME_MAX_LENGTH} onChange={handleNameChange} readOnly={isReadOnly} />
             </div>
             <div className="flex shrink-0 flex-col w-[90px] pr-[10px]">
               <div className="setting-label">{t('id')}</div>

@@ -75,7 +75,7 @@ test('a mic whose voice was refused is set up again by the next reconnect', asyn
   await voice.takeMic();
   await voice.loseConnection();
   voice.service.failing = null;
-  await voice.reconnect({ hasProducers: false });
+  await voice.reconnect();
   assert.equal(voice.isMicTaken(), true);
   assert.equal(voice.service.getProducerIds(ME).length, 1);
 });

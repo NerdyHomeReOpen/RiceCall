@@ -12,7 +12,7 @@ import { openImageCropper, openAlertDialog, editUser, openApplyFriend, openDirec
 
 import { DEFAULT_USER_AVATAR_URL } from '@/constants';
 
-import { IMAGE_MAX_SIZE_BYTES } from '@/shared/limits';
+import { IMAGE_MAX_SIZE_BYTES, USER_ABOUT_MAX_LENGTH, USER_NAME_MAX_LENGTH, USER_SIGNATURE_MAX_LENGTH } from '@/shared/limits';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -446,7 +446,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
           <div className="grid grid-cols-[190px_190px] gap-x-[20px] gap-y-[18px] leading-[20px] text-text-color-secondary">
             <label className="profile-field">
               <span>{t('nickname')}</span>
-              <input name="name" type="text" className="field" value={editedTarget.name} maxLength={32} onChange={handleNameChange} />
+              <input name="name" type="text" className="field" value={editedTarget.name} maxLength={USER_NAME_MAX_LENGTH} onChange={handleNameChange} />
             </label>
             <label className="profile-field">
               <span>{t('gender')}</span>
@@ -520,7 +520,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
                   type="text"
                   className="field h-[30px] pr-[28px]"
                   value={editedTarget.signature}
-                  maxLength={100}
+                  maxLength={USER_SIGNATURE_MAX_LENGTH}
                   onChange={handleSignatureChange}
                 />
                 <div
@@ -531,7 +531,13 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
             </div>
             <label className="profile-field col-span-2">
               <span>{t('about-me')}</span>
-              <textarea name="about" className="text-box h-[51px] leading-[16px] bg-card-background border-profile-line" value={editedTarget.about} maxLength={200} onChange={handleAboutChange} />
+              <textarea
+                name="about"
+                className="text-box h-[51px] leading-[16px] bg-card-background border-profile-line"
+                value={editedTarget.about}
+                maxLength={USER_ABOUT_MAX_LENGTH}
+                onChange={handleAboutChange}
+              />
             </label>
           </div>
         </div>

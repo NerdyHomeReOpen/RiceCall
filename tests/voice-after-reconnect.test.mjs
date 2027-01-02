@@ -146,19 +146,6 @@ test('the own connection is set up again when it is broken or Main Service does 
   assert.equal(voice.service.getProducerIds(ME).length, 1);
 });
 
-test('without the list of speakers the receiving side is set up again and a good own connection stays', async (t) => {
-  const voice = await openVoice(t);
-  await voice.enter();
-  await voice.speak('ann');
-  await voice.takeMic();
-  await voice.loseConnection();
-  await voice.speak('ben');
-  await voice.reconnect({ hasProducers: false });
-  assert.deepEqual(voice.hears(), ['ann', 'ben']);
-  assert.equal(voice.service.countRequests('createSfuTransport', 'recv'), 2);
-  assert.equal(voice.service.countRequests('createSfuTransport', 'send'), 1);
-});
-
 test('a listener who has left the mic gets a broken connection back', async (t) => {
   const voice = await openVoice(t);
   await voice.enter();

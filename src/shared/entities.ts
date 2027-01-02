@@ -1,5 +1,5 @@
 // Copied from RiceCallBlueprint/shared/entities.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
-// Rules (docs/shared/entities.md#實體型別): an outer type lists the whole object by name, leaving out only private fields, duplicated data and fields with no meaning to the reader;
+// Rules (docs/entities.md#實體型別): an outer type lists the whole object by name, leaving out only private fields, duplicated data and fields with no meaning to the reader;
 // a properties type lists only the fields a caller reads; no type carries the database record columns createdAt and updatedAt.
 import type {
   table_announcements,
@@ -25,16 +25,8 @@ import type {
 } from './database';
 import type { Permission } from './enums';
 
-// ---------------------------------------------------------------------------
-// Shared shapes
-// ---------------------------------------------------------------------------
-
 // A partial update of a type built as entity fields plus properties: outer keys replace, properties merge key by key.
 export type EntityUpdate<T extends { properties: object }> = Partial<Omit<T, 'properties'>> & { properties?: Partial<T['properties']> };
-
-// ---------------------------------------------------------------------------
-// Users and badges
-// ---------------------------------------------------------------------------
 
 // A badge itself, the same for every holder; sent only inside User.badges.
 export type Badge = Pick<table_badges, 'badgeId' | 'name' | 'description' | 'iconUrl'>;
@@ -86,10 +78,6 @@ export type MyUserSetting = Pick<
   | 'disableMessageHistory'
 >;
 
-// ---------------------------------------------------------------------------
-// Friends
-// ---------------------------------------------------------------------------
-
 // The signed-in user's side of a friends row: note, relation, block, whether the user looks offline to the friend, whether to tell the user when the friend comes online, group and when the two last wrote to each other (null for never); the properties of MyFriend.
 export type UserFriend = Pick<table_friends, 'note' | 'relationStatus' | 'isBlocked' | 'hideOnline' | 'notifyOnline' | 'friendGroupId' | 'lastMessageAt'>;
 
@@ -111,10 +99,6 @@ export type MyFriendActivity = Pick<table_user_activities, 'activityId' | 'conte
 export type FriendApplication = Pick<table_friend_applications, 'description' | 'sentAt'> & {
   sender: User;
 };
-
-// ---------------------------------------------------------------------------
-// Servers
-// ---------------------------------------------------------------------------
 
 // A server itself, the same for every reader (GET /server without userId, and the outer part of MyServer).
 export type Server = Pick<
@@ -162,10 +146,6 @@ export type RecommendServer = Server &
     online: number;
   };
 
-// ---------------------------------------------------------------------------
-// Channels (a category is a channel with type 'category')
-// ---------------------------------------------------------------------------
-
 // A channel or category itself, the same for every reader in the server (the outer part of MyChannel and of public channelUpdate).
 export type Channel = Pick<
   table_channels,
@@ -200,10 +180,6 @@ export type UserChannel = Pick<table_channel_muted_users, 'isTextMuted' | 'isVoi
 
 // A channel or category with the signed-in user's relation to it, only for that user (GET /channel(s), channelAdd); password is null below ChannelMod effective permission.
 export type MyChannel = Channel & { password: string | null; properties: UserChannel };
-
-// ---------------------------------------------------------------------------
-// Members
-// ---------------------------------------------------------------------------
 
 // A user's membership in one server: nickname, contribution, join time, server-level permission and server block; the properties of Member.
 export type ServerMember = Pick<table_members, 'serverId' | 'nickname' | 'contribution' | 'joinedAt'> & {
@@ -246,19 +222,11 @@ export type MemberInvitation = Pick<table_member_invitations, 'description' | 's
   server: Server;
 };
 
-// ---------------------------------------------------------------------------
-// Official content
-// ---------------------------------------------------------------------------
-
 // An official announcement for one region with its display window; public, no sign-in needed.
 export type Announcement = Pick<table_announcements, 'announcementId' | 'title' | 'attachmentUrl' | 'link' | 'content' | 'category' | 'publishedAt' | 'showStartsAt' | 'showEndsAt'>;
 
 // A marquee or system notification for one region with its display window; public, no sign-in needed.
 export type Notification = Pick<table_notifications, 'notificationId' | 'content' | 'showStartsAt' | 'showEndsAt'>;
-
-// ---------------------------------------------------------------------------
-// Messages
-// ---------------------------------------------------------------------------
 
 // Fields every live message carries; sentAt is when Main Service handled the send (the same value it stores in messages.sent_at).
 export type Message = {
@@ -301,10 +269,6 @@ export type HistoryMessage = Pick<table_messages, 'messageId' | 'content' | 'sen
 
 // Page 1 holds the newest messages; total counts every message that matches the filter; page echoes the requested page.
 export type HistoryPage = { messages: HistoryMessage[]; total: number; page: number; pageSize: number };
-
-// ---------------------------------------------------------------------------
-// Socket partial updates (the `update` of each <entity>Update event)
-// ---------------------------------------------------------------------------
 
 // userUpdate: changed fields of the signed-in user.
 export type MyUserUpdate = Partial<MyUser>;

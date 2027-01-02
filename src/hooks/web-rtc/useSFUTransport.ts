@@ -425,12 +425,9 @@ export const useSFUTransport = (
     const unsubscribe = ipc.socket.on('joinSfuChannel', async ({ channelId, producers }) => {
       const isSameChannel = currentChannelIdRef.current === channelId;
       const ownProducerId = audioProducerRef.current?.id;
-
-      // Main Service up to 0.5.2 sends no producers; the state of the connection decides alone then.
-      const isOwnProducerKnown = !producers || producers.some(({ producerId }) => producerId === ownProducerId);
-
+      const isOwnProducerKnown = producers.some(({ producerId }) => producerId === ownProducerId);
       const isSendKept = isSameChannel && isConnected(sendTransportRef.current) && isOwnProducerKnown;
-      const isReceiveKept = isSameChannel && isConnected(receiveTransportRef.current) && !!producers;
+      const isReceiveKept = isSameChannel && isConnected(receiveTransportRef.current);
       const joinId = ++joinIdRef.current;
       currentChannelIdRef.current = channelId;
       if (!isSameChannel) releaseSpeakKey();
