@@ -213,3 +213,11 @@ for (const [name, reply] of [
     assert.deepEqual([isOver, runs], [true, 0]);
   });
 }
+
+test('a popup is not higher than the browser, and its place leaves room for all of it', async (t) => {
+  const page = await openForUser(t);
+  await page.open('userInfo');
+  const { maxHeight, top, left } = page.popup('userInfo').style;
+  assert.equal(maxHeight, '100%');
+  assert.deepEqual([top, left], ['max(0px, min(var(--top), 100% - 630px))', 'max(0px, min(var(--left), 100% - 440px))']);
+});
