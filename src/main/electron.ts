@@ -560,7 +560,7 @@ export function showMainWindow(shouldFocus = false): void {
   if (!shouldFocus) bringPopupsToFront(getOpenPopups());
 }
 
-function getOpenPopups(): BrowserWindow[] {
+export function getOpenPopups(): BrowserWindow[] {
   return Object.values(popups).filter((popup) => !popup.isDestroyed());
 }
 

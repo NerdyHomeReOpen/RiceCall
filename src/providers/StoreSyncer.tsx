@@ -1,5 +1,6 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { shallowEqual } from 'react-redux';
+import type { UnknownAction } from '@reduxjs/toolkit';
 
 import type * as Types from '@/types';
 
@@ -9,7 +10,10 @@ import * as ipc from '@/main/ipc';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 
+import { objectDiff } from '@/utils';
+
 const StoreSyncerMaster: React.FC = () => {
+  const syncedRef = useRef<Partial<Types.StoreStateSnapshot>>({});
   const user = useAppSelector((state) => state.user.data, shallowEqual);
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
   const friendActivities = useAppSelector((state) => state.friendActivities.data, shallowEqual);
@@ -28,7 +32,7 @@ const StoreSyncerMaster: React.FC = () => {
   const recommendServers = useAppSelector((state) => state.recommendServers.data, shallowEqual);
 
   useEffect(() => {
-    ipc.storeState.sync({
+    const state: Types.StoreStateSnapshot = {
       user,
       friends,
       friendActivities,
@@ -45,7 +49,10 @@ const StoreSyncerMaster: React.FC = () => {
       announcements,
       notifications,
       recommendServers,
-    });
+    };
+
+    ipc.storeState.sync(objectDiff(state, syncedRef.current));
+    syncedRef.current = state;
   }, [
     user,
     friends,
@@ -70,33 +77,44 @@ const StoreSyncerMaster: React.FC = () => {
 
 StoreSyncerMaster.displayName = 'StoreSyncerMaster';
 
+// Dispatched in this order: the windows need the user first.
+const SETTERS: { [Name in keyof Types.StoreStateSnapshot]: (data: Types.StoreStateSnapshot[Name]) => UnknownAction } = {
+  user: Store.setUser,
+  friends: Store.setFriends,
+  friendActivities: Store.setFriendActivities,
+  friendGroups: Store.setFriendGroups,
+  friendApplications: Store.setFriendApplications,
+  memberInvitations: Store.setMemberInvitations,
+  servers: Store.setServers,
+  currentServer: Store.setCurrentServer,
+  channels: Store.setChannels,
+  channelEvents: Store.setChannelEvents,
+  onlineMembers: Store.setOnlineMembers,
+  memberApplications: Store.setMemberApplications,
+  currentChannel: Store.setCurrentChannel,
+  announcements: Store.setAnnouncements,
+  notifications: Store.setNotifications,
+  recommendServers: Store.setRecommendServers,
+};
+
+function toActions(changes: Partial<Types.StoreStateSnapshot>): UnknownAction[] {
+  return Object.entries(SETTERS)
+    .filter(([name]) => name in changes)
+    .map(([name, set]) => (set as (data: unknown) => UnknownAction)(changes[name as keyof Types.StoreStateSnapshot]));
+}
+
 const StoreSyncerSlave: React.FC = React.memo(() => {
   const dispatch = useAppDispatch();
 
   useEffect(() => {
-    const syncStoreState = (snapshot: Types.StoreStateSnapshot) => {
-      dispatch(Store.setUser(snapshot.user));
-      dispatch(Store.setFriends(snapshot.friends));
-      dispatch(Store.setFriendActivities(snapshot.friendActivities));
-      dispatch(Store.setFriendGroups(snapshot.friendGroups));
-      dispatch(Store.setFriendApplications(snapshot.friendApplications));
-      dispatch(Store.setMemberInvitations(snapshot.memberInvitations));
-      dispatch(Store.setServers(snapshot.servers));
-      dispatch(Store.setCurrentServer(snapshot.currentServer));
-      dispatch(Store.setChannels(snapshot.channels));
-      dispatch(Store.setChannelEvents(snapshot.channelEvents));
-      dispatch(Store.setOnlineMembers(snapshot.onlineMembers));
-      dispatch(Store.setMemberApplications(snapshot.memberApplications));
-      dispatch(Store.setCurrentChannel(snapshot.currentChannel));
-      dispatch(Store.setAnnouncements(snapshot.announcements));
-      dispatch(Store.setNotifications(snapshot.notifications));
-      dispatch(Store.setRecommendServers(snapshot.recommendServers));
+    const applyChanges = (changes: Partial<Types.StoreStateSnapshot>) => {
+      for (const action of toActions(changes)) dispatch(action);
       dispatch(Store.setIsSocketConnected(true));
     };
 
     const snapshot = ipc.storeState.get();
-    if (snapshot) syncStoreState(snapshot);
-    const unsubscribe = ipc.storeState.onUpdate(syncStoreState);
+    if (snapshot) applyChanges(snapshot);
+    const unsubscribe = ipc.storeState.onUpdate(applyChanges);
     return () => unsubscribe();
   }, [dispatch]);
 
