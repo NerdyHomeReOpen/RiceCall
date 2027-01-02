@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 const openLayers: ((e: KeyboardEvent) => void)[] = [];
 
 // The window hears a key before the page does, so the page never gets the one that closes a menu.
+// onEscape has to stay the same between renders: a new one would put its layer above those that opened later.
 export function useEscapeKey(isActive: boolean, onEscape: () => void): void {
   useEffect(() => {
     if (!isActive) return;
