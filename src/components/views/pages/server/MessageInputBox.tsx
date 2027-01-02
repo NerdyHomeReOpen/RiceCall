@@ -1,7 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useEditor, EditorContent } from '@tiptap/react';
-import type { Editor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Placeholder from '@tiptap/extension-placeholder';
 import Color from '@tiptap/extension-color';
@@ -28,14 +27,9 @@ import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
 import { LineBreak } from '@/extensions/line-break';
 
-import { getEditorHtml } from '@/utils/editor-html';
+import { getEditorHtml, getTextLength } from '@/utils/editor-html';
 import { applyChosenStyles } from '@/utils/editor-styles';
 import type { ChosenStyles } from '@/utils/editor-styles';
-
-// Main Service counts the sent HTML without its tags and emoji codes, so line breaks, emoji and embeds add nothing.
-function getTextLength(editor: Editor): number {
-  return editor.getText({ blockSeparator: '', textSerializers: { hardBreak: () => '' } }).length;
-}
 
 interface MessageInputBoxProps {
   attachments: Attachments;

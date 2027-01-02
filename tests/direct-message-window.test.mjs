@@ -4,7 +4,7 @@ import { act } from 'react';
 
 import { openBox, setAnswers, setTarget } from './editor-stubs.mjs';
 
-const { MAX_INPUT_LENGTH } = await import('@/constants');
+const { MEMBER_TEXT_MAX_LENGTH } = await import('@/shared/limits');
 const { setFriends, store, updateFriends } = await import('@/store');
 const { RelationStatus } = await import('@/types');
 const { getDefaultUser } = await import('@/utils/default');
@@ -99,12 +99,18 @@ test('the button is grey while there is nothing to send', async (t) => {
   assert.equal(sendButton(box), 'send');
 });
 
-test('the button is grey while the message is too long', async (t) => {
+test('a message can be as long as in a channel, where new lines and emojis do not count', async (t) => {
   const box = await open(t);
-  await box.paste('a'.repeat(MAX_INPUT_LENGTH));
+  await box.commands((editor) => editor.commands.insertEmoji({ code: 'smile' }));
+  await box.paste(`\n${'a'.repeat(MEMBER_TEXT_MAX_LENGTH)}`);
   assert.equal(sendButton(box), 'send');
   await box.type('a');
   assert.equal(sendButton(box), 'send (grey)');
+  await box.press('Enter');
+  assert.deepEqual(box.messages(), []);
+  await box.press('Backspace');
+  await box.press('Enter');
+  assert.equal(box.messages().length, 1);
 });
 
 test('an emoji alone can be sent', async (t) => {
