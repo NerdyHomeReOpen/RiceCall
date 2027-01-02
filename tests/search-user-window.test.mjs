@@ -27,3 +27,9 @@ test('Enter does nothing while there is nothing to look for', async (t) => {
   await window.press(FIELD, 'Enter');
   assert.doesNotMatch(window.text(), NOBODY);
 });
+
+test('the field takes no more than Main Service searches for', async (t) => {
+  const window = await openWindow(t, 'searchUser');
+  const [field] = window.all((node) => node.nodeName === 'INPUT');
+  assert.equal(field.attributes.maxLength, '100');
+});

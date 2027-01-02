@@ -3,6 +3,7 @@ import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import type { ApiFailure } from '@/shared/http';
+import { SEARCH_QUERY_MAX_LENGTH } from '@/shared/limits';
 
 import type * as Types from '@/types';
 import { RelationStatus } from '@/types';
@@ -83,7 +84,7 @@ const SearchUserPopup: React.FC<SearchUserPopupProps> = React.memo(({ id }) => {
       <div className="popup-body">
         <div className="dialog-form">
           <div className="label">{t('please-input-user-account')}</div>
-          <input name="search-query" className="field" type="text" value={query} onChange={handleQueryChange} onKeyDown={handleQueryKeyDown} required />
+          <input name="search-query" className="field" type="text" value={query} maxLength={SEARCH_QUERY_MAX_LENGTH} onChange={handleQueryChange} onKeyDown={handleQueryKeyDown} required />
           {error && <div className="label text-text-popup-error">{`(${t(error)})`}</div>}
         </div>
       </div>
