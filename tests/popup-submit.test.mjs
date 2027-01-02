@@ -179,7 +179,7 @@ const POPUPS = {
   'editFriendGroupName': { data: { friendGroup: getDefaultFriendGroup({ friendGroupId: 'group', name: 'Group' }) }, button: 'confirm', sends: ['editFriendGroup'] },
   'editFriendNote': { data: { friend }, button: 'confirm', sends: ['editFriend'] },
   'editNickname': { data: { serverId: 'server', member }, button: 'confirm', sends: ['editMember'] },
-  'serverApp': { data: { server }, button: 'send-flower', sends: ['submit serverApp openShowFrame'] },
+  'serverApp': { data: {}, button: 'send-flower', sends: ['submit serverApp openShowFrame'] },
   'imageCropper': { data: { imageUint8Array: new Uint8Array(1) }, button: 'upload', sends: ['submit imageCropper'] },
   'dialogAlert': { ...dialog, sends: ['submit dialogAlert'] },
   'dialogError': { ...dialog, sends: ['submit dialogError'] },

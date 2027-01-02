@@ -91,6 +91,14 @@ test('the main window that is called back from the tray comes in front of the sm
   assert.deepEqual(app.front(), ['main', 'directMessage']);
 });
 
+test('a notice of a friend calls the App to the front, also from the tray, and the chat that is open already is in front of the main window', async (t) => {
+  const app = await start(t, { stored: { closeToTray: true } });
+  await app.createPopup('directMessage', 'directMessage', {});
+  app.mainWindow.close();
+  app.ipc.emit('show-app', {});
+  assert.deepEqual(app.front(), ['directMessage', 'main']);
+});
+
 for (const isShownInFront of [true, false]) {
   const order = isShownInFront ? 'comes in front of the others' : 'stays where it is among the others';
 

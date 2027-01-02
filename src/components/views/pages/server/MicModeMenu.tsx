@@ -18,7 +18,6 @@ interface MicModeMenuProps {
 const MicModeMenu: React.FC<MicModeMenuProps> = React.memo(({ onClose }) => {
   const { t } = useTranslation();
   const { changeVoiceThreshold } = useWebRTC();
-  const userId = useAppSelector((state) => state.user.data.userId);
   const voiceThreshold = useAppSelector((state) => state.webrtc.voiceThreshold, shallowEqual);
   const speakingMode = useAppSelector((state) => state.webrtc.speakingMode, shallowEqual);
   const volumePercent = useAppSelector((state) => state.webrtc.volumePercent, shallowEqual);
@@ -28,7 +27,7 @@ const MicModeMenu: React.FC<MicModeMenuProps> = React.memo(({ onClose }) => {
   const isAutoMode = speakingMode === 'auto';
 
   const handleAdvancedSettingClick = () => {
-    openSystemSetting(userId, 'voice');
+    openSystemSetting('voice');
     onClose();
   };
 

@@ -130,6 +130,7 @@ function createElectron(record, folder, lastAccount, isShownInFront, takenShortc
     }
 
     static focused = null;
+    static getFocusedWindow = () => Window.focused;
     static getAllWindows = () => [...windows];
 
     // What the user sees, from the front to the back.
@@ -240,7 +241,10 @@ function createElectron(record, folder, lastAccount, isShownInFront, takenShortc
     requestSingleInstanceLock: () => true,
     setAsDefaultProtocolClient: noop,
     setPath: noop,
-    relaunch: () => record('relaunch'),
+    relaunch: (options) => {
+      app.relaunchedWith = options;
+      record('relaunch');
+    },
     exit: () => record('exit'),
     quit: () => {
       let isPrevented = false;
@@ -308,7 +312,7 @@ function createElectron(record, folder, lastAccount, isShownInFront, takenShortc
 
 let starts = 0;
 
-// Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files, isPackaged is true for the installed App, isShownInFront is true where a window that appears without the focus comes in front of the others, as on macOS, takenShortcuts are the keys that another program has.
+// Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files, isPackaged is true for the installed App, isShownInFront is true where a window that appears without the focus comes in front of the others, as on macOS, takenShortcuts are the keys that another program has, args are what the system starts the App with.
 export async function startApp(
   t,
   {
@@ -325,6 +329,7 @@ export async function startApp(
     lastAccount = null,
     isShownInFront = false,
     takenShortcuts = [],
+    args = [],
     fetch = async () => Response.json({}),
   } = {},
 ) {
@@ -333,7 +338,7 @@ export async function startApp(
   const argv = process.argv;
 
   // An installed App with a profile of its own does not look for an update when it starts, as in development.
-  process.argv = [...argv.slice(0, 2), isPackaged ? '--profile=test' : '--dev'];
+  process.argv = [...argv.slice(0, 2), isPackaged ? '--profile=test' : '--dev', ...args];
 
   t.after(() => void (process.argv = argv));
   const events = [];
@@ -473,6 +478,8 @@ export async function startApp(
     },
     windows: () => electron.BrowserWindow.getAllWindows(),
     shownWindows: () => electron.BrowserWindow.getShownWindows(),
+    // The user goes to another program.
+    leaveApp: () => void (electron.BrowserWindow.focused = null),
     authWindow: main.authWindow,
     quitApp: main.quitApp,
     loadPage,

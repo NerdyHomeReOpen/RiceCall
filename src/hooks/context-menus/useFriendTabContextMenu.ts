@@ -26,6 +26,7 @@ export const useFriendTabContextMenu = ({
   canJoinFriendServer,
   onJoinFriendServer,
 }: UseFriendTabContextMenuProps): Types.ContextMenuBuilder => {
+  const { hideOnline, notifyOnline } = friend.properties;
   const isSelf = friend.userId === user.userId;
   const isFriend = friend.properties.relationStatus === RelationStatus.Friend;
   const isStranger = friend.properties.relationStatus === RelationStatus.Stranger;
@@ -60,7 +61,18 @@ export const useFriendTabContextMenu = ({
       .addJoinFriendServerOption({ isShown: !isSelf && isFriend, isDisabled: !canJoinFriendServer }, onJoinFriendServer)
       .addInviteFriendToCurrentServerOption({ isShown: canInviteToServer, isDisabled: !currentServer.serverId }, () => inviteFriendsToServer([friend.userId], currentServer))
       .addSeparator()
-      .addPermissionSettingOption({ isShown: canSetPermission, isDisabled: true, onHideOrShowOnlineClick: () => {}, onNotifyFriendOnlineClick: () => {} })
+      .addPermissionSettingOption({
+        isShown: canSetPermission,
+        hideOnline,
+        notifyOnline,
+        onHideOrShowOnlineClick: () => editFriend(friend.userId, { hideOnline: !hideOnline }),
+        onNotifyFriendOnlineClick: () => {
+          // A browser asks the user only while they are pressing something, and some have no notices at all.
+          if (!notifyOnline) void window.Notification?.requestPermission();
+
+          void editFriend(friend.userId, { notifyOnline: !notifyOnline });
+        },
+      })
       .addEditFriendFriendGroupOption({ isShown: canOpenFriendGroups }, friendGroupItems)
       .addRemoveFromFriendGroupOption({ isShown: canRemoveFromFriendGroup }, () => editFriend(friend.userId, { friendGroupId: null }))
       .addBlockUserOption({ isShown: !isSelf, isBlocked: friend.properties.isBlocked }, () =>
@@ -77,6 +89,8 @@ export const useFriendTabContextMenu = ({
     currentServer,
     canJoinFriendServer,
     onJoinFriendServer,
+    hideOnline,
+    notifyOnline,
     isSelf,
     isFriend,
     canAddFriend,

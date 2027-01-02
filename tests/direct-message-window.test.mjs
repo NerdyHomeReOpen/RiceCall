@@ -4,7 +4,7 @@ import { act } from 'react';
 
 import { openBox, setAnswers, setTarget } from './editor-stubs.mjs';
 
-const { MAX_INPUT_LENGTH } = await import('@/constants');
+const { MEMBER_TEXT_MAX_LENGTH } = await import('@/shared/limits');
 const { setFriends, store, updateFriends } = await import('@/store');
 const { RelationStatus } = await import('@/types');
 const { getDefaultUser } = await import('@/utils/default');
@@ -22,7 +22,23 @@ const personButtons = (box) => box.buttons().slice(0, box.buttons().indexOf(WIND
 
 test('the buttons for a friend', async (t) => {
   const box = await open(t, { friends: [friend(RelationStatus.Friend, false)] });
-  assert.deepEqual(personButtons(box), ['send-file (grey)', 'block', 'temporary-chat (grey)', 'report']);
+  assert.deepEqual(personButtons(box), ['send-file', 'block', 'temporary-chat (grey)', 'report']);
+});
+
+test('the button for files asks for any file, and what is chosen is listed', async (t) => {
+  const box = await open(t, { friends: [friend(RelationStatus.Friend, false)] });
+  const input = box.field('attachments');
+  let asked = null;
+  input.click = () => void (asked = input.accept);
+  await box.pressButton('send-file');
+  assert.equal(asked, '');
+  input.files = ['a.pdf', 'b.zip'].map((name) => new File(['content'], name));
+  input.value = 'a.pdf';
+  await act(async () => input.dispatch('change'));
+  assert.match(box.text(), /a\.pdf.*b\.zip/);
+
+  // The browser would say nothing about the same file otherwise.
+  assert.equal(input.value, '');
 });
 
 test('somebody who is no friend can be blocked', async (t) => {
@@ -83,12 +99,18 @@ test('the button is grey while there is nothing to send', async (t) => {
   assert.equal(sendButton(box), 'send');
 });
 
-test('the button is grey while the message is too long', async (t) => {
+test('a message can be as long as in a channel, where new lines and emojis do not count', async (t) => {
   const box = await open(t);
-  await box.paste('a'.repeat(MAX_INPUT_LENGTH));
+  await box.commands((editor) => editor.commands.insertEmoji({ code: 'smile' }));
+  await box.paste(`\n${'a'.repeat(MEMBER_TEXT_MAX_LENGTH)}`);
   assert.equal(sendButton(box), 'send');
   await box.type('a');
   assert.equal(sendButton(box), 'send (grey)');
+  await box.press('Enter');
+  assert.deepEqual(box.messages(), []);
+  await box.press('Backspace');
+  await box.press('Enter');
+  assert.equal(box.messages().length, 1);
 });
 
 test('an emoji alone can be sent', async (t) => {

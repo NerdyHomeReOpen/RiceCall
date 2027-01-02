@@ -16,6 +16,7 @@ import { useLoading } from '@/providers/Loading';
 import SocketManager from '@/providers/SocketManager';
 import StoreSyncer from '@/providers/StoreSyncer';
 
+import { useDeepLink } from '@/hooks/useDeepLink';
 import { useAppSelector } from '@/hooks/useStore';
 
 import { isElectron } from '@/utils/platform';
@@ -33,6 +34,7 @@ const RootPageComponent: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const { getIsLoading, loadServer } = useLoading();
   const [selectedTab, setSelectedTab] = useState<'home' | 'friends' | 'server'>('home');
+  useDeepLink();
 
   const user = useAppSelector(
     (state) => ({

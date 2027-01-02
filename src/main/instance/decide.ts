@@ -10,8 +10,12 @@ export function nextProfile(profile: string): string | null {
   return next <= MAX_PROFILE_NUMBER ? String(next) : null;
 }
 
+export function findDeepLink(argv: string[]): string | undefined {
+  return argv.find((arg) => arg.startsWith('ricecall://'));
+}
+
 export function decideSecondInstance(argv: string[], profile: string): SecondInstanceDecision {
-  const url = argv.find((arg) => arg.startsWith('ricecall://'));
+  const url = findDeepLink(argv);
   if (url) return { kind: 'deep-link', url };
   const isProfileChosen = argv.some((arg) => arg.startsWith('--profile=')) && !argv.includes(AUTO_INSTANCE_FLAG);
   const next = isProfileChosen ? null : nextProfile(profile);

@@ -94,7 +94,7 @@ for (const [name, channelId, isOpened] of [
     const child = getDefaultChannel({ channelId: 'child', categoryId: 'category', name: 'Child' });
     const other = getDefaultChannel({ channelId: 'elsewhere', name: 'Elsewhere' });
     store.dispatch(actions.setChannels([category, child, other]));
-    store.dispatch(actions.setCurrentChannel({ ...category, channelId }));
+    store.dispatch(actions.setCurrentChannel([category, child, other].find((channel) => channel.channelId === channelId)));
     store.dispatch(actions.setOnlineMembers([]));
     let locateMe;
 

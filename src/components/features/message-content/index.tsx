@@ -6,10 +6,11 @@ import ChannelMessage from './ChannelMessage';
 import DirectMessage from './DirectMessage';
 import PromptMessage from './PromptMessage';
 
-type MessageGroup = (Types.ChannelMessage | Types.DirectMessage | Types.PromptMessage) & { contents: string[] };
+type SentMessage = Types.ChannelMessage | Types.DirectMessage;
+type MessageGroup = Types.PromptMessage | (SentMessage & { messages: SentMessage[] });
 
 interface MessageContentProps {
-  messages: (Types.ChannelMessage | Types.DirectMessage | Types.PromptMessage)[];
+  messages: (SentMessage | Types.PromptMessage)[];
   isChannelLog?: boolean;
 }
 
@@ -18,17 +19,17 @@ const MessageContent: React.FC<MessageContentProps> = React.memo(({ messages, is
     const sortedMessages = [...messages].sort((a, b) => a.sentAt - b.sentAt);
 
     return sortedMessages.reduce<MessageGroup[]>((groups, message) => {
-      const lastGroup = groups[groups.length - 1];
-      const isNearTime = lastGroup && message.sentAt - lastGroup.sentAt <= 5 * 60 * 1000;
-      const isSameType = lastGroup && message.type === lastGroup.type;
-      const isPromptMessage = message.type === 'info' || message.type === 'warn' || message.type === 'event' || message.type === 'alert';
-      const isSameSender = lastGroup && 'sender' in message && 'sender' in lastGroup && message.sender.userId === lastGroup.sender.userId;
-
-      if (isSameSender && isNearTime && isSameType && !isPromptMessage) {
-        lastGroup.contents.push(message.content);
-      } else {
-        groups.push({ ...message, contents: [message.content] });
+      if (message.type !== 'general' && message.type !== 'dm') {
+        groups.push(message);
+        return groups;
       }
+
+      const lastGroup = groups.at(-1);
+      const isSameSender = lastGroup?.type === message.type && lastGroup.sender.userId === message.sender.userId;
+      const isNearTime = !!lastGroup && message.sentAt - lastGroup.sentAt <= 5 * 60 * 1000;
+
+      if (isSameSender && isNearTime) lastGroup.messages.push(message);
+      else groups.push({ ...message, messages: [message] });
 
       return groups;
     }, []);
@@ -46,7 +47,7 @@ const MessageContent: React.FC<MessageContentProps> = React.memo(({ messages, is
           case 'warn':
           case 'event':
           case 'alert':
-            return <PromptMessage key={index} messageGroup={messageGroup} messageType={messageGroup.type} />;
+            return <PromptMessage key={index} message={messageGroup} />;
           default:
             return null;
         }

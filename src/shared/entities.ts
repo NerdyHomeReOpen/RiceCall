@@ -12,6 +12,7 @@ import type {
   table_member_applications,
   table_member_invitations,
   table_members,
+  table_message_attachments,
   table_messages,
   table_notifications,
   table_recommend_servers,
@@ -268,11 +269,14 @@ export type Message = {
   sentAt: number;
 };
 
+// A file sent with a message. url is null once the file is gone; only a picture has a width and height, everything else is downloaded.
+export type Attachment = Pick<table_message_attachments, 'attachmentId' | 'fileName' | 'sizeBytes' | 'width' | 'height'> & { url: string | null };
+
 // The sender of a channel message as everyone in the channel sees it, taken when the message was sent: public user data plus the nickname and effective permission the message shows; no location (the App reads live positions from the online members).
 export type ChannelMessageSender = User & { properties: Pick<ServerOnlineMember, 'nickname' | 'effectivePermissionLevel'> };
 
 // A message a member sent to a channel; everyone in the channel gets it.
-export type ChannelMessage = Message & { type: 'general'; sender: ChannelMessageSender };
+export type ChannelMessage = Message & { type: 'general'; sender: ChannelMessageSender; attachments: Attachment[] };
 
 // A direct message between two users; both get it. userId1 < userId2 names the conversation.
 export type DirectMessage = Message & {
@@ -280,6 +284,7 @@ export type DirectMessage = Message & {
   userId1: string;
   userId2: string;
   sender: User;
+  attachments: Attachment[];
 };
 
 // A notice Main Service shows in a channel, server or conversation; it has no sender. actionMessage sets displaySeconds.
@@ -291,6 +296,7 @@ export type DirectMessageNotice = PromptMessage & { userId1: string; userId2: st
 // A stored message from GET /direct-messages or /channel-messages; sender.properties.nickname is the sender's nickname in the channel's server (null in direct messages or when the sender is no longer a member).
 export type HistoryMessage = Pick<table_messages, 'messageId' | 'content' | 'sentAt'> & {
   sender: User & { properties: Pick<ServerMember, 'nickname'> };
+  attachments: Attachment[];
 };
 
 // Page 1 holds the newest messages; total counts every message that matches the filter; page echoes the requested page.

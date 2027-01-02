@@ -83,7 +83,6 @@ export const FONT_LIST: ({ label: string; value: string } | { translationKey: st
 export const MAX_FILE_SIZE = 5 * 1024 * 1024;
 export const CONNECT_SERVER_FAILURE: ApiFailure = { status: 0, message: 'message:connect-server-failed' };
 export const SHAKE_COOLDOWN = 3 * 1000;
-export const MAX_INPUT_LENGTH = 1000;
 export const MAX_BROADCAST_LENGTH = 300;
 export const ALLOWED_MESSAGE_KEYS = ['guest-send-an-external-link', 'message:send-shake-window', 'message:receive-shake-window'];
 export const STATUS_OPTIONS: Types.User['status'][] = ['online', 'dnd', 'idle', 'gn'];

@@ -5,7 +5,7 @@ import type * as Types from '@/types';
 interface PopupHeaderProps {
   title: string;
   buttons: ('minimize' | 'maximize' | 'close')[];
-  popupType: Types.PopupType;
+  popupType?: Types.PopupType;
   isFullscreen: boolean;
   onMinimize: () => void;
   // Not there on the web, where a window cannot be maximized.

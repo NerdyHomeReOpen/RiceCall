@@ -1,4 +1,4 @@
-import { ipcMain } from 'electron';
+import { BrowserWindow, ipcMain } from 'electron';
 
 import { SESSION_FAILURES, isFailureIn } from '@/shared/api-error';
 import type { ApiFailure, ApiResult } from '@/shared/http';
@@ -9,7 +9,7 @@ import { emitApiFailure } from '@/api/failure-events';
 import { toFailureDialog } from '@/utils/failure-message';
 import Logger from '@/utils/logger';
 
-import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail, showMainWindow } from '@/main/electron';
+import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail, showApp, showMainWindow, takeDeepLink } from '@/main/electron';
 import { connectSocket, disconnectSocket } from '@/main/socket/electron';
 
 import { OUTDATED_LOGIN, startLoginRequest } from './login-request';
@@ -40,7 +40,11 @@ export async function login({ isAutoLoginEnabled, ...formData }: { account: stri
     setToken(result.data.token);
     connectSocket();
     setTrayDetail(true);
-    showMainWindow();
+
+    // Whoever has gone to another program since they pressed the button stays there.
+    if (BrowserWindow.getFocusedWindow()) showApp();
+    else showMainWindow();
+
     authWindow?.hide();
   } else {
     emitApiFailure(result.error);
@@ -55,6 +59,10 @@ export async function logout(reason?: ApiFailure): Promise<void> {
   loginToken.clear();
   removeToken();
   disconnectSocket();
+
+  // The next user does not go where this one was invited.
+  takeDeepLink();
+
   setTrayDetail(false);
   mainWindow?.reload();
   mainWindow?.hide();

@@ -1,6 +1,6 @@
 // A message has a size and a colour only if its writer chose them; without them it looks the way its reader has set it.
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
+import { beforeEach, test } from 'node:test';
 import { act } from 'react';
 
 import { document } from './dom-stubs.mjs';
@@ -11,8 +11,14 @@ const EMOJI = DEFAULT_EMOJIS[0].code;
 const RED = '#ff0000';
 const READER_SIZE = 14;
 
+let stored;
+
 window.ipcRenderer.getFontSize = () => READER_SIZE;
-window.localStorage.getItem = (key) => (key === 'recent-text-colors' ? JSON.stringify([RED]) : null);
+Object.assign(window.localStorage, { getItem: (key) => stored[key] ?? null, setItem: (key, value) => void (stored[key] = value) });
+
+beforeEach(() => {
+  stored = { 'recent-text-colors': JSON.stringify([RED]) };
+});
 
 const findNode = (matches) => document.body.find((node) => node.nodeType === 1 && matches(node));
 const findByPicture = (picture) => findNode((node) => node.attributes.class?.includes(picture));
@@ -104,5 +110,39 @@ for (const name of ['message', 'directMessage']) {
     await openPicker();
     assert.equal(getSizeList().options.find((option) => option.selected).value, '20px');
     assert.equal(getSwatch().style.backgroundColor, RED);
+  });
+}
+
+test('a window for private messages begins with the size and the colour that were chosen last', async (t) => {
+  await openBox(t, 'directMessage');
+  await chooseSize('20px');
+  await chooseColor();
+  const box = await openBox(t, 'directMessage');
+
+  for (const text of ['one', 'two']) {
+    await box.type(text);
+    assert.match(await box.saved(), new RegExp(`^<p><span style="(?=[^"]*font-size: 20px)(?=[^"]*color: ${RED})[^"]*">${text}</span></p>$`));
+  }
+});
+
+test('the picker shows the size and the colour that were chosen last', async (t) => {
+  Object.assign(stored, { 'dm-font-size': '20px', 'dm-text-color': RED });
+  await openBox(t, 'directMessage');
+  await openPicker();
+  assert.equal(getSizeList().options.find((option) => option.selected).value, '20px');
+  assert.equal(getSwatch().style.backgroundColor, RED);
+});
+
+for (const [size, color, style] of [
+  ['20px', null, 'font-size: 20px'],
+  [null, RED, `color: ${RED}`],
+  ['25px', RED, `color: ${RED}`],
+  ['20px', 'var(--text-color)', 'font-size: 20px'],
+]) {
+  test(`with the size ${size} and the colour ${color} from the last time, a message has only "${style}"`, async (t) => {
+    Object.assign(stored, { 'dm-font-size': size, 'dm-text-color': color });
+    const box = await openBox(t, 'directMessage');
+    await box.type('one');
+    assert.equal(await box.saved(), `<p>${span(style, 'one')}</p>`);
   });
 }

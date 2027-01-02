@@ -113,6 +113,7 @@ const { default: AnnouncementEditor } = await import('@/components/features/anno
 const { default: MessageInputBox } = await import('@/components/views/pages/server/MessageInputBox');
 const { default: DirectMessagePopup } = await import('@/components/views/popups/direct-message');
 const { default: ContextMenuProvider } = await import('@/providers/ContextMenu');
+const { useAttachments } = await import('@/hooks/useAttachments');
 const { setCurrentChannel, setCurrentServer, setUser, store } = await import('@/store');
 const { getDefaultChannel, getDefaultServer, getDefaultUser } = await import('@/utils/default');
 const { settle, toOpenData } = await import('./window-records.mjs');
@@ -124,10 +125,15 @@ store.dispatch(setCurrentChannel(getDefaultChannel({ channelId: 'channel', prope
 // Asks the plugins the way the editor library does: the first one that answers wins.
 class View {
   constructor(editor) {
-    Object.assign(this, { editor, state: editor.state, composing: false, editable: true, isDestroyed: false, dom: { focus: noop } });
+    Object.assign(this, { editor, state: editor.state, composing: false, isDestroyed: false, dom: { focus: noop } });
+  }
+
+  get editable() {
+    return this.editor.options.editable;
   }
 
   hasFocus = () => true;
+  setProps = noop;
   updateState = (state) => void (this.state = state);
   dispatch = (tr) => this.editor.dispatchTransaction(tr);
 
@@ -158,11 +164,14 @@ const handleAnnouncementChange = (value, isValid) => {
   changeCount++;
 };
 
+// The page of the channel takes what is dropped on its messages too, so the files are its own.
+const MessageBox = () => createElement(MessageInputBox, { attachments: useAttachments() });
+
 const BOXES = {
   // Only the announcement of a channel has a field for a video.
   announcement: () => createElement(AnnouncementEditor, { announcement, hasVideoField: true, onChange: handleAnnouncementChange }),
   serverAnnouncement: () => createElement(AnnouncementEditor, { announcement, onChange: handleAnnouncementChange }),
-  message: () => createElement(MessageInputBox),
+  message: () => createElement(MessageBox),
   directMessage: () => createElement(DirectMessagePopup, { id: 'directMessage-other', ...toOpenData('directMessage', { target, answers }) }),
 };
 

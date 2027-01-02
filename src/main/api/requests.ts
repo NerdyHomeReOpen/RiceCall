@@ -150,6 +150,10 @@ export async function fetchChannelMessages(params: Types.MainServiceQuery<'/chan
   return await get('/channel-messages', params);
 }
 
+export async function createAttachments(params: Types.MainServiceBody<'/attachments/create'>): Promise<ApiResult<Types.MainServiceData<'/attachments/create'>>> {
+  return await post('/attachments/create', params);
+}
+
 export async function uploadImage(params: UploadImageParams): Promise<ApiResult<Types.MainServiceData<'/upload/image'>>> {
   const form = new FormData();
   form.append('folder', params.folder);

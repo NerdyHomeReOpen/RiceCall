@@ -8,7 +8,7 @@ import { actions, calls, draw, getDefaultServer, getDefaultUser, store, tell, te
 // The real ones take the microphone, and scroll a real list.
 const PROVIDERS = {
   '@/providers/WebRTC': 'export const useWebRTC = () => ({ changeVoiceThreshold() {} });',
-  '@/providers/LocateMe': 'const noop = () => {}; const context = new Proxy({}, { get: () => noop }); export const useLocateMeContext = () => context;',
+  '@/providers/LocateMe': 'const noop = () => {}; export const useLocateMeContext = () => ({ pendingItem: null, locate: noop, locateMe: noop });',
 };
 
 registerHooks({
@@ -126,7 +126,7 @@ test('the advanced settings open at the voice page and close the panel', async (
   let closed = 0;
   const menu = await draw(t, createElement(MicModeMenu, { onClose: () => closed++ }));
   await menu.click('mic-mode-default');
-  assert.deepEqual([calls.opened, calls.openedWith], [['systemSetting'], [{ userId: 'me', page: 'voice' }]]);
+  assert.deepEqual([calls.opened, calls.openedWith], [['systemSetting'], [{ page: 'voice' }]]);
   assert.equal(closed, 1);
 });
 

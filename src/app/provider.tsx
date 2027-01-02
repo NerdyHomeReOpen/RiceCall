@@ -8,6 +8,7 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { refuseDroppedFile } from '@/utils/attachment';
 import { getTabColor, getTitleColor } from '@/utils/color';
 import { getFontFamily } from '@/utils/default-font';
 import Logger from '@/utils/logger';
@@ -30,6 +31,16 @@ interface ProvidersProps {
 }
 
 const ProvidersComponent = ({ children }: ProvidersProps) => {
+  useEffect(() => {
+    window.addEventListener('dragover', refuseDroppedFile);
+    window.addEventListener('drop', refuseDroppedFile);
+
+    return () => {
+      window.removeEventListener('dragover', refuseDroppedFile);
+      window.removeEventListener('drop', refuseDroppedFile);
+    };
+  }, []);
+
   useEffect(() => {
     const changeFont = () => {
       const fontFamily = getFontFamily(ipc.systemSettings.font.get(), ipc.systemSettings.locale.get());

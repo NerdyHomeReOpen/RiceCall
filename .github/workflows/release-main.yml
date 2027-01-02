@@ -130,7 +130,7 @@ jobs:
 
             ### macOS
 
-            1. Locate `RiceCall-${{ github.ref_name }}-mac-arm64.dmg`
+            1. Locate `RiceCall-${{ github.ref_name }}-mac-arm64.dmg` (Apple silicon) or `RiceCall-${{ github.ref_name }}-mac-x64.dmg` (Intel)
             2. Download and open it, then drag **RiceCall** to the **Applications** folder
             3. Open **Terminal** and run the following commands to remove restrictions and apply codesign:
             ```bash
@@ -169,7 +169,7 @@ jobs:
 
             ### macOS
 
-            1. 找到 `RiceCall-${{ github.ref_name }}-mac-arm64.dmg`
+            1. 找到 `RiceCall-${{ github.ref_name }}-mac-arm64.dmg`（Apple 晶片）或 `RiceCall-${{ github.ref_name }}-mac-x64.dmg`（Intel）
             2. 下載並開啟，將 **RiceCall** 拖曳到「**應用程式**」資料夾
             3. 開啟「**終端機**」，執行以下指令解除限制並重新簽署：
             ```bash

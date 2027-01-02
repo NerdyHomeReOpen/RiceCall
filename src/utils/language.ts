@@ -81,6 +81,11 @@ export function getCountedTitle(title: string, items: unknown[] | null): string 
   return items ? `${title} (${items.length})` : title;
 }
 
+export function getFormatFileSize(sizeBytes: number): string {
+  const sizeKb = Math.ceil(sizeBytes / 1024);
+  return sizeKb < 1024 ? `${sizeKb} KB` : `${Math.round((sizeBytes / 1024 / 1024) * 10) / 10} MB`;
+}
+
 export function getFormatTimeFromSecond(seconds: number): string {
   const h = Math.floor(seconds / 3600);
   const m = Math.floor((seconds % 3600) / 60);

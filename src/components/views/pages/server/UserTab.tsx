@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef } from 'react';
+import React, { useMemo, useRef } from 'react';
 import { shallowEqual } from 'react-redux';
 
 import type * as Types from '@/types';
@@ -9,7 +9,6 @@ import * as Store from '@/store';
 import { openDirectMessage } from '@/actions';
 
 import { useContextMenu } from '@/providers/ContextMenu';
-import { useLocateMeContext } from '@/providers/LocateMe';
 import { useWebRTC } from '@/providers/WebRTC';
 
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
@@ -27,9 +26,7 @@ interface UserTabProps {
 const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswordNeeded }) => {
   const { showContextMenu, showUserInfoBlock } = useContextMenu();
   const { muteUser, unmuteUser } = useWebRTC();
-  const { setCurrentUserRef } = useLocateMeContext();
   const dispatch = useAppDispatch();
-  const userTabRef = useRef<HTMLDivElement>(null);
   const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const user = useAppSelector(
@@ -134,11 +131,6 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
     hoverTimerRef.current = null;
   };
 
-  useEffect(() => {
-    if (!isSelf) return;
-    setCurrentUserRef(userTabRef.current);
-  }, [isSelf, setCurrentUserRef]);
-
   const getNameClass = () => {
     if (hasVip) return 'text-text-vip-name';
     if (member.properties.nickname) return 'text-text-nickname';
@@ -147,7 +139,7 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
 
   return (
     <div
-      ref={userTabRef}
+      id={`user-${member.userId}`}
       className={`user-info-card-container channel-item h-[24px] text-shadow-[0_1px_var(--text-shadow-light)] ${isSelected ? 'selected' : ''}`}
       onClick={handleTabClick}
       onDoubleClick={handleTabDoubleClick}

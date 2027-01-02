@@ -57,7 +57,7 @@ const InviteFriendPopup: React.FC<InviteFriendPopupProps> = React.memo(({ id, us
   return (
     <div className="popup-wrapper pt-[14px] pr-[16px] pb-[12px] pl-[13px] bg-background">
       <div className="flex shrink-0 gap-[10px] h-[34px]">
-        <div className="invite-search">
+        <div className="search-field">
           <input
             name="query"
             type="text"

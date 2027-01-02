@@ -1,5 +1,7 @@
 import { ipcMain } from 'electron';
 
+import type * as Types from '@/types';
+
 import {
   fetchUser,
   fetchMyUser,
@@ -31,6 +33,7 @@ import {
   fetchRecommendServers,
   fetchDirectMessages,
   fetchChannelMessages,
+  createAttachments,
   uploadImage,
   searchServer,
   searchUser,
@@ -157,6 +160,10 @@ export function registerApiHandlers(): void {
 
   ipcMain.handle('fetch-channel-messages', async (_, params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }) => {
     return await fetchChannelMessages(params);
+  });
+
+  ipcMain.handle('create-attachments', async (_, params: Types.MainServiceBody<'/attachments/create'>) => {
+    return await createAttachments(params);
   });
 
   ipcMain.handle('upload-image', async (_, params: { folder: string; imageName: string; imageUint8Array: Uint8Array; targetServerId?: string; targetChannelId?: string }) => {

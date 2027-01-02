@@ -43,6 +43,8 @@ export type IpcRendererHandlers = {
   setTrayTitle: (title: string) => void;
   editText: (command: Types.TextFieldCommand) => void;
   hideDisclaimerNextTime: () => void;
+  showApp: () => void;
+  takeDeepLink: () => string | null;
   checkForUpdates: () => void;
   getAppUpdateState: () => Types.AppUpdateState;
   appUpdateOpenWebsite: () => void;
@@ -129,6 +131,7 @@ export type IpcRendererHandlers = {
   fetchRecommendServers: (params: { region: Types.Locale }) => Promise<ApiResult<Types.RecommendServer[]>>;
   fetchDirectMessages: (params: { targetId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<ApiResult<Types.HistoryPage | null>>;
   fetchChannelMessages: (params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<ApiResult<Types.HistoryPage | null>>;
+  createAttachments: (params: Types.MainServiceBody<'/attachments/create'>) => Promise<ApiResult<Types.MainServiceData<'/attachments/create'>>>;
   uploadImage: (params: {
     folder: string;
     imageName: string;

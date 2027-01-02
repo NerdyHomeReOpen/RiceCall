@@ -36,7 +36,7 @@ const DEFAULT_ICON_POSITIONS: [string, string] = ['bg-[position:0_0]', 'bg-[posi
 const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, initialViewMode }) => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
-  const { setExpandChannelHandlerRef } = useLocateMeContext();
+  const { pendingItem } = useLocateMeContext();
   const dispatch = useAppDispatch();
 
   const user = useAppSelector(
@@ -151,13 +151,13 @@ const ChannelTab: React.FC<ChannelTabProps> = React.memo(({ channel, initialView
   };
 
   useEffect(() => {
-    if (!isInChannel) return;
-    setExpandChannelHandlerRef(() => setIsExpanded(true));
-  }, [isInChannel, setExpandChannelHandlerRef]);
+    if (pendingItem?.channelIdsToOpen.includes(channel.channelId)) setIsExpanded(true);
+  }, [pendingItem, channel.channelId]);
 
   return (
     <>
       <div
+        id={`channel-${channel.channelId}`}
         className={`channel-item ${isSelected ? 'selected' : ''}`}
         onClick={handleTabClick}
         onDoubleClick={handleTabDoubleClick}

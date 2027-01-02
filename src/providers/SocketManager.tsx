@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import { t } from 'i18next';
 import { shallowEqual } from 'react-redux';
 
 import type * as Types from '@/types';
@@ -8,19 +9,39 @@ import * as ipc from '@/main/ipc';
 
 import * as Store from '@/store';
 
-import { CONNECT_SERVER_FAILURE, REFRESH_REGION_INFO_INTERVAL } from '@/constants';
+import { openDirectMessage } from '@/actions';
+
+import { CONNECT_SERVER_FAILURE, DEFAULT_USER_AVATAR_URL, REFRESH_REGION_INFO_INTERVAL } from '@/constants';
 
 import { useReturnToPlace } from '@/hooks/useReturnToPlace';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 
 import { getRegion, getDefaultFriendActivity } from '@/utils';
 import { getDirectMessageTargetId } from '@/utils/direct-message';
+import Logger from '@/utils/logger';
 import { startMyUserSync } from '@/utils/my-user-sync';
 import { showFailure } from '@/utils/show-failure';
 import { createStoreSync } from '@/utils/store-sync';
 
 import { useLoading } from './Loading';
 import { useSoundPlayer } from './SoundPlayer';
+
+// Without the permission of the user nothing appears, and some browsers of phones refuse the notice itself.
+function showFriendOnline(friend: Types.MyFriend): void {
+  try {
+    const notification = new Notification(t('friend-online-notice', { 0: friend.properties.note || friend.name }), {
+      icon: friend.avatarUrl || DEFAULT_USER_AVATAR_URL,
+      tag: `friend-online-${friend.userId}`,
+    });
+
+    notification.onclick = () => {
+      ipc.showApp();
+      openDirectMessage(friend.userId);
+    };
+  } catch (e) {
+    new Logger('FRIEND_ONLINE').warn(`Showing the notice failed: ${e instanceof Error ? e.message : String(e)}`);
+  }
+}
 
 const SocketManager: React.FC = React.memo(() => {
   const { playSound } = useSoundPlayer();
@@ -302,6 +323,12 @@ const SocketManager: React.FC = React.memo(() => {
 
         return activities;
       }, []);
+
+      for (const { targetId, update } of args) {
+        const friend = friendsRef.current.find(({ userId }) => userId === targetId);
+        const isComingOnline = friend?.status === 'offline' && !!update.status && update.status !== 'offline';
+        if (isComingOnline && friend.properties.notifyOnline) showFriendOnline(friend);
+      }
 
       syncs.friendActivities.update(Store.addFriendActivities(newActivities), Store.addMissingFriendActivities(newActivities));
       syncs.friends.update(Store.updateFriends(args));

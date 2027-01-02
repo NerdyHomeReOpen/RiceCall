@@ -18,6 +18,7 @@ export type ReturnActions = {
 export type ReturnTracker = {
   lose: () => void;
   hear: (update: Partial<Types.MyUser>) => void;
+  forget: () => void;
 };
 
 // After a break of more than a minute Main Service has taken the user out of the group. Once the connection is back, they go to where they were.
@@ -66,6 +67,10 @@ export function createReturnTracker({ getPlace, enterServer, enterChannel }: Ret
       lost = null;
       askedAt = null;
       if (isBack && channelId && update.currentChannelId !== channelId) enterChannel({ serverId, channelId });
+    },
+    // The user wants to go somewhere else. On the way back a link is not followed any more.
+    forget: () => {
+      if (askedAt === null) lost = null;
     },
   };
 }

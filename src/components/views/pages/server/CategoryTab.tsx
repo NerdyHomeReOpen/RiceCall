@@ -33,7 +33,7 @@ const DEFAULT_ICON_POSITIONS: [string, string] = ['bg-[position:0_0]', 'bg-[posi
 
 const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category, initialViewMode }) => {
   const { showContextMenu } = useContextMenu();
-  const { setExpandCategoryHandlerRef } = useLocateMeContext();
+  const { pendingItem } = useLocateMeContext();
   const dispatch = useAppDispatch();
 
   const user = useAppSelector(
@@ -154,13 +154,13 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category, initialV
   };
 
   useEffect(() => {
-    if (!isInCategory) return;
-    setExpandCategoryHandlerRef(() => setViewMode('users'));
-  }, [isInCategory, setExpandCategoryHandlerRef]);
+    if (pendingItem?.channelIdsToOpen.includes(category.channelId)) setViewMode('users');
+  }, [pendingItem, category.channelId]);
 
   return (
     <>
       <div
+        id={`category-${category.channelId}`}
         className={`channel-item ${isSelected ? 'selected' : ''}`}
         onClick={handleTabClick}
         onDoubleClick={handleTabDoubleClick}

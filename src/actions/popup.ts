@@ -147,8 +147,8 @@ export function openServerAnnouncement(serverAnnouncement: Types.Server['announc
   ipc.popup.open('serverAnnouncement', 'serverAnnouncement', { serverAnnouncement });
 }
 
-export function openServerApp(userId: Types.User['userId'], serverId: Types.Server['serverId'], onSubmit: (action: string) => void): void {
-  ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: { userId, serverId } }, onSubmit);
+export function openServerApp(onSubmit: (action: string) => void): void {
+  ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: {} }, onSubmit);
 }
 
 export function openServerBroadcast(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {
@@ -159,8 +159,8 @@ export function openServerSetting(userId: Types.User['userId'], serverId: Types.
   ipc.popup.open('serverSetting', 'serverSetting', { userId, serverId });
 }
 
-export function openSystemSetting(userId: Types.User['userId'], page?: Types.SystemSettingPage): void {
-  ipc.popup.open('systemSetting', 'systemSetting', { userId, page });
+export function openSystemSetting(page?: Types.SystemSettingPage): void {
+  ipc.popup.open('systemSetting', 'systemSetting', { page });
 }
 
 export function openUserInfo(targetId: Types.User['userId']): void {

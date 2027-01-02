@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
+import React, { useCallback, useState, useEffect, useMemo, useRef } from 'react';
 import Image from 'next/image';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import { Permission } from '@/types';
-import type { ChannelViewMode, MyChannel } from '@/types';
+import type { ChannelViewMode, MyChannel, OnlineMember } from '@/types';
 
 import * as Store from '@/store';
 
@@ -21,6 +21,7 @@ import { getChannelDisplayName } from '@/utils/language';
 
 import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
+import ChannelSearch, { type SearchScope } from './ChannelSearch';
 import ChannelTab from './ChannelTab';
 import CategoryTab from './CategoryTab';
 import QueueMemberTab from './QueueMemberTab';
@@ -53,7 +54,7 @@ const VIEW_MODES: Record<ChannelViewMode, { next: ChannelViewMode; label: string
 const ServerPageSidebar: React.FC = React.memo(() => {
   const { t } = useTranslation();
   const { showContextMenu } = useContextMenu();
-  const { locateMe } = useLocateMeContext();
+  const { locate, locateMe } = useLocateMeContext();
   const dispatch = useAppDispatch();
 
   const user = useAppSelector(
@@ -91,6 +92,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const [selectedTabId, setSelectedTabId] = useState<'all' | 'current'>('all');
   const [viewMode, setViewMode] = useState<ChannelViewMode>('users');
   const nextViewMode = VIEW_MODES[viewMode].next;
+  const [searchScope, setSearchScope] = useState<SearchScope | null>(null);
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
 
   const movableServerMemberIds = useMemo(
@@ -115,6 +117,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const { buildContextMenu: buildServerSettingContextMenu } = useServerSettingContextMenu({
     user,
     currentServer,
+    onViewAdmins: () => setSearchScope('admins'),
     onLocateMe: handleLocateMe,
   });
 
@@ -169,8 +172,36 @@ const ServerPageSidebar: React.FC = React.memo(() => {
     setViewMode(nextViewMode);
   };
 
+  const handleSearchClick = () => {
+    setSearchScope('everyone');
+  };
+
+  const handleSearchClose = useCallback(() => {
+    setSearchScope(null);
+  }, []);
+
+  const showInAllChannels = useCallback(
+    (itemId: string, channelIdsToOpen: (string | null)[]) => {
+      setSelectedTabId('all');
+      dispatch(Store.setSelectedItemId(itemId));
+      locate({ itemId, channelIdsToOpen });
+    },
+    [dispatch, locate],
+  );
+
+  const handleMemberSelect = useCallback(
+    (member: OnlineMember) => {
+      const channel = channels.find((c) => c.channelId === member.currentChannelId);
+      if (channel) showInAllChannels(`user-${member.userId}`, [channel.channelId, channel.categoryId]);
+    },
+    [channels, showInAllChannels],
+  );
+
+  const handleChannelSelect = useCallback((channel: MyChannel) => showInAllChannels(`${channel.type}-${channel.channelId}`, [channel.categoryId]), [showInAllChannels]);
+
   useEffect(() => {
     setViewMode('users');
+    setSearchScope(null);
   }, [currentServer.serverId]);
 
   useEffect(() => {
@@ -233,7 +264,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
       <div className="shrink-0 h-[2px] bg-server-card-edge border-t border-t-server-card-border" />
       <div className="flex shrink-0 gap-[2px] items-center h-[35px] pt-[3px] pr-[5px] pl-[9px]">
         <div
-          className={`shrink-0 w-[20px] h-[20px] cursor-pointer bg-[url('/channel/NetworkStatus.png')] bg-no-repeat ${CONNECT_STATUS_POSITIONS[connectStatus] ?? 'bg-[position:0_0]'}`}
+          className={`shrink-0 w-[20px] h-[20px] bg-[url('/channel/NetworkStatus.png')] bg-no-repeat ${CONNECT_STATUS_POSITIONS[connectStatus] ?? 'bg-[position:0_0]'}`}
           aria-label={latencyText}
           data-tooltip={latencyText}
         />
@@ -290,10 +321,16 @@ const ServerPageSidebar: React.FC = React.memo(() => {
             data-tooltip={t(VIEW_MODES[nextViewMode].label)}
             onClick={handleViewModeClick}
           />
-          {/* The search does not exist yet. */}
-          <div className="disabled flex flex-[1_0_16px] items-center justify-center max-w-[22px] h-[22px] mt-[6px] mr-[6px] ml-auto before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_search.png')] before:bg-position-[-48px_0]" />
+          <button
+            type="button"
+            className="flex flex-[1_0_16px] items-center justify-center max-w-[22px] h-[22px] mt-[6px] mr-[6px] ml-auto bg-transparent cursor-pointer before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_search.png')] before:bg-position-[0_0] hover:before:bg-position-[-16px_0]"
+            aria-label={t('search')}
+            data-tooltip={t('search')}
+            onClick={handleSearchClick}
+          />
         </div>
       </div>
+      {searchScope && <ChannelSearch scope={searchScope} onScopeChange={setSearchScope} onMemberSelect={handleMemberSelect} onChannelSelect={handleChannelSelect} onClose={handleSearchClose} />}
     </>
   );
 });

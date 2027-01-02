@@ -43,6 +43,9 @@ export type Outbox = {
 const getEntries = (payload: Payload): Entry[] => [payload].flat();
 const noAnswer = (e: Error): Answer => ({ ok: false, error: noResponseFailure(e) });
 
+// What is beside the text was uploaded for this moment, so the user is told at once that nothing was sent.
+const hasAttachments = (payload: Payload): boolean => getEntries(payload).some(({ preset }) => (preset as { attachmentIds: string[] }).attachmentIds.length > 0);
+
 // Whom or what an action is about: everything it carries but the content.
 function getKey(event: string, payload: Payload): string {
   const targets = getEntries(payload).map((entry) =>
@@ -130,8 +133,9 @@ export function createOutbox({ getSocket, onRefused }: OutboxActions): Outbox {
   function sendChat(key: string, event: string, payload: Payload): Promise<Answer> {
     const ownLogin = login;
     const previous = chats.get(key);
-    const deliverNext = async () => (login === ownLogin ? await deliver(event, payload, true) : noAnswer(new Error('Logged out')));
-    const answer = previous ? previous.then(deliverNext) : deliver(event, payload, true);
+    const isKept = !hasAttachments(payload);
+    const deliverNext = async () => (login === ownLogin ? await deliver(event, payload, isKept) : noAnswer(new Error('Logged out')));
+    const answer = previous ? previous.then(deliverNext) : deliver(event, payload, isKept);
     chats.set(key, answer);
 
     void answer.then(() => {

@@ -12,12 +12,15 @@ import { RelationStatus } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { sendMessage, openUserInfo, openChatHistory, openAlertDialog } from '@/actions';
+import { sendMessage, openUserInfo, openChatHistory } from '@/actions';
 
-import { MAX_FILE_SIZE, MAX_INPUT_LENGTH, SHAKE_COOLDOWN } from '@/constants';
+import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
+
+import { SHAKE_COOLDOWN, TEXT_SIZES } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
+import { useAttachments } from '@/hooks/useAttachments';
 import { useLoaded } from '@/hooks/useLoaded';
 import { useMessageArea } from '@/hooks/useMessageArea';
 import { useAppSelector } from '@/hooks/useStore';
@@ -26,9 +29,9 @@ import { useDirectMessageAreaContextMenu } from '@/hooks/context-menus/useDirect
 
 import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
-import { ImageNode } from '@/extensions/image-node';
 import { LineBreak } from '@/extensions/line-break';
 
+import PendingAttachmentList from '@/components/features/pending-attachment-list';
 import MessageContent from '@/components/features/message-content';
 import BadgeList from '@/components/features/badge-list';
 import LevelIcon from '@/components/features/level-icon';
@@ -36,10 +39,9 @@ import UnreadMessageAlert from '@/components/features/unread-message-alert';
 import SendButton from '@/components/ui/send-button';
 
 import { getDirectMessagePopupId } from '@/utils/direct-message';
-import { getEditorHtml } from '@/utils/editor-html';
+import { getEditorHtml, getTextLength } from '@/utils/editor-html';
 import { applyChosenStyles } from '@/utils/editor-styles';
 import type { ChosenStyles } from '@/utils/editor-styles';
-import { showFailure } from '@/utils/show-failure';
 
 import PersonAvatar from './PersonAvatar';
 import PersonHeader from './PersonHeader';
@@ -48,6 +50,15 @@ type DirectMessagePopupProps = Types.PopupProps<'directMessage'>;
 
 // The rows above the messages with an icon.
 const INFO_ROW_CLASS = "flex shrink-0 items-start h-[25px] pt-[2px] pr-[5px] pl-[10px] [border-image:url('/im/serverin_bkg.png')_7_100_10_fill/7px_100px_10px]";
+
+// Only what the menu offers goes into a message.
+function loadChosenStyles(): ChosenStyles {
+  const fontSize = localStorage.getItem('dm-font-size');
+  const textColor = localStorage.getItem('dm-text-color');
+  const isOfferedSize = TEXT_SIZES.some((size) => `${size}px` === fontSize);
+  const isOfferedColor = /^#[0-9a-f]{6}$/.test(textColor ?? '');
+  return { fontSize: isOfferedSize ? fontSize : null, textColor: isOfferedColor ? textColor : null };
+}
 
 function shakeBody(): void {
   const start = performance.now();
@@ -72,6 +83,7 @@ function shakeBody(): void {
 const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, targetId }) => {
   const { t } = useTranslation();
   const { showContextMenu, showEmojiPicker } = useContextMenu();
+  const { items, isPreparing, isSending, add, remove, send, cancel, handlePaste, handleDragOver, handleDrop } = useAttachments();
 
   const editor = useEditor({
     extensions: [
@@ -85,7 +97,6 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
       YouTubeNode,
       TwitchNode,
       KickNode,
-      ImageNode,
       LineBreak.configure({ isEnterSend: true }),
     ],
     content: '',
@@ -93,7 +104,6 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
     immediatelyRender: false,
   });
 
-  const isUploadingRef = useRef<boolean>(false);
   const isComposingRef = useRef<boolean>(false);
   const chosenStylesRef = useRef<ChosenStyles>({ fontSize: null, textColor: null });
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -112,8 +122,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   const [directMessages, setDirectMessages] = useState<(Types.DirectMessage | Types.PromptMessage)[]>([]);
   const [canShakeWindow, setCanShakeWindow] = useState<boolean>(true);
   const [isNoticeClosed, setIsNoticeClosed] = useState<boolean>(false);
-  const textLength = editor?.getText().length || 0;
-  const isWarning = textLength > MAX_INPUT_LENGTH;
+  const textLength = editor ? getTextLength(editor) : 0;
+  const isWarning = textLength > MEMBER_TEXT_MAX_LENGTH;
   const friend = friends.find((f) => f.userId === targetId);
   const isFriend = friend?.properties.relationStatus === RelationStatus.Friend;
   const isBlocked = friend?.properties.isBlocked === true;
@@ -129,7 +139,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
 
   const isOnlineFriend = !!heldTarget && heldTarget.status !== 'offline';
   const badges = target?.badges ?? [];
-  const canSend = !isWarning && messageInput.trim().length > 0;
+  const hasAttachments = items.length > 0;
+  const canSend = !isWarning && !isPreparing && !isSending && (messageInput.trim().length > 0 || hasAttachments);
   const hasBadges = badges.length > 0;
   useWindowName(target?.name);
   const { messageAreaRef, unreadMessageCount, handleScroll, scrollToEnd } = useMessageArea(directMessages, user.userId);
@@ -149,42 +160,10 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
     showContextMenu(x, y, 'right-bottom', items);
   };
 
-  const handleInputPaste = (e: React.ClipboardEvent<HTMLDivElement>) => {
-    const items = e.clipboardData.items;
-
-    for (const item of items) {
-      if (item.type.startsWith('image/')) {
-        const image = item.getAsFile();
-        if (!image || isUploadingRef.current) return;
-
-        image.arrayBuffer().then((arrayBuffer) => {
-          const imageUint8Array = new Uint8Array(arrayBuffer);
-          isUploadingRef.current = true;
-
-          if (imageUint8Array.length > MAX_FILE_SIZE) {
-            openAlertDialog('image-too-large', { '0': '5MB' }, () => {});
-            isUploadingRef.current = false;
-            return;
-          }
-
-          ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }).then((result) => {
-            if (!result.ok) {
-              showFailure(result.error);
-            } else if (result.data) {
-              editor?.chain().insertImage({ src: result.data.imageUrl, alt: image.name }).focus().run();
-              syncStyles();
-            }
-
-            isUploadingRef.current = false;
-          });
-        });
-      }
-    }
-  };
-
-  const sendInput = () => {
+  const sendInput = async () => {
     if (!canSend || isComposingRef.current) return;
-    sendMessage(targetId, { type: 'dm', content: messageInput });
+    const deliver = (attachmentIds: string[]) => sendMessage(targetId, { type: 'dm', content: messageInput, attachmentIds });
+    if (!(await send(deliver))) return;
     if (editor) applyChosenStyles(editor.chain().setContent(''), chosenStylesRef.current).focus().run();
     syncStyles();
   };
@@ -196,12 +175,12 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
 
     if (e.key === 'Enter') {
       e.preventDefault();
-      sendInput();
+      void sendInput();
     }
   };
 
   const handleSendButtonClick = () => {
-    sendInput();
+    void sendInput();
   };
 
   const handleInputCompositionStart = () => {
@@ -272,36 +251,23 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
     openChatHistory(targetId);
   };
 
-  const handleScreenShotButtonClick = () => {
-    fileInputRef.current?.click();
+  const chooseFiles = (accept: string) => {
+    if (!fileInputRef.current) return;
+    fileInputRef.current.accept = accept;
+    fileInputRef.current.click();
+  };
+
+  const handleFileButtonClick = () => {
+    chooseFiles('');
+  };
+
+  const handlePictureButtonClick = () => {
+    chooseFiles('image/*');
   };
 
   const handleFileInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    void add([...(e.target.files ?? [])]);
     e.target.value = '';
-    if (!file || isUploadingRef.current) return;
-
-    file.arrayBuffer().then((arrayBuffer) => {
-      const imageUint8Array = new Uint8Array(arrayBuffer);
-      isUploadingRef.current = true;
-
-      if (imageUint8Array.length > MAX_FILE_SIZE) {
-        openAlertDialog('image-too-large', { '0': '5MB' }, () => {});
-        isUploadingRef.current = false;
-        return;
-      }
-
-      ipc.api.uploadImage({ folder: 'message', imageName: `${Date.now()}`, imageUint8Array }).then((result) => {
-        if (!result.ok) {
-          showFailure(result.error);
-        } else if (result.data) {
-          editor?.chain().insertImage({ src: result.data.imageUrl, alt: file.name }).focus().run();
-          syncStyles();
-        }
-
-        isUploadingRef.current = false;
-      });
-    });
   };
 
   const handleEmojiPickerClick = (e: React.MouseEvent<HTMLButtonElement>) => {
@@ -312,8 +278,20 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   };
 
   useEffect(() => {
-    editor?.on('selectionUpdate', syncStyles);
+    if (!editor) return;
+    applyChosenStyles(editor.chain(), loadChosenStyles()).run();
+    syncStyles();
+    editor.on('selectionUpdate', syncStyles);
   }, [editor, syncStyles]);
+
+  useEffect(() => {
+    editor?.setEditable(!isSending, false);
+  }, [editor, isSending]);
+
+  // Enter sends what was dropped.
+  useEffect(() => {
+    if (items.length > 0) editor?.commands.focus();
+  }, [editor, items.length]);
 
   useEffect(() => {
     const unsubscribe = ipc.directMessages.onReceive(getDirectMessagePopupId(targetId), (events) => {
@@ -325,9 +303,9 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   }, [targetId]);
 
   return (
-    <div className="popup-wrapper direct-message">
-      <input ref={fileInputRef} type="file" accept="image/*" className="hidden" onChange={handleFileInputChange} />
-      <PersonHeader id={id} userId={user.userId} targetId={targetId} target={target} isFriend={isFriend} isBlocked={isBlocked} />
+    <div className="popup-wrapper direct-message" onDragOver={handleDragOver} onDropCapture={handleDrop}>
+      <input ref={fileInputRef} name="attachments" type="file" className="hidden" multiple onChange={handleFileInputChange} />
+      <PersonHeader id={id} userId={user.userId} targetId={targetId} target={target} isFriend={isFriend} isBlocked={isBlocked} isSending={isSending} onFileButtonClick={handleFileButtonClick} />
       <div className="relative flex flex-1 flex-col min-h-0">
         <div className="absolute inset-x-0 -top-px h-[50px] bg-card-background [border-image:url('/im/jianbian_bkg.png')_18_10_2_fill/18px_10px_2px]" />
         <div className="relative flex flex-1 min-h-0 [border-image:url('/im/normal_bkg.png')_23_10_10_fill/23px_10px_10px]">
@@ -400,8 +378,14 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
                 className="message-tool-button before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/FaceButton.png')]"
                 onMouseDown={(e) => e.preventDefault()}
                 onClick={handleEmojiPickerClick}
+                disabled={isSending}
               />
-              <button type="button" className="message-tool-button before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/ScreenShot.png')]" onClick={handleScreenShotButtonClick} />
+              <button
+                type="button"
+                className="message-tool-button before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/ScreenShot.png')]"
+                onClick={handlePictureButtonClick}
+                disabled={isSending}
+              />
               <button
                 type="button"
                 className="message-tool-button before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/im/Nudge.png')]"
@@ -416,18 +400,19 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
                 {t('message-history')}
               </button>
             </div>
+            <PendingAttachmentList items={items} isSending={isSending} onRemove={remove} />
             <div className="flex shrink-0 gap-[5px] h-[91px] py-[3px] pr-[10px] [border-image:url('/im/input_bkg.png')_10_fill/10px]">
               <EditorContent
                 editor={editor}
                 placeholder={t('input-message')}
                 className={`block flex-1 min-w-0 px-[8px] py-[5px] overflow-auto resize-none [&_div]:h-full markdown-content break-all ${isWarning ? 'border! border-text-warning!' : 'border-none!'}`}
-                onPaste={handleInputPaste}
+                onPasteCapture={handlePaste}
                 onKeyDown={handleInputKeyDown}
                 onCompositionStart={handleInputCompositionStart}
                 onCompositionEnd={handleInputCompositionEnd}
-                maxLength={MAX_INPUT_LENGTH}
+                maxLength={MEMBER_TEXT_MAX_LENGTH}
               />
-              <SendButton className="self-center mr-[-2px]" isDisabled={!canSend} onClick={handleSendButtonClick} />
+              <SendButton className="self-center mr-[-2px]" isDisabled={!canSend} onClick={handleSendButtonClick} onCancel={isSending ? cancel : undefined} />
             </div>
             <div className="shrink-0 h-[26px] bg-[url('/im/textad_bkg.png')] bg-size-[100%_100%]" />
           </div>

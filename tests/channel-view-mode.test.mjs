@@ -33,6 +33,10 @@ async function open(t, currentChannelId = 'single') {
   store.dispatch(actions.setCurrentChannel(CHANNELS.find(({ channelId }) => channelId === currentChannelId)));
   store.dispatch(actions.setOnlineMembers([member('in category', 'category'), member('in child', 'child'), member('in single', 'single'), member('me', currentChannelId)]));
   const page = await draw(t, createElement(LocateMeProvider, null, createElement(ServerPageSidebar)));
+
+  // The list goes to the user when it appears.
+  await act(async () => await new Promise((resolve) => setTimeout(resolve, 150)));
+
   const isShown = (node) => !node || (node.style?.display !== 'none' && isShown(node.parentNode));
   const rows = () => page.all((node) => /\bchannel-item\b/.test(node.attributes.class ?? '') && isShown(node));
   const nameOf = (row) => textOf(row.childNodes.find((node) => /truncate/.test(node.attributes?.class)));

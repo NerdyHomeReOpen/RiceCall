@@ -2,6 +2,7 @@
 import type { table_channels, table_servers } from './database';
 import type {
   Announcement,
+  Attachment,
   ChannelMember,
   FriendApplication,
   HistoryPage,
@@ -65,6 +66,8 @@ export type MainServiceHttp = {
   '/account/email/change': Post<{ code: string; email: string }, null>;
   '/token/verify': Post<{ token: string; version?: string }, { token: string }>;
   '/upload/image': Upload<{ imageName: string; imageUrl: string }>;
+  // One entry for each file, in the same order. The file itself goes to its uploadUrl with PUT and no other headers; sendChannelMessage or sendDirectMessage then names the ids.
+  '/attachments/create': Post<{ files: Pick<Attachment, 'fileName' | 'sizeBytes'>[] }, { attachmentId: string; uploadUrl: string }[]>;
   '/user/edit': Post<{ update: UserProfileUpdate }, MyUser | null>;
   '/user/suspend': Post<{ userId: string; suspendedUntil: number; reason?: string; suspendedBy: string }, null>;
   '/user/unsuspend': Post<{ userId: string }, null>;

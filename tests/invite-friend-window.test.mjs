@@ -86,7 +86,7 @@ test('the chosen friends get a link to the server after a confirmation, and the 
   assert.deepEqual([calls.opened, calls.sent, calls.closed], [['dialogAlert'], [], []]);
   await answer('dialogAlert');
   const address = `https://website.example/join?serverDisplayId=${getDefaultServer().displayId}`;
-  const preset = { type: 'dm', content: `<a href='${address}' type='invitation' customLink='true' >${address}</a>` };
+  const preset = { type: 'dm', content: `<a href='${address}' type='invitation' customLink='true' >${address}</a>`, attachmentIds: [] };
 
   assert.deepEqual(calls.sent, [
     ['sendDirectMessage', { targetId: 'Bob', preset }],

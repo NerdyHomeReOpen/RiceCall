@@ -175,6 +175,21 @@ export type table_members = {
   createdAt: number;
 };
 
+export type table_message_attachments = {
+  attachmentId: string;
+  uploaderId: string | null;
+  messageId: number | null;
+  order: number;
+  fileName: string;
+  sizeBytes: number;
+  width: number | null;
+  height: number | null;
+  isUploaded: boolean;
+  deletedAt: number;
+  updatedAt: number;
+  createdAt: number;
+};
+
 export type table_messages = {
   messageId: number;
   roomId: string;

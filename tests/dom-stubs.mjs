@@ -172,6 +172,7 @@ Object.assign(document, {
   createElementNS: (_, name) => new Node(1, name),
   createTextNode: (text) => Object.assign(new Node(3, '#text'), { nodeValue: text }),
   createComment: () => new Node(8, '#comment'),
+  getElementById: (id) => document.body.find((node) => node.attributes.id === id),
   querySelector: (selector) => document.body.find((node) => node.attributes['data-popup-id'] === selector.match(/data-popup-id="([^"]+)"/)?.[1]),
 });
 

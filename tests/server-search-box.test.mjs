@@ -8,7 +8,6 @@ import { Node, document } from './dom-stubs.mjs';
 const STUBS = {
   '@/main/ipc': `
     export const api = { searchServer: async ({ query }) => ({ ok: true, data: globalThis.foundServers?.(query) ?? [] }) };
-    export const deepLink = { onDeepLink: () => () => {} };
   `,
   'next/image': 'export default () => null;',
   '@/providers/Loading': 'export const useLoading = () => ({ getIsLoading: () => false, loadServer: (serverId) => void globalThis.enteredServers.push(serverId) });',

@@ -9,7 +9,7 @@ const noop = () => {};
 
 const STUBS = {
   'next/image': 'export default () => null;',
-  '@/components/features/markdown-content': 'export default ({ markdownText }) => markdownText;',
+  '@/components/features/markdown-content': `import { createElement } from "${import.meta.resolve('react')}"; export default ({ markdownText }) => createElement('div', { className: 'markdown-content' }, markdownText);`,
 };
 
 registerHooks({
@@ -39,7 +39,7 @@ const { setFriends, store, updateUser } = await import('@/store');
 const { RelationStatus } = await import('@/types');
 const { getDefaultUser } = await import('@/utils/default');
 const friend = { ...getDefaultUser({ userId: 'other', name: 'Other' }), properties: { relationStatus: RelationStatus.Friend, isBlocked: false, note: '', friendGroupId: null } };
-const messageAt = (messageId, sentAt) => ({ messageId, content: `text ${messageId}`, sentAt: sentAt.getTime(), sender: { ...friend, properties: { nickname: null } } });
+const messageAt = (messageId, sentAt) => ({ messageId, content: `text ${messageId}`, sentAt: sentAt.getTime(), sender: { ...friend, properties: { nickname: null } }, attachments: [] });
 const textOf = (node) => node.childNodes.map(textOf).join('') || node.nodeValue || node.textContent || '';
 
 const settle = async () => {
@@ -65,16 +65,18 @@ async function open(t, history) {
     await settle();
   });
 
-  const buttons = () => {
+  const findAll = (matches) => {
     const found = [];
-    container.find((node) => void (node.nodeName === 'BUTTON' && found.push(node)));
+    container.find((node) => void (matches(node) && found.push(node)));
     return found;
   };
 
+  const buttons = () => findAll((node) => node.nodeName === 'BUTTON');
   const pages = () => buttons().filter((node) => /^\d+$/.test(textOf(node)));
 
   return {
     text: () => textOf(container),
+    texts: () => findAll((node) => node.attributes?.class === 'markdown-content').length,
     buttons,
     pages: () => pages().map(textOf),
     currentPage: () => textOf(pages().find((node) => node.attributes['aria-current'] === 'page')),
@@ -92,6 +94,22 @@ async function open(t, history) {
 test('every message has its sender and the minute, and the day stands above', async (t) => {
   const history = await open(t, { messages: [messageAt(1, new Date(2026, 5, 26, 23, 42, 10)), messageAt(2, new Date(2026, 5, 26, 23, 42, 20)), messageAt(3, new Date(2026, 5, 27, 0, 5))] });
   assert.match(history.text(), /chat-history-date.*Other23:42text 1Other23:42text 2chat-history-date.*Other00:05text 3/);
+});
+
+test('the files of a message are below its text, and a message can be only files', async (t) => {
+  const at = new Date(2026, 5, 26, 23, 42);
+  const gone = { attachmentId: 'gone', fileName: 'gone.pdf', sizeBytes: 1, width: null, height: null, url: null };
+  const kept = { ...gone, attachmentId: 'kept', fileName: 'kept.pdf', url: 'https://files.example/kept.pdf' };
+
+  const history = await open(t, {
+    messages: [
+      { ...messageAt(1, at), attachments: [gone] },
+      { ...messageAt(2, at), content: '', attachments: [kept] },
+    ],
+  });
+
+  assert.match(history.text(), /23:42text 1attachment-expiredOther23:42kept\.pdf1 KBattachment-download/);
+  assert.equal(history.texts(), 1);
 });
 
 test('a shake of the window says who sent it', async (t) => {

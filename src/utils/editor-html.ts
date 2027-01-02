@@ -49,3 +49,8 @@ function toMarkdownStructure(node: Node): Node[] {
 export function getEditorHtml({ state, schema }: Editor): string {
   return toTags(getHTMLFromFragment(toMarkdownStructure(state.doc)[0].content, schema));
 }
+
+// Main Service counts the sent HTML without its tags and emoji codes, so line breaks, emoji and embeds add nothing.
+export function getTextLength(editor: Editor): number {
+  return editor.getText({ blockSeparator: '', textSerializers: { hardBreak: () => '' } }).length;
+}

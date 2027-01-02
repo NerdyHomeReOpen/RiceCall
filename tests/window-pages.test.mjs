@@ -32,7 +32,7 @@ test('in development the pages come from the local server', async (t) => {
 });
 
 for (const [who, details, allowed] of [
-  ['the App', OWN, ['clipboard-sanitized-write', 'display-capture', 'fullscreen', 'media', 'speaker-selection']],
+  ['the App', OWN, ['clipboard-sanitized-write', 'display-capture', 'fullscreen', 'media', 'notifications', 'speaker-selection']],
   ['an embedded page', EMBED, ['clipboard-sanitized-write', 'fullscreen', 'mediaKeySystem']],
 ]) {
   test(`${who} gets what it uses, and nothing else`, async (t) => {
