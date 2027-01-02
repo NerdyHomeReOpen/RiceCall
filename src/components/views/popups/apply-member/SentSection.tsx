@@ -8,12 +8,11 @@ import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
 interface SentSectionProps {
   server: Types.Server;
-  onServerNameLinkClick: () => void;
   onModifyButtonClick: () => void;
   onConfirmButtonClick: () => void;
 }
 
-const SentSection: React.FC<SentSectionProps> = React.memo(({ server, onServerNameLinkClick, onModifyButtonClick, onConfirmButtonClick }) => {
+const SentSection: React.FC<SentSectionProps> = React.memo(({ server, onModifyButtonClick, onConfirmButtonClick }) => {
   const { t } = useTranslation();
 
   return (
@@ -25,9 +24,7 @@ const SentSection: React.FC<SentSectionProps> = React.memo(({ server, onServerNa
               <Image src={server.avatarUrl || DEFAULT_SERVER_AVATAR_URL} alt="server_avatar" width={40} height={40} loading="lazy" draggable="false" />
             </div>
             <div className="flex flex-1 flex-col min-w-0 -mb-[4px] pl-[10px]">
-              <div className="label link-text py-[4px] text-text-popup-name" onClick={onServerNameLinkClick}>
-                {server.name}
-              </div>
+              <div className="label py-[4px] text-text-popup-name">{server.name}</div>
               <div className="label pt-[5px] pb-[4px] text-text-color-quaternary">{`ID: ${server.specialId || server.displayId}`}</div>
             </div>
           </div>

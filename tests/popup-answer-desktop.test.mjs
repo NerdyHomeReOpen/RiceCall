@@ -123,9 +123,9 @@ test('when two windows ask at the same time, the answer belongs to the one that 
   const desktop = await openDesktop(t);
   const other = await desktop.open('directMessage');
   const runs = [];
-  desktop.main.actions.openServerApp('me', 'server', (action) => runs.push(['main window', action]));
+  desktop.main.actions.openServerApp((action) => runs.push(['main window', action]));
   await desktop.app.settle();
-  other.actions.openServerApp('me', 'server', (action) => runs.push(['other window', action]));
+  other.actions.openServerApp((action) => runs.push(['other window', action]));
   await desktop.app.settle();
   await desktop.confirm('serverApp', 'openShowFrame');
   assert.deepEqual(runs, [['other window', 'openShowFrame']]);
@@ -151,7 +151,7 @@ for (const [name, fetch] of [
     const desktop = await openDesktop(t, { fetch });
     let runs = 0;
     let isOver = false;
-    const asked = desktop.main.ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: { userId: 'me', serverId: 'server' } }, () => runs++).then(() => (isOver = true));
+    const asked = desktop.main.ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: {} }, () => runs++).then(() => (isOver = true));
     await desktop.app.settle();
     assert.deepEqual([!!desktop.app.popups().serverApp, isOver], [true, false]);
     await desktop.closeWithCross('serverApp');

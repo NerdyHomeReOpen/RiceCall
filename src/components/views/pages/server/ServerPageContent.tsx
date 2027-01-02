@@ -117,7 +117,7 @@ const ServerPageContent: React.FC = React.memo(() => {
   };
 
   const handleWidgetMoreClick = () => {
-    openServerApp(user.userId, currentServer.serverId, (action) => {
+    openServerApp((action) => {
       if (action === 'openShowFrame') setCentralAreaMode('show');
       if (action === 'openChannelEvent') openChannelEvent();
     });

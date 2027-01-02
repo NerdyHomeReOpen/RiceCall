@@ -30,7 +30,7 @@ const SendSection: React.FC<SendSectionProps> = React.memo(({ isReady, receiverM
               {receiverMember && <Image src={receiverMember.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />}
             </div>
             <div className="flex flex-1 flex-col min-w-0 -mb-[4px] pl-[10px]">
-              <div className="label link-text py-[4px] text-text-popup-name">{receiverMember ? `${receiverMember.name} (${receiverMember.displayId})` : '\u00a0'}</div>
+              <div className="label py-[4px] text-text-popup-name">{receiverMember ? `${receiverMember.name} (${receiverMember.displayId})` : '\u00a0'}</div>
               <div className="label pt-[5px] pb-[4px] text-text-color-quaternary">
                 {t('contribution')}: {receiverMember?.properties.contribution}
               </div>

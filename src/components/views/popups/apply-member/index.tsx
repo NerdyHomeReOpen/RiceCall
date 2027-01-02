@@ -36,8 +36,6 @@ const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, user
     setChosenSection(2);
   };
 
-  const handleServerNameLinkClick = () => {};
-
   const handleSubmitButtonClick = () => {
     submitAndClose(() => sendMemberApplication(serverId, { description: applicationDescription }));
   };
@@ -61,20 +59,16 @@ const ApplyMemberPopup: React.FC<ApplyMemberPopupProps> = React.memo(({ id, user
           isReady={isReady}
           server={server}
           applicationDescription={applicationDescription}
-          onServerNameLinkClick={handleServerNameLinkClick}
           onApplicationDescriptionChange={handleApplicationDescriptionChange}
           onSubmitButtonClick={handleSubmitButtonClick}
           onCancelButtonClick={handleCancelButtonClick}
         />
       )}
-      {isSentSection && server && (
-        <SentSection server={server} onServerNameLinkClick={handleServerNameLinkClick} onModifyButtonClick={handleModifyButtonClick} onConfirmButtonClick={handleConfirmButtonClick} />
-      )}
+      {isSentSection && server && <SentSection server={server} onModifyButtonClick={handleModifyButtonClick} onConfirmButtonClick={handleConfirmButtonClick} />}
       {isEditSection && server && (
         <EditSection
           server={server}
           applicationDescription={applicationDescription}
-          onServerNameLinkClick={handleServerNameLinkClick}
           onApplicationDescriptionChange={handleApplicationDescriptionChange}
           onSubmitButtonClick={handleSubmitEditButtonClick}
           onCancelButtonClick={handleCancelButtonClick}

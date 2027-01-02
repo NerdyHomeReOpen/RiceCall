@@ -5,15 +5,13 @@ import * as ipc from '@/main/ipc';
 
 import type * as Types from '@/types';
 
-import { useLoadedServer } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 type ServerAppPopupProps = Types.PopupProps<'serverApp'>;
 
-const ServerAppPopup: React.FC<ServerAppPopupProps> = React.memo(({ id, userId, serverId }) => {
+const ServerAppPopup: React.FC<ServerAppPopupProps> = React.memo(({ id }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
-  const server = useLoadedServer(userId, serverId);
 
   const handleShowFrameButtonClick = () => {
     submitAndClose(() => ipc.popup.submit('serverApp', 'openShowFrame'));
@@ -42,7 +40,7 @@ const ServerAppPopup: React.FC<ServerAppPopupProps> = React.memo(({ id, userId, 
           <div className="bg-[url('/channel/widget_lottery.png')]" />
           <div>{t('scratch-card')}</div>
         </div>
-        <div className={`server-app wide ${server?.isShowAvailable ? '' : 'disabled'}`}>
+        <div className="server-app wide disabled">
           <div className="bg-[url('/channel/widget_Show.png')]" />
           <div>{t('show-room')}</div>
         </div>
