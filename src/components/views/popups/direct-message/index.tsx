@@ -14,7 +14,9 @@ import * as ipc from '@/main/ipc';
 
 import { sendMessage, openUserInfo, openChatHistory } from '@/actions';
 
-import { MAX_INPUT_LENGTH, SHAKE_COOLDOWN } from '@/constants';
+import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
+
+import { SHAKE_COOLDOWN } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -37,7 +39,7 @@ import UnreadMessageAlert from '@/components/features/unread-message-alert';
 import SendButton from '@/components/ui/send-button';
 
 import { getDirectMessagePopupId } from '@/utils/direct-message';
-import { getEditorHtml } from '@/utils/editor-html';
+import { getEditorHtml, getTextLength } from '@/utils/editor-html';
 import { applyChosenStyles } from '@/utils/editor-styles';
 import type { ChosenStyles } from '@/utils/editor-styles';
 
@@ -111,8 +113,8 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   const [directMessages, setDirectMessages] = useState<(Types.DirectMessage | Types.PromptMessage)[]>([]);
   const [canShakeWindow, setCanShakeWindow] = useState<boolean>(true);
   const [isNoticeClosed, setIsNoticeClosed] = useState<boolean>(false);
-  const textLength = editor?.getText().length || 0;
-  const isWarning = textLength > MAX_INPUT_LENGTH;
+  const textLength = editor ? getTextLength(editor) : 0;
+  const isWarning = textLength > MEMBER_TEXT_MAX_LENGTH;
   const friend = friends.find((f) => f.userId === targetId);
   const isFriend = friend?.properties.relationStatus === RelationStatus.Friend;
   const isBlocked = friend?.properties.isBlocked === true;
@@ -396,7 +398,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
                 onKeyDown={handleInputKeyDown}
                 onCompositionStart={handleInputCompositionStart}
                 onCompositionEnd={handleInputCompositionEnd}
-                maxLength={MAX_INPUT_LENGTH}
+                maxLength={MEMBER_TEXT_MAX_LENGTH}
               />
               <SendButton className="self-center mr-[-2px]" isDisabled={!canSend} onClick={handleSendButtonClick} onCancel={isSending ? cancel : undefined} />
             </div>
