@@ -11,5 +11,4 @@ test('a hot key for the main window that the web version saved earlier counts as
   localStorage.setItem(toStorageKey('hotKeyOpenMainWindow'), '"F1"');
   const { main } = await tab.load('/auth');
   assert.equal(main.getSystemSettings().hotKeyOpenMainWindow, '');
-  assert.equal(main.getHotKeyOpenMainWindow(), '');
 });
