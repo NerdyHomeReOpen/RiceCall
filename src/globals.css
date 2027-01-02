@@ -2140,7 +2140,7 @@
   }
 
   /* A row that is not in view costs nothing to draw, so the list can have thousands. */
-  .search-result {
+  .channel-search-result {
     @apply cursor-pointer text-text-color-secondary;
 
     contain-intrinsic-size: auto 25px;

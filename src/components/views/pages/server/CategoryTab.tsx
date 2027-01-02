@@ -32,7 +32,7 @@ const DEFAULT_ICON_POSITIONS: [string, string] = ['bg-[position:0_0]', 'bg-[posi
 
 const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const { showContextMenu } = useContextMenu();
-  const { located } = useLocateMeContext();
+  const { pendingItem } = useLocateMeContext();
   const dispatch = useAppDispatch();
 
   const user = useAppSelector(
@@ -151,8 +151,8 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   };
 
   useEffect(() => {
-    if (located?.channelIds.includes(category.channelId)) setIsExpanded(true);
-  }, [located, category.channelId]);
+    if (pendingItem?.channelIdsToOpen.includes(category.channelId)) setIsExpanded(true);
+  }, [pendingItem, category.channelId]);
 
   return (
     <>

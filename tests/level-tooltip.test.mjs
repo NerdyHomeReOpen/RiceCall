@@ -11,7 +11,7 @@ const CONTEXT = 'const noop = () => {}; const context = new Proxy({}, { get: () 
 
 // What these do does not matter here.
 const STUBS = {
-  '@/providers/LocateMe': 'const noop = () => {}; export const useLocateMeContext = () => ({ located: null, locate: noop, locateMe: noop });',
+  '@/providers/LocateMe': 'const noop = () => {}; export const useLocateMeContext = () => ({ pendingItem: null, locate: noop, locateMe: noop });',
   '@/providers/WebRTC': `${CONTEXT} export const useWebRTC = () => context;`,
   '@/providers/Loading': `${CONTEXT} export const useLoading = () => context;`,
 };

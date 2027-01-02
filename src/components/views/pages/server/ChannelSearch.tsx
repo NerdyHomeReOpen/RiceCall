@@ -11,23 +11,26 @@ import { getChannelDisplayName } from '@/utils/language';
 
 import PopupHeader from '@/components/layout/popup-header';
 
+export type SearchScope = 'everyone' | 'admins';
+
 const TABS = ['current-channel', 'all-channel', 'channel-name'] as const;
 
 interface ChannelSearchProps {
-  isAdminsOnly: boolean;
-  onIsAdminsOnlyChange: (isAdminsOnly: boolean) => void;
+  scope: SearchScope;
+  onScopeChange: (scope: SearchScope) => void;
   onMemberSelect: (member: Types.OnlineMember) => void;
   onChannelSelect: (channel: Types.MyChannel) => void;
   onClose: () => void;
 }
 
-const ChannelSearch: React.FC<ChannelSearchProps> = React.memo(({ isAdminsOnly, onIsAdminsOnlyChange, onMemberSelect, onChannelSelect, onClose }) => {
+const ChannelSearch: React.FC<ChannelSearchProps> = React.memo(({ scope, onScopeChange, onMemberSelect, onChannelSelect, onClose }) => {
   const { t } = useTranslation();
   const currentChannelId = useAppSelector((state) => state.currentChannel.data.channelId);
   const channels = useAppSelector((state) => state.channels.data);
   const onlineMembers = useAppSelector((state) => state.onlineMembers.data);
   const [selectedTab, setSelectedTab] = useState<(typeof TABS)[number]>('current-channel');
   const [query, setQuery] = useState<string>('');
+  const isAdminsOnly = scope === 'admins';
   useEscapeKey(true, onClose);
 
   // The field stays ahead of a list with thousands of people.
@@ -45,7 +48,7 @@ const ChannelSearch: React.FC<ChannelSearchProps> = React.memo(({ isAdminsOnly, 
         .flatMap((channel) => [channel, ...sortedChannels.filter((other) => other.categoryId === channel.channelId)])
         .filter((channel) => isMatch(getChannelDisplayName(channel, t)))
         .map((channel) => (
-          <div key={channel.channelId} className="channel-item search-result" onClick={() => onChannelSelect(channel)}>
+          <div key={channel.channelId} className="channel-item channel-search-result" onClick={() => onChannelSelect(channel)}>
             <div className="truncate">{getChannelDisplayName(channel, t)}</div>
           </div>
         ));
@@ -56,7 +59,7 @@ const ChannelSearch: React.FC<ChannelSearchProps> = React.memo(({ isAdminsOnly, 
       .filter((member) => !isAdminsOnly || member.properties.effectivePermissionLevel >= Permission.ChannelMod)
       .filter((member) => isMatch(member.properties.nickname, member.name, member.displayId))
       .map((member) => (
-        <div key={member.userId} className="channel-item search-result" onClick={() => onMemberSelect(member)}>
+        <div key={member.userId} className="channel-item channel-search-result" onClick={() => onMemberSelect(member)}>
           <div className={`permission-${member.gender} permission-lv-${member.properties.effectivePermissionLevel}`} />
           <div className="shrink-0 max-w-[60%] truncate">{member.properties.nickname || member.name}</div>
           <div className="ml-[6px] truncate text-text-color-quinary">{member.signature}</div>
@@ -80,7 +83,7 @@ const ChannelSearch: React.FC<ChannelSearchProps> = React.memo(({ isAdminsOnly, 
           <div className="search-field h-[31px]">
             {isAdminsOnly && (
               <div className="shrink-0 min-w-[75px] h-[30px] pr-[8px] pl-[30px] -ml-[6px] leading-[30px] text-text-color-secondary [border-image:url('/channel/SearchMgrStateBkgrd.png')_0_2_0_28_fill_/_0_2px_0_28px]">
-                {t('admin')}
+                {t('admins')}
               </div>
             )}
             <input
@@ -100,7 +103,7 @@ const ChannelSearch: React.FC<ChannelSearchProps> = React.memo(({ isAdminsOnly, 
             aria-label={t('view-server-admins')}
             aria-pressed={isAdminsOnly}
             data-tooltip={t('view-server-admins')}
-            onClick={() => onIsAdminsOnlyChange(!isAdminsOnly)}
+            onClick={() => onScopeChange(isAdminsOnly ? 'everyone' : 'admins')}
           />
         </div>
         <div className="flex shrink-0 gap-[10px] items-center justify-center h-[26px] bg-[url('/channel/SearchOptionBkgrd.png')] bg-size-[100%_100%]">

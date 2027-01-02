@@ -21,7 +21,7 @@ import { getChannelDisplayName } from '@/utils/language';
 
 import { DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
-import ChannelSearch from './ChannelSearch';
+import ChannelSearch, { type SearchScope } from './ChannelSearch';
 import ChannelTab from './ChannelTab';
 import CategoryTab from './CategoryTab';
 import QueueMemberTab from './QueueMemberTab';
@@ -72,7 +72,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const queueListRef = useRef<HTMLDivElement>(null);
   const isResizingQueueListRef = useRef<boolean>(false);
   const [selectedTabId, setSelectedTabId] = useState<'all' | 'current'>('all');
-  const [searchScope, setSearchScope] = useState<'everyone' | 'admins' | null>(null);
+  const [searchScope, setSearchScope] = useState<SearchScope | null>(null);
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
 
   const movableServerMemberIds = useMemo(
@@ -156,15 +156,11 @@ const ServerPageSidebar: React.FC = React.memo(() => {
     setSearchScope(null);
   }, []);
 
-  const handleAdminsOnlyChange = (isAdminsOnly: boolean) => {
-    setSearchScope(isAdminsOnly ? 'admins' : 'everyone');
-  };
-
   const showInAllChannels = useCallback(
-    (itemId: string, channelIds: (string | null)[]) => {
+    (itemId: string, channelIdsToOpen: (string | null)[]) => {
       setSelectedTabId('all');
       dispatch(Store.setSelectedItemId(itemId));
-      locate({ itemId, channelIds });
+      locate({ itemId, channelIdsToOpen });
     },
     [dispatch, locate],
   );
@@ -301,15 +297,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
           />
         </div>
       </div>
-      {searchScope && (
-        <ChannelSearch
-          isAdminsOnly={searchScope === 'admins'}
-          onIsAdminsOnlyChange={handleAdminsOnlyChange}
-          onMemberSelect={handleMemberSelect}
-          onChannelSelect={handleChannelSelect}
-          onClose={handleSearchClose}
-        />
-      )}
+      {searchScope && <ChannelSearch scope={searchScope} onScopeChange={setSearchScope} onMemberSelect={handleMemberSelect} onChannelSelect={handleChannelSelect} onClose={handleSearchClose} />}
     </>
   );
 });
