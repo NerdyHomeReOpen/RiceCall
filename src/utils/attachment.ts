@@ -1,4 +1,4 @@
-import { ATTACHMENT_MAX_SIZE_BYTES, ATTACHMENT_NAME_MAX_LENGTH, ATTACHMENT_PROGRAM_EXTENSIONS, ATTACHMENT_VIDEO_EXTENSIONS } from '@/shared/limits';
+import { ATTACHMENT_MAX_SIZE_BYTES, ATTACHMENT_NAME_MAX_LENGTH, ATTACHMENT_PROGRAM_EXTENSIONS, ATTACHMENT_VIDEO_EXTENSIONS, getFileExtension } from '@/shared/limits';
 
 const PICTURE_MAX_SIZE = 4096;
 const PICTURE_QUALITY = 0.8;
@@ -7,17 +7,9 @@ const PICTURE_QUALITY = 0.8;
 const KEPT_PICTURE_TYPES = ['image/gif', 'image/webp'];
 
 type PreparedFile = { file: Blob; fileName: string; isPicture: boolean };
+type Refusal = { refusalKey: string };
 
-// A translation key.
-type Refusal = { refusal: string };
-
-// As Main Service reads it: Windows drops the dots and spaces at the end of a name.
-function getExtension(fileName: string): string {
-  const keptName = fileName.replace(/[. ]+$/, '');
-  return keptName.slice(keptName.lastIndexOf('.') + 1).toLowerCase();
-}
-
-// Drawn anew, a picture is smaller and no longer says where it was taken. Null for one that the browser cannot read.
+// Drawn anew, a picture is smaller and no longer says where it was taken.
 async function convertPicture(file: File): Promise<PreparedFile | null> {
   try {
     const bitmap = await createImageBitmap(file, { imageOrientation: 'from-image' });
@@ -40,14 +32,14 @@ async function convertPicture(file: File): Promise<PreparedFile | null> {
 }
 
 export async function prepareAttachment(file: File): Promise<PreparedFile | Refusal> {
-  const extension = getExtension(file.name);
-  if (ATTACHMENT_PROGRAM_EXTENSIONS.has(extension)) return { refusal: 'attachment-program-unsupported' };
-  if (ATTACHMENT_VIDEO_EXTENSIONS.has(extension)) return { refusal: 'attachment-video-unsupported' };
+  const extension = getFileExtension(file.name);
+  if (ATTACHMENT_PROGRAM_EXTENSIONS.has(extension)) return { refusalKey: 'attachment-program-unsupported' };
+  if (ATTACHMENT_VIDEO_EXTENSIONS.has(extension)) return { refusalKey: 'attachment-video-unsupported' };
   const isKeptPicture = KEPT_PICTURE_TYPES.includes(file.type);
   const picture = file.type.startsWith('image/') && !isKeptPicture ? await convertPicture(file) : null;
   const prepared = picture ?? { file, fileName: file.name, isPicture: isKeptPicture };
-  if (prepared.file.size === 0) return { refusal: 'message:invalid-file' };
-  if (prepared.file.size > ATTACHMENT_MAX_SIZE_BYTES) return { refusal: 'attachment-too-large' };
+  if (prepared.file.size === 0) return { refusalKey: 'message:invalid-file' };
+  if (prepared.file.size > ATTACHMENT_MAX_SIZE_BYTES) return { refusalKey: 'attachment-too-large' };
   return prepared;
 }
 

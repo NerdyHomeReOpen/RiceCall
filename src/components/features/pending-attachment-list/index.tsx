@@ -13,20 +13,19 @@ const STATUS_PICTURES: Record<PendingAttachment['status'], string> = {
   failed: "bg-[url('/im/fileError.png')]",
 };
 
-interface AttachmentListProps {
+interface PendingAttachmentListProps {
   items: PendingAttachment[];
   isSending: boolean;
   onRemove: (id: number) => void;
 }
 
-// The files that go with the next message, above its text.
-const AttachmentList: React.FC<AttachmentListProps> = React.memo(({ items, isSending, onRemove }) => {
+const PendingAttachmentList: React.FC<PendingAttachmentListProps> = React.memo(({ items, isSending, onRemove }) => {
   const { t } = useTranslation();
   if (items.length === 0) return null;
 
   return (
     <div className="flex shrink-0 flex-wrap gap-[4px] max-h-[96px] p-[4px] overflow-y-auto">
-      {items.map(({ id, file, fileName, previewUrl, status, progress }) => (
+      {items.map(({ id, file, fileName, previewUrl, status, progressPercent }) => (
         <div key={id} className="flex gap-[6px] items-center w-[224px] h-[42px] px-[5px] bg-card-background border border-card-border rounded-[3px]">
           {previewUrl ? (
             <Image className="shrink-0 w-[30px] h-[30px] object-cover" src={previewUrl} alt="" width={30} height={30} draggable="false" />
@@ -38,8 +37,8 @@ const AttachmentList: React.FC<AttachmentListProps> = React.memo(({ items, isSen
               {fileName}
             </div>
             {isSending ? (
-              <div className="relative w-[136px] h-[10px] my-[3px] bg-[url('/im/transferbar.png')] bg-position-[0_-13px]" role="progressbar" aria-valuenow={progress}>
-                <div className="absolute top-[2px] left-0 h-[6px] bg-[url('/im/transferbar.png')] bg-position-[0_-3px]" style={{ width: `${progress}%` }} />
+              <div className="relative w-[136px] h-[10px] my-[3px] bg-[url('/im/transferbar.png')] bg-position-[0_-13px]" role="progressbar" aria-valuenow={progressPercent}>
+                <div className="absolute top-[2px] left-0 h-[6px] bg-[url('/im/transferbar.png')] bg-position-[0_-3px]" style={{ width: `${progressPercent}%` }} />
               </div>
             ) : (
               <div className="text-text-color-quinary">{getFormatFileSize(file.size)}</div>
@@ -61,6 +60,6 @@ const AttachmentList: React.FC<AttachmentListProps> = React.memo(({ items, isSen
   );
 });
 
-AttachmentList.displayName = 'AttachmentList';
+PendingAttachmentList.displayName = 'PendingAttachmentList';
 
-export default AttachmentList;
+export default PendingAttachmentList;

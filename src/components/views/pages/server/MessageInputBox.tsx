@@ -21,7 +21,7 @@ import { useContextMenu } from '@/providers/ContextMenu';
 import type { Attachments } from '@/hooks/useAttachments';
 import { useAppSelector } from '@/hooks/useStore';
 
-import AttachmentList from '@/components/features/attachment-list';
+import PendingAttachmentList from '@/components/features/pending-attachment-list';
 import SendButton from '@/components/ui/send-button';
 
 import { EmojiNode } from '@/extensions/emoji-node';
@@ -156,9 +156,7 @@ const MessageInputBox: React.FC<MessageInputBoxProps> = React.memo(({ attachment
     // The user can go on to another channel during the upload, where the message must not go. Main Service refuses it then.
     const deliver = (attachmentIds: string[]) => sendChannelMessage(currentServer.serverId, currentChannel.channelId, { type: 'general', content: messageInput, attachmentIds });
 
-    if (!hasAttachments) void deliver([]);
-    else if (!(await send(deliver))) return;
-
+    if (!(await send(deliver))) return;
     setLastMessageTime(Date.now());
     editor?.chain().setContent('').focus().run();
     setStyles();
@@ -218,7 +216,7 @@ const MessageInputBox: React.FC<MessageInputBoxProps> = React.memo(({ attachment
 
   return (
     <div className="message-box group/box flex-col" aria-invalid={isWarning}>
-      <AttachmentList items={items} isSending={isSending} onRemove={remove} />
+      <PendingAttachmentList items={items} isSending={isSending} onRemove={remove} />
       <div className="flex flex-auto items-start w-full min-h-[40px]">
         <div
           className="shrink-0 w-[26px] h-[26px] pt-[4px] pl-[5px] cursor-pointer before:block before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/FaceButton.png')] hover:before:bg-position-[-18px_0] active:before:bg-position-[-36px_0]"

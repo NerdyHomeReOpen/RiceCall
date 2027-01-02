@@ -96,7 +96,7 @@ async function open(t, { register } = {}) {
     remove: (name) => act(async () => hook.remove(hook.items.find(({ fileName }) => fileName === name).id)),
     cancel: () => act(async () => hook.cancel()),
     names: () => hook.items.map(({ fileName }) => fileName),
-    states: () => hook.items.map(({ status, progress }) => `${status} ${progress}`),
+    states: () => hook.items.map(({ status, progressPercent }) => `${status} ${progressPercent}`),
     dialogs: () => calls.openedWith.map(({ text, message }) => text ?? message),
   };
 }

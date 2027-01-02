@@ -29,7 +29,7 @@ import { EmojiNode } from '@/extensions/emoji-node';
 import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
 import { LineBreak } from '@/extensions/line-break';
 
-import AttachmentList from '@/components/features/attachment-list';
+import PendingAttachmentList from '@/components/features/pending-attachment-list';
 import MessageContent from '@/components/features/message-content';
 import BadgeList from '@/components/features/badge-list';
 import LevelIcon from '@/components/features/level-icon';
@@ -152,10 +152,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   const sendInput = async () => {
     if (!canSend || isComposingRef.current) return;
     const deliver = (attachmentIds: string[]) => sendMessage(targetId, { type: 'dm', content: messageInput, attachmentIds });
-
-    if (!hasAttachments) void deliver([]);
-    else if (!(await send(deliver))) return;
-
+    if (!(await send(deliver))) return;
     if (editor) applyChosenStyles(editor.chain().setContent(''), chosenStylesRef.current).focus().run();
     syncStyles();
   };
@@ -389,7 +386,7 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
                 {t('message-history')}
               </button>
             </div>
-            <AttachmentList items={items} isSending={isSending} onRemove={remove} />
+            <PendingAttachmentList items={items} isSending={isSending} onRemove={remove} />
             <div className="flex shrink-0 gap-[5px] h-[91px] py-[3px] pr-[10px] [border-image:url('/im/input_bkg.png')_10_fill/10px]">
               <EditorContent
                 editor={editor}

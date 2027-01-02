@@ -105,21 +105,21 @@ for (const [name, refusal] of [
   ['exercise', undefined],
 ]) {
   test(`${name}: ${refusal ?? 'can be sent'}`, async () => {
-    assert.equal((await prepareAttachment(fileOf(name))).refusal, refusal);
+    assert.equal((await prepareAttachment(fileOf(name))).refusalKey, refusal);
   });
 }
 
 test('the size counts that is sent', async (t) => {
   readPictures(t);
-  assert.equal((await prepareAttachment(fileOf('a.zip', '', ATTACHMENT_MAX_SIZE_BYTES))).refusal, undefined);
-  assert.equal((await prepareAttachment(fileOf('a.zip', '', ATTACHMENT_MAX_SIZE_BYTES + 1))).refusal, 'attachment-too-large');
-  assert.equal((await prepareAttachment(fileOf('a.png', 'image/png', ATTACHMENT_MAX_SIZE_BYTES + 1))).refusal, undefined);
+  assert.equal((await prepareAttachment(fileOf('a.zip', '', ATTACHMENT_MAX_SIZE_BYTES))).refusalKey, undefined);
+  assert.equal((await prepareAttachment(fileOf('a.zip', '', ATTACHMENT_MAX_SIZE_BYTES + 1))).refusalKey, 'attachment-too-large');
+  assert.equal((await prepareAttachment(fileOf('a.png', 'image/png', ATTACHMENT_MAX_SIZE_BYTES + 1))).refusalKey, undefined);
   readPictures(t, { size: ATTACHMENT_MAX_SIZE_BYTES + 1 });
-  assert.equal((await prepareAttachment(fileOf('a.png', 'image/png'))).refusal, 'attachment-too-large');
+  assert.equal((await prepareAttachment(fileOf('a.png', 'image/png'))).refusalKey, 'attachment-too-large');
 });
 
 test('an empty file is refused', async () => {
-  assert.equal((await prepareAttachment(fileOf('a.txt', '', 0))).refusal, 'message:invalid-file');
+  assert.equal((await prepareAttachment(fileOf('a.txt', '', 0))).refusalKey, 'message:invalid-file');
 });
 
 // As a browser gives what is dropped or pasted.
