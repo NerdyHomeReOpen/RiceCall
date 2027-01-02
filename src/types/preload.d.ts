@@ -142,7 +142,7 @@ export type IpcRendererHandlers = ApiHandlers & {
   getIsReceiveChannelMessageSoundEnabled: () => boolean;
   serverSelect: (data: { serverDisplayId: Types.Server['displayId']; serverId: Types.Server['serverId']; sentAt: number }) => void;
   webRTCSignalStateChange: (formData: { signalState: string; userId: string; channelId: string }) => void;
-  syncStoreState: (state: Types.StoreStateSnapshot) => void;
+  syncStoreState: (changes: Partial<Types.StoreStateSnapshot>) => void;
   getStoreState: () => Types.StoreStateSnapshot | null;
 };
 
