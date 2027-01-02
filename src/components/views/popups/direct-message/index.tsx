@@ -16,7 +16,7 @@ import { sendMessage, openUserInfo, openChatHistory } from '@/actions';
 
 import { MEMBER_TEXT_MAX_LENGTH } from '@/shared/limits';
 
-import { SHAKE_COOLDOWN } from '@/constants';
+import { SHAKE_COOLDOWN, TEXT_SIZES } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
@@ -50,6 +50,15 @@ type DirectMessagePopupProps = Types.PopupProps<'directMessage'>;
 
 // The rows above the messages with an icon.
 const INFO_ROW_CLASS = "flex shrink-0 items-start h-[25px] pt-[2px] pr-[5px] pl-[10px] [border-image:url('/im/serverin_bkg.png')_7_100_10_fill/7px_100px_10px]";
+
+// Only what the menu offers goes into a message.
+function loadChosenStyles(): ChosenStyles {
+  const fontSize = localStorage.getItem('dm-font-size');
+  const textColor = localStorage.getItem('dm-text-color');
+  const isOfferedSize = TEXT_SIZES.some((size) => `${size}px` === fontSize);
+  const isOfferedColor = /^#[0-9a-f]{6}$/.test(textColor ?? '');
+  return { fontSize: isOfferedSize ? fontSize : null, textColor: isOfferedColor ? textColor : null };
+}
 
 function shakeBody(): void {
   const start = performance.now();
@@ -269,7 +278,10 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   };
 
   useEffect(() => {
-    editor?.on('selectionUpdate', syncStyles);
+    if (!editor) return;
+    applyChosenStyles(editor.chain(), loadChosenStyles()).run();
+    syncStyles();
+    editor.on('selectionUpdate', syncStyles);
   }, [editor, syncStyles]);
 
   useEffect(() => {
