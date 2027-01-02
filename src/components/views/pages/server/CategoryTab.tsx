@@ -19,6 +19,7 @@ import UserTab from './UserTab';
 
 interface CategoryTabProps {
   category: Types.MyChannel;
+  initialViewMode: Types.ChannelViewMode;
 }
 
 const ICON_POSITIONS: Record<string, [string, string]> = {
@@ -30,7 +31,7 @@ const ICON_POSITIONS: Record<string, [string, string]> = {
 
 const DEFAULT_ICON_POSITIONS: [string, string] = ['bg-[position:0_0]', 'bg-[position:-14px_0]'];
 
-const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
+const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category, initialViewMode }) => {
   const { showContextMenu } = useContextMenu();
   const { pendingItem } = useLocateMeContext();
   const dispatch = useAppDispatch();
@@ -64,7 +65,7 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const channels = useAppSelector((state) => state.channels.data, shallowEqual);
   const onlineMembers = useAppSelector((state) => state.onlineMembers.data, shallowEqual);
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `category-${category.channelId}`, shallowEqual);
-  const [isExpanded, setIsExpanded] = useState(true);
+  const [viewMode, setViewMode] = useState<Types.ChannelViewMode>(initialViewMode);
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, category.properties.channelPermissionLevel);
   const categoryChannels = channels.filter((c) => c.type === 'channel').filter((c) => c.categoryId === category.channelId);
   const categoryMembers = onlineMembers.filter((om) => om.currentChannelId === category.channelId);
@@ -74,6 +75,8 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   const sortedCategoryMembers = [...categoryMembers].sort((a, b) => b.properties.lastJoinChannelAt - a.properties.lastJoinChannelAt);
   const isInChannel = currentChannel.channelId === category.channelId;
   const isInCategory = isInChannel || categoryChannels.some((c) => c.channelId === currentChannel.channelId);
+  const isExpanded = viewMode !== 'collapsed';
+  const isMeHidden = isExpanded ? viewMode === 'channels' && isInChannel : isInCategory;
   const isReceptionLobby = currentServer.receptionLobbyId === category.channelId;
   const isMemberChannel = category.visibility === 'member';
   const isPrivateChannel = category.visibility === 'private';
@@ -147,11 +150,11 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
   };
 
   const handleTabExpandedClick = () => {
-    setIsExpanded(!isExpanded);
+    setViewMode(isExpanded ? 'collapsed' : 'users');
   };
 
   useEffect(() => {
-    if (pendingItem?.channelIdsToOpen.includes(category.channelId)) setIsExpanded(true);
+    if (pendingItem?.channelIdsToOpen.includes(category.channelId)) setViewMode('users');
   }, [pendingItem, category.channelId]);
 
   return (
@@ -173,16 +176,16 @@ const CategoryTab: React.FC<CategoryTabProps> = React.memo(({ category }) => {
         />
         <div className={`truncate ${isReceptionLobby ? 'text-text-warning' : 'text-text-color-secondary'}`}>{category.name}</div>
         {!isReadonlyChannel && <div className="ml-[2px] text-text-muted">{`(${categoryMembers.length}${category.userLimit > 0 ? `/${category.userLimit}` : ''})`}</div>}
-        {!isExpanded && isInCategory && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat" />}
+        {isMeHidden && <div className="absolute right-[2px] w-[16px] h-[16px] cursor-pointer bg-[url('/mylocation.png')] bg-no-repeat" />}
       </div>
-      <div style={isExpanded ? {} : { display: 'none' }}>
+      <div style={viewMode === 'users' ? {} : { display: 'none' }}>
         {sortedCategoryMembers.map((member) => (
           <UserTab key={member.userId} member={member} channel={category} isPasswordNeeded={isPasswordNeeded} />
         ))}
       </div>
       <div className="flex flex-col [--channel-indent:15px]" style={isExpanded ? {} : { display: 'none' }}>
         {sortedCategoryChannels.map((channel) => (
-          <ChannelTab key={channel.channelId} channel={channel} />
+          <ChannelTab key={channel.channelId} channel={channel} initialViewMode={initialViewMode} />
         ))}
       </div>
     </>

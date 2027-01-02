@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
-import { MODIFIER_KEYS, toHotKey } from '@/utils/hot-key';
+import { MODIFIER_KEYS, isGlobalHotKey, toHotKey } from '@/utils/hot-key';
 
 const DEFAULT_HOT_KEYS = {
   defaultSpeakingKey: 'v',
@@ -31,14 +31,14 @@ interface HotKeyFieldProps {
 const HotKeyField: React.FC<HotKeyFieldProps> = React.memo(({ name, setting, label, hint, className = 'w-full', systemSettings, onSystemSettingsChange }) => {
   const { t } = useTranslation();
   const [isRecording, setIsRecording] = useState<boolean>(false);
-  const [conflicts, setConflicts] = useState<string[]>([]);
+  const [error, setError] = useState<string>('');
 
   const handleClick = () => {
     setIsRecording(true);
   };
 
   const handleBlur = () => {
-    setConflicts([]);
+    setError('');
     setIsRecording(false);
   };
 
@@ -46,9 +46,11 @@ const HotKeyField: React.FC<HotKeyFieldProps> = React.memo(({ name, setting, lab
     if (!isRecording) return;
 
     const save = (hotKey: string) => {
-      const usedBy = HOT_KEY_SETTINGS.filter((other) => other !== setting && hotKey !== '' && systemSettings[other] === hotKey).map((other) => systemSettings[other]);
-      setConflicts(usedBy);
-      if (usedBy.length > 0) return;
+      const isUsed = HOT_KEY_SETTINGS.some((other) => other !== setting && hotKey !== '' && systemSettings[other] === hotKey);
+      if (isUsed) return setError(t('set-hotkey-error', { '0': hotKey }));
+      const isModifierMissing = setting === 'hotKeyOpenMainWindow' && hotKey !== '' && !isGlobalHotKey(hotKey);
+      if (isModifierMissing) return setError(t('hot-key-modifier-required'));
+      setError('');
       onSystemSettingsChange({ [setting]: hotKey });
       setIsRecording(false);
     };
@@ -63,10 +65,9 @@ const HotKeyField: React.FC<HotKeyFieldProps> = React.memo(({ name, setting, lab
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isRecording, setting, systemSettings, onSystemSettingsChange]);
+  }, [isRecording, setting, systemSettings, onSystemSettingsChange, t]);
 
   const value = systemSettings[setting];
-  const error = conflicts.length > 0 ? t('set-hotkey-error', { '0': conflicts.join(',') }) : '';
 
   return (
     <div className="flex shrink-0 flex-col">

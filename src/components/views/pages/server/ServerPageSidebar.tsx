@@ -4,7 +4,7 @@ import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
 import { Permission } from '@/types';
-import type { MyChannel, OnlineMember } from '@/types';
+import type { ChannelViewMode, MyChannel, OnlineMember } from '@/types';
 
 import * as Store from '@/store';
 
@@ -31,6 +31,24 @@ const CONNECT_STATUS_POSITIONS: Record<number, string> = {
   2: 'bg-[position:-40px_0]',
   3: 'bg-[position:-60px_0]',
   4: 'bg-[position:-80px_0]',
+};
+
+const VIEW_MODES: Record<ChannelViewMode, { next: ChannelViewMode; label: string; icon: string }> = {
+  users: {
+    next: 'collapsed',
+    label: 'view-all-channel-users',
+    icon: "before:w-[12px] before:h-[14px] before:bg-[url('/channel/icon_mode_channel_user.png')] hover:before:bg-position-[-12px_0]",
+  },
+  collapsed: {
+    next: 'channels',
+    label: 'collapse-channels',
+    icon: "before:w-[12px] before:h-[14px] before:bg-[url('/channel/icon_mode_channel_firstlevel.png')] hover:before:bg-position-[-12px_0]",
+  },
+  channels: {
+    next: 'users',
+    label: 'view-all-channels',
+    icon: "before:w-[16px] before:h-[16px] before:bg-[url('/channel/icon_mode_channel_allonly.png')] hover:before:bg-position-[-32px_0]",
+  },
 };
 
 const ServerPageSidebar: React.FC = React.memo(() => {
@@ -72,6 +90,8 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const queueListRef = useRef<HTMLDivElement>(null);
   const isResizingQueueListRef = useRef<boolean>(false);
   const [selectedTabId, setSelectedTabId] = useState<'all' | 'current'>('all');
+  const [viewMode, setViewMode] = useState<ChannelViewMode>('users');
+  const nextViewMode = VIEW_MODES[viewMode].next;
   const [searchScope, setSearchScope] = useState<SearchScope | null>(null);
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
 
@@ -148,6 +168,10 @@ const ServerPageSidebar: React.FC = React.memo(() => {
     setSelectedTabId('all');
   };
 
+  const handleViewModeClick = () => {
+    setViewMode(nextViewMode);
+  };
+
   const handleSearchClick = () => {
     setSearchScope('everyone');
   };
@@ -176,6 +200,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   const handleChannelSelect = useCallback((channel: MyChannel) => showInAllChannels(`${channel.type}-${channel.channelId}`, [channel.categoryId]), [showInAllChannels]);
 
   useEffect(() => {
+    setViewMode('users');
     setSearchScope(null);
   }, [currentServer.serverId]);
 
@@ -194,8 +219,8 @@ const ServerPageSidebar: React.FC = React.memo(() => {
   }, [isCurrentTab, locateMe]);
 
   const renderChannelListItem = (item: MyChannel) => {
-    if (item.type === 'category') return <CategoryTab key={item.channelId} category={item} />;
-    return <ChannelTab key={item.channelId} channel={item} />;
+    if (item.type === 'category') return <CategoryTab key={item.channelId} category={item} initialViewMode={viewMode} />;
+    return <ChannelTab key={item.channelId} channel={item} initialViewMode={viewMode} />;
   };
 
   return (
@@ -266,7 +291,10 @@ const ServerPageSidebar: React.FC = React.memo(() => {
         {isCurrentTab ? `${t('users')} (${currentChannelMembersCount})` : t('all-channel')}
       </div>
       <div className="flex flex-1 flex-col min-w-0 min-h-0 overflow-y-auto" onContextMenu={handleChannelListContextMenu}>
-        <div className="flex flex-col">{isCurrentTab ? <ChannelTab key={currentChannel.channelId} channel={currentChannel} /> : sortedChannels.map(renderChannelListItem)}</div>
+        {/* Each mode begins the list anew, without what was opened and closed before, and the tab of the current channel has a list of its own. */}
+        <div key={isCurrentTab ? 'current' : viewMode} className="flex flex-col">
+          {isCurrentTab ? <ChannelTab key={currentChannel.channelId} channel={currentChannel} initialViewMode="users" /> : sortedChannels.map(renderChannelListItem)}
+        </div>
       </div>
       {/* Long names take the space between the tabs and around the icons first. */}
       <div className="flex shrink-0 h-[34px] mt-[3px] [border-image:url('/channel/tab_chn_bg.png')_2_0_0_fill_/_2px_0_0]">
@@ -286,8 +314,13 @@ const ServerPageSidebar: React.FC = React.memo(() => {
           >
             {t('all-channel')}
           </div>
-          {/* The style of the list does not exist yet. */}
-          <div className="disabled flex flex-[1_0_17px] items-center justify-center max-w-[22px] h-[22px] mt-[7px] before:w-[12px] before:h-[14px] before:content-[''] before:bg-[url('/channel/icon_mode_channel_firstlevel.png')] before:opacity-50" />
+          <button
+            type="button"
+            className={`flex flex-[1_0_17px] items-center justify-center max-w-[22px] h-[22px] mt-[7px] bg-transparent cursor-pointer before:content-[''] ${VIEW_MODES[viewMode].icon}`}
+            aria-label={t(VIEW_MODES[nextViewMode].label)}
+            data-tooltip={t(VIEW_MODES[nextViewMode].label)}
+            onClick={handleViewModeClick}
+          />
           <button
             type="button"
             className="flex flex-[1_0_16px] items-center justify-center max-w-[22px] h-[22px] mt-[6px] mr-[6px] ml-auto bg-transparent cursor-pointer before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_search.png')] before:bg-position-[0_0] hover:before:bg-position-[-16px_0]"

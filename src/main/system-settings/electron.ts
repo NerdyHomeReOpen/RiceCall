@@ -15,6 +15,8 @@ import {
   isAutoLaunchEnabled,
   setIsAutoLaunchEnabled,
   setAlwaysOnTop,
+  getMainWindowHotKey,
+  registerMainWindowHotKey,
   getSystemLocale,
   setTrayDetail,
   restartUpdateTimer,
@@ -138,7 +140,7 @@ export function registerSystemHandlers(): void {
   });
 
   ipcMain.on('get-hot-key-open-main-window', (event) => {
-    event.returnValue = store.get('hotKeyOpenMainWindow');
+    event.returnValue = getMainWindowHotKey();
   });
 
   ipcMain.on('get-hot-key-increase-volume', (event) => {
@@ -329,6 +331,7 @@ export function registerSystemHandlers(): void {
 
   ipcMain.on('set-hot-key-open-main-window', (_, key = '') => {
     store.set('hotKeyOpenMainWindow', key);
+    registerMainWindowHotKey();
     broadcast('hot-key-open-main-window', key);
   });
 

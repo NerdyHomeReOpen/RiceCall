@@ -164,6 +164,19 @@ test('a person who is chosen is shown in the list of all channels, wherever they
   assert.equal(page.isOpen(), true);
 });
 
+test('a person who is chosen is shown in a list without its people, and nobody else with them', async (t) => {
+  const page = await open(t);
+  const nextMode = () => page.click(page.all((node) => node.attributes.class?.includes('/channel/icon_mode_channel_'))[0]);
+  await nextMode();
+  await page.start();
+  await page.choose('Anna');
+  await page.wait();
+  assert.deepEqual(scrolled, ['user-Anna']);
+  assert.deepEqual(page.shownRows(), ['category-Category', 'channel-Single', 'user-me', 'user-Anna', 'channel-lobby']);
+  await nextMode();
+  assert.deepEqual(page.shownRows(), ['category-Category', 'channel-Child', 'channel-Single', 'channel-lobby']);
+});
+
 test('the list goes back to the user when it appears later on', async (t) => {
   const page = await open(t);
   await page.start();

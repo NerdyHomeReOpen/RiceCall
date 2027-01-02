@@ -131,6 +131,7 @@ export type SpeakingMode = 'key' | 'auto';
 export type MixMode = 'all' | 'app';
 export type RTCStatus = 'disconnected' | 'connecting' | 'connected' | 'failed';
 export type ChannelUIMode = 'classic' | 'three-line' | 'auto';
+export type ChannelViewMode = 'users' | 'collapsed' | 'channels';
 export type RecordFormat = 'wav' | 'mp3';
 
 export type { Locale } from '@/shared/locales';
