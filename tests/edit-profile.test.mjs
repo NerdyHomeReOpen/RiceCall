@@ -300,3 +300,12 @@ test('a picture can be changed without editing the profile', async (t) => {
   assert.equal(profile.picture(), NEW_PICTURE.avatarUrl);
   assert.deepEqual(profile.sent(), [NEW_PICTURE]);
 });
+
+test('a click on the account copies what is written there', async (t) => {
+  const copied = [];
+  navigator.clipboard = { writeText: (text) => void copied.push(text) };
+  t.after(() => delete navigator.clipboard);
+  const profile = await editProfile(t, { displayId: 'somebody01' });
+  await profile.click(profile.withText('@somebody01')[0]);
+  assert.deepEqual(copied, ['somebody01']);
+});

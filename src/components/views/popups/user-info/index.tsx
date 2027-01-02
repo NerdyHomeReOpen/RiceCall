@@ -169,7 +169,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
   };
 
   const handleAccountTextClick = () => {
-    navigator.clipboard.writeText(targetId);
+    if (target) navigator.clipboard.writeText(target.displayId);
   };
 
   const handleAboutTabClick = () => {
