@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
-import { Permission } from '@/types';
+import { Permission, QueuePosition } from '@/types';
 
 import {
   increaseMemberQueueTime,
@@ -56,23 +56,23 @@ export const useQueueMemberContextMenu = ({
   onUnmuteUser,
 }: UseQueueMemberContextMenuProps): Types.ContextMenuBuilder => {
   const { t } = useTranslation();
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isSelf = queueMember.userId === user.userId;
-  const isLowerLevel = queueMember.properties.effectivePermissionLevel < permissionLevel;
+  const isLowerLevel = queueMember.properties.effectivePermissionLevel < effectivePermissionLevel;
   const isInSameServer = queueMember.properties.serverId === currentServer.serverId;
   const isInLobby = queueMember.currentChannelId === currentServer.lobbyId;
-  const isChannelMod = permissionLevel >= Permission.ChannelMod;
-  const canIncreaseQueueTime = queueMember.position === 0 && isChannelMod;
+  const isChannelMod = effectivePermissionLevel >= Permission.ChannelMod;
+  const canIncreaseQueueTime = queueMember.position === QueuePosition.Default && isChannelMod;
   const canMoveUpQueue = queueMember.position > 1 && isChannelMod;
   const canMoveDownQueue = queueMember.position > 0 && queueMember.position < queueLength - 1 && isChannelMod;
   const canAddFriend = !isSelf && !isFriend && !isBlocked;
-  const canEditNickname = (isSelf || (permissionLevel >= Permission.ServerAdmin && isLowerLevel)) && queueMember.properties.effectivePermissionLevel >= Permission.Member;
+  const canEditNickname = (isSelf || (effectivePermissionLevel >= Permission.ServerAdmin && isLowerLevel)) && queueMember.properties.effectivePermissionLevel >= Permission.Member;
   const canMuteInChannel = !isSelf && isLowerLevel && isChannelMod;
   const canKickFromChannel = !isSelf && isLowerLevel && !isInLobby && isChannelMod;
-  const canKickFromServer = !isSelf && isLowerLevel && isInSameServer && permissionLevel >= Permission.ServerAdmin;
-  const canBlockFromServer = !isSelf && isLowerLevel && permissionLevel >= Permission.ServerAdmin;
-  const canTerminateSelfMembership = isSelf && permissionLevel >= Permission.Member && permissionLevel < Permission.ServerOwner;
-  const canInviteToBeMember = !isSelf && queueMember.properties.effectivePermissionLevel < Permission.Member && permissionLevel >= Permission.ServerAdmin;
+  const canKickFromServer = !isSelf && isLowerLevel && isInSameServer && effectivePermissionLevel >= Permission.ServerAdmin;
+  const canBlockFromServer = !isSelf && isLowerLevel && effectivePermissionLevel >= Permission.ServerAdmin;
+  const canTerminateSelfMembership = isSelf && effectivePermissionLevel >= Permission.Member && effectivePermissionLevel < Permission.ServerOwner;
+  const canInviteToBeMember = !isSelf && queueMember.properties.effectivePermissionLevel < Permission.Member && effectivePermissionLevel >= Permission.ServerAdmin;
   const canManageMember = !isSelf && isLowerLevel && queueMember.properties.effectivePermissionLevel >= Permission.Member && isChannelMod;
   const { buildMemberManagementContextMenu } = useMemberManagementContextMenu({ user, currentServer, channel: currentChannel, member: queueMember });
 

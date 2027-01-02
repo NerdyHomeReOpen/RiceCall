@@ -72,9 +72,9 @@ const MicButton: React.FC = React.memo(() => {
   const volumeLevel = useAppSelector((state) => state.webrtc.volumeLevel, shallowEqual);
   const [speakingMode, setSpeakingMode] = useState<Types.SpeakingMode>('key');
   const speakingKey = useSpeakingKey();
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isCurrentChannelQueueMode = currentChannel.voiceMode === 'queue';
-  const isControlled = permissionLevel < Permission.ChannelMod && isQueueControlled;
+  const isControlled = effectivePermissionLevel < Permission.ChannelMod && isQueueControlled;
   const isQueuing = queuePosition !== undefined && queuePosition > 0;
   const isMicTaken = queuePosition !== undefined && queuePosition <= 0;
   const isIdling = !isMicTaken && !isQueuing;
@@ -102,7 +102,7 @@ const MicButton: React.FC = React.memo(() => {
   };
 
   const isMicMutedByChannel = currentChannel.properties.isVoiceMuted || isControlled;
-  const isSelectionHidden = !isCurrentChannelQueueMode || (permissionLevel < Permission.ChannelMod && isIdling);
+  const isSelectionHidden = !isCurrentChannelQueueMode || (effectivePermissionLevel < Permission.ChannelMod && isIdling);
 
   const getMicButtonClass = () => {
     // The arrow keeps its place when it is not shown, so that the text stays where it is in every mode. A long text, as in Russian, needs the space
@@ -141,7 +141,7 @@ const MicButton: React.FC = React.memo(() => {
             onClick: () => leaveQueue(currentServer.serverId, currentChannel.channelId),
           },
         ]);
-      } else if (permissionLevel >= Permission.ChannelMod) {
+      } else if (effectivePermissionLevel >= Permission.ChannelMod) {
         const { left: x, top: y } = e.currentTarget.getBoundingClientRect();
 
         showMicContextMenu(x - MENU_SHADOW_WIDTH, y, 'right-top', [

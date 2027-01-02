@@ -59,14 +59,14 @@ const UserTab: React.FC<UserTabProps> = React.memo(({ member, channel, isPasswor
   const isSelected = useAppSelector((state) => state.ui.selectedItemId === `user-${member.userId}`, shallowEqual);
   const isSpeaking = useAppSelector((state) => (member.userId === user.userId ? !!state.webrtc.speakingById['user'] : !!state.webrtc.speakingById[member.userId]), shallowEqual);
   const isMuted = useAppSelector((state) => !!state.webrtc.mutedById[member.userId], shallowEqual);
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
   const isSelf = member.userId === user.userId;
   const relation = useMemo(() => friends.find((f) => f.userId === member.userId)?.properties, [friends, member.userId]);
   const isFriend = relation?.relationStatus === RelationStatus.Friend;
   const isBlocked = relation?.isBlocked === true;
-  const isEqualOrLowerLevel = member.properties.effectivePermissionLevel <= permissionLevel;
+  const isEqualOrLowerLevel = member.properties.effectivePermissionLevel <= effectivePermissionLevel;
   const isChannelQueueMode = channel.voiceMode === 'queue';
-  const isDraggable = !isSelf && isEqualOrLowerLevel && permissionLevel >= Permission.ChannelMod;
+  const isDraggable = !isSelf && isEqualOrLowerLevel && effectivePermissionLevel >= Permission.ChannelMod;
   const hasVip = member.vip > 0;
 
   const { buildContextMenu } = useMemberContextMenu({

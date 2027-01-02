@@ -407,7 +407,7 @@ const SocketManager: React.FC = React.memo(() => {
         const originMember = onlineMembersRef.current.find((onlineMember) => onlineMember.userId === item.data.userId && onlineMember.properties.serverId === item.data.properties.serverId);
 
         if (!originMember) {
-          events.push({ ...item.data, type: 'join' as Types.ChannelEvent['type'], previousChannelId: null, nextChannelId: item.data.currentChannelId, timestamp: Date.now() });
+          events.push({ ...item.data, type: 'join' as Types.ChannelEvent['type'], previousChannelId: null, nextChannelId: item.data.currentChannelId, occurredAt: Date.now() });
         }
 
         return events;
@@ -431,7 +431,7 @@ const SocketManager: React.FC = React.memo(() => {
             type: 'move' as Types.ChannelEvent['type'],
             previousChannelId: originMember.currentChannelId,
             nextChannelId: item.update.currentChannelId,
-            timestamp: Date.now(),
+            occurredAt: Date.now(),
           });
         }
 
@@ -451,7 +451,7 @@ const SocketManager: React.FC = React.memo(() => {
         const originMember = onlineMembersRef.current.find((onlineMember) => onlineMember.userId === item.userId && onlineMember.properties.serverId === item.serverId);
 
         if (originMember) {
-          events.push({ ...originMember, type: 'leave' as Types.ChannelEvent['type'], previousChannelId: originMember.currentChannelId, nextChannelId: null, timestamp: Date.now() });
+          events.push({ ...originMember, type: 'leave' as Types.ChannelEvent['type'], previousChannelId: originMember.currentChannelId, nextChannelId: null, occurredAt: Date.now() });
         }
 
         return events;

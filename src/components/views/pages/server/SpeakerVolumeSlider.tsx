@@ -19,11 +19,11 @@ const SpeakerVolumeSlider = React.memo(() => {
     toggleSpeakerMuted();
   };
 
-  const handleButtonMouseDown = () => {
+  const handleButtonMouseEnter = () => {
     isButtonHoveredRef.current = true;
   };
 
-  const handleButtonMouseUp = () => {
+  const handleButtonMouseLeave = () => {
     isButtonHoveredRef.current = false;
   };
 
@@ -56,8 +56,8 @@ const SpeakerVolumeSlider = React.memo(() => {
         <div
           className={`relative w-[20px] h-[20px] cursor-pointer before:absolute before:top-px before:left-px before:w-[18px] before:h-[18px] before:content-[''] before:bg-[url('/channel/speaker.png')] after:absolute after:top-px after:left-px after:w-[18px] after:h-[18px] after:content-[''] after:bg-[url('/channel/speaker.png')] after:bg-position-[-18px_0] ${isSpeakerMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
           onClick={handleButtonClick}
-          onMouseEnter={handleButtonMouseDown}
-          onMouseLeave={handleButtonMouseUp}
+          onMouseEnter={handleButtonMouseEnter}
+          onMouseLeave={handleButtonMouseLeave}
           onWheel={handleButtonWheel}
         />
       </div>

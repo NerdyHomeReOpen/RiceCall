@@ -29,7 +29,7 @@ export const useChannelContextMenu = ({
   canJoin,
   isPasswordNeeded,
 }: UseChannelContextMenuProps): Types.ContextMenuBuilder => {
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, channel.properties.channelPermissionLevel);
   const currentPermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const isInChannel = currentChannel.channelId === channel.channelId;
   const isLobby = currentServer.lobbyId === channel.channelId;
@@ -37,15 +37,15 @@ export const useChannelContextMenu = ({
   const isPrivateChannel = channel.visibility === 'private';
   const isReadonlyChannel = channel.visibility === 'readonly';
   const isSubChannel = !!channel.categoryId;
-  const canCreateChannel = permissionLevel >= Permission.ServerAdmin;
-  const canCreateSubChannel = !isLobby && permissionLevel >= Permission.ChannelAdmin;
-  const canDeleteChannel = !isLobby && (isSubChannel ? permissionLevel >= Permission.ChannelAdmin : permissionLevel >= Permission.ServerAdmin);
-  const canBroadcast = permissionLevel >= Permission.ChannelMod;
-  const canMoveAllMembersToChannel = !isInChannel && currentPermissionLevel >= Permission.ChannelMod && permissionLevel >= Permission.ChannelMod && movableChannelMemberIds.length > 0;
-  const canEditChannelOrder = permissionLevel >= Permission.ServerAdmin;
-  const canKickChannelMembersFromServer = movableChannelMemberIds.length > 0 && permissionLevel >= Permission.Staff;
-  const canKickAllMembersFromServer = movableServerMemberIds.length > 0 && permissionLevel >= Permission.Staff;
-  const canSetReceptionLobby = !isReceptionLobby && permissionLevel >= Permission.ServerAdmin;
+  const canCreateChannel = effectivePermissionLevel >= Permission.ServerAdmin;
+  const canCreateSubChannel = !isLobby && effectivePermissionLevel >= Permission.ChannelAdmin;
+  const canDeleteChannel = !isLobby && (isSubChannel ? effectivePermissionLevel >= Permission.ChannelAdmin : effectivePermissionLevel >= Permission.ServerAdmin);
+  const canBroadcast = effectivePermissionLevel >= Permission.ChannelMod;
+  const canMoveAllMembersToChannel = !isInChannel && currentPermissionLevel >= Permission.ChannelMod && effectivePermissionLevel >= Permission.ChannelMod && movableChannelMemberIds.length > 0;
+  const canEditChannelOrder = effectivePermissionLevel >= Permission.ServerAdmin;
+  const canKickChannelMembersFromServer = movableChannelMemberIds.length > 0 && effectivePermissionLevel >= Permission.Staff;
+  const canKickAllMembersFromServer = movableServerMemberIds.length > 0 && effectivePermissionLevel >= Permission.Staff;
+  const canSetReceptionLobby = !isReceptionLobby && effectivePermissionLevel >= Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(
     () =>

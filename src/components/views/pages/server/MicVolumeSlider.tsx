@@ -23,11 +23,11 @@ const MicVolumeSlider = React.memo(() => {
     toggleMicMuted();
   };
 
-  const handleButtonMouseDown = () => {
+  const handleButtonMouseEnter = () => {
     isButtonHoveredRef.current = true;
   };
 
-  const handleButtonMouseUp = () => {
+  const handleButtonMouseLeave = () => {
     isButtonHoveredRef.current = false;
   };
 
@@ -70,8 +70,8 @@ const MicVolumeSlider = React.memo(() => {
         <div
           className={`relative w-[20px] h-[20px] cursor-pointer before:absolute before:top-px before:left-[2px] before:w-[16px] before:h-[18px] before:content-[''] before:bg-[url('/channel/Mic.png')] after:absolute after:top-px after:left-[2px] after:w-[16px] after:h-[18px] after:content-[''] after:bg-[url('/channel/Mic.png')] after:bg-position-[-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
           onClick={handleButtonClick}
-          onMouseEnter={handleButtonMouseDown}
-          onMouseLeave={handleButtonMouseUp}
+          onMouseEnter={handleButtonMouseEnter}
+          onMouseLeave={handleButtonMouseLeave}
           onWheel={handleButtonWheel}
         />
       </div>

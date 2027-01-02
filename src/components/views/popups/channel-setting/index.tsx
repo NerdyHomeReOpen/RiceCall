@@ -54,9 +54,13 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
   const [isVideoLinkValid, setIsVideoLinkValid] = useState<boolean>(true);
 
   // Until both are there, the window is the one of somebody who may only look at the channel.
-  const permissionLevel = Math.max(user.globalPermissionLevel, server?.properties.serverPermissionLevel ?? Permission.Guest, savedChannel?.properties.channelPermissionLevel ?? Permission.Guest);
+  const effectivePermissionLevel = Math.max(
+    user.globalPermissionLevel,
+    server?.properties.serverPermissionLevel ?? Permission.Guest,
+    savedChannel?.properties.channelPermissionLevel ?? Permission.Guest,
+  );
 
-  const isReadOnly = permissionLevel < Permission.ChannelMod;
+  const isReadOnly = effectivePermissionLevel < Permission.ChannelMod;
   const isLobby = server?.lobbyId === channelId;
   const isReceptionLobby = server?.receptionLobbyId === channelId;
   const canSubmit = !!channel && channel.name.trim().length > 0 && isVideoLinkValid;
@@ -168,7 +172,14 @@ const ChannelSettingPopup: React.FC<ChannelSettingPopupProps> = React.memo(({ id
         />
         <SpeakingPermissionPage isVisible={activePage === 'speaking-permission'} channel={channel} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
         <TextPermissionPage isVisible={activePage === 'text-permission'} channel={channel} isReadOnly={isReadOnly} onChannelChange={handleChannelChange} />
-        <ModeratorManagementPage isVisible={activePage === 'moderator-management'} user={user} server={target} channel={targetChannel} moderators={moderators} permissionLevel={permissionLevel} />
+        <ModeratorManagementPage
+          isVisible={activePage === 'moderator-management'}
+          user={user}
+          server={target}
+          channel={targetChannel}
+          moderators={moderators}
+          effectivePermissionLevel={effectivePermissionLevel}
+        />
       </div>
       <div className="popup-footer setting h-[41px] pb-px px-[30px]">
         {!isReadOnly && (

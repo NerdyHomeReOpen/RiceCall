@@ -43,10 +43,10 @@ interface ChannelSettingModeratorRowProps {
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId' | 'categoryId'>;
   moderator: ChannelMemberRow;
-  permissionLevel: Types.Permission;
+  effectivePermissionLevel: Types.Permission;
 }
 
-const ChannelSettingModeratorRow: React.FC<ChannelSettingModeratorRowProps> = React.memo(({ user, server, channel, moderator, permissionLevel }) => {
+const ChannelSettingModeratorRow: React.FC<ChannelSettingModeratorRowProps> = React.memo(({ user, server, channel, moderator, effectivePermissionLevel }) => {
   // getPermissionText does not draw this again in another language by itself.
   useTranslation();
 
@@ -54,7 +54,7 @@ const ChannelSettingModeratorRow: React.FC<ChannelSettingModeratorRowProps> = Re
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `member-${moderator.userId}`;
-  const { buildContextMenu } = useChannelSettingModeratorContextMenu({ user, server, channel, moderator, permissionLevel });
+  const { buildContextMenu } = useChannelSettingModeratorContextMenu({ user, server, channel, moderator, effectivePermissionLevel });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));
@@ -91,10 +91,10 @@ interface ModeratorManagementPageProps {
   server: Pick<Types.Server, 'serverId'>;
   channel: Pick<Types.Channel, 'channelId' | 'categoryId'>;
   moderators: ChannelMemberRow[] | null;
-  permissionLevel: Types.Permission;
+  effectivePermissionLevel: Types.Permission;
 }
 
-const ModeratorManagementPage: React.FC<ModeratorManagementPageProps> = React.memo(({ isVisible, user, server, channel, moderators, permissionLevel }) => {
+const ModeratorManagementPage: React.FC<ModeratorManagementPageProps> = React.memo(({ isVisible, user, server, channel, moderators, effectivePermissionLevel }) => {
   const { t } = useTranslation();
   const list = useSortedList({ items: moderators, defaultSortField: 'permission', getSortValue: getMemberSortValue, getSearchTexts: getMemberSearchTexts });
 
@@ -110,7 +110,7 @@ const ModeratorManagementPage: React.FC<ModeratorManagementPageProps> = React.me
         onSort={list.onSort}
       >
         {list.items.map((moderator) => (
-          <ChannelSettingModeratorRow key={moderator.userId} user={user} server={server} channel={channel} moderator={moderator} permissionLevel={permissionLevel} />
+          <ChannelSettingModeratorRow key={moderator.userId} user={user} server={server} channel={channel} moderator={moderator} effectivePermissionLevel={effectivePermissionLevel} />
         ))}
       </SettingList>
     </div>

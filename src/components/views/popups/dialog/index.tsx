@@ -13,10 +13,10 @@ import Logger from '@/utils/logger';
 import { escapeParameter } from '@/utils/markdown-text';
 
 enum DialogIcon {
-  ALERT = 'alert',
-  ERROR = 'error',
-  INFO = 'info',
-  SUCCESS = 'success',
+  Alert = 'alert',
+  Error = 'error',
+  Info = 'info',
+  Success = 'success',
 }
 
 type DialogPopupProps = Types.PopupProps<'dialogInfo'> & { iconType: keyof typeof DialogIcon };

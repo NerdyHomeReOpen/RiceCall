@@ -143,7 +143,7 @@ export const BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS: { translationKey: string; key
   },
   {
     translationKey: 'unblock-date',
-    key: 'blockedUntil',
+    key: 'serverBlockedUntil',
     minWidth: 233,
   },
 ];

@@ -45,9 +45,9 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
   );
 
   const channels = useAppSelector((state) => state.channels.data, shallowEqual);
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel, currentChannel.properties.channelPermissionLevel);
   const onlineMember = useAppSelector((state) => state.onlineMembers.data.find(({ userId }) => userId === event.userId), shallowEqual);
-  const { buildContextMenu } = useChannelEventContextMenu({ user, currentServer, event, onlineMember, permissionLevel });
+  const { buildContextMenu } = useChannelEventContextMenu({ user, currentServer, event, onlineMember, effectivePermissionLevel });
 
   const getChannelName = (channelId: string | null) => {
     const channel = channels.find((c) => c.channelId === channelId);
@@ -81,8 +81,8 @@ const EventTab: React.FC<EventTabProps> = React.memo(({ event, section }) => {
       <div className={`truncate ${isEntering ? 'text-status-join' : 'text-status-leave'}`} data-tooltip={actionText}>
         {actionText}
       </div>
-      <div className="text-text-color-quinary" data-tooltip={getFormatDate(event.timestamp, 'all')}>
-        {getFormatDate(event.timestamp, 't')}
+      <div className="text-text-color-quinary" data-tooltip={getFormatDate(event.occurredAt, 'all')}>
+        {getFormatDate(event.occurredAt, 't')}
       </div>
     </div>
   );
@@ -108,11 +108,11 @@ const ChannelEventPopup: React.FC = React.memo(() => {
   const isCurrentChannelTab = selectTab === 'current';
   const isAllChannelTab = selectTab === 'all';
   const filteredChannelEvents = channelEvents.filter((e) => e.name.toLowerCase().includes(query.toLowerCase()) || e.properties.nickname?.toLowerCase().includes(query.toLowerCase()));
-  const sortedChannelEvents = filteredChannelEvents.sort((a, b) => b.timestamp - a.timestamp);
+  const sortedChannelEvents = filteredChannelEvents.sort((a, b) => b.occurredAt - a.occurredAt);
 
   const sortedCurrentChannelEvents = filteredChannelEvents
     .filter((e) => e.previousChannelId === currentChannel.channelId || e.nextChannelId === currentChannel.channelId)
-    .sort((a, b) => b.timestamp - a.timestamp);
+    .sort((a, b) => b.occurredAt - a.occurredAt);
 
   const handleCurrentChannelTabClick = () => {
     setSelectTab('current');

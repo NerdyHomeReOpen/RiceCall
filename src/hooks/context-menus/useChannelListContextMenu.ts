@@ -15,11 +15,11 @@ interface UseChannelListContextMenuProps {
 }
 
 export const useChannelListContextMenu = ({ user, currentServer, currentChannel, movableServerMemberIds }: UseChannelListContextMenuProps): Types.ContextMenuBuilder => {
-  const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
-  const canCreateChannel = permissionLevel >= Permission.ServerAdmin;
-  const canKickAllMembersFromServer = movableServerMemberIds.length > 0 && permissionLevel >= Permission.Staff;
-  const canBroadcast = permissionLevel >= Permission.ServerAdmin;
-  const canEditChannelOrder = permissionLevel >= Permission.ServerAdmin;
+  const effectivePermissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
+  const canCreateChannel = effectivePermissionLevel >= Permission.ServerAdmin;
+  const canKickAllMembersFromServer = movableServerMemberIds.length > 0 && effectivePermissionLevel >= Permission.Staff;
+  const canBroadcast = effectivePermissionLevel >= Permission.ServerAdmin;
+  const canEditChannelOrder = effectivePermissionLevel >= Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(
     () =>

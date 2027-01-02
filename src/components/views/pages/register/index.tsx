@@ -33,17 +33,17 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
   const passwordRef = useRef<HTMLInputElement>(null);
   const confirmPasswordRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
-  const usernameRef = useRef<HTMLInputElement>(null);
+  const nameRef = useRef<HTMLInputElement>(null);
   const [account, setAccount] = useState<string>('');
   const [password, setPassword] = useState<string>('');
-  const [username, setUsername] = useState<string>('');
+  const [name, setName] = useState<string>('');
   const [email, setEmail] = useState<string>('');
   const [confirmPassword, setConfirmPassword] = useState<string>('');
   const [accountError, setAccountError] = useState<string>('');
   const [passwordError, setPasswordError] = useState<string>('');
   const [confirmPasswordError, setConfirmPasswordError] = useState<string>('');
   const [emailError, setEmailError] = useState<string>('');
-  const [usernameError, setUsernameError] = useState<string>('');
+  const [nameError, setNameError] = useState<string>('');
   const [isLoading, setIsLoading] = useState<boolean>(false);
 
   function validateAccount(value: string): string {
@@ -75,7 +75,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
     return '';
   }
 
-  function validateUsername(value: string): string {
+  function validateName(value: string): string {
     const trimmed = value.trim();
     if (!trimmed) return t('username-required');
     if (trimmed.length < USER_NAME_MIN_LENGTH) return t('username-min-length');
@@ -85,39 +85,39 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
   }
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
+    const { name: field, value } = e.target;
 
-    if (name === 'account') {
+    if (field === 'account') {
       setAccount(value);
       setAccountError(validateAccount(value));
-    } else if (name === 'password') {
+    } else if (field === 'password') {
       setPassword(value);
       setPasswordError(validatePassword(value));
       if (confirmPassword) setConfirmPasswordError(validateConfirmPassword(confirmPassword, value));
-    } else if (name === 'confirmPassword') {
+    } else if (field === 'confirmPassword') {
       setConfirmPassword(value);
       setConfirmPasswordError(validateConfirmPassword(value, password));
-    } else if (name === 'email') {
+    } else if (field === 'email') {
       setEmail(value);
       setEmailError(validateEmail(value));
-    } else if (name === 'username') {
-      setUsername(value);
-      setUsernameError(validateUsername(value));
+    } else if (field === 'name') {
+      setName(value);
+      setNameError(validateName(value));
     }
   };
 
   const handleInputBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
+    const { name: field, value } = e.target;
 
-    if (name === 'account') {
+    if (field === 'account') {
       setAccountError(validateAccount(value));
-    } else if (name === 'password') {
+    } else if (field === 'password') {
       setPasswordError(validatePassword(value));
-    } else if (name === 'confirmPassword') {
+    } else if (field === 'confirmPassword') {
       setConfirmPasswordError(validateConfirmPassword(value, password));
-    } else if (name === 'username') {
-      setUsernameError(validateUsername(value));
-    } else if (name === 'email') {
+    } else if (field === 'name') {
+      setNameError(validateName(value));
+    } else if (field === 'email') {
       setEmailError(validateEmail(value));
     }
   };
@@ -131,7 +131,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
       { ref: passwordRef, setError: setPasswordError, error: password.trim() ? validatePassword(password) : t('please-input-password') },
       { ref: confirmPasswordRef, setError: setConfirmPasswordError, error: confirmPassword.trim() ? validateConfirmPassword(confirmPassword, password) : t('please-input-password-again') },
       { ref: emailRef, setError: setEmailError, error: email.trim() ? validateEmail(email) : t('please-input-email') },
-      { ref: usernameRef, setError: setUsernameError, error: username.trim() ? validateUsername(username) : t('please-input-nickname') },
+      { ref: nameRef, setError: setNameError, error: name.trim() ? validateName(name) : t('please-input-nickname') },
     ];
 
     checks.forEach(({ setError, error }) => setError(error));
@@ -143,7 +143,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
     }
 
     setIsLoading(true);
-    const result = await ipc.auth.register({ account: account.trim(), password, email, name: username.trim(), locale: ipc.systemSettings.locale.get() });
+    const result = await ipc.auth.register({ account: account.trim(), password, email, name: name.trim(), locale: ipc.systemSettings.locale.get() });
 
     if (result.ok) openAlertDialog(result.message ?? '', { '0': email }, onBackToLoginButtonClick);
     else showFailure(result.error);
@@ -218,14 +218,14 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
                 onBlur={handleInputBlur}
               />
               <RegisterField
-                ref={usernameRef}
-                name="username"
+                ref={nameRef}
+                name="name"
                 label={t('nickname')}
-                value={username}
+                value={name}
                 placeholder={t('please-input-nickname')}
                 hint={t('nickname-hint')}
-                error={usernameError}
-                isValid={!usernameError && !validateUsername(username)}
+                error={nameError}
+                isValid={!nameError && !validateName(name)}
                 onChange={handleInputChange}
                 onBlur={handleInputBlur}
               />

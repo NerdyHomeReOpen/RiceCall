@@ -40,10 +40,10 @@ interface ServerSettingMemberRowProps {
   user: { userId: string };
   server: Pick<Types.Server, 'serverId'>;
   member: Types.Member;
-  permissionLevel: Types.Permission;
+  effectivePermissionLevel: Types.Permission;
 }
 
-const ServerSettingMemberRow: React.FC<ServerSettingMemberRowProps> = React.memo(({ user, server, member, permissionLevel }) => {
+const ServerSettingMemberRow: React.FC<ServerSettingMemberRowProps> = React.memo(({ user, server, member, effectivePermissionLevel }) => {
   // getPermissionText does not draw this again in another language by itself.
   useTranslation();
 
@@ -51,7 +51,7 @@ const ServerSettingMemberRow: React.FC<ServerSettingMemberRowProps> = React.memo
   const dispatch = useAppDispatch();
   const selectedItemId = useAppSelector((state) => state.ui.selectedItemId, shallowEqual);
   const isSelected = selectedItemId === `member-${member.userId}`;
-  const { buildContextMenu } = useServerSettingMemberContextMenu({ user, server, member, permissionLevel });
+  const { buildContextMenu } = useServerSettingMemberContextMenu({ user, server, member, effectivePermissionLevel });
 
   const handleClick = () => {
     if (isSelected) dispatch(Store.setSelectedItemId(null));
@@ -87,10 +87,10 @@ interface MemberManagementPageProps {
   user: { userId: string };
   server: Pick<Types.Server, 'serverId'>;
   members: Types.Member[] | null;
-  permissionLevel: Types.Permission;
+  effectivePermissionLevel: Types.Permission;
 }
 
-const MemberManagementPage: React.FC<MemberManagementPageProps> = React.memo(({ isVisible, user, server, members, permissionLevel }) => {
+const MemberManagementPage: React.FC<MemberManagementPageProps> = React.memo(({ isVisible, user, server, members, effectivePermissionLevel }) => {
   const { t } = useTranslation();
   const list = useSortedList({ items: members, defaultSortField: 'permission', getSortValue: getMemberSortValue, getSearchTexts: getMemberSearchTexts });
 
@@ -106,7 +106,7 @@ const MemberManagementPage: React.FC<MemberManagementPageProps> = React.memo(({ 
         onSort={list.onSort}
       >
         {list.items.map((member) => (
-          <ServerSettingMemberRow key={member.userId} user={user} server={server} member={member} permissionLevel={permissionLevel} />
+          <ServerSettingMemberRow key={member.userId} user={user} server={server} member={member} effectivePermissionLevel={effectivePermissionLevel} />
         ))}
       </SettingList>
     </div>
