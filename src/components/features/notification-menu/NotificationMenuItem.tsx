@@ -1,5 +1,6 @@
 import React from 'react';
 import Image from 'next/image';
+import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
@@ -11,6 +12,7 @@ interface NotificationMenuItemProps {
 }
 
 const NotificationMenuItem: React.FC<NotificationMenuItemProps> = React.memo(({ item, onClose }) => {
+  const { t } = useTranslation();
   const { label, icon, count, pictures = [], onClick } = item;
 
   const handleClick = () => {
@@ -23,7 +25,7 @@ const NotificationMenuItem: React.FC<NotificationMenuItemProps> = React.memo(({ 
   if (!icon) {
     return (
       <div className="flex items-center h-[46px] px-[9px]" onClick={handleClick}>
-        {label}
+        {t(label)}
       </div>
     );
   }
@@ -32,7 +34,7 @@ const NotificationMenuItem: React.FC<NotificationMenuItemProps> = React.memo(({ 
     <div className={`notice-item ${onClick ? 'cursor-pointer' : ''} ${item.isDisabled ? 'disabled' : ''}`} onClick={handleClick}>
       <div className={`notice-title ${icon}`}>
         <div className="flex-1 min-w-0 truncate">
-          {label} ({count})
+          {t(label)} ({count})
         </div>
         {onClick && <div className="shrink-0 w-[16px] h-[16px] bg-[url('/icon_notice_nore.png')]" />}
       </div>
