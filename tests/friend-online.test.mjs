@@ -1,6 +1,7 @@
 // The user hears of a friend who comes online, for the friends they have chosen.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { act } from 'react';
 
 import { openApp } from './server-loading-stubs.mjs';
 
@@ -29,14 +30,15 @@ class Notification {
   }
 }
 
-async function open(t, friends) {
+// `read` answers a request for the list of friends, which may be `friends` with changes by then.
+async function open(t, friends, read = async () => [...friends]) {
   opened.length = 0;
   shown.length = 0;
   isAppShown = false;
   globalThis.Notification = Notification;
 
   const app = await openApp(t, {
-    fetchFriends: async () => ({ ok: true, data: [...friends] }),
+    fetchFriends: async () => ({ ok: true, data: await read() }),
     showApp: () => void (isAppShown = true),
     openPopup: (...popup) => void opened.push(popup),
   });
@@ -48,7 +50,15 @@ async function open(t, friends) {
 
   await app.wait(0);
   const change = (targetId, update) => app.receive('friendUpdate', { targetId, update });
-  return { ...app, change, names: () => shown.map(({ tag }) => tag) };
+
+  // Main Service sends nothing of what happened in between, so the App reads its lists again.
+  const reconnect = async () => {
+    await app.receive('connect');
+    await app.receive('userUpdate', { update: {} });
+    await app.wait(0);
+  };
+
+  return { ...app, change, reconnect, names: () => shown.map(({ tag }) => tag) };
 }
 
 test('the user hears once of a friend who comes online, and not of one who is there already', async (t) => {
@@ -85,16 +95,30 @@ test('the user does not hear of a friend they have not chosen', async (t) => {
   assert.deepEqual(app.names(), []);
 });
 
-test('the user does not hear of a friend who is online in a list that is read again', async (t) => {
-  const friends = [friend('ann', 'offline')];
+test('after a reconnect the user hears once of each chosen friend who came online meanwhile', async (t) => {
+  const friends = [friend('ann', 'offline'), friend('ben', 'online'), friend('cat', 'offline', { notifyOnline: false }), friend('dan', 'offline')];
   const app = await open(t, friends);
-  friends[0] = friend('ann', 'online');
   await app.receive('disconnect');
-  await app.receive('connect');
-  await app.receive('userUpdate', { update: {} });
-  await app.wait(0);
+  friends.splice(0, 4, friend('ann', 'online'), friend('ben', 'online'), friend('cat', 'online', { notifyOnline: false }), friend('dan', 'offline'), friend('eve', 'online'));
+  await app.reconnect();
+  assert.deepEqual(app.names(), ['friend-online-ann']);
+  await app.receive('disconnect');
+  await app.reconnect();
+  assert.deepEqual(app.names(), ['friend-online-ann']);
+});
+
+test('a friend who comes online while the list is read again is told of once, even if the answer is older', async (t) => {
+  const answers = [];
+  let isWaiting = false;
+  const app = await open(t, [], () => (isWaiting ? new Promise((resolve) => answers.push(resolve)) : [friend('ann', 'offline')]));
+  isWaiting = true;
+  await app.receive('disconnect');
+  await app.reconnect();
+  await app.change('ann', { status: 'online' });
+  assert.deepEqual(app.names(), ['friend-online-ann']);
+  await act(async () => answers.at(-1)([friend('ann', 'offline')]));
   assert.equal(store.getState().friends.data[0].status, 'online');
-  assert.deepEqual(app.names(), []);
+  assert.deepEqual(app.names(), ['friend-online-ann']);
 });
 
 test('the notice has the name and the picture that the user knows, and leads to the chat in the App', async (t) => {
