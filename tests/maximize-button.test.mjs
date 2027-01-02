@@ -1,23 +1,20 @@
 // The button that maximizes a window, from the press or the change by the system to its picture. On macOS it fills the screen.
 import assert from 'node:assert/strict';
-import { registerHooks } from 'node:module';
 import { test } from 'node:test';
 import { act, createElement } from 'react';
 
-import { connect } from './desktop-window-stubs.mjs';
+import { prepareWindows } from './desktop-window-stubs.mjs';
 import { startApp } from './main-process-stubs.mjs';
 import { draw, getDefaultUser } from './window-stubs.mjs';
 
-const REACT = import.meta.resolve('react');
+const CONTEXT_MENU = 'providers/ContextMenu.tsx';
+const HEADER = 'components/layout/header/index.tsx';
+const POPUP_PAGE = 'app/popup/page.tsx';
 
-const STUBS = {
-  'next/dynamic': `import { createElement, use } from "${REACT}"; export default (load) => { const loaded = load(); return (props) => createElement(use(loaded), props); };`,
+const connect = await prepareWindows([CONTEXT_MENU, HEADER, POPUP_PAGE], {
+  'next/dynamic': 'import { createElement, use } from "react"; export default (load) => { const loaded = load(); return (props) => createElement(use(loaded), props); };',
   '@/providers/ActionScanner': 'export const useActionScanner = () => ({ isIdling: false, isManualIdling: false, setIsManualIdling: () => {} });',
-};
-
-registerHooks({
-  resolve: (specifier, context, nextResolve) => (STUBS[specifier] ? { url: `button-stub:${specifier}`, format: 'module', shortCircuit: true } : nextResolve(specifier, context)),
-  load: (url, context, nextLoad) => (url.startsWith('button-stub:') ? { format: 'module', source: STUBS[url.slice('button-stub:'.length)], shortCircuit: true } : nextLoad(url, context)),
+  '@/components/features/markdown-content': 'export default ({ markdownText }) => markdownText;',
 });
 
 const usePlatform = (t, platform) => {
@@ -28,16 +25,16 @@ const usePlatform = (t, platform) => {
 
 const openPopup = (type, id, data) => ({
   open: async (app) => await app.createPopup(type, id, data),
-  toElement: async (load) => {
+  toElement: (loaded) => {
     window.location.search = `?type=${type}&id=${id}`;
-    return createElement((await load('app/popup/page.tsx')).default);
+    return createElement(loaded[POPUP_PAGE].default);
   },
 });
 
 const WINDOWS = {
   'the main window': {
     open: async (app) => app.mainWindow,
-    toElement: async (load) => createElement((await load('components/layout/header/index.tsx')).default, { selectedTab: 'home', onTabSelect: () => {} }),
+    toElement: (loaded) => createElement(loaded[HEADER].default, { selectedTab: 'home', onTabSelect: () => {} }),
   },
   'a private chat': openPopup('directMessage', 'directMessage-other', { target: getDefaultUser({ userId: 'other' }) }),
   'the message history': openPopup('chatHistory', 'chatHistory', { targetId: 'other' }),
@@ -49,9 +46,8 @@ async function openWindow(t, name, platform, options) {
   const app = await startApp(t, options);
   const { open, toElement } = WINDOWS[name];
   const browserWindow = await open(app);
-  const { load } = await connect(app, browserWindow);
-  const { default: ContextMenuProvider } = await load('providers/ContextMenu.tsx');
-  const drawn = await draw(t, createElement(ContextMenuProvider, null, await toElement(load)));
+  const { loaded } = await connect(app, browserWindow);
+  const drawn = await draw(t, createElement(loaded[CONTEXT_MENU].default, null, toElement(loaded)));
   const buttons = () => drawn.all((node) => /(Maxsize|Restore)\.png/.test(node.attributes.class ?? ''));
 
   return {

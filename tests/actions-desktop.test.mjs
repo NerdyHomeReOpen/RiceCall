@@ -2,9 +2,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { connect } from './desktop-window-stubs.mjs';
+import { prepareWindows } from './desktop-window-stubs.mjs';
 import { startApp } from './main-process-stubs.mjs';
 
+const connect = await prepareWindows();
 const DONE = { ok: true, data: null };
 const KICK = ['kickUserFromChannel', { userId: 'a', serverId: 's', channelId: 'c' }];
 

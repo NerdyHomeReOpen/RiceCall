@@ -1,26 +1,22 @@
 // Connects windows of the desktop App to its real main process: each has the real preload script and modules of its own.
 import { readFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
 import { Script, createContext } from 'node:vm';
 
+import { bundle } from './bundle.mjs';
 import './dom-stubs.mjs';
 
-const SOURCE = new URL('../src/', import.meta.url).href;
 const preload = new Script(readFileSync(new URL('../src/main/preload.js', import.meta.url), 'utf8'));
+const OWN_FILES = ['main/modules.ts', 'actions/popup.ts', 'main/ipc.ts'];
 
-// The number of the window is handed from importer to imported file.
-registerHooks({
-  resolve: (specifier, context, nextResolve) => {
-    const resolved = nextResolve(specifier, context);
-    const window = context.parentURL?.match(/[?&]window=\d+/)?.[0].slice(1);
-    return window && resolved.url.startsWith(SOURCE) ? { ...resolved, url: `${resolved.url.split('?')[0]}?${window}` } : resolved;
-  },
-});
+// Gives a function that connects a window. `files` are more files of the source that the test takes from its windows.
+export async function prepareWindows(files = [], stubs = {}) {
+  const loadWindow = await bundle([...OWN_FILES, ...files], stubs);
 
-let windowCount = 0;
+  // What the screens of this window call: the actions, and ipc for what a popup does itself.
+  return (app, browserWindow) => connectWindow(loadWindow(), app, browserWindow);
+}
 
-// What the screens of this window call: the actions, and ipc for what a popup does itself.
-export async function connect(app, browserWindow) {
+function connectWindow(loaded, app, browserWindow) {
   const listeners = new Map();
   const event = () => ({ sender: browserWindow.webContents });
 
@@ -47,14 +43,9 @@ export async function connect(app, browserWindow) {
 
   const exposed = {};
   preload.runInContext(createContext({ require: () => ({ ipcRenderer, contextBridge: { exposeInMainWorld: (name, api) => (exposed[name] = api) } }), console }));
-  const query = `window=${++windowCount}`;
-  const { modules } = await import(`../src/main/modules.ts?${query}`);
 
   // In Node the main process shares the globals by which this would find out where it runs.
-  Object.defineProperty(modules, 'default', { value: exposed.ipcRenderer });
+  Object.defineProperty(loaded['main/modules.ts'].modules, 'default', { value: exposed.ipcRenderer });
 
-  // A file of the source with the modules of this window.
-  const load = (file) => import(`../src/${file}?${query}`);
-
-  return { actions: await load('actions/popup.ts'), ipc: await load('main/ipc.ts'), load };
+  return { actions: loaded['actions/popup.ts'], ipc: loaded['main/ipc.ts'], loaded };
 }
