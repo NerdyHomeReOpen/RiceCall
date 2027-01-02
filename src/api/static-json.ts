@@ -4,8 +4,8 @@ import type * as Types from '@/types';
 
 import { Env } from '@/utils/env';
 
-import { sendRequest, withRetry } from '@/api/request';
-import type { ApiRequest } from '@/api/request';
+import { sendRequest, withRetry } from './request';
+import type { ApiRequest } from './request';
 
 const MANIFEST_TIMEOUT_MS = 5_000;
 

@@ -1,6 +1,6 @@
-import { getReadableColor, parseColor, tintColor, toRGBString } from '@/utils/color';
-import type { RGB } from '@/utils/color';
-import Logger from '@/utils/logger';
+import { getReadableColor, parseColor, tintColor, toRGBString } from './color';
+import type { RGB } from './color';
+import Logger from './logger';
 
 // The pictures and colours have the blue of this theme, so it shows them as they are.
 const DEFAULT_MAIN_COLOR = 'rgb(0, 115, 198)';

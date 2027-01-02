@@ -5,7 +5,8 @@ import type * as Types from '@/types';
 import Logger from '@/utils/logger';
 
 import { broadcast } from '@/main/electron';
-import { getDiagnosisDuration, isDiagnosisTarget } from '@/main/network/targets';
+
+import { getDiagnosisDuration, isDiagnosisTarget } from './targets';
 
 type RawDiagnosisResult = {
   domain: string;

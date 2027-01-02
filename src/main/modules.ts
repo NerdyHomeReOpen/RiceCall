@@ -19,7 +19,7 @@ export const modules = {
       return _ipcRenderer!;
     } else if (isWebVersion()) {
       if (!_webMain) {
-        const webMain: typeof WebMain = require('@/main/web');
+        const webMain: typeof WebMain = require('./web');
         _webMain = webMain;
       }
 

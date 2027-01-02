@@ -2,7 +2,8 @@ import { BrowserWindow } from 'electron';
 import type { BrowserWindowConstructorOptions } from 'electron';
 
 import { APP_ICON, IS_DEVELOPMENT, PRELOAD_PATH, store } from '@/main/electron';
-import { openInBrowser } from '@/main/window/open-in-browser';
+
+import { openInBrowser } from './open-in-browser';
 
 // Every window comes from here, so that none shows a page with more rights than the others.
 export function createWindow(options: Omit<BrowserWindowConstructorOptions, 'webPreferences'>): BrowserWindow {

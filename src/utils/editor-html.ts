@@ -3,7 +3,7 @@ import type { Editor } from '@tiptap/react';
 import { Fragment } from '@tiptap/pm/model';
 import type { Node } from '@tiptap/pm/model';
 
-import { toTags } from '@/utils/tag-converter';
+import { toTags } from './tag-converter';
 
 type Line = { lineBreak: Node | null; nodes: Node[] };
 
