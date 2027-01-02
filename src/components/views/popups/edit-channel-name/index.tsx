@@ -7,6 +7,8 @@ import type * as Types from '@/types';
 
 import { editChannel } from '@/actions';
 
+import { CHANNEL_NAME_MAX_LENGTH } from '@/shared/limits';
+
 import { useLoadedChannel } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
@@ -38,7 +40,7 @@ const EditChannelNamePopup: React.FC<EditChannelNamePopupProps> = React.memo(({ 
       <div className="popup-body" inert={!channel}>
         <div className="dialog-rows gap-x-[5px]">
           <div className="label">{t('channel-name-label')}</div>
-          <input name="channel-name" className="field" type="text" value={channelName} maxLength={32} onChange={handleChannelNameChange} />
+          <input name="channel-name" className="field" type="text" value={channelName} maxLength={CHANNEL_NAME_MAX_LENGTH} onChange={handleChannelNameChange} />
         </div>
       </div>
       <div className="popup-footer small">

@@ -10,6 +10,8 @@ import {
   ACCOUNT_MAX_LENGTH,
   ACCOUNT_MIN_LENGTH,
   ACCOUNT_PATTERN,
+  EMAIL_MAX_LENGTH,
+  EMAIL_PATTERN,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   PASSWORD_PATTERN,
@@ -71,7 +73,7 @@ const RegisterPageComponent: React.FC<RegisterPageProps> = React.memo(({ isVisib
 
   function validateEmail(value: string): string {
     if (!value) return t('email-required');
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)) return t('email-invalid-format');
+    if (value.length > EMAIL_MAX_LENGTH || !EMAIL_PATTERN.test(value)) return t('email-invalid-format');
     return '';
   }
 

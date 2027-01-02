@@ -63,6 +63,8 @@ for (const [name, value, error] of [
   ['account', 'a', 'account-min-length'],
   ['password', 'short', 'password-min-length'],
   ['email', 'somebody', 'email-invalid-format'],
+  ['email', 'some..body@example.com', 'email-invalid-format'],
+  ['email', `${'a'.repeat(250)}@example.com`, 'email-invalid-format'],
   ['name', ' ', 'please-input-nickname'],
 ]) {
   test(`the cursor goes to the field "${name}" when only that one is wrong`, async (t) => {
