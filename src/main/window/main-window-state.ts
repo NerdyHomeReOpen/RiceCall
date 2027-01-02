@@ -80,7 +80,8 @@ export class MainWindowStateKeeper {
   }
 
   public watch(window: BrowserWindow): void {
-    const asked: Place = this.state ?? getPlace(window.getBounds());
+    // A state from an older version has no work area yet.
+    const asked: Place = { ...getPlace(this.state?.bounds ?? window.getBounds()), ...this.state };
 
     // Electron sizes a new window with the scale of the main screen, which is wrong on a screen with another one. The first window is set as well, so that the next start asks for the same and gets the same.
     window.setBounds(this.state ? toVisibleBounds(asked) : asked.bounds);
@@ -114,7 +115,7 @@ export class MainWindowStateKeeper {
     const isMaximized = isWindowMaximized(window);
     const bounds = isMaximized ? window.getNormalBounds() : window.getBounds();
     const place = isSame(bounds, actual) ? asked : getPlace(bounds);
-    this.state = { ...getPlace(place.bounds), ...place, isMaximized };
+    this.state = { ...place, isMaximized };
     if (this.saveTimer) clearTimeout(this.saveTimer);
     this.saveTimer = setTimeout(() => this.save(), SAVE_DELAY_MS);
   }
