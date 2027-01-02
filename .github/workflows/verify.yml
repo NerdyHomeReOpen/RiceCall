@@ -30,7 +30,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: lint, run: yarn lint && yarn check-names }
+          - { name: lint, run: yarn lint && yarn check-names && yarn check-source && yarn check-pictures }
           - { name: typecheck, run: yarn typecheck }
           - { name: build, run: 'yarn build:ci' }
           - { name: test 1, run: 'node --import tsx --test --test-shard=1/4 tests/*.test.mjs' }

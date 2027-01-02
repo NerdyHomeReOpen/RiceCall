@@ -42,7 +42,7 @@ const PopupHeader: React.FC<PopupHeaderProps> = React.memo(({ title, buttons, po
       >
         <div className="px-[3px] overflow-hidden text-ellipsis text-[12px] whitespace-nowrap">{title}</div>
       </div>
-      <div className="flex gap-[5px] items-center justify-end min-w-fit [-webkit-app-region:no-drag] cursor-pointer">
+      <div className="flex gap-[5px] items-center justify-end min-w-fit [-webkit-app-region:no-drag]">
         {buttons.includes('minimize') && (
           <div
             className="inline-block min-w-[20px] min-h-[20px] cursor-pointer bg-no-repeat bg-position-[0_0] bg-cover hover:bg-position-[-20px_0] active:bg-position-[-40px_0] bg-[url('/Button_Minsize.png')]"

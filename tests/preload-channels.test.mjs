@@ -1,20 +1,9 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { Script, createContext } from 'node:vm';
 
-const { EMIT_EVENTS, ON_EVENTS, SEND_EVENTS } = await import('@/configs/socket');
-const SRC_DIR = fileURLToPath(new URL('../src/', import.meta.url));
-
-const source = readdirSync(SRC_DIR, { recursive: true })
-  .filter((file) => /\.tsx?$/.test(file))
-  .map((file) => readFileSync(join(SRC_DIR, file), 'utf8'))
-  .join('\n');
-
-const literals = (pattern) => [...source.matchAll(pattern)].map((match) => match[1]);
-const LISTENED = new Set([...SEND_EVENTS, ...literals(/\.listen\(\s*'([^']+)'/g), ...literals(/\bipc\.socket\.on\(\s*'([^']+)'/g)]);
+const PRELOAD = new URL('../src/main/preload.js', import.meta.url);
 
 // Runs the real preload script with a stand-in for electron.
 function loadPreload() {
@@ -24,30 +13,11 @@ function loadPreload() {
   const ipcRenderer = Object.fromEntries(['on', 'removeListener', 'removeAllListeners', 'send', 'sendSync', 'invoke'].map((method) => [method, record(method)]));
   const electron = { ipcRenderer, contextBridge: { exposeInMainWorld: (name, api) => (exposed[name] = api) } };
   const context = createContext({ require: () => electron });
-  new Script(readFileSync(join(SRC_DIR, 'main/preload.js'), 'utf8')).runInContext(context);
-
-  // The channel lists are top-level constants of the script, which later scripts in the same context can read.
-  const list = (name) => [...new Script(name).runInContext(context)].sort();
-
-  return { calls, bridge: exposed.ipcRenderer, list };
+  new Script(readFileSync(PRELOAD, 'utf8')).runInContext(context);
+  return { calls, bridge: exposed.ipcRenderer };
 }
 
 const noop = () => {};
-
-test('the preload script forwards exactly the socket events of the socket config', () => {
-  const { list } = loadPreload();
-  assert.deepEqual(list('SOCKET_SEND_CHANNELS'), [...ON_EVENTS].sort());
-  assert.deepEqual(list('SOCKET_EMIT_CHANNELS'), [...EMIT_EVENTS].sort());
-});
-
-test('the preload script listens on exactly the channels the screens use', () => {
-  const { list } = loadPreload();
-  assert.deepEqual(list('LISTEN_CHANNELS'), [...LISTENED].sort());
-});
-
-test('no channel name is built at runtime, so that the lists of the preload script are complete', () => {
-  assert.deepEqual(literals(/modules\.default\.listen\(\s*`([^`]+)`/g), []);
-});
 
 test('listed channels reach the main process', () => {
   const { bridge, calls } = loadPreload();

@@ -1,7 +1,4 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 import { openApp } from './server-loading-stubs.mjs';
@@ -141,16 +138,6 @@ test('the same server can be entered again after closing', async (t) => {
 });
 
 // A screen that sends connectServer itself would load without anything watching for the answer.
-test('servers are entered through the Loading provider only', () => {
-  const directory = fileURLToPath(new URL('../src/', import.meta.url));
-
-  const senders = readdirSync(directory, { recursive: true })
-    .filter((file) => /\.tsx?$/.test(file) && /send\('connectServer'/.test(readFileSync(join(directory, file), 'utf8')))
-    .map((file) => file.replaceAll('\\', '/'));
-
-  assert.deepEqual(senders, ['providers/Loading.tsx']);
-});
-
 test('a server for members only explains itself before it asks for an application', async (t) => {
   const app = await openApp(t);
   await app.enter('a');

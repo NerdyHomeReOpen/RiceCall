@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const { addRecentColor, contrastWithWhite, getTabColor, getTitleColor, parseColor, toHexString } = await import('@/utils/color');
+const { PRESET_THEMES } = await import('@/constants/themes');
 
 test('a picked colour goes to the front of the recent colours', () => {
   assert.deepEqual(addRecentColor(['#000000', '#ffffff'], '#ff0000'), ['#ff0000', '#000000', '#ffffff']);
@@ -22,9 +22,7 @@ test('toHexString writes two lowercase digits per channel', () => {
 });
 
 test('a title is black on every built-in theme except the two dark ones', () => {
-  const themes = readFileSync(new URL('../src/components/views/popups/change-theme/index.tsx', import.meta.url), 'utf8');
-  const mainColors = [...themes.matchAll(/\[--main-color:([^\]]+)\]/g)].map(([, color]) => color);
-  assert.ok(mainColors.length > 15, `only ${mainColors.length} themes`);
+  const mainColors = PRESET_THEMES.map(({ mainColor }) => mainColor);
 
   assert.deepEqual(
     mainColors.filter((color) => getTitleColor(color) === '#ffffff'),
@@ -51,25 +49,19 @@ test('a colour that cannot be read gets a black title, as on the default theme',
   for (const color of ['', 'transparent', 'rgb(1, 2)', '#12']) assert.equal(getTitleColor(color), '#000000', color);
 });
 
-const THEMES = [...readFileSync(new URL('../src/components/views/popups/change-theme/index.tsx', import.meta.url), 'utf8').matchAll(/\[--main-color:([^\]]+)\] \[--secondary-color:([^\]]+)\]/g)].map(
-  ([, mainColor, tabColor]) => ({ mainColor, tabColor }),
-);
-
 function contrast(first, second) {
   const [higher, lower] = [contrastWithWhite(parseColor(first)), contrastWithWhite(parseColor(second))].sort((a, b) => b - a);
   return higher / lower;
 }
 
 test('the tabs can be read on every built-in theme, and only the three light ones with white tabs change', () => {
-  assert.ok(THEMES.length > 15, `only ${THEMES.length} themes`);
-
-  for (const { mainColor, tabColor } of THEMES) {
-    const shown = getTabColor(tabColor, mainColor);
+  for (const { mainColor, secondaryColor } of PRESET_THEMES) {
+    const shown = getTabColor(secondaryColor, mainColor);
     assert.ok(contrast(shown, mainColor) >= 3, `${shown} on ${mainColor}`);
   }
 
   assert.deepEqual(
-    THEMES.filter(({ mainColor, tabColor }) => getTabColor(tabColor, mainColor) !== tabColor).map(({ mainColor }) => mainColor),
+    PRESET_THEMES.filter(({ mainColor, secondaryColor }) => getTabColor(secondaryColor, mainColor) !== secondaryColor).map(({ mainColor }) => mainColor),
     ['#91b719', '#d7aa35', '#f3c89a'],
   );
 });

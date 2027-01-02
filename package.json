@@ -26,13 +26,14 @@
     "start": "concurrently \"yarn start:web\" \"yarn start:electron\"",
     "start:web": "npx serve@latest out",
     "start:electron": "electron -r tsx src/main/electron.ts",
-    "verify": "yarn lint && yarn check-names && yarn typecheck && yarn build:ci && yarn test",
+    "verify": "yarn lint && yarn check-names && yarn check-source && yarn check-pictures && yarn typecheck && yarn build:ci && yarn test",
     "lint": "eslint --max-warnings 0 \"src/**/*.{ts,tsx,js,jsx}\" && stylelint \"src/**/*.css\" && prettier --check \"src/**/*.{ts,tsx,js,jsx,css}\" \"tests/*.mjs\" \"scripts/*.cjs\" \"next.config.ts\" \"eslint.config.mjs\" \"postcss.config.mjs\"",
     "check-names": "node scripts/check-file-names.cjs",
+    "check-source": "node scripts/check-channels.cjs && node scripts/check-language.cjs && node scripts/check-packages.cjs && node scripts/check-release.cjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.electron.json --noEmit",
     "test": "node --import tsx --test tests/*.test.mjs",
     "format": "prettier --write \"src/**/*.{ts,tsx,js,jsx,css}\" \"tests/*.mjs\" \"scripts/*.cjs\" \"next.config.ts\" \"eslint.config.mjs\" \"postcss.config.mjs\"",
-    "check-pictures": "node scripts/check-pictures.cjs"
+    "check-pictures": "node scripts/check-pictures.cjs && node scripts/check-made-pictures.cjs"
   },
   "dependencies": {
     "discord-rpc": "^4.0.1",

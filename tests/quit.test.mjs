@@ -1,7 +1,4 @@
 import assert from 'node:assert/strict';
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 
 import { startApp } from './main-process-stubs.mjs';
@@ -114,15 +111,4 @@ test('an update that is being installed quits at once and is not held back', asy
   assert.deepEqual(app.events, ['installer started', 'server told', 'socket closed', 'discord told', 'quit']);
   app.authWindow.close();
   assert.equal(app.events.at(-1), 'exit');
-});
-
-// app.exit() skips before-quit, so a call anywhere else leaves the user online until the connection times out.
-test('only quitApp ends the App', () => {
-  const directory = fileURLToPath(new URL('../src/main/', import.meta.url));
-
-  const callers = readdirSync(directory, { recursive: true })
-    .filter((file) => /\.(ts|js)$/.test(file))
-    .flatMap((file) => [...readFileSync(join(directory, file), 'utf8').matchAll(/\b(?:app|process)\.exit\(/g)].map(() => file.replaceAll('\\', '/')));
-
-  assert.deepEqual(callers, ['electron.ts']);
 });

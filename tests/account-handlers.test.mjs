@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 import { createSafeStorage, createStore, untouchableSafeStorage } from './accounts-stubs.mjs';
+import { startApp } from './main-process-stubs.mjs';
 
 const REMEMBERED = { isAutoLoginEnabled: false, rememberAccount: true };
 const loginPage = {};
@@ -95,8 +95,8 @@ test('macOS remembers the account only and never touches safeStorage', async (t)
   assert.deepEqual(store.get(), { alice: REMEMBERED, bob: REMEMBERED });
 });
 
-test('the App converts saved passwords before it opens a window', () => {
-  const main = readFileSync(new URL('../src/main/electron.ts', import.meta.url), 'utf8');
-  const ready = main.slice(main.indexOf("app.on('ready'"));
-  assert.match(ready, /convertSavedPasswords\(\);[^]*openApp\(\)/);
+test('the App keeps no password from an older version in plain text', async (t) => {
+  const app = await startApp(t, { stored: { accounts: { alice: { ...REMEMBERED, password: 'alice-secret' } } } });
+  assert.doesNotMatch(JSON.stringify(app.stored('accounts')), /alice-secret/);
+  assert.deepEqual(Object.keys(app.stored('accounts')), ['alice']);
 });

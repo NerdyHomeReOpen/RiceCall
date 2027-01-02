@@ -7,6 +7,7 @@ import './dom-stubs.mjs';
 
 const { parseColor, tintColor } = await import('@/utils/color');
 const { applyThemeTint, TINTED_VARIABLES } = await import('@/utils/theme-tint');
+const { PRESET_THEMES } = await import('@/constants/themes');
 const STYLES = readFileSync(new URL('../src/globals.css', import.meta.url), 'utf8');
 const [, ROOT_STYLES] = STYLES.match(/\n:root \{([\s\S]*?)\n\}/);
 const valueInStyles = (name) => ROOT_STYLES.match(new RegExp(`\\n\\s*${name}:\\s*([^;]+);`))?.[1];
@@ -169,8 +170,6 @@ test('a picture that cannot be loaded stays as it is, and the others still follo
   assert.equal(shown.size, TINTED_VARIABLES.length - 1);
 });
 
-const PRESET_COLORS = [...readFileSync(new URL('../src/components/views/popups/change-theme/index.tsx', import.meta.url), 'utf8').matchAll(/\[--main-color:(#[\da-f]+)\]/g)].map(([, color]) => color);
-
 // The definition of WCAG 2, apart from the one the App uses.
 const luminance = (color) =>
   Object.values(color)
@@ -194,10 +193,9 @@ async function tabText(t, mainColor) {
 }
 
 test('the text of the selected tab can be read in every theme of the list', async (t) => {
-  assert.equal(PRESET_COLORS.length, 19);
   const changed = [];
 
-  for (const mainColor of PRESET_COLORS) {
+  for (const { mainColor } of PRESET_THEMES) {
     const text = await tabText(t, mainColor);
     const tinted = mainColor === '#0073c6' ? TAB_TEXT : tintColor(TAB_TEXT, parseColor(mainColor));
     assert.ok(contrastOnTab(text) >= 3, `${mainColor}: ${contrastOnTab(text)}`);

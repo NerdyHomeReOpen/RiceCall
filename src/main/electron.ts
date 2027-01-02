@@ -1,7 +1,7 @@
 import path from 'path';
 import { spawn } from 'child_process';
 import type { WebContents } from 'electron';
-import { app, BrowserWindow, globalShortcut, ipcMain, shell, protocol, nativeImage, Menu, Tray, net, session } from 'electron';
+import { app, BrowserWindow, globalShortcut, ipcMain, protocol, nativeImage, Menu, Tray, net, session } from 'electron';
 import { pathToFileURL } from 'url';
 import type { ProgressInfo, UpdateInfo } from 'electron-updater';
 import ElectronUpdater from 'electron-updater';
@@ -47,10 +47,11 @@ import { convertDefaultFontSize } from '@/main/system-settings/default-font-size
 import { registerSystemHandlers } from '@/main/system-settings/electron';
 import { registerTextFieldHandlers } from '@/main/text-field/electron';
 import { registerTrayHandlers } from '@/main/tray/electron';
+import { createWindow } from '@/main/window/create-window';
 import { isWindowMaximized, maximizeWindow, registerWindowHandlers, reportMaximizedState } from '@/main/window/electron';
 import { YOUTUBE_EMBED_FILTER, createEmbedRefererListener } from '@/main/window/embed-referer';
 import { MAIN_WINDOW_MIN_SIZE, MainWindowStateKeeper } from '@/main/window/main-window-state';
-import { createWindowOpenHandler } from '@/main/window/open-handler';
+import { openInBrowser } from '@/main/window/open-in-browser';
 import { createNavigationHandler, isPermissionGiven } from '@/main/window/page-limits';
 
 import { POPUP_SIZES, POPUP_BEHAVIORS } from '@/configs/popup';
@@ -223,7 +224,6 @@ if (process.platform === 'linux') {
 
 protocol.registerSchemesAsPrivileged([{ scheme: 'local-resource', privileges: { secure: true, standard: true } }]);
 
-const handleWindowOpen = createWindowOpenHandler((url) => shell.openExternal(url));
 const handleNavigation = createNavigationHandler(BASE_URI);
 
 app.on('web-contents-created', (_, contents) => {
@@ -271,7 +271,7 @@ export function setTrayDetail(isLogin?: boolean): void {
       id: 'official-website',
       label: t('system:official-website'),
       type: 'normal',
-      click: () => void handleWindowOpen({ url: Env.get().WEBSITE_PUBLIC_URL }),
+      click: () => openInBrowser(Env.get().WEBSITE_PUBLIC_URL),
     },
     { type: 'separator' },
     {
@@ -520,39 +520,19 @@ export function getSystemLocale(): Types.Locale {
 }
 
 export async function createMainWindow(title?: string): Promise<BrowserWindow> {
-  mainWindow = new BrowserWindow({
+  mainWindow = createWindow({
     title: title || VERSION_TITLE,
     ...mainWindowState.getInitialBounds(),
-    alwaysOnTop: store.get('isAlwaysOnTop'),
     minWidth: MAIN_WINDOW_MIN_SIZE.width,
     minHeight: MAIN_WINDOW_MIN_SIZE.height,
-    thickFrame: true,
-    titleBarStyle: 'hidden',
     maximizable: true,
     resizable: true,
-    fullscreen: false,
     fullscreenable: true,
-    hasShadow: true,
-    icon: APP_ICON,
-    show: false,
-    webPreferences: {
-      devTools: IS_DEVELOPMENT,
-      webSecurity: true,
-      nodeIntegration: false,
-      contextIsolation: true,
-      preload: PRELOAD_PATH,
-      backgroundThrottling: false,
-    },
-    trafficLightPosition: { x: -100, y: -100 },
   });
 
   void loadPage(mainWindow, 'main', BASE_URI);
   mainWindowState.watch(mainWindow);
   reportMaximizedState(mainWindow);
-
-  mainWindow.on('focus', () => {
-    mainWindow?.flashFrame(false);
-  });
 
   // Alt+F4 and the taskbar do what the button in the window does. On macOS, closing its last window does not end an App.
   mainWindow.on('close', (e) => {
@@ -562,11 +542,6 @@ export async function createMainWindow(title?: string): Promise<BrowserWindow> {
     else void quitApp();
   });
 
-  mainWindow.webContents.on('did-finish-load', () => {
-    mainWindow?.webContents.navigationHistory.clear();
-  });
-
-  mainWindow.webContents.setWindowOpenHandler(handleWindowOpen);
   return mainWindow;
 }
 
@@ -609,47 +584,22 @@ export function setAlwaysOnTop(isEnabled: boolean, changedIn: WebContents): void
 }
 
 export async function createAuthWindow(title?: string): Promise<BrowserWindow> {
-  authWindow = new BrowserWindow({
+  authWindow = createWindow({
     title: title || VERSION_TITLE,
     width: 610,
     height: 450,
-    // On a lower level it would stay behind the small windows, wherever the user clicks.
-    alwaysOnTop: store.get('isAlwaysOnTop'),
-    thickFrame: true,
-    titleBarStyle: 'hidden',
     maximizable: false,
     resizable: false,
-    fullscreen: false,
     fullscreenable: false,
-    hasShadow: true,
-    icon: APP_ICON,
-    show: false,
-    webPreferences: {
-      devTools: IS_DEVELOPMENT,
-      nodeIntegration: false,
-      contextIsolation: true,
-      preload: PRELOAD_PATH,
-      backgroundThrottling: false,
-    },
-    trafficLightPosition: { x: -100, y: -100 },
   });
 
   void loadPage(authWindow, 'auth', `${BASE_URI}/auth${PAGE_EXTENSION}`);
-
-  authWindow.on('focus', () => {
-    authWindow?.flashFrame(false);
-  });
 
   authWindow.on('close', (e) => {
     e.preventDefault();
     void quitApp();
   });
 
-  authWindow.webContents.on('did-finish-load', () => {
-    authWindow?.webContents.navigationHistory.clear();
-  });
-
-  authWindow.webContents.setWindowOpenHandler(handleWindowOpen);
   return authWindow;
 }
 
@@ -689,31 +639,15 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
     }
   }
 
-  const popup = new BrowserWindow({
+  const popup = createWindow({
     title: fullTitle,
     width: size.width,
     height: size.height,
-    // On a lower level it would open behind the main window.
-    alwaysOnTop: store.get('isAlwaysOnTop'),
     minWidth: size.width,
     minHeight: size.height,
-    thickFrame: true,
-    titleBarStyle: 'hidden',
     maximizable: behavior.maximizable,
     resizable: behavior.resizable,
-    fullscreen: false,
     fullscreenable: behavior.fullscreenable,
-    hasShadow: true,
-    icon: APP_ICON,
-    show: false,
-    webPreferences: {
-      devTools: IS_DEVELOPMENT,
-      nodeIntegration: false,
-      contextIsolation: true,
-      preload: PRELOAD_PATH,
-      backgroundThrottling: false,
-    },
-    trafficLightPosition: { x: -100, y: -100 },
   });
 
   popups[id] = popup;
@@ -725,10 +659,6 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
   // Whoever enters a channel wants to type its password at once.
   void showOnceDrawn(popup, type === 'channelPassword');
 
-  popups[id].on('focus', () => {
-    popups[id].flashFrame(false);
-  });
-
   popups[id].on('close', (e) => {
     e.preventDefault();
     popups[id].destroy();
@@ -736,12 +666,6 @@ export async function createPopup(type: Types.PopupType, id: string, initialData
   });
 
   reportMaximizedState(popups[id]);
-
-  popups[id].webContents.on('did-finish-load', () => {
-    popups[id]?.webContents.navigationHistory.clear();
-  });
-
-  popups[id].webContents.setWindowOpenHandler(handleWindowOpen);
   return popups[id];
 }
 

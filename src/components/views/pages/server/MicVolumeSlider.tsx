@@ -54,7 +54,7 @@ const MicVolumeSlider = React.memo(() => {
   return (
     <div className="relative flex items-center">
       <div
-        className={`peer relative w-[20px] h-[20px] cursor-pointer before:absolute before:top-px before:left-[2px] before:w-[16px] before:h-[18px] before:content-[''] before:bg-[url('/channel/Mic.png')] after:absolute after:top-px after:left-[2px] after:w-[16px] after:h-[18px] after:content-[''] after:bg-[url('/channel/Mic.png')] after:bg-position-[-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
+        className={`peer relative w-[20px] h-[20px] before:absolute before:top-px before:left-[2px] before:w-[16px] before:h-[18px] before:content-[''] before:bg-[url('/channel/Mic.png')] after:absolute after:top-px after:left-[2px] after:w-[16px] after:h-[18px] after:content-[''] after:bg-[url('/channel/Mic.png')] after:bg-position-[-16px_0] ${isMicMuted ? 'after:opacity-100' : 'after:opacity-0'}`}
       />
       <div className="volume-box absolute bottom-0 -left-[4px] z-10000 hidden flex-col items-center justify-between w-[28px] h-[136px] pt-[4px] pb-[2px] peer-hover:flex hover:flex">
         <input

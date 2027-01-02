@@ -4,8 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 
 const read = (path) => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
-const CONFIGS = ['electron-builder.json', 'electron-builder-dev.json'];
-const { include } = JSON.parse(read(CONFIGS[0])).nsis;
+const { include } = JSON.parse(read('electron-builder.json')).nsis;
 
 const lines = read(include)
   .split('\n')
@@ -67,10 +66,6 @@ function uninstall({ folder = X64, isUpdated = false, user = {}, admin = {} }) {
 }
 
 const entry = (folder) => ({ [PROTOCOL]: 'URL:ricecall', [COMMAND]: commandOf(folder) });
-
-test('both kinds of installer have the file', () => {
-  for (const config of CONFIGS) assert.equal(JSON.parse(read(config)).nsis.include, include);
-});
 
 test('the file removes the link that the App registers', () => {
   assert.match(read('src/main/electron.ts'), /setAsDefaultProtocolClient\('ricecall'/);
