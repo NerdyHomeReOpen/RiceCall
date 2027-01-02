@@ -109,8 +109,14 @@ const SocketManager: React.FC = React.memo(() => {
     userRef.current = user;
   }, [user]);
 
+  // Also after a list that was read again: nothing else tells of the friends who came online while the connection was lost. In the first list after a login nobody was offline before.
   useEffect(() => {
+    const offlineIds = new Set(friendsRef.current.filter(({ status }) => status === 'offline').map(({ userId }) => userId));
     friendsRef.current = friends;
+
+    for (const friend of friends) {
+      if (friend.properties.notifyOnline && friend.status !== 'offline' && offlineIds.has(friend.userId)) showFriendOnline(friend);
+    }
   }, [friends]);
 
   useEffect(() => {
@@ -322,12 +328,6 @@ const SocketManager: React.FC = React.memo(() => {
 
         return activities;
       }, []);
-
-      for (const { targetId, update } of args) {
-        const friend = friendsRef.current.find(({ userId }) => userId === targetId);
-        const isComingOnline = friend?.status === 'offline' && !!update.status && update.status !== 'offline';
-        if (isComingOnline && friend.properties.notifyOnline) showFriendOnline(friend);
-      }
 
       syncs.friendActivities.update(Store.addFriendActivities(newActivities), Store.addMissingFriendActivities(newActivities));
       syncs.friends.update(Store.updateFriends(args));
