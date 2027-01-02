@@ -17,7 +17,10 @@ const MessageBody: React.FC<MessageBodyProps> = React.memo(({ message }) => {
 
   const content = message.content
     .split(' ')
-    .map((word) => (ALLOWED_MESSAGE_KEYS.includes(word) ? t(word) : word))
+    .map((word) => {
+      const key = ALLOWED_MESSAGE_KEYS.find((allowedKey) => allowedKey === word);
+      return key ? t(key) : word;
+    })
     .join(' ');
 
   return (

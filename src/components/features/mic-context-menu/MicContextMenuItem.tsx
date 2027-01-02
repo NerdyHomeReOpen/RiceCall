@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
@@ -12,7 +11,6 @@ interface MicContextMenuItemProps {
 }
 
 const MicContextMenuItem: React.FC<MicContextMenuItemProps> = React.memo(({ direction, item, onClose }) => {
-  const { t } = useTranslation();
   const [subMenu, setSubMenu] = useState<React.ReactNode>(null);
 
   const handleClick = () => {
@@ -41,7 +39,7 @@ const MicContextMenuItem: React.FC<MicContextMenuItemProps> = React.memo(({ dire
       onMouseEnter={handleMouseEnter}
       onMouseLeave={handleMouseLeave}
     >
-      {item.isLabelLiteral ? item.label : t(item.label)}
+      {item.label}
       {item.hasSubmenu && subMenu}
     </div>
   );

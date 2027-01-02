@@ -71,9 +71,8 @@ export type SystemSettings = {
 
 export type ContextMenuItem = {
   id: string;
+  // The text that is shown, which whoever builds the menu translates.
   label: string;
-  // The label is a translation key unless this is set, for a name that a user chose.
-  isLabelLiteral?: boolean;
   isShown?: boolean;
   isDisabled?: boolean;
   hasSubmenu?: boolean;
@@ -92,7 +91,7 @@ export type TextFieldMenuState = { x: number; y: number; canCut: boolean; canCop
 
 export type NotificationMenuItem = {
   id: string;
-  label: 'no-unread-notify' | 'friend-verification' | 'member-invitation';
+  label: string;
   isShown?: boolean;
   isDisabled?: boolean;
   icon?: 'friend';

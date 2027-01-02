@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import { test } from 'node:test';
+import i18next from 'i18next';
 import { act, createElement } from 'react';
 
 import { Node, document } from './dom-stubs.mjs';
@@ -48,6 +49,10 @@ const { settle, toOpenData } = await import('./window-records.mjs');
 const { Permission } = await import('@/types');
 const { Guest, Member, ChannelMod, ChannelAdmin, ServerAdmin, ServerOwner } = Permission;
 const MANAGEMENT = 'member-management';
+
+// Every text is its own key.
+await i18next.init({ lng: 'cimode' });
+
 const textOf = (node) => node.childNodes.map(textOf).join('') || node.nodeValue || node.textContent || '';
 const hasClass = (node, name) => node.attributes?.class?.split(' ').includes(name);
 const findAll = (root, matches) => [...(matches(root) ? [root] : []), ...root.childNodes.flatMap((node) => findAll(node, matches))];

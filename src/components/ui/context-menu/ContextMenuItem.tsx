@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
 import type * as Types from '@/types';
 
@@ -14,8 +13,6 @@ interface ContextMenuItemProps {
 }
 
 const ContextMenuItem: React.FC<ContextMenuItemProps> = React.memo(({ children, item, onClose, onMouseEnter, onMouseLeave }) => {
-  const { t } = useTranslation();
-
   const handleClick = () => {
     if (item.isDisabled) return;
     item.onClick?.();
@@ -32,7 +29,7 @@ const ContextMenuItem: React.FC<ContextMenuItemProps> = React.memo(({ children, 
       onMouseEnter={(e) => onMouseEnter(e.currentTarget)}
       onMouseLeave={onMouseLeave}
     >
-      {item.isLabelLiteral ? item.label : t(item.label)}
+      {item.label}
       {children}
     </div>
   );

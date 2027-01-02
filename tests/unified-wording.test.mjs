@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import i18next from 'i18next';
 
 import { actions, calls, getDefaultUser, openWindow, store } from './window-stubs.mjs';
 
@@ -8,9 +7,6 @@ const { unblockMemberFromServer, unblockUser } = await import('@/actions');
 const { POPUP_TITLE_KEYS } = await import('@/configs/popup');
 const { BLOCK_MEMBER_MANAGEMENT_TABLE_FIELDS, MEMBER_APPLICATION_MANAGEMENT_TABLE_FIELDS, MEMBER_MANAGEMENT_TABLE_FIELDS } = await import('@/constants');
 const { ContextMenu } = await import('@/utils/context-menu');
-
-await i18next.init({ lng: 'cimode' });
-
 const member = (userId) => ({ ...getDefaultUser({ userId, name: userId }), properties: { serverId: 'server', nickname: '', effectivePermissionLevel: 2 } });
 
 test('the window of a nickname asks for the own one in another way than for the one of a member', async (t) => {

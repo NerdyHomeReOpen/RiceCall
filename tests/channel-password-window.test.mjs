@@ -1,14 +1,10 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import i18next from 'i18next';
 
 import { document } from './dom-stubs.mjs';
 import { calls, openWindow } from './window-stubs.mjs';
 
 const { connectChannel } = await import('@/actions');
-
-await i18next.init({ lng: 'cimode' });
-
 const FIELD = 'channel-password';
 const openPassword = (t) => openWindow(t, 'channelPassword', { channelName: 'Quiet room' });
 
