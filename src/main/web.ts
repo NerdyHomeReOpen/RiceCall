@@ -112,7 +112,7 @@ export function getSettings(): Types.SystemSettings {
     speakingMode: store.get('speakingMode'),
     defaultSpeakingKey: store.get('defaultSpeakingKey'),
     disableMessageHistory: store.get('disableMessageHistory'),
-    hotKeyOpenMainWindow: store.get('hotKeyOpenMainWindow'),
+    hotKeyOpenMainWindow: '',
     hotKeyScreenshot: store.get('hotKeyScreenshot'),
     hotKeyIncreaseVolume: store.get('hotKeyIncreaseVolume'),
     hotKeyDecreaseVolume: store.get('hotKeyDecreaseVolume'),

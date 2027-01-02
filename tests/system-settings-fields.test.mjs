@@ -3,9 +3,12 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { act, createElement } from 'react';
 
-import { openWindow, textOf } from './window-stubs.mjs';
+import { draw, openWindow, textOf } from './window-stubs.mjs';
 
+const { default: HotKeySettingPage } = await import('@/components/views/popups/system-setting/HotKeySettingPage');
 const { default: SoundPlayerProvider } = await import('@/providers/SoundPlayer');
+const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Electron/39.0.0';
+const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Electron/39.0.0';
 
 const SOUNDS = [
   'isEnterVoiceChannelSoundEnabled',
@@ -28,6 +31,12 @@ const HOT_KEYS = {
 const device = (kind, deviceId, label) => ({ kind, deviceId, label });
 const HEADSET = [device('audioinput', 'headset-in', 'Headset'), device('audiooutput', 'headset-out', 'Headset')];
 const BUILT_IN = [device('audioinput', 'built-in-in', 'Built-in microphone'), device('audiooutput', 'built-in-out', 'Built-in speaker')];
+
+function useUserAgent(t, userAgent) {
+  const before = navigator.userAgent;
+  navigator.userAgent = userAgent;
+  t.after(() => (navigator.userAgent = before));
+}
 
 // Opens the window with these settings. `saved` has what the save button wrote.
 async function openSettings(t, settings = {}, devices = BUILT_IN) {
@@ -140,6 +149,71 @@ test('a key that another one has is refused, and an empty one never is', async (
   assert.deepEqual(await page.saved(), { hotKeyIncreaseVolume: '' });
 });
 
+test('the hot key for the main window is refused when no program could type it any more, with the reason', async (t) => {
+  const page = await openSettings(t, { hotKeyOpenMainWindow: '' });
+  await page.click(page.field('hot-key-open-main-window'));
+
+  for (const [key, held] of [
+    ['k', {}],
+    ['K', { shiftKey: true }],
+    ['Home', {}],
+  ]) {
+    await page.press(key, held);
+    assert.equal(page.withText('hot-key-modifier-required').length, 1);
+  }
+
+  await page.press('k', { ctrlKey: true });
+  assert.equal(page.withText('hot-key-modifier-required').length, 0);
+  assert.deepEqual(await page.saved(), { hotKeyOpenMainWindow: 'Ctrl+k' });
+});
+
+for (const [key, hotKey] of [
+  ['F9', 'F9'],
+  ['Escape', 'F1'],
+  ['Backspace', ''],
+]) {
+  test(`${key} sets the hot key for the main window to ${hotKey || 'none'}`, async (t) => {
+    const page = await openSettings(t, { hotKeyOpenMainWindow: 'Ctrl+k' });
+    await page.click(page.field('hot-key-open-main-window'));
+    await page.press(key);
+    assert.equal(page.withText('hot-key-modifier-required').length, 0);
+    assert.deepEqual(await page.saved(), { hotKeyOpenMainWindow: hotKey });
+  });
+}
+
+for (const [name, userAgent, hotKey] of [
+  ['macOS has', MAC, 'Cmd+k'],
+  ['Windows does not have', WINDOWS, undefined],
+]) {
+  test(`${name} a hot key for the main window with Cmd`, async (t) => {
+    useUserAgent(t, userAgent);
+    const page = await openSettings(t, { hotKeyOpenMainWindow: '' });
+    await page.click(page.field('hot-key-open-main-window'));
+    await page.press('k', { metaKey: true });
+    assert.equal(page.withText('hot-key-modifier-required').length, hotKey ? 0 : 1);
+    assert.equal((await page.saved()).hotKeyOpenMainWindow, hotKey);
+  });
+}
+
+test('any other hot key works only in the App, so a key alone is fine', async (t) => {
+  const page = await openSettings(t);
+  await page.click(page.field('hot-key-increase-volume'));
+  await page.press('k');
+  assert.deepEqual(await page.saved(), { hotKeyIncreaseVolume: 'k' });
+});
+
+for (const [name, userAgent, isShown] of [
+  ['the desktop App', 'Electron', true],
+  ['the web version', 'Chrome', false],
+]) {
+  test(`${name} ${isShown ? 'has' : 'does not have'} the hot key for the main window`, async (t) => {
+    useUserAgent(t, userAgent);
+    const page = await draw(t, createElement(HotKeySettingPage, { isVisible: true, systemSettings: HOT_KEYS, onSystemSettingsChange: () => {} }));
+    assert.equal(!!page.field('hot-key-open-main-window'), isShown);
+    assert.ok(page.field('hot-key-increase-volume'));
+  });
+}
+
 for (const [held, key, name] of [
   [{ metaKey: true }, 'k', 'Cmd+k'],
   [{ ctrlKey: true, shiftKey: true }, 'K', 'Ctrl+Shift+k'],
@@ -166,9 +240,6 @@ test('with all sounds off, the state of a single one cannot be changed', async (
   assert.deepEqual(await page.saved(), { disableAllSoundEffect: false });
 });
 
-const MAC = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Electron/39.0.0';
-const WINDOWS = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Electron/39.0.0';
-
 // With Option held, macOS gives the character that the key types then, and none at all for some keys. On Windows nothing may change, also not for the characters that AltGr types.
 for (const [userAgent, press, name] of [
   [MAC, { key: '√', code: 'KeyV', altKey: true }, 'Alt+v'],
@@ -188,9 +259,7 @@ for (const [userAgent, press, name] of [
   [WINDOWS, { key: ' ', code: 'Space', altKey: true }, 'Alt+Space'],
 ]) {
   test(`${userAgent === MAC ? 'macOS' : 'Windows'}: ${JSON.stringify(press)} is the hot key ${name}`, async (t) => {
-    const before = navigator.userAgent;
-    navigator.userAgent = userAgent;
-    t.after(() => (navigator.userAgent = before));
+    useUserAgent(t, userAgent);
     const { toHotKey } = await import('@/utils/hot-key');
     assert.equal(toHotKey({ ctrlKey: false, shiftKey: false, altKey: false, metaKey: false, ...press }), name);
   });

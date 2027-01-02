@@ -5,7 +5,8 @@ import { registerHooks } from 'node:module';
 import { readHandshake } from './handshake-stub.mjs';
 
 const STUBS = {
-  'electron': 'export const { app, BrowserWindow, clipboard, dialog, ipcMain, Menu, nativeImage, net, protocol, safeStorage, screen, session, shell, Tray } = globalThis.mainProcessStubs.electron;',
+  'electron':
+    'export const { app, BrowserWindow, clipboard, dialog, globalShortcut, ipcMain, Menu, nativeImage, net, protocol, safeStorage, screen, session, shell, Tray } = globalThis.mainProcessStubs.electron;',
   'electron-updater': 'export default { autoUpdater: globalThis.mainProcessStubs.autoUpdater };',
   'electron-serve': "export default () => async (window) => void (await window.loadURL('app://-'));",
   'electron-store': 'export default globalThis.mainProcessStubs.Store;',
@@ -30,6 +31,7 @@ registerHooks({
 });
 
 export const SOCKET_RECONNECT_DELAY_MS = 1000;
+const ACCELERATOR = /^((Ctrl|Shift|Alt|Cmd)\+)*([!-*,-~]|F\d+|Plus|Space|Tab|Enter|Delete|Insert|Home|End|PageUp|PageDown|Up|Down|Left|Right)$/;
 const noop = () => {};
 
 const settle = async () => {
@@ -53,7 +55,7 @@ export const screen = {
   getDisplayMatching: ({ x, width }) => ({ workArea: screen.workAreas.find((area) => x < area.x + area.width && x + width > area.x) ?? screen.workAreas[0] }),
 };
 
-function createElectron(record, folder, lastAccount, isShownInFront) {
+function createElectron(record, folder, lastAccount, isShownInFront, takenShortcuts) {
   const windows = new Set();
 
   // From the back to the front, whatever the level. A new window is in front of the older ones.
@@ -127,12 +129,13 @@ function createElectron(record, folder, lastAccount, isShownInFront) {
       this.loaded.push(url);
     }
 
+    static focused = null;
     static getAllWindows = () => [...windows];
 
     // What the user sees, from the front to the back.
     static getShownWindows = () =>
       stack
-        .filter((window) => windows.has(window) && window.isShown)
+        .filter((window) => windows.has(window) && window.isVisible())
         .reverse()
         .sort((a, b) => Number(b.isOnTop) - Number(a.isOnTop));
 
@@ -140,8 +143,13 @@ function createElectron(record, folder, lastAccount, isShownInFront) {
 
     show = () => {
       putInFront(this);
+      this.isIconic = false;
+      Window.focused = this;
       this.showInactive();
     };
+
+    // Electron can still give the focus to a window that was hidden or minimized since.
+    isFocused = () => Window.focused === this;
 
     // Without the focus a window appears where it is among the others, on macOS in front of them.
     showInactive = () => {
@@ -159,7 +167,7 @@ function createElectron(record, folder, lastAccount, isShownInFront) {
     };
 
     hide = () => void (this.isShown = false);
-    isVisible = () => this.isShown;
+    isVisible = () => this.isShown && !this.isIconic;
     isMinimized = () => this.isIconic;
     getNormalBounds = () => this.bounds;
     setBounds = (bounds) => void (this.bounds = bounds);
@@ -255,10 +263,25 @@ function createElectron(record, folder, lastAccount, isShownInFront) {
     destroy = () => void (Tray.current = null);
   }
 
+  // The names as Electron 39 knows them: it refuses a key that is taken already, and throws for a name that it does not know.
+  const shortcuts = new Map();
+
+  const globalShortcut = {
+    register: (accelerator, onPress) => {
+      if (!ACCELERATOR.test(accelerator)) throw new TypeError(`Error processing argument at index 0, conversion failure from ${accelerator}`);
+      if (shortcuts.has(accelerator) || takenShortcuts.includes(accelerator)) return false;
+      shortcuts.set(accelerator, onPress);
+      return true;
+    },
+    unregisterAll: () => shortcuts.clear(),
+  };
+
   return {
     app,
     BrowserWindow: Window,
     clipboard,
+    globalShortcut,
+    shortcuts,
     openedLinks,
     invokeHandlers,
     ipcMain: Object.assign(new EventEmitter(), { handle: (channel, handler) => void invokeHandlers.set(channel, handler) }),
@@ -285,7 +308,7 @@ function createElectron(record, folder, lastAccount, isShownInFront) {
 
 let starts = 0;
 
-// Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files, isPackaged is true for the installed App, isShownInFront is true where a window that appears without the focus comes in front of the others, as on macOS.
+// Starts the App with a user who is logged in. server and discord decide whether each of them answers, isPageListening is false while the page of the main window still loads, stored is what the last run left in the settings, folder is where the App keeps its files, isPackaged is true for the installed App, isShownInFront is true where a window that appears without the focus comes in front of the others, as on macOS, takenShortcuts are the keys that another program has.
 export async function startApp(
   t,
   {
@@ -301,6 +324,7 @@ export async function startApp(
     isPackaged = false,
     lastAccount = null,
     isShownInFront = false,
+    takenShortcuts = [],
     fetch = async () => Response.json({}),
   } = {},
 ) {
@@ -315,7 +339,7 @@ export async function startApp(
   const events = [];
   const record = (event) => void events.push(event);
   Object.assign(screen, { workAreas, pixelRatio });
-  const electron = createElectron(record, folder, lastAccount, isShownInFront);
+  const electron = createElectron(record, folder, lastAccount, isShownInFront, takenShortcuts);
   electron.app.isPackaged = isPackaged;
   const handshakes = [];
 
@@ -439,6 +463,7 @@ export async function startApp(
     requestHandlers: electron.requestHandlers,
     permissions: electron.permissions,
     clipboard: electron.clipboard,
+    shortcuts: electron.shortcuts,
     dialog: electron.dialog,
     openedLinks: electron.openedLinks,
     // The page of a small window says that it has drawn its layout.
