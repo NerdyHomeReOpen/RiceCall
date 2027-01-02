@@ -8,12 +8,11 @@ const { join } = require('node:path');
 const sharp = require('sharp');
 const RESOURCES = join(__dirname, '../resources');
 
-// The size and its scale on the display.
+// The size and its scale on the display. Without 32 at 2, macOS 26 puts its grey frame around the icon in every size; with it, the ones from 36 to 64 pixels have none.
 const MAC_SIZES = [
   [16, 1],
   [16, 2],
   [32, 1],
-  [32, 2],
   [128, 1],
   [128, 2],
   [256, 1],

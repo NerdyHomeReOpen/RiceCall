@@ -6,8 +6,8 @@ import sharp from 'sharp';
 
 const read = (name) => readFileSync(new URL(`../resources/${name}`, import.meta.url));
 
-// The types that Apple gives the sizes: two with 16 and 32 pixels, and the same for a Retina display.
-const MAC_SIZES = { ic04: 16, ic05: 32, ic07: 128, ic08: 256, ic11: 32, ic12: 64, ic13: 256 };
+// The types that Apple gives the sizes. ic12, the one of 64 pixels, would take the frame of macOS 26 away from some sizes.
+const MAC_SIZES = { ic04: 16, ic05: 32, ic07: 128, ic08: 256, ic11: 32, ic13: 256 };
 
 // How far the picture is from the large one in the same size, 0 to 255 for a channel. Colours that nobody sees do not count.
 async function getDistance(pixels, size) {
@@ -16,7 +16,7 @@ async function getDistance(pixels, size) {
   return expected.reduce((sum, _, index) => sum + Math.abs(getSeen(expected, index) - getSeen(pixels, index)), 0) / expected.length;
 }
 
-test('the icon for macOS is a real icns file with every size up to the one of the picture', async () => {
+test('the icon for macOS is a real icns file with the sizes up to the one of the picture', async () => {
   const file = read('icon.icns');
   assert.equal(file.toString('latin1', 0, 4), 'icns');
   assert.equal(file.readUInt32BE(4), file.length);
