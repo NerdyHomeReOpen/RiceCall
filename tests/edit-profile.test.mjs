@@ -37,6 +37,10 @@ async function editProfile(t, saved = {}, now = NOW) {
         select(name).value = String(value);
         select(name).dispatch('change');
       }),
+    offered: (name) =>
+      select(name)
+        .options.filter((option) => !('hidden' in option.attributes))
+        .map((option) => option.value),
     chosen: (name) => select(name).options.find((option) => option.selected)?.value,
     birthDate: () => ['birthYear', 'birthMonth', 'birthDay'].map((name) => Number(field(name).options.find((option) => option.selected)?.value)),
     // The empty one is always the first.
@@ -178,6 +182,7 @@ test('a profile without a country can be confirmed once one is chosen', async (t
 test('a country that has not been chosen does not look chosen', async (t) => {
   const profile = await editProfile(t, { country: '' });
   assert.equal(profile.chosen('country'), '');
+  assert.deepEqual(profile.offered('country'), COUNTRIES);
   await profile.choose('country', COUNTRIES[0]);
   assert.deepEqual([profile.chosen('country'), profile.canConfirm()], [COUNTRIES[0], true]);
 });
@@ -308,4 +313,41 @@ test('a click on the account copies what is written there', async (t) => {
   const profile = await editProfile(t, { displayId: 'somebody01' });
   await profile.click(profile.withText('@somebody01')[0]);
   assert.deepEqual(copied, ['somebody01']);
+});
+
+// Answers the question for the countries in this way, and counts how often it was asked.
+function answerCountries(t, answers) {
+  const { fetchCountries } = window.ipcRenderer;
+  const asked = { count: 0 };
+  window.ipcRenderer.fetchCountries = () => answers[asked.count++];
+  t.after(() => void (window.ipcRenderer.fetchCountries = fetchCountries));
+  return asked;
+}
+
+const FAILED = Promise.resolve({ ok: false, error: { status: 0, message: 'message:connect-server-failed' } });
+
+for (const [name, answer] of [
+  ['could not be read', FAILED],
+  ['is not there yet', new Promise(() => {})],
+]) {
+  test(`while the list of countries ${name}, the country is shown and everything else can be saved`, async (t) => {
+    answerCountries(t, [answer]);
+    const profile = await editProfile(t);
+    assert.equal(profile.chosen('country'), 'taiwan');
+    await profile.write('name', 'Somebody else');
+    await profile.click('confirm');
+    assert.deepEqual(profile.sent(), [{ name: 'Somebody else' }]);
+  });
+}
+
+test('a list of countries that could not be read is read again with the next "edit", and then no more', async (t) => {
+  const asked = answerCountries(t, [FAILED, Promise.resolve({ ok: true, data: COUNTRIES })]);
+  const profile = await editProfile(t);
+  await profile.click('cancel');
+  await profile.click('edit-profile');
+  await profile.choose('country', 'japan');
+  await profile.click('confirm');
+  assert.deepEqual(profile.sent(), [{ country: 'japan' }]);
+  await profile.click('edit-profile');
+  assert.deepEqual([asked.count, profile.chosen('country')], [2, 'japan']);
 });

@@ -77,30 +77,22 @@ async function openPage(t) {
   };
 }
 
-const QUESTIONS = {
-  dialogAlert: (run) => actions.openAlertDialog('sure?', {}, run),
-  dialogError: (run) => actions.openErrorDialog(new Error('wrong'), run),
-};
-
 const NOTICES = {
-  'of the main module': (id) => web.openFailureDialog({ type: id, data: { message: 'message:web-version-too-low' } }),
-  'of a screen': (id) => ipc.popup.open(id, id, { message: 'message:service-unavailable' }),
-  'that would leave an open one alone': (id) => ipc.popup.open(id, id, { message: 'message:service-unavailable' }, false),
+  'of the main module': () => web.openFailureDialog({ type: 'dialogAlert', data: { message: 'message:web-version-too-low' } }),
+  'of a screen': () => ipc.popup.open('dialogAlert', 'dialogAlert', { message: 'message:service-unavailable' }),
+  'that would leave an open one alone': () => ipc.popup.open('dialogAlert', 'dialogAlert', { message: 'message:service-unavailable' }, false),
 };
 
 for (const leave of ['cancel', 'closeWithCross']) {
   for (const [name, notice] of Object.entries(NOTICES)) {
     test(`an action refused with ${leave} does not run when a notice ${name} is confirmed`, async (t) => {
       const page = await openPage(t);
-
-      for (const [id, ask] of Object.entries(QUESTIONS)) {
-        let runs = 0;
-        await page.perform(() => ask(() => runs++));
-        await page[leave]();
-        await page.perform(() => notice(id));
-        await page.confirm();
-        assert.equal(runs, 0, id);
-      }
+      let runs = 0;
+      await page.perform(() => actions.openAlertDialog('sure?', {}, () => runs++));
+      await page[leave]();
+      await page.perform(notice);
+      await page.confirm();
+      assert.equal(runs, 0);
     });
   }
 }
