@@ -46,7 +46,6 @@ export const useChannelContextMenu = ({
   const canKickChannelMembersFromServer = movableChannelMemberIds.length > 0 && permissionLevel >= Permission.Staff;
   const canKickAllMembersFromServer = movableServerMemberIds.length > 0 && permissionLevel >= Permission.Staff;
   const canSetReceptionLobby = !isReceptionLobby && permissionLevel >= Permission.ServerAdmin;
-  const canSetNavigationChannel = permissionLevel >= Permission.ServerAdmin;
 
   const buildContextMenu = useCallback(
     () =>
@@ -68,7 +67,8 @@ export const useChannelContextMenu = ({
         .addSetReceptionLobbyOption({ isShown: canSetReceptionLobby, isDisabled: isPrivateChannel || isReadonlyChannel }, () =>
           editServer(currentServer.serverId, { receptionLobbyId: channel.channelId }),
         )
-        .addSetNavigationChannelOption({ isShown: canSetNavigationChannel })
+        // Kept for the navigation of a server, which the App does not have yet.
+        .addSetNavigationChannelOption({ isShown: false })
         .build(),
     [
       user,
@@ -91,7 +91,6 @@ export const useChannelContextMenu = ({
       canKickChannelMembersFromServer,
       canKickAllMembersFromServer,
       canSetReceptionLobby,
-      canSetNavigationChannel,
     ],
   );
 

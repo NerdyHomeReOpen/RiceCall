@@ -1,7 +1,7 @@
 import path from 'path';
 import { spawn } from 'child_process';
 import type { WebContents } from 'electron';
-import { app, BrowserWindow, ipcMain, shell, protocol, nativeImage, Menu, Tray, net, session } from 'electron';
+import { app, BrowserWindow, globalShortcut, ipcMain, shell, protocol, nativeImage, Menu, Tray, net, session } from 'electron';
 import { pathToFileURL } from 'url';
 import type { ProgressInfo, UpdateInfo } from 'electron-updater';
 import ElectronUpdater from 'electron-updater';
@@ -17,6 +17,7 @@ import { pickLocale } from '@/shared/locales';
 
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
+import { isGlobalHotKey, toAccelerator } from '@/utils/hot-key';
 import { getTokenUserId } from '@/utils/token';
 
 import { getToken } from '@/api';
@@ -77,6 +78,9 @@ const PAGE_EXTENSION = app.isPackaged || !IS_DEVELOPMENT ? '.html' : '';
 export const APP_ICON = getIconPath('icon');
 const QUIT_TIMEOUT_MS = 2000;
 
+// Windows and Linux repeat a hot key that is held, by default from half a second on, and Electron has no way to turn that off.
+const HOT_KEY_REPEAT_MS = 600;
+
 export const APP_TRAY_ICON = {
   gray: getIconPath('tray_gray'),
   normal: getIconPath('tray'),
@@ -90,6 +94,7 @@ let _isLogin: boolean = false;
 let _isQuitting: boolean = false;
 let _isUpdateNotified: boolean = false;
 let _updateCheckInterval: NodeJS.Timeout | null = null;
+let _lastHotKeyAt: number = 0;
 
 function getIconPath(name: string): string {
   if (IS_DEVELOPMENT) return path.join(app.getAppPath(), '..', '..', 'resources', `${name}.ico`);
@@ -128,10 +133,42 @@ function openAppWindow() {
   else authWindow?.show();
 }
 
+function toggleMainWindow(): void {
+  const isRepeated = Date.now() - _lastHotKeyAt < HOT_KEY_REPEAT_MS;
+  _lastHotKeyAt = Date.now();
+  if (isRepeated) return;
+
+  // A window that is hidden or minimized can still have the focus.
+  if (mainWindow?.isFocused() && mainWindow.isVisible()) mainWindow.minimize();
+  else openAppWindow();
+}
+
+// Older versions saved any key here, also one that every program needs for typing.
+export function getMainWindowHotKey(): string {
+  const hotKey = store.get('hotKeyOpenMainWindow');
+  return isGlobalHotKey(hotKey) ? hotKey : '';
+}
+
+export function registerMainWindowHotKey(): void {
+  globalShortcut.unregisterAll();
+  const hotKey = getMainWindowHotKey();
+  if (!hotKey) return;
+
+  // Electron throws for a key that it has no name for.
+  try {
+    const isRegistered = globalShortcut.register(toAccelerator(hotKey), toggleMainWindow);
+    if (!isRegistered) new Logger('SYSTEM').warn(`Registering the hot key ${hotKey} failed: another program uses it`);
+  } catch (e) {
+    const errorMessage = e instanceof Error ? e.message : String(e);
+    new Logger('SYSTEM').warn(`Registering the hot key ${hotKey} failed: ${errorMessage}`);
+  }
+}
+
 // Every way out ends here: Electron's exit skips before-quit, and without a goodbye the user stays online until Main Service gives up on the connection.
 export async function quitApp(): Promise<void> {
   if (_isQuitting) return;
   _isQuitting = true;
+  globalShortcut.unregisterAll();
   mainWindowState.save();
 
   try {
@@ -453,7 +490,7 @@ export function getSettings(): Types.SystemSettings {
     speakingMode: store.get('speakingMode'),
     defaultSpeakingKey: store.get('defaultSpeakingKey'),
     disableMessageHistory: store.get('disableMessageHistory'),
-    hotKeyOpenMainWindow: store.get('hotKeyOpenMainWindow'),
+    hotKeyOpenMainWindow: getMainWindowHotKey(),
     hotKeyScreenshot: store.get('hotKeyScreenshot'),
     hotKeyIncreaseVolume: store.get('hotKeyIncreaseVolume'),
     hotKeyDecreaseVolume: store.get('hotKeyDecreaseVolume'),
@@ -732,6 +769,7 @@ export function openApp(): void {
   if (!store.get('isDisclaimerHidden')) void openAboutUs();
   createAuthWindow().then((authWindow) => authWindow.showInactive());
   createMainWindow().then((mainWindow) => mainWindow.hide());
+  registerMainWindowHotKey();
   void openLogin();
 
   // The startup check turns automatic download off for itself; checks from here on download in the background.

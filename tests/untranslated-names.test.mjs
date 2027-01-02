@@ -222,7 +222,7 @@ test('the title bar and the button of a minimised popup do not translate the tit
 const fieldOf = (container, name) => container.find((node) => node.attributes?.name === name || node.name === name);
 
 const PLACES = {
-  'the channel list': { open: (t, shown) => show(t, createElement(ChannelTab, { channel: shown })) },
+  'the channel list': { open: (t, shown) => show(t, createElement(ChannelTab, { channel: shown, initialViewMode: 'users' })) },
   'the current channel': { open: (t) => show(t, createElement(ServerPageSidebar)) },
   'the channel events': { open: (t) => VERSIONS.web(t, 'channelEvent', {}) },
   'the channel setting': {
