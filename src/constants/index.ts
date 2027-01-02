@@ -83,6 +83,10 @@ export const FONT_LIST: ({ label: string; value: string } | { translationKey: st
 export const CONNECT_SERVER_FAILURE: ApiFailure = { status: 0, message: 'message:connect-server-failed' };
 export const SHAKE_COOLDOWN = 3 * 1000;
 export const MAX_BROADCAST_LENGTH = 300;
+
+// Main Service refuses a longer search for groups or users.
+export const SEARCH_QUERY_MAX_LENGTH = 100;
+
 export const ALLOWED_MESSAGE_KEYS = ['guest-send-an-external-link', 'message:send-shake-window', 'message:receive-shake-window'];
 export const STATUS_OPTIONS: Types.User['status'][] = ['online', 'dnd', 'idle', 'gn'];
 

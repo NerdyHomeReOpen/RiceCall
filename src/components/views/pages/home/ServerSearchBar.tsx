@@ -13,6 +13,8 @@ import { useAppSelector } from '@/hooks/useStore';
 import { findServerByDisplayId } from '@/utils/find-server';
 import { showFailure } from '@/utils/show-failure';
 
+import { SEARCH_QUERY_MAX_LENGTH } from '@/constants';
+
 import SearchResultItem from './SearchResultItem';
 
 const ServerSearchBar: React.FC = React.memo(() => {
@@ -31,15 +33,17 @@ const ServerSearchBar: React.FC = React.memo(() => {
   const [relatedResults, setRelatedResults] = useState<Types.Server[]>([]);
   const hasResults = !!exactMatch || !!personalResults.length || !!relatedResults.length;
 
-  const searchServers = (query: string, isSilent: boolean = false) => {
+  const searchServers = (text: string, isSilent: boolean = false) => {
+    const query = text.trim();
+
     if (!query) {
-      clearSearchState(true);
+      clearSearchState();
       return;
     }
 
     ipc.api.searchServer({ query }).then((result) => {
       // The user has since typed something else, cleared the box or clicked away, which clears it.
-      if (inputRef.current?.value !== query) return;
+      if (inputRef.current?.value.trim() !== query) return;
 
       clearSearchState();
 
@@ -82,7 +86,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
     searchTimerRef.current = setTimeout(() => {
       canSearchRef.current = true;
 
-      if (queryRef.current !== inputRef.current?.value) {
+      if (queryRef.current !== inputRef.current?.value.trim()) {
         searchServers(inputRef.current?.value || '');
       }
     }, 500);
@@ -119,7 +123,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
     if (e.key !== 'Enter' || e.nativeEvent.isComposing || !exactMatch) return;
 
     // The results of an earlier search stay until the next ones are there.
-    const isStillWanted = findServerByDisplayId([exactMatch], e.currentTarget.value) !== null;
+    const isStillWanted = findServerByDisplayId([exactMatch], e.currentTarget.value.trim()) !== null;
 
     if (isStillWanted) handleServerSelect(exactMatch);
   };
@@ -146,6 +150,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
         <div className="h-0 px-[3px] overflow-hidden whitespace-nowrap invisible">{t('search-server-placeholder')}</div>
         <input
           ref={inputRef}
+          maxLength={SEARCH_QUERY_MAX_LENGTH}
           placeholder={t('search-server-placeholder')}
           className="block w-0 min-w-full h-[20px] px-[3px] text-text-server-search placeholder:text-text-server-search"
           onFocus={handleSearchInputFocus}
