@@ -1,9 +1,11 @@
-import React, { useRef } from 'react';
+import React from 'react';
 import Image from 'next/image';
 
 import type * as Types from '@/types';
 
 import { useContextMenu } from '@/providers/ContextMenu';
+
+import { useHoverCard } from '@/hooks/useHoverCard';
 
 interface BadgeItemProps {
   badge: Types.User['badges'][number];
@@ -13,37 +15,14 @@ interface BadgeItemProps {
 
 const BadgeItem: React.FC<BadgeItemProps> = React.memo(({ badge, position, direction }) => {
   const { showBadgeInfoCard } = useContextMenu();
-  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
 
-  const handleMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
-    const { left, right, top, bottom } = e.currentTarget.getBoundingClientRect();
+  const cardHover = useHoverCard(({ left, right, top, bottom }) => {
     const x = position === 'left-top' || position === 'left-bottom' ? left : right;
     const y = position === 'left-top' || position === 'right-top' ? top : bottom;
-    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
+    return showBadgeInfoCard(x, y, direction, badge);
+  });
 
-    hoverTimerRef.current = setTimeout(() => {
-      showBadgeInfoCard(x, y, direction, badge);
-    }, 200);
-  };
-
-  const handleMouseLeave = () => {
-    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    hoverTimerRef.current = null;
-  };
-
-  return (
-    <Image
-      className="badge-info-card-container"
-      onMouseEnter={handleMouseEnter}
-      onMouseLeave={handleMouseLeave}
-      src={badge.iconUrl}
-      alt="badge_icon"
-      width={16}
-      height={16}
-      loading="lazy"
-      draggable="false"
-    />
-  );
+  return <Image className="badge-info-card-container" {...cardHover} src={badge.iconUrl} alt="badge_icon" width={16} height={16} loading="lazy" draggable="false" />;
 });
 
 BadgeItem.displayName = 'BadgeItem';

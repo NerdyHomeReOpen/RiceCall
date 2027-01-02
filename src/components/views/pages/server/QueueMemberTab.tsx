@@ -1,4 +1,4 @@
-import React, { useMemo, useRef } from 'react';
+import React, { useMemo } from 'react';
 import { shallowEqual } from 'react-redux';
 
 import { Permission, QueuePosition, RelationStatus } from '@/types';
@@ -7,6 +7,7 @@ import * as Store from '@/store';
 
 import { openDirectMessage } from '@/actions';
 
+import { useHoverCard } from '@/hooks/useHoverCard';
 import { useAppDispatch, useAppSelector } from '@/hooks/useStore';
 import { useQueueMemberContextMenu } from '@/hooks/context-menus/useQueueMemberContextMenu';
 
@@ -25,7 +26,6 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
   const { showContextMenu, showUserInfoBlock } = useContextMenu();
   const { unmuteUser, muteUser } = useWebRTC();
   const dispatch = useAppDispatch();
-  const hoverTimerRef = useRef<NodeJS.Timeout | null>(null);
 
   const user = useAppSelector(
     (state) => ({
@@ -82,6 +82,8 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
     return 'bg-[position:-36px_0]';
   };
 
+  const cardHover = useHoverCard(({ right, top }) => showUserInfoBlock(right, top, 'right-bottom', queueMember));
+
   const getNameClass = () => {
     if (hasVip) return 'text-text-vip-name';
     if (queueMember.properties.nickname) return 'text-text-nickname';
@@ -118,27 +120,12 @@ const QueueMemberTab: React.FC<QueueMemberTabProps> = React.memo(({ queueMemberI
     showContextMenu(x, y, 'right-bottom', buildTabContextMenu());
   };
 
-  const handleTabMouseEnter = (e: React.MouseEvent<HTMLDivElement>) => {
-    const { right: x, top: y } = e.currentTarget.getBoundingClientRect();
-    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-
-    hoverTimerRef.current = setTimeout(() => {
-      showUserInfoBlock(x, y, 'right-bottom', queueMember);
-    }, 200);
-  };
-
-  const handleTabMouseLeave = () => {
-    if (hoverTimerRef.current) clearTimeout(hoverTimerRef.current);
-    hoverTimerRef.current = null;
-  };
-
   return (
     <div
       className={`user-info-card-container channel-item text-shadow-[0_1px_var(--text-shadow-light)] ${isSelected ? 'selected' : ''}`}
       onClick={handleTabClick}
       onDoubleClick={handleTabDoubleClick}
-      onMouseEnter={handleTabMouseEnter}
-      onMouseLeave={handleTabMouseLeave}
+      {...cardHover}
       onContextMenu={handleTabContextMenu}
     >
       <div className={`left-0 min-w-[12px] min-h-[12px] bg-[url('/channel/audioState.png')] bg-no-repeat bg-auto ${getStatusIconPosition()}`} />

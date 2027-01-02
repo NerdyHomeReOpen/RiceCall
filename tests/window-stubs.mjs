@@ -7,7 +7,7 @@ import { Node, document } from './dom-stubs.mjs';
 const noop = () => {};
 
 const STUBS = {
-  'next/image': `import { createElement } from "${import.meta.resolve('react')}"; export default ({ src, alt, width, height, onClick }) => createElement('img', { src, alt, width, height, onClick });`,
+  'next/image': `import { createElement } from "${import.meta.resolve('react')}"; export default ({ src, alt, width, height, onClick, onMouseEnter, onMouseLeave }) => createElement('img', { src, alt, width, height, onClick, onMouseEnter, onMouseLeave });`,
   '@tiptap/react': `export * from "${import.meta.resolve('@tiptap/react')}"; export const useEditor = () => null; export const EditorContent = () => null;`,
   '@/components/features/markdown-content': `import { createElement } from "${import.meta.resolve('react')}"; export default ({ markdownText }) => createElement('div', { className: 'markdown-content' }, markdownText);`,
 };
