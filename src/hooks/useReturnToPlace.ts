@@ -36,7 +36,12 @@ export function useReturnToPlace(): void {
       enterChannel: (place) => void enterChannel(place),
     });
 
-    const unsubscribes = [ipc.socket.on('disconnect', tracker.lose), ipc.socket.on('userUpdate', (...args) => args.forEach(({ update }) => tracker.hear(update)))];
+    const unsubscribes = [
+      ipc.deepLink.onWaiting(tracker.forget),
+      ipc.socket.on('disconnect', tracker.lose),
+      ipc.socket.on('userUpdate', (...args) => args.forEach(({ update }) => tracker.hear(update))),
+    ];
+
     return () => unsubscribes.forEach((unsubscribe) => unsubscribe());
   }, [loadServer]);
 }

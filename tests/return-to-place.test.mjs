@@ -145,3 +145,20 @@ for (const [name, update] of [
     assert.deepEqual(app.done, [['server', 'server']]);
   });
 }
+
+test('who has opened an invitation link during the break goes there instead', (t) => {
+  const app = start(t);
+  app.lose();
+  app.forget();
+  app.hear(OUT);
+  assert.deepEqual(app.done, []);
+});
+
+test('a link that comes on the way back changes nothing about it', (t) => {
+  const app = start(t);
+  app.lose();
+  app.hear(OUT);
+  app.forget();
+  app.hear(LOBBY);
+  assert.deepEqual(app.done.at(-1), ['channel', 'server', 'channel']);
+});

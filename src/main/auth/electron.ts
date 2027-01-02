@@ -9,7 +9,7 @@ import { emitApiFailure } from '@/api/failure-events';
 import { toFailureDialog } from '@/utils/failure-message';
 import Logger from '@/utils/logger';
 
-import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail, showApp, showMainWindow } from '@/main/electron';
+import { createPopup, closeAllPopups, mainWindow, authWindow, store, setTrayDetail, showApp, showMainWindow, takeDeepLink } from '@/main/electron';
 import { connectSocket, disconnectSocket } from '@/main/socket/electron';
 
 import { OUTDATED_LOGIN, startLoginRequest } from './login-request';
@@ -59,6 +59,10 @@ export async function logout(reason?: ApiFailure): Promise<void> {
   loginToken.clear();
   removeToken();
   disconnectSocket();
+
+  // The next user does not go where this one was invited.
+  takeDeepLink();
+
   setTrayDetail(false);
   mainWindow?.reload();
   mainWindow?.hide();

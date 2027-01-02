@@ -7,8 +7,11 @@ export const webrtc = {
 };
 
 export const deepLink = {
-  onDeepLink: (callback: (serverDisplayId: string) => void): (() => void) => {
-    return modules.default.listen('deepLink', callback);
+  onWaiting: (callback: () => void): (() => void) => {
+    return modules.default.listen('deep-link-waiting', callback);
+  },
+  take: (): string | null => {
+    return modules.default.takeDeepLink();
   },
 };
 

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, useCallback } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { shallowEqual } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
@@ -23,15 +23,7 @@ const ServerSearchBar: React.FC = React.memo(() => {
   const inputRef = useRef<HTMLInputElement>(null);
   const queryRef = useRef<string>('');
   const searchTimerRef = useRef<NodeJS.Timeout | null>(null);
-
-  const user = useAppSelector(
-    (state) => ({
-      userId: state.user.data.userId,
-      currentServerId: state.user.data.currentServerId,
-    }),
-    shallowEqual,
-  );
-
+  const currentServerId = useAppSelector((state) => state.user.data.currentServerId);
   const servers = useAppSelector((state) => state.servers.data, shallowEqual);
   const [hasInput, setHasInput] = useState<boolean>(false);
   const [exactMatch, setExactMatch] = useState<Types.Server | null>(null);
@@ -107,14 +99,11 @@ const ServerSearchBar: React.FC = React.memo(() => {
     setRelatedResults((prev) => (prev.length ? [] : prev));
   };
 
-  const selectServer = useCallback(
-    (server: Types.Server) => {
-      if (getIsLoading() || user.currentServerId === server.serverId) return;
-      loadServer(server.serverId, server.specialId || server.displayId);
-      clearSearchState();
-    },
-    [user.currentServerId, getIsLoading, loadServer],
-  );
+  const handleServerSelect = (server: Types.Server) => {
+    if (getIsLoading() || currentServerId === server.serverId) return;
+    loadServer(server.serverId, server.specialId || server.displayId);
+    clearSearchState();
+  };
 
   const handleSearchInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setHasInput(!!e.target.value.trim());
@@ -132,15 +121,11 @@ const ServerSearchBar: React.FC = React.memo(() => {
     // The results of an earlier search stay until the next ones are there.
     const isStillWanted = findServerByDisplayId([exactMatch], e.currentTarget.value) !== null;
 
-    if (isStillWanted) selectServer(exactMatch);
+    if (isStillWanted) handleServerSelect(exactMatch);
   };
 
   const handleClearSearchInputButtonClick = () => {
     clearSearchState(true);
-  };
-
-  const handleServerSelect = (server: Types.Server) => {
-    selectServer(server);
   };
 
   useEffect(() => {
@@ -153,20 +138,6 @@ const ServerSearchBar: React.FC = React.memo(() => {
     document.addEventListener('pointerdown', onPointerDown);
     return () => document.removeEventListener('pointerdown', onPointerDown);
   }, []);
-
-  useEffect(() => {
-    const unsubscribe = ipc.deepLink.onDeepLink((serverDisplayId: string) => {
-      if (!user.userId || !serverDisplayId) return;
-
-      ipc.api.searchServer({ query: serverDisplayId }).then((result) => {
-        if (!result.ok) return showFailure(result.error);
-        const target = findServerByDisplayId(result.data, serverDisplayId);
-        if (target) selectServer(target);
-      });
-    });
-
-    return () => unsubscribe();
-  }, [user.userId, selectServer]);
 
   return (
     <div className="server-search-box" ref={searchRef}>
