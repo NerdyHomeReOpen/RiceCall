@@ -1,4 +1,5 @@
 name: Verify
+run-name: ${{ github.event_name == 'workflow_dispatch' && format('Verify {0}', inputs.sha) || '' }}
 
 on:
   push:
@@ -6,20 +7,68 @@ on:
       - main
       - dev
   pull_request:
+  workflow_dispatch:
+    inputs:
+      sha:
+        description: The full ID of the commit to check
+        required: true
 
 permissions:
   contents: read
 
+concurrency:
+  group: verify-${{ inputs.sha || github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  verify:
+  check:
+    name: ${{ matrix.name }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: lint, run: yarn lint && yarn check-names }
+          - { name: typecheck, run: yarn typecheck }
+          - { name: build, run: 'yarn build:ci' }
+          - { name: test 1, run: 'node --import tsx --test --test-shard=1/4 tests/*.test.mjs' }
+          - { name: test 2, run: 'node --import tsx --test --test-shard=2/4 tests/*.test.mjs' }
+          - { name: test 3, run: 'node --import tsx --test --test-shard=3/4 tests/*.test.mjs' }
+          - { name: test 4, run: 'node --import tsx --test --test-shard=4/4 tests/*.test.mjs' }
     steps:
+      - name: Refuse anything but the full ID of a commit
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          SHA: ${{ inputs.sha }}
+        run: '[[ "$SHA" =~ ^[0-9a-f]{40}$ ]]'
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+        with:
+          ref: ${{ inputs.sha }}
+      - id: node
+        uses: actions/setup-node@v4
         with:
           node-version: 26.13.1
-          cache: yarn
+      - id: packages
+        uses: actions/cache/restore@v4
+        with:
+          path: node_modules
+          key: node_modules-${{ runner.os }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('yarn.lock') }}
       - name: Install dependencies
-        run: npm install -g corepack && corepack enable && yarn install --frozen-lockfile
-      - name: Verify
-        run: yarn verify
+        if: steps.packages.outputs.cache-hit != 'true'
+        run: yarn install --frozen-lockfile
+      # A commit that is checked by hand can come from anybody, and what it installs must not reach the other runs.
+      - if: matrix.name == 'lint' && steps.packages.outputs.cache-hit != 'true' && github.event_name != 'workflow_dispatch'
+        uses: actions/cache/save@v4
+        with:
+          path: node_modules
+          key: ${{ steps.packages.outputs.cache-primary-key }}
+      - name: Check
+        run: ${{ matrix.run }}
+
+  # Branch rules and scripts look for this name.
+  verify:
+    needs: check
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: '[ "${{ needs.check.result }}" = success ]'
