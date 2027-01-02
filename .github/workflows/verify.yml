@@ -44,14 +44,15 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.sha }}
-      - uses: actions/setup-node@v4
+      - id: node
+        uses: actions/setup-node@v4
         with:
           node-version: 26.13.1
       - id: packages
         uses: actions/cache/restore@v4
         with:
           path: node_modules
-          key: node_modules-${{ runner.os }}-26.13.1-${{ hashFiles('yarn.lock') }}
+          key: node_modules-${{ runner.os }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('yarn.lock') }}
       - name: Install dependencies
         if: steps.packages.outputs.cache-hit != 'true'
         run: yarn install --frozen-lockfile
