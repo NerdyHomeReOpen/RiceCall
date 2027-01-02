@@ -36,16 +36,14 @@ async function makeMacIcon() {
 
 // Not every program on Windows reads a small icon that is a PNG, so these are bitmaps: the rows from the bottom up, then a mask that the alpha channel replaces.
 async function drawBitmap(size) {
-  const pixels = await draw(size).raw().toBuffer();
+  const colors = await draw(size).flip().raw().toBuffer();
+  for (let at = 0; at < colors.length; at += 4) [colors[at], colors[at + 2]] = [colors[at + 2], colors[at]];
   const header = Buffer.alloc(40);
   header.writeUInt32LE(40, 0);
   header.writeInt32LE(size, 4);
   header.writeInt32LE(size * 2, 8);
   header.writeUInt16LE(1, 12);
   header.writeUInt16LE(32, 14);
-  const rows = Array.from({ length: size }, (_, row) => pixels.subarray((size - 1 - row) * size * 4, (size - row) * size * 4));
-  const colors = Buffer.concat(rows);
-  for (let at = 0; at < colors.length; at += 4) [colors[at], colors[at + 2]] = [colors[at + 2], colors[at]];
   return Buffer.concat([header, colors, Buffer.alloc(Math.ceil(size / 32) * 4 * size)]);
 }
 
