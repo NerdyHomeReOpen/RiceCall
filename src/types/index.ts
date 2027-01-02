@@ -225,6 +225,7 @@ export type AppUpdateState =
 
 export type RememberedAccount = { isAutoLoginEnabled: boolean; rememberAccount: boolean };
 export type SavedAccount = RememberedAccount & { encryptedPassword?: string };
+type Rectangle = { x: number; y: number; width: number; height: number };
 
 export type StoreType = {
   accounts: Record<string, SavedAccount>;
@@ -275,7 +276,8 @@ export type StoreType = {
   updateCheckInterval: number;
   updateChannel: string;
   pendingUpdateVersion: string | null;
-  mainWindowState: { bounds: { x: number; y: number; width: number; height: number }; isMaximized: boolean } | null;
+  // workArea is the one of the screen on which the window was left. Older versions did not save it.
+  mainWindowState: { bounds: Rectangle; workArea?: Rectangle; isMaximized: boolean } | null;
   env: 'prod' | 'dev';
   // Where older versions stored every login.
   token: string;
