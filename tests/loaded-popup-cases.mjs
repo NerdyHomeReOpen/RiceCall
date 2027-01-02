@@ -79,7 +79,7 @@ export const LOADED_POPUPS = {
   memberApplicationSetting: { request: inServer, asks: ['/server'], asksWithHeld: [], shows: [{ 'apply-note': 'Rules' }] },
   serverApp: { request: inServer, asks: ['/server'], asksWithHeld: [], shows: [] },
   serverSetting: { request: inServer, asks: ['/member-applications', '/server', '/server-members'], asksWithHeld: ['/member-applications', '/server-members'], shows: [{ name: 'Server' }] },
-  systemSetting: { request: { userId: 'me' }, asks: ['/user-setting'], shows: [] },
+  systemSetting: { request: {}, asks: ['/user-setting'], shows: [] },
   userInfo: { request: { targetId: 'other' }, asks: ['/servers/recent', '/user'], asksWithHeld: ['/servers/recent'], shows: [/Name of other/, /@id_other/, /Shared group/] },
 };
 

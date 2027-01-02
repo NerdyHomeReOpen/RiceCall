@@ -55,7 +55,7 @@ export type PopupInitialData = {
   serverApp: { userId: User['userId']; serverId: Server['serverId'] };
   serverBroadcast: { serverId: Server['serverId']; channelId: Channel['channelId'] };
   serverSetting: { userId: User['userId']; serverId: Server['serverId'] };
-  systemSetting: { userId: User['userId']; page?: SystemSettingPage };
+  systemSetting: { page?: SystemSettingPage };
   userInfo: { targetId: User['userId'] };
   userSetting: { targetId: User['userId'] };
 };

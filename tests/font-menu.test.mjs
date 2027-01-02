@@ -37,7 +37,7 @@ async function openFontMenu(t, font) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
   const container = document.body.appendChild(new Node(1, 'DIV'));
   const root = createRoot(container);
-  await act(async () => root.render(createElement(Provider, { store }, createElement(SystemSettingPopup, { id: 'systemSetting', userId: 'me' }))));
+  await act(async () => root.render(createElement(Provider, { store }, createElement(SystemSettingPopup, { id: 'systemSetting' }))));
 
   t.after(async () => {
     await act(async () => root.unmount());

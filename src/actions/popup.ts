@@ -159,8 +159,8 @@ export function openServerSetting(userId: Types.User['userId'], serverId: Types.
   ipc.popup.open('serverSetting', 'serverSetting', { userId, serverId });
 }
 
-export function openSystemSetting(userId: Types.User['userId'], page?: Types.SystemSettingPage): void {
-  ipc.popup.open('systemSetting', 'systemSetting', { userId, page });
+export function openSystemSetting(page?: Types.SystemSettingPage): void {
+  ipc.popup.open('systemSetting', 'systemSetting', { page });
 }
 
 export function openUserInfo(targetId: Types.User['userId']): void {
