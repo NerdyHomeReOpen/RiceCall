@@ -10,6 +10,7 @@ import { useAppSelector } from '@/hooks/useStore';
 import { useChannelEventContextMenu } from '@/hooks/context-menus/useChannelEventContextMenu';
 
 import { getChannelDisplayName, getFormatDate } from '@/utils/language';
+import { isSearchMatch } from '@/utils/search';
 
 interface EventTabProps {
   event: Types.ChannelEvent;
@@ -107,7 +108,7 @@ const ChannelEventPopup: React.FC = React.memo(() => {
   const channelEvents = useAppSelector((state) => state.channelEvents.data, shallowEqual);
   const isCurrentChannelTab = selectTab === 'current';
   const isAllChannelTab = selectTab === 'all';
-  const filteredChannelEvents = channelEvents.filter((e) => e.name.toLowerCase().includes(query.toLowerCase()) || e.properties.nickname?.toLowerCase().includes(query.toLowerCase()));
+  const filteredChannelEvents = channelEvents.filter((e) => isSearchMatch([e.name, e.properties.nickname], query));
   const sortedChannelEvents = filteredChannelEvents.sort((a, b) => b.occurredAt - a.occurredAt);
 
   const sortedCurrentChannelEvents = filteredChannelEvents

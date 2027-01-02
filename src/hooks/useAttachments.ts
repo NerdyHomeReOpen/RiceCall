@@ -6,6 +6,7 @@ import { ATTACHMENT_MAX_COUNT, ATTACHMENT_MAX_SIZE_BYTES } from '@/shared/limits
 
 import * as ipc from '@/main/ipc';
 
+import type { AttachmentRefusal } from '@/utils/attachment';
 import { getTransferredFiles, prepareAttachment } from '@/utils/attachment';
 import { getFormatFileSize } from '@/utils/language';
 import { showFailure } from '@/utils/show-failure';
@@ -69,7 +70,7 @@ export function useAttachments(): Attachments {
   const add = useCallback(
     async (files: File[]) => {
       if (abortRef.current) return;
-      const refusalKeys = new Set<string>();
+      const refusalKeys = new Set<AttachmentRefusal>();
       setPreparingCount((count) => count + 1);
 
       // One after another, since a large picture takes much memory.
@@ -96,7 +97,7 @@ export function useAttachments(): Attachments {
 
       setPreparingCount((count) => count - 1);
       if (refusalKeys.size === 0) return;
-      const limits: Record<string, string | number> = { 'attachment-too-large': getFormatFileSize(ATTACHMENT_MAX_SIZE_BYTES), 'attachment-limit-exceeded': ATTACHMENT_MAX_COUNT };
+      const limits: Partial<Record<AttachmentRefusal, string | number>> = { 'attachment-too-large': getFormatFileSize(ATTACHMENT_MAX_SIZE_BYTES), 'attachment-limit-exceeded': ATTACHMENT_MAX_COUNT };
       ipc.popup.open('dialogAlert', 'dialogAlert', { text: [...refusalKeys].map((key) => t(key, { 0: limits[key] })).join('\n\n') });
     },
     [replaceItems, t],

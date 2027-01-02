@@ -32,12 +32,13 @@ const DEAD_ENTRIES = [
   },
 ];
 
+const EXIT = {
+  selector: 'CallExpression[callee.object.name=/^(app|process)$/][callee.property.name="exit"]:not(FunctionDeclaration[id.name="quitApp"] *)',
+  message: 'This skips before-quit, and the user stays online until the connection times out. Call quitApp().',
+};
+
 // What only one file does, by that file.
 const ONLY_IN = {
-  'src/main/electron.ts': {
-    selector: 'CallExpression[callee.object.name=/^(app|process)$/][callee.property.name="exit"]',
-    message: 'This skips before-quit, and the user stays online until the connection times out. Call quitApp().',
-  },
   'src/main/window/create-window.ts': { selector: 'NewExpression[callee.name="BrowserWindow"]', message: 'Call createWindow(), which isolates the page.' },
   'src/main/window/open-in-browser.ts': { selector: 'MemberExpression[object.name="shell"][property.name="openExternal"]', message: 'Call openInBrowser(), which opens only web addresses.' },
   'src/providers/Loading.tsx': {
@@ -58,14 +59,14 @@ const eslintConfig = [
   {
     files: ['src/**'],
     rules: {
-      'no-restricted-syntax': ['error', TITLE, ...DEAD_ENTRIES, ...Object.values(ONLY_IN)],
+      'no-restricted-syntax': ['error', TITLE, EXIT, ...DEAD_ENTRIES, ...Object.values(ONLY_IN)],
     },
   },
   // The entry of a file replaces the one above, so it names the other rules again.
   ...Object.entries(ONLY_IN).map(([file, own]) => ({
     files: [file],
     rules: {
-      'no-restricted-syntax': ['error', TITLE, ...DEAD_ENTRIES, ...Object.values(ONLY_IN).filter((rule) => rule !== own)],
+      'no-restricted-syntax': ['error', TITLE, EXIT, ...DEAD_ENTRIES, ...Object.values(ONLY_IN).filter((rule) => rule !== own)],
     },
   })),
   {

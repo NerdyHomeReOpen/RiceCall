@@ -1,6 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import type { SettingListField } from '@/constants';
+
 import { getSortIndicator } from '@/utils/sorter';
 
 const CHECK_COLUMN_WIDTH = 29;
@@ -12,7 +14,7 @@ interface SettingListProps {
   footerAction?: React.ReactNode;
   // Puts a column with check boxes before the others; each row brings its own `<td className="check">`.
   hasCheckColumn?: boolean;
-  fields: { translationKey: string; key: string; minWidth: number }[];
+  fields: readonly SettingListField[];
   query: string;
   sortField: string;
   sortDirection: 1 | -1;

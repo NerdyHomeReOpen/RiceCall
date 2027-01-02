@@ -20,7 +20,7 @@ export interface PopupBehaviorConfig {
 
 interface PopupConfig {
   size: PopupSizeConfig;
-  title: string;
+  title: (typeof POPUP_TITLE_KEYS)[Types.PopupType];
   buttons: ('close' | 'minimize' | 'maximize')[];
   hideHeader: boolean;
   hideFrame?: boolean;
@@ -117,7 +117,7 @@ export const POPUP_HEADERS: Record<Types.PopupType, PopupHeaderConfig> = {
   userInfo: { buttons: ['close'], hideHeader: true },
 };
 
-export const POPUP_TITLE_KEYS: Record<Types.PopupType, string> = {
+export const POPUP_TITLE_KEYS = {
   aboutUs: 'about-ricecall',
   applyFriend: 'apply-friend',
   applyMember: 'apply-member',
@@ -159,7 +159,7 @@ export const POPUP_TITLE_KEYS: Record<Types.PopupType, string> = {
   serverSetting: 'server-setting',
   systemSetting: 'system-setting',
   userInfo: 'user-info',
-};
+} as const satisfies Record<Types.PopupType, string>;
 
 export const POPUP_BEHAVIORS: Record<Types.PopupType, PopupBehaviorConfig> = {
   aboutUs: { resizable: false, maximizable: false, fullscreenable: false },

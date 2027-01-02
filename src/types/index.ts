@@ -92,7 +92,7 @@ export type TextFieldMenuState = { x: number; y: number; canCut: boolean; canCop
 
 export type NotificationMenuItem = {
   id: string;
-  label: string;
+  label: 'no-unread-notify' | 'friend-verification' | 'member-invitation';
   isShown?: boolean;
   isDisabled?: boolean;
   icon?: 'friend';
@@ -396,7 +396,7 @@ export type StepStatus = 'pending' | 'active' | 'completed' | 'failed';
 
 export type Stage = {
   id: string;
-  labelKey: string;
+  labelKey: 'diagnosis-initialize' | 'diagnosis-api-ws-test' | 'diagnosis-sfu-check' | 'diagnosis-sfu-test';
   icon: React.ReactNode;
   status: StepStatus;
 };

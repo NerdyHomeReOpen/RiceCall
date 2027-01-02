@@ -1,6 +1,6 @@
 import type * as Types from '@/types';
 
-type PresetTheme = Types.Theme & { translationKey?: string; preview: string };
+type PresetTheme = Types.Theme & { translationKey?: 'pink-memory' | 'pure-childhood' | 'cute-cat' | 'that-year'; preview: string };
 
 export const PRESET_THEMES: PresetTheme[] = [
   { translationKey: 'pink-memory', preview: "url('/skin/57KJ57SF5Zue5oa2_preview.jpg')", headerImage: "url('/skin/57KJ57SF5Zue5oa2.jpg')", mainColor: '#f6e6d7', secondaryColor: '#000' },

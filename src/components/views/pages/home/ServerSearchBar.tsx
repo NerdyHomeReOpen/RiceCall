@@ -13,7 +13,7 @@ import { useAppSelector } from '@/hooks/useStore';
 import { findServerByDisplayId } from '@/utils/find-server';
 import { showFailure } from '@/utils/show-failure';
 
-import { SEARCH_QUERY_MAX_LENGTH } from '@/constants';
+import { SEARCH_QUERY_MAX_LENGTH } from '@/shared/limits';
 
 import SearchResultItem from './SearchResultItem';
 

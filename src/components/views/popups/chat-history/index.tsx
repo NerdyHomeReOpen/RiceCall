@@ -48,7 +48,7 @@ const RANGES = [
   { days: 7, labelKey: 'chat-history-last-week' },
   { days: 30, labelKey: 'chat-history-last-month' },
   { days: 90, labelKey: 'chat-history-last-three-months' },
-];
+] as const;
 
 const ContactGroup: React.FC<ContactGroupProps> = React.memo(({ friendGroup, contacts, isBlacklist, selectedUserId, onSelect }) => {
   const [isExpanded, setIsExpanded] = useState<boolean>(true);

@@ -7,6 +7,7 @@ import { openCreateFriendGroup, openSearchUser } from '@/actions';
 import { useAppSelector } from '@/hooks/useStore';
 
 import { getDefaultFriendGroup } from '@/utils/default';
+import { isSearchMatch } from '@/utils/search';
 
 import FriendGroupTab from './FriendGroupTab';
 import RecentList from './RecentList';
@@ -25,7 +26,7 @@ const FriendPageSidebar: React.FC = React.memo(() => {
   const strangerFriendGroup = useMemo(() => getDefaultFriendGroup({ friendGroupId: 'stranger', name: t('stranger'), order: 10000 }), [t]);
   const blacklistFriendGroup = useMemo(() => getDefaultFriendGroup({ friendGroupId: 'blacklist', name: t('blacklist'), order: 10001 }), [t]);
   const sortedFriendGroups = [defaultFriendGroup, ...friendGroups, strangerFriendGroup, blacklistFriendGroup].sort((a, b) => a.order - b.order);
-  const filteredFriends = friends.filter((f) => [f.name, f.properties.note].some((name) => name?.toLowerCase().includes(query.toLowerCase())));
+  const filteredFriends = friends.filter((f) => isSearchMatch([f.name, f.properties.note], query));
   const isFriendTab = selectedTabId === 'friend';
   const isRecentTab = selectedTabId === 'recent';
 

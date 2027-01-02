@@ -5,6 +5,8 @@ import type * as Types from '@/types';
 
 import * as ipc from '@/main/ipc';
 
+import { CHANNEL_PASSWORD_MAX_LENGTH } from '@/shared/limits';
+
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
 type ChannelPasswordPopupProps = Types.PopupProps<'channelPassword'>;
@@ -39,7 +41,15 @@ const ChannelPasswordPopup: React.FC<ChannelPasswordPopupProps> = React.memo(({ 
             <div className="label min-w-[62px]">{t('channel-name')}</div>
             <div className="label w-auto truncate">{channelName}</div>
             <div className="label min-w-[62px]">{t('please-enter-the-channel-password')}</div>
-            <input name="channel-password" className="field w-[150px] h-[22px]" type="text" maxLength={4} autoFocus onChange={handlePasswordChange} onKeyDown={handlePasswordKeyDown} />
+            <input
+              name="channel-password"
+              className="field w-[150px] h-[22px]"
+              type="text"
+              maxLength={CHANNEL_PASSWORD_MAX_LENGTH}
+              autoFocus
+              onChange={handlePasswordChange}
+              onKeyDown={handlePasswordKeyDown}
+            />
           </div>
         </div>
       </div>

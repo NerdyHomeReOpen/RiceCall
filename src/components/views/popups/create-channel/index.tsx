@@ -7,6 +7,8 @@ import * as ipc from '@/main/ipc';
 
 import { createChannel } from '@/actions';
 
+import { CHANNEL_NAME_MAX_LENGTH } from '@/shared/limits';
+
 import { useLoadedChannel } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 
@@ -42,7 +44,7 @@ const CreateChannelPopup: React.FC<CreateChannelPopupProps> = React.memo(({ id, 
           <div className="label">{t('parent-channel')}</div>
           <div className="label">{isParentKnown && (parent?.name || t('none'))}</div>
           <div className="label">{t('channel-name')}</div>
-          <input name="channel-name" className="field" type="text" value={channelName} maxLength={32} onChange={handleChannelNameChange} />
+          <input name="channel-name" className="field" type="text" value={channelName} maxLength={CHANNEL_NAME_MAX_LENGTH} onChange={handleChannelNameChange} />
         </div>
       </div>
       <div className="popup-footer small">

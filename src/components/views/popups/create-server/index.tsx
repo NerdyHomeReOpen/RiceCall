@@ -11,7 +11,7 @@ import { createServer, openImageCropper, openAlertDialog } from '@/actions';
 
 import { SERVER_TYPES, DEFAULT_SERVER_AVATAR_URL } from '@/constants';
 
-import { IMAGE_MAX_SIZE_BYTES, SERVER_SLOGAN_MAX_LENGTH, getOwnedServerMaxCount } from '@/shared/limits';
+import { IMAGE_MAX_SIZE_BYTES, SERVER_NAME_MAX_LENGTH, SERVER_SLOGAN_MAX_LENGTH, getOwnedServerMaxCount } from '@/shared/limits';
 
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
 import { useAppSelector } from '@/hooks/useStore';
@@ -108,7 +108,7 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
                 key={type.value}
                 className="button w-full h-[33px]"
                 onClick={() => {
-                  setServerType(type.value as Types.Server['type']);
+                  setServerType(type.value);
                   setSection(1);
                 }}
               >
@@ -138,10 +138,10 @@ const CreateServerPopup: React.FC<CreateServerPopupProps> = React.memo(({ id }) 
           </div>
           <div className="flex shrink-0 gap-[10px] items-center h-[25px] mt-[10px]">
             <div className="text-text-color-secondary">{t('server-type')}</div>
-            <div className="text-text-color-quaternary">{t(serverType as keyof typeof t)}</div>
+            <div className="text-text-color-quaternary">{t(serverType)}</div>
           </div>
           <div className="flex shrink-0 items-center h-[25px] mt-[17px] text-text-color-secondary">{t('server-name')}</div>
-          <input name="server-name" type="text" maxLength={32} onChange={handleServerNameChange} className="field shrink-0 w-[390px] h-[24px] px-[4px]" />
+          <input name="server-name" type="text" maxLength={SERVER_NAME_MAX_LENGTH} onChange={handleServerNameChange} className="field shrink-0 w-[390px] h-[24px] px-[4px]" />
           <div className="shrink-0 py-[2px] leading-[16px] text-text-color-quaternary">{t('server-name-placeholder')}</div>
           <div className="flex shrink-0 items-center h-[25px] mt-[20px] text-text-color-secondary">{t('server-slogan')}</div>
           <input name="server-slogan" type="text" maxLength={SERVER_SLOGAN_MAX_LENGTH} onChange={handleServerSloganChange} className="field shrink-0 w-[390px] h-[24px] px-[4px]" />
