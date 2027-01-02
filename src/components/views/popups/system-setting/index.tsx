@@ -7,6 +7,7 @@ import * as ipc from '@/main/ipc';
 
 import { useLoaded } from '@/hooks/useLoaded';
 import { usePopupSubmit } from '@/hooks/usePopupSubmit';
+import { useAppSelector } from '@/hooks/useStore';
 
 import { objectDiff } from '@/utils';
 
@@ -35,9 +36,10 @@ const TABS: { title: string; page?: Types.SystemSettingPage }[] = [
   { title: 'update-setting', page: 'update' },
 ];
 
-const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, userId, page: firstPage = 'basic' }) => {
+const SystemSettingPopup: React.FC<SystemSettingPopupProps> = React.memo(({ id, page: firstPage = 'basic' }) => {
   const { t } = useTranslation();
   const submitAndClose = usePopupSubmit(id);
+  const userId = useAppSelector((state) => state.user.data.userId);
   const [savedSystemSettings, setSavedSystemSettings] = useState<Types.SystemSettings>(() => ipc.systemSettings.get());
   const [systemSettings, setSystemSettings] = useState<Types.SystemSettings>(() => ipc.systemSettings.get());
   const savedUserSettings = useLoaded(ipc.api.fetchUserSetting, { userId });

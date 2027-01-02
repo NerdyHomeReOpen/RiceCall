@@ -126,7 +126,7 @@ test('the advanced settings open at the voice page and close the panel', async (
   let closed = 0;
   const menu = await draw(t, createElement(MicModeMenu, { onClose: () => closed++ }));
   await menu.click('mic-mode-default');
-  assert.deepEqual([calls.opened, calls.openedWith], [['systemSetting'], [{ userId: 'me', page: 'voice' }]]);
+  assert.deepEqual([calls.opened, calls.openedWith], [['systemSetting'], [{ page: 'voice' }]]);
   assert.equal(closed, 1);
 });
 

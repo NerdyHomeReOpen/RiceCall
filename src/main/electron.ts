@@ -18,9 +18,7 @@ import { pickLocale } from '@/shared/locales';
 import Logger from '@/utils/logger';
 import { Env } from '@/utils/env';
 import { isGlobalHotKey, toAccelerator } from '@/utils/hot-key';
-import { getTokenUserId } from '@/utils/token';
 
-import { getToken } from '@/api';
 import { onApiFailure } from '@/api/failure-events';
 
 import { convertSavedPasswords, registerAccountHandlers } from '@/main/accounts/electron';
@@ -228,12 +226,6 @@ async function openPopupInFront<T extends Types.PopupType>(type: T, id: string, 
   if (!popup.isDestroyed()) popup.focus();
 }
 
-function openSystemSetting(): void {
-  const token = getToken();
-  const userId = token && getTokenUserId(token);
-  if (userId) void openPopupInFront('systemSetting', 'systemSetting', { userId });
-}
-
 export function setTrayDetail(isLogin?: boolean): void {
   if (!tray) return;
   if (isLogin !== undefined) _isLogin = isLogin;
@@ -252,7 +244,7 @@ export function setTrayDetail(isLogin?: boolean): void {
       label: t('system:system-setting'),
       type: 'normal',
       enabled: _isLogin,
-      click: () => openSystemSetting(),
+      click: () => void openPopupInFront('systemSetting', 'systemSetting', {}),
     },
     { type: 'separator' },
     {

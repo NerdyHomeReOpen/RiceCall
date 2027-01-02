@@ -23,7 +23,7 @@ const IDS = {
   memberApplicationSetting: ({ server }) => ofServer(server),
   serverApp: ({ server }) => ofServer(server),
   serverSetting: ({ server }) => ofServer(server),
-  systemSetting: ({ page }) => ({ userId: 'me', page }),
+  systemSetting: ({ page }) => ({ page }),
   userInfo: ({ target }) => ({ targetId: target.userId }),
 };
 

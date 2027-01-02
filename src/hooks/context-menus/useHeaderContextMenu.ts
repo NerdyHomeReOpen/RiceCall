@@ -10,17 +10,16 @@ import { ContextMenu } from '@/utils/context-menu';
 import { Env } from '@/utils/env';
 
 interface UseHeaderContextMenuProps {
-  user: Pick<Types.User, 'userId'>;
   onChangeLocale: (code: Types.Locale) => void;
   onLogout: () => void;
   onExit: () => void;
 }
 
-export const useHeaderContextMenu = ({ user, onChangeLocale, onLogout, onExit }: UseHeaderContextMenuProps): Types.ContextMenuBuilder => {
+export const useHeaderContextMenu = ({ onChangeLocale, onLogout, onExit }: UseHeaderContextMenuProps): Types.ContextMenuBuilder => {
   const buildContextMenu = useCallback(
     () =>
       new ContextMenu()
-        .addSystemSettingOption(() => openSystemSetting(user.userId))
+        .addSystemSettingOption(() => openSystemSetting())
         .addChangeThemeOption(() => openChangeTheme())
         .addFeedbackOption(() => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/feedback`, '_blank'))
         .addLocaleSelectOption({ locales: LOCALES }, (code) => (code ? onChangeLocale(code) : null))
@@ -38,7 +37,7 @@ export const useHeaderContextMenu = ({ user, onChangeLocale, onLogout, onExit }:
         .addLogoutOption(onLogout)
         .addExitOption(onExit)
         .build(),
-    [user.userId, onChangeLocale, onLogout, onExit],
+    [onChangeLocale, onLogout, onExit],
   );
 
   return { buildContextMenu };

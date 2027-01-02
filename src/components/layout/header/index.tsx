@@ -83,7 +83,6 @@ const Header: React.FC<HeaderProps> = React.memo(({ selectedTab, onTabSelect }) 
   };
 
   const { buildContextMenu: buildHeaderContextMenu } = useHeaderContextMenu({
-    user,
     onChangeLocale: changeLocale,
     onLogout: logout,
     onExit: exit,
