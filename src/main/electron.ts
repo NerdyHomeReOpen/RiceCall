@@ -590,6 +590,12 @@ function bringPopupsToFront(openPopups: BrowserWindow[]): void {
   }
 }
 
+// On Windows a chat that is open already would stay behind the main window.
+export function showApp(): void {
+  openAppWindow();
+  bringPopupsToFront(getOpenPopups());
+}
+
 // On Windows a window whose level changes goes in front of the others there: first the login and the main window, and last the one in which the user has changed the setting.
 export function setAlwaysOnTop(isEnabled: boolean, changedIn: WebContents): void {
   const openPopups = getOpenPopups().sort((a, b) => Number(a.webContents === changedIn) - Number(b.webContents === changedIn));

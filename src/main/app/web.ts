@@ -6,6 +6,10 @@ export function hideDisclaimerNextTime(): void {
   store.set('isDisclaimerHidden', true);
 }
 
+export function showApp(): void {
+  window.focus();
+}
+
 export function serverSelect(data: { serverDisplayId: string; serverId: string; sentAt: number }): void {
   eventEmitter.emit('server-select', data);
 }
