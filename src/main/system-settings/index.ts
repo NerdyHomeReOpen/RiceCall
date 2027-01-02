@@ -259,3 +259,9 @@ export const systemSettings = {
     },
   },
 };
+
+export const fontList = {
+  get: (): string[] => {
+    return modules.default.getFontList();
+  },
+};
