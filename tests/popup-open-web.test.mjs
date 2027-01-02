@@ -206,7 +206,7 @@ for (const [name, reply] of [
     const page = await openForUser(t);
     let isOver = false;
     let runs = 0;
-    await page.perform(() => void ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: LOADED_POPUPS.serverApp.request }, () => runs++).then(() => (isOver = true)));
+    await page.perform(() => void ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: {} }, () => runs++).then(() => (isOver = true)));
     if (reply) await page.answerAll(reply);
     assert.equal(isOver, false);
     await page.closeWithCross('serverApp');

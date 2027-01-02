@@ -52,7 +52,7 @@ export type PopupInitialData = {
   rtcDisconnect: { count?: number };
   searchUser: NoData;
   serverAnnouncement: { serverAnnouncement: Server['announcement'] };
-  serverApp: { userId: User['userId']; serverId: Server['serverId'] };
+  serverApp: NoData;
   serverBroadcast: { serverId: Server['serverId']; channelId: Channel['channelId'] };
   serverSetting: { userId: User['userId']; serverId: Server['serverId'] };
   systemSetting: { page?: SystemSettingPage };

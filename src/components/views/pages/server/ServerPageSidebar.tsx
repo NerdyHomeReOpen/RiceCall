@@ -233,7 +233,7 @@ const ServerPageSidebar: React.FC = React.memo(() => {
       <div className="shrink-0 h-[2px] bg-server-card-edge border-t border-t-server-card-border" />
       <div className="flex shrink-0 gap-[2px] items-center h-[35px] pt-[3px] pr-[5px] pl-[9px]">
         <div
-          className={`shrink-0 w-[20px] h-[20px] cursor-pointer bg-[url('/channel/NetworkStatus.png')] bg-no-repeat ${CONNECT_STATUS_POSITIONS[connectStatus] ?? 'bg-[position:0_0]'}`}
+          className={`shrink-0 w-[20px] h-[20px] bg-[url('/channel/NetworkStatus.png')] bg-no-repeat ${CONNECT_STATUS_POSITIONS[connectStatus] ?? 'bg-[position:0_0]'}`}
           aria-label={latencyText}
           data-tooltip={latencyText}
         />

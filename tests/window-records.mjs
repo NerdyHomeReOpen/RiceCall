@@ -21,7 +21,6 @@ const IDS = {
   inviteMember: ({ serverId, receiverMember }) => ({ receiverId: receiverMember.userId, serverId }),
   kickMemberFromServer: ({ serverId, member }) => ({ userId: member.userId, serverId }),
   memberApplicationSetting: ({ server }) => ofServer(server),
-  serverApp: ({ server }) => ofServer(server),
   serverSetting: ({ server }) => ofServer(server),
   systemSetting: ({ page }) => ({ page }),
   userInfo: ({ target }) => ({ targetId: target.userId }),

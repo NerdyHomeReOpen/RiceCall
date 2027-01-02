@@ -147,8 +147,8 @@ export function openServerAnnouncement(serverAnnouncement: Types.Server['announc
   ipc.popup.open('serverAnnouncement', 'serverAnnouncement', { serverAnnouncement });
 }
 
-export function openServerApp(userId: Types.User['userId'], serverId: Types.Server['serverId'], onSubmit: (action: string) => void): void {
-  ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: { userId, serverId } }, onSubmit);
+export function openServerApp(onSubmit: (action: string) => void): void {
+  ipc.popup.ask({ type: 'serverApp', id: 'serverApp', initialData: {} }, onSubmit);
 }
 
 export function openServerBroadcast(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId']): void {

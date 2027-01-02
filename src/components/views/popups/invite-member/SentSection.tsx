@@ -25,7 +25,7 @@ const SentSection: React.FC<SentSectionProps> = React.memo(({ receiverMember, on
               <Image src={receiverMember.avatarUrl || DEFAULT_USER_AVATAR_URL} alt="receiver_avatar" width={40} height={40} loading="lazy" draggable="false" />
             </div>
             <div className="flex flex-1 flex-col min-w-0 -mb-[4px] pl-[10px]">
-              <div className="label link-text py-[4px] text-text-popup-name">
+              <div className="label py-[4px] text-text-popup-name">
                 {receiverMember.name} ({receiverMember.displayId})
               </div>
               <div className="label pt-[5px] pb-[4px] text-text-color-quaternary">

@@ -18,8 +18,8 @@ const HomePageHeader: React.FC<HomePageHeaderProps> = React.memo(
 
     return (
       <>
-        <div className="flex shrink-0 items-center justify-center w-[25px] h-[25px] cursor-pointer before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_left_arrow.png')] before:bg-position-[0_0] hover:before:bg-position-[-16px_0] active:before:bg-position-[-32px_0]" />
-        <div className="flex shrink-0 items-center justify-center w-[25px] h-[25px] -ml-[2px] cursor-pointer before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_right_arrow.png')] before:bg-position-[0_0] hover:before:bg-position-[-16px_0] active:before:bg-position-[-32px_0]" />
+        <div className="disabled flex shrink-0 items-center justify-center w-[25px] h-[25px] before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_left_arrow.png')] before:bg-position-[-48px_0]" />
+        <div className="disabled flex shrink-0 items-center justify-center w-[25px] h-[25px] -ml-[2px] before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/icon_right_arrow.png')] before:bg-position-[-48px_0]" />
         <ServerSearchBar />
         <div className="flex flex-1 items-center justify-center">
           <div
