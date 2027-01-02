@@ -9,7 +9,7 @@ import { actions, draw, getDefaultServer, getDefaultUser, openWindow, store, tex
 // The real ones take the microphone, and scroll a real list.
 const PROVIDERS = {
   '@/providers/WebRTC': 'const noop = () => {}; export const useWebRTC = () => ({ muteUser: noop, unmuteUser: noop });',
-  '@/providers/LocateMe': 'const noop = () => {}; const context = new Proxy({}, { get: () => noop }); export const useLocateMeContext = () => context;',
+  '@/providers/LocateMe': 'const noop = () => {}; export const useLocateMeContext = () => ({ pendingItem: null, locate: noop, locateMe: noop });',
 };
 
 registerHooks({

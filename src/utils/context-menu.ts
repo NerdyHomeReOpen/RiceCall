@@ -169,12 +169,12 @@ export class ContextMenu {
     return this;
   }
 
-  addViewServerAdminsOption(): this {
+  addViewServerAdminsOption(onClick: () => void): this {
     this.options.push({
       id: 'view-server-admins',
       label: 'view-server-admins',
       icon: 'view-server-admins',
-      isDisabled: true,
+      onClick: onClick,
     });
 
     return this;

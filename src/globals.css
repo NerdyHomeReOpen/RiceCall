@@ -83,6 +83,7 @@
   --color-request-box: var(--request-box);
   --color-request-box-border: var(--request-box-border);
   --color-invite-list: var(--invite-list);
+  --color-search-list: var(--search-list);
   --color-profile-line: var(--profile-line);
   --color-profile-card: var(--profile-card);
   --color-profile-card-border: var(--profile-card-border);
@@ -412,6 +413,7 @@
   --request-box: #f5f4f4;
   --request-box-border: #d4d4d4;
   --invite-list: #f9f9f9;
+  --search-list: #fcfcfc;
   --profile-line: #e5e2df;
   --profile-card: #f6f6f6;
   --profile-card-border: #eee;
@@ -2126,17 +2128,26 @@
     background-image: url('/channel/icon_v_split.png');
   }
 
-  /* The window that invites friends: its search box and button, and the friends in its two lists. */
-  .invite-search {
+  /* The search box of the window that invites friends and of the one that searches a group. */
+  .search-field {
     @apply flex flex-1 items-center min-w-0 pr-[6px] pb-px pl-[6px];
 
     border-image: url('/channel/channel_input.png') 5 fill / var(--frame-edge);
   }
 
-  .invite-search:focus-within {
+  .search-field:focus-within {
     border-image-source: url('/channel/channel_input_focus.png');
   }
 
+  /* A row that is not in view costs nothing to draw, so the list can have thousands. */
+  .channel-search-result {
+    @apply cursor-pointer text-text-color-secondary;
+
+    contain-intrinsic-size: auto 25px;
+    content-visibility: auto;
+  }
+
+  /* The window that invites friends: its button, and the friends in its two lists. */
   .invite-button {
     @apply shrink-0 min-w-[70px] h-[34px] px-[5px] pb-[6px] text-text-color-secondary bg-transparent cursor-pointer;
 

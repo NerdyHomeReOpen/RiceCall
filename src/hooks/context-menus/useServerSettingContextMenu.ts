@@ -11,10 +11,11 @@ import { Env } from '@/utils/env';
 interface UseServerSettingContextMenuProps {
   user: Pick<Types.MyUser, 'userId' | 'globalPermissionLevel'>;
   currentServer: Pick<Types.MyServer, 'serverId' | 'properties' | 'receiveApply'>;
+  onViewAdmins: () => void;
   onLocateMe: () => void;
 }
 
-export const useServerSettingContextMenu = ({ user, currentServer, onLocateMe }: UseServerSettingContextMenuProps): Types.ContextMenuBuilder => {
+export const useServerSettingContextMenu = ({ user, currentServer, onViewAdmins, onLocateMe }: UseServerSettingContextMenuProps): Types.ContextMenuBuilder => {
   const permissionLevel = Math.max(user.globalPermissionLevel, currentServer.properties.serverPermissionLevel);
 
   const buildContextMenu = useCallback(
@@ -22,7 +23,7 @@ export const useServerSettingContextMenu = ({ user, currentServer, onLocateMe }:
       new ContextMenu()
         .addApplyMemberOption({ isShown: permissionLevel < Permission.Member }, () => applyMember(user.userId, currentServer.serverId, currentServer.receiveApply))
         .addServerSettingOption({ isShown: permissionLevel >= Permission.ServerAdmin }, () => openServerSetting(user.userId, currentServer.serverId))
-        .addViewServerAdminsOption()
+        .addViewServerAdminsOption(() => onViewAdmins())
         .addSeparator()
         .addEditNicknameOption({ isShown: permissionLevel >= Permission.Member }, () => openEditNickname(user.userId, currentServer.serverId))
         .addMemberGroupChatOption({ isShown: permissionLevel >= Permission.Member })
@@ -31,7 +32,7 @@ export const useServerSettingContextMenu = ({ user, currentServer, onLocateMe }:
         .addReportOption(() => window.open(`${Env.get().WEBSITE_PUBLIC_URL}/report?type=server&id=${encodeURIComponent(currentServer.serverId)}`, '_blank'))
         .addFavoriteServerOption({ isFavorite: currentServer.properties.isFavorite }, () => favoriteServer(currentServer.serverId))
         .build(),
-    [user, currentServer, permissionLevel, onLocateMe],
+    [user, currentServer, permissionLevel, onViewAdmins, onLocateMe],
   );
 
   return { buildContextMenu };
