@@ -16,11 +16,13 @@ interface PersonHeaderProps {
   target: Types.User | null | undefined;
   isFriend: boolean;
   isBlocked: boolean;
+  isSending: boolean;
+  onFileButtonClick: () => void;
 }
 
 const BUTTON_CLASS = 'tool-button px-0 bg-no-repeat bg-center disabled:opacity-50 [-webkit-app-region:no-drag]';
 
-const PersonHeader: React.FC<PersonHeaderProps> = React.memo(({ id, userId, targetId, target, isFriend, isBlocked }) => {
+const PersonHeader: React.FC<PersonHeaderProps> = React.memo(({ id, userId, targetId, target, isFriend, isBlocked, isSending, onFileButtonClick }) => {
   const { t } = useTranslation();
 
   const handleApplyFriendButtonClick = () => {
@@ -53,7 +55,14 @@ const PersonHeader: React.FC<PersonHeaderProps> = React.memo(({ id, userId, targ
         <div className="flex gap-[5px]">
           <div className={`flex gap-[5px] ${isFriend ? 'w-[115px]' : 'w-[73px]'}`}>
             {isFriend ? (
-              <button type="button" className={`${BUTTON_CLASS} ${buttonSize} bg-[url('/im/Fileshare.png')]`} aria-label={t('send-file')} data-tooltip={t('send-file')} disabled />
+              <button
+                type="button"
+                className={`${BUTTON_CLASS} ${buttonSize} bg-[url('/im/Fileshare.png')]`}
+                aria-label={t('send-file')}
+                data-tooltip={t('send-file')}
+                disabled={isSending}
+                onClick={onFileButtonClick}
+              />
             ) : (
               <button
                 type="button"

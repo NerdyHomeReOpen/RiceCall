@@ -14,6 +14,7 @@ import { openServerApp, openChannelEvent, openServerAnnouncement } from '@/actio
 import { useWebRTC } from '@/providers/WebRTC';
 import { useContextMenu } from '@/providers/ContextMenu';
 
+import { useAttachments } from '@/hooks/useAttachments';
 import { useMessageArea } from '@/hooks/useMessageArea';
 import { useResizeHandle } from '@/hooks/useResizeHandle';
 import { useAppSelector, useAppDispatch } from '@/hooks/useStore';
@@ -73,6 +74,7 @@ const ServerPageContent: React.FC = React.memo(() => {
   const recordTime = useAppSelector((state) => state.webrtc.recordTime, shallowEqual);
   const centralAreaRef = useRef<HTMLDivElement>(null);
   const { messageAreaRef, unreadMessageCount, handleScroll, scrollToEnd } = useMessageArea(channelMessages, user.userId);
+  const attachments = useAttachments();
   const centralAreaWidthHandle = useResizeHandle(centralAreaRef, 'width');
   const centralAreaHeightHandle = useResizeHandle(centralAreaRef, 'height');
   const [isActionMessageVisible, setIsActionMessageVisible] = useState<boolean>(false);
@@ -246,7 +248,11 @@ const ServerPageContent: React.FC = React.memo(() => {
           {...centralAreaHeightHandle}
         />
         <div className="resize-handle min-w-[2px] bg-channel-chat-border" style={isChannelUIThreeLineMode && !isCentralAreaNoneMode ? {} : { display: 'none' }} {...centralAreaWidthHandle} />
-        <div className={`channel-messages flex flex-[5] flex-col min-w-[250px] min-h-[200px] overflow-y-hidden ${isChannelUIThreeLineMode ? 'bg-channel-chat' : 'bg-background'}`}>
+        <div
+          className={`channel-messages flex flex-[5] flex-col min-w-[250px] min-h-[200px] overflow-y-hidden ${isChannelUIThreeLineMode ? 'bg-channel-chat' : 'bg-background'}`}
+          onDragOver={attachments.handleDragOver}
+          onDropCapture={attachments.handleDrop}
+        >
           {isChannelUIThreeLineMode && (
             <div className="flex shrink-0 gap-[3px] items-center h-[30px] pl-[3px] mt-[2px] text-[12px] text-text-channel-chat text-shadow-[0_1px_0_var(--text-shadow-light)] before:w-[20px] before:h-[20px] before:content-[''] before:bg-(image:--tinted-channel-chat)">
               {t('channel-chat')}
@@ -263,7 +269,7 @@ const ServerPageContent: React.FC = React.memo(() => {
             <div className="min-h-[10px]" />
             <UnreadMessageAlert unreadMessageCount={unreadMessageCount} onAlertClick={scrollToEnd} />
           </div>
-          <div className={`relative flex max-h-[50%] px-[10px] pb-[9px] ${isChannelUIThreeLineMode ? 'min-h-[79px] pt-[10px]' : 'min-h-[75px] pt-[5px]'}`}>
+          <div className={`relative flex shrink-0 max-h-[50%] px-[10px] pb-[9px] ${isChannelUIThreeLineMode ? 'min-h-[79px] pt-[10px]' : 'min-h-[75px] pt-[5px]'}`}>
             <div className="note-box absolute bottom-full left-0 flex w-full min-h-[32px] pt-[5px] pr-[2px] pl-[4px]" style={!isActionMessageVisible ? { display: 'none' } : {}}>
               <MessageContent messages={actionMessages.length !== 0 ? [actionMessages[actionMessages.length - 1]] : []} />
               <div
@@ -271,7 +277,7 @@ const ServerPageContent: React.FC = React.memo(() => {
                 onClick={handleCloseActionMessageButtonClick}
               />
             </div>
-            <MessageInputBox />
+            <MessageInputBox attachments={attachments} />
           </div>
         </div>
       </div>

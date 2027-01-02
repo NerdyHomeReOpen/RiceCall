@@ -70,22 +70,3 @@ test('the private chat with a stranger shows what was read when it opened', asyn
   assert.match(page.text(), /Other/);
   assert.doesNotMatch(page.text(), /Old name/);
 });
-
-test('the same picture can be chosen again after one that was chosen during an upload', async (t) => {
-  store.dispatch(actions.setFriends([]));
-  window.ipcRenderer.uploadImage = () => new Promise(() => {});
-  t.after(() => delete window.ipcRenderer.uploadImage);
-  const page = await openWindow(t, 'directMessage', { target: user });
-  const field = page.all((node) => node.attributes.type === 'file' || node.type === 'file')[0];
-
-  for (const name of ['first', 'second']) {
-    await act(async () => {
-      Object.assign(field, { value: name, files: [new Blob([name])] });
-      field.dispatch('change');
-      for (let i = 0; i < 5; i++) await new Promise((resolve) => setImmediate(resolve));
-    });
-
-    // A browser says nothing about a file that is in the field already.
-    assert.equal(field.value, '');
-  }
-});

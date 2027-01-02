@@ -43,7 +43,12 @@ const MessageAttachments: React.FC<MessageAttachmentsProps> = React.memo(({ atta
           </div>
           <div className="text-text-color-quinary">{getFormatFileSize(sizeBytes)}</div>
         </div>
-        <a className="shrink-0 text-text-link hover:underline" href={url} target="_blank" rel="noreferrer">
+        <a
+          className="flex shrink-0 gap-[2px] items-center text-text-link hover:underline before:w-[16px] before:h-[16px] before:content-[''] before:bg-[url('/im/fileReceive.png')]"
+          href={url}
+          target="_blank"
+          rel="noreferrer"
+        >
           {t('attachment-download')}
         </a>
       </div>

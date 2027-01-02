@@ -155,7 +155,7 @@ for (const [name, lose] of [
   });
 }
 
-const say = (app, content, channelId = 'c') => app.send('sendChannelMessage', { serverId: 's', channelId, preset: { type: 'general', content } });
+const say = (app, content, { channelId = 'c', attachmentIds = [] } = {}) => app.send('sendChannelMessage', { serverId: 's', channelId, preset: { type: 'general', content, attachmentIds } });
 const said = (app) => app.sent.map(({ payload }) => payload.preset.content);
 
 // Main Service works on what arrives together at the same time, so the order would be lost there.
@@ -178,7 +178,7 @@ test('chat messages to the same place are sent one after the other, also the sam
 test('chat messages to another place do not wait, and one without an answer holds up the next for ten seconds only', async (t) => {
   const app = start(t);
   void say(app, 'a');
-  void say(app, 'other', 'd');
+  void say(app, 'other', { channelId: 'd' });
   void say(app, 'b');
   assert.deepEqual(said(app), ['a', 'other']);
   await app.wait(10_000);
@@ -213,6 +213,12 @@ test('a break between two chat messages keeps the second one', async (t) => {
   assert.deepEqual(said(app), ['1']);
   app.connect();
   assert.deepEqual(said(app), ['1', '2']);
+});
+
+test('a chat message with files does not wait for the connection, since the user is told that it was not sent', async (t) => {
+  const app = start(t, { isConnected: false });
+  const answer = await say(app, 'a', { attachmentIds: ['file'] });
+  assert.deepEqual([answer.ok, answer.error.status, said(app)], [false, 0, []]);
 });
 
 test('what is kept is gone after a logout, and does not go out for whoever logs in next', async (t) => {

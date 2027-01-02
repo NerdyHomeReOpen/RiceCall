@@ -187,7 +187,7 @@ export function inviteFriendsToServer(
   openAlertDialog('invite-friend-to-server-confirm', { '0': friendIds.length, '1': server.name }, () => {
     const invitationLink = `${Env.get().WEBSITE_PUBLIC_URL}/join?serverDisplayId=${server.specialId || server.displayId}`;
     const content = `<a href='${invitationLink}' type='invitation' customLink='true' >${invitationLink}</a>`;
-    submit(() => friendIds.forEach((friendId) => sendMessage(friendId, { type: 'dm', content })));
+    submit(() => friendIds.forEach((friendId) => sendMessage(friendId, { type: 'dm', content, attachmentIds: [] })));
   });
 }
 
@@ -279,8 +279,12 @@ export async function removeRecentServer(serverId: Types.Server['serverId']): Pr
   return await ipc.socket.send('removeRecentServer', { serverId });
 }
 
-export async function sendChannelMessage(serverId: Types.Server['serverId'], channelId: Types.Channel['channelId'], preset: Pick<Types.ChannelMessage, 'type' | 'content'>): Promise<ApiResult<null>> {
-  return await ipc.socket.send('sendChannelMessage', { serverId, channelId, preset: { ...preset, attachmentIds: [] } });
+export async function sendChannelMessage(
+  serverId: Types.Server['serverId'],
+  channelId: Types.Channel['channelId'],
+  preset: Pick<Types.ChannelMessage, 'type' | 'content'> & { attachmentIds: string[] },
+): Promise<ApiResult<null>> {
+  return await ipc.socket.send('sendChannelMessage', { serverId, channelId, preset });
 }
 
 export async function sendFriendApplication(
@@ -299,8 +303,8 @@ export async function sendMemberInvitation(receiverId: Types.Member['userId'], s
   return await ipc.socket.send('sendMemberInvitation', { receiverId, serverId, preset });
 }
 
-export async function sendMessage(targetId: Types.User['userId'], preset: Pick<Types.DirectMessage, 'type' | 'content'>): Promise<ApiResult<null>> {
-  return await ipc.socket.send('sendDirectMessage', { targetId, preset: { ...preset, attachmentIds: [] } });
+export async function sendMessage(targetId: Types.User['userId'], preset: Pick<Types.DirectMessage, 'type' | 'content'> & { attachmentIds: string[] }): Promise<ApiResult<null>> {
+  return await ipc.socket.send('sendDirectMessage', { targetId, preset });
 }
 
 export function terminateMember(userId: Types.User['userId'], serverId: Types.Server['serverId'], userName: Types.User['name']): void {

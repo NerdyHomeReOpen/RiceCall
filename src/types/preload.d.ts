@@ -130,6 +130,7 @@ export type IpcRendererHandlers = {
   fetchRecommendServers: (params: { region: Types.Locale }) => Promise<ApiResult<Types.RecommendServer[]>>;
   fetchDirectMessages: (params: { targetId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<ApiResult<Types.HistoryPage | null>>;
   fetchChannelMessages: (params: { serverId: string; channelId: string; page: number; sinceMs?: number; keyword?: string }) => Promise<ApiResult<Types.HistoryPage | null>>;
+  createAttachments: (params: Types.MainServiceBody<'/attachments/create'>) => Promise<ApiResult<Types.MainServiceData<'/attachments/create'>>>;
   uploadImage: (params: {
     folder: string;
     imageName: string;

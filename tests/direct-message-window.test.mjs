@@ -22,7 +22,23 @@ const personButtons = (box) => box.buttons().slice(0, box.buttons().indexOf(WIND
 
 test('the buttons for a friend', async (t) => {
   const box = await open(t, { friends: [friend(RelationStatus.Friend, false)] });
-  assert.deepEqual(personButtons(box), ['send-file (grey)', 'block', 'temporary-chat (grey)', 'report']);
+  assert.deepEqual(personButtons(box), ['send-file', 'block', 'temporary-chat (grey)', 'report']);
+});
+
+test('the button for files asks for any file, and what is chosen is listed', async (t) => {
+  const box = await open(t, { friends: [friend(RelationStatus.Friend, false)] });
+  const input = box.field('attachments');
+  let asked = null;
+  input.click = () => void (asked = input.accept);
+  await box.pressButton('send-file');
+  assert.equal(asked, '');
+  input.files = ['a.pdf', 'b.zip'].map((name) => new File(['content'], name));
+  input.value = 'a.pdf';
+  await act(async () => input.dispatch('change'));
+  assert.match(box.text(), /a\.pdf.*b\.zip/);
+
+  // The browser would say nothing about the same file otherwise.
+  assert.equal(input.value, '');
 });
 
 test('somebody who is no friend can be blocked', async (t) => {

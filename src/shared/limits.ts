@@ -60,6 +60,14 @@ export const ATTACHMENT_PROGRAM_EXTENSIONS: ReadonlySet<string> = new Set([
 // Videos would take the bandwidth the voice needs.
 export const ATTACHMENT_VIDEO_EXTENSIONS: ReadonlySet<string> = new Set(['3gp', 'avi', 'flv', 'm2ts', 'm4v', 'mkv', 'mov', 'mp4', 'mpeg', 'mpg', 'mts', 'ogv', 'vob', 'webm', 'wmv']);
 
+// In lower case and without the dot, to look up in the two sets above.
+export function getFileExtension(fileName: string): string {
+  // Windows drops the dots and spaces at the end of a name.
+  const keptName = fileName.replace(/[. ]+$/, '');
+
+  return keptName.slice(keptName.lastIndexOf('.') + 1).toLowerCase();
+}
+
 export const GUEST_TEXT_WAIT_MAX_SECONDS = 9999;
 export const GUEST_TEXT_GAP_MAX_SECONDS = 9999;
 export const HISTORY_KEYWORD_MAX_LENGTH = 100;

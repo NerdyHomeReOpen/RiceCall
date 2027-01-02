@@ -56,8 +56,10 @@ const CONTENTS = {
     write(editor, CODE);
   },
   'an emoji': (editor) => editor.chain().insertContent('text').insertEmoji({ code: EMOJIS[0].code }).run(),
-  'a picture': (editor) => editor.chain().insertContent('text').insertImage(PICTURE).run(),
 };
+
+// The boxes for messages send pictures as files.
+const ANNOUNCEMENT_CONTENTS = { ...CONTENTS, 'a picture': (editor) => editor.chain().insertContent('text').insertImage(PICTURE).run() };
 
 // What the editor has to write for these, so that a command that does nothing is noticed.
 const MARKUP = { 'a list with numbers from 5': '<ol start="5"', 'struck text': '<s>' };
@@ -69,7 +71,7 @@ const show = (content, rehypePlugins) =>
 
 for (const name of ['announcement', 'serverAnnouncement', 'message', 'directMessage']) {
   test(`${name}: everything that its editor writes is shown as it was written`, async (t) => {
-    for (const [what, fill] of Object.entries(CONTENTS)) {
+    for (const [what, fill] of Object.entries(/announcement/i.test(name) ? ANNOUNCEMENT_CONTENTS : CONTENTS)) {
       const box = await openBox(t, name);
       await box.commands(fill);
       const content = await box.saved();
