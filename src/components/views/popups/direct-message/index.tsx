@@ -40,6 +40,7 @@ import SendButton from '@/components/ui/send-button';
 
 import { getDirectMessagePopupId } from '@/utils/direct-message';
 import { getEditorHtml, getTextLength } from '@/utils/editor-html';
+import { putBackDraft } from '@/utils/editor-draft';
 import { applyChosenStyles } from '@/utils/editor-styles';
 import type { ChosenStyles } from '@/utils/editor-styles';
 
@@ -154,10 +155,11 @@ const DirectMessagePopup: React.FC<DirectMessagePopupProps> = React.memo(({ id, 
   };
 
   const sendInput = async () => {
-    if (!canSend || isComposingRef.current) return;
+    if (!editor || !canSend || isComposingRef.current) return;
+    const draft = editor.getJSON();
     const deliver = (attachmentIds: string[]) => sendMessage(targetId, { type: 'dm', content: messageInput, attachmentIds });
-    if (!(await send(deliver))) return;
-    if (editor) applyChosenStyles(editor.chain().setContent(''), chosenStylesRef.current).focus().run();
+    if (!(await send(deliver, () => putBackDraft(editor, draft)))) return;
+    applyChosenStyles(editor.chain().setContent(''), chosenStylesRef.current).focus().run();
     syncStyles();
   };
 

@@ -30,7 +30,19 @@ registerHooks({
 
 let sent = [];
 
-window.ipcRenderer = new Proxy({ socketSend: (event, data) => void sent.push(data.preset?.content) }, { get: (calls, name) => calls[name] ?? (() => noop) });
+const DONE = { ok: true, data: null };
+
+let sendAnswer = DONE;
+
+// What Main Service answers to the messages from now on, or a promise of it.
+export const setSendAnswer = (answer = DONE) => void (sendAnswer = answer);
+
+const socketSend = async (event, data) => {
+  sent.push(data.preset?.content);
+  return await sendAnswer;
+};
+
+window.ipcRenderer = new Proxy({ socketSend }, { get: (calls, name) => calls[name] ?? (() => noop) });
 window.electronLog = { info: noop, warn: noop, error: noop };
 globalThis.navigator.userAgent = 'Electron';
 Node.prototype.scrollTo = noop;
@@ -134,6 +146,7 @@ class View {
 
   hasFocus = () => true;
   setProps = noop;
+  destroy = () => void (this.isDestroyed = true);
   updateState = (state) => void (this.state = state);
   dispatch = (tr) => this.editor.dispatchTransaction(tr);
 
@@ -196,10 +209,21 @@ export async function openBox(t, name, content = '') {
   sent = [];
   await act(async () => root.render(createElement(Provider, { store }, createElement(ContextMenuProvider, null, BOXES[name]()))));
   await act(settle);
+  let isOpen = true;
 
-  t.after(async () => {
+  const close = async () => {
+    if (!isOpen) return;
+    isOpen = false;
     await act(async () => root.unmount());
     document.body.removeChild(container);
+
+    // What the library does when the box is gone.
+    view.editor.destroy();
+  };
+
+  t.after(async () => {
+    setSendAnswer();
+    await close();
   });
 
   const press = async (key, modifiers = {}) => {
@@ -225,6 +249,7 @@ export async function openBox(t, name, content = '') {
   };
 
   return {
+    close,
     press,
     field,
     buttons: () => buttons().map((node) => `${node.attributes['aria-label']}${'disabled' in node.attributes ? ' (grey)' : ''}`),

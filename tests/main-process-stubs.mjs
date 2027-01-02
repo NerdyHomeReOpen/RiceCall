@@ -335,6 +335,7 @@ export async function startApp(
   const electron = createElectron(record, folder, lastAccount, isShownInFront, takenShortcuts);
   electron.app.isPackaged = isPackaged;
   const handshakes = [];
+  const heartbeats = [];
 
   // As in Socket.IO: a connection that is lost begins again by itself, unlike one that was closed with disconnect.
   const socket = Object.assign(new EventEmitter(), {
@@ -360,7 +361,7 @@ export async function startApp(
       handshakes.push(readHandshake(socket.io.opts));
       receive('connect');
     },
-    timeout: () => ({ emit: noop }),
+    timeout: () => ({ emit: (event, payload) => void (event === 'heartbeat' && heartbeats.push(payload.seq)) }),
     disconnect: () => {
       socket.active = false;
       if (!socket.connected) return;
@@ -473,6 +474,7 @@ export async function startApp(
     loadPage,
     countConnections: () => socket.connections,
     handshakes,
+    heartbeats,
     // The connection is lost, and Socket.IO begins a new one.
     breakConnection: () => socket.io.engine.close(),
     // Main Service closes the connection, after which Socket.IO does not begin a new one.

@@ -30,6 +30,7 @@ import { YouTubeNode, TwitchNode, KickNode } from '@/extensions/embed-node';
 import { LineBreak } from '@/extensions/line-break';
 
 import { getEditorHtml, getTextLength } from '@/utils/editor-html';
+import { putBackDraft } from '@/utils/editor-draft';
 import { applyChosenStyles } from '@/utils/editor-styles';
 import type { ChosenStyles } from '@/utils/editor-styles';
 
@@ -94,11 +95,11 @@ const MessageInputBox: React.FC<MessageInputBoxProps> = React.memo(({ attachment
     shallowEqual,
   );
 
+  const lastMessageTime = useAppSelector((state) => state.ui.lastMessageTimes[state.currentChannel.data.channelId] ?? 0);
   const isComposingRef = useRef<boolean>(false);
   const toldWaitEndTimeRef = useRef<number>(0);
   const chosenStylesRef = useRef<ChosenStyles>({ fontSize: null, textColor: null });
   const [lastJoinChannelTime, setLastJoinChannelTime] = useState<number>(0);
-  const [lastMessageTime, setLastMessageTime] = useState<number>(0);
   const [messageInput, setMessageInput] = useState<string>('');
   const [textLength, setTextLength] = useState<number>(0);
   const [isWaiting, setIsWaiting] = useState<boolean>(false);
@@ -160,19 +161,27 @@ const MessageInputBox: React.FC<MessageInputBoxProps> = React.memo(({ attachment
     // Measured again, since the timer only decides how the button looks.
     const now = Date.now();
 
-    if (!canSend || isComposingRef.current) return;
+    if (!editor || !canSend || isComposingRef.current) return;
 
     if (now < waitEndTime) {
       tellWait(Math.ceil((waitEndTime - now) / 1000));
       return;
     }
 
-    // The user can go on to another channel during the upload, where the message must not go. Main Service refuses it then.
-    const deliver = (attachmentIds: string[]) => sendChannelMessage(currentServer.serverId, currentChannel.channelId, { type: 'general', content: messageInput, attachmentIds });
+    const { channelId } = currentChannel;
+    const draft = editor.getJSON();
 
-    if (!(await send(deliver))) return;
-    setLastMessageTime(Date.now());
-    editor?.chain().setContent('').focus().run();
+    // The user can go on to another channel during the upload, where the message must not go. Main Service refuses it then.
+    const deliver = (attachmentIds: string[]) => sendChannelMessage(currentServer.serverId, channelId, { type: 'general', content: messageInput, attachmentIds });
+
+    const handleRefusal = () => {
+      dispatch(Store.setLastMessageTime({ channelId, time: lastMessageTime }));
+      putBackDraft(editor, draft);
+    };
+
+    if (!(await send(deliver, handleRefusal))) return;
+    dispatch(Store.setLastMessageTime({ channelId, time: Date.now() }));
+    editor.chain().setContent('').focus().run();
     setStyles();
   };
 
@@ -216,7 +225,7 @@ const MessageInputBox: React.FC<MessageInputBoxProps> = React.memo(({ attachment
   useEffect(() => {
     if (currentChannel.channelId) {
       setLastJoinChannelTime(Date.now());
-      setLastMessageTime(0);
+      toldWaitEndTimeRef.current = 0;
     }
   }, [currentChannel.channelId]);
 

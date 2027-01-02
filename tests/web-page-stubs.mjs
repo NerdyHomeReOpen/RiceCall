@@ -38,10 +38,11 @@ const settle = async () => {
 // requests holds every login request that Main Service got; each waits until the test answers it. connections has the token of each connection that was begun. strings answers what is asked of StaticJson.
 export function openTab(t, { token = '', env = 'prod', values = new Map(), strings = async () => json(200, {}) } = {}) {
   for (const method of ['log', 'info', 'warn', 'error']) t.mock.method(console, method, noop);
-  t.mock.timers.enable({ apis: ['setTimeout'] });
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval'] });
   const requests = [];
   const connections = [];
   const handshakes = [];
+  const heartbeats = [];
   const receivers = new Map();
   let listeners = [];
 
@@ -68,7 +69,15 @@ export function openTab(t, { token = '', env = 'prod', values = new Map(), strin
       };
 
       tab.breakConnection = connect;
-      return { io: manager, on: (event, listener) => void receivers.set(event, listener), emit: noop, connect, disconnect: noop };
+
+      return {
+        io: manager,
+        on: (event, listener) => void receivers.set(event, listener),
+        emit: noop,
+        timeout: () => ({ emit: (event, payload) => void (event === 'heartbeat' && heartbeats.push(payload.seq)) }),
+        connect,
+        disconnect: noop,
+      };
     },
   };
 
@@ -78,6 +87,7 @@ export function openTab(t, { token = '', env = 'prod', values = new Map(), strin
     requests,
     connections,
     handshakes,
+    heartbeats,
     settle,
     // What Main Service sends over the connection.
     receive: (event, data) => receivers.get(event)(data),

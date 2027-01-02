@@ -1,5 +1,6 @@
 // Copied from RiceCallBlueprint/shared/limits.ts by scripts/sync-shared.mjs. Do not edit; change the source and run the script.
 // Main Service enforces these limits; the Website and App read them only to hint before submitting.
+// Also the most that a channel can allow its guests.
 export const MEMBER_TEXT_MAX_LENGTH = 3000;
 
 export const IMAGE_MAX_SIZE_BYTES = 5 * 1024 * 1024;
@@ -88,7 +89,6 @@ export function getFileExtension(fileName: string): string {
   return keptName.slice(keptName.lastIndexOf('.') + 1).toLowerCase();
 }
 
-export const GUEST_TEXT_MAX_LENGTH_LIMIT = 9999;
 export const GUEST_TEXT_WAIT_MAX_SECONDS = 9999;
 export const GUEST_TEXT_GAP_MAX_SECONDS = 9999;
 export const HISTORY_KEYWORD_MAX_LENGTH = 100;

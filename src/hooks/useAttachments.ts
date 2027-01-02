@@ -29,7 +29,7 @@ export type Attachments = {
   isSending: boolean;
   add: (files: File[]) => Promise<void>;
   remove: (id: number) => void;
-  send: (deliver: (attachmentIds: string[]) => Promise<ApiResult<null>>) => Promise<boolean>;
+  send: (deliver: (attachmentIds: string[]) => Promise<ApiResult<null>>, onRefused: () => void) => Promise<boolean>;
   cancel: () => void;
   handlePaste: (e: React.ClipboardEvent) => void;
   handleDragOver: (e: React.DragEvent) => void;
@@ -149,14 +149,17 @@ export function useAttachments(): Attachments {
     [editItem],
   );
 
-  // Resolves with whether the message was sent. Until then everything stays as it is.
+  // Resolves with whether the message was sent. Until then everything stays as it is. A text alone does not wait for the answer, so `onRefused` takes it back.
   const send = useCallback(
-    async (deliver: (attachmentIds: string[]) => Promise<ApiResult<null>>): Promise<boolean> => {
+    async (deliver: (attachmentIds: string[]) => Promise<ApiResult<null>>, onRefused: () => void): Promise<boolean> => {
       if (abortRef.current) return false;
 
-      // A text alone does not wait for the answer.
       if (itemsRef.current.length === 0) {
-        void deliver([]);
+        void deliver([]).then((result) => {
+          // Without an answer the message may have arrived.
+          if (!result.ok && result.error.status !== 0) onRefused();
+        });
+
         return true;
       }
 
