@@ -19,6 +19,10 @@ export const showApp = (): void => {
   modules.default.showApp();
 };
 
+export const exit = (): void => {
+  modules.default.exit();
+};
+
 export const checkForUpdates = (): void => {
   modules.default.checkForUpdates();
 };

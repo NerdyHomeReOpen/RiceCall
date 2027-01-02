@@ -10,9 +10,8 @@ export function showApp(): void {
   window.focus();
 }
 
-// A browser keeps the links to the desktop App for itself.
-export function takeDeepLink(): string | null {
-  return null;
+export function exit(): void {
+  window.close();
 }
 
 export function serverSelect(data: { serverDisplayId: string; serverId: string; sentAt: number }): void {
