@@ -95,7 +95,7 @@ export type NotificationMenuItem = {
   label: string;
   isShown?: boolean;
   isDisabled?: boolean;
-  icon?: 'friend' | 'system';
+  icon?: 'friend';
   count?: number;
   pictures?: string[];
   onClick?: () => void;

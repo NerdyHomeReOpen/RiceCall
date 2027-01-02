@@ -14,7 +14,8 @@ globalThis.MediaStream = class {
 
 const { useSFUTransport } = await import('@/hooks/web-rtc/useSFUTransport');
 const { useSpeakerAudio } = await import('@/hooks/web-rtc/useSpeakerAudio');
-const { clearUser, setIsSocketConnected, setWebRTC, store, updateUser } = await import('@/store');
+const { setIsSocketConnected, setUser, setWebRTC, store, updateUser } = await import('@/store');
+const { getDefaultUser } = await import('@/utils/default');
 export const ME = 'me';
 export const CHANNEL = 'channel-1';
 const NOT_FOUND = { ok: false, error: { status: 404, message: 'message:data-not-found' } };
@@ -282,7 +283,7 @@ export async function openVoice(t, { mutedById = {} } = {}) {
   store.dispatch(setWebRTC({ isMicTaken: false, mutedById }));
   store.dispatch(setIsSocketConnected(true));
   store.dispatch(updateUser({ userId: ME }));
-  t.after(() => store.dispatch(clearUser()));
+  t.after(() => store.dispatch(setUser(getDefaultUser())));
   const unmount = await mount(t, createElement(Voice));
 
   const setIsOnline = (isOnline) => {

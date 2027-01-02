@@ -2019,10 +2019,6 @@
     background-image: url('/icon_notice_friend.png');
   }
 
-  .notice-title.system::before {
-    background-image: url('/icon_notice_system.png');
-  }
-
   /* A notice from the system. It rises from below the window and stands above the row with the microphone, at the same place on every page. */
   .notice-window {
     @apply absolute right-[10px] bottom-(--notice-window-bottom) z-10000 flex flex-col w-[334px] h-[196px] p-[3px];
