@@ -33,6 +33,10 @@ export const popup = {
   openRequest: async ({ type, id, initialData, shouldForce }: Types.PopupOpenRequest): Promise<unknown> => {
     return await modules.default.openPopup(type, id, initialData, shouldForce);
   },
+  // The mouse or the keyboard is used in a small window, which has its own page on the desktop.
+  onInput: (callback: () => void): (() => void) => {
+    return modules.default.listen('popup-input', callback);
+  },
   // The page of a window of its own has drawn its layout, so the window can be shown.
   tellDrawn: (): void => {
     modules.default.tellPopupDrawn();
