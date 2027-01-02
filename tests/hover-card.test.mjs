@@ -41,11 +41,13 @@ async function open(t, row) {
   store.dispatch(actions.setQueueMembers([{ userId: 'other', position: 1, leftTime: 0 }]));
   let isThere = true;
   let tellPage;
+
   const List = () =>
     useSyncExternalStore(
       (listener) => ((tellPage = listener), () => {}),
       () => isThere,
     ) && row;
+
   const page = await draw(t, createElement(List));
   t.mock.timers.enable({ apis: ['setTimeout'] });
   const [element] = page.all((node) => node.attributes.class?.includes('user-info-card-container') || node.attributes.alt === 'badge_icon');
