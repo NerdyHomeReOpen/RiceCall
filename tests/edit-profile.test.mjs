@@ -19,8 +19,8 @@ const settle = async () => {
   for (let i = 0; i < 10; i++) await new Promise((resolve) => setImmediate(resolve));
 };
 
-async function editProfile(t, saved = {}) {
-  t.mock.timers.enable({ apis: ['Date'], now: NOW });
+async function editProfile(t, saved = {}, now = NOW) {
+  t.mock.timers.enable({ apis: ['Date'], now });
   const target = getDefaultUser({ ...SAVED, ...saved });
   store.dispatch(actions.setUser(target));
   const profile = await openWindow(t, 'userInfo', { target });
@@ -37,6 +37,10 @@ async function editProfile(t, saved = {}) {
         select(name).value = String(value);
         select(name).dispatch('change');
       }),
+    offered: (name) =>
+      select(name)
+        .options.filter((option) => !('hidden' in option.attributes))
+        .map((option) => option.value),
     chosen: (name) => select(name).options.find((option) => option.selected)?.value,
     birthDate: () => ['birthYear', 'birthMonth', 'birthDay'].map((name) => Number(field(name).options.find((option) => option.selected)?.value)),
     // The empty one is always the first.
@@ -116,6 +120,21 @@ for (const [name, saved, summary] of [
   test(name, async (t) => assert.equal((await editProfile(t, saved)).summary(), summary));
 }
 
+for (const [name, birthMonth, birthDay, today, age] of [
+  ['the day before the birthday', 6, 16, NOW, 25],
+  ['the birthday', 6, 15, NOW, 26],
+  ['the day after the birthday', 6, 14, NOW, 26],
+  ['less than a month before the birthday', 7, 10, NOW, 25],
+  ['the month before the birthday, later in it', 7, 20, NOW, 25],
+  ['the month after the birthday, earlier in it', 5, 20, NOW, 26],
+  ['January, with the birthday later in it', 1, 20, new Date(2027, 0, 2), 26],
+  ['January, with the birthday at the end of last year', 12, 31, new Date(2027, 0, 2), 26],
+]) {
+  test(`${name}: somebody who was born in 2000 is ${age}`, async (t) => {
+    assert.equal((await editProfile(t, { birthMonth, birthDay }, today)).summary(), `male . ${age} . taiwan`);
+  });
+}
+
 test('a profile without a birth date shows none, and saves something else without one', async (t) => {
   const profile = await editProfile(t, NO_BIRTH_DATE);
   assert.deepEqual([birthFields(profile), profile.canConfirm()], [['', '', ''], true]);
@@ -163,6 +182,7 @@ test('a profile without a country can be confirmed once one is chosen', async (t
 test('a country that has not been chosen does not look chosen', async (t) => {
   const profile = await editProfile(t, { country: '' });
   assert.equal(profile.chosen('country'), '');
+  assert.deepEqual(profile.offered('country'), COUNTRIES);
   await profile.choose('country', COUNTRIES[0]);
   assert.deepEqual([profile.chosen('country'), profile.canConfirm()], [COUNTRIES[0], true]);
 });
@@ -284,4 +304,50 @@ test('a picture can be changed without editing the profile', async (t) => {
   await finishUpload(UPLOADED);
   assert.equal(profile.picture(), NEW_PICTURE.avatarUrl);
   assert.deepEqual(profile.sent(), [NEW_PICTURE]);
+});
+
+test('a click on the account copies what is written there', async (t) => {
+  const copied = [];
+  navigator.clipboard = { writeText: (text) => void copied.push(text) };
+  t.after(() => delete navigator.clipboard);
+  const profile = await editProfile(t, { displayId: 'somebody01' });
+  await profile.click(profile.withText('@somebody01')[0]);
+  assert.deepEqual(copied, ['somebody01']);
+});
+
+// Answers the question for the countries in this way, and counts how often it was asked.
+function answerCountries(t, answers) {
+  const { fetchCountries } = window.ipcRenderer;
+  const asked = { count: 0 };
+  window.ipcRenderer.fetchCountries = () => answers[asked.count++];
+  t.after(() => void (window.ipcRenderer.fetchCountries = fetchCountries));
+  return asked;
+}
+
+const FAILED = Promise.resolve({ ok: false, error: { status: 0, message: 'message:connect-server-failed' } });
+
+for (const [name, answer] of [
+  ['could not be read', FAILED],
+  ['is not there yet', new Promise(() => {})],
+]) {
+  test(`while the list of countries ${name}, the country is shown and everything else can be saved`, async (t) => {
+    answerCountries(t, [answer]);
+    const profile = await editProfile(t);
+    assert.equal(profile.chosen('country'), 'taiwan');
+    await profile.write('name', 'Somebody else');
+    await profile.click('confirm');
+    assert.deepEqual(profile.sent(), [{ name: 'Somebody else' }]);
+  });
+}
+
+test('a list of countries that could not be read is read again with the next "edit", and then no more', async (t) => {
+  const asked = answerCountries(t, [FAILED, Promise.resolve({ ok: true, data: COUNTRIES })]);
+  const profile = await editProfile(t);
+  await profile.click('cancel');
+  await profile.click('edit-profile');
+  await profile.choose('country', 'japan');
+  await profile.click('confirm');
+  assert.deepEqual(profile.sent(), [{ country: 'japan' }]);
+  await profile.click('edit-profile');
+  assert.deepEqual([asked.count, profile.chosen('country')], [2, 'japan']);
 });

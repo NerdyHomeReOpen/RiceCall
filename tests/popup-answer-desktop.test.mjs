@@ -59,19 +59,13 @@ for (const leave of LEAVE) {
 
   test(`an action refused with ${leave} does not run when a notice of the main process is confirmed`, async (t) => {
     const desktop = await openDesktop(t);
-
-    for (const [id, open] of Object.entries({
-      dialogAlert: ({ actions }, run) => actions.openAlertDialog('sure?', {}, run),
-      dialogError: ({ actions }, run) => actions.openErrorDialog(new Error('wrong'), run),
-    })) {
-      let runs = 0;
-      open(desktop.main, () => runs++);
-      await desktop.app.settle();
-      await desktop[leave](id);
-      await desktop.app.createPopup(id, id, { message: 'message:version-too-low' });
-      await desktop.confirm(id);
-      assert.equal(runs, 0, id);
-    }
+    let runs = 0;
+    desktop.main.actions.openAlertDialog('sure?', {}, () => runs++);
+    await desktop.app.settle();
+    await desktop[leave]('dialogAlert');
+    await desktop.app.createPopup('dialogAlert', 'dialogAlert', { message: 'message:version-too-low' });
+    await desktop.confirm('dialogAlert');
+    assert.equal(runs, 0);
   });
 }
 

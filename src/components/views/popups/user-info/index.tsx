@@ -8,14 +8,13 @@ import { Permission, RelationStatus } from '@/types';
 
 import * as ipc from '@/main/ipc';
 
-import { openImageCropper, openAlertDialog, editUser, openApplyFriend, openDirectMessage, openErrorDialog } from '@/actions';
+import { openImageCropper, openAlertDialog, editUser, openApplyFriend, openDirectMessage } from '@/actions';
 
 import { MAX_FILE_SIZE, DEFAULT_USER_AVATAR_URL } from '@/constants';
 
 import { useContextMenu } from '@/providers/ContextMenu';
 
 import { useAppSelector } from '@/hooks/useStore';
-import { useCountries } from '@/hooks/useCountries';
 import { useLoaded } from '@/hooks/useLoaded';
 import { useWindowName } from '@/hooks/useWindowName';
 
@@ -51,7 +50,6 @@ const toBirthField = (value: string) => (value ? Number(value) : null);
 const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }) => {
   const { t } = useTranslation();
   const { showEmojiPicker } = useContextMenu();
-  const { countries } = useCountries();
   const signatureInputRef = useRef<HTMLInputElement>(null);
   const isUploadingRef = useRef<boolean>(false);
   const friends = useAppSelector((state) => state.friends.data, shallowEqual);
@@ -105,18 +103,15 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
   const recentServers = useMemo(() => (isSelf ? getOwnRecentServers(servers) : loadedRecentServers), [isSelf, servers, loadedRecentServers]);
   const joinedServers = useMemo(() => (isSelf ? getOwnJoinedServers(servers) : loadedJoinedServers), [isSelf, servers, loadedJoinedServers]);
   const favoriteServers = useMemo(() => (isSelf ? getOwnFavoriteServers(servers) : loadedFavoriteServers), [isSelf, servers, loadedFavoriteServers]);
+  const countries = useLoaded(ipc.api.fetchCountries, isEditTab ? {} : null) ?? [];
   useWindowName(target?.name);
 
   const getUserAge = ({ birthYear, birthMonth, birthDay }: Types.User) => {
     if (birthYear === null || birthMonth === null || birthDay === null) return null;
-    const birthDate = new Date(birthYear, birthMonth - 1, birthDay);
-    let age = currentYear - birthDate.getFullYear();
-    const monthDiff = currentMonth - birthDate.getMonth();
-    const isBeforeBirthdayThisYear = monthDiff < 0 || (monthDiff === 0 && currentDay < birthDate.getDate());
-    if (isBeforeBirthdayThisYear) age--;
+    const isBeforeBirthday = currentMonth < birthMonth || (currentMonth === birthMonth && currentDay < birthDay);
 
     // The date that is stored can be in the future.
-    return Math.max(0, age);
+    return Math.max(0, currentYear - birthYear - (isBeforeBirthday ? 1 : 0));
   };
 
   const isFutureDate = useCallback(
@@ -173,7 +168,7 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
   };
 
   const handleAccountTextClick = () => {
-    navigator.clipboard.writeText(targetId);
+    if (target) navigator.clipboard.writeText(target.displayId);
   };
 
   const handleAboutTabClick = () => {
@@ -196,11 +191,6 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
 
   const handleConfirmButtonClick = async () => {
     if (!target || !editedTarget || !canSubmit) return;
-
-    if (!countries.includes(editedTarget.country)) {
-      openErrorDialog(new Error('invalid-country'), () => {});
-      return;
-    }
 
     // Without success the fields stay as they are, to be confirmed again.
     const result = await editUser(objectDiff(editedTarget, target));
@@ -463,7 +453,11 @@ const UserInfoPopup: React.FC<UserInfoPopupProps> = React.memo(({ id, targetId }
               <div className="select-box">
                 <select value={editedTarget.country} onChange={handleCountryChange}>
                   {/* Without it the browser would show the first country as if it had been chosen. */}
-                  {!editedTarget.country && <option value="" hidden />}
+                  {!countries.includes(editedTarget.country) && (
+                    <option value={editedTarget.country} hidden={!editedTarget.country}>
+                      {t(editedTarget.country, { ns: 'country' })}
+                    </option>
+                  )}
                   {countries.map((country) => (
                     <option key={country} value={country}>
                       {t(country, { ns: 'country' })}

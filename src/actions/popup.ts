@@ -96,10 +96,6 @@ export function openEditNickname(userId: Types.User['userId'], serverId: Types.S
   ipc.popup.open('editNickname', 'editNickname', { serverId, userId });
 }
 
-export function openErrorDialog(error: Error, callback: () => void): void {
-  ipc.popup.ask({ type: 'dialogError', id: 'dialogError', initialData: { error } }, callback);
-}
-
 export function openFriendVerification(): void {
   ipc.popup.open('friendVerification', 'friendVerification');
 }
